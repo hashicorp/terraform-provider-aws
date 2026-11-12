@@ -4,8 +4,10 @@
 package continuum_test
 
 import (
+	"context"
 	"testing"
 
+	"github.com/aws/aws-sdk-go-v2/service/continuum"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 )
 
@@ -15,6 +17,10 @@ func TestAccContinuum_serial(t *testing.T) {
 	t.Parallel()
 
 	testCases := map[string]map[string]func(t *testing.T){
+		"Collector": {
+			acctest.CtBasic:      testAccCollector_basic,
+			acctest.CtDisappears: testAccCollector_disappears,
+		},
 		"Integration": {
 			acctest.CtBasic:        testAccIntegration_basic,
 			acctest.CtDisappears:   testAccIntegration_disappears,
@@ -28,4 +34,18 @@ func TestAccContinuum_serial(t *testing.T) {
 	}
 
 	acctest.RunSerialTests2Levels(t, testCases, 0)
+}
+
+func testAccPreCheck(ctx context.Context, t *testing.T) {
+	conn := acctest.ProviderMeta(ctx, t).ContinuumClient(ctx)
+
+	input := continuum.ListIntegrationsInput{}
+	_, err := conn.ListIntegrations(ctx, &input)
+
+	if acctest.PreCheckSkipError(err) {
+		t.Skipf("skipping acceptance testing: %s", err)
+	}
+	if err != nil {
+		t.Fatalf("unexpected PreCheck error: %s", err)
+	}
 }

@@ -8,4 +8,8 @@ var (
 	ResourceIntegration = newIntegrationResource
 
 	FindIntegrationByID = findIntegrationByID
+
+	ResourceCollector = newCollectorResource
+
+	FindCollectorByID = findCollectorByID
 )
