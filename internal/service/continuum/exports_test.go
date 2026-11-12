@@ -6,10 +6,12 @@ package continuum
 // Exports for use in tests only.
 var (
 	ResourceIntegration = newIntegrationResource
+	ResourceEnvironment = newEnvironmentResource
 
 	FindIntegrationByID = findIntegrationByID
 
 	ResourceCollector = newCollectorResource
 
 	FindCollectorByID = findCollectorByID
+	FindEnvironmentByID = findEnvironmentByID
 )
