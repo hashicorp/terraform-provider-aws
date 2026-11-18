@@ -473,6 +473,20 @@ func resourceStorageLensConfiguration() *schema.Resource {
 									},
 								},
 							},
+							"int_access_tiers": {
+								Type:     schema.TypeList,
+								Optional: true,
+								MaxItems: 1,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										names.AttrEnabled: {
+											Type:         schema.TypeBool,
+											Required:     true,
+											ValidateFunc: validateIntAccessTiersEnabled,
+										},
+									},
+								},
+							},
 							"prefix_delimiter": {
 								Type:     schema.TypeString,
 								Optional: true,
@@ -785,6 +799,10 @@ func expandStorageLensConfiguration(tfMap map[string]any) *types.StorageLensConf
 
 	if v, ok := tfMap["include"].([]any); ok && len(v) > 0 && v[0] != nil {
 		apiObject.Include = expandInclude(v[0].(map[string]any))
+	}
+
+	if v, ok := tfMap["int_access_tiers"].([]any); ok && len(v) > 0 && v[0] != nil {
+		apiObject.IntAccessTiers = expandIntAccessTiers(v[0].(map[string]any))
 	}
 
 	if v, ok := tfMap["prefix_delimiter"].(string); ok && v != "" {
@@ -1176,6 +1194,20 @@ func expandInclude(tfMap map[string]any) *types.Include {
 	return apiObject
 }
 
+func expandIntAccessTiers(tfMap map[string]any) *types.IntAccessTiers {
+	if tfMap == nil {
+		return nil
+	}
+
+	apiObject := &types.IntAccessTiers{}
+
+	if v, ok := tfMap[names.AttrEnabled].(bool); ok {
+		apiObject.IsEnabled = v
+	}
+
+	return apiObject
+}
+
 func flattenStorageLensConfiguration(apiObject *types.StorageLensConfiguration) map[string]any {
 	if apiObject == nil {
 		return nil
@@ -1207,6 +1239,10 @@ func flattenStorageLensConfiguration(apiObject *types.StorageLensConfiguration) 
 
 	if v := apiObject.Include; v != nil {
 		tfMap["include"] = []any{flattenInclude(v)}
+	}
+
+	if v := apiObject.IntAccessTiers; v != nil {
+		tfMap["int_access_tiers"] = []any{flattenIntAccessTiers(v)}
 	}
 
 	if v := apiObject.PrefixDelimiter; v != nil {
@@ -1566,6 +1602,18 @@ func flattenInclude(apiObject *types.Include) map[string]any {
 
 	tfMap["buckets"] = apiObject.Buckets
 	tfMap["regions"] = apiObject.Regions
+
+	return tfMap
+}
+
+func flattenIntAccessTiers(apiObject *types.IntAccessTiers) map[string]any {
+	if apiObject == nil {
+		return nil
+	}
+
+	tfMap := map[string]any{}
+
+	tfMap[names.AttrEnabled] = apiObject.IsEnabled
 
 	return tfMap
 }

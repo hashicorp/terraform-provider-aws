@@ -29,3 +29,12 @@ func validateS3MultiRegionAccessPointName(v any, k string) (ws []string, errors 
 	}
 	return
 }
+
+func validateIntAccessTiersEnabled(v any, k string) (ws []string, errors []error) {
+	value := v.(bool)
+	if !value {
+		errors = append(errors, fmt.Errorf(
+			"%q must be true. To disable Intelligent-Tiering access tier metrics, remove the int_access_tiers block", k))
+	}
+	return
+}
