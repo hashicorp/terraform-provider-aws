@@ -241,7 +241,8 @@ The following arguments are optional:
 * `automatic_failover_enabled` - (Optional) Specifies whether a read-only replica will be automatically promoted to read/write primary if the existing primary fails. If enabled, `num_cache_clusters` must be greater than 1. Must be enabled for Redis (cluster mode enabled) replication groups. Defaults to `false`.
 * `cluster_mode` - (Optional) Specifies whether cluster mode is enabled or disabled. Valid values are `enabled` or `disabled` or `compatible`
 * `data_tiering_enabled` - (Optional) Enables data tiering. Data tiering is only supported for replication groups using the r6gd node type. This parameter must be set to `true` when using r6gd nodes.
-* `durability` - (Optional) Specifies the durability mode for the replication group. Valid values are `default`, `async`, `sync`, or `disabled`. Requires cluster mode enabled and Valkey 9.0 or higher.
+* `durability` - (Optional) Durability mode for the replication group. Valid values are `default`, `async`, `sync`, or `disabled`. `async` and `sync` turn durability on, `disabled` turns it off, and `default` currently resolves to `disabled`. Changing this value updates the replication group in place. Requires Valkey 9.0 or higher, cluster mode enabled, Multi-AZ with at least one replica per shard, and in-transit encryption. See [Durability](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/durability.html) for all prerequisites.
+  A durability change is sent as its own modification, after any other changes in the same apply, and is always applied immediately regardless of `apply_immediately`. In an in-place update, it cannot be combined with an `engine`, `engine_version` or `node_type` change while `apply_immediately` is `false`; the provider rejects this update before submitting its engine, node type or durability modifications. Turning durability on or off replaces every node, with brief primary failovers, and can take tens of minutes; raise the `update` timeout if needed. Turning durability on also enables encryption at rest, so `at_rest_encryption_enabled` must not be `false` when `durability` is `async` or `sync`. AWS omits the durability mode from the API response after durability is turned off; the provider reads this as `disabled`.
 * `engine` - (Optional) Name of the cache engine to be used for the clusters in this replication group.
   Valid values are `redis` or `valkey`.
   Default is `redis`.
@@ -329,6 +330,7 @@ This resource exports the following attributes in addition to the arguments abov
 * `engine_version_actual` - Because ElastiCache pulls the latest minor or patch for a version, this attribute returns the running version of the cache engine.
 * `cluster_enabled` - Indicates if cluster mode is enabled.
 * `configuration_endpoint_address` - Address of the replication group configuration endpoint when cluster mode is enabled.
+* `effective_durability` - Durability mode currently in effect on the replication group.
 * `id` - ID of the ElastiCache Replication Group.
 * `member_clusters` - Identifiers of all the nodes that are part of this replication group.
 * `primary_endpoint_address` - (Redis only) Address of the endpoint for the primary node in the replication group, if the cluster mode is disabled.

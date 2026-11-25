@@ -7,16 +7,22 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/elasticache"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/elasticache/types"
+	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
 	"github.com/hashicorp/go-version"
+	sdkterraform "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -25,6 +31,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
+	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfelasticache "github.com/hashicorp/terraform-provider-aws/internal/service/elasticache"
 	tfslices "github.com/hashicorp/terraform-provider-aws/internal/slices"
@@ -171,12 +178,15 @@ func TestAccElastiCacheReplicationGroup_Valkey_durability(t *testing.T) {
 		t.Skip("skipping long-running test in short mode")
 	}
 
-	var rg awstypes.ReplicationGroup
+	var rg1, rg2 awstypes.ReplicationGroup
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_elasticache_replication_group.test"
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.ElastiCacheEndpointID)
+		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.ElastiCacheServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckReplicationGroupDestroy(ctx, t),
@@ -184,10 +194,11 @@ func TestAccElastiCacheReplicationGroup_Valkey_durability(t *testing.T) {
 			{
 				Config: testAccReplicationGroupConfig_Valkey_durability(rName, string(awstypes.DurabilitySync)),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg),
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg1),
 					resource.TestCheckResourceAttr(resourceName, names.AttrEngine, "valkey"),
 					resource.TestCheckResourceAttr(resourceName, "cluster_enabled", acctest.CtTrue),
 					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilitySync)),
+					resource.TestCheckResourceAttr(resourceName, "effective_durability", string(awstypes.EffectiveDurabilitySync)),
 				),
 			},
 			{
@@ -200,16 +211,723 @@ func TestAccElastiCacheReplicationGroup_Valkey_durability(t *testing.T) {
 				Config: testAccReplicationGroupConfig_Valkey_durability(rName, string(awstypes.DurabilityAsync)),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionDestroyBeforeCreate),
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
 					},
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg),
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg2),
+					testAccCheckReplicationGroupNotRecreated(&rg1, &rg2),
 					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilityAsync)),
+					resource.TestCheckResourceAttr(resourceName, "effective_durability", string(awstypes.EffectiveDurabilityAsync)),
+				),
+			},
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durability(rName, string(awstypes.DurabilityDisabled)),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg2),
+					testAccCheckReplicationGroupNotRecreated(&rg1, &rg2),
+					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilityDisabled)),
+					resource.TestCheckResourceAttr(resourceName, "effective_durability", string(awstypes.EffectiveDurabilityDisabled)),
+				),
+			},
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durability(rName, string(awstypes.DurabilitySync)),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg2),
+					testAccCheckReplicationGroupNotRecreated(&rg1, &rg2),
+					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilitySync)),
+					resource.TestCheckResourceAttr(resourceName, "effective_durability", string(awstypes.EffectiveDurabilitySync)),
+					resource.TestCheckResourceAttr(resourceName, "at_rest_encryption_enabled", acctest.CtTrue),
 				),
 			},
 		},
 	})
+}
+
+func TestAccElastiCacheReplicationGroup_Valkey_durabilitySwitchOn(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var rg1, rg2 awstypes.ReplicationGroup
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_elasticache_replication_group.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.ElastiCacheEndpointID)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ElastiCacheServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckReplicationGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durability(rName, string(awstypes.DurabilityDisabled)),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg1),
+					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilityDisabled)),
+					resource.TestCheckResourceAttr(resourceName, "effective_durability", string(awstypes.EffectiveDurabilityDisabled)),
+				),
+			},
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durability(rName, string(awstypes.DurabilityAsync)),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg2),
+					testAccCheckReplicationGroupNotRecreated(&rg1, &rg2),
+					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilityAsync)),
+					resource.TestCheckResourceAttr(resourceName, "effective_durability", string(awstypes.EffectiveDurabilityAsync)),
+					resource.TestCheckResourceAttr(resourceName, "at_rest_encryption_enabled", acctest.CtTrue),
+				),
+			},
+		},
+	})
+}
+
+func TestAccElastiCacheReplicationGroup_Valkey_durabilitySwitchOff(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var rg1, rg2 awstypes.ReplicationGroup
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_elasticache_replication_group.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.ElastiCacheEndpointID)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ElastiCacheServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckReplicationGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durability(rName, string(awstypes.DurabilityAsync)),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg1),
+					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilityAsync)),
+				),
+			},
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durability(rName, string(awstypes.DurabilityDisabled)),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg2),
+					testAccCheckReplicationGroupNotRecreated(&rg1, &rg2),
+					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilityDisabled)),
+					resource.TestCheckResourceAttr(resourceName, "effective_durability", string(awstypes.EffectiveDurabilityDisabled)),
+				),
+			},
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durability(rName, string(awstypes.DurabilityDisabled)),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durabilityOmitted(rName),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+		},
+	})
+}
+
+func TestAccElastiCacheReplicationGroup_Valkey_durabilityApplyImmediatelyFalse(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var rg1, rg2 awstypes.ReplicationGroup
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_elasticache_replication_group.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.ElastiCacheEndpointID)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ElastiCacheServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckReplicationGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durabilityApplyImmediately(rName, string(awstypes.DurabilityAsync), true),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg1),
+					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilityAsync)),
+				),
+			},
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durabilityApplyImmediately(rName, string(awstypes.DurabilitySync), false),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg2),
+					testAccCheckReplicationGroupNotRecreated(&rg1, &rg2),
+					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilitySync)),
+					resource.TestCheckResourceAttr(resourceName, "effective_durability", string(awstypes.EffectiveDurabilitySync)),
+				),
+			},
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durabilityApplyImmediately(rName, string(awstypes.DurabilitySync), false),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+		},
+	})
+}
+
+func TestAccElastiCacheReplicationGroup_Valkey_durabilityDefaultAlias(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var rg1, rg2 awstypes.ReplicationGroup
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_elasticache_replication_group.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.ElastiCacheEndpointID)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ElastiCacheServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckReplicationGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durability(rName, string(awstypes.DurabilitySync)),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg1),
+					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilitySync)),
+				),
+			},
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durability(rName, string(awstypes.DurabilityDefault)),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg2),
+					testAccCheckReplicationGroupNotRecreated(&rg1, &rg2),
+					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilityDisabled)),
+					resource.TestCheckResourceAttr(resourceName, "effective_durability", string(awstypes.EffectiveDurabilityDisabled)),
+				),
+			},
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durability(rName, string(awstypes.DurabilityDefault)),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{names.AttrApplyImmediately, "auth_token_update_strategy"},
+			},
+		},
+	})
+}
+
+func TestAccElastiCacheReplicationGroup_Valkey_durabilityMixedChange(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var rg1, rg2 awstypes.ReplicationGroup
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_elasticache_replication_group.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.ElastiCacheEndpointID)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ElastiCacheServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckReplicationGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durabilityDescription(rName, string(awstypes.DurabilityAsync), "description one"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg1),
+					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilityAsync)),
+				),
+			},
+			{
+				Config:      testAccReplicationGroupConfig_Valkey_durabilityNodeType(rName, string(awstypes.DurabilityDisabled), "cache.r7g.xlarge", false),
+				ExpectError: regexache.MustCompile(`"durability" cannot change in the same apply as a deferred`),
+			},
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durabilityDescription(rName, string(awstypes.DurabilityDisabled), "description two"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg2),
+					testAccCheckReplicationGroupNotRecreated(&rg1, &rg2),
+					resource.TestCheckResourceAttr(resourceName, names.AttrDescription, "description two"),
+					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilityDisabled)),
+					resource.TestCheckResourceAttr(resourceName, "effective_durability", string(awstypes.EffectiveDurabilityDisabled)),
+				),
+			},
+		},
+	})
+}
+
+func TestAccElastiCacheReplicationGroup_Valkey_durabilityAtRestEncryptionDisabled(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.ElastiCacheEndpointID)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ElastiCacheServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckReplicationGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccReplicationGroupConfig_Valkey_durabilityAtRestEncryptionDisabled(rName, string(awstypes.DurabilitySync)),
+				ExpectError: regexache.MustCompile(`"at_rest_encryption_enabled" must not be false when "durability" is "async" or "sync"`),
+			},
+		},
+	})
+}
+
+func TestFlattenReplicationGroupDurability(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]struct {
+		input             awstypes.ReplicationGroup
+		wantDurability    string
+		wantEffectiveMode string
+	}{
+		"both present": {
+			input:             awstypes.ReplicationGroup{Durability: awstypes.DurabilitySync, EffectiveDurability: awstypes.EffectiveDurabilitySync},
+			wantDurability:    "sync",
+			wantEffectiveMode: "sync",
+		},
+		"both disabled": {
+			input:             awstypes.ReplicationGroup{Durability: awstypes.DurabilityDisabled, EffectiveDurability: awstypes.EffectiveDurabilityDisabled},
+			wantDurability:    "disabled",
+			wantEffectiveMode: "disabled",
+		},
+		"both absent after switch off": {
+			input:             awstypes.ReplicationGroup{},
+			wantDurability:    "disabled",
+			wantEffectiveMode: "disabled",
+		},
+		"durability absent": {
+			input:             awstypes.ReplicationGroup{EffectiveDurability: awstypes.EffectiveDurabilityAsync},
+			wantDurability:    "disabled",
+			wantEffectiveMode: "async",
+		},
+		"effective durability absent": {
+			input:             awstypes.ReplicationGroup{Durability: awstypes.DurabilityDefault},
+			wantDurability:    "default",
+			wantEffectiveMode: "disabled",
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			durability, effectiveDurability := tfelasticache.FlattenReplicationGroupDurability(&testCase.input)
+			if durability != testCase.wantDurability {
+				t.Errorf("durability: got %q, want %q", durability, testCase.wantDurability)
+			}
+			if effectiveDurability != testCase.wantEffectiveMode {
+				t.Errorf("effective durability: got %q, want %q", effectiveDurability, testCase.wantEffectiveMode)
+			}
+		})
+	}
+}
+
+func TestSuppressDurabilityDefaultAlias(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		old, new string
+		want     bool
+	}{
+		{old: "disabled", new: "default", want: true},
+		{old: "", new: "default", want: false},
+		{old: "async", new: "default", want: false},
+		{old: "sync", new: "default", want: false},
+		{old: "default", new: "disabled", want: false},
+		{old: "disabled", new: "async", want: false},
+		{old: "async", new: "sync", want: false},
+		{old: "sync", new: "disabled", want: false},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.old+"->"+testCase.new, func(t *testing.T) {
+			t.Parallel()
+
+			if got := tfelasticache.SuppressDurabilityDefaultAlias("durability", testCase.old, testCase.new, nil); got != testCase.want {
+				t.Errorf("got %t, want %t", got, testCase.want)
+			}
+		})
+	}
+}
+
+func TestReplicationGroupDurabilityStatus(t *testing.T) {
+	t.Parallel()
+
+	sample := func(status string, durability awstypes.Durability, effective awstypes.EffectiveDurability) awstypes.ReplicationGroup {
+		return awstypes.ReplicationGroup{
+			Status:              aws.String(status),
+			Durability:          durability,
+			EffectiveDurability: effective,
+		}
+	}
+	const (
+		available = "available"
+		modifying = "modifying"
+	)
+
+	// Each sequence follows DescribeReplicationGroups samples observed during
+	// live switches. wantDoneAt is the first sample at which the waiter stops.
+	testCases := map[string]struct {
+		target     awstypes.Durability
+		samples    []awstypes.ReplicationGroup
+		wantDoneAt int
+	}{
+		"off to async, mode flips before available": {
+			target: awstypes.DurabilityAsync,
+			samples: []awstypes.ReplicationGroup{
+				sample(available, awstypes.DurabilityDisabled, awstypes.EffectiveDurabilityDisabled),
+				sample(modifying, awstypes.DurabilityDisabled, awstypes.EffectiveDurabilityDisabled),
+				sample(modifying, awstypes.DurabilityAsync, awstypes.EffectiveDurabilityAsync),
+				sample(available, awstypes.DurabilityAsync, awstypes.EffectiveDurabilityAsync),
+			},
+			wantDoneAt: 3,
+		},
+		"off to sync, mode flips before available": {
+			target: awstypes.DurabilitySync,
+			samples: []awstypes.ReplicationGroup{
+				sample(modifying, awstypes.DurabilityDisabled, awstypes.EffectiveDurabilityDisabled),
+				sample(modifying, awstypes.DurabilitySync, awstypes.EffectiveDurabilitySync),
+				sample(available, awstypes.DurabilitySync, awstypes.EffectiveDurabilitySync),
+			},
+			wantDoneAt: 2,
+		},
+		"async to sync, early available sample with old mode": {
+			target: awstypes.DurabilitySync,
+			samples: []awstypes.ReplicationGroup{
+				sample(available, awstypes.DurabilityAsync, awstypes.EffectiveDurabilityAsync),
+				sample(available, awstypes.DurabilityAsync, awstypes.EffectiveDurabilityAsync),
+				sample(available, awstypes.DurabilitySync, awstypes.EffectiveDurabilitySync),
+			},
+			wantDoneAt: 2,
+		},
+		"sync to async, early available sample with old mode": {
+			target: awstypes.DurabilityAsync,
+			samples: []awstypes.ReplicationGroup{
+				sample(available, awstypes.DurabilitySync, awstypes.EffectiveDurabilitySync),
+				sample(available, awstypes.DurabilityAsync, awstypes.EffectiveDurabilityAsync),
+			},
+			wantDoneAt: 1,
+		},
+		"sync to off, fields absent when done": {
+			target: awstypes.DurabilityDisabled,
+			samples: []awstypes.ReplicationGroup{
+				sample(modifying, awstypes.DurabilitySync, awstypes.EffectiveDurabilitySync),
+				sample(modifying, awstypes.DurabilitySync, awstypes.EffectiveDurabilitySync),
+				sample(available, "", ""),
+			},
+			wantDoneAt: 2,
+		},
+		"async to off, fields absent when done": {
+			target: awstypes.DurabilityDisabled,
+			samples: []awstypes.ReplicationGroup{
+				sample(available, awstypes.DurabilityAsync, awstypes.EffectiveDurabilityAsync),
+				sample(modifying, awstypes.DurabilityAsync, awstypes.EffectiveDurabilityAsync),
+				sample(available, "", ""),
+			},
+			wantDoneAt: 2,
+		},
+		"off reported as explicit disabled": {
+			target: awstypes.DurabilityDisabled,
+			samples: []awstypes.ReplicationGroup{
+				sample(modifying, awstypes.DurabilityAsync, awstypes.EffectiveDurabilityAsync),
+				sample(available, awstypes.DurabilityDisabled, awstypes.EffectiveDurabilityDisabled),
+			},
+			wantDoneAt: 1,
+		},
+		"default resolves to off": {
+			target: awstypes.DurabilityDefault,
+			samples: []awstypes.ReplicationGroup{
+				sample(available, awstypes.DurabilitySync, awstypes.EffectiveDurabilitySync),
+				sample(modifying, awstypes.DurabilitySync, awstypes.EffectiveDurabilitySync),
+				sample(available, "", ""),
+			},
+			wantDoneAt: 2,
+		},
+		"durability field alone does not complete": {
+			target: awstypes.DurabilitySync,
+			samples: []awstypes.ReplicationGroup{
+				sample(available, awstypes.DurabilitySync, awstypes.EffectiveDurabilityAsync),
+				sample(available, awstypes.DurabilitySync, awstypes.EffectiveDurabilitySync),
+			},
+			wantDoneAt: 1,
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			for i, rg := range testCase.samples {
+				got := tfelasticache.ReplicationGroupDurabilityStatus(&rg, testCase.target)
+				if i == testCase.wantDoneAt {
+					if got != "available" {
+						t.Fatalf("sample %d: got %q, want %q", i, got, "available")
+					}
+					return
+				}
+				if got != "modifying" && got != tfelasticache.ReplicationGroupStatusDurabilityPending {
+					t.Fatalf("sample %d: got %q, want a pending status", i, got)
+				}
+			}
+			t.Fatalf("no sample reached the target")
+		})
+	}
+}
+
+// testReplicationGroupDescribeServer serves DescribeReplicationGroups with the
+// given group XML elements in order, repeating the last one, and
+// DescribeEvents with a single durability event.
+func testReplicationGroupDescribeServer(t *testing.T, groups ...string) (*httptest.Server, *atomic.Int32) {
+	t.Helper()
+
+	var describeCalls atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if err := r.ParseForm(); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+
+		w.Header().Set("Content-Type", "text/xml")
+		switch action := r.Form.Get("Action"); action {
+		case "DescribeReplicationGroups":
+			i := int(describeCalls.Add(1)) - 1
+			fmt.Fprintf(w, `<DescribeReplicationGroupsResponse><DescribeReplicationGroupsResult><ReplicationGroups>%s</ReplicationGroups></DescribeReplicationGroupsResult></DescribeReplicationGroupsResponse>`, groups[min(i, len(groups)-1)]) //nolint:errcheck // just testing
+		case "DescribeEvents":
+			fmt.Fprint(w, `<DescribeEventsResponse><DescribeEventsResult><Events><Event><Message>Successfully updated the durability setting to async.</Message></Event></Events></DescribeEventsResult></DescribeEventsResponse>`) //nolint:errcheck // just testing
+		default:
+			http.Error(w, "unexpected action "+action, http.StatusBadRequest)
+		}
+	}))
+	t.Cleanup(server.Close)
+
+	return server, &describeCalls
+}
+
+func testReplicationGroupXML(status, durability, effectiveDurability string) string {
+	var fields string
+	if durability != "" {
+		fields += "<Durability>" + durability + "</Durability>"
+	}
+	if effectiveDurability != "" {
+		fields += "<EffectiveDurability>" + effectiveDurability + "</EffectiveDurability>"
+	}
+
+	return "<ReplicationGroup><ReplicationGroupId>tf-test</ReplicationGroupId><Status>" + status + "</Status>" + fields + "</ReplicationGroup>"
+}
+
+func testReplicationGroupClient(url string) *elasticache.Client {
+	return elasticache.New(elasticache.Options{
+		BaseEndpoint:     aws.String(url),
+		Credentials:      credentials.NewStaticCredentialsProvider("AKID", "SECRET", "SESSION"),
+		Region:           endpoints.UsEast1RegionID,
+		RetryMaxAttempts: 1,
+	})
+}
+
+func TestWaitReplicationGroupDurabilityUpdated(t *testing.T) {
+	t.Parallel()
+
+	t.Run("early available sample with old mode", func(t *testing.T) {
+		t.Parallel()
+
+		server, describeCalls := testReplicationGroupDescribeServer(t,
+			testReplicationGroupXML("available", "async", "async"),
+			testReplicationGroupXML("available", "sync", "sync"),
+		)
+
+		output, err := tfelasticache.WaitReplicationGroupDurabilityUpdated(t.Context(), testReplicationGroupClient(server.URL), "tf-test", awstypes.DurabilitySync, time.Minute)
+		if err != nil {
+			t.Fatalf("unexpected error: %s", err)
+		}
+		if got := output.EffectiveDurability; got != awstypes.EffectiveDurabilitySync {
+			t.Errorf("effective durability: got %q, want %q", got, awstypes.EffectiveDurabilitySync)
+		}
+		if got := describeCalls.Load(); got != 2 {
+			t.Errorf("Describe calls: got %d, want 2", got)
+		}
+	})
+
+	t.Run("timeout reports last state and events", func(t *testing.T) {
+		t.Parallel()
+
+		server, _ := testReplicationGroupDescribeServer(t, testReplicationGroupXML("available", "async", "async"))
+
+		_, err := tfelasticache.WaitReplicationGroupDurabilityUpdated(t.Context(), testReplicationGroupClient(server.URL), "tf-test", awstypes.DurabilitySync, 2*time.Second)
+		if err == nil {
+			t.Fatal("expected an error")
+		}
+		const want = "status: available, durability: async, effective durability: async, recent events: Successfully updated the durability setting to async."
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("error %q does not contain %q", err, want)
+		}
+	})
+}
+
+func TestResourceReplicationGroupRead_durabilityAfterWait(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+
+	// Read starts while a switch off is modifying with the old mode, and
+	// finishes once the group is available with both durability fields absent.
+	server, _ := testReplicationGroupDescribeServer(t,
+		testReplicationGroupXML("modifying", "sync", "sync"),
+		testReplicationGroupXML("available", "", ""),
+	)
+
+	r := tfelasticache.ResourceReplicationGroup()
+	state, diags := r.RefreshWithoutUpgrade(ctx, &sdkterraform.InstanceState{ID: "tf-test", Attributes: map[string]string{}}, testReplicationGroupProviderClient(t, server.URL))
+	if diags.HasError() {
+		t.Fatal(diags)
+	}
+
+	if got := state.Attributes["durability"]; got != string(awstypes.DurabilityDisabled) {
+		t.Errorf("durability: got %q, want %q", got, awstypes.DurabilityDisabled)
+	}
+	if got := state.Attributes["effective_durability"]; got != string(awstypes.EffectiveDurabilityDisabled) {
+		t.Errorf("effective_durability: got %q, want %q", got, awstypes.EffectiveDurabilityDisabled)
+	}
+}
+
+func testReplicationGroupProviderClient(t *testing.T, url string) *conns.AWSClient {
+	t.Helper()
+	ctx := t.Context()
+
+	client := new(conns.AWSClient)
+	client.SetServicePackages(ctx, map[string]conns.ServicePackage{names.ElastiCache: tfelasticache.ServicePackage(ctx)})
+	providerConfig := conns.Config{
+		AccessKey:               "test",
+		Endpoints:               map[string]string{names.ElastiCache: url},
+		MaxRetries:              0,
+		Region:                  endpoints.UsEast1RegionID,
+		SecretKey:               "test",
+		SharedConfigFiles:       []string{},
+		SharedCredentialsFiles:  []string{},
+		SkipCredsValidation:     true,
+		SkipRequestingAccountId: true,
+	}
+	client, diags := providerConfig.ConfigureProvider(ctx, client)
+	if diags.HasError() {
+		t.Fatal(diags)
+	}
+
+	return client
+}
+
+func testReplicationGroupDurabilityState(durability string) *sdkterraform.InstanceState {
+	return &sdkterraform.InstanceState{
+		ID: "tf-test",
+		Attributes: map[string]string{
+			names.AttrID:                 "tf-test",
+			"replication_group_id":       "tf-test",
+			names.AttrDescription:        "test",
+			names.AttrEngine:             "valkey",
+			"node_type":                  "cache.r7g.large",
+			"durability":                 durability,
+			"effective_durability":       durability,
+			names.AttrApplyImmediately:   acctest.CtFalse,
+			"at_rest_encryption_enabled": acctest.CtTrue,
+		},
+	}
+}
+
+func TestResourceReplicationGroupUpdate_durabilityDeferredChange(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+
+	// The server rejects every request, so any API call fails the test.
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		http.Error(w, "unexpected request", http.StatusBadRequest)
+	}))
+	t.Cleanup(server.Close)
+
+	state := testReplicationGroupDurabilityState(string(awstypes.DurabilityAsync))
+	diff := &sdkterraform.InstanceDiff{
+		Attributes: map[string]*sdkterraform.ResourceAttrDiff{
+			"durability": {Old: string(awstypes.DurabilityAsync), New: string(awstypes.DurabilityDisabled)},
+			"node_type":  {Old: "cache.r7g.large", New: "cache.r7g.xlarge"},
+		},
+	}
+
+	_, diags := tfelasticache.ResourceReplicationGroup().Apply(ctx, state, diff, testReplicationGroupProviderClient(t, server.URL))
+	if !diags.HasError() {
+		t.Fatal("expected an error")
+	}
+	if got, want := diags[0].Summary, `"durability" cannot change in the same apply as a deferred`; !strings.Contains(got, want) {
+		t.Errorf("error %q does not contain %q", got, want)
+	}
+	if got := requests.Load(); got != 0 {
+		t.Errorf("API requests: got %d, want 0", got)
+	}
 }
 
 func TestAccElastiCacheReplicationGroup_uppercase(t *testing.T) {
@@ -5074,15 +5792,34 @@ resource "aws_elasticache_replication_group" "test" {
 `, rName, engine)
 }
 
-func testAccReplicationGroupConfig_Valkey_durability(rName, durability string) string {
-	return fmt.Sprintf(`
+func testAccReplicationGroupConfig_Valkey_durabilityBase(rName string) string {
+	return acctest.ConfigCompose(
+		acctest.ConfigVPCWithSubnets(rName, 2),
+		fmt.Sprintf(`
+resource "aws_elasticache_subnet_group" "test" {
+  name       = %[1]q
+  subnet_ids = aws_subnet.test[*].id
+}
+`, rName),
+	)
+}
+
+// testAccReplicationGroupConfig_Valkey_durabilitySettings meets the durability
+// switch prerequisites: Valkey 9.0+, cluster mode enabled, Multi-AZ with a
+// replica per shard, TLS, and a supported node type.
+func testAccReplicationGroupConfig_Valkey_durabilitySettings(rName, description, nodeType, settings string) string {
+	return acctest.ConfigCompose(
+		testAccReplicationGroupConfig_Valkey_durabilityBase(rName),
+		fmt.Sprintf(`
 resource "aws_elasticache_replication_group" "test" {
   replication_group_id       = %[1]q
-  description                = "test description"
-  node_type                  = "cache.r6g.large"
+  description                = %[2]q
+  node_type                  = %[3]q
+  subnet_group_name          = aws_elasticache_subnet_group.test.name
   multi_az_enabled           = true
+  automatic_failover_enabled = true
+  transit_encryption_enabled = true
   port                       = 6379
-  apply_immediately          = true
   maintenance_window         = "tue:06:30-tue:07:30"
   snapshot_window            = "01:00-02:00"
   engine                     = "valkey"
@@ -5090,10 +5827,50 @@ resource "aws_elasticache_replication_group" "test" {
   cluster_mode               = "enabled"
   num_node_groups            = 2
   replicas_per_node_group    = 1
-  automatic_failover_enabled = true
-  durability                 = %[2]q
+
+%[4]s
 }
-`, rName, durability)
+`, rName, description, nodeType, settings),
+	)
+}
+
+func testAccReplicationGroupConfig_Valkey_durability(rName, durability string) string {
+	return testAccReplicationGroupConfig_Valkey_durabilityApplyImmediately(rName, durability, true)
+}
+
+func testAccReplicationGroupConfig_Valkey_durabilityApplyImmediately(rName, durability string, applyImmediately bool) string {
+	return testAccReplicationGroupConfig_Valkey_durabilitySettings(rName, "test description", "cache.r7g.large", fmt.Sprintf(`
+  apply_immediately = %[1]t
+  durability        = %[2]q
+`, applyImmediately, durability))
+}
+
+func testAccReplicationGroupConfig_Valkey_durabilityDescription(rName, durability, description string) string {
+	return testAccReplicationGroupConfig_Valkey_durabilitySettings(rName, description, "cache.r7g.large", fmt.Sprintf(`
+  apply_immediately = true
+  durability        = %[1]q
+`, durability))
+}
+
+func testAccReplicationGroupConfig_Valkey_durabilityNodeType(rName, durability, nodeType string, applyImmediately bool) string {
+	return testAccReplicationGroupConfig_Valkey_durabilitySettings(rName, "test description", nodeType, fmt.Sprintf(`
+  apply_immediately = %[1]t
+  durability        = %[2]q
+`, applyImmediately, durability))
+}
+
+func testAccReplicationGroupConfig_Valkey_durabilityOmitted(rName string) string {
+	return testAccReplicationGroupConfig_Valkey_durabilitySettings(rName, "test description", "cache.r7g.large", `
+  apply_immediately = true
+`)
+}
+
+func testAccReplicationGroupConfig_Valkey_durabilityAtRestEncryptionDisabled(rName, durability string) string {
+	return testAccReplicationGroupConfig_Valkey_durabilitySettings(rName, "test description", "cache.r7g.large", fmt.Sprintf(`
+  apply_immediately          = true
+  at_rest_encryption_enabled = false
+  durability                 = %[1]q
+`, durability))
 }
 
 func testAccReplicationGroupConfig_slowLog(rName string, engine string, engineVersion string) string {
