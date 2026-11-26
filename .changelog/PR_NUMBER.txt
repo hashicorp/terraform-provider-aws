@@ -1,7 +1,0 @@
-```release-note:enhancement
-resource/aws_elasticache_replication_group: Support in-place update of `durability`
-```
-
-```release-note:enhancement
-resource/aws_elasticache_replication_group: Add `effective_durability` attribute
-```
