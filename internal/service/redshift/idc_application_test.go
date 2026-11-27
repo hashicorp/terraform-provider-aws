@@ -12,6 +12,7 @@ import (
 	awstypes "github.com/aws/aws-sdk-go-v2/service/redshift/types"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-testing/compare"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -90,10 +91,11 @@ func TestAccRedshiftIDCApplication_disappears(t *testing.T) {
 	})
 }
 
-func TestAccRedshiftIDCApplication_authorizedTokenIssuerList(t *testing.T) {
+func TestAccRedshiftIDCApplication_AuthorizedTokenIssuer_single(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_redshift_idc_application.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	domain := acctest.RandomDomainName(t)
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckSSOAdminInstances(ctx, t) },
@@ -102,15 +104,26 @@ func TestAccRedshiftIDCApplication_authorizedTokenIssuerList(t *testing.T) {
 		CheckDestroy:             testAccCheckIDCApplicationDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccIdcApplicationConfig_authorizedTokenIssuerList(rName),
+				Config: testAccIdcApplicationConfig_authorizedTokenIssuer_single(rName, domain),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIDCApplicationExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "redshift_idc_application_name", rName),
-					resource.TestCheckResourceAttr(resourceName, "authorized_token_issuer.#", "1"),
-					resource.TestCheckResourceAttrPair(resourceName, "authorized_token_issuer.0.trusted_token_issuer_arn", "aws_ssoadmin_trusted_token_issuer.test", names.AttrARN),
-					resource.TestCheckResourceAttr(resourceName, "authorized_token_issuer.0.authorized_audiences_list.#", "1"),
-					resource.TestCheckResourceAttr(resourceName, "authorized_token_issuer.0.authorized_audiences_list.0", names.AttrClientID),
 				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("authorized_token_issuer"), knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.ObjectExact(map[string]knownvalue.Check{
+							"authorized_audiences_list": knownvalue.ListExact([]knownvalue.Check{
+								knownvalue.StringExact("client_id"), // nosemgrep:ci.literal-client_id-string-constant
+							}),
+							"trusted_token_issuer_arn": knownvalue.NotNull(),
+						}),
+					})),
+					statecheck.CompareValuePairs(
+						resourceName, tfjsonpath.New("authorized_token_issuer").AtSliceIndex(0).AtMapKey("trusted_token_issuer_arn"),
+						"aws_ssoadmin_trusted_token_issuer.test", tfjsonpath.New(names.AttrARN),
+						compare.ValuesSame(),
+					),
+				},
 			},
 			{
 				ResourceName:                         resourceName,
@@ -432,8 +445,20 @@ resource "aws_redshift_idc_application" "test" {
 `, rName))
 }
 
-func testAccIdcApplicationConfig_authorizedTokenIssuerList(rName string) string {
+func testAccIdcApplicationConfig_authorizedTokenIssuer_single(rName, domain string) string {
 	return acctest.ConfigCompose(testAccIdcApplicationConfig_baseIAMRole(rName), fmt.Sprintf(`
+resource "aws_redshift_idc_application" "test" {
+  iam_role_arn                  = aws_iam_role.test.arn
+  idc_display_name              = %[1]q
+  idc_instance_arn              = tolist(data.aws_ssoadmin_instances.test.arns)[0]
+  redshift_idc_application_name = %[1]q
+
+  authorized_token_issuer {
+    authorized_audiences_list = ["client_id"]
+    trusted_token_issuer_arn  = aws_ssoadmin_trusted_token_issuer.test.arn
+  }
+}
+
 resource "aws_ssoadmin_trusted_token_issuer" "test" {
   name                      = %[1]q
   instance_arn              = tolist(data.aws_ssoadmin_instances.test.arns)[0]
@@ -443,25 +468,14 @@ resource "aws_ssoadmin_trusted_token_issuer" "test" {
     oidc_jwt_configuration {
       claim_attribute_path          = "email"
       identity_store_attribute_path = "emails.value"
-      issuer_url                    = "https://example.com"
+      issuer_url                    = "https://%[2]s"
       jwks_retrieval_option         = "OPEN_ID_DISCOVERY"
     }
   }
 }
 
 data "aws_ssoadmin_instances" "test" {}
-
-resource "aws_redshift_idc_application" "test" {
-  authorized_token_issuer {
-    authorized_audiences_list = ["client_id"]
-    trusted_token_issuer_arn  = aws_ssoadmin_trusted_token_issuer.test.arn
-  }
-  iam_role_arn                  = aws_iam_role.test.arn
-  idc_display_name              = %[1]q
-  idc_instance_arn              = tolist(data.aws_ssoadmin_instances.test.arns)[0]
-  redshift_idc_application_name = %[1]q
-}
-`, rName))
+`, rName, domain))
 }
 
 func testAccIdcApplicationConfig_serviceIntegrationsLakeFormation(rName string) string {
