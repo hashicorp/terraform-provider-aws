@@ -1,0 +1,123 @@
+# Copyright IBM Corp. 2014, 2026
+# "SPDX-License-Identifier: MPL-2.0"
+
+# Slack token rotation: access tokens expire after 12 hours and each refresh
+# token is single-use. This is the ONLY workflow that may refresh the token;
+# all other workflows read SLACK_BOT_TOKEN. Refreshing elsewhere would revoke
+# the refresh token stored here and break rotation.
+
+name: Slack Token Rotation
+
+on:
+  schedule:
+    # Every 6 hours. Do not run more often: Slack keeps at most 2 active
+    # access tokens, so faster rotation revokes tokens still in use.
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: slack-token-rotation
+  cancel-in-progress: false
+
+jobs:
+  rotate:
+    name: Rotate Slack Bot Token
+    if: github.repository == 'hashicorp/terraform-provider-aws'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Rotation Is Configured
+        id: check
+        env:
+          REFRESH_TOKEN: ${{ secrets.SLACK_REFRESH_TOKEN }}
+        run: |
+          if [[ -z "$REFRESH_TOKEN" ]]; then
+            echo "::notice::SLACK_REFRESH_TOKEN is not set; skipping rotation."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        if: steps.check.outputs.configured == 'true'
+        id: app-token
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PEM }}
+          # Scope this token to secrets only, regardless of the app's other permissions.
+          permission-secrets: write
+
+      - name: Refresh and Store Slack Tokens
+        if: steps.check.outputs.configured == 'true'
+        env:
+          CLIENT_ID: ${{ secrets.SLACK_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.SLACK_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.SLACK_REFRESH_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+
+          # Build the request body from env vars so credentials never appear in process arguments.
+          body=$(jq -rn '"client_id=\(env.CLIENT_ID|@uri)&client_secret=\(env.CLIENT_SECRET|@uri)&grant_type=refresh_token&refresh_token=\(env.REFRESH_TOKEN|@uri)"')
+          response=$(curl --silent --show-error --fail --retry 3 --data @- https://slack.com/api/oauth.v2.access <<<"$body")
+
+          if [[ "$(jq -r '.ok' <<<"$response")" != "true" ]]; then
+            echo "::error::Slack token refresh failed: $(jq -r '.error // "unknown error"' <<<"$response")"
+            exit 1
+          fi
+
+          access_token=$(jq -r '.access_token // empty' <<<"$response")
+          refresh_token=$(jq -r '.refresh_token // empty' <<<"$response")
+
+          if [[ -z "$access_token" || -z "$refresh_token" ]]; then
+            echo "::error::Slack token refresh response did not include both tokens."
+            exit 1
+          fi
+
+          echo "::add-mask::$access_token"
+          echo "::add-mask::$refresh_token"
+
+          store_secret() {
+            local attempt
+            for attempt in 1 2 3; do
+              if printf '%s' "$2" | gh secret set "$1" --repo "$GITHUB_REPOSITORY"; then
+                return 0
+              fi
+              echo "::warning::Failed to store $1 (attempt ${attempt}); retrying..."
+              sleep 10
+            done
+            return 1
+          }
+
+          # Store the refresh token first: Slack revokes the previous one shortly after use.
+          store_secret SLACK_REFRESH_TOKEN "$refresh_token"
+          store_secret SLACK_BOT_TOKEN "$access_token"
+
+          echo "Slack tokens rotated; new access token expires in $(jq -r '.expires_in' <<<"$response") seconds."
+
+  notify-failure:
+    name: Alert on Rotation Failure
+    needs: rotate
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write # required to open or update the rotation failure issue
+    steps:
+      # Slack itself may be unusable when rotation fails, so alert via a GitHub issue.
+      - name: Open or Update Failure Issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "Slack bot token rotation failed"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body=$(printf '%s\n\n%s\n\n%s' \
+            "The Slack token rotation workflow failed: ${RUN_URL}" \
+            "Slack access tokens expire 12 hours after the last successful rotation. Re-run the workflow. If it fails with invalid_refresh_token, reinstall the Slack app to issue a new token pair and update the SLACK_REFRESH_TOKEN and SLACK_BOT_TOKEN secrets." \
+            "Close this issue once rotation succeeds.")
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"${TITLE}\" in:title" --json number --jq '.[0].number // empty')
+          if [[ -n "$existing" ]]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$body"
+          fi
