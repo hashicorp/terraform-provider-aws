@@ -17,7 +17,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	sdkschema "github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
@@ -789,10 +788,15 @@ func (w *wrappedResource) ImportState(ctx context.Context, request resource.Impo
 			return
 		}
 
-		// An import carries no configuration, so the resource is imported from the provider's own account.
+		// An import carries no configuration. The resource is imported from the account the import names,
+		// or from the provider's own account.
+		account := importAccount(&request, response.State)
+		if ctx, account = withAccount(ctx, account, w.meta, &response.Diagnostics); response.Diagnostics.HasError() {
+			return
+		}
 		outer := response.State
 		stripAccount(ctx, &response.State, &response.Diagnostics)
-		defer restoreAccount(ctx, &response.State, outer, tftypes.Value{}, &response.Diagnostics)
+		defer restoreAccount(ctx, &response.State, outer, account, &response.Diagnostics)
 
 		ctx = importer.Context(ctx, w.meta)
 		interceptedHandler(w.interceptors.resourceImportState(), v.ImportState, resourceImportStateHasError, w.meta)(ctx, request, response)

@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
 	"github.com/hashicorp/terraform-provider-aws/internal/verify"
+	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 const attrAccount = "account"
@@ -79,6 +80,25 @@ func bootstrapAccount(ctx context.Context, getAttribute getAttributeFunc, meta a
 	}
 
 	return ctx, nil
+}
+
+// importAccount wraps a resource's importer: an import that names an account imports from that account.
+// The account is the "@<account ID>" suffix of the import ID or the account_id of the import identity.
+func importAccount(f schema.StateContextFunc) schema.StateContextFunc {
+	return func(ctx context.Context, d *schema.ResourceData, meta any) ([]*schema.ResourceData, error) {
+		accountID, id := conns.ImportAccountID(d.Id())
+		if v, err := d.Identity(); err == nil && accountID == "" {
+			accountID, _ = v.Get(names.AttrAccountID).(string)
+		}
+		if accountID != "" {
+			d.SetId(id)
+			if err := d.Set(attrAccount, accountID); err != nil {
+				return nil, err
+			}
+		}
+
+		return f(ctx, d, meta)
+	}
 }
 
 // defaultAccount plans a new resource without an account in the provider's own account.

@@ -17,6 +17,7 @@ Resources, data sources and ephemeral resources accept an optional top-level `ac
 - [How the provider reaches an account](#how-the-provider-reaches-an-account)
 - [How `account` works](#how-account-works)
 - [Migrating from one provider configuration per account](#migrating-from-one-provider-configuration-per-account)
+- [Importing](#importing)
 - [Resources without `account`](#resources-without-account)
 - [Limitations](#limitations)
 
@@ -108,6 +109,28 @@ Because the account is recorded in state, resources that were created by a provi
 
 A data source reads from the account in its configuration, not from one recorded earlier. Without `account` it reads from the provider's own account.
 
+## Importing
+
+An import names the account of the resource in one of two ways. Without one, the resource is imported from the provider's own account.
+
+* An `@<account ID>` suffix of the import ID, before or after any `@<region>` suffix. This also applies to a resource that is imported by its ARN: the account in an ARN is not always the account the resource is managed in.
+* `account_id` in the `identity` of an `import` block, for a resource whose identity has `account_id`. A resource whose identity is its ARN uses the import ID with the suffix, also in place of an `identity` that `terraform query` generated for a resource in another account.
+
+An import ID that itself ends in `@` and 12 digits needs the account suffix as well, also for the provider's own account.
+
+```terraform
+import {
+  to = aws_ssm_parameter.example
+  id = "example@222222222222"
+}
+```
+
+```console
+% terraform import aws_vpc.example vpc-0123456789abcdef0@eu-west-1@222222222222
+```
+
+~> **NOTE:** An import that does not name the account imports the object of that name in the provider's own account, also when the resource's configuration sets `account`. Terraform then plans to replace the imported object, which destroys it. Check the plan of an import before applying it.
+
 ## Resources without `account`
 
 The following already have a top-level `account` attribute with another meaning, and the argument has not been added to them:
@@ -118,7 +141,6 @@ The following already have a top-level `account` attribute with another meaning,
 
 ## Limitations
 
-* `terraform import` and `import` blocks import from the provider's own account. An import into a resource that sets `account` to another account imports the object of that name in the provider's account and then plans its replacement. To import a resource in another account, use a provider configuration for that account.
 * While `account` is not yet known, planning uses the provider's own account. The few resources that call AWS while planning may fail to plan a new resource until the account is known.
 * Ephemeral resources are renewed and closed with the provider's credentials.
 * Tag policy enforcement uses the required tags of the provider's account.

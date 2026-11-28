@@ -84,6 +84,20 @@ func TestAccProvider_Account_other(t *testing.T) {
 				),
 			},
 			{
+				// A Plugin SDK v2 resource is imported from the account that the import ID names.
+				ResourceName:      "aws_ssm_parameter.test",
+				ImportState:       true,
+				ImportStateId:     rName + "@" + accountID,
+				ImportStateVerify: true,
+			},
+			{
+				// And so is a Plugin Framework resource.
+				ResourceName:      "aws_vpc_security_group_ingress_rule.test",
+				ImportState:       true,
+				ImportStateIdFunc: acctest.AttrsImportStateIdFunc("aws_vpc_security_group_ingress_rule.test", "@", "id", "account"),
+				ImportStateVerify: true,
+			},
+			{
 				// Another session name is another role session, and no change to any resource.
 				Config: testAccProviderConfig_account(rName, accountID, roleName, "session_name = \"tf-acc-test\""),
 				ConfigPlanChecks: resource.ConfigPlanChecks{

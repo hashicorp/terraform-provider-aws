@@ -9,12 +9,14 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/credentials/stscreds"
 	"github.com/aws/aws-sdk-go-v2/service/sts"
 	ststypes "github.com/aws/aws-sdk-go-v2/service/sts/types"
 	awsbase "github.com/hashicorp/aws-sdk-go-base/v2"
+	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -46,6 +48,15 @@ func accountRoles(blocks []AccountRole) (map[string]*AccountRole, error) {
 		}
 	}
 	return m, nil
+}
+
+// ImportAccountID returns the AWS account that an import ID names, if any, and the import ID without it.
+// An import ID optionally ends with "@<account ID>", before or after any "@<region>".
+func ImportAccountID(id string) (accountID, importID string) {
+	if m := regexache.MustCompile(`^(.+?)@(\d{12})((?:@` + inttypes.CanonicalRegionPatternNoAnchors + `)?)$`).FindStringSubmatch(id); m != nil {
+		return m[2], m[1] + m[3]
+	}
+	return "", id
 }
 
 // WithOverrideAccount records a per-resource AWS account on the resource's context.

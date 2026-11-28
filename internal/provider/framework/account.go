@@ -26,6 +26,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	fwvalidators "github.com/hashicorp/terraform-provider-aws/internal/framework/validators"
+	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 const (
@@ -230,6 +231,32 @@ func withAccount(ctx context.Context, account tftypes.Value, c *conns.AWSClient,
 	}
 
 	return ctx, account
+}
+
+// importAccount returns the account that an import names, as an account attribute value, and removes it from the import ID.
+// The account is the "@<account ID>" suffix of the import ID or the account_id of the import identity.
+// It returns a zero value if there is none.
+func importAccount(request *resource.ImportStateRequest, state tfsdk.State) tftypes.Value {
+	var account tftypes.Value
+	if s, ok := state.Schema.(rschema.Schema); !ok {
+		return account
+	} else if _, ok := withoutInjectedAccount(s.Attributes); !ok {
+		return account
+	}
+
+	v, id := conns.ImportAccountID(request.ID)
+	request.ID = id
+	if v == "" && request.Identity != nil {
+		var m map[string]tftypes.Value
+		if err := request.Identity.Raw.As(&m); err == nil {
+			v = accountID(m[names.AttrAccountID])
+		}
+	}
+	if v != "" {
+		account = tftypes.NewValue(tftypes.String, v)
+	}
+
+	return account
 }
 
 // requiresReplaceIfAccountChanges forces resource replacement if the resource's account changes.
