@@ -119,6 +119,7 @@ resource "aws_lex_intent" "order_flowers_intent" {
 
 This resource supports the following arguments:
 
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `conclusion_statement` - (Optional) Statement that you want Amazon Lex to convey to the user after the intent is successfully fulfilled by the Lambda function. This element is relevant only if you provide a Lambda function in the `fulfillment_activity`. If you return the intent to the client application, you can't specify this element. The `follow_up_prompt` and `conclusion_statement` are mutually exclusive. You can specify only one. Attributes are documented under [`conclusion_statement`, `rejection_statement`](#conclusion_statement-and-rejection_statement-block).
 * `confirmation_prompt` - (Optional) Prompts the user to confirm the intent. This question should have a yes or no answer. You must provide both the `rejection_statement` and `confirmation_prompt`, or neither. Attributes are documented under [`confirmation_prompt`, `prompt`, `value_elicitation_prompt`](#confirmation_prompt-prompt-and-value_elicitation_prompt-block).
 * `create_version` - (Optional) Whether to create a new intent version when the initial resource is created and on each update. Defaults to `false`.

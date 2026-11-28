@@ -29,6 +29,7 @@ resource "aws_lexv2models_bot_version" "test" {
 
 This resource supports the following arguments:
 
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `bot_id` - (Required) Identifier of the bot to create the version for.
 * `description` - (Optional) Description of the version. Use the description to help identify the version in lists.
 * `locale_specification` - (Required) Locales that Amazon Lex adds to this version. You can choose the draft version or any other previously published version for each locale. When you specify a source version, the locale data is copied from the source version to the new version. See [`locale_specification`](#locale_specification-block).

@@ -32,6 +32,7 @@ resource "aws_licensemanager_grant" "test" {
 
 This resource supports the following arguments:
 
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `allowed_operations` - (Required) List of the allowed operations for the grant. This is a subset of the allowed operations on the license.
 * `license_arn` - (Required) ARN of the license to grant.
 * `name` - (Required) Name of the grant.

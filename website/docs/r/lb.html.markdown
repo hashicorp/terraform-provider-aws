@@ -98,6 +98,7 @@ resource "aws_lb" "example" {
 This resource supports the following arguments:
 
 * `access_logs` - (Optional) Access Logs block. See below.
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `client_keep_alive` - (Optional) Client keep alive value in seconds. The valid range is 60-604800 seconds. The default is 3600 seconds.
 * `connection_logs` - (Optional) Connection Logs block. See below. Only valid for Load Balancers of type `application`.
 * `customer_owned_ipv4_pool` - (Optional) ID of the customer owned ipv4 pool to use for this load balancer.

@@ -37,6 +37,7 @@ resource "aws_lb_cookie_stickiness_policy" "foo" {
 
 This resource supports the following arguments:
 
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `cookie_expiration_period` - (Optional) Time period after which the session cookie should be considered stale, expressed in seconds.
 * `lb_port` - (Required) Load balancer port to which the policy should be applied. This must be an active listener on the load balancer.
 * `load_balancer` - (Required) Load balancer to which the policy should be attached.

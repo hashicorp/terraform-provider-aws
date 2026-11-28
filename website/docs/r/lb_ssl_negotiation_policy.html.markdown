@@ -76,6 +76,7 @@ To set your attributes, please see the [AWS Elastic Load Balancing Developer Gui
 
 This resource supports the following arguments:
 
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `attribute` - (Optional) SSL Negotiation policy attribute. See [`attribute` Block](#attribute-block) for details.
 * `lb_port` - (Required) Load balancer port to which the policy should be applied. This must be an active listener on the load balancer.
 * `load_balancer` - (Required) Load balancer to which the policy should be attached.

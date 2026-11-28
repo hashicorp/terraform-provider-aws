@@ -42,6 +42,7 @@ resource "aws_lb_listener" "example" {
 
 This resource supports the following arguments:
 
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `ca_certificates_bundle_s3_bucket` - (Required) S3 Bucket name holding the client certificate CA bundle.
 * `ca_certificates_bundle_s3_key` - (Required) S3 object key holding the client certificate CA bundle.
 * `ca_certificates_bundle_s3_object_version` - (Optional) Version ID of CA bundle S3 bucket object, if versioned, defaults to latest if omitted.
