@@ -141,3 +141,35 @@ func TestClientAccountIDWithOverride(t *testing.T) {
 		t.Errorf("effectiveConfig for the provider's account = %v, %q, %v, want the provider's configuration", cfg, key, err)
 	}
 }
+
+func TestImportAccountID(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]struct {
+		id            string
+		wantAccountID string
+		wantID        string
+	}{
+		"no account":          {id: "name", wantID: "name"},
+		"account":             {id: "name@222222222222", wantAccountID: "222222222222", wantID: "name"},
+		"account then region": {id: "name@222222222222@eu-west-1", wantAccountID: "222222222222", wantID: "name@eu-west-1"}, //lintignore:AWSAT003
+		"region then account": {id: "name@eu-west-1@222222222222", wantAccountID: "222222222222", wantID: "name@eu-west-1"}, //lintignore:AWSAT003
+		"region only":         {id: "name@eu-west-1", wantID: "name@eu-west-1"},                                             //lintignore:AWSAT003
+		"not an account ID":   {id: "name@22222222222", wantID: "name@22222222222"},
+		"ID with an at sign":  {id: "a@b@222222222222", wantAccountID: "222222222222", wantID: "a@b"},
+		"account only":        {id: "@222222222222", wantID: "@222222222222"},
+		"ARN":                 {id: "arn:aws:sns:eu-west-1:222222222222:topic", wantID: "arn:aws:sns:eu-west-1:222222222222:topic"},                                             //lintignore:AWSAT003,AWSAT005
+		"ARN with an account": {id: "arn:aws:sns:eu-west-1:222222222222:topic@222222222222", wantAccountID: "222222222222", wantID: "arn:aws:sns:eu-west-1:222222222222:topic"}, //lintignore:AWSAT003,AWSAT005
+	}
+
+	for name, tc := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			accountID, id := ImportAccountID(tc.id)
+			if accountID != tc.wantAccountID || id != tc.wantID {
+				t.Errorf("ImportAccountID(%q) = %q, %q, want %q, %q", tc.id, accountID, id, tc.wantAccountID, tc.wantID)
+			}
+		})
+	}
+}

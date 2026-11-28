@@ -846,6 +846,9 @@ func (p *sdkProvider) initialize(ctx context.Context) (map[string]conns.ServiceP
 				typeName:     typeName,
 			}
 			wrapResource(r, opts)
+			if hasAccount && r.Importer != nil && r.Importer.StateContext != nil {
+				r.Importer.StateContext = importAccount(r.Importer.StateContext)
+			}
 			p.provider.ResourcesMap[typeName] = r
 		}
 	}
