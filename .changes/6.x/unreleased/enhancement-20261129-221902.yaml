@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-11-29T22:19:02.873510+01:00
+custom:
+    Body: Allow in-place update of `resource_config_dns_resolution`
+    Impact: resource/aws_vpclattice_resource_gateway

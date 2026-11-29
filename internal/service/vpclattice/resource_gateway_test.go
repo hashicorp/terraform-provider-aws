@@ -311,7 +311,7 @@ func TestAccVPCLatticeResourceGateway_resourceConfigDNSResolution(t *testing.T) 
 				Config: testAccResourceGatewayConfig_resourceConfigDNSResolution(rName, string(awstypes.ResourceConfigDnsResolutionPublic)),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionDestroyBeforeCreate),
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
 					},
 				},
 				Check: resource.ComposeTestCheckFunc(
@@ -321,6 +321,65 @@ func TestAccVPCLatticeResourceGateway_resourceConfigDNSResolution(t *testing.T) 
 					resource.TestCheckResourceAttr(resourceName, names.AttrStatus, "ACTIVE"),
 					resource.TestCheckResourceAttr(resourceName, "subnet_ids.#", "1"),
 					acctest.MatchResourceAttrRegionalARN(ctx, resourceName, names.AttrARN, "vpc-lattice", regexache.MustCompile(`resourcegateway/rgw-.+`)),
+				),
+			},
+			{
+				Config: testAccResourceGatewayConfig_resourceConfigDNSResolution(rName, string(awstypes.ResourceConfigDnsResolutionInVpc)),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckResourceGatewayExists(ctx, t, resourceName, &resourcegateway),
+					resource.TestCheckResourceAttr(resourceName, "resource_config_dns_resolution", string(awstypes.ResourceConfigDnsResolutionInVpc)),
+					resource.TestCheckResourceAttr(resourceName, names.AttrStatus, "ACTIVE"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccVPCLatticeResourceGateway_resourceConfigDNSResolutionAndSecurityGroups(t *testing.T) {
+	ctx := acctest.Context(t)
+	var resourcegateway vpclattice.GetResourceGatewayOutput
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_vpclattice_resource_gateway.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.VPCLatticeEndpointID)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.VPCLatticeServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckResourceGatewayDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccResourceGatewayConfig_resourceConfigDNSResolutionAndSecurityGroups(rName, string(awstypes.ResourceConfigDnsResolutionPublic), "aws_security_group.test.id"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckResourceGatewayExists(ctx, t, resourceName, &resourcegateway),
+					resource.TestCheckResourceAttr(resourceName, "resource_config_dns_resolution", string(awstypes.ResourceConfigDnsResolutionPublic)),
+					resource.TestCheckResourceAttr(resourceName, "security_group_ids.#", "1"),
+				),
+			},
+			{
+				Config: testAccResourceGatewayConfig_resourceConfigDNSResolutionAndSecurityGroups(rName, string(awstypes.ResourceConfigDnsResolutionInVpc), "aws_security_group.test.id, aws_security_group.test2.id"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckResourceGatewayExists(ctx, t, resourceName, &resourcegateway),
+					resource.TestCheckResourceAttr(resourceName, "resource_config_dns_resolution", string(awstypes.ResourceConfigDnsResolutionInVpc)),
+					resource.TestCheckResourceAttr(resourceName, "security_group_ids.#", "2"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrStatus, "ACTIVE"),
 				),
 			},
 		},
@@ -541,4 +600,22 @@ resource "aws_vpclattice_resource_gateway" "test" {
   resource_config_dns_resolution = %[2]q
 }
 `, rName, dnsResolution))
+}
+
+func testAccResourceGatewayConfig_resourceConfigDNSResolutionAndSecurityGroups(rName, dnsResolution, securityGroupIDs string) string {
+	return acctest.ConfigCompose(testAccResourceGatewayConfig_base(rName), fmt.Sprintf(`
+resource "aws_security_group" "test2" {
+  vpc_id = aws_vpc.test.id
+}
+
+resource "aws_vpclattice_resource_gateway" "test" {
+  name               = %[1]q
+  vpc_id             = aws_vpc.test.id
+  security_group_ids = [%[3]s]
+  subnet_ids         = [aws_subnet.test.id]
+  ip_address_type    = "IPV4"
+
+  resource_config_dns_resolution = %[2]q
+}
+`, rName, dnsResolution, securityGroupIDs))
 }
