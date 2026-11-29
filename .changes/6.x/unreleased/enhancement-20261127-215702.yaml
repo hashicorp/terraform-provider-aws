@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-11-27T21:57:02.326852+01:00
+custom:
+    Body: Allow in-place update of `private_dns_enabled` and `dns_options` for `Resource` and `ServiceNetwork` endpoints
+    Impact: resource/aws_vpc_endpoint
