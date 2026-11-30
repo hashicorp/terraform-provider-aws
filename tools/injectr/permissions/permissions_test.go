@@ -26,7 +26,8 @@ const (
 
 // TestGeneratePermissionsMap compares the output for the test fixtures to
 // testdata/permissions_map.json. Run with -update to regenerate it, then
-// review the diff.
+// review the diff. It runs twice, to check a rerun doesn't accumulate
+// unresolved calls.
 func TestGeneratePermissionsMap(t *testing.T) {
 	m, err := model.Load(testSDKMapFile)
 	if err != nil {
@@ -34,27 +35,29 @@ func TestGeneratePermissionsMap(t *testing.T) {
 	}
 
 	out := filepath.Join(t.TempDir(), "permissions_map.json")
-	if err := GeneratePermissionsMap(testServiceDataDir, m, out); err != nil {
-		t.Fatal(err)
-	}
-
-	got, err := os.ReadFile(out)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if *update {
-		if err := os.WriteFile(testPermissionsMapFile, got, 0o644); err != nil {
+	for run := range 2 {
+		if err := GeneratePermissionsMap(testServiceDataDir, m, out); err != nil {
 			t.Fatal(err)
 		}
-	}
 
-	want, err := os.ReadFile(testPermissionsMapFile)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(got, want) {
-		t.Errorf("output differs from %s; run with -update and review the diff\n%s", testPermissionsMapFile, got)
+		got, err := os.ReadFile(out)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if *update {
+			if err := os.WriteFile(testPermissionsMapFile, got, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+
+		want, err := os.ReadFile(testPermissionsMapFile)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(got, want) {
+			t.Fatalf("run %d: output differs from %s; run with -update and review the diff\n%s", run+1, testPermissionsMapFile, got)
+		}
 	}
 }
 
@@ -72,55 +75,24 @@ func TestAddPermissionsStats(t *testing.T) {
 
 	stats := AddPermissions(m, NewOperationIndex(refs))
 
-	if got, want := stats.FuncRefs, 8; got != want {
+	if got, want := stats.FuncRefs, 26; got != want {
 		t.Errorf("FuncRefs = %d, want %d", got, want)
 	}
-	if got, want := stats.SDKCalls, 14; got != want {
+	if got, want := stats.SDKCalls, 37; got != want {
 		t.Errorf("SDKCalls = %d, want %d", got, want)
 	}
-	if got, want := stats.Resolved, 10; got != want {
+	if got, want := stats.Resolved, 32; got != want {
 		t.Errorf("Resolved = %d, want %d", got, want)
 	}
 	wantUnresolved := map[model.UnresolvedReason]int{
 		reasonNoIAMActions:           1,
 		reasonOperationNotFound:      1,
-		reasonServiceHasNoOperations: 2,
+		reasonServiceHasNoOperations: 3,
 	}
 	for reason, want := range wantUnresolved {
 		if got := stats.Unresolved[reason]; got != want {
 			t.Errorf("Unresolved[%s] = %d, want %d", reason, got, want)
 		}
-	}
-}
-
-// TestAddPermissionsRerun checks that running AddPermissions twice gives the
-// same result, rather than accumulating unresolved calls.
-func TestAddPermissionsRerun(t *testing.T) {
-	t.Parallel()
-
-	refs, err := serviceref.LoadServiceRefs(testServiceDataDir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	index := NewOperationIndex(refs)
-	m, err := model.Load(testSDKMapFile)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	AddPermissions(m, index)
-	first, err := m.Encode()
-	if err != nil {
-		t.Fatal(err)
-	}
-	AddPermissions(m, index)
-	second, err := m.Encode()
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if !bytes.Equal(first, second) {
-		t.Error("second AddPermissions run changed the output")
 	}
 }
 

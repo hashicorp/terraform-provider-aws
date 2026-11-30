@@ -1,0 +1,11 @@
+{
+  "Name": "sso",
+  "ServiceName": "AWS IAM Identity Center",
+  "Version": "v1.5",
+  "Operations": [
+    {"Name": "CreatePermissionSet", "AuthorizedActions": [{"Name": "CreatePermissionSet", "Service": "sso"}, {"Name": "TagResource", "Service": "sso"}], "SDK": [{"Name": "sso-admin", "Method": "create_permission_set", "Package": "Boto3"}]},
+    {"Name": "DeletePermissionSet", "AuthorizedActions": [{"Name": "DeletePermissionSet", "Service": "sso"}], "SDK": [{"Name": "sso-admin", "Method": "delete_permission_set", "Package": "Boto3"}]},
+    {"Name": "DescribePermissionSet", "AuthorizedActions": [{"Name": "DescribePermissionSet", "Service": "sso"}, {"Name": "GetPermissionSet", "Service": "sso"}], "SDK": [{"Name": "sso-admin", "Method": "describe_permission_set", "Package": "Boto3"}]},
+    {"Name": "ListPermissionSets", "AuthorizedActions": [{"Name": "ListPermissionSets", "Service": "sso"}], "SDK": [{"Name": "sso-admin", "Method": "list_permission_sets", "Package": "Boto3"}]}
+  ]
+}
