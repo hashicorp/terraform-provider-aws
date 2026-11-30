@@ -7,9 +7,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"testing"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/redshift/types"
+	"github.com/aws/aws-sdk-go-v2/service/ssoadmin"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-testing/compare"
@@ -155,6 +158,7 @@ func TestAccRedshiftIDCApplication_ServiceIntegrations_lakeFormation(t *testing.
 					resource.TestCheckResourceAttr(resourceName, "service_integration.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "service_integration.0.lake_formation.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "service_integration.0.lake_formation.0.lake_formation_query.0.authorization", "Enabled"),
+					testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, "lakeformation:query"),
 				),
 			},
 			{
@@ -187,6 +191,7 @@ func TestAccRedshiftIDCApplication_ServiceIntegrations_redshift(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "service_integration.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "service_integration.0.redshift.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "service_integration.0.redshift.0.connect.0.authorization", "Enabled"),
+					testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, "redshift:connect"),
 				),
 			},
 			{
@@ -219,6 +224,7 @@ func TestAccRedshiftIDCApplication_ServiceIntegrations_s3AccessGrants(t *testing
 					resource.TestCheckResourceAttr(resourceName, "service_integration.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "service_integration.0.s3_access_grants.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "service_integration.0.s3_access_grants.0.read_write_access.0.authorization", "Enabled"),
+					testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, "s3:access_grants:read_write"),
 				),
 			},
 			{
@@ -248,6 +254,7 @@ func TestAccRedshiftIDCApplication_ServiceIntegrations_multiple(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIDCApplicationExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "redshift_idc_application_name", rName),
+					testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, "redshift:connect", "s3:access_grants:read_write"),
 				),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("service_integration"), knownvalue.SetExact([]knownvalue.Check{
@@ -327,6 +334,42 @@ func TestAccRedshiftIDCApplication_tags(t *testing.T) {
 			},
 		},
 	})
+}
+
+// testAccCheckIDCApplicationAccessScopes verifies the access scopes on the IAM Identity Center
+// managed application, which Redshift configures from the `service_integration` blocks.
+func testAccCheckIDCApplicationAccessScopes(ctx context.Context, t *testing.T, name string, expected ...string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		rs, ok := s.RootModule().Resources[name]
+		if !ok {
+			return fmt.Errorf("not found: %s", name)
+		}
+
+		conn := acctest.ProviderMeta(ctx, t).SSOAdminClient(ctx)
+
+		input := ssoadmin.ListApplicationAccessScopesInput{
+			ApplicationArn: aws.String(rs.Primary.Attributes["idc_managed_application_arn"]),
+		}
+		var actual []string
+		pages := ssoadmin.NewListApplicationAccessScopesPaginator(conn, &input)
+		for pages.HasMorePages() {
+			page, err := pages.NextPage(ctx)
+			if err != nil {
+				return err
+			}
+			for _, v := range page.Scopes {
+				actual = append(actual, aws.ToString(v.Scope))
+			}
+		}
+
+		slices.Sort(actual)
+		expected = slices.Sorted(slices.Values(expected))
+		if !slices.Equal(actual, expected) {
+			return fmt.Errorf("IAM Identity Center application access scopes: expected %q, got %q", expected, actual)
+		}
+
+		return nil
+	}
 }
 
 func testAccCheckIDCApplicationDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
@@ -569,8 +612,6 @@ resource "aws_redshift_idc_application" "test" {
 
 func testAccIdcApplicationConfig_tags(rName, tagKey1, tagValue1 string) string {
 	return acctest.ConfigCompose(testAccIdcApplicationConfig_baseIAMRole(rName), fmt.Sprintf(`
-
-
 data "aws_ssoadmin_instances" "test" {}
 
 resource "aws_redshift_idc_application" "test" {

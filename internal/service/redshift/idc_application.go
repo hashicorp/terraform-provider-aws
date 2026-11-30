@@ -8,9 +8,12 @@ package redshift
 import (
 	"context"
 	"errors"
+	"time"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/redshift"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/redshift/types"
+	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -31,7 +34,13 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
+	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
+)
+
+const (
+	idcApplicationRetryTimeout        = 5 * time.Minute
+	idcApplicationRateExceededMessage = "Rate exceeded"
 )
 
 // @FrameworkResource("aws_redshift_idc_application", name="IDC Application")
@@ -232,17 +241,13 @@ func (r *idcApplicationResource) Create(ctx context.Context, req resource.Create
 		return
 	}
 
-	out, err := conn.CreateRedshiftIdcApplication(ctx, &input)
+	app, err := createIDCApplication(ctx, conn, &input)
 	if err != nil {
 		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, plan.RedshiftIDCApplicationName.String())
 		return
 	}
-	if out == nil || out.RedshiftIdcApplication == nil {
-		smerr.AddError(ctx, &resp.Diagnostics, errors.New("empty output"), smerr.ID, plan.RedshiftIDCApplicationName.String())
-		return
-	}
 
-	smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Flatten(ctx, out.RedshiftIdcApplication, &plan))
+	smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Flatten(ctx, app, &plan))
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -258,7 +263,7 @@ func (r *idcApplicationResource) Read(ctx context.Context, req resource.ReadRequ
 		return
 	}
 
-	out, err := findRedshiftIDCApplicationByARN(ctx, conn, state.RedshiftIDCApplicationARN.ValueString())
+	out, err := readIDCApplication(ctx, conn, state.RedshiftIDCApplicationARN.ValueString())
 	if retry.NotFound(err) {
 		resp.Diagnostics.Append(fwdiag.NewResourceNotFoundWarningDiagnostic(err))
 		resp.State.RemoveResource(ctx)
@@ -302,17 +307,13 @@ func (r *idcApplicationResource) Update(ctx context.Context, req resource.Update
 			return
 		}
 
-		out, err := conn.ModifyRedshiftIdcApplication(ctx, &input)
+		app, err := modifyIDCApplication(ctx, conn, &input)
 		if err != nil {
 			smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, plan.RedshiftIDCApplicationName.String())
 			return
 		}
-		if out == nil || out.RedshiftIdcApplication == nil {
-			smerr.AddError(ctx, &resp.Diagnostics, errors.New("empty output"), smerr.ID, plan.RedshiftIDCApplicationARN.String())
-			return
-		}
 
-		smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Flatten(ctx, out.RedshiftIdcApplication, &plan))
+		smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Flatten(ctx, app, &plan))
 		if resp.Diagnostics.HasError() {
 			return
 		}
@@ -330,16 +331,8 @@ func (r *idcApplicationResource) Delete(ctx context.Context, req resource.Delete
 		return
 	}
 
-	input := redshift.DeleteRedshiftIdcApplicationInput{
-		RedshiftIdcApplicationArn: state.RedshiftIDCApplicationARN.ValueStringPointer(),
-	}
-
-	_, err := conn.DeleteRedshiftIdcApplication(ctx, &input)
+	err := deleteIDCApplication(ctx, conn, state.RedshiftIDCApplicationARN.ValueString())
 	if err != nil {
-		if errs.IsA[*awstypes.RedshiftIdcApplicationNotExistsFault](err) {
-			return
-		}
-
 		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, state.RedshiftIDCApplicationName.String())
 		return
 	}
@@ -347,6 +340,105 @@ func (r *idcApplicationResource) Delete(ctx context.Context, req resource.Delete
 
 func (r *idcApplicationResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	resource.ImportStatePassthroughID(ctx, path.Root("redshift_idc_application_arn"), req, resp)
+}
+
+func isIDCApplicationRateExceededError(err error) bool {
+	return tfawserr.ErrMessageContains(err, errCodeInvalidParameterValue, idcApplicationRateExceededMessage)
+}
+
+// idcApplicationRetryable retries requests that fail because the underlying SSO Admin service was throttled.
+// Redshift surfaces SSO Admin throttling as `InvalidParameterValue` with a "Rate exceeded" message.
+func idcApplicationRetryable(err error) (bool, error) {
+	return isIDCApplicationRateExceededError(err), err
+}
+
+// createIDCApplication creates an IDC application.
+// When SSO Admin is throttled, Redshift may already have created a partially-configured application
+// that cannot be modified, so it is deleted before the create is retried.
+func createIDCApplication(ctx context.Context, conn *redshift.Client, input *redshift.CreateRedshiftIdcApplicationInput) (*awstypes.RedshiftIdcApplication, error) {
+	return tfresource.RetryWhen(ctx, idcApplicationRetryTimeout,
+		func(ctx context.Context) (*awstypes.RedshiftIdcApplication, error) {
+			out, err := conn.CreateRedshiftIdcApplication(ctx, input)
+			if isIDCApplicationRateExceededError(err) {
+				if deleteErr := deletePartialIDCApplication(ctx, conn, aws.ToString(input.RedshiftIdcApplicationName), aws.ToString(input.IdcInstanceArn)); deleteErr != nil {
+					return nil, deleteErr
+				}
+				return nil, err
+			}
+			if err != nil {
+				return nil, err
+			}
+			if out == nil || out.RedshiftIdcApplication == nil {
+				return nil, errors.New("empty output")
+			}
+			return out.RedshiftIdcApplication, nil
+		},
+		idcApplicationRetryable,
+	)
+}
+
+func readIDCApplication(ctx context.Context, conn *redshift.Client, arn string) (*awstypes.RedshiftIdcApplication, error) {
+	return tfresource.RetryWhen(ctx, idcApplicationRetryTimeout,
+		func(ctx context.Context) (*awstypes.RedshiftIdcApplication, error) {
+			return findRedshiftIDCApplicationByARN(ctx, conn, arn)
+		},
+		idcApplicationRetryable,
+	)
+}
+
+func modifyIDCApplication(ctx context.Context, conn *redshift.Client, input *redshift.ModifyRedshiftIdcApplicationInput) (*awstypes.RedshiftIdcApplication, error) {
+	return tfresource.RetryWhen(ctx, idcApplicationRetryTimeout,
+		func(ctx context.Context) (*awstypes.RedshiftIdcApplication, error) {
+			out, err := conn.ModifyRedshiftIdcApplication(ctx, input)
+			if err != nil {
+				return nil, err
+			}
+			if out == nil || out.RedshiftIdcApplication == nil {
+				return nil, errors.New("empty output")
+			}
+			return out.RedshiftIdcApplication, nil
+		},
+		idcApplicationRetryable,
+	)
+}
+
+// deleteIDCApplication deletes an IDC application. A missing application is not an error.
+func deleteIDCApplication(ctx context.Context, conn *redshift.Client, arn string) error {
+	_, err := tfresource.RetryWhen(ctx, idcApplicationRetryTimeout,
+		func(ctx context.Context) (any, error) {
+			input := redshift.DeleteRedshiftIdcApplicationInput{
+				RedshiftIdcApplicationArn: aws.String(arn),
+			}
+			_, err := conn.DeleteRedshiftIdcApplication(ctx, &input)
+			if errs.IsA[*awstypes.RedshiftIdcApplicationNotExistsFault](err) {
+				return nil, nil
+			}
+			return nil, err
+		},
+		idcApplicationRetryable,
+	)
+
+	return err
+}
+
+// deletePartialIDCApplication deletes an IDC application left behind by a create request
+// that failed because the underlying SSO Admin service was throttled.
+// The create cannot succeed until the partial application is removed.
+func deletePartialIDCApplication(ctx context.Context, conn *redshift.Client, name, idcInstanceARN string) error {
+	partial, err := tfresource.RetryWhen(ctx, idcApplicationRetryTimeout,
+		func(ctx context.Context) (*awstypes.RedshiftIdcApplication, error) {
+			return findRedshiftIDCApplicationByNameAndInstanceARN(ctx, conn, name, idcInstanceARN)
+		},
+		idcApplicationRetryable,
+	)
+	if retry.NotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+
+	return deleteIDCApplication(ctx, conn, aws.ToString(partial.RedshiftIdcApplicationArn))
 }
 
 type idcApplicationResourceModel struct {
