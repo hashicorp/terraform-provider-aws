@@ -212,6 +212,9 @@ func TestAccFSxONTAPFileSystem_haPair(t *testing.T) {
 
 func TestAccFSxONTAPFileSystem_singleAZ3HAPairs(t *testing.T) {
 	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
 	var filesystem awstypes.FileSystem
 	throughput := 1536
 	resourceName := "aws_fsx_ontap_file_system.test"
