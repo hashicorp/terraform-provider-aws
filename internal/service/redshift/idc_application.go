@@ -484,26 +484,10 @@ func (m serviceIntegrationsModel) Expand(ctx context.Context) (result any, diags
 		return &r, diags
 
 	case !m.S3AccessGrants.IsNull():
-		s3AccessGrants, d := m.S3AccessGrants.ToPtr(ctx)
-		diags.Append(d...)
-		if diags.HasError() {
-			return nil, diags
-		}
-
-		readWriteAccess, d := s3AccessGrants.ReadWriteAccess.ToPtr(ctx)
-		diags.Append(d...)
-		if diags.HasError() {
-			return nil, diags
-		}
-
 		var r awstypes.ServiceIntegrationsUnionMemberS3AccessGrants
-		if readWriteAccess != nil {
-			var rwaGrantsScope awstypes.S3AccessGrantsScopeUnionMemberReadWriteAccess
-			diags.Append(fwflex.Expand(ctx, readWriteAccess, &rwaGrantsScope.Value)...)
-			if diags.HasError() {
-				return nil, diags
-			}
-			r.Value = []awstypes.S3AccessGrantsScopeUnion{&rwaGrantsScope}
+		diags.Append(fwflex.Expand(ctx, m.S3AccessGrants, &r.Value)...)
+		if diags.HasError() {
+			return nil, diags
 		}
 
 		return &r, diags
@@ -529,26 +513,19 @@ func (m *serviceIntegrationsModel) Flatten(ctx context.Context, v any) diag.Diag
 		}
 
 	case awstypes.ServiceIntegrationsUnionMemberS3AccessGrants:
-		var data s3AccessGrantsModel
-
-		// Handle the nested S3AccessGrantsScope union
-		if len(t.Value) > 0 {
-			var readWriteAccessData readWriteAccessModel
-
-			// Type switch on the S3AccessGrantsScopeUnion to get ReadWriteAccess
-			switch scopeUnion := t.Value[0].(type) {
-			case *awstypes.S3AccessGrantsScopeUnionMemberReadWriteAccess:
-				// Flatten the ReadWriteAccess value into the model
-				diags.Append(fwflex.Flatten(ctx, scopeUnion.Value, &readWriteAccessData)...)
-				if diags.HasError() {
-					return diags
-				}
-
-				// Set the ReadWriteAccess in the parent model
-				data.ReadWriteAccess = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &readWriteAccessData)
-			}
+		diags.Append(fwflex.Flatten(ctx, t.Value, &m.S3AccessGrants)...)
+		if diags.HasError() {
+			return diags
 		}
-		m.S3AccessGrants = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &data)
+
+	case awstypes.UnknownUnionMember:
+		fwflex.HandleFlattenUnknownUnionMember(ctx, t.Tag, &diags)
+
+	default:
+		diags.AddError(
+			"Unsupported Type",
+			fmt.Sprintf("serviceIntegrationsModel.Flatten: %T", v),
+		)
 	}
 
 	return diags
@@ -672,6 +649,56 @@ type connectModel struct {
 
 type s3AccessGrantsModel struct {
 	ReadWriteAccess fwtypes.ListNestedObjectValueOf[readWriteAccessModel] `tfsdk:"read_write_access"`
+}
+
+var (
+	_ fwflex.Expander  = s3AccessGrantsModel{}
+	_ fwflex.Flattener = &s3AccessGrantsModel{}
+)
+
+func (m s3AccessGrantsModel) Expand(ctx context.Context) (result any, diags diag.Diagnostics) {
+	switch {
+	case !m.ReadWriteAccess.IsNull():
+		readWriteAccessData, d := m.ReadWriteAccess.ToPtr(ctx)
+		diags.Append(d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		var r awstypes.S3AccessGrantsScopeUnionMemberReadWriteAccess
+		diags.Append(fwflex.Expand(ctx, readWriteAccessData, &r.Value)...)
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		return &r, diags
+	}
+
+	return nil, diags
+}
+
+func (m *s3AccessGrantsModel) Flatten(ctx context.Context, v any) (diags diag.Diagnostics) {
+	switch t := v.(type) {
+	case awstypes.S3AccessGrantsScopeUnionMemberReadWriteAccess:
+		var model readWriteAccessModel
+		diags.Append(fwflex.Flatten(ctx, t.Value, &model)...)
+		if diags.HasError() {
+			return diags
+		}
+
+		m.ReadWriteAccess = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &model)
+
+	case awstypes.UnknownUnionMember:
+		fwflex.HandleFlattenUnknownUnionMember(ctx, t.Tag, &diags)
+
+	default:
+		diags.AddError(
+			"Unsupported Type",
+			fmt.Sprintf("s3AccessGrantsModel.Flatten: %T", v),
+		)
+	}
+
+	return diags
 }
 
 type readWriteAccessModel struct {
