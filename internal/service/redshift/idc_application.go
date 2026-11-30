@@ -261,7 +261,7 @@ func (r *idcApplicationResource) Read(ctx context.Context, req resource.ReadRequ
 		return
 	}
 
-	out, err := readIDCApplication(ctx, conn, state.RedshiftIDCApplicationARN.ValueString())
+	out, err := findRedshiftIDCApplicationByARN(ctx, conn, state.RedshiftIDCApplicationARN.ValueString())
 	if retry.NotFound(err) {
 		resp.Diagnostics.Append(fwdiag.NewResourceNotFoundWarningDiagnostic(err))
 		resp.State.RemoveResource(ctx)
@@ -370,15 +370,6 @@ func createIDCApplication(ctx context.Context, conn *redshift.Client, input *red
 				return nil, errors.New("empty output")
 			}
 			return out.RedshiftIdcApplication, nil
-		},
-		idcApplicationRetryable,
-	)
-}
-
-func readIDCApplication(ctx context.Context, conn *redshift.Client, arn string) (*awstypes.RedshiftIdcApplication, error) {
-	return tfresource.RetryWhen(ctx, idcApplicationRetryTimeout,
-		func(ctx context.Context) (*awstypes.RedshiftIdcApplication, error) {
-			return findRedshiftIDCApplicationByARN(ctx, conn, arn)
 		},
 		idcApplicationRetryable,
 	)
