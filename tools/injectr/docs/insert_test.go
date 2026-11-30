@@ -4,6 +4,10 @@
 package docs
 
 import (
+	"flag"
+	"io"
+	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -12,152 +16,201 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/tools/injectr/model"
 )
 
-const testPermissionsMapFile = "../permissions/testdata/permissions_map.json"
+var update = flag.Bool("update", false, "update the golden directories in "+goldenDir)
 
-func TestSelectDocs(t *testing.T) {
-	t.Parallel()
+const (
+	testPermissionsMapFile = "../permissions/testdata/permissions_map.json"
 
-	docs := []doc{
-		{path: "website/docs/r/s3_bucket.html.markdown", service: "s3"},
-		{path: "website/docs/d/s3_bucket.html.markdown", service: "s3"},
-		{path: "website/docs/r/sqs_queue.html.markdown", service: "sqs"},
-	}
+	// A repository root per test case, before and after insertion.
+	inputDir  = "testdata/input"
+	goldenDir = "testdata/golden"
 
-	testCases := map[string]struct {
-		opts    InsertOptions
-		want    []string
-		wantErr bool
-	}{
-		"all": {
-			opts: InsertOptions{All: true},
-			want: []string{"website/docs/r/s3_bucket.html.markdown", "website/docs/d/s3_bucket.html.markdown", "website/docs/r/sqs_queue.html.markdown"},
-		},
-		"file": {
-			opts: InsertOptions{Files: []string{"./website/docs/d/s3_bucket.html.markdown"}},
-			want: []string{"website/docs/d/s3_bucket.html.markdown"},
-		},
-		"service": {
-			opts: InsertOptions{Services: []string{"s3"}},
-			want: []string{"website/docs/r/s3_bucket.html.markdown", "website/docs/d/s3_bucket.html.markdown"},
-		},
-		"file and service overlap": {
-			opts: InsertOptions{Files: []string{"website/docs/r/s3_bucket.html.markdown"}, Services: []string{"s3"}},
-			want: []string{"website/docs/r/s3_bucket.html.markdown", "website/docs/d/s3_bucket.html.markdown"},
-		},
-		"unknown file": {
-			opts:    InsertOptions{Files: []string{"website/docs/r/nope.html.markdown"}},
-			wantErr: true,
-		},
-		"unknown service": {
-			opts:    InsertOptions{Services: []string{"nope"}},
-			wantErr: true,
-		},
-	}
+	resourceBucket   = "website/docs/r/test_bucket.html.markdown"
+	dataSourceBucket = "website/docs/d/test_bucket.html.markdown"
+	partition        = "website/docs/d/test_partition.html.markdown"
+)
 
-	for name, tc := range testCases {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			selected, err := selectDocs(docs, tc.opts)
-			if (err != nil) != tc.wantErr {
-				t.Fatalf("err = %v, wantErr %t", err, tc.wantErr)
-			}
-
-			var got []string
-			for _, d := range selected {
-				got = append(got, d.path)
-			}
-			if !slices.Equal(got, tc.want) {
-				t.Errorf("selected %v, want %v", got, tc.want)
-			}
-		})
-	}
-}
-
-func TestUpdateDoc(t *testing.T) {
-	t.Parallel()
-
-	const section = "## IAM Permissions\n\nnew\n"
-
-	testCases := map[string]struct {
-		doc     string // "" for no file
-		section string
-		want    docResult
-	}{
-		"inserted":       {doc: "# Title\n", section: section, want: docInserted},
-		"updated":        {doc: "# Title\n\n## IAM Permissions\n\nold\n", section: section, want: docUpdated},
-		"unchanged":      {doc: "# Title\n\n" + section, section: section, want: docUnchanged},
-		"removed":        {doc: "# Title\n\n## IAM Permissions\n\nold\n", want: docRemoved},
-		"no permissions": {doc: "# Title", want: docNoPermissions},
-		"missing":        {section: section, want: docMissing},
-	}
-
-	for name, tc := range testCases {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			path := filepath.Join(t.TempDir(), "doc.html.markdown")
-			if tc.doc != "" {
-				writeFile(t, path, tc.doc)
-			}
-
-			got, err := updateDoc(path, tc.section, false)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got != tc.want {
-				t.Errorf("result = %q, want %q", got, tc.want)
-			}
-		})
-	}
-}
-
-// TestInsertIAMPermissions runs insertion twice on a temporary repository and
-// checks the second run changes nothing.
+// TestInsertIAMPermissions inserts into a copy of testdata/input/<case> and
+// compares it with testdata/golden/<case>. A missing directory is empty.
 func TestInsertIAMPermissions(t *testing.T) {
-	root := t.TempDir()
-	resourceDoc := filepath.Join(root, "website/docs/r/test_bucket.html.markdown")
-	dataSourceDoc := filepath.Join(root, "website/docs/d/test_bucket.html.markdown")
-	writeFile(t, resourceDoc, "# Resource: aws_test_bucket\n\n## Import\n\nText.\n")
-	writeFile(t, dataSourceDoc, "# Data Source: aws_test_bucket\n")
+	t.Parallel()
 
-	m := loadTestPermissionsMap(t)
-	for range 2 {
-		if err := InsertIAMPermissions(m, InsertOptions{Root: root, All: true}); err != nil {
+	// Test case names are directory names.
+	testCases := map[string]InsertOptions{
+		"all":                          {All: true},
+		"dry-run":                      {All: true, DryRun: true},
+		"file":                         {Files: []string{"./" + dataSourceBucket}},
+		"service":                      {Services: []string{"s3"}},
+		"file-and-service":             {Files: []string{resourceBucket}, Services: []string{"s3"}},
+		"no-trailing-newline":          {Files: []string{resourceBucket}},
+		"trailing-blank-lines":         {Files: []string{resourceBucket}},
+		"stale-section-before-another": {Files: []string{resourceBucket}},
+		"duplicate-sections":           {Files: []string{resourceBucket}},
+		"heading-in-code-block":        {Files: []string{resourceBucket}},
+		"section-removed":              {Files: []string{partition}},
+		"no-permissions":               {Files: []string{partition}},
+		"missing-doc":                  {Files: []string{resourceBucket}},
+	}
+
+	// Every input and golden directory must have a test case.
+	for _, dir := range []string{inputDir, goldenDir} {
+		entries, err := os.ReadDir(dir)
+		if err != nil && !os.IsNotExist(err) {
 			t.Fatal(err)
+		}
+		for _, e := range entries {
+			if _, ok := testCases[e.Name()]; !ok {
+				t.Errorf("no test case for %s", filepath.Join(dir, e.Name()))
+			}
 		}
 	}
 
-	wantResource := "# Resource: aws_test_bucket\n\n## Import\n\nText.\n\n" +
-		"## IAM Permissions\n\n" +
-		"The following permissions are required to manage this resource.\n\n" +
-		"### Read (`plan`)\n\n- `s3:PutBucketTagging`\n\n" +
-		"### Write (`apply`)\n\n- `s3-object-lambda:PutObject`\n- `s3:GetObject`\n- `s3:PutBucketTagging`\n"
-	if got := readFile(t, resourceDoc); got != wantResource {
-		t.Errorf("resource doc:\n%s\nwant:\n%s", got, wantResource)
-	}
+	for name, opts := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 
-	wantDataSource := "# Data Source: aws_test_bucket\n\n" +
-		"## IAM Permissions\n\n" +
-		"The following permissions are required to read this data source.\n\n" +
-		"### Read (`plan`)\n\n- `s3-object-lambda:PutObject`\n- `s3:GetObject`\n"
-	if got := readFile(t, dataSourceDoc); got != wantDataSource {
-		t.Errorf("data source doc:\n%s\nwant:\n%s", got, wantDataSource)
+			opts.Root = copyRoot(t, filepath.Join(inputDir, name))
+			if err := InsertIAMPermissions(loadTestPermissionsMap(t), opts); err != nil {
+				t.Fatal(err)
+			}
+			got := readTree(t, opts.Root)
+
+			golden := filepath.Join(goldenDir, name)
+			if *update {
+				if err := os.RemoveAll(golden); err != nil {
+					t.Fatal(err)
+				}
+				for path, content := range got {
+					writeFile(t, filepath.Join(golden, path), content)
+				}
+				return
+			}
+
+			want := readTree(t, golden)
+			for _, path := range slices.Sorted(maps.Keys(got)) {
+				if w, ok := want[path]; !ok {
+					t.Errorf("%s: unexpected file", path)
+				} else if got[path] != w {
+					t.Errorf("%s:\n%s\nwant:\n%s", path, got[path], w)
+				}
+			}
+			for path := range want {
+				if _, ok := got[path]; !ok {
+					t.Errorf("%s: missing file", path)
+				}
+			}
+			if t.Failed() {
+				t.Logf("if the change is intended, run go test -run TestInsertIAMPermissions -update and review the diff of %s", golden)
+			}
+		})
 	}
 }
 
-func TestInsertIAMPermissionsDryRun(t *testing.T) {
-	root := t.TempDir()
-	path := filepath.Join(root, "website/docs/r/test_bucket.html.markdown")
-	writeFile(t, path, "# Resource: aws_test_bucket\n")
+// TestInsertIAMPermissionsOutput checks what insertion prints. It doesn't run
+// in parallel, because it captures os.Stdout.
+func TestInsertIAMPermissionsOutput(t *testing.T) {
+	const allInserted = `inserted website/docs/r/test_bucket.html.markdown
+inserted website/docs/r/test_lb.html.markdown
+inserted website/docs/r/test_queue.html.markdown
+inserted website/docs/r/test_permission_set.html.markdown
+inserted website/docs/d/test_bucket.html.markdown
+inserted website/docs/d/test_queue.html.markdown
+`
 
-	opts := InsertOptions{Root: root, Files: []string{"website/docs/r/test_bucket.html.markdown"}, DryRun: true}
-	if err := InsertIAMPermissions(loadTestPermissionsMap(t), opts); err != nil {
+	testCases := map[string]struct {
+		root string // copied, and the copy set as opts.Root
+		opts InsertOptions
+		want string
+	}{
+		"inserted, no permissions, and no doc file": {
+			root: filepath.Join(inputDir, "all"),
+			opts: InsertOptions{All: true},
+			want: allInserted + "#### Docs: inserted: 6, no doc file: 1, no permissions: 1\n",
+		},
+		"dry run": {
+			root: filepath.Join(inputDir, "all"),
+			opts: InsertOptions{All: true, DryRun: true},
+			want: allInserted + "#### Docs (dry run): inserted: 6, no doc file: 1, no permissions: 1\n",
+		},
+		// Already up to date.
+		"unchanged": {
+			root: filepath.Join(goldenDir, "all"),
+			opts: InsertOptions{All: true},
+			want: "#### Docs: no doc file: 1, no permissions: 1, unchanged: 6\n",
+		},
+		"updated": {
+			root: filepath.Join(inputDir, "stale-section-before-another"),
+			opts: InsertOptions{Files: []string{resourceBucket}},
+			want: "updated " + resourceBucket + "\n#### Docs: updated: 1\n",
+		},
+		"removed": {
+			root: filepath.Join(inputDir, "section-removed"),
+			opts: InsertOptions{Files: []string{partition}},
+			want: "removed " + partition + "\n#### Docs: removed: 1\n",
+		},
+		"doc selected by file and service once": {
+			root: filepath.Join(inputDir, "file-and-service"),
+			opts: InsertOptions{Files: []string{resourceBucket}, Services: []string{"s3"}},
+			want: "inserted " + resourceBucket + "\ninserted " + dataSourceBucket + "\n#### Docs: inserted: 2\n",
+		},
+	}
+
+	for name, tc := range testCases {
+		t.Run(name, func(t *testing.T) {
+			opts := tc.opts
+			opts.Root = copyRoot(t, tc.root)
+			m := loadTestPermissionsMap(t)
+
+			got := captureStdout(t, func() {
+				if err := InsertIAMPermissions(m, opts); err != nil {
+					t.Fatal(err)
+				}
+			})
+
+			if got != tc.want {
+				t.Errorf("printed:\n%s\nwant:\n%s", got, tc.want)
+			}
+		})
+	}
+}
+
+// TestInsertIAMPermissionsRerun checks that inserting again changes nothing.
+func TestInsertIAMPermissionsRerun(t *testing.T) {
+	t.Parallel()
+
+	m := loadTestPermissionsMap(t)
+	opts := InsertOptions{Root: copyRoot(t, filepath.Join(inputDir, "all")), All: true}
+
+	if err := InsertIAMPermissions(m, opts); err != nil {
+		t.Fatal(err)
+	}
+	first := readTree(t, opts.Root)
+	if err := InsertIAMPermissions(m, opts); err != nil {
 		t.Fatal(err)
 	}
 
-	if got := readFile(t, path); got != "# Resource: aws_test_bucket\n" {
-		t.Errorf("dry run changed the doc:\n%s", got)
+	if second := readTree(t, opts.Root); !maps.Equal(second, first) {
+		t.Error("second run changed the docs")
+	}
+}
+
+func TestInsertIAMPermissionsErrors(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]InsertOptions{
+		"unknown file":    {Files: []string{"website/docs/r/nope.html.markdown"}},
+		"unknown service": {Services: []string{"nope"}},
+	}
+
+	for name, opts := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			opts.Root = t.TempDir()
+			if err := InsertIAMPermissions(loadTestPermissionsMap(t), opts); err == nil {
+				t.Error("expected error")
+			}
+		})
 	}
 }
 
@@ -171,6 +224,70 @@ func loadTestPermissionsMap(t *testing.T) *model.Map {
 	return m
 }
 
+// captureStdout returns what f writes to os.Stdout.
+func captureStdout(t *testing.T, f func()) string {
+	t.Helper()
+
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	read := make(chan string)
+	go func() {
+		b, _ := io.ReadAll(r)
+		read <- string(b)
+	}()
+
+	old := os.Stdout
+	os.Stdout = w
+	defer func() {
+		os.Stdout = old
+	}()
+	f()
+	os.Stdout = old
+	w.Close()
+
+	return <-read
+}
+
+// copyRoot copies dir, which may be missing, to a temporary directory.
+func copyRoot(t *testing.T, dir string) string {
+	t.Helper()
+
+	root := t.TempDir()
+	for path, content := range readTree(t, dir) {
+		writeFile(t, filepath.Join(root, path), content)
+	}
+	return root
+}
+
+// readTree returns each file's contents under dir, which may be missing, by
+// slash-separated relative path.
+func readTree(t *testing.T, dir string) map[string]string {
+	t.Helper()
+
+	files := make(map[string]string)
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(dir, path)
+		if err != nil {
+			return err
+		}
+		files[filepath.ToSlash(rel)] = string(b)
+		return nil
+	})
+	if err != nil && !os.IsNotExist(err) {
+		t.Fatal(err)
+	}
+	return files
+}
+
 func writeFile(t *testing.T, path, content string) {
 	t.Helper()
 
@@ -180,14 +297,4 @@ func writeFile(t *testing.T, path, content string) {
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
-}
-
-func readFile(t *testing.T, path string) string {
-	t.Helper()
-
-	b, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(b)
 }

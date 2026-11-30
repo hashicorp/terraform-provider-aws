@@ -245,4 +245,8 @@ Each handler field, and each field in a tags object, is a function reference. `s
 - `docs` - Adds the `## IAM Permissions` section to resource and data source docs.
 - `model` - The `permissions_map.json` types: built by `sdkmap`, extended by `permissions`, and read by `docs`.
 
-Test fixtures are in each package's `testdata` directory. The `sdkmap` tests use two miniature provider roots with golden files: mock service packages representing real provider code in `sdkmap/testdata` (see its [README](sdkmap/testdata/README.md)), and edge cases that don't occur in the provider in `sdkmap/testdata/invariants` (see its [README](sdkmap/testdata/invariants/README.md)). The `permissions` tests use the service reference fixtures in `serviceref/testdata` and the SDK call fixture `permissions/testdata/sdkmap_input.json`. The `docs` tests use `permissions/testdata/permissions_map.json`. To regenerate that file, run `go test ./permissions -run TestGeneratePermissionsMap -update` from `tools/injectr`.
+Test fixtures are in each package's `testdata` directory, and golden files are regenerated with `go test ./<package> -update`:
+
+- `sdkmap`: two fixture roots, realistic [mocks](sdkmap/testdata/README.md) and [invariants](sdkmap/testdata/invariants/README.md).
+- `permissions`: the service references in `serviceref/testdata` and `permissions/testdata/sdkmap_input.json`, compared with `permissions/testdata/permissions_map.json`.
+- `docs`: each `docs/testdata/input/<case>` root, with permissions from `permissions_map.json`, compared with `docs/testdata/golden/<case>`. Regenerate these after `permissions_map.json`.
