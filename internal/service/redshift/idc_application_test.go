@@ -309,10 +309,23 @@ func TestAccRedshiftIDCApplication_ServiceIntegrations_multiple(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIDCApplicationExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "redshift_idc_application_name", rName),
-					testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, "redshift:connect", "s3:access_grants:read_write"),
+					testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, "lakeformation:query", "redshift:connect", "s3:access_grants:read_write"),
 				),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("service_integration"), knownvalue.SetExact([]knownvalue.Check{
+						knownvalue.ObjectExact(map[string]knownvalue.Check{
+							"lake_formation": knownvalue.ListExact([]knownvalue.Check{
+								knownvalue.ObjectExact(map[string]knownvalue.Check{
+									"lake_formation_query": knownvalue.ListExact([]knownvalue.Check{
+										knownvalue.ObjectExact(map[string]knownvalue.Check{
+											"authorization": tfknownvalue.StringExact(awstypes.ServiceAuthorizationEnabled),
+										}),
+									}),
+								}),
+							}),
+							"redshift":         knownvalue.ListSizeExact(0),
+							"s3_access_grants": knownvalue.ListSizeExact(0),
+						}),
 						knownvalue.ObjectExact(map[string]knownvalue.Check{
 							"lake_formation": knownvalue.ListSizeExact(0),
 							"redshift": knownvalue.ListExact([]knownvalue.Check{
@@ -713,6 +726,14 @@ resource "aws_redshift_idc_application" "test" {
   service_integration {
     redshift {
       connect {
+        authorization = "Enabled"
+      }
+    }
+  }
+
+  service_integration {
+    lake_formation {
+      lake_formation_query {
         authorization = "Enabled"
       }
     }
