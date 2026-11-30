@@ -8055,3 +8055,86 @@ func findVirtualEdgeNetworkGatewayRouteByTwoPartKey(ctx context.Context, conn *e
 
 	return tfresource.AssertSingleValueResult(output)
 }
+
+// findVirtualEdgeNetworkGatewayAllowedAdvertisementsByGatewayID returns all allowed advertisements
+// of a gateway, except those already deleted.
+func findVirtualEdgeNetworkGatewayAllowedAdvertisementsByGatewayID(ctx context.Context, conn *ec2.Client, gatewayID string) ([]awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement, error) {
+	var input ec2.DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput
+	var output []awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement
+
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements(ctx, &input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidVirtualEdgeNetworkGatewayIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		for _, v := range page.VirtualEdgeNetworkGatewayAllowedAdvertisements {
+			if aws.ToString(v.VirtualEdgeNetworkGatewayId) != gatewayID || v.State == awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisementStateDeleteComplete {
+				continue
+			}
+			output = append(output, v)
+		}
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return output, nil
+}
+
+func findVirtualEdgeNetworkGatewayAllowedAdvertisementByThreePartKey(ctx context.Context, conn *ec2.Client, gatewayID, ipv4CIDRBlock, ipv6CIDRBlock string) (*awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement, error) {
+	var input ec2.DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput
+	var output []awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement
+
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements(ctx, &input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidVirtualEdgeNetworkGatewayIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		for _, v := range page.VirtualEdgeNetworkGatewayAllowedAdvertisements {
+			if aws.ToString(v.VirtualEdgeNetworkGatewayId) != gatewayID {
+				continue
+			}
+			if (ipv4CIDRBlock != "" && aws.ToString(v.Ipv4CidrBlock) == ipv4CIDRBlock) || (ipv6CIDRBlock != "" && aws.ToString(v.Ipv6CidrBlock) == ipv6CIDRBlock) {
+				output = append(output, v)
+			}
+		}
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	advertisement, err := tfresource.AssertSingleValueResult(output)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// Treat "delete-complete" state as NotFound.
+	if state := advertisement.State; state == awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisementStateDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	return advertisement, nil
+}
