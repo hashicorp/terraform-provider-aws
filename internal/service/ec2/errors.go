@@ -97,6 +97,7 @@ const (
 	errCodeInvalidRouteServerPeerIdNotFound                           = "InvalidRouteServerPeerId.NotFound"
 	errCodeInvalidRouteTableIDNotFound                                = "InvalidRouteTableID.NotFound"
 	errCodeInvalidRouteTableIdNotFound                                = "InvalidRouteTableId.NotFound"
+	errCodeInvalidVirtualEdgeNetworkGatewayIdNotFound                 = "InvalidVirtualEdgeNetworkGatewayId.NotFound"
 	errCodeInvalidSecondaryNetworkIdNotFound                          = "InvalidSecondaryNetworkId.NotFound"
 	errCodeInvalidSecondarySubnetIdNotFound                           = "InvalidSecondarySubnetId.NotFound"
 	errCodeInvalidSecurityGroupIDNotFound                             = "InvalidSecurityGroupID.NotFound"
