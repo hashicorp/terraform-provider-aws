@@ -8,6 +8,7 @@ package redshift
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -465,26 +466,10 @@ var (
 func (m serviceIntegrationsModel) Expand(ctx context.Context) (result any, diags diag.Diagnostics) {
 	switch {
 	case !m.LakeFormation.IsNull():
-		lakeFormationData, d := m.LakeFormation.ToPtr(ctx)
-		diags.Append(d...)
-		if diags.HasError() {
-			return nil, diags
-		}
-
-		lfQuery, d := lakeFormationData.LakeFormationQuery.ToPtr(ctx)
-		diags.Append(d...)
-		if diags.HasError() {
-			return nil, diags
-		}
-
 		var r awstypes.ServiceIntegrationsUnionMemberLakeFormation
-		if lfQuery != nil {
-			var query awstypes.LakeFormationScopeUnionMemberLakeFormationQuery
-			diags.Append(fwflex.Expand(ctx, lfQuery, &query.Value)...)
-			if diags.HasError() {
-				return nil, diags
-			}
-			r.Value = []awstypes.LakeFormationScopeUnion{&query}
+		diags.Append(fwflex.Expand(ctx, m.LakeFormation, &r.Value)...)
+		if diags.HasError() {
+			return nil, diags
 		}
 
 		return &r, diags
@@ -548,24 +533,10 @@ func (m *serviceIntegrationsModel) Flatten(ctx context.Context, v any) diag.Diag
 
 	switch t := v.(type) {
 	case awstypes.ServiceIntegrationsUnionMemberLakeFormation:
-		var data lakeFormationModel
-		if len(t.Value) > 0 {
-			var lfQueryData lakeFormationQueryModel
-
-			// Type switch on the LakeFormationScopeUnion to get LakeFormationQuery
-			switch scopeUnion := t.Value[0].(type) {
-			case *awstypes.LakeFormationScopeUnionMemberLakeFormationQuery:
-				// Flatten the LakeFormationQuery value into the model
-				diags.Append(fwflex.Flatten(ctx, scopeUnion.Value, &lfQueryData)...)
-				if diags.HasError() {
-					return diags
-				}
-
-				// Set the LakeFormationQuery in the parent model
-				data.LakeFormationQuery = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &lfQueryData)
-			}
+		diags.Append(fwflex.Flatten(ctx, t.Value, &m.LakeFormation)...)
+		if diags.HasError() {
+			return diags
 		}
-		m.LakeFormation = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &data)
 
 	case awstypes.ServiceIntegrationsUnionMemberRedshift:
 		var data redshiftModel
@@ -617,6 +588,56 @@ func (m *serviceIntegrationsModel) Flatten(ctx context.Context, v any) diag.Diag
 
 type lakeFormationModel struct {
 	LakeFormationQuery fwtypes.ListNestedObjectValueOf[lakeFormationQueryModel] `tfsdk:"lake_formation_query"`
+}
+
+var (
+	_ fwflex.Expander  = lakeFormationModel{}
+	_ fwflex.Flattener = &lakeFormationModel{}
+)
+
+func (m lakeFormationModel) Expand(ctx context.Context) (result any, diags diag.Diagnostics) {
+	switch {
+	case !m.LakeFormationQuery.IsNull():
+		lakeFormationQueryData, d := m.LakeFormationQuery.ToPtr(ctx)
+		diags.Append(d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		var r awstypes.LakeFormationScopeUnionMemberLakeFormationQuery
+		diags.Append(fwflex.Expand(ctx, lakeFormationQueryData, &r.Value)...)
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		return &r, diags
+	}
+
+	return nil, diags
+}
+
+func (m *lakeFormationModel) Flatten(ctx context.Context, v any) (diags diag.Diagnostics) {
+	switch t := v.(type) {
+	case awstypes.LakeFormationScopeUnionMemberLakeFormationQuery:
+		var model lakeFormationQueryModel
+		diags.Append(fwflex.Flatten(ctx, t.Value, &model)...)
+		if diags.HasError() {
+			return diags
+		}
+
+		m.LakeFormationQuery = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &model)
+
+	case awstypes.UnknownUnionMember:
+		fwflex.HandleFlattenUnknownUnionMember(ctx, t.Tag, &diags)
+
+	default:
+		diags.AddError(
+			"Unsupported Type",
+			fmt.Sprintf("lakeFormationModel.Flatten: %T", v),
+		)
+	}
+
+	return diags
 }
 
 type lakeFormationQueryModel struct {
