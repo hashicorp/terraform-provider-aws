@@ -7611,6 +7611,132 @@ func findSecondarySubnetByID(ctx context.Context, conn *ec2.Client, id string) (
 	return output, nil
 }
 
+func findSecondaryNetworkAcl(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondaryNetworkAclsInput) (*awstypes.SecondaryNetworkAcl, error) {
+	output, err := findSecondaryNetworkAcls(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findSecondaryNetworkAcls(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondaryNetworkAclsInput) ([]awstypes.SecondaryNetworkAcl, error) {
+	var output []awstypes.SecondaryNetworkAcl
+
+	for {
+		page, err := conn.DescribeSecondaryNetworkAcls(ctx, input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidSecondaryNetworkAclIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		output = append(output, page.SecondaryNetworkAcls...)
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return output, nil
+}
+
+func findSecondaryNetworkAclByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.SecondaryNetworkAcl, error) {
+	input := ec2.DescribeSecondaryNetworkAclsInput{
+		SecondaryNetworkAclIds: []string{id},
+	}
+
+	output, err := findSecondaryNetworkAcl(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// Treat "delete-complete" state as NotFound.
+	if state := output.State; state == awstypes.SecondaryNetworkAclStateDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	// Eventual consistency check.
+	if aws.ToString(output.SecondaryNetworkAclId) != id {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
+
+func findSecondaryNetworkAclAssociation(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondaryNetworkAclAssociationsInput) (*awstypes.SecondaryNetworkAclAssociation, error) {
+	output, err := findSecondaryNetworkAclAssociations(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findSecondaryNetworkAclAssociations(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondaryNetworkAclAssociationsInput) ([]awstypes.SecondaryNetworkAclAssociation, error) {
+	var output []awstypes.SecondaryNetworkAclAssociation
+
+	for {
+		page, err := conn.DescribeSecondaryNetworkAclAssociations(ctx, input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidSecondaryNetworkAclAssociationIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		output = append(output, page.SecondaryNetworkAclAssociations...)
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return output, nil
+}
+
+func findSecondaryNetworkAclAssociationByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.SecondaryNetworkAclAssociation, error) {
+	input := ec2.DescribeSecondaryNetworkAclAssociationsInput{
+		SecondaryNetworkAclAssociationIds: []string{id},
+	}
+
+	output, err := findSecondaryNetworkAclAssociation(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// Treat "delete-complete" state as NotFound.
+	if state := output.State; state == awstypes.SecondaryNetworkAclAssociationStateDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	// Eventual consistency check.
+	if aws.ToString(output.SecondaryNetworkAclAssociationId) != id {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
+
 func findVirtualEdgeNetworkGateway(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkGatewaysInput) (*awstypes.VirtualEdgeNetworkGateway, error) {
 	output, err := findVirtualEdgeNetworkGateways(ctx, conn, input)
 
@@ -7672,4 +7798,36 @@ func findVirtualEdgeNetworkGatewayByID(ctx context.Context, conn *ec2.Client, id
 	}
 
 	return output, nil
+}
+
+func findSecondaryNetworkAclEntryByThreePartKey(ctx context.Context, conn *ec2.Client, aclID string, direction awstypes.SecondaryNetworkAclEntryDirection, ruleNumber int32) (*awstypes.SecondaryNetworkAclEntry, error) {
+	var input ec2.DescribeSecondaryNetworkAclEntriesInput
+	var output []awstypes.SecondaryNetworkAclEntry
+
+	for {
+		page, err := conn.DescribeSecondaryNetworkAclEntries(ctx, &input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidSecondaryNetworkAclIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		for _, v := range page.SecondaryNetworkAclEntries {
+			if aws.ToString(v.SecondaryNetworkAclId) == aclID && v.Direction == direction && aws.ToInt32(v.RuleNumber) == ruleNumber {
+				output = append(output, v)
+			}
+		}
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return tfresource.AssertSingleValueResult(output)
 }

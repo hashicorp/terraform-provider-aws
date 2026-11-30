@@ -4109,6 +4109,82 @@ func waitSecondarySubnetDeleted(ctx context.Context, conn *ec2.Client, id string
 	return nil, err
 }
 
+func waitSecondaryNetworkAclCreated(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.SecondaryNetworkAcl, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.SecondaryNetworkAclStateCreateInProgress),
+		Target:  enum.Slice(awstypes.SecondaryNetworkAclStateCreateComplete),
+		Refresh: statusSecondaryNetworkAcl(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.SecondaryNetworkAcl); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitSecondaryNetworkAclDeleted(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.SecondaryNetworkAcl, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.SecondaryNetworkAclStateDeleteInProgress, awstypes.SecondaryNetworkAclStateCreateComplete, awstypes.SecondaryNetworkAclStateUpdateInProgress, awstypes.SecondaryNetworkAclStateUpdateComplete),
+		Target:  []string{},
+		Refresh: statusSecondaryNetworkAcl(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.SecondaryNetworkAcl); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitSecondaryNetworkAclAssociationCreated(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.SecondaryNetworkAclAssociation, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.SecondaryNetworkAclAssociationStateCreateInProgress),
+		Target:  enum.Slice(awstypes.SecondaryNetworkAclAssociationStateCreateComplete),
+		Refresh: statusSecondaryNetworkAclAssociation(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.SecondaryNetworkAclAssociation); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitSecondaryNetworkAclAssociationDeleted(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.SecondaryNetworkAclAssociation, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.SecondaryNetworkAclAssociationStateDeleteInProgress, awstypes.SecondaryNetworkAclAssociationStateCreateComplete, awstypes.SecondaryNetworkAclAssociationStateUpdateInProgress, awstypes.SecondaryNetworkAclAssociationStateUpdateComplete),
+		Target:  []string{},
+		Refresh: statusSecondaryNetworkAclAssociation(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.SecondaryNetworkAclAssociation); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
 func waitVirtualEdgeNetworkGatewayCreated(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGateway, error) {
 	stateConf := &retry.StateChangeConf{
 		Pending: enum.Slice(awstypes.VirtualEdgeNetworkGatewayStateCreateInProgress),
