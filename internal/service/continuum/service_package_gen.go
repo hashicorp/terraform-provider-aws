@@ -53,6 +53,13 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 func (p *servicePackage) FrameworkListResources(ctx context.Context) iter.Seq[*inttypes.ServicePackageFrameworkListResource] {
 	return slices.Values([]*inttypes.ServicePackageFrameworkListResource{
 		{
+			Factory:  newCollectorResourceAsListResource,
+			TypeName: "aws_continuum_collector",
+			Name:     "Collector",
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalSingleParameterIdentity(inttypes.StringIdentityAttribute("collector_id", true)),
+		},
+		{
 			Factory:  newIntegrationResourceAsListResource,
 			TypeName: "aws_continuum_integration",
 			Name:     "Integration",

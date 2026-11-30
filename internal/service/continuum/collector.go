@@ -109,7 +109,7 @@ func (r *collectorResource) Schema(ctx context.Context, _ resource.SchemaRequest
 				},
 				NestedObject: schema.NestedBlockObject{
 					Attributes: map[string]schema.Attribute{
-						"external_id": schema.StringAttribute{
+						names.AttrExternalID: schema.StringAttribute{
 							Optional:    true,
 							Sensitive:   true,
 							Description: "External ID that Continuum presents when assuming `role_arn`. The service does not return this value.",

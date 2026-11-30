@@ -22,6 +22,9 @@ func TestAccContinuum_serial(t *testing.T) {
 			acctest.CtDisappears:    testAccCollector_disappears,
 			"kubernetesClusterRole": testAccCollector_kubernetesClusterRole,
 			"identity":              testAccContinuumCollector_identitySerial,
+			"List_basic":            testAccCollector_List_basic,
+			"List_includeResource":  testAccCollector_List_includeResource,
+			"List_regionOverride":   testAccCollector_List_regionOverride,
 		},
 		"Integration": {
 			acctest.CtBasic:        testAccIntegration_basic,
