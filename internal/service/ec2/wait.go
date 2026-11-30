@@ -4298,3 +4298,41 @@ func waitVirtualEdgeNetworkGatewayRouteTableAssociationDeleted(ctx context.Conte
 
 	return nil, err
 }
+
+func waitVirtualEdgeNetworkRouteServerPeerCreated(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkRouteServerPeer, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkRouteServerPeerStateCreateInProgress),
+		Target:  enum.Slice(awstypes.VirtualEdgeNetworkRouteServerPeerStateCreateComplete),
+		Refresh: statusVirtualEdgeNetworkRouteServerPeer(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkRouteServerPeer); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitVirtualEdgeNetworkRouteServerPeerDeleted(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkRouteServerPeer, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkRouteServerPeerStateDeleteInProgress, awstypes.VirtualEdgeNetworkRouteServerPeerStateCreateComplete),
+		Target:  []string{},
+		Refresh: statusVirtualEdgeNetworkRouteServerPeer(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkRouteServerPeer); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}

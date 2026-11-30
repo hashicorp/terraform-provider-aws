@@ -83,6 +83,7 @@ var (
 	ResourceVirtualEdgeNetworkGateway                      = newVirtualEdgeNetworkGatewayResource
 	ResourceVirtualEdgeNetworkGatewayRouteTable            = newVirtualEdgeNetworkGatewayRouteTableResource
 	ResourceVirtualEdgeNetworkGatewayRouteTableAssociation = newVirtualEdgeNetworkGatewayRouteTableAssociationResource
+	ResourceVirtualEdgeNetworkRouteServerPeer              = newVirtualEdgeNetworkRouteServerPeerResource
 	ResourceSecurityGroupEgressRule                        = newSecurityGroupEgressRuleResource
 	ResourceSecurityGroupIngressRule                       = newSecurityGroupIngressRuleResource
 	ResourceSecurityGroupRule                              = resourceSecurityGroupRule
@@ -239,6 +240,7 @@ var (
 	FindVirtualEdgeNetworkGatewayByID                           = findVirtualEdgeNetworkGatewayByID
 	FindVirtualEdgeNetworkGatewayRouteTableByID                 = findVirtualEdgeNetworkGatewayRouteTableByID
 	FindVirtualEdgeNetworkGatewayRouteTableAssociationByID      = findVirtualEdgeNetworkGatewayRouteTableAssociationByID
+	FindVirtualEdgeNetworkRouteServerPeerByID                   = findVirtualEdgeNetworkRouteServerPeerByID
 	FindSecurityGroupByID                                       = findSecurityGroupByID
 	FindSecurityGroupEgressRuleByID                             = findSecurityGroupEgressRuleByID
 	FindSecurityGroupIngressRuleByID                            = findSecurityGroupIngressRuleByID

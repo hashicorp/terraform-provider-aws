@@ -103,6 +103,7 @@ const (
 	errCodeInvalidVirtualEdgeNetworkGatewayIdNotFound                      = "InvalidVirtualEdgeNetworkGatewayId.NotFound"
 	errCodeInvalidVirtualEdgeNetworkGatewayRouteTableIdNotFound            = "InvalidVirtualEdgeNetworkGatewayRouteTableId.NotFound"
 	errCodeInvalidVirtualEdgeNetworkGatewayRouteTableAssociationIdNotFound = "InvalidVirtualEdgeNetworkGatewayRouteTableAssociationId.NotFound"
+	errCodeInvalidVirtualEdgeNetworkRouteServerPeerIdNotFound              = "InvalidVirtualEdgeNetworkRouteServerPeerId.NotFound"
 	errCodeInvalidSecondaryNetworkIdNotFound                               = "InvalidSecondaryNetworkId.NotFound"
 	errCodeInvalidSecondarySubnetIdNotFound                                = "InvalidSecondarySubnetId.NotFound"
 	errCodeInvalidSecurityGroupIDNotFound                                  = "InvalidSecurityGroupID.NotFound"

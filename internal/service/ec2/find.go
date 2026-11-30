@@ -7926,6 +7926,69 @@ func findVirtualEdgeNetworkGatewayRouteTableAssociationByID(ctx context.Context,
 	return output, nil
 }
 
+func findVirtualEdgeNetworkRouteServerPeer(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkRouteServerPeersInput) (*awstypes.VirtualEdgeNetworkRouteServerPeer, error) {
+	output, err := findVirtualEdgeNetworkRouteServerPeers(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findVirtualEdgeNetworkRouteServerPeers(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkRouteServerPeersInput) ([]awstypes.VirtualEdgeNetworkRouteServerPeer, error) {
+	var output []awstypes.VirtualEdgeNetworkRouteServerPeer
+
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkRouteServerPeers(ctx, input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidVirtualEdgeNetworkRouteServerPeerIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		output = append(output, page.VirtualEdgeNetworkRouteServerPeers...)
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return output, nil
+}
+
+func findVirtualEdgeNetworkRouteServerPeerByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.VirtualEdgeNetworkRouteServerPeer, error) {
+	input := ec2.DescribeVirtualEdgeNetworkRouteServerPeersInput{
+		VirtualEdgeNetworkRouteServerPeerIds: []string{id},
+	}
+
+	output, err := findVirtualEdgeNetworkRouteServerPeer(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// Treat "delete-complete" state as NotFound.
+	if state := output.State; state == awstypes.VirtualEdgeNetworkRouteServerPeerStateDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	// Eventual consistency check.
+	if aws.ToString(output.VirtualEdgeNetworkRouteServerPeerId) != id {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
+
 func findSecondaryNetworkAclEntryByThreePartKey(ctx context.Context, conn *ec2.Client, aclID string, direction awstypes.SecondaryNetworkAclEntryDirection, ruleNumber int32) (*awstypes.SecondaryNetworkAclEntry, error) {
 	var input ec2.DescribeSecondaryNetworkAclEntriesInput
 	var output []awstypes.SecondaryNetworkAclEntry
