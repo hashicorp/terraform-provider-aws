@@ -29,7 +29,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"io"
-	"math/rand" // nosemgrep: go.lang.security.audit.crypto.math_random.math-random-used -- Deterministic PRNG required for VCR test reproducibility
+	"math/rand" //nolint:gosec // Deterministic PRNG required for VCR test reproducibility
 	"net/http"
 	"os"
 	"path/filepath"
@@ -342,7 +342,7 @@ func vcrRandomnessSource(t *testing.T) (*randomnessSource, error) {
 
 	switch vcrMode {
 	case recorder.ModeRecordOnly:
-		seed := rand.Int63()
+		seed := rand.Int63() //nolint:gosec // Deterministic PRNG required for VCR test reproducibility
 		s = &randomnessSource{
 			seed:   seed,
 			source: rand.NewSource(seed),
@@ -549,7 +549,7 @@ func RandInt(t *testing.T) int {
 		t.Fatal(err)
 	}
 
-	return rand.New(s.source).Int()
+	return rand.New(s.source).Int() //nolint:gosec // Deterministic PRNG required for VCR test reproducibility
 }
 
 // RandomWithPrefix is a VCR-friendly replacement for sdkacctest.RandomWithPrefix
@@ -572,7 +572,7 @@ func RandIntRange(t *testing.T, minInt int, maxInt int) int {
 		t.Fatal(err)
 	}
 
-	return rand.New(s.source).Intn(maxInt-minInt) + minInt
+	return rand.New(s.source).Intn(maxInt-minInt) + minInt //nolint:gosec // Deterministic PRNG required for VCR test reproducibility
 }
 
 const (

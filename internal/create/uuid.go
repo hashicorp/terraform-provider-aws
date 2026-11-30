@@ -5,7 +5,7 @@ package create
 
 import (
 	"context"
-	"math/rand" // nosemgrep: go.lang.security.audit.crypto.math_random.math-random-used -- Deterministic PRNG required for VCR test reproducibility
+	"math/rand" //nolint:gosec // Deterministic PRNG required for VCR test reproducibility
 
 	guuid "github.com/google/uuid"
 	huuid "github.com/hashicorp/go-uuid"
@@ -19,8 +19,8 @@ import (
 func UUID(ctx context.Context) string {
 	if s, ok := vcr.FromContext(ctx); ok && s != nil {
 		data := make([]byte, 16)
-		rng := rand.New(s)
-		rng.Read(data) //nolint:errcheck // rand.Rand.Read always returns a nil error
+		rng := rand.New(s) //nolint:gosec // Deterministic PRNG required for VCR test reproducibility
+		rng.Read(data)     //nolint:errcheck // rand.Rand.Read always returns a nil error
 		return guuid.NewSHA1(guuid.NameSpaceOID, data).String()
 	}
 

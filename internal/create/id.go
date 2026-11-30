@@ -8,7 +8,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
-	mathrand "math/rand" // nosemgrep: go.lang.security.audit.crypto.math_random.math-random-used -- Deterministic PRNG required for VCR test reproducibility
+	mathrand "math/rand" //nolint:gosec // Deterministic PRNG required for VCR test reproducibility
 
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/vcr"
@@ -35,7 +35,7 @@ func UniqueId(ctx context.Context) string {
 // generation. Otherwise, inspired by https://github.com/matoous/go-nanoid.
 func prefixedUniqueID(ctx context.Context, prefix, alphabet string) string {
 	if s, ok := vcr.FromContext(ctx); ok && s != nil {
-		rng := mathrand.New(s)
+		rng := mathrand.New(s) //nolint:gosec // Deterministic PRNG required for VCR test reproducibility
 		// Pad the generated int64 to match the length of the id.PrefixUniqueId (26 characters)
 		return fmt.Sprintf("%s%0*x", prefix, UniqueIDSuffixLength, rng.Int63())
 	}
