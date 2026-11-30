@@ -7,10 +7,12 @@ BREAKING CHANGES:
 FEATURES:
 
 * **New Data Source:** `aws_timestreaminfluxdb_db_backups` ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
+* **New List Resource:** `aws_continuum_collector` ([#50951](https://github.com/hashicorp/terraform-provider-aws/issues/50951))
 * **New List Resource:** `aws_continuum_integration` ([#50950](https://github.com/hashicorp/terraform-provider-aws/issues/50950))
 * **New List Resource:** `aws_ebs_encryption_by_default` ([#50866](https://github.com/hashicorp/terraform-provider-aws/issues/50866))
 * **New List Resource:** `aws_eventbridgev2_event_bus` ([#50438](https://github.com/hashicorp/terraform-provider-aws/issues/50438))
 * **New List Resource:** `aws_timestreaminfluxdb_db_backup` ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
+* **New Resource:** `aws_continuum_collector` ([#50951](https://github.com/hashicorp/terraform-provider-aws/issues/50951))
 * **New Resource:** `aws_continuum_integration` ([#50950](https://github.com/hashicorp/terraform-provider-aws/issues/50950))
 * **New Resource:** `aws_eventbridgev2_event_bus` ([#50438](https://github.com/hashicorp/terraform-provider-aws/issues/50438))
 * **New Resource:** `aws_timestreaminfluxdb_db_backup` ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
