@@ -5,22 +5,34 @@ package serviceref
 
 import (
 	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
 
 // useServer starts an HTTPS test server serving responses, keyed by path, and
 // points httpClient at it for the rest of the test. "HOST" in a response body
-// is replaced with the server's host. Tests using it must not run in parallel.
-func useServer(t *testing.T, timeout time.Duration, responses map[string]response) *httptest.Server {
+// is replaced with the server's host. It also returns the sorted paths
+// requested so far. Tests using it must not run in parallel.
+func useServer(t *testing.T, timeout time.Duration, responses map[string]response) (*httptest.Server, func() []string) {
 	t.Helper()
 
+	var (
+		mu        sync.Mutex
+		requested []string
+	)
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		requested = append(requested, r.URL.Path)
+		mu.Unlock()
+
 		resp, ok := responses[r.URL.Path]
 		if !ok {
 			http.NotFound(w, r)
@@ -32,7 +44,11 @@ func useServer(t *testing.T, timeout time.Duration, responses map[string]respons
 	t.Cleanup(srv.Close)
 	useClient(t, srv.Client(), timeout)
 
-	return srv
+	return srv, func() []string {
+		mu.Lock()
+		defer mu.Unlock()
+		return slices.Sorted(slices.Values(requested))
+	}
 }
 
 // useClient points httpClient at client, with timeout, for the rest of the test.
@@ -49,6 +65,8 @@ type response struct {
 	status int
 	body   string
 }
+
+func ok(body string) response { return response{http.StatusOK, body} }
 
 func TestValidateServiceURL(t *testing.T) {
 	t.Parallel()
@@ -85,75 +103,19 @@ func TestValidateServiceURL(t *testing.T) {
 	}
 }
 
-func TestGetServiceRefURLs(t *testing.T) {
-	srv := useServer(t, 5*time.Second, map[string]response{
-		"/ok":        {http.StatusOK, `[{"service": "s3", "url": "https://example.com/s3.json", "modified": 1}]`},
-		"/error":     {http.StatusInternalServerError, `[]`},
-		"/empty":     {http.StatusOK, `[]`},
-		"/null":      {http.StatusOK, `null`},
-		"/malformed": {http.StatusOK, `[`},
-		"/traversal": {http.StatusOK, `[{"service": "../../../sdkmap", "url": "https://example.com/x.json"}]`},
-		"/http-url":  {http.StatusOK, `[{"service": "s3", "url": "http://example.com/s3.json"}]`},
-	})
+// TestGetServiceRefTraversal checks GetServiceRef's own name validation, which
+// SyncServiceRefs can't reach.
+func TestGetServiceRefTraversal(t *testing.T) {
+	t.Parallel()
 
-	urls, err := GetServiceRefURLs(srv.URL + "/ok")
-	if err != nil {
-		t.Fatal(err)
+	root := t.TempDir()
+	dir := filepath.Join(root, "service-data")
+
+	if err := GetServiceRef(ServiceURL{Service: "../escape", URL: "https://example.com/escape.json"}, dir); err == nil {
+		t.Fatal("expected error")
 	}
-	if len(urls) != 1 || urls[0].Service != "s3" {
-		t.Errorf("urls = %v", urls)
-	}
-
-	for _, path := range []string{"/error", "/empty", "/null", "/malformed", "/traversal", "/http-url"} {
-		if _, err := GetServiceRefURLs(srv.URL + path); err == nil {
-			t.Errorf("%s: expected error", path)
-		}
-	}
-}
-
-func TestGetServiceRef(t *testing.T) {
-	const oldContent = `{"Name": "s3", "Version": "old"}`
-
-	srv := useServer(t, 5*time.Second, map[string]response{
-		"/valid":     {http.StatusOK, `{"Name": "s3", "Version": "new"}`},
-		"/error":     {http.StatusInternalServerError, `{"Name": "s3"}`},
-		"/malformed": {http.StatusOK, `{`},
-		"/nameless":  {http.StatusOK, `{}`},
-	})
-
-	testCases := map[string]struct {
-		service, path string
-		wantErr       bool
-		wantContent   string
-	}{
-		"valid replaces file":      {service: "s3", path: "/valid", wantContent: `{"Name": "s3", "Version": "new"}`},
-		"error keeps file":         {service: "s3", path: "/error", wantErr: true, wantContent: oldContent},
-		"malformed keeps file":     {service: "s3", path: "/malformed", wantErr: true, wantContent: oldContent},
-		"nameless keeps file":      {service: "s3", path: "/nameless", wantErr: true, wantContent: oldContent},
-		"traversal writes nothing": {service: "../escape", path: "/valid", wantErr: true, wantContent: oldContent},
-	}
-
-	for name, tc := range testCases {
-		t.Run(name, func(t *testing.T) {
-			dir := filepath.Join(t.TempDir(), "service-data")
-			path := filepath.Join(dir, "s3.json")
-			writeFile(t, path, oldContent)
-
-			err := GetServiceRef(ServiceURL{Service: tc.service, URL: srv.URL + tc.path}, dir)
-			if (err != nil) != tc.wantErr {
-				t.Fatalf("err = %v, wantErr %t", err, tc.wantErr)
-			}
-
-			if got := readFile(t, path); got != tc.wantContent {
-				t.Errorf("s3.json = %s, want %s", got, tc.wantContent)
-			}
-			if _, err := os.Stat(filepath.Join(dir, "../escape.json")); err == nil {
-				t.Error("file written outside the service data directory")
-			}
-			if entries, _ := os.ReadDir(dir); len(entries) != 1 {
-				t.Errorf("service data directory has %d entries, want 1 (temporary file left behind?)", len(entries))
-			}
-		})
+	if entries, _ := os.ReadDir(root); len(entries) != 0 {
+		t.Errorf("wrote %d entries, want none", len(entries))
 	}
 }
 
@@ -178,51 +140,222 @@ func TestFetchTimeout(t *testing.T) {
 }
 
 func TestSyncServiceRefs(t *testing.T) {
-	srv := useServer(t, 5*time.Second, map[string]response{
-		"/index":   {http.StatusOK, `[{"service": "s3", "url": "https://HOST/s3.json", "modified": 2}]`},
-		"/s3.json": {http.StatusOK, `{"Name": "s3"}`},
-		"/error":   {http.StatusInternalServerError, `[]`},
-		"/empty":   {http.StatusOK, `[]`},
-	})
+	const (
+		s3Old = `{"Name": "s3", "Version": "old"}`
+		s3New = `{"Name": "s3", "Version": "new"}`
+		sqs   = `{"Name": "sqs"}`
 
-	t.Run("downloads and indexes", func(t *testing.T) {
-		dir := filepath.Join(t.TempDir(), "service-data")
-		indexPath := filepath.Join(t.TempDir(), "service-urls-cache.json")
+		// cachedIndex lists s3 and sqs, both modified at 1.
+		cachedIndex = `{"s3": {"service": "s3", "url": "https://HOST/s3.json", "modified": 1}, "sqs": {"service": "sqs", "url": "https://HOST/sqs.json", "modified": 1}}`
+		s3Cached    = `{"s3": {"service": "s3", "url": "https://HOST/s3.json", "modified": 1}}`
+	)
+	entry := func(service string, modified int) ServiceURL {
+		return ServiceURL{Service: service, URL: "https://HOST/" + service + ".json", Modified: modified}
+	}
+	remoteIndex := func(entries ...ServiceURL) string {
+		var b strings.Builder
+		b.WriteString("[")
+		for i, su := range entries {
+			if i > 0 {
+				b.WriteString(",")
+			}
+			fmt.Fprintf(&b, `{"service": %q, "url": %q, "modified": %d}`, su.Service, su.URL, su.Modified)
+		}
+		b.WriteString("]")
+		return b.String()
+	}
 
-		if err := syncServiceRefs(srv.URL+"/index", dir, indexPath); err != nil {
-			t.Fatal(err)
-		}
+	type testCase struct {
+		// Before the sync. An empty index means no index file.
+		files map[string]string
+		index string
+		// Responses for /index and /<service>.json.
+		remote map[string]response
 
-		if got := readFile(t, filepath.Join(dir, "s3.json")); got != `{"Name": "s3"}` {
-			t.Errorf("s3.json = %s", got)
-		}
-		index, err := LoadServiceIndex(indexPath)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if index["s3"].Modified != 2 {
-			t.Errorf("index = %v", index)
-		}
-	})
+		wantErr   bool
+		wantFiles map[string]string
+		// nil means the index file is unchanged, or still absent.
+		wantIndex []ServiceURL
+		// Service files requested, sorted.
+		wantRequests []string
+	}
 
-	// A failed or empty index must not prune cached files or replace the index.
-	for _, path := range []string{"/error", "/empty"} {
-		t.Run("bad index keeps cache "+path, func(t *testing.T) {
+	testCases := map[string]testCase{
+		"first download": {
+			remote: map[string]response{
+				"/index":    ok(remoteIndex(entry("s3", 1), entry("sqs", 1))),
+				"/s3.json":  ok(s3New),
+				"/sqs.json": ok(sqs),
+			},
+			wantFiles:    map[string]string{"s3.json": s3New, "sqs.json": sqs},
+			wantIndex:    []ServiceURL{entry("s3", 1), entry("sqs", 1)},
+			wantRequests: []string{"/s3.json", "/sqs.json"},
+		},
+		"cached and unchanged": {
+			files:     map[string]string{"s3.json": s3Old},
+			index:     s3Cached,
+			remote:    map[string]response{"/index": ok(remoteIndex(entry("s3", 1)))},
+			wantFiles: map[string]string{"s3.json": s3Old},
+			wantIndex: []ServiceURL{entry("s3", 1)},
+		},
+		"remote newer": {
+			files: map[string]string{"s3.json": s3Old},
+			index: s3Cached,
+			remote: map[string]response{
+				"/index":   ok(remoteIndex(entry("s3", 2))),
+				"/s3.json": ok(s3New),
+			},
+			wantFiles:    map[string]string{"s3.json": s3New},
+			wantIndex:    []ServiceURL{entry("s3", 2)},
+			wantRequests: []string{"/s3.json"},
+		},
+		"cached file missing": {
+			files: map[string]string{"sqs.json": sqs},
+			index: cachedIndex,
+			remote: map[string]response{
+				"/index":   ok(remoteIndex(entry("s3", 1), entry("sqs", 1))),
+				"/s3.json": ok(s3New),
+			},
+			wantFiles:    map[string]string{"s3.json": s3New, "sqs.json": sqs},
+			wantIndex:    []ServiceURL{entry("s3", 1), entry("sqs", 1)},
+			wantRequests: []string{"/s3.json"},
+		},
+		"unreadable index": {
+			files: map[string]string{"s3.json": s3Old},
+			index: "not json",
+			remote: map[string]response{
+				"/index":   ok(remoteIndex(entry("s3", 1))),
+				"/s3.json": ok(s3New),
+			},
+			wantFiles:    map[string]string{"s3.json": s3New},
+			wantIndex:    []ServiceURL{entry("s3", 1)},
+			wantRequests: []string{"/s3.json"},
+		},
+		"failed refresh keeps file and entry": {
+			files: map[string]string{"s3.json": s3Old},
+			index: s3Cached,
+			remote: map[string]response{
+				"/index":   ok(remoteIndex(entry("s3", 2))),
+				"/s3.json": {http.StatusInternalServerError, s3New},
+			},
+			wantErr:      true,
+			wantFiles:    map[string]string{"s3.json": s3Old},
+			wantIndex:    []ServiceURL{entry("s3", 1)},
+			wantRequests: []string{"/s3.json"},
+		},
+		"invalid service reference keeps file and entry": {
+			files: map[string]string{"s3.json": s3Old, "sqs.json": sqs},
+			index: cachedIndex,
+			remote: map[string]response{
+				"/index":    ok(remoteIndex(entry("s3", 2), entry("sqs", 2))),
+				"/s3.json":  ok(`{`),
+				"/sqs.json": ok(`{}`),
+			},
+			wantErr:      true,
+			wantFiles:    map[string]string{"s3.json": s3Old, "sqs.json": sqs},
+			wantIndex:    []ServiceURL{entry("s3", 1), entry("sqs", 1)},
+			wantRequests: []string{"/s3.json", "/sqs.json"},
+		},
+		"failed first download": {
+			remote: map[string]response{
+				"/index":   ok(remoteIndex(entry("s3", 1))),
+				"/s3.json": {http.StatusInternalServerError, ""},
+			},
+			wantErr:      true,
+			wantFiles:    map[string]string{},
+			wantIndex:    []ServiceURL{},
+			wantRequests: []string{"/s3.json"},
+		},
+		"service removed": {
+			files:     map[string]string{"s3.json": s3Old, "sqs.json": sqs, "notes.txt": "kept"},
+			index:     cachedIndex,
+			remote:    map[string]response{"/index": ok(remoteIndex(entry("s3", 1)))},
+			wantFiles: map[string]string{"s3.json": s3Old, "notes.txt": "kept"},
+			wantIndex: []ServiceURL{entry("s3", 1)},
+		},
+	}
+
+	// A bad index must not prune the cached files or replace the index.
+	for name, body := range map[string]string{
+		"error":     "",
+		"empty":     `[]`,
+		"null":      `null`,
+		"malformed": `[`,
+		"traversal": `[{"service": "../../../sdkmap", "url": "https://HOST/x.json", "modified": 1}]`,
+		"HTTP URL":  `[{"service": "s3", "url": "http://HOST/s3.json", "modified": 1}]`,
+	} {
+		index := ok(body)
+		if name == "error" {
+			index = response{http.StatusInternalServerError, `[]`}
+		}
+		testCases["bad index keeps cache: "+name] = testCase{
+			files:     map[string]string{"s3.json": s3Old},
+			index:     s3Cached,
+			remote:    map[string]response{"/index": index},
+			wantErr:   true,
+			wantFiles: map[string]string{"s3.json": s3Old},
+		}
+	}
+
+	for name, tc := range testCases {
+		t.Run(name, func(t *testing.T) {
+			srv, requested := useServer(t, 5*time.Second, tc.remote)
+			host := strings.TrimPrefix(srv.URL, "https://")
+
 			dir := filepath.Join(t.TempDir(), "service-data")
-			indexPath := filepath.Join(t.TempDir(), "service-urls-cache.json")
-			const cachedIndex = `{"s3": {"service": "s3", "url": "https://example.com/s3.json", "modified": 1}}`
-			writeFile(t, filepath.Join(dir, "s3.json"), `{"Name": "s3"}`)
-			writeFile(t, indexPath, cachedIndex)
-
-			if err := syncServiceRefs(srv.URL+path, dir, indexPath); err == nil {
-				t.Fatal("expected error")
+			indexDir := t.TempDir()
+			indexPath := filepath.Join(indexDir, "service-urls-cache.json")
+			for name, content := range tc.files {
+				writeFile(t, filepath.Join(dir, name), content)
+			}
+			if tc.index != "" {
+				writeFile(t, indexPath, strings.ReplaceAll(tc.index, "HOST", host))
 			}
 
-			if got := readFile(t, filepath.Join(dir, "s3.json")); got != `{"Name": "s3"}` {
-				t.Errorf("s3.json = %s", got)
+			err := syncServiceRefs(srv.URL+"/index", dir, indexPath)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("err = %v, wantErr %t", err, tc.wantErr)
 			}
-			if got := readFile(t, indexPath); got != cachedIndex {
-				t.Errorf("index = %s, want unchanged", got)
+
+			// Also checks no temporary file is left behind.
+			if got := readDir(t, dir); !maps.Equal(got, tc.wantFiles) {
+				t.Errorf("service-data = %v, want %v", got, tc.wantFiles)
+			}
+
+			if tc.wantIndex == nil {
+				var want map[string]string
+				if tc.index != "" {
+					want = map[string]string{"service-urls-cache.json": strings.ReplaceAll(tc.index, "HOST", host)}
+				}
+				if got := readDir(t, indexDir); !maps.Equal(got, want) {
+					t.Errorf("index directory = %v, want unchanged %v", got, want)
+				}
+			} else {
+				index, err := LoadServiceIndex(indexPath)
+				if err != nil {
+					t.Fatal(err)
+				}
+				want := make(map[string]ServiceURL)
+				for _, su := range tc.wantIndex {
+					su.URL = strings.ReplaceAll(su.URL, "HOST", host)
+					want[su.Service] = su
+				}
+				if !maps.Equal(index, want) {
+					t.Errorf("index = %v, want %v", index, want)
+				}
+				if entries, _ := os.ReadDir(indexDir); len(entries) != 1 {
+					t.Errorf("index directory has %d entries, want 1 (temporary file left behind?)", len(entries))
+				}
+			}
+
+			var gotRequests []string
+			for _, path := range requested() {
+				if path != "/index" {
+					gotRequests = append(gotRequests, path)
+				}
+			}
+			if !slices.Equal(gotRequests, tc.wantRequests) {
+				t.Errorf("requested %v, want %v", gotRequests, tc.wantRequests)
 			}
 		})
 	}
@@ -239,12 +372,24 @@ func writeFile(t *testing.T, path, content string) {
 	}
 }
 
-func readFile(t *testing.T, path string) string {
+// readDir returns each file's contents in dir, which may be missing, by name.
+func readDir(t *testing.T, dir string) map[string]string {
 	t.Helper()
 
-	b, err := os.ReadFile(path)
+	files := make(map[string]string)
+	entries, err := os.ReadDir(dir)
+	if os.IsNotExist(err) {
+		return files
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
-	return string(b)
+	for _, e := range entries {
+		b, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		files[e.Name()] = string(b)
+	}
+	return files
 }
