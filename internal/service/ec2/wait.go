@@ -4222,3 +4222,41 @@ func waitVirtualEdgeNetworkGatewayDeleted(ctx context.Context, conn *ec2.Client,
 
 	return nil, err
 }
+
+func waitVirtualEdgeNetworkGatewayRouteTableCreated(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGatewayRouteTable, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkGatewayRouteTableStateCreateInProgress),
+		Target:  enum.Slice(awstypes.VirtualEdgeNetworkGatewayRouteTableStateCreateComplete),
+		Refresh: statusVirtualEdgeNetworkGatewayRouteTable(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGatewayRouteTable); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitVirtualEdgeNetworkGatewayRouteTableDeleted(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGatewayRouteTable, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkGatewayRouteTableStateDeleteInProgress, awstypes.VirtualEdgeNetworkGatewayRouteTableStateCreateComplete, awstypes.VirtualEdgeNetworkGatewayRouteTableStateUpdateInProgress, awstypes.VirtualEdgeNetworkGatewayRouteTableStateUpdateComplete),
+		Target:  []string{},
+		Refresh: statusVirtualEdgeNetworkGatewayRouteTable(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGatewayRouteTable); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
