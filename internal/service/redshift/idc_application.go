@@ -475,26 +475,10 @@ func (m serviceIntegrationsModel) Expand(ctx context.Context) (result any, diags
 		return &r, diags
 
 	case !m.Redshift.IsNull():
-		redshiftData, d := m.Redshift.ToPtr(ctx)
-		diags.Append(d...)
-		if diags.HasError() {
-			return nil, diags
-		}
-
-		connect, d := redshiftData.Connect.ToPtr(ctx)
-		diags.Append(d...)
-		if diags.HasError() {
-			return nil, diags
-		}
-
 		var r awstypes.ServiceIntegrationsUnionMemberRedshift
-		if connect != nil {
-			var connectScope awstypes.RedshiftScopeUnionMemberConnect
-			diags.Append(fwflex.Expand(ctx, connect, &connectScope.Value)...)
-			if diags.HasError() {
-				return nil, diags
-			}
-			r.Value = []awstypes.RedshiftScopeUnion{&connectScope}
+		diags.Append(fwflex.Expand(ctx, m.Redshift, &r.Value)...)
+		if diags.HasError() {
+			return nil, diags
 		}
 
 		return &r, diags
@@ -539,26 +523,10 @@ func (m *serviceIntegrationsModel) Flatten(ctx context.Context, v any) diag.Diag
 		}
 
 	case awstypes.ServiceIntegrationsUnionMemberRedshift:
-		var data redshiftModel
-
-		// Handle the nested RedshiftScope union
-		if len(t.Value) > 0 {
-			var connectData connectModel
-
-			// Type switch on the RedshiftScopeUnion to get Connect
-			switch scopeUnion := t.Value[0].(type) {
-			case *awstypes.RedshiftScopeUnionMemberConnect:
-				// Flatten the Connect value into the model
-				diags.Append(fwflex.Flatten(ctx, scopeUnion.Value, &connectData)...)
-				if diags.HasError() {
-					return diags
-				}
-
-				// Set the Connect in the parent model
-				data.Connect = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &connectData)
-			}
+		diags.Append(fwflex.Flatten(ctx, t.Value, &m.Redshift)...)
+		if diags.HasError() {
+			return diags
 		}
-		m.Redshift = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &data)
 
 	case awstypes.ServiceIntegrationsUnionMemberS3AccessGrants:
 		var data s3AccessGrantsModel
@@ -646,6 +614,56 @@ type lakeFormationQueryModel struct {
 
 type redshiftModel struct {
 	Connect fwtypes.ListNestedObjectValueOf[connectModel] `tfsdk:"connect"`
+}
+
+var (
+	_ fwflex.Expander  = redshiftModel{}
+	_ fwflex.Flattener = &redshiftModel{}
+)
+
+func (m redshiftModel) Expand(ctx context.Context) (result any, diags diag.Diagnostics) {
+	switch {
+	case !m.Connect.IsNull():
+		connectData, d := m.Connect.ToPtr(ctx)
+		diags.Append(d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		var r awstypes.RedshiftScopeUnionMemberConnect
+		diags.Append(fwflex.Expand(ctx, connectData, &r.Value)...)
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		return &r, diags
+	}
+
+	return nil, diags
+}
+
+func (m *redshiftModel) Flatten(ctx context.Context, v any) (diags diag.Diagnostics) {
+	switch t := v.(type) {
+	case awstypes.RedshiftScopeUnionMemberConnect:
+		var model connectModel
+		diags.Append(fwflex.Flatten(ctx, t.Value, &model)...)
+		if diags.HasError() {
+			return diags
+		}
+
+		m.Connect = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &model)
+
+	case awstypes.UnknownUnionMember:
+		fwflex.HandleFlattenUnknownUnionMember(ctx, t.Tag, &diags)
+
+	default:
+		diags.AddError(
+			"Unsupported Type",
+			fmt.Sprintf("redshiftModel.Flatten: %T", v),
+		)
+	}
+
+	return diags
 }
 
 type connectModel struct {
