@@ -22,7 +22,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-// @FrameworkResource("aws_mockframework_bar", name="Bar")
+// @FrameworkResource(aws_mockframework_bar, name="Bar")
 func newBarResource(context.Context) (resource.ResourceWithConfigure, error) {
 	return &barResource{}, nil
 }

@@ -15,6 +15,20 @@
     },
     {
       "service": "mockdatasource",
+      "data_source_type": "aws_mockdatasource_baz",
+      "plugin_type": "SDKv2",
+      "expr": "dataSourceBaz",
+      "location": "internal/service/mockdatasource/baz_data_source.go:21",
+      "read": {
+        "expr": "dataSourceBazRead",
+        "location": "internal/service/mockdatasource/baz_data_source.go:35",
+        "sdk_calls": [
+          "mockdatasource.ListBazs"
+        ]
+      }
+    },
+    {
+      "service": "mockdatasource",
       "data_source_type": "aws_mockdatasource_foo",
       "plugin_type": "SDKv2",
       "expr": "dataSourceFoo",

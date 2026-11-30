@@ -134,6 +134,34 @@
     },
     {
       "service": "mockframework",
+      "resource_type": "aws_mockframework_quux",
+      "plugin_type": "Framework",
+      "expr": "newQuuxResource",
+      "location": "internal/service/mockframework/import_state.go:20",
+      "create": {
+        "expr": "(*quuxResource).Create",
+        "location": "internal/service/mockframework/import_state.go:29",
+        "sdk_calls": [
+          "mockframework.EnableQuux"
+        ]
+      },
+      "read": {
+        "expr": "(*quuxResource).Read",
+        "location": "internal/service/mockframework/import_state.go:50",
+        "sdk_calls": [
+          "mockframework.DescribeFoo"
+        ]
+      },
+      "delete": {
+        "expr": "(*quuxResource).Delete",
+        "location": "internal/service/mockframework/import_state.go:67",
+        "sdk_calls": [
+          "mockframework.DisableQuux"
+        ]
+      }
+    },
+    {
+      "service": "mockframework",
       "resource_type": "aws_mockframework_qux",
       "plugin_type": "Framework",
       "expr": "newQuxResource",
@@ -165,6 +193,39 @@
       "modify_plan": {
         "expr": "(*bazQuxResource).ModifyPlan",
         "location": "internal/service/mockframework/baz_qux.go:86",
+        "sdk_calls": []
+      }
+    },
+    {
+      "service": "mockframework",
+      "resource_type": "aws_mockframework_xyzzy",
+      "plugin_type": "Framework",
+      "expr": "newXyzzyResource",
+      "location": "internal/service/mockframework/import_state.go:97",
+      "create": {
+        "expr": "(*xyzzyResource).Create",
+        "location": "internal/service/mockframework/import_state.go:106",
+        "sdk_calls": [
+          "mockframework.CreateXyzzy"
+        ]
+      },
+      "read": {
+        "expr": "(*xyzzyResource).Read",
+        "location": "internal/service/mockframework/import_state.go:131",
+        "sdk_calls": [
+          "mockframework.GetXyzzy"
+        ]
+      },
+      "delete": {
+        "expr": "(*xyzzyResource).Delete",
+        "location": "internal/service/mockframework/import_state.go:157",
+        "sdk_calls": [
+          "mockframework.DeleteXyzzy"
+        ]
+      },
+      "import": {
+        "expr": "(*xyzzyResource).ImportState",
+        "location": "internal/service/mockframework/import_state.go:175",
         "sdk_calls": []
       }
     }

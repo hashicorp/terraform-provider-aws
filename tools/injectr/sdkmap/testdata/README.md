@@ -3,7 +3,7 @@
 
 # sdkmap test fixture
 
-Miniature provider root for `sdkmap` tests. Its `mock*` service packages are test fixtures: they use AWS SDK V2 clients matching the directory name, need not compile, and omit irrelevant helpers. Mock resources and data sources are named `Foo`, `Bar`, `Baz`, and `Qux`, in that order.
+Miniature provider root for `sdkmap` tests. Its `mock*` service packages are test fixtures: they use AWS SDK V2 clients matching the directory name, need not compile, and omit irrelevant helpers. Mock resources and data sources are named `Foo`, `Bar`, `Baz`, `Qux`, `Quux`, and `Xyzzy`, in that order. Edge cases absent from the provider go in [invariants](invariants/README.md).
 
 | Path | Fixture |
 | --- | --- |
@@ -12,8 +12,8 @@ Miniature provider root for `sdkmap` tests. Its `mock*` service packages are tes
 | `service/mockcrossservice` | Exported finder used by another service |
 | `service/mockcrud` | No Update; local/shared/cross-service finders, status/waiters, paginator, options, and retry closures; data source sharing a resource's finder |
 | `service/mockcustomizediff` | References, literals, calls, variables, factories, and nested `customdiff` combinators |
-| `service/mockdatasource` | Data sources only: multi-type factory, paginated finder, and a function literal Read without SDK calls |
-| `service/mockframework` | Framework resources: ModifyPlan, passthrough/custom/embedded importers, value receiver, no Update, and methods promoted from embedded struct and interface; tagged data source sharing a resource's finder |
+| `service/mockdatasource` | Data sources only: multi-type factory, paginated finder, a function literal Read without SDK calls, and an `iter.Seq2` list helper |
+| `service/mockframework` | Framework resources: unquoted type name, ModifyPlan, passthrough (single, double, and followed by another statement)/custom/embedded importers, value receiver, no Update, and methods promoted from embedded struct and interface; tagged data source sharing a resource's finder |
 | `service/mockframeworkdatasource` | Framework data sources only: multi-type factory, paginated finder, value receiver Read without SDK calls, and Read promoted from an embedded struct |
 | `service/mockfuncrefs` | Factory-local method values, call results, and a resource with a `schema.NoopContext` delete function |
 | `service/mockimport` | Passthrough, named, literal, and absent importers |

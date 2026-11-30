@@ -24,6 +24,9 @@ To run its tests, from `tools/injectr`:
 go test ./sdkmap
 ```
 
+The tests compare golden files for two fixture roots: realistic [mocks](testdata/README.md) and
+[invariants](testdata/invariants/README.md).
+
 ## Output
 
 `Generate` returns a [`model.Map`](../model/model.go), which `injectr` writes as `permissions_map.json`. See the
