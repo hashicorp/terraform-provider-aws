@@ -3,3 +3,4 @@ time: 2026-11-27T13:00:00.000000-07:00
 custom:
     Body: Retry operations when the underlying SSO Admin service returns a `Rate exceeded` error. When creation is throttled, any partially-created application is deleted before retrying
     Impact: resource/aws_redshift_idc_application
+    PullRequest: "51466"
