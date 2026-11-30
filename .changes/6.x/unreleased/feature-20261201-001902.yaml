@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-01T00:19:02.74039+05:30
+custom:
+    Name: aws_continuum_collector
+    NewType: New List Resource
+    PullRequest: "50951"
