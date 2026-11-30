@@ -304,6 +304,12 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 			},
 		},
 		{
+			Factory:  newVirtualEdgeNetworkGatewayRouteResource,
+			TypeName: "aws_ec2_virtual_edge_network_gateway_route",
+			Name:     "Virtual Edge Network Gateway Route",
+			Region:   inttypes.ResourceRegionDefault(),
+		},
+		{
 			Factory:  newVirtualEdgeNetworkGatewayRouteTableResource,
 			TypeName: "aws_ec2_virtual_edge_network_gateway_route_table",
 			Name:     "VirtualEdgeNetworkGatewayRouteTable",

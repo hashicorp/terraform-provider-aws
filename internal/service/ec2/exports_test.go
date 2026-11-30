@@ -78,6 +78,7 @@ var (
 	ResourceSecondaryNetwork                               = newSecondaryNetworkResource
 	ResourceSecondarySubnet                                = newSecondarySubnetResource
 	ResourceSecondaryNetworkAclEntry                       = newSecondaryNetworkAclEntryResource
+	ResourceVirtualEdgeNetworkGatewayRoute                 = newVirtualEdgeNetworkGatewayRouteResource
 	ResourceSecondaryNetworkAcl                            = newSecondaryNetworkAclResource
 	ResourceSecondaryNetworkAclAssociation                 = newSecondaryNetworkAclAssociationResource
 	ResourceVirtualEdgeNetworkGateway                      = newVirtualEdgeNetworkGatewayResource
@@ -235,6 +236,7 @@ var (
 	FindSecondaryNetworkByID                                    = findSecondaryNetworkByID
 	FindSecondarySubnetByID                                     = findSecondarySubnetByID
 	FindSecondaryNetworkAclEntryByThreePartKey                  = findSecondaryNetworkAclEntryByThreePartKey
+	FindVirtualEdgeNetworkGatewayRouteByTwoPartKey              = findVirtualEdgeNetworkGatewayRouteByTwoPartKey
 	FindSecondaryNetworkAclByID                                 = findSecondaryNetworkAclByID
 	FindSecondaryNetworkAclAssociationByID                      = findSecondaryNetworkAclAssociationByID
 	FindVirtualEdgeNetworkGatewayByID                           = findVirtualEdgeNetworkGatewayByID
