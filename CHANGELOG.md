@@ -6,17 +6,26 @@ BREAKING CHANGES:
 
 FEATURES:
 
+* **New Data Source:** `aws_timestreaminfluxdb_db_backups` ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
 * **New List Resource:** `aws_continuum_integration` ([#50950](https://github.com/hashicorp/terraform-provider-aws/issues/50950))
 * **New List Resource:** `aws_ebs_encryption_by_default` ([#50866](https://github.com/hashicorp/terraform-provider-aws/issues/50866))
 * **New List Resource:** `aws_eventbridgev2_event_bus` ([#50438](https://github.com/hashicorp/terraform-provider-aws/issues/50438))
+* **New List Resource:** `aws_timestreaminfluxdb_db_backup` ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
 * **New Resource:** `aws_continuum_integration` ([#50950](https://github.com/hashicorp/terraform-provider-aws/issues/50950))
 * **New Resource:** `aws_eventbridgev2_event_bus` ([#50438](https://github.com/hashicorp/terraform-provider-aws/issues/50438))
+* **New Resource:** `aws_timestreaminfluxdb_db_backup` ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
 
 ENHANCEMENTS:
 
 * data-source/aws_efs_file_system: List tags with `ListTagsForResource` instead of the deprecated `DescribeTags` API. Requires the `elasticfilesystem:ListTagsForResource` IAM permission ([#49938](https://github.com/hashicorp/terraform-provider-aws/issues/49938))
 * resource/aws_ebs_encryption_by_default: Add resource identity support ([#50866](https://github.com/hashicorp/terraform-provider-aws/issues/50866))
 * resource/aws_efs_file_system: List tags with `ListTagsForResource` instead of the deprecated `DescribeTags` API. Requires the `elasticfilesystem:ListTagsForResource` IAM permission ([#49938](https://github.com/hashicorp/terraform-provider-aws/issues/49938))
+* resource/aws_timestreaminfluxdb_db_cluster: Add `db_backup_configuration` and `restore` configuration blocks ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
+* resource/aws_timestreaminfluxdb_db_cluster: Add `restored_from_db_backup_id` attribute ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
+* resource/aws_timestreaminfluxdb_db_cluster: Change `db_instance_type`, `vpc_security_group_ids`, and `vpc_subnet_ids` from required to optional. They remain required unless the `restore` block is configured, in which case they and `allocated_storage` come from the backup ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
+* resource/aws_timestreaminfluxdb_db_instance: Add `db_backup_configuration` and `restore` configuration blocks ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
+* resource/aws_timestreaminfluxdb_db_instance: Add `restored_from_db_backup_id` attribute ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
+* resource/aws_timestreaminfluxdb_db_instance: Change `allocated_storage`, `bucket`, `db_instance_type`, `organization`, `password`, `username`, `vpc_security_group_ids`, and `vpc_subnet_ids` from required to optional. They remain required unless the `restore` block is configured, in which case the values come from the backup ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
 
 BUG FIXES:
 
@@ -43,6 +52,7 @@ BUG FIXES:
 * resource/aws_s3_bucket_website_configuration: Map `NotImplemented: The information you provided implies functionality that is not implemented` errors to `directory buckets are not supported: ...` ([#51377](https://github.com/hashicorp/terraform-provider-aws/issues/51377))
 * resource/aws_s3_object: Fix event hold duration validation and expansion errors when `lifecycle { ignore_changes = all }` forwards zeroed state attributes in configuration ([#51355](https://github.com/hashicorp/terraform-provider-aws/issues/51355))
 * resource/aws_s3_object_copy: Fix event hold duration validation and expansion errors when `lifecycle { ignore_changes = all }` forwards zeroed state attributes in configuration ([#51355](https://github.com/hashicorp/terraform-provider-aws/issues/51355))
+* resource/aws_timestreaminfluxdb_db_cluster: Fix `is required for InfluxDB V2 clusters` errors when `allocated_storage`, `bucket`, `organization`, `password`, or `username` are set to values not known until apply ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
 
 ## 6.74.0 (November 23, 2026)
 
