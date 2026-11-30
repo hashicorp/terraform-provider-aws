@@ -119,7 +119,7 @@ This resource supports the following arguments:
 * `allocation_min_netmask_length` - (Optional) Minimum netmask length that will be required for CIDR allocations in this pool.
 * `allocation_resource_tags` - (Optional) Tags that are required for resources that use CIDRs from this IPAM pool. Resources that do not have these tags will not be allowed to allocate space from the pool. If the resources have their tags changed after they have allocated space or if the allocation tagging requirements are changed on the pool, the resource may be marked as noncompliant.
 * `auto_import` - (Optional) Whether to automatically import any VPCs you have in your scope that fall within the CIDR range in the pool.
-* `aws_service` - (Optional) Limits which AWS service the pool can be used in. Only useable on public scopes. Valid Values: `ec2`.
+* `aws_service` - (Optional) Limits which AWS service the pool can be used in. Only useable on public scopes. Valid Values: `ec2`, `virtual-edge-network`.
 * `cascade` - (Optional) Whether to quickly delete an IPAM pool and all resources within that pool, including provisioned CIDRs, allocations, and other pools.
 * `description` - (Optional) Description for the IPAM pool.
 * `ipam_scope_id` - (Required) ID of the scope in which you would like to create the IPAM pool.

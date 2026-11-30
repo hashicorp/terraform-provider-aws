@@ -63,7 +63,7 @@ This data source exports the following attributes in addition to the arguments a
 * `allocation_resource_tags` - Tags that are required to create resources in using this pool.
 * `arn` - ARN of the pool
 * `auto_import` - If enabled, IPAM will continuously look for resources within the CIDR range of this pool and automatically import them as allocations into your IPAM.
-* `aws_service` - Limits which service in AWS that the pool can be used in. `ec2` for example, allows users to use space for Elastic IP addresses and VPCs.
+* `aws_service` - Limits which service in AWS that the pool can be used in. `ec2` for example, allows users to use space for Elastic IP addresses and VPCs. Valid values: `ec2`, `virtual-edge-network`.
 * `description` - Description for the IPAM pool.
 * `id` - ID of the IPAM pool.
 * `ipam_scope_id` - ID of the scope the pool belongs to.
