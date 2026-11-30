@@ -18,8 +18,10 @@ func TestAccContinuum_serial(t *testing.T) {
 
 	testCases := map[string]map[string]func(t *testing.T){
 		"Collector": {
-			acctest.CtBasic:      testAccCollector_basic,
-			acctest.CtDisappears: testAccCollector_disappears,
+			acctest.CtBasic:         testAccCollector_basic,
+			acctest.CtDisappears:    testAccCollector_disappears,
+			"kubernetesClusterRole": testAccCollector_kubernetesClusterRole,
+			"identity":              testAccContinuumCollector_identitySerial,
 		},
 		"Integration": {
 			acctest.CtBasic:        testAccIntegration_basic,
