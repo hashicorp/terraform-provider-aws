@@ -2020,3 +2020,19 @@ func statusVirtualEdgeNetworkGatewayRouteTable(conn *ec2.Client, id string) retr
 		return output, string(output.State), nil
 	}
 }
+
+func statusVirtualEdgeNetworkGatewayRouteTableAssociation(conn *ec2.Client, id string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findVirtualEdgeNetworkGatewayRouteTableAssociationByID(ctx, conn, id)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		return output, string(output.State), nil
+	}
+}

@@ -7863,6 +7863,69 @@ func findVirtualEdgeNetworkGatewayRouteTableByID(ctx context.Context, conn *ec2.
 	return output, nil
 }
 
+func findVirtualEdgeNetworkGatewayRouteTableAssociation(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput) (*awstypes.VirtualEdgeNetworkGatewayRouteTableAssociation, error) {
+	output, err := findVirtualEdgeNetworkGatewayRouteTableAssociations(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findVirtualEdgeNetworkGatewayRouteTableAssociations(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput) ([]awstypes.VirtualEdgeNetworkGatewayRouteTableAssociation, error) {
+	var output []awstypes.VirtualEdgeNetworkGatewayRouteTableAssociation
+
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkGatewayRouteTableAssociations(ctx, input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidVirtualEdgeNetworkGatewayRouteTableAssociationIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		output = append(output, page.VirtualEdgeNetworkGatewayRouteTableAssociations...)
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return output, nil
+}
+
+func findVirtualEdgeNetworkGatewayRouteTableAssociationByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.VirtualEdgeNetworkGatewayRouteTableAssociation, error) {
+	input := ec2.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput{
+		VirtualEdgeNetworkGatewayRouteTableAssociationIds: []string{id},
+	}
+
+	output, err := findVirtualEdgeNetworkGatewayRouteTableAssociation(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// Treat "delete-complete" state as NotFound.
+	if state := output.State; state == awstypes.VirtualEdgeNetworkGatewayRouteTableAssociationStateDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	// Eventual consistency check.
+	if aws.ToString(output.VirtualEdgeNetworkGatewayRouteTableAssociationId) != id {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
+
 func findSecondaryNetworkAclEntryByThreePartKey(ctx context.Context, conn *ec2.Client, aclID string, direction awstypes.SecondaryNetworkAclEntryDirection, ruleNumber int32) (*awstypes.SecondaryNetworkAclEntry, error) {
 	var input ec2.DescribeSecondaryNetworkAclEntriesInput
 	var output []awstypes.SecondaryNetworkAclEntry
