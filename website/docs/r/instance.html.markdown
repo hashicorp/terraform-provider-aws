@@ -414,10 +414,13 @@ Represents secondary network interfaces attached to the EC2 Instance at launch t
 Each `secondary_network_interface` block supports the following:
 
 * `secondary_subnet_id` - (Required) ID of the secondary subnet in which to create the network interface. Forces replacement.
-* `network_card_index` - (Required) Network card index for the interface. Each network card can have one secondary interface. Forces replacement.
+* `network_card_index` - (Required) Network card index for the interface. Forces replacement.
 * `device_index` - (Optional) Device index for the network interface attachment. Defaults to `0`. Forces replacement.
 * `interface_type` - (Optional) Type of network interface. Currently only `secondary` is supported. Defaults to `secondary`. Forces replacement.
 * `delete_on_termination` - (Optional) Whether the network interface should be destroyed when the instance is terminated. Defaults to `true`. Forces replacement.
+* `ena_queue_count` - (Optional) Number of ENA queues for the network interface. If not specified, AWS selects a value. Forces replacement.
+* `ipv6_address_count` - (Optional) Number of IPv6 addresses to assign to the network interface. Forces replacement.
+* `vlan_mode` - (Optional) VLAN mode of the network interface. Valid value is `access`. Some secondary networks require it to be set explicitly and to match the network's VLAN mode (for example `access`). Forces replacement.
 * `private_ip_address_count` - (Optional) Number of private IP addresses to assign to the network interface. Defaults to `1`. Forces replacement.
 * `private_ip_addresses` - (Optional) List of private IP addresses to assign to the network interface. If not specified, AWS will automatically assign IP addresses based on `private_ip_address_count`. Forces replacement.
 
