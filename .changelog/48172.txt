@@ -1,3 +1,0 @@
-```release-note:enhancement
-resource/aws_dx_lag: Add `request_macsec`, `encryption_mode` arguments and `macsec_capable` attribute for MAC Security (MACsec) support
-```
