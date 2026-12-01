@@ -120,14 +120,18 @@ func TestGetServiceRefTraversal(t *testing.T) {
 }
 
 func TestFetchTimeout(t *testing.T) {
+	stall := make(chan struct{})
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Send the headers and part of the body, then stall.
+		// Send the headers and part of the body, then stall until the test ends.
+		// Returning on r.Context() races: the client's TLS close_notify cancels
+		// it, and the body could then end cleanly before the client closes.
 		w.WriteHeader(http.StatusOK)
 		fmt.Fprint(w, "[")
 		w.(http.Flusher).Flush()
-		<-r.Context().Done()
+		<-stall
 	}))
 	t.Cleanup(srv.Close)
+	t.Cleanup(func() { close(stall) })
 	useClient(t, srv.Client(), 100*time.Millisecond)
 
 	start := time.Now()
