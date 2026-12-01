@@ -551,7 +551,6 @@ func TestAccElastiCacheReplicationGroup_Valkey_durabilityNoTransitEncryption(t *
 			},
 			{
 				Config:      testAccReplicationGroupConfig_Valkey_durabilityNoTransitEncryption(rName, string(awstypes.DurabilitySync)),
-				PlanOnly:    true,
 				ExpectError: regexache.MustCompile(`"transit_encryption_enabled" must be true to change "durability" on an existing replication group`),
 			},
 		},
@@ -962,6 +961,8 @@ func TestDurabilityCollidesWithDeferredChange(t *testing.T) {
 type testDurabilityDiffer struct {
 	changed          []string
 	applyImmediately bool
+	durabilityOld    string
+	durabilityNew    string
 }
 
 func (d testDurabilityDiffer) HasChange(key string) bool { return slices.Contains(d.changed, key) }
@@ -977,12 +978,17 @@ func (d testDurabilityDiffer) Get(key string) any {
 	return nil
 }
 
-func (d testDurabilityDiffer) GetChange(string) (any, any) { return nil, nil }
-func (d testDurabilityDiffer) GetOk(string) (any, bool)    { return nil, false }
-func (d testDurabilityDiffer) GetRawConfig() cty.Value     { return cty.NilVal }
-func (d testDurabilityDiffer) GetRawPlan() cty.Value       { return cty.NilVal }
-func (d testDurabilityDiffer) GetRawState() cty.Value      { return cty.NilVal }
-func (d testDurabilityDiffer) Id() string                  { return "tf-test" }
+func (d testDurabilityDiffer) GetChange(key string) (any, any) {
+	if key == "durability" {
+		return d.durabilityOld, d.durabilityNew
+	}
+	return nil, nil
+}
+func (d testDurabilityDiffer) GetOk(string) (any, bool) { return nil, false }
+func (d testDurabilityDiffer) GetRawConfig() cty.Value  { return cty.NilVal }
+func (d testDurabilityDiffer) GetRawPlan() cty.Value    { return cty.NilVal }
+func (d testDurabilityDiffer) GetRawState() cty.Value   { return cty.NilVal }
+func (d testDurabilityDiffer) Id() string               { return "tf-test" }
 
 func TestAccElastiCacheReplicationGroup_uppercase(t *testing.T) {
 	ctx := acctest.Context(t)
@@ -8028,4 +8034,31 @@ resource "aws_elasticache_replication_group" "test" {
   engine               = %[4]q
 }
 `, rName, nodeType, applyImmediately, engineType)
+}
+
+func TestDurabilityModeChanged(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]struct {
+		old, new string
+		want     bool
+	}{
+		"off to async":             {string(awstypes.DurabilityDisabled), string(awstypes.DurabilityAsync), true},
+		"async to sync":            {string(awstypes.DurabilityAsync), string(awstypes.DurabilitySync), true},
+		"sync to off":              {string(awstypes.DurabilitySync), string(awstypes.DurabilityDisabled), true},
+		"sync to default":          {string(awstypes.DurabilitySync), string(awstypes.DurabilityDefault), true},
+		"unchanged":                {string(awstypes.DurabilityAsync), string(awstypes.DurabilityAsync), false},
+		"off read back as default": {string(awstypes.DurabilityDisabled), string(awstypes.DurabilityDefault), false},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			d := testDurabilityDiffer{durabilityOld: testCase.old, durabilityNew: testCase.new}
+			if got := tfelasticache.DurabilityModeChanged(d); got != testCase.want {
+				t.Errorf("%s -> %s: got %t, want %t", testCase.old, testCase.new, got, testCase.want)
+			}
+		})
+	}
 }

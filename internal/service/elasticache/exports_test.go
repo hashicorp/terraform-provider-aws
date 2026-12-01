@@ -48,6 +48,7 @@ var (
 	ReplicationGroupDurabilityStatus                  = replicationGroupDurabilityStatus
 	ReplicationGroupStatusDurabilityPending           = replicationGroupStatusDurabilityPending
 	DurabilityCollidesWithDeferredChange              = durabilityCollidesWithDeferredChange
+	DurabilityModeChanged                             = durabilityModeChanged
 	SuppressDurabilityDefaultAlias                    = suppressDurabilityDefaultAlias
 	ValidateClusterEngineVersion                      = validateClusterEngineVersion
 	ValidMemcachedVersionString                       = validMemcachedVersionString

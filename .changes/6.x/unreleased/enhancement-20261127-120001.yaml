@@ -3,4 +3,4 @@ time: 2026-11-27T12:00:01.000000000Z
 custom:
   Body: '`durability` now updates in place instead of forcing replacement, and the new `effective_durability` attribute reports the mode AWS resolved. Both attributes are also exposed on the `aws_elasticache_replication_group` data source'
   Impact: resource/aws_elasticache_replication_group
-  PullRequest: "00000"
+  PullRequest: "51493"

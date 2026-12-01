@@ -550,10 +550,7 @@ func resourceReplicationGroup() *schema.Resource {
 				// be configured during creation of the cluster.
 				return semver.LessThan(d.Get("engine_version_actual").(string), "7.0.5")
 			}),
-			customdiff.ComputedIf("effective_durability", func(_ context.Context, diff *schema.ResourceDiff, meta any) bool {
-				// Without this the plan shows the pre-change mode, since a Computed-only attribute with no config gets no diff entry.
-				return diff.HasChange("durability")
-			}),
+			customdiff.ComputedIf("effective_durability", durabilityChangeResolvesNewEffectiveDurability),
 			replicationGroupValidateAutomaticFailoverNumCacheClusters,
 			replicationGroupValidateDurabilityAtRestEncryption,
 			replicationGroupValidateDurabilityDeferredChange,
@@ -2000,6 +1997,18 @@ func replicationGroupValidateDurabilityAtRestEncryption(_ context.Context, diff 
 	}
 
 	return errors.New(`"at_rest_encryption_enabled" must not be false when "durability" is "async" or "sync"`)
+}
+
+// Not HasChange: it reports true for a configured `default` against an observed `disabled`, which leaves effective_durability permanently "known after apply".
+func durabilityChangeResolvesNewEffectiveDurability(_ context.Context, diff *schema.ResourceDiff, _ any) bool {
+	return durabilityModeChanged(diff)
+}
+
+func durabilityModeChanged(d sdkv2.ResourceDiffer) bool {
+	o, n := d.GetChange("durability")
+	old, new := o.(string), n.(string)
+
+	return old != new && !suppressDurabilityDefaultAlias("durability", old, new, nil)
 }
 
 func durabilityCollidesWithDeferredChange(d sdkv2.ResourceDiffer) bool {
