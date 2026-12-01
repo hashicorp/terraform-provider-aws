@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -21,6 +22,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/elasticache"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/elasticache/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/go-version"
 	sdkterraform "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -286,6 +288,7 @@ func TestAccElastiCacheReplicationGroup_Valkey_durabilitySwitchOn(t *testing.T) 
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						plancheck.ExpectUnknownValue(resourceName, tfjsonpath.New("effective_durability")),
 					},
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
@@ -514,6 +517,42 @@ func TestAccElastiCacheReplicationGroup_Valkey_durabilityMixedChange(t *testing.
 					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilityDisabled)),
 					resource.TestCheckResourceAttr(resourceName, "effective_durability", string(awstypes.EffectiveDurabilityDisabled)),
 				),
+			},
+		},
+	})
+}
+
+func TestAccElastiCacheReplicationGroup_Valkey_durabilityNoTransitEncryption(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var rg awstypes.ReplicationGroup
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_elasticache_replication_group.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.ElastiCacheEndpointID)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ElastiCacheServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckReplicationGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccReplicationGroupConfig_Valkey_durabilityNoTransitEncryption(rName, string(awstypes.DurabilityAsync)),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg),
+					resource.TestCheckResourceAttr(resourceName, "durability", string(awstypes.DurabilityAsync)),
+					resource.TestCheckResourceAttr(resourceName, "transit_encryption_enabled", acctest.CtFalse),
+				),
+			},
+			{
+				Config:      testAccReplicationGroupConfig_Valkey_durabilityNoTransitEncryption(rName, string(awstypes.DurabilitySync)),
+				PlanOnly:    true,
+				ExpectError: regexache.MustCompile(`"transit_encryption_enabled" must be true to change "durability" on an existing replication group`),
 			},
 		},
 	})
@@ -881,54 +920,80 @@ func testReplicationGroupProviderClient(t *testing.T, url string) *conns.AWSClie
 	return client
 }
 
-func testReplicationGroupDurabilityState(durability string) *sdkterraform.InstanceState {
-	return &sdkterraform.InstanceState{
-		ID: "tf-test",
-		Attributes: map[string]string{
-			names.AttrID:                 "tf-test",
-			"replication_group_id":       "tf-test",
-			names.AttrDescription:        "test",
-			names.AttrEngine:             "valkey",
-			"node_type":                  "cache.r7g.large",
-			"durability":                 durability,
-			"effective_durability":       durability,
-			names.AttrApplyImmediately:   acctest.CtFalse,
-			"at_rest_encryption_enabled": acctest.CtTrue,
-		},
-	}
-}
-
-func TestResourceReplicationGroupUpdate_durabilityDeferredChange(t *testing.T) {
+func TestDurabilityCollidesWithDeferredChange(t *testing.T) {
 	t.Parallel()
-	ctx := t.Context()
 
-	// The server rejects every request, so any API call fails the test.
-	var requests atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		requests.Add(1)
-		http.Error(w, "unexpected request", http.StatusBadRequest)
-	}))
-	t.Cleanup(server.Close)
+	// One case per attribute ModifyReplicationGroup defers when ApplyImmediately is false, so dropping any one of them from the guard fails here.
+	// No standalone "engine" case: an engine change to valkey is rejected unless engine_version also changes, so that path always trips the guard through engine_version.
+	deferred := []string{names.AttrEngineVersion, "node_type", names.AttrParameterGroupName}
 
-	state := testReplicationGroupDurabilityState(string(awstypes.DurabilityAsync))
-	diff := &sdkterraform.InstanceDiff{
-		Attributes: map[string]*sdkterraform.ResourceAttrDiff{
-			"durability": {Old: string(awstypes.DurabilityAsync), New: string(awstypes.DurabilityDisabled)},
-			"node_type":  {Old: "cache.r7g.large", New: "cache.r7g.xlarge"},
-		},
+	for _, attr := range deferred {
+		t.Run(attr, func(t *testing.T) {
+			t.Parallel()
+
+			d := testDurabilityDiffer{changed: []string{"durability", attr}}
+			if !tfelasticache.DurabilityCollidesWithDeferredChange(d) {
+				t.Errorf("durability + deferred %q: got no collision, want one", attr)
+			}
+		})
 	}
 
-	_, diags := tfelasticache.ResourceReplicationGroup().Apply(ctx, state, diff, testReplicationGroupProviderClient(t, server.URL))
-	if !diags.HasError() {
-		t.Fatal("expected an error")
-	}
-	if got, want := diags[0].Summary, `"durability" cannot change in the same apply as a deferred`; !strings.Contains(got, want) {
-		t.Errorf("error %q does not contain %q", got, want)
-	}
-	if got := requests.Load(); got != 0 {
-		t.Errorf("API requests: got %d, want 0", got)
-	}
+	t.Run("apply_immediately true never collides", func(t *testing.T) {
+		t.Parallel()
+
+		for _, attr := range deferred {
+			d := testDurabilityDiffer{changed: []string{"durability", attr}, applyImmediately: true}
+			if tfelasticache.DurabilityCollidesWithDeferredChange(d) {
+				t.Errorf("durability + deferred %q with apply_immediately: got a collision, want none", attr)
+			}
+		}
+	})
+
+	t.Run("no durability change never collides", func(t *testing.T) {
+		t.Parallel()
+
+		d := testDurabilityDiffer{changed: []string{"node_type"}}
+		if tfelasticache.DurabilityCollidesWithDeferredChange(d) {
+			t.Error("node_type alone: got a collision, want none")
+		}
+	})
+
+	t.Run("durability alone never collides", func(t *testing.T) {
+		t.Parallel()
+
+		d := testDurabilityDiffer{changed: []string{"durability"}}
+		if tfelasticache.DurabilityCollidesWithDeferredChange(d) {
+			t.Error("durability alone: got a collision, want none")
+		}
+	})
 }
+
+// testDurabilityDiffer is the slice of sdkv2.ResourceDiffer the collision check
+// reads. The remaining methods satisfy the interface and are never called.
+type testDurabilityDiffer struct {
+	changed          []string
+	applyImmediately bool
+}
+
+func (d testDurabilityDiffer) HasChange(key string) bool { return slices.Contains(d.changed, key) }
+
+func (d testDurabilityDiffer) HasChanges(keys ...string) bool {
+	return slices.ContainsFunc(keys, d.HasChange)
+}
+
+func (d testDurabilityDiffer) Get(key string) any {
+	if key == names.AttrApplyImmediately {
+		return d.applyImmediately
+	}
+	return nil
+}
+
+func (d testDurabilityDiffer) GetChange(string) (any, any) { return nil, nil }
+func (d testDurabilityDiffer) GetOk(string) (any, bool)    { return nil, false }
+func (d testDurabilityDiffer) GetRawConfig() cty.Value     { return cty.NilVal }
+func (d testDurabilityDiffer) GetRawPlan() cty.Value       { return cty.NilVal }
+func (d testDurabilityDiffer) GetRawState() cty.Value      { return cty.NilVal }
+func (d testDurabilityDiffer) Id() string                  { return "tf-test" }
 
 func TestAccElastiCacheReplicationGroup_uppercase(t *testing.T) {
 	ctx := acctest.Context(t)
@@ -5863,6 +5928,33 @@ func testAccReplicationGroupConfig_Valkey_durabilityOmitted(rName string) string
 	return testAccReplicationGroupConfig_Valkey_durabilitySettings(rName, "test description", "cache.r7g.large", `
   apply_immediately = true
 `)
+}
+
+// testAccReplicationGroupConfig_Valkey_durabilityNoTransitEncryption omits
+// transit_encryption_enabled, which AWS allows at create but not for a later
+// durability change.
+func testAccReplicationGroupConfig_Valkey_durabilityNoTransitEncryption(rName, durability string) string {
+	return acctest.ConfigCompose(
+		testAccReplicationGroupConfig_Valkey_durabilityBase(rName),
+		fmt.Sprintf(`
+resource "aws_elasticache_replication_group" "test" {
+  replication_group_id       = %[1]q
+  description                = "test description"
+  node_type                  = "cache.r7g.large"
+  subnet_group_name          = aws_elasticache_subnet_group.test.name
+  multi_az_enabled           = true
+  automatic_failover_enabled = true
+  port                       = 6379
+  engine                     = "valkey"
+  engine_version             = "9.0"
+  cluster_mode               = "enabled"
+  num_node_groups            = 2
+  replicas_per_node_group    = 1
+  apply_immediately          = true
+  durability                 = %[2]q
+}
+`, rName, durability),
+	)
 }
 
 func testAccReplicationGroupConfig_Valkey_durabilityAtRestEncryptionDisabled(rName, durability string) string {

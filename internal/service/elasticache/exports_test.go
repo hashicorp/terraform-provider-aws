@@ -47,6 +47,7 @@ var (
 	ParamGroupNameRequiresEngineOrMajorVersionUpgrade = paramGroupNameRequiresEngineOrMajorVersionUpgrade
 	ReplicationGroupDurabilityStatus                  = replicationGroupDurabilityStatus
 	ReplicationGroupStatusDurabilityPending           = replicationGroupStatusDurabilityPending
+	DurabilityCollidesWithDeferredChange              = durabilityCollidesWithDeferredChange
 	SuppressDurabilityDefaultAlias                    = suppressDurabilityDefaultAlias
 	ValidateClusterEngineVersion                      = validateClusterEngineVersion
 	ValidMemcachedVersionString                       = validMemcachedVersionString

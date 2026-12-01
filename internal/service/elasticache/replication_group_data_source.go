@@ -50,6 +50,14 @@ func dataSourceReplicationGroup() *schema.Resource {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
+				"durability": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"effective_durability": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
 				"log_delivery_configuration": {
 					Type:     schema.TypeSet,
 					Computed: true,
@@ -224,6 +232,9 @@ func dataSourceReplicationGroupRead(ctx context.Context, d *schema.ResourceData,
 		}
 	}
 	d.Set("cluster_mode", rg.ClusterMode)
+	durability, effectiveDurability := flattenReplicationGroupDurability(rg)
+	d.Set("durability", durability)
+	d.Set("effective_durability", effectiveDurability)
 	d.Set("log_delivery_configuration", flattenLogDeliveryConfigurations(rg.LogDeliveryConfigurations))
 	d.Set("snapshot_window", rg.SnapshotWindow)
 	d.Set("snapshot_retention_limit", rg.SnapshotRetentionLimit)
