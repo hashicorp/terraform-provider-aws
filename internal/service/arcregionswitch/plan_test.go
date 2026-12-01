@@ -321,6 +321,78 @@ func TestAccARCRegionSwitchPlan_update(t *testing.T) {
 	})
 }
 
+func TestAccARCRegionSwitchPlan_serviceQuotaChecksEnabled(t *testing.T) {
+	ctx := acctest.Context(t)
+	var plan awstypes.Plan
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_arcregionswitch_plan.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ARCRegionSwitch),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckPlanDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccPlanConfig_serviceQuotaChecksEnabled(rName, "Initial description", "null"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckPlanExists(ctx, t, resourceName, &plan),
+					resource.TestCheckResourceAttr(resourceName, names.AttrDescription, "Initial description"),
+					resource.TestCheckResourceAttr(resourceName, "service_quota_checks_enabled", acctest.CtTrue),
+				),
+			},
+			{
+				Config: testAccPlanConfig_serviceQuotaChecksEnabled(rName, "Initial description", acctest.CtFalse),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckPlanExists(ctx, t, resourceName, &plan),
+					resource.TestCheckResourceAttr(resourceName, "service_quota_checks_enabled", acctest.CtFalse),
+				),
+			},
+			{
+				ResourceName:                         resourceName,
+				ImportState:                          true,
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: names.AttrARN,
+				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, names.AttrARN),
+			},
+			{
+				// Omitting the argument during an unrelated update must preserve the existing value.
+				Config: testAccPlanConfig_serviceQuotaChecksEnabled(rName, "Updated description", "null"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckPlanExists(ctx, t, resourceName, &plan),
+					resource.TestCheckResourceAttr(resourceName, names.AttrDescription, "Updated description"),
+					resource.TestCheckResourceAttr(resourceName, "service_quota_checks_enabled", acctest.CtFalse),
+				),
+			},
+			{
+				Config: testAccPlanConfig_serviceQuotaChecksEnabled(rName, "Updated description", acctest.CtTrue),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckPlanExists(ctx, t, resourceName, &plan),
+					resource.TestCheckResourceAttr(resourceName, "service_quota_checks_enabled", acctest.CtTrue),
+				),
+			},
+		},
+	})
+}
+
 func TestAccARCRegionSwitchPlan_minimalRegions(t *testing.T) {
 	ctx := acctest.Context(t)
 	var plan awstypes.Plan
@@ -2621,6 +2693,68 @@ resource "aws_arcregionswitch_plan" "test" {
   }
 }
 `, rName, acctest.AlternateRegion(), acctest.Region(), description, rto, alarms, triggers)
+}
+
+// serviceQuotaChecksEnabled is an HCL expression; "null" omits the argument.
+func testAccPlanConfig_serviceQuotaChecksEnabled(rName, description, serviceQuotaChecksEnabled string) string {
+	return fmt.Sprintf(`
+resource "aws_iam_role" "test" {
+  name = %[1]q
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          Service = "arc-region-switch.amazonaws.com"
+        }
+      },
+    ]
+  })
+}
+
+resource "aws_arcregionswitch_plan" "test" {
+  name                         = %[1]q
+  execution_role               = aws_iam_role.test.arn
+  recovery_approach            = "activePassive"
+  regions                      = [%[3]q, %[2]q]
+  primary_region               = %[3]q
+  description                  = %[4]q
+  service_quota_checks_enabled = %[5]s
+
+  workflow {
+    workflow_target_action = "activate"
+    workflow_target_region = %[2]q
+
+    step {
+      name                 = "basic-step"
+      execution_block_type = "ManualApproval"
+
+      execution_approval_config {
+        approval_role   = aws_iam_role.test.arn
+        timeout_minutes = 60
+      }
+    }
+  }
+
+  workflow {
+    workflow_target_action = "activate"
+    workflow_target_region = %[3]q
+
+    step {
+      name                 = "basic-step-primary"
+      execution_block_type = "ManualApproval"
+
+      execution_approval_config {
+        approval_role   = aws_iam_role.test.arn
+        timeout_minutes = 60
+      }
+    }
+  }
+}
+`, rName, acctest.AlternateRegion(), acctest.Region(), description, serviceQuotaChecksEnabled)
 }
 
 func testAccPlanConfig_minimalRegions(rName string) string {
