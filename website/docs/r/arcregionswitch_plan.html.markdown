@@ -206,7 +206,7 @@ resource "aws_arcregionswitch_plan" "post_recovery" {
   # configuration, for example re-creating cross-region read replicas.
   workflow {
     workflow_target_action = "postRecovery"
-    workflow_description    = "Restore cross-region read replicas after recovery"
+    workflow_description   = "Restore cross-region read replicas after recovery"
 
     step {
       name                 = "post-recovery-lambda"
