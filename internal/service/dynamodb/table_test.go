@@ -8507,6 +8507,45 @@ func TestAccDynamoDBTable_importTable(t *testing.T) {
 	})
 }
 
+func TestAccDynamoDBTable_importTableCSVHeaderList(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var conf awstypes.TableDescription
+	resourceName := "aws_dynamodb_table.test"
+	dataSourceName := "data.aws_dynamodb_table_item.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.DynamoDBServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckTableDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccTableConfig_importCSVHeaderList(rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckInitialTableExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "import_table.0.input_format_options.0.csv.0.header_list.#", "4"),
+					resource.TestCheckResourceAttr(resourceName, "import_table.0.input_format_options.0.csv.0.header_list.0", "pk"),
+					resource.TestCheckResourceAttr(resourceName, "import_table.0.input_format_options.0.csv.0.header_list.1", "zulu"),
+					resource.TestCheckResourceAttr(resourceName, "import_table.0.input_format_options.0.csv.0.header_list.2", "yankee"),
+					resource.TestCheckResourceAttr(resourceName, "import_table.0.input_format_options.0.csv.0.header_list.3", "xray"),
+					// Each CSV column must be imported under the header at the same position.
+					acctest.CheckResourceAttrEquivalentJSON(dataSourceName, "item", `{
+						"pk":     {"S": "pk-value"},
+						"zulu":   {"S": "zulu-value"},
+						"yankee": {"S": "yankee-value"},
+						"xray":   {"S": "xray-value"}
+					}`),
+				),
+			},
+		},
+	})
+}
+
 func TestAccDynamoDBTable_warmThroughput(t *testing.T) {
 	ctx := acctest.Context(t)
 	var conf awstypes.TableDescription
@@ -13080,6 +13119,56 @@ resource "aws_dynamodb_table" "test" {
       key_prefix = "data"
     }
   }
+}
+`, rName)
+}
+
+func testAccTableConfig_importCSVHeaderList(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_s3_bucket" "test" {
+  bucket = %[1]q
+}
+
+# No header row in the file; column names come from header_list.
+resource "aws_s3_object" "test" {
+  bucket  = aws_s3_bucket.test.bucket
+  key     = "data/somedoc.csv"
+  content = "pk-value,zulu-value,yankee-value,xray-value\n"
+}
+
+resource "aws_dynamodb_table" "test" {
+  name         = %[1]q
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "pk"
+
+  attribute {
+    name = "pk"
+    type = "S"
+  }
+
+  import_table {
+    input_compression_type = "NONE"
+    input_format           = "CSV"
+
+    input_format_options {
+      csv {
+        delimiter   = ","
+        header_list = ["pk", "zulu", "yankee", "xray"]
+      }
+    }
+
+    s3_bucket_source {
+      bucket     = aws_s3_object.test.bucket
+      key_prefix = "data"
+    }
+  }
+}
+
+data "aws_dynamodb_table_item" "test" {
+  table_name = aws_dynamodb_table.test.name
+  key = jsonencode({
+    pk = { S = "pk-value" }
+  })
 }
 `, rName)
 }
