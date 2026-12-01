@@ -128,7 +128,9 @@ func TestIsRecordNotFoundChangeBatchError_sdkDeserialization(t *testing.T) {
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 				w.Header().Set("Content-Type", "text/xml")
 				w.WriteHeader(http.StatusBadRequest)
-				w.Write([]byte(testCase.body))
+				if _, err := w.Write([]byte(testCase.body)); err != nil {
+					t.Errorf("writing response: %s", err)
+				}
 			}))
 			t.Cleanup(server.Close)
 
