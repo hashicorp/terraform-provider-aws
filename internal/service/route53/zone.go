@@ -236,8 +236,8 @@ func resourceZoneCustomizeDiff(_ context.Context, d *schema.ResourceDiff, _ any)
 	publicDNSFallback := d.Get("enable_public_dns_fallback").(bool)
 	privateZone := d.Get("vpc").(*schema.Set).Len() > 0
 
-	// Route 53 turns off the features a lower tier doesn't include. Only configured features block a downgrade;
-	// the others follow the tier, as they do outside Terraform.
+	// Route 53 rejects a downgrade while an ADVANCED-only feature is on. Only configured features are checked
+	// here; Route 53 reports any others in its error.
 	return validateZoneFeatures(tier, guardrails, publicDNSFallback, privateZone)
 }
 
@@ -258,6 +258,11 @@ func validateZoneFeatures(tier awstypes.HostedZoneTier, guardrails []awstypes.Ch
 
 	if tier == awstypes.HostedZoneTierAdvanced {
 		return nil
+	}
+
+	// A STANDARD zone reports ALIAS_TARGET_CHECK as ENABLED and rejects any change to it, so no status could be applied.
+	if seen[awstypes.ChangeGuardrailNameAliasTargetCheck] {
+		return fmt.Errorf(`change guardrail %s is set by the tier when hosted_zone_tier = "%s"; remove its change_guardrail block or set hosted_zone_tier = "%s"`, awstypes.ChangeGuardrailNameAliasTargetCheck, awstypes.HostedZoneTierStandard, awstypes.HostedZoneTierAdvanced)
 	}
 
 	for _, v := range guardrails {
@@ -292,6 +297,9 @@ func resourceZoneCreate(ctx context.Context, d *schema.ResourceData, meta any) d
 
 	if v, ok := d.GetOk("change_guardrail"); ok && v.(*schema.Set).Len() > 0 {
 		input.ChangeGuardrails = expandChangeGuardrails(v.(*schema.Set).List())
+		if input.HostedZoneConfig.HostedZoneTier != awstypes.HostedZoneTierAdvanced {
+			input.ChangeGuardrails = withoutAdvancedOnlyChangeGuardrails(input.ChangeGuardrails)
+		}
 	}
 
 	publicDNSFallback := d.Get("enable_public_dns_fallback").(bool)
@@ -460,7 +468,12 @@ func resourceZoneUpdate(ctx context.Context, d *schema.ResourceData, meta any) d
 	}
 
 	if d.HasChanges("change_guardrail", "enable_public_dns_fallback") {
-		if err := updateZoneFeatures(ctx, conn, d, d.Timeout(schema.TimeoutUpdate)); err != nil {
+		// During a tier change the zone is ADVANCED here.
+		featuresTier := tier
+		if tierChanged {
+			featuresTier = awstypes.HostedZoneTierAdvanced
+		}
+		if err := updateZoneFeatures(ctx, conn, d, featuresTier, d.Timeout(schema.TimeoutUpdate)); err != nil {
 			return sdkdiag.AppendFromErr(diags, err)
 		}
 	}
@@ -572,7 +585,8 @@ func updateEnableAcceleratedRecovery(ctx context.Context, conn *route53.Client, 
 }
 
 // updateZoneFeatures sends only the guardrails whose status changed, plus public DNS fallback if it changed.
-func updateZoneFeatures(ctx context.Context, conn *route53.Client, d *schema.ResourceData, timeout time.Duration) error {
+// tier is the zone's tier at the time of the call.
+func updateZoneFeatures(ctx context.Context, conn *route53.Client, d *schema.ResourceData, tier awstypes.HostedZoneTier, timeout time.Duration) error {
 	input := route53.UpdateHostedZoneFeaturesInput{
 		HostedZoneId: aws.String(d.Id()),
 	}
@@ -580,9 +594,13 @@ func updateZoneFeatures(ctx context.Context, conn *route53.Client, d *schema.Res
 	if d.HasChange("change_guardrail") {
 		o, n := d.GetChange("change_guardrail")
 		input.ChangeGuardrails = expandChangeGuardrails(n.(*schema.Set).Difference(o.(*schema.Set)).List())
+		if tier != awstypes.HostedZoneTierAdvanced {
+			input.ChangeGuardrails = withoutAdvancedOnlyChangeGuardrails(input.ChangeGuardrails)
+		}
 	}
 
-	publicDNSFallbackChanged := d.HasChange("enable_public_dns_fallback")
+	// Plan rejects enabling fallback on STANDARD, and Route 53 rejects any fallback setting there, even false.
+	publicDNSFallbackChanged := d.HasChange("enable_public_dns_fallback") && tier == awstypes.HostedZoneTierAdvanced
 	publicDNSFallbackTarget := awstypes.FeatureStatusDisabled
 	if publicDNSFallbackChanged {
 		publicDNSFallback := d.Get("enable_public_dns_fallback").(bool)
@@ -665,6 +683,19 @@ func expandChangeGuardrails(tfList []any) []awstypes.ChangeGuardrail {
 	}
 
 	return apiObjects
+}
+
+// withoutAdvancedOnlyChangeGuardrails drops the ADVANCED-only guardrails, which Route 53 rejects on a STANDARD zone
+// even when disabling them. Plan allows only DISABLED ones there, which is how a STANDARD zone reports them.
+// It returns nil rather than an empty slice, which the SDK would send as an invalid empty ChangeGuardrails element.
+func withoutAdvancedOnlyChangeGuardrails(guardrails []awstypes.ChangeGuardrail) []awstypes.ChangeGuardrail {
+	guardrails = slices.DeleteFunc(guardrails, func(v awstypes.ChangeGuardrail) bool {
+		return slices.Contains(advancedOnlyChangeGuardrailNames, v.Name)
+	})
+	if len(guardrails) == 0 {
+		return nil
+	}
+	return guardrails
 }
 
 // flattenChangeGuardrails keeps the optional guardrails, limited to managedNames when any are given.
