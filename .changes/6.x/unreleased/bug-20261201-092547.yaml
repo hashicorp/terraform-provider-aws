@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-01T09:25:47.000000Z
+custom:
+    Body: Fix the resource being removed from state, while the record remained in Route 53, when deletion failed with an `InvalidChangeBatch` error other than the record not being found, such as a Change Guardrail or a record set protection rejecting the change
+    Impact: resource/aws_route53_record
+    PullRequest: "TBD"
