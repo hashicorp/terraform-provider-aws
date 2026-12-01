@@ -10,6 +10,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/redshift/types"
 	"github.com/aws/aws-sdk-go-v2/service/ssoadmin"
@@ -45,12 +46,21 @@ func TestAccRedshiftIDCApplication_basic(t *testing.T) {
 				Config: testAccIdcApplicationConfig_basic(rName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIDCApplicationExists(ctx, t, resourceName),
-					resource.TestCheckResourceAttrPair(resourceName, names.AttrIAMRoleARN, "aws_iam_role.test", names.AttrARN),
-					resource.TestCheckResourceAttr(resourceName, "idc_display_name", rName),
-					resource.TestCheckResourceAttrPair(resourceName, "idc_instance_arn", "data.aws_ssoadmin_instances.test", "arns.0"),
-					resource.TestCheckResourceAttr(resourceName, "redshift_idc_application_name", rName),
-					resource.TestCheckResourceAttr(resourceName, "identity_namespace", rName),
 				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("application_type"), tfknownvalue.StringExact(awstypes.ApplicationTypeNone)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("authorized_token_issuer"), knownvalue.ListSizeExact(0)),
+					statecheck.CompareValuePairs(resourceName, tfjsonpath.New(names.AttrIAMRoleARN), "aws_iam_role.test", tfjsonpath.New(names.AttrARN), compare.ValuesSame()),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("idc_display_name"), knownvalue.StringExact(rName)),
+					statecheck.CompareValueCollection("data.aws_ssoadmin_instances.test", []tfjsonpath.Path{tfjsonpath.New("arns")}, resourceName, tfjsonpath.New("idc_instance_arn"), compare.ValuesSame()),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("idc_managed_application_arn"), tfknownvalue.GlobalARNRegexp("sso", regexache.MustCompile(`application/ssoins-[0-9a-z]{16}/apl-[0-9a-z]{16}`))),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("identity_namespace"), tfknownvalue.StringNotEmpty()),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("redshift_idc_application_arn"), tfknownvalue.RegionalARNRegexp("redshift", regexache.MustCompile(`redshiftidcapplication:[0-9a-f-]+`))),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("redshift_idc_application_name"), knownvalue.StringExact(rName)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("service_integration"), knownvalue.SetSizeExact(0)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrTags), knownvalue.Null()),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrTagsAll), knownvalue.MapSizeExact(0)),
+				},
 			},
 			{
 				ResourceName:                         resourceName,
@@ -550,7 +560,6 @@ resource "aws_redshift_idc_application" "test" {
   iam_role_arn                  = aws_iam_role.test.arn
   idc_display_name              = %[1]q
   idc_instance_arn              = tolist(data.aws_ssoadmin_instances.test.arns)[0]
-  identity_namespace            = %[1]q
   redshift_idc_application_name = %[1]q
 }
 `, rName))
