@@ -247,6 +247,10 @@ func (r *idcApplicationResource) Create(ctx context.Context, req resource.Create
 		return
 	}
 
+	smerr.AddEnrich(ctx, &resp.Diagnostics, retainDisabledServiceIntegrations(ctx, plan.ServiceIntegrations, app))
+	if resp.Diagnostics.HasError() {
+		return
+	}
 	smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Flatten(ctx, app, &plan))
 	if resp.Diagnostics.HasError() {
 		return
@@ -276,6 +280,10 @@ func (r *idcApplicationResource) Read(ctx context.Context, req resource.ReadRequ
 
 	setTagsOut(ctx, out.Tags)
 
+	smerr.AddEnrich(ctx, &resp.Diagnostics, retainDisabledServiceIntegrations(ctx, state.ServiceIntegrations, out))
+	if resp.Diagnostics.HasError() {
+		return
+	}
 	smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Flatten(ctx, out, &state))
 	if resp.Diagnostics.HasError() {
 		return
@@ -451,6 +459,62 @@ type idcApplicationResourceModel struct {
 type authorizedTokenIssuerModel struct {
 	AuthorizedAudiencesList fwtypes.ListOfString `tfsdk:"authorized_audiences_list"`
 	TrustedTokenIssuerARN   fwtypes.ARN          `tfsdk:"trusted_token_issuer_arn"`
+}
+
+func hasServiceIntegration(integrations []awstypes.ServiceIntegrationsUnion, target awstypes.ServiceIntegrationsUnion) bool {
+	for _, integration := range integrations {
+		switch target.(type) {
+		case *awstypes.ServiceIntegrationsUnionMemberLakeFormation:
+			if _, ok := integration.(*awstypes.ServiceIntegrationsUnionMemberLakeFormation); ok {
+				return true
+			}
+		case *awstypes.ServiceIntegrationsUnionMemberRedshift:
+			if _, ok := integration.(*awstypes.ServiceIntegrationsUnionMemberRedshift); ok {
+				return true
+			}
+		case *awstypes.ServiceIntegrationsUnionMemberS3AccessGrants:
+			if _, ok := integration.(*awstypes.ServiceIntegrationsUnionMemberS3AccessGrants); ok {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func retainDisabledServiceIntegrations(ctx context.Context, configured fwtypes.SetNestedObjectValueOf[serviceIntegrationsModel], app *awstypes.RedshiftIdcApplication) diag.Diagnostics {
+	var integrations []awstypes.ServiceIntegrationsUnion
+	diags := fwflex.Expand(ctx, configured, &integrations)
+	if diags.HasError() {
+		return diags
+	}
+
+	// Redshift omits disabled integrations even though Terraform must retain configured values.
+	for _, integration := range integrations {
+		if hasServiceIntegration(app.ServiceIntegrations, integration) {
+			continue
+		}
+		switch integration := integration.(type) {
+		case *awstypes.ServiceIntegrationsUnionMemberLakeFormation:
+			if len(integration.Value) == 1 {
+				if scope, ok := integration.Value[0].(*awstypes.LakeFormationScopeUnionMemberLakeFormationQuery); ok && scope.Value.Authorization == awstypes.ServiceAuthorizationDisabled {
+					app.ServiceIntegrations = append(app.ServiceIntegrations, integration)
+				}
+			}
+		case *awstypes.ServiceIntegrationsUnionMemberRedshift:
+			if len(integration.Value) == 1 {
+				if scope, ok := integration.Value[0].(*awstypes.RedshiftScopeUnionMemberConnect); ok && scope.Value.Authorization == awstypes.ServiceAuthorizationDisabled {
+					app.ServiceIntegrations = append(app.ServiceIntegrations, integration)
+				}
+			}
+		case *awstypes.ServiceIntegrationsUnionMemberS3AccessGrants:
+			if len(integration.Value) == 1 {
+				if scope, ok := integration.Value[0].(*awstypes.S3AccessGrantsScopeUnionMemberReadWriteAccess); ok && scope.Value.Authorization == awstypes.ServiceAuthorizationDisabled {
+					app.ServiceIntegrations = append(app.ServiceIntegrations, integration)
+				}
+			}
+		}
+	}
+	return diags
 }
 
 type serviceIntegrationsModel struct {

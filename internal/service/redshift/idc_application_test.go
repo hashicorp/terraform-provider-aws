@@ -501,102 +501,98 @@ func TestAccRedshiftIDCApplication_AuthorizedTokenIssuer_multiple(t *testing.T) 
 }
 
 func TestAccRedshiftIDCApplication_ServiceIntegrations_lakeFormation(t *testing.T) {
-	ctx := acctest.Context(t)
-	resourceName := "aws_redshift_idc_application.test"
-	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
-
-	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckSSOAdminInstances(ctx, t) },
-		ErrorCheck:               acctest.ErrorCheck(t, names.RedshiftServiceID),
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckIDCApplicationDestroy(ctx, t),
-		Steps: []resource.TestStep{
-			{
-				Config: testAccIdcApplicationConfig_serviceIntegrationsLakeFormation(rName),
-				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIDCApplicationExists(ctx, t, resourceName),
-					resource.TestCheckResourceAttr(resourceName, "redshift_idc_application_name", rName),
-					resource.TestCheckResourceAttr(resourceName, "service_integration.#", "1"),
-					resource.TestCheckResourceAttr(resourceName, "service_integration.0.lake_formation.#", "1"),
-					resource.TestCheckResourceAttr(resourceName, "service_integration.0.lake_formation.0.lake_formation_query.0.authorization", "Enabled"),
-					testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, "lakeformation:query"),
-				),
-			},
-			{
-				ResourceName:                         resourceName,
-				ImportState:                          true,
-				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, "redshift_idc_application_arn"),
-				ImportStateVerify:                    true,
-				ImportStateVerifyIdentifierAttribute: "redshift_idc_application_arn",
-			},
-		},
-	})
+	testAccIDCApplicationServiceIntegration(t, testAccIdcApplicationConfig_serviceIntegrationsLakeFormation, "lake_formation", "lake_formation_query", "lakeformation:query")
 }
 
 func TestAccRedshiftIDCApplication_ServiceIntegrations_redshift(t *testing.T) {
-	ctx := acctest.Context(t)
-	resourceName := "aws_redshift_idc_application.test"
-	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
-
-	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckSSOAdminInstances(ctx, t) },
-		ErrorCheck:               acctest.ErrorCheck(t, names.RedshiftServiceID),
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckIDCApplicationDestroy(ctx, t),
-		Steps: []resource.TestStep{
-			{
-				Config: testAccIdcApplicationConfig_serviceIntegrationsRedshift(rName),
-				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIDCApplicationExists(ctx, t, resourceName),
-					resource.TestCheckResourceAttr(resourceName, "redshift_idc_application_name", rName),
-					resource.TestCheckResourceAttr(resourceName, "service_integration.#", "1"),
-					resource.TestCheckResourceAttr(resourceName, "service_integration.0.redshift.#", "1"),
-					resource.TestCheckResourceAttr(resourceName, "service_integration.0.redshift.0.connect.0.authorization", "Enabled"),
-					testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, "redshift:connect"),
-				),
-			},
-			{
-				ResourceName:                         resourceName,
-				ImportState:                          true,
-				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, "redshift_idc_application_arn"),
-				ImportStateVerify:                    true,
-				ImportStateVerifyIdentifierAttribute: "redshift_idc_application_arn",
-			},
-		},
-	})
+	testAccIDCApplicationServiceIntegration(t, testAccIdcApplicationConfig_serviceIntegrationsRedshift, "redshift", "connect", "redshift:connect")
 }
 
 func TestAccRedshiftIDCApplication_ServiceIntegrations_s3AccessGrants(t *testing.T) {
-	ctx := acctest.Context(t)
-	resourceName := "aws_redshift_idc_application.test"
-	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	testAccIDCApplicationServiceIntegration(t, testAccIdcApplicationConfig_serviceIntegrationsS3AccessGrants, "s3_access_grants", "read_write_access", "s3:access_grants:read_write")
+}
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckSSOAdminInstances(ctx, t) },
-		ErrorCheck:               acctest.ErrorCheck(t, names.RedshiftServiceID),
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckIDCApplicationDestroy(ctx, t),
-		Steps: []resource.TestStep{
-			{
-				Config: testAccIdcApplicationConfig_serviceIntegrationsS3AccessGrants(rName),
-				Check: resource.ComposeTestCheckFunc(
-					testAccCheckIDCApplicationExists(ctx, t, resourceName),
-					resource.TestCheckResourceAttr(resourceName, "redshift_idc_application_name", rName),
-					resource.TestCheckResourceAttr(resourceName, "service_integration.#", "1"),
-					resource.TestCheckResourceAttr(resourceName, "service_integration.0.s3_access_grants.#", "1"),
-					resource.TestCheckResourceAttr(resourceName, "service_integration.0.s3_access_grants.0.read_write_access.0.authorization", "Enabled"),
-					testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, "s3:access_grants:read_write"),
-				),
-			},
-			{
+func testAccIDCApplicationServiceIntegration(t *testing.T, config func(string, awstypes.ServiceAuthorization) string, integration, scope, accessScope string) {
+	t.Parallel()
+
+	testCases := map[string]struct {
+		authorization awstypes.ServiceAuthorization
+		scopes        []string
+	}{
+		"enabled": {
+			authorization: awstypes.ServiceAuthorizationEnabled,
+			scopes:        []string{accessScope},
+		},
+		"disabled": {
+			authorization: awstypes.ServiceAuthorizationDisabled,
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			ctx := acctest.Context(t)
+			resourceName := "aws_redshift_idc_application.test"
+			rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+			integrationCheck := map[string]knownvalue.Check{
+				"lake_formation":   knownvalue.ListSizeExact(0),
+				"redshift":         knownvalue.ListSizeExact(0),
+				"s3_access_grants": knownvalue.ListSizeExact(0),
+			}
+			integrationCheck[integration] = knownvalue.ListExact([]knownvalue.Check{
+				knownvalue.ObjectExact(map[string]knownvalue.Check{
+					scope: knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.ObjectExact(map[string]knownvalue.Check{
+							"authorization": tfknownvalue.StringExact(testCase.authorization),
+						}),
+					}),
+				}),
+			})
+
+			steps := []resource.TestStep{
+				{
+					Config: config(rName, testCase.authorization),
+					Check: resource.ComposeTestCheckFunc(
+						testAccCheckIDCApplicationExists(ctx, t, resourceName),
+						testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, testCase.scopes...),
+					),
+					ConfigPlanChecks: resource.ConfigPlanChecks{
+						PreApply: []plancheck.PlanCheck{
+							plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+						},
+						PostApplyPostRefresh: []plancheck.PlanCheck{
+							plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+						},
+					},
+					ConfigStateChecks: []statecheck.StateCheck{
+						statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("application_type"), tfknownvalue.StringExact(awstypes.ApplicationTypeNone)),
+						statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("redshift_idc_application_name"), knownvalue.StringExact(rName)),
+						statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("service_integration"), knownvalue.SetExact([]knownvalue.Check{knownvalue.ObjectExact(integrationCheck)})),
+					},
+				},
+			}
+			importStep := resource.TestStep{
 				ResourceName:                         resourceName,
 				ImportState:                          true,
 				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, "redshift_idc_application_arn"),
 				ImportStateVerify:                    true,
 				ImportStateVerifyIdentifierAttribute: "redshift_idc_application_arn",
-			},
-		},
-	})
+			}
+			if testCase.authorization == awstypes.ServiceAuthorizationDisabled {
+				// Redshift omits disabled integrations; an empty imported set is equivalent.
+				importStep.ImportStateVerifyIgnore = []string{"service_integration"}
+				importStep.ImportStateCheck = acctest.ImportCheckResourceAttr("service_integration.#", "0")
+			}
+			steps = append(steps, importStep)
+
+			acctest.ParallelTest(ctx, t, resource.TestCase{
+				PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckSSOAdminInstances(ctx, t) },
+				ErrorCheck:               acctest.ErrorCheck(t, names.RedshiftServiceID),
+				ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+				CheckDestroy:             testAccCheckIDCApplicationDestroy(ctx, t),
+				Steps:                    steps,
+			})
+		})
+	}
 }
 
 func TestAccRedshiftIDCApplication_ServiceIntegrations_multiple(t *testing.T) {
@@ -1049,7 +1045,7 @@ data "aws_ssoadmin_instances" "test" {}
 `, rName, domain))
 }
 
-func testAccIdcApplicationConfig_serviceIntegrationsLakeFormation(rName string) string {
+func testAccIdcApplicationConfig_serviceIntegrationsLakeFormation(rName string, authorization awstypes.ServiceAuthorization) string {
 	return acctest.ConfigCompose(testAccIdcApplicationConfig_baseIAMRole(rName), fmt.Sprintf(`
 data "aws_ssoadmin_instances" "test" {}
 
@@ -1061,15 +1057,15 @@ resource "aws_redshift_idc_application" "test" {
   service_integration {
     lake_formation {
       lake_formation_query {
-        authorization = "Enabled"
+        authorization = %[2]q
       }
     }
   }
 }
-`, rName))
+`, rName, authorization))
 }
 
-func testAccIdcApplicationConfig_serviceIntegrationsRedshift(rName string) string { // nosemgrep:ci.redshift-in-func-name
+func testAccIdcApplicationConfig_serviceIntegrationsRedshift(rName string, authorization awstypes.ServiceAuthorization) string { // nosemgrep:ci.redshift-in-func-name
 	return acctest.ConfigCompose(testAccIdcApplicationConfig_baseIAMRole(rName), fmt.Sprintf(`
 data "aws_ssoadmin_instances" "test" {}
 
@@ -1081,15 +1077,15 @@ resource "aws_redshift_idc_application" "test" {
   service_integration {
     redshift {
       connect {
-        authorization = "Enabled"
+        authorization = %[2]q
       }
     }
   }
 }
-`, rName))
+`, rName, authorization))
 }
 
-func testAccIdcApplicationConfig_serviceIntegrationsS3AccessGrants(rName string) string {
+func testAccIdcApplicationConfig_serviceIntegrationsS3AccessGrants(rName string, authorization awstypes.ServiceAuthorization) string {
 	return acctest.ConfigCompose(testAccIdcApplicationConfig_baseIAMRole(rName), fmt.Sprintf(`
 data "aws_ssoadmin_instances" "test" {}
 
@@ -1101,12 +1097,12 @@ resource "aws_redshift_idc_application" "test" {
   service_integration {
     s3_access_grants {
       read_write_access {
-        authorization = "Enabled"
+        authorization = %[2]q
       }
     }
   }
 }
-`, rName))
+`, rName, authorization))
 }
 
 func testAccIdcApplicationConfig_serviceIntegrations_multiple(rName string) string {
