@@ -134,6 +134,7 @@ func TestAccRoute53Zone_List_includeResource(t *testing.T) {
 						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrComment), knownvalue.StringExact("Managed by Terraform")),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("delegation_set_id"), knownvalue.NotNull()),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("enable_accelerated_recovery"), knownvalue.Bool(false)),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("enable_public_dns_fallback"), knownvalue.Bool(false)),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("change_history_retention_starts_at"), knownvalue.StringExact("")),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("change_history_status"), tfknownvalue.StringExact(awstypes.FeatureEnablementDisabled)),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("hosted_zone_tier"), tfknownvalue.StringExact(awstypes.HostedZoneTierStandard)),
