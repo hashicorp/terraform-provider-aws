@@ -237,6 +237,51 @@ func TestAccRedshiftIDCApplication_IAMRoleARN(t *testing.T) {
 	})
 }
 
+func TestAccRedshiftIDCApplication_Name(t *testing.T) {
+	ctx := acctest.Context(t)
+	resourceName := "aws_redshift_idc_application.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckSSOAdminInstances(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.RedshiftServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckIDCApplicationDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccIdcApplicationConfig_name(rName, rName+"-1"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckIDCApplicationExists(ctx, t, resourceName),
+				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("redshift_idc_application_name"), knownvalue.StringExact(rName+"-1")),
+				},
+			},
+			{
+				Config: testAccIdcApplicationConfig_name(rName, rName+"-2"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckIDCApplicationExists(ctx, t, resourceName),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("redshift_idc_application_name"), knownvalue.StringExact(rName+"-2")),
+				},
+			},
+			{
+				ResourceName:                         resourceName,
+				ImportState:                          true,
+				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, "redshift_idc_application_arn"),
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: "redshift_idc_application_arn",
+			},
+		},
+	})
+}
+
 func TestAccRedshiftIDCApplication_AuthorizedTokenIssuer_single(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_redshift_idc_application.test"
@@ -752,6 +797,19 @@ resource "aws_iam_role_policy_attachment" "updated2" {
 
 data "aws_ssoadmin_instances" "test" {}
 `, rName, roleName))
+}
+
+func testAccIdcApplicationConfig_name(rName, applicationName string) string {
+	return acctest.ConfigCompose(testAccIdcApplicationConfig_baseIAMRole(rName), fmt.Sprintf(`
+resource "aws_redshift_idc_application" "test" {
+  iam_role_arn                  = aws_iam_role.test.arn
+  idc_display_name              = %[1]q
+  idc_instance_arn              = tolist(data.aws_ssoadmin_instances.test.arns)[0]
+  redshift_idc_application_name = %[2]q
+}
+
+data "aws_ssoadmin_instances" "test" {}
+`, rName, applicationName))
 }
 
 func testAccIdcApplicationConfig_authorizedTokenIssuer_single(rName, domain string) string {
