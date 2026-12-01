@@ -672,8 +672,6 @@ func TestReplicationGroupDurabilityStatus(t *testing.T) {
 		modifying = "modifying"
 	)
 
-	// Each sequence follows DescribeReplicationGroups samples observed during
-	// live switches. wantDoneAt is the first sample at which the waiter stops.
 	testCases := map[string]struct {
 		target     awstypes.Durability
 		samples    []awstypes.ReplicationGroup
@@ -781,9 +779,6 @@ func TestReplicationGroupDurabilityStatus(t *testing.T) {
 	}
 }
 
-// testReplicationGroupDescribeServer serves DescribeReplicationGroups with the
-// given group XML elements in order, repeating the last one, and
-// DescribeEvents with a single durability event.
 func testReplicationGroupDescribeServer(t *testing.T, groups ...string) (*httptest.Server, *atomic.Int32) {
 	t.Helper()
 
@@ -874,8 +869,6 @@ func TestResourceReplicationGroupRead_durabilityAfterWait(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
 
-	// Read starts while a switch off is modifying with the old mode, and
-	// finishes once the group is available with both durability fields absent.
 	server, _ := testReplicationGroupDescribeServer(t,
 		testReplicationGroupXML("modifying", "sync", "sync"),
 		testReplicationGroupXML("available", "", ""),
@@ -923,8 +916,6 @@ func testReplicationGroupProviderClient(t *testing.T, url string) *conns.AWSClie
 func TestDurabilityCollidesWithDeferredChange(t *testing.T) {
 	t.Parallel()
 
-	// One case per attribute ModifyReplicationGroup defers when ApplyImmediately is false, so dropping any one of them from the guard fails here.
-	// No standalone "engine" case: an engine change to valkey is rejected unless engine_version also changes, so that path always trips the guard through engine_version.
 	deferred := []string{names.AttrEngineVersion, "node_type", names.AttrParameterGroupName}
 
 	for _, attr := range deferred {
@@ -968,8 +959,6 @@ func TestDurabilityCollidesWithDeferredChange(t *testing.T) {
 	})
 }
 
-// testDurabilityDiffer is the slice of sdkv2.ResourceDiffer the collision check
-// reads. The remaining methods satisfy the interface and are never called.
 type testDurabilityDiffer struct {
 	changed          []string
 	applyImmediately bool
@@ -5869,9 +5858,6 @@ resource "aws_elasticache_subnet_group" "test" {
 	)
 }
 
-// testAccReplicationGroupConfig_Valkey_durabilitySettings meets the durability
-// switch prerequisites: Valkey 9.0+, cluster mode enabled, Multi-AZ with a
-// replica per shard, TLS, and a supported node type.
 func testAccReplicationGroupConfig_Valkey_durabilitySettings(rName, description, nodeType, settings string) string {
 	return acctest.ConfigCompose(
 		testAccReplicationGroupConfig_Valkey_durabilityBase(rName),
@@ -5930,9 +5916,6 @@ func testAccReplicationGroupConfig_Valkey_durabilityOmitted(rName string) string
 `)
 }
 
-// testAccReplicationGroupConfig_Valkey_durabilityNoTransitEncryption omits
-// transit_encryption_enabled, which AWS allows at create but not for a later
-// durability change.
 func testAccReplicationGroupConfig_Valkey_durabilityNoTransitEncryption(rName, durability string) string {
 	return acctest.ConfigCompose(
 		testAccReplicationGroupConfig_Valkey_durabilityBase(rName),

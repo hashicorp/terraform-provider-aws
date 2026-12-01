@@ -215,8 +215,6 @@ data "aws_elasticache_replication_group" "test" {
 `, rName)
 }
 
-// testAccReplicationGroupDataSourceConfig_durability reuses the resource suite's
-// fixture, which meets the AWS durability prerequisites.
 func testAccReplicationGroupDataSourceConfig_durability(rName, durability string) string {
 	return acctest.ConfigCompose(
 		testAccReplicationGroupConfig_Valkey_durability(rName, durability),
