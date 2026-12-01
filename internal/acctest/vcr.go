@@ -29,7 +29,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"io"
-	"math/rand" //nolint:gosec // Deterministic PRNG required for VCR test reproducibility
+	"math/rand"
 	"net/http"
 	"os"
 	"path/filepath"

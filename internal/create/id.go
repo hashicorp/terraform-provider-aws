@@ -8,7 +8,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
-	mathrand "math/rand" //nolint:gosec // Deterministic PRNG required for VCR test reproducibility
+	mathrand "math/rand"
 
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/vcr"

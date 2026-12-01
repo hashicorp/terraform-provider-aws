@@ -5,7 +5,7 @@ package create
 
 import (
 	"context"
-	"math/rand" //nolint:gosec // Deterministic PRNG required for VCR test reproducibility
+	"math/rand"
 
 	guuid "github.com/google/uuid"
 	huuid "github.com/hashicorp/go-uuid"

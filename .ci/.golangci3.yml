@@ -39,6 +39,7 @@ linters:
         - TIP
     gosec:
       includes:
+        # https://github.com/securego/gosec/blob/master/RULES.md
         - G401 # Detect the usage of MD5 or SHA1
         - G402 # Look for bad TLS connection settings
         - G403 # Ensure minimum RSA key length of 2048 bits
