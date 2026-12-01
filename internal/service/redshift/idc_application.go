@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -315,12 +316,33 @@ func (r *idcApplicationResource) Update(ctx context.Context, req resource.Update
 			return
 		}
 
+		if slices.Contains(diff.ChangedFieldNames(), "ServiceIntegrations") {
+			var previous []awstypes.ServiceIntegrationsUnion
+			smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Expand(ctx, state.ServiceIntegrations, &previous))
+			if resp.Diagnostics.HasError() {
+				return
+			}
+
+			// Redshift treats this collection as a patch: omitted integrations remain enabled.
+			for _, integration := range previous {
+				if !hasServiceIntegration(input.ServiceIntegrations, integration) {
+					if disabled := disableServiceIntegration(integration); disabled != nil {
+						input.ServiceIntegrations = append(input.ServiceIntegrations, disabled)
+					}
+				}
+			}
+		}
+
 		app, err := modifyIDCApplication(ctx, conn, &input)
 		if err != nil {
 			smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, plan.RedshiftIDCApplicationName.String())
 			return
 		}
 
+		smerr.AddEnrich(ctx, &resp.Diagnostics, retainDisabledServiceIntegrations(ctx, plan.ServiceIntegrations, app))
+		if resp.Diagnostics.HasError() {
+			return
+		}
 		smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Flatten(ctx, app, &plan))
 		if resp.Diagnostics.HasError() {
 			return
@@ -479,6 +501,30 @@ func hasServiceIntegration(integrations []awstypes.ServiceIntegrationsUnion, tar
 		}
 	}
 	return false
+}
+
+func disableServiceIntegration(integration awstypes.ServiceIntegrationsUnion) awstypes.ServiceIntegrationsUnion {
+	switch integration.(type) {
+	case *awstypes.ServiceIntegrationsUnionMemberLakeFormation:
+		return &awstypes.ServiceIntegrationsUnionMemberLakeFormation{
+			Value: []awstypes.LakeFormationScopeUnion{&awstypes.LakeFormationScopeUnionMemberLakeFormationQuery{
+				Value: awstypes.LakeFormationQuery{Authorization: awstypes.ServiceAuthorizationDisabled},
+			}},
+		}
+	case *awstypes.ServiceIntegrationsUnionMemberRedshift:
+		return &awstypes.ServiceIntegrationsUnionMemberRedshift{
+			Value: []awstypes.RedshiftScopeUnion{&awstypes.RedshiftScopeUnionMemberConnect{
+				Value: awstypes.Connect{Authorization: awstypes.ServiceAuthorizationDisabled},
+			}},
+		}
+	case *awstypes.ServiceIntegrationsUnionMemberS3AccessGrants:
+		return &awstypes.ServiceIntegrationsUnionMemberS3AccessGrants{
+			Value: []awstypes.S3AccessGrantsScopeUnion{&awstypes.S3AccessGrantsScopeUnionMemberReadWriteAccess{
+				Value: awstypes.ReadWriteAccess{Authorization: awstypes.ServiceAuthorizationDisabled},
+			}},
+		}
+	}
+	return nil
 }
 
 func retainDisabledServiceIntegrations(ctx context.Context, configured fwtypes.SetNestedObjectValueOf[serviceIntegrationsModel], app *awstypes.RedshiftIdcApplication) diag.Diagnostics {

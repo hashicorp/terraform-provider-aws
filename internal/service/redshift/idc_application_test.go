@@ -318,7 +318,7 @@ func TestAccRedshiftIDCApplication_ApplicationType_lakehouse(t *testing.T) {
 	resourceName := "aws_redshift_idc_application.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.Test(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{ // nosemgrep:ci.semgrep.acctest.testcase-use-paralleltest
 		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckSSOAdminInstances(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.RedshiftServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -365,7 +365,7 @@ func TestAccRedshiftIDCApplication_ApplicationType_modify(t *testing.T) {
 			resourceName := "aws_redshift_idc_application.test"
 			rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-			acctest.Test(ctx, t, resource.TestCase{
+			acctest.Test(ctx, t, resource.TestCase{ // nosemgrep:ci.semgrep.acctest.testcase-use-paralleltest
 				PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckSSOAdminInstances(ctx, t) },
 				ErrorCheck:               acctest.ErrorCheck(t, names.RedshiftServiceID),
 				ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -519,7 +519,7 @@ func testAccIDCApplicationServiceIntegration(t *testing.T, config func(string, a
 		authorization awstypes.ServiceAuthorization
 		scopes        []string
 	}{
-		"enabled": {
+		"enabled": { // nosemgrep:ci.literal-enabled-string-constant
 			authorization: awstypes.ServiceAuthorizationEnabled,
 			scopes:        []string{accessScope},
 		},
@@ -666,6 +666,177 @@ func TestAccRedshiftIDCApplication_ServiceIntegrations_multiple(t *testing.T) {
 			},
 		},
 	})
+}
+
+func TestAccRedshiftIDCApplication_ServiceIntegrations_update(t *testing.T) {
+	t.Parallel()
+
+	redshiftEnabled := knownvalue.ObjectExact(map[string]knownvalue.Check{
+		"lake_formation": knownvalue.ListSizeExact(0),
+		"redshift": knownvalue.ListExact([]knownvalue.Check{
+			knownvalue.ObjectExact(map[string]knownvalue.Check{
+				"connect": knownvalue.ListExact([]knownvalue.Check{
+					knownvalue.ObjectExact(map[string]knownvalue.Check{
+						"authorization": tfknownvalue.StringExact(awstypes.ServiceAuthorizationEnabled),
+					}),
+				}),
+			}),
+		}),
+		"s3_access_grants": knownvalue.ListSizeExact(0),
+	})
+	redshiftDisabled := knownvalue.ObjectExact(map[string]knownvalue.Check{
+		"lake_formation": knownvalue.ListSizeExact(0),
+		"redshift": knownvalue.ListExact([]knownvalue.Check{
+			knownvalue.ObjectExact(map[string]knownvalue.Check{
+				"connect": knownvalue.ListExact([]knownvalue.Check{
+					knownvalue.ObjectExact(map[string]knownvalue.Check{
+						"authorization": tfknownvalue.StringExact(awstypes.ServiceAuthorizationDisabled),
+					}),
+				}),
+			}),
+		}),
+		"s3_access_grants": knownvalue.ListSizeExact(0),
+	})
+	s3Enabled := knownvalue.ObjectExact(map[string]knownvalue.Check{
+		"lake_formation": knownvalue.ListSizeExact(0),
+		"redshift":       knownvalue.ListSizeExact(0),
+		"s3_access_grants": knownvalue.ListExact([]knownvalue.Check{
+			knownvalue.ObjectExact(map[string]knownvalue.Check{
+				"read_write_access": knownvalue.ListExact([]knownvalue.Check{
+					knownvalue.ObjectExact(map[string]knownvalue.Check{
+						"authorization": tfknownvalue.StringExact(awstypes.ServiceAuthorizationEnabled),
+					}),
+				}),
+			}),
+		}),
+	})
+	s3Disabled := knownvalue.ObjectExact(map[string]knownvalue.Check{
+		"lake_formation": knownvalue.ListSizeExact(0),
+		"redshift":       knownvalue.ListSizeExact(0),
+		"s3_access_grants": knownvalue.ListExact([]knownvalue.Check{
+			knownvalue.ObjectExact(map[string]knownvalue.Check{
+				"read_write_access": knownvalue.ListExact([]knownvalue.Check{
+					knownvalue.ObjectExact(map[string]knownvalue.Check{
+						"authorization": tfknownvalue.StringExact(awstypes.ServiceAuthorizationDisabled),
+					}),
+				}),
+			}),
+		}),
+	})
+
+	type integrationState struct {
+		redshiftAuthorization awstypes.ServiceAuthorization
+		s3Authorization       awstypes.ServiceAuthorization
+		integrations          []knownvalue.Check
+		scopes                []string
+	}
+	withRedshift := integrationState{
+		redshiftAuthorization: awstypes.ServiceAuthorizationEnabled,
+		integrations:          []knownvalue.Check{redshiftEnabled},
+		scopes:                []string{"redshift:connect"},
+	}
+	withBoth := integrationState{
+		redshiftAuthorization: awstypes.ServiceAuthorizationEnabled,
+		s3Authorization:       awstypes.ServiceAuthorizationEnabled,
+		integrations:          []knownvalue.Check{redshiftEnabled, s3Enabled},
+		scopes:                []string{"redshift:connect", "s3:access_grants:read_write"},
+	}
+	testCases := map[string]struct {
+		initial integrationState
+		updated integrationState
+	}{
+		"add-first": {
+			updated: withRedshift,
+		},
+		"add-second": {
+			initial: withRedshift,
+			updated: withBoth,
+		},
+		"modify-authorization": {
+			initial: withBoth,
+			updated: integrationState{
+				redshiftAuthorization: awstypes.ServiceAuthorizationDisabled,
+				s3Authorization:       awstypes.ServiceAuthorizationEnabled,
+				integrations:          []knownvalue.Check{redshiftDisabled, s3Enabled},
+				scopes:                []string{"s3:access_grants:read_write"},
+			},
+		},
+		"enable-authorization": {
+			initial: integrationState{
+				redshiftAuthorization: awstypes.ServiceAuthorizationDisabled,
+				s3Authorization:       awstypes.ServiceAuthorizationEnabled,
+				integrations:          []knownvalue.Check{redshiftDisabled, s3Enabled},
+				scopes:                []string{"s3:access_grants:read_write"},
+			},
+			updated: withBoth,
+		},
+		"modify-s3-authorization": {
+			initial: withBoth,
+			updated: integrationState{
+				redshiftAuthorization: awstypes.ServiceAuthorizationEnabled,
+				s3Authorization:       awstypes.ServiceAuthorizationDisabled,
+				integrations:          []knownvalue.Check{redshiftEnabled, s3Disabled},
+				scopes:                []string{"redshift:connect"},
+			},
+		},
+		"remove-s3": {
+			initial: withBoth,
+			updated: withRedshift,
+		},
+		"remove-one": {
+			initial: withBoth,
+			updated: integrationState{
+				s3Authorization: awstypes.ServiceAuthorizationEnabled,
+				integrations:    []knownvalue.Check{s3Enabled},
+				scopes:          []string{"s3:access_grants:read_write"},
+			},
+		},
+		"remove-all": {
+			initial: withRedshift,
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			ctx := acctest.Context(t)
+			resourceName := "aws_redshift_idc_application.test"
+			rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+			acctest.ParallelTest(ctx, t, resource.TestCase{
+				PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckSSOAdminInstances(ctx, t) },
+				ErrorCheck:               acctest.ErrorCheck(t, names.RedshiftServiceID),
+				ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+				CheckDestroy:             testAccCheckIDCApplicationDestroy(ctx, t),
+				Steps: []resource.TestStep{
+					{
+						Config: testAccIdcApplicationConfig_serviceIntegrationsUpdate(rName, testCase.initial.redshiftAuthorization, testCase.initial.s3Authorization),
+						Check: resource.ComposeTestCheckFunc(
+							testAccCheckIDCApplicationExists(ctx, t, resourceName),
+							testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, testCase.initial.scopes...),
+						),
+						ConfigStateChecks: []statecheck.StateCheck{
+							statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("service_integration"), knownvalue.SetExact(testCase.initial.integrations)),
+						},
+					},
+					{
+						Config: testAccIdcApplicationConfig_serviceIntegrationsUpdate(rName, testCase.updated.redshiftAuthorization, testCase.updated.s3Authorization),
+						Check: resource.ComposeTestCheckFunc(
+							testAccCheckIDCApplicationExists(ctx, t, resourceName),
+							testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, testCase.updated.scopes...),
+						),
+						ConfigPlanChecks: resource.ConfigPlanChecks{
+							PreApply: []plancheck.PlanCheck{
+								plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+							},
+						},
+						ConfigStateChecks: []statecheck.StateCheck{
+							statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("service_integration"), knownvalue.SetExact(testCase.updated.integrations)),
+						},
+					},
+				},
+			})
+		})
+	}
 }
 
 func TestAccRedshiftIDCApplication_tags(t *testing.T) {
@@ -1140,6 +1311,44 @@ resource "aws_redshift_idc_application" "test" {
   }
 }
 `, rName))
+}
+
+func testAccIdcApplicationConfig_serviceIntegrationsUpdate(rName string, redshiftAuthorization, s3Authorization awstypes.ServiceAuthorization) string {
+	var integrations string
+	if redshiftAuthorization != "" {
+		integrations += fmt.Sprintf(`
+  service_integration {
+    redshift {
+      connect {
+        authorization = %[1]q
+      }
+    }
+  }
+`, redshiftAuthorization)
+	}
+	if s3Authorization != "" {
+		integrations += fmt.Sprintf(`
+  service_integration {
+    s3_access_grants {
+      read_write_access {
+        authorization = %[1]q
+      }
+    }
+  }
+`, s3Authorization)
+	}
+
+	return acctest.ConfigCompose(testAccIdcApplicationConfig_baseIAMRole(rName), fmt.Sprintf(`
+resource "aws_redshift_idc_application" "test" {
+  iam_role_arn                  = aws_iam_role.test.arn
+  idc_display_name              = %[1]q
+  idc_instance_arn              = tolist(data.aws_ssoadmin_instances.test.arns)[0]
+  redshift_idc_application_name = %[1]q
+%[2]s
+}
+
+data "aws_ssoadmin_instances" "test" {}
+`, rName, integrations))
 }
 
 func testAccIdcApplicationConfig_tags(rName, tagKey1, tagValue1 string) string {
