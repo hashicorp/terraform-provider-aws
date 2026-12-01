@@ -826,8 +826,7 @@ func resourceReplicationGroupRead(ctx context.Context, d *schema.ResourceData, m
 		return diags
 	}
 
-	// Tags cannot be read when the replication group is not Available, and a durability switch changes the mode while the group is still modifying.
-	// Waiting here means every attribute below is read from one converged response rather than a mix of pre- and post-wait snapshots.
+	// Tags cannot be read when the replication group is not Available
 	log.Printf("[DEBUG] Waiting for ElastiCache Replication Group (%s) to become available", d.Id())
 
 	const (
@@ -1756,11 +1755,6 @@ func waitReplicationGroupAvailable(ctx context.Context, conn *elasticache.Client
 // does not match the request yet.
 const replicationGroupStatusDurabilityPending = "durability-pending"
 
-// replicationGroupDurabilityStatus requires both an available group and the
-// requested effective mode. During a switch on, the mode changes minutes before
-// the group is available again. After an immediate async<->sync change, the
-// group can report available with the old mode before it converges. A completed
-// switch off omits EffectiveDurability.
 func replicationGroupDurabilityStatus(rg *awstypes.ReplicationGroup, target awstypes.Durability) string {
 	status := aws.ToString(rg.Status)
 	if status != replicationGroupStatusAvailable {
@@ -1774,7 +1768,6 @@ func replicationGroupDurabilityStatus(rg *awstypes.ReplicationGroup, target awst
 			return status
 		}
 	default:
-		// Covers `disabled` and `default`, which resolves to off on Valkey 9.0. Returning on `available` alone instead would report the old mode when a switch has not started yet.
 		if effective == "" || effective == awstypes.EffectiveDurabilityDisabled {
 			return status
 		}
@@ -1814,8 +1807,6 @@ func waitReplicationGroupDurabilityUpdated(ctx context.Context, conn *elasticach
 	outputRaw, err := stateConf.WaitForStateContext(ctx)
 
 	if err != nil && last != nil {
-		// The final refresh usually fails with the wait deadline, which fills the
-		// timeout error's LastError, so the state is added by wrapping instead.
 		err = fmt.Errorf("%w (status: %s, durability: %s, effective durability: %s%s)",
 			err, aws.ToString(last.Status), last.Durability, last.EffectiveDurability, recentReplicationGroupEvents(ctx, conn, replicationGroupID))
 	}
@@ -1985,11 +1976,6 @@ func replicationGroupValidateAutomaticFailoverNumCacheClusters(_ context.Context
 	return errors.New(`"num_cache_clusters": must be at least 2 if automatic_failover_enabled is true`)
 }
 
-// replicationGroupValidateDurabilityAtRestEncryption rejects a durable mode with
-// at-rest encryption explicitly disabled. Turning durability on enables at-rest
-// encryption, and at_rest_encryption_enabled forces replacement, so the next plan
-// would destroy the replication group. Skipped for an unrelated plan of an existing
-// group, where tightening validation would make an applied configuration unplannable.
 func replicationGroupValidateDurabilityAtRestEncryption(_ context.Context, diff *schema.ResourceDiff, _ any) error {
 	if diff.Id() != "" && !diff.HasChange("durability") {
 		return nil
@@ -2016,10 +2002,6 @@ func replicationGroupValidateDurabilityAtRestEncryption(_ context.Context, diff 
 	return errors.New(`"at_rest_encryption_enabled" must not be false when "durability" is "async" or "sync"`)
 }
 
-// durabilityCollidesWithDeferredChange reports whether a durability change shares an
-// apply with a modification ElastiCache defers to the maintenance window. The
-// ModifyReplicationGroup reference documents CacheParameterGroupName as applied only
-// when ApplyImmediately is true, and the flag as deferring node changes otherwise.
 func durabilityCollidesWithDeferredChange(d sdkv2.ResourceDiffer) bool {
 	return d.HasChange("durability") &&
 		!d.Get(names.AttrApplyImmediately).(bool) &&
@@ -2036,9 +2018,6 @@ func replicationGroupValidateDurabilityDeferredChange(_ context.Context, diff *s
 	return errors.New(`"durability" cannot change in the same apply as a deferred "engine", "engine_version", "node_type" or "parameter_group_name" change; set "apply_immediately" to true, or apply the changes separately`)
 }
 
-// replicationGroupValidateDurabilityTransitEncryption rejects a durability change on
-// a replication group without in-transit encryption. AWS allows creating a durable
-// group without TLS but requires TLS to change the mode afterwards.
 func replicationGroupValidateDurabilityTransitEncryption(_ context.Context, diff *schema.ResourceDiff, _ any) error {
 	if diff.Id() == "" || !diff.HasChange("durability") {
 		return nil
@@ -2052,14 +2031,10 @@ func replicationGroupValidateDurabilityTransitEncryption(_ context.Context, diff
 	return errors.New(`"transit_encryption_enabled" must be true to change "durability" on an existing replication group`)
 }
 
-// suppressDurabilityDefaultAlias treats a configured `default` as equal to an
-// observed `disabled`, which is what `default` currently resolves to.
 func suppressDurabilityDefaultAlias(_, old, new string, _ *schema.ResourceData) bool {
 	return old == string(awstypes.DurabilityDisabled) && new == string(awstypes.DurabilityDefault)
 }
 
-// flattenReplicationGroupDurability maps each absent field to `disabled`:
-// after durability is switched off, the response omits both fields.
 func flattenReplicationGroupDurability(rg *awstypes.ReplicationGroup) (string, string) {
 	durability, effectiveDurability := string(rg.Durability), string(rg.EffectiveDurability)
 	if durability == "" {
