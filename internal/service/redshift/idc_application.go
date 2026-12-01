@@ -66,6 +66,7 @@ func (r *idcApplicationResource) Schema(ctx context.Context, req resource.Schema
 				Computed:   true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			names.AttrIAMRoleARN: schema.StringAttribute{

@@ -344,6 +344,64 @@ func TestAccRedshiftIDCApplication_ApplicationType_lakehouse(t *testing.T) {
 	})
 }
 
+func TestAccRedshiftIDCApplication_ApplicationType_modify(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]struct {
+		initial awstypes.ApplicationType
+		updated awstypes.ApplicationType
+	}{
+		"none-to-lakehouse": {
+			initial: awstypes.ApplicationTypeNone,
+			updated: awstypes.ApplicationTypeLakehouse,
+		},
+		"lakehouse-to-none": {
+			initial: awstypes.ApplicationTypeLakehouse,
+			updated: awstypes.ApplicationTypeNone,
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			ctx := acctest.Context(t)
+			resourceName := "aws_redshift_idc_application.test"
+			rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+			acctest.ParallelTest(ctx, t, resource.TestCase{
+				PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckSSOAdminInstances(ctx, t) },
+				ErrorCheck:               acctest.ErrorCheck(t, names.RedshiftServiceID),
+				ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+				CheckDestroy:             testAccCheckIDCApplicationDestroy(ctx, t),
+				Steps: []resource.TestStep{
+					{
+						Config: testAccIdcApplicationConfig_applicationType(rName, testCase.initial),
+						Check: resource.ComposeTestCheckFunc(
+							testAccCheckIDCApplicationExists(ctx, t, resourceName),
+						),
+						ConfigStateChecks: []statecheck.StateCheck{
+							statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("application_type"), tfknownvalue.StringExact(testCase.initial)),
+						},
+					},
+					{
+						Config: testAccIdcApplicationConfig_applicationType(rName, testCase.updated),
+						Check: resource.ComposeTestCheckFunc(
+							testAccCheckIDCApplicationExists(ctx, t, resourceName),
+						),
+						ConfigPlanChecks: resource.ConfigPlanChecks{
+							PreApply: []plancheck.PlanCheck{
+								plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
+							},
+						},
+						ConfigStateChecks: []statecheck.StateCheck{
+							statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("application_type"), tfknownvalue.StringExact(testCase.updated)),
+						},
+					},
+				},
+			})
+		})
+	}
+}
+
 func TestAccRedshiftIDCApplication_AuthorizedTokenIssuer_single(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_redshift_idc_application.test"
