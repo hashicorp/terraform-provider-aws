@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-01T15:40:18.0953+05:30
+custom:
+    Body: Add `wait_elb_target_group_healthy` argument to the `workflow.step.ec2_asg_capacity_increase_config` and `workflow.step.ecs_capacity_increase_config` blocks
+    Impact: resource/aws_arcregionswitch_plan
+    PullRequest: "50568"
