@@ -8,6 +8,7 @@ package route53
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/route53"
@@ -37,6 +38,30 @@ func dataSourceZone() *schema.Resource {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
+				"change_guardrail": {
+					Type:     schema.TypeSet,
+					Computed: true,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							names.AttrName: {
+								Type:     schema.TypeString,
+								Computed: true,
+							},
+							names.AttrStatus: {
+								Type:     schema.TypeString,
+								Computed: true,
+							},
+						},
+					},
+				},
+				"change_history_retention_starts_at": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"change_history_status": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
 				names.AttrComment: {
 					Type:     schema.TypeString,
 					Computed: true,
@@ -44,6 +69,14 @@ func dataSourceZone() *schema.Resource {
 				"enable_accelerated_recovery": {
 					Type:     schema.TypeBool,
 					Optional: true,
+				},
+				"enable_public_dns_fallback": {
+					Type:     schema.TypeBool,
+					Computed: true,
+				},
+				"hosted_zone_tier": {
+					Type:     schema.TypeString,
+					Computed: true,
 				},
 				"linked_service_description": {
 					Type:     schema.TypeString,
@@ -209,10 +242,27 @@ func dataSourceZoneRead(ctx context.Context, d *schema.ResourceData, meta any) d
 	d.Set(names.AttrARN, zoneARN(ctx, meta.(*conns.AWSClient), d.Id()))
 	d.Set("caller_reference", hostedZone.CallerReference)
 	d.Set(names.AttrComment, hostedZone.Config.Comment)
+	d.Set("hosted_zone_tier", hostedZone.Config.HostedZoneTier)
+	// ListHostedZones returns the same Features as GetHostedZone, so both lookup paths can read them here.
+	var changeGuardrails []awstypes.ChangeGuardrail
+	d.Set("change_history_retention_starts_at", "")
+	d.Set("change_history_status", "")
+	d.Set("enable_accelerated_recovery", false)
+	d.Set("enable_public_dns_fallback", false)
 	if v := hostedZone.Features; v != nil {
 		d.Set("enable_accelerated_recovery", v.AcceleratedRecoveryStatus == awstypes.AcceleratedRecoveryStatusEnabled)
-	} else {
-		d.Set("enable_accelerated_recovery", false)
+		d.Set("enable_public_dns_fallback", v.PublicDNSFallbackStatus == awstypes.FeatureStatusEnabled)
+		changeGuardrails = v.ChangeGuardrails
+
+		if v := v.ChangeHistory; v != nil {
+			d.Set("change_history_status", v.Status)
+			if v.RetentionStartsAt != nil {
+				d.Set("change_history_retention_starts_at", aws.ToTime(v.RetentionStartsAt).Format(time.RFC3339))
+			}
+		}
+	}
+	if err := d.Set("change_guardrail", flattenChangeGuardrails(changeGuardrails, nil)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting change_guardrail: %s", err)
 	}
 	if hostedZone.LinkedService != nil {
 		d.Set("linked_service_description", hostedZone.LinkedService.Description)
