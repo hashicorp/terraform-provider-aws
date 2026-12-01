@@ -7,8 +7,13 @@ import (
 	"fmt"
 	"testing"
 
+	awstypes "github.com/aws/aws-sdk-go-v2/service/route53/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/statecheck"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
+	tfknownvalue "github.com/hashicorp/terraform-provider-aws/internal/acctest/knownvalue"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -35,6 +40,7 @@ func TestAccRoute53ZoneDataSource_id(t *testing.T) {
 					resource.TestCheckResourceAttrPair(resourceName, "primary_name_server", dataSourceName, "primary_name_server"),
 					resource.TestCheckResourceAttrPair(resourceName, names.AttrTags, dataSourceName, names.AttrTags),
 					resource.TestCheckResourceAttrPair(resourceName, "enable_accelerated_recovery", dataSourceName, "enable_accelerated_recovery"),
+					resource.TestCheckResourceAttrPair(resourceName, "hosted_zone_tier", dataSourceName, "hosted_zone_tier"),
 				),
 			},
 		},
@@ -63,6 +69,7 @@ func TestAccRoute53ZoneDataSource_name(t *testing.T) {
 					resource.TestCheckResourceAttrPair(resourceName, "primary_name_server", dataSourceName, "primary_name_server"),
 					resource.TestCheckResourceAttrPair(resourceName, names.AttrTags, dataSourceName, names.AttrTags),
 					resource.TestCheckResourceAttrPair(resourceName, "enable_accelerated_recovery", dataSourceName, "enable_accelerated_recovery"),
+					resource.TestCheckResourceAttrPair(resourceName, "hosted_zone_tier", dataSourceName, "hosted_zone_tier"),
 				),
 			},
 		},
@@ -230,6 +237,72 @@ func TestAccRoute53ZoneDataSource_serviceDiscovery(t *testing.T) {
 					resource.TestCheckResourceAttr(dataSourceName, "linked_service_principal", "servicediscovery.amazonaws.com"),
 					resource.TestCheckResourceAttrPair(dataSourceName, "linked_service_description", resourceName, names.AttrARN),
 				),
+			},
+		},
+	})
+}
+
+func TestAccRoute53ZoneDataSource_hostedZoneTier(t *testing.T) {
+	ctx := acctest.Context(t)
+	resourceName := "aws_route53_zone.test"
+	dataSourceByIDName := "data.aws_route53_zone.by_id"
+	dataSourceByNameName := "data.aws_route53_zone.by_name"
+	fqdn := acctest.RandomFQDomainName(t)
+	enabled, disabled := awstypes.ChangeGuardrailStatusEnabled, awstypes.ChangeGuardrailStatusDisabled
+	// ALIAS_TARGET_CHECK is turned on by the ADVANCED tier.
+	wantGuardrails := knownvalue.SetExact([]knownvalue.Check{
+		testAccChangeGuardrailValue(awstypes.ChangeGuardrailNameNsOcclusionCheck, enabled),
+		testAccChangeGuardrailValue(awstypes.ChangeGuardrailNameAliasTargetCheck, enabled),
+		testAccChangeGuardrailValue(awstypes.ChangeGuardrailNameActiveRecordCheck, enabled),
+		testAccChangeGuardrailValue(awstypes.ChangeGuardrailNameActiveDelegationCheck, disabled),
+	})
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.Route53ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckZoneDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccZoneDataSourceConfig_hostedZoneTier(fqdn),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrPair(resourceName, "change_history_retention_starts_at", dataSourceByIDName, "change_history_retention_starts_at"),
+					resource.TestCheckResourceAttrPair(resourceName, "change_history_retention_starts_at", dataSourceByNameName, "change_history_retention_starts_at"),
+				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(dataSourceByIDName, tfjsonpath.New("hosted_zone_tier"), tfknownvalue.StringExact(awstypes.HostedZoneTierAdvanced)),
+					statecheck.ExpectKnownValue(dataSourceByIDName, tfjsonpath.New("change_history_status"), tfknownvalue.StringExact(awstypes.FeatureEnablementEnabled)),
+					statecheck.ExpectKnownValue(dataSourceByIDName, tfjsonpath.New("change_guardrail"), wantGuardrails),
+					statecheck.ExpectKnownValue(dataSourceByIDName, tfjsonpath.New("enable_public_dns_fallback"), knownvalue.Bool(false)),
+					// The name lookup reads ListHostedZones, the ID lookup GetHostedZone.
+					statecheck.ExpectKnownValue(dataSourceByNameName, tfjsonpath.New("hosted_zone_tier"), tfknownvalue.StringExact(awstypes.HostedZoneTierAdvanced)),
+					statecheck.ExpectKnownValue(dataSourceByNameName, tfjsonpath.New("change_history_status"), tfknownvalue.StringExact(awstypes.FeatureEnablementEnabled)),
+					statecheck.ExpectKnownValue(dataSourceByNameName, tfjsonpath.New("change_guardrail"), wantGuardrails),
+					statecheck.ExpectKnownValue(dataSourceByNameName, tfjsonpath.New("enable_public_dns_fallback"), knownvalue.Bool(false)),
+				},
+			},
+		},
+	})
+}
+
+func TestAccRoute53ZoneDataSource_publicDNSFallback(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	dataSourceName := "data.aws_route53_zone.test"
+	zoneName := acctest.RandomDomainName(t)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.Route53ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckZoneDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccZoneDataSourceConfig_publicDNSFallback(rName, zoneName),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(dataSourceName, tfjsonpath.New("hosted_zone_tier"), tfknownvalue.StringExact(awstypes.HostedZoneTierAdvanced)),
+					statecheck.ExpectKnownValue(dataSourceName, tfjsonpath.New("enable_public_dns_fallback"), knownvalue.Bool(true)),
+				},
 			},
 		},
 	})
@@ -405,4 +478,44 @@ data "aws_route53_zone" "test" {
   vpc_id = aws_vpc.test.id
 }
 `, rInt)
+}
+
+func testAccZoneDataSourceConfig_hostedZoneTier(fqdn string) string {
+	return fmt.Sprintf(`
+resource "aws_route53_zone" "test" {
+  name = %[1]q
+
+  hosted_zone_tier = "ADVANCED"
+
+  change_guardrail {
+    name   = "NS_OCCLUSION_CHECK"
+    status = "ENABLED"
+  }
+
+  change_guardrail {
+    name   = "ACTIVE_RECORD_CHECK"
+    status = "ENABLED"
+  }
+}
+
+data "aws_route53_zone" "by_id" {
+  zone_id = aws_route53_zone.test.zone_id
+}
+
+data "aws_route53_zone" "by_name" {
+  name = aws_route53_zone.test.name
+
+  depends_on = [aws_route53_zone.test]
+}
+`, fqdn)
+}
+
+func testAccZoneDataSourceConfig_publicDNSFallback(rName, zoneName string) string {
+	return acctest.ConfigCompose(testAccZoneConfig_publicDNSFallback(rName, zoneName, awstypes.HostedZoneTierAdvanced, acctest.CtTrue), `
+data "aws_route53_zone" "test" {
+  name         = aws_route53_zone.test.name
+  private_zone = true
+  vpc_id       = aws_vpc.test1.id
+}
+`)
 }

@@ -68,8 +68,13 @@ This data source exports the following attributes in addition to the arguments a
 
 * `arn` - ARN of the Hosted Zone.
 * `caller_reference` - Caller Reference of the Hosted Zone.
+* `change_guardrail` - Set of the Hosted Zone's optional change guardrails: `NS_OCCLUSION_CHECK`, `ALIAS_TARGET_CHECK`, `ACTIVE_RECORD_CHECK` and `ACTIVE_DELEGATION_CHECK`. Detailed below.
+* `change_history_retention_starts_at` - Time from which Route 53 retains the Hosted Zone's change history, in RFC3339 format. Empty when change history is disabled.
+* `change_history_status` - Status of the Hosted Zone's change history. `ENABLED` on the `ADVANCED` tier, `DISABLED` on `STANDARD`.
 * `comment` - Comment field of the Hosted Zone.
 * `enable_accelerated_recovery` - Boolean to indicate whether to enable accelerated recovery for the hosted zone.
+* `enable_public_dns_fallback` - Whether public DNS fallback is enabled. Always `false` for public Hosted Zones.
+* `hosted_zone_tier` - Tier of the Hosted Zone, `STANDARD` or `ADVANCED`.
 * `linked_service_principal` - The service that created the Hosted Zone (e.g., `servicediscovery.amazonaws.com`).
 * `linked_service_description` - The description provided by the service that created the Hosted Zone (e.g., `arn:aws:servicediscovery:us-east-1:1234567890:namespace/ns-xxxxxxxxxxxxxxxx`).
 * `name` - The Hosted Zone name.
@@ -79,3 +84,8 @@ This data source exports the following attributes in addition to the arguments a
 * `resource_record_set_count` - The number of Record Set in the Hosted Zone.
 * `tags` - A map of tags assigned to the Hosted Zone.
 * `zone_id` - The Hosted Zone identifier.
+
+### `change_guardrail`
+
+* `name` - Name of the guardrail.
+* `status` - Status of the guardrail, `ENABLED` or `DISABLED`.
