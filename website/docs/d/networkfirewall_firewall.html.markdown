@@ -83,11 +83,16 @@ This data source exports the following attributes in addition to the arguments a
     * `status` - Current status of the firewall.
     * `sync_states` - Set of subnets configured for use by the firewall.
         * `attachment` - Nested list describing the attachment status of the firewall's association with a single VPC subnet.
+            * `dns_name` - Proxy hostname of a NAT/Proxy firewall in the Availability Zone.
             * `endpoint_id` - Identifier of the firewall endpoint that AWS Network Firewall has instantiated in the subnet. You use this to identify the firewall endpoint in the VPC route tables, when you redirect the VPC traffic through the endpoint.
             * `status` - Current status of the firewall endpoint instantiation in the subnet.
             * `status_message` - Reason for the error or failure and how to resolve it. A FAILED status indicates a non-recoverable state, and an ERROR status indicates an issue that you can fix.
             * `subnet_id` - Unique identifier of the subnet that you've specified to be used for a firewall endpoint.
         * `availability_zone` - Availability Zone where the subnet is configured.
+        * `nat_gateway_attachment` - Nested list of the NAT gateways that Network Firewall created for a NAT/Proxy firewall in the Availability Zone.
+            * `nat_gateway_id` - ID of the NAT gateway.
+            * `status` - Status of the NAT gateway attachment.
+            * `status_message` - Reason that Network Firewall couldn't create or attach the NAT gateway, if it couldn't.
     * `transit_gateway_attachment_sync_states` - Set of transit gateway configured for use by the firewall.
         * `attachment_id` - Unique identifier of the transit gateway attachment.
         * `status_message` - Message providing additional information about the current status.
@@ -111,6 +116,6 @@ This data source exports the following attributes in addition to the arguments a
 * `tags` - Map of resource tags to associate with the resource. If configured with a provider [`default_tags` configuration block](/docs/providers/aws/index.html#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 * `transit_gateway_id` - Unique identifier of the transit gateway associated with this firewall.
 * `transit_gateway_owner_account_id` - AWS account ID that owns the transit gateway.
-* `update_token` - String token used when updating a firewall.
 * `transparent_filtering_nat_scope` - How a NAT/Proxy firewall handles traffic that isn't sent to its proxy listener.
+* `update_token` - String token used when updating a firewall.
 * `vpc_id` - Unique identifier of the VPC where AWS Network Firewall should create the firewall.
