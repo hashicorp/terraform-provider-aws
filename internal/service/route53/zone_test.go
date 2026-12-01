@@ -53,18 +53,23 @@ func TestValidateZoneFeatures(t *testing.T) {
 			tier:       awstypes.HostedZoneTierStandard,
 			guardrails: []awstypes.ChangeGuardrail{enabled(awstypes.ChangeGuardrailNameNsOcclusionCheck)},
 		},
-		"standard, advanced-only disabled": {
+		"standard, active checks disabled": {
 			tier:       awstypes.HostedZoneTierStandard,
-			guardrails: []awstypes.ChangeGuardrail{disabled(awstypes.ChangeGuardrailNameAliasTargetCheck), disabled(awstypes.ChangeGuardrailNameActiveRecordCheck), disabled(awstypes.ChangeGuardrailNameActiveDelegationCheck)},
+			guardrails: []awstypes.ChangeGuardrail{disabled(awstypes.ChangeGuardrailNameActiveRecordCheck), disabled(awstypes.ChangeGuardrailNameActiveDelegationCheck)},
 		},
 		"standard, alias target enabled": {
 			tier:       awstypes.HostedZoneTierStandard,
 			guardrails: []awstypes.ChangeGuardrail{enabled(awstypes.ChangeGuardrailNameAliasTargetCheck)},
-			wantErr:    "change guardrail ALIAS_TARGET_CHECK requires",
+			wantErr:    "change guardrail ALIAS_TARGET_CHECK is set by the tier",
+		},
+		"standard, alias target disabled": {
+			tier:       awstypes.HostedZoneTierStandard,
+			guardrails: []awstypes.ChangeGuardrail{disabled(awstypes.ChangeGuardrailNameAliasTargetCheck)},
+			wantErr:    "change guardrail ALIAS_TARGET_CHECK is set by the tier",
 		},
 		"standard, active delegation enabled": {
 			tier:       awstypes.HostedZoneTierStandard,
-			guardrails: []awstypes.ChangeGuardrail{disabled(awstypes.ChangeGuardrailNameAliasTargetCheck), enabled(awstypes.ChangeGuardrailNameActiveDelegationCheck)},
+			guardrails: []awstypes.ChangeGuardrail{disabled(awstypes.ChangeGuardrailNameActiveRecordCheck), enabled(awstypes.ChangeGuardrailNameActiveDelegationCheck)},
 			wantErr:    "change guardrail ACTIVE_DELEGATION_CHECK requires",
 		},
 		"standard, private, fallback": {
@@ -1053,7 +1058,66 @@ func TestAccRoute53Zone_ChangeGuardrails_standard(t *testing.T) {
 			},
 			{
 				Config:      testAccZoneConfig_changeGuardrail(zoneName, awstypes.ChangeGuardrailNameAliasTargetCheck, awstypes.ChangeGuardrailStatusEnabled),
-				ExpectError: regexache.MustCompile(`change guardrail ALIAS_TARGET_CHECK requires hosted_zone_tier`),
+				ExpectError: regexache.MustCompile(`change guardrail ALIAS_TARGET_CHECK is set by the tier`),
+			},
+			{
+				Config:      testAccZoneConfig_changeGuardrail(zoneName, awstypes.ChangeGuardrailNameAliasTargetCheck, awstypes.ChangeGuardrailStatusDisabled),
+				ExpectError: regexache.MustCompile(`change guardrail ALIAS_TARGET_CHECK is set by the tier`),
+			},
+			{
+				// Route 53 rejects any write of an ADVANCED-only guardrail on STANDARD, so DISABLED ones are recorded but not sent.
+				Config: testAccZoneConfig_changeGuardrails(zoneName, awstypes.HostedZoneTierStandard,
+					awstypes.ChangeGuardrail{Name: awstypes.ChangeGuardrailNameNsOcclusionCheck, Status: awstypes.ChangeGuardrailStatusEnabled},
+					awstypes.ChangeGuardrail{Name: awstypes.ChangeGuardrailNameActiveRecordCheck, Status: awstypes.ChangeGuardrailStatusDisabled},
+					awstypes.ChangeGuardrail{Name: awstypes.ChangeGuardrailNameActiveDelegationCheck, Status: awstypes.ChangeGuardrailStatusDisabled},
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("change_guardrail"), knownvalue.SetExact([]knownvalue.Check{
+						testAccChangeGuardrailValue(awstypes.ChangeGuardrailNameNsOcclusionCheck, awstypes.ChangeGuardrailStatusEnabled),
+						testAccChangeGuardrailValue(awstypes.ChangeGuardrailNameActiveRecordCheck, awstypes.ChangeGuardrailStatusDisabled),
+						testAccChangeGuardrailValue(awstypes.ChangeGuardrailNameActiveDelegationCheck, awstypes.ChangeGuardrailStatusDisabled),
+					})),
+				},
+			},
+		},
+	})
+}
+
+func TestAccRoute53Zone_ChangeGuardrails_standardCreateDisabled(t *testing.T) {
+	ctx := acctest.Context(t)
+	var zone route53.GetHostedZoneOutput
+	resourceName := "aws_route53_zone.test"
+	zoneName := acctest.RandomDomainName(t)
+	activeRecord, activeDelegation := awstypes.ChangeGuardrailNameActiveRecordCheck, awstypes.ChangeGuardrailNameActiveDelegationCheck
+	disabled := awstypes.ChangeGuardrailStatusDisabled
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.Route53ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckZoneDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				// Route 53 rejects ADVANCED-only guardrails in CreateHostedZone on STANDARD, even DISABLED ones.
+				Config: testAccZoneConfig_changeGuardrails(zoneName, awstypes.HostedZoneTierStandard,
+					awstypes.ChangeGuardrail{Name: activeRecord, Status: disabled},
+					awstypes.ChangeGuardrail{Name: activeDelegation, Status: disabled},
+				),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckZoneExists(ctx, t, resourceName, &zone),
+				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("hosted_zone_tier"), tfknownvalue.StringExact(awstypes.HostedZoneTierStandard)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("change_guardrail"), knownvalue.SetExact([]knownvalue.Check{
+						testAccChangeGuardrailValue(activeRecord, disabled),
+						testAccChangeGuardrailValue(activeDelegation, disabled),
+					})),
+				},
 			},
 		},
 	})

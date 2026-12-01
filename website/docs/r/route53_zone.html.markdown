@@ -98,12 +98,12 @@ This resource supports the following arguments:
 
 ### `change_guardrail` Argument Reference
 
-* `name` - (Required) Name of the guardrail. Valid values are `NS_OCCLUSION_CHECK`, `ALIAS_TARGET_CHECK`, `ACTIVE_RECORD_CHECK` and `ACTIVE_DELEGATION_CHECK`. All but `NS_OCCLUSION_CHECK` require `hosted_zone_tier` to be `ADVANCED` when enabled.
+* `name` - (Required) Name of the guardrail. Valid values are `NS_OCCLUSION_CHECK`, `ALIAS_TARGET_CHECK`, `ACTIVE_RECORD_CHECK` and `ACTIVE_DELEGATION_CHECK`. All but `NS_OCCLUSION_CHECK` require `hosted_zone_tier` to be `ADVANCED` when enabled. On the `STANDARD` tier, `ALIAS_TARGET_CHECK` is set by the tier and can't be configured, and `ACTIVE_RECORD_CHECK` and `ACTIVE_DELEGATION_CHECK` can only be `DISABLED`.
 * `status` - (Required) Status of the guardrail. Valid values are `ENABLED` and `DISABLED`.
 
 When no `change_guardrail` block is configured, and on import, Terraform records all four optional guardrails. Removing a `change_guardrail` block stops managing that guardrail and leaves its status unchanged.
 
-Moving `hosted_zone_tier` to `STANDARD` fails at plan time while the configuration enables an `ADVANCED`-only guardrail or `enable_public_dns_fallback`; set them to `DISABLED` (or `false`) in the same configuration to downgrade. Route 53 can also reject the tier change while an `ADVANCED`-only guardrail that Terraform doesn't manage is still enabled; if it does, add a `change_guardrail` block that sets it to `DISABLED`.
+Moving `hosted_zone_tier` to `STANDARD` fails at plan time while the configuration enables an `ADVANCED`-only guardrail or `enable_public_dns_fallback`; set `ACTIVE_RECORD_CHECK` and `ACTIVE_DELEGATION_CHECK` to `DISABLED` (and `enable_public_dns_fallback` to `false`) in the same configuration to downgrade. Route 53 can also reject the tier change while an `ADVANCED`-only guardrail that Terraform doesn't manage is still enabled. For `ACTIVE_RECORD_CHECK` or `ACTIVE_DELEGATION_CHECK`, add a `change_guardrail` block that sets it to `DISABLED`. Once `ALIAS_TARGET_CHECK` has been explicitly set to `ENABLED`, Route 53 rejects the downgrade until it is set to `DISABLED`; do that while the zone is still `ADVANCED`, then remove its block and downgrade.
 
 ### `vpc` Argument Reference
 
