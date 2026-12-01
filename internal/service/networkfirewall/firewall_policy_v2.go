@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
@@ -36,6 +35,7 @@ import (
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	tfobjectvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/objectvalidator"
+	lazystringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator/lazy"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
@@ -149,7 +149,7 @@ func (r *firewallPolicyV2Resource) Schema(ctx context.Context, req resource.Sche
 				},
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 128),
-					stringvalidator.RegexMatches(regexache.MustCompile(`^[a-zA-Z0-9-]+$`), "must contain only alphanumeric characters and hyphens"),
+					lazystringvalidator.RegexMatches(`^[a-zA-Z0-9-]+$`, "must contain only alphanumeric characters and hyphens"),
 				},
 			},
 			names.AttrTags:    tftags.TagsAttribute(),
@@ -339,7 +339,7 @@ func (r *firewallPolicyV2Resource) Schema(ctx context.Context, req resource.Sche
 									"dns_firewall_rule_group_id": schema.StringAttribute{
 										Required: true,
 										Validators: []validator.String{
-											stringvalidator.RegexMatches(regexache.MustCompile(`^rslvr-frg-[0-9a-f]+$`), "must be a Route 53 Resolver DNS Firewall rule group ID"),
+											lazystringvalidator.RegexMatches(`^rslvr-frg-[0-9a-f]+$`, "must be a Route 53 Resolver DNS Firewall rule group ID"),
 										},
 									},
 								},
@@ -501,7 +501,7 @@ func keyedDefinitionSetBlock[T any](ctx context.Context, definitionValidators ..
 func variableKeyValidators() []validator.String {
 	return []validator.String{
 		stringvalidator.LengthBetween(1, 32),
-		stringvalidator.RegexMatches(regexache.MustCompile(`^[A-Za-z][A-Za-z0-9_]*$`), "must start with a letter and contain only alphanumeric characters and underscores"),
+		lazystringvalidator.RegexMatches(`^[A-Za-z][A-Za-z0-9_]*$`, "must start with a letter and contain only alphanumeric characters and underscores"),
 	}
 }
 
