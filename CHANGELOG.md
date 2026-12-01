@@ -20,6 +20,9 @@ FEATURES:
 ENHANCEMENTS:
 
 * data-source/aws_efs_file_system: List tags with `ListTagsForResource` instead of the deprecated `DescribeTags` API. Requires the `elasticfilesystem:ListTagsForResource` IAM permission ([#49938](https://github.com/hashicorp/terraform-provider-aws/issues/49938))
+* resource/aws_arcregionswitch_plan: Add `payload` argument to the `workflow.step.custom_action_lambda_config.lambda` and `workflow.step.parallel_config.step.custom_action_lambda_config.lambda` blocks ([#50568](https://github.com/hashicorp/terraform-provider-aws/issues/50568))
+* resource/aws_arcregionswitch_plan: Add `service_quota_checks_enabled` argument ([#50568](https://github.com/hashicorp/terraform-provider-aws/issues/50568))
+* resource/aws_arcregionswitch_plan: Add `wait_elb_target_group_healthy` argument to the `workflow.step.ec2_asg_capacity_increase_config` and `workflow.step.ecs_capacity_increase_config` blocks ([#50568](https://github.com/hashicorp/terraform-provider-aws/issues/50568))
 * resource/aws_ebs_encryption_by_default: Add resource identity support ([#50866](https://github.com/hashicorp/terraform-provider-aws/issues/50866))
 * resource/aws_efs_file_system: List tags with `ListTagsForResource` instead of the deprecated `DescribeTags` API. Requires the `elasticfilesystem:ListTagsForResource` IAM permission ([#49938](https://github.com/hashicorp/terraform-provider-aws/issues/49938))
 * resource/aws_timestreaminfluxdb_db_cluster: Add `db_backup_configuration` and `restore` configuration blocks ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
