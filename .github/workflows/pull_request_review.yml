@@ -43,6 +43,8 @@ jobs:
           payload: |
             {
               "channel": "${{ secrets.FEED_SLACK_CHANNEL }}",
+              "unfurl_links": false,
+              "unfurl_media": false,
               "blocks": [
                 {
                   "type": "section",
