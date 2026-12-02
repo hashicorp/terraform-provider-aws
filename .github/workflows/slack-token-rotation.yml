@@ -15,10 +15,6 @@ on:
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
-  # TODO (testing only): remove before merging.
-  push:
-    branches:
-      - "slack-token-rotation*"
 
 permissions: {}
 
