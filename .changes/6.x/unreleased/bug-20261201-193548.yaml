@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-01T19:35:48.686884-06:00
+custom:
+    Body: Retry deletion while a previous update is still processing (`UpdateInProgressException`)
+    Impact: resource/aws_ecs_capacity_provider
+    PullRequest: "50956"

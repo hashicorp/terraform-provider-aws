@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-01T19:35:47.67393-06:00
+custom:
+    Body: Add `managed_instances_provider.instance_launch_template.fips_enabled` and `managed_instances_provider.instance_launch_template.instance_metadata_tags_propagation` arguments
+    Impact: resource/aws_ecs_capacity_provider
+    PullRequest: "50956"
