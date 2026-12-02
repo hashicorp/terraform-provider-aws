@@ -62,6 +62,12 @@ jobs:
         run: |
           set -euo pipefail
 
+          # Fail before consuming the single-use refresh token if new tokens could not be stored.
+          if ! date -u +%Y-%m-%dT%H:%M:%SZ | gh secret set SLACK_TOKEN_ROTATION_PREFLIGHT --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::Cannot write repository secrets; grant the GitHub App the Secrets (write) permission."
+            exit 1
+          fi
+
           # Build the request body from env vars so credentials never appear in process arguments.
           body=$(jq -rn '"client_id=\(env.CLIENT_ID|@uri)&client_secret=\(env.CLIENT_SECRET|@uri)&grant_type=refresh_token&refresh_token=\(env.REFRESH_TOKEN|@uri)"')
           response=$(curl --silent --show-error --fail --retry 3 --data @- https://slack.com/api/oauth.v2.access <<<"$body")
