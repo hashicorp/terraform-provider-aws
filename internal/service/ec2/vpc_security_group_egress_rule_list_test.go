@@ -132,6 +132,7 @@ func TestAccVPCSecurityGroupEgressRule_List_regionOverride(t *testing.T) {
 
 	resourceName1 := "aws_vpc_security_group_egress_rule.test[0]"
 	resourceName2 := "aws_vpc_security_group_egress_rule.test[1]"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
 	ruleID1 := tfstatecheck.StateValue()
 	ruleID2 := tfstatecheck.StateValue()
@@ -149,7 +150,8 @@ func TestAccVPCSecurityGroupEgressRule_List_regionOverride(t *testing.T) {
 			{
 				ConfigDirectory: config.StaticDirectory("testdata/SecurityGroupEgressRule/list_region_override"),
 				ConfigVariables: config.Variables{
-					"region": config.StringVariable(acctest.AlternateRegion()),
+					acctest.CtRName: config.StringVariable(rName),
+					"region":        config.StringVariable(acctest.AlternateRegion()),
 				},
 				ConfigStateChecks: []statecheck.StateCheck{
 					ruleID1.GetStateValue(resourceName1, tfjsonpath.New(names.AttrID)),
@@ -161,7 +163,8 @@ func TestAccVPCSecurityGroupEgressRule_List_regionOverride(t *testing.T) {
 				Query:           true,
 				ConfigDirectory: config.StaticDirectory("testdata/SecurityGroupEgressRule/list_region_override"),
 				ConfigVariables: config.Variables{
-					"region": config.StringVariable(acctest.AlternateRegion()),
+					acctest.CtRName: config.StringVariable(rName),
+					"region":        config.StringVariable(acctest.AlternateRegion()),
 				},
 				QueryResultChecks: []querycheck.QueryResultCheck{
 					querycheck.ExpectIdentity("aws_vpc_security_group_egress_rule.test", map[string]knownvalue.Check{
