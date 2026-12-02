@@ -42,7 +42,8 @@ func TestAccVPCSecurityGroupEgressRule_List_basic(t *testing.T) {
 			{
 				ConfigDirectory: config.StaticDirectory("testdata/SecurityGroupEgressRule/list_basic"),
 				ConfigVariables: config.Variables{
-					acctest.CtRName: config.StringVariable(rName),
+					acctest.CtRName:  config.StringVariable(rName),
+					"resource_count": config.IntegerVariable(2),
 				},
 				ConfigStateChecks: []statecheck.StateCheck{
 					ruleID1.GetStateValue(resourceName1, tfjsonpath.New(names.AttrID)),
@@ -54,7 +55,8 @@ func TestAccVPCSecurityGroupEgressRule_List_basic(t *testing.T) {
 				Query:           true,
 				ConfigDirectory: config.StaticDirectory("testdata/SecurityGroupEgressRule/list_basic"),
 				ConfigVariables: config.Variables{
-					acctest.CtRName: config.StringVariable(rName),
+					acctest.CtRName:  config.StringVariable(rName),
+					"resource_count": config.IntegerVariable(2),
 				},
 				QueryResultChecks: []querycheck.QueryResultCheck{
 					querycheck.ExpectIdentity("aws_vpc_security_group_egress_rule.test", map[string]knownvalue.Check{
@@ -96,7 +98,8 @@ func TestAccVPCSecurityGroupEgressRule_List_filter(t *testing.T) {
 			{
 				ConfigDirectory: config.StaticDirectory("testdata/SecurityGroupEgressRule/list_filter"),
 				ConfigVariables: config.Variables{
-					acctest.CtRName: config.StringVariable(rName),
+					acctest.CtRName:  config.StringVariable(rName),
+					"resource_count": config.IntegerVariable(2),
 				},
 				ConfigStateChecks: []statecheck.StateCheck{
 					ruleID1.GetStateValue(resourceName1, tfjsonpath.New(names.AttrID)),
@@ -108,7 +111,8 @@ func TestAccVPCSecurityGroupEgressRule_List_filter(t *testing.T) {
 				Query:           true,
 				ConfigDirectory: config.StaticDirectory("testdata/SecurityGroupEgressRule/list_filter"),
 				ConfigVariables: config.Variables{
-					acctest.CtRName: config.StringVariable(rName),
+					acctest.CtRName:  config.StringVariable(rName),
+					"resource_count": config.IntegerVariable(2),
 				},
 				QueryResultChecks: []querycheck.QueryResultCheck{
 					querycheck.ExpectIdentity("aws_vpc_security_group_egress_rule.test", map[string]knownvalue.Check{
@@ -150,8 +154,9 @@ func TestAccVPCSecurityGroupEgressRule_List_regionOverride(t *testing.T) {
 			{
 				ConfigDirectory: config.StaticDirectory("testdata/SecurityGroupEgressRule/list_region_override"),
 				ConfigVariables: config.Variables{
-					acctest.CtRName: config.StringVariable(rName),
-					"region":        config.StringVariable(acctest.AlternateRegion()),
+					acctest.CtRName:  config.StringVariable(rName),
+					"resource_count": config.IntegerVariable(2),
+					"region":         config.StringVariable(acctest.AlternateRegion()),
 				},
 				ConfigStateChecks: []statecheck.StateCheck{
 					ruleID1.GetStateValue(resourceName1, tfjsonpath.New(names.AttrID)),
@@ -163,8 +168,9 @@ func TestAccVPCSecurityGroupEgressRule_List_regionOverride(t *testing.T) {
 				Query:           true,
 				ConfigDirectory: config.StaticDirectory("testdata/SecurityGroupEgressRule/list_region_override"),
 				ConfigVariables: config.Variables{
-					acctest.CtRName: config.StringVariable(rName),
-					"region":        config.StringVariable(acctest.AlternateRegion()),
+					acctest.CtRName:  config.StringVariable(rName),
+					"resource_count": config.IntegerVariable(2),
+					"region":         config.StringVariable(acctest.AlternateRegion()),
 				},
 				QueryResultChecks: []querycheck.QueryResultCheck{
 					querycheck.ExpectIdentity("aws_vpc_security_group_egress_rule.test", map[string]knownvalue.Check{

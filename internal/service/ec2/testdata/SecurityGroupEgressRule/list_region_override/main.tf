@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 resource "aws_vpc_security_group_egress_rule" "test" {
-  count = 2
+  count = var.resource_count
 
   region = var.region
 
@@ -29,6 +29,12 @@ resource "aws_vpc" "test" {
 variable "rName" {
   description = "Name for resource"
   type        = string
+  nullable    = false
+}
+
+variable "resource_count" {
+  description = "Number of resources to create"
+  type        = number
   nullable    = false
 }
 
