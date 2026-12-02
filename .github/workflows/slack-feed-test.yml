@@ -1,0 +1,43 @@
+# Copyright IBM Corp. 2014, 2026
+# "SPDX-License-Identifier: MPL-2.0"
+
+# TEMPORARY (testing only): delete before merging.
+# Verifies feed messages post via chat.postMessage with SLACK_BOT_TOKEN.
+
+name: Slack Feed Test
+
+on:
+  push:
+    branches:
+      - "slack-token-rotation*"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  post:
+    name: Post Test Message
+    if: github.repository == 'hashicorp/terraform-provider-aws'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to Feed Channel
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ACTOR: ${{ github.actor }}
+        with:
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload: |
+            {
+              "channel": "${{ secrets.FEED_SLACK_CHANNEL }}",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": ${{ toJSON(format(':test_tube: Slack feed test from <{0}|workflow run> by {1}. Please ignore.', env.RUN_URL, env.ACTOR)) }}
+                  }
+                }
+              ]
+            }
