@@ -647,7 +647,7 @@ type domainOverrideModel struct {
 func publicDomainNameValidators() []validator.String {
 	return []validator.String{
 		stringvalidator.LengthBetween(1, 253),
-		stringvalidator.RegexMatches(regexache.MustCompile(`^[0-9A-Za-z]([0-9A-Za-z-]{0,61}[0-9A-Za-z])?(\.[0-9A-Za-z]([0-9A-Za-z-]{0,61}[0-9A-Za-z])?)+$`), "must be a fully qualified domain name"),
+		lazystringvalidator.RegexMatches(`^[0-9A-Za-z]([0-9A-Za-z-]{0,61}[0-9A-Za-z])?(\.[0-9A-Za-z]([0-9A-Za-z-]{0,61}[0-9A-Za-z])?)+$`, "must be a fully qualified domain name"),
 	}
 }
 
