@@ -34,6 +34,7 @@ concurrency:
 
 permissions: {} # explicit deny all scopes; workflow uses a GitHub App token
 
+
 jobs:
   update-unreleased:
     name: Update CHANGELOG (Unreleased)
@@ -141,10 +142,11 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
           FAILED_FILE: ${{ steps.convert.outputs.failed_file }}
         with:
-          webhook: ${{ secrets.FEED_SLACK_WEBHOOK_URL }}
-          webhook-type: incoming-webhook
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
           payload: |
             {
+              "channel": "${{ secrets.FEED_SLACK_CHANNEL }}",
               "blocks": [
                 {
                   "type": "section",
