@@ -476,7 +476,7 @@ The following arguments are optional:
 * `document_version` - (Optional) Systems Manager document version to run. When omitted, the document's default version is used.
 * `external_id` - (Optional) External ID for cross-account role assumption.
 * `parameters` - (Optional) Map of Systems Manager document parameter names to lists of values.
-* `region` - (Required) AWS Region.
+* `region` - (Required) AWS Region. Each `region_document` must use a different Region.
 * `target` - (Required) SendCommand targets that resolve to managed nodes. See [`target` Block](#target-block) for details.
 
 ### `target` Block

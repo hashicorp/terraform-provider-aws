@@ -321,6 +321,49 @@ func TestStepModelsExpandSSMSendCommandConfig(t *testing.T) {
 	}
 }
 
+func TestStepModelsExpandSSMSendCommandConfigDuplicateRegion(t *testing.T) {
+	t.Parallel()
+
+	ctx := t.Context()
+
+	regionDocument := func(documentARN string) tfarcregionswitch.SSMRegionDocumentModel {
+		return tfarcregionswitch.SSMRegionDocumentModel{
+			CrossAccountRole: types.StringNull(),
+			DocumentARN:      types.StringValue(documentARN),
+			DocumentVersion:  types.StringNull(),
+			ExternalID:       types.StringNull(),
+			Parameters:       fwtypes.NewMapValueOfNull[fwtypes.ListValueOf[types.String]](ctx),
+			Region:           types.StringValue("us-east-1"),
+			Targets: fwtypes.NewListNestedObjectValueOfValueSliceMust(ctx, []tfarcregionswitch.SSMTargetModel{
+				{
+					Key:    types.StringValue("InstanceIds"),
+					Values: fwtypes.NewListValueOfMust[types.String](ctx, []attr.Value{types.StringValue("i-1234567890abcdef0")}),
+				},
+			}),
+		}
+	}
+
+	// Two region_document blocks for the same Region are distinct set elements because their documents differ.
+	config := tfarcregionswitch.SSMSendCommandConfigModel{
+		RegionDocuments: fwtypes.NewSetNestedObjectValueOfValueSliceMust(ctx, []tfarcregionswitch.SSMRegionDocumentModel{
+			regionDocument("arn:aws:ssm:us-east-1:123456789012:document/first"),
+			regionDocument("arn:aws:ssm:us-east-1:123456789012:document/second"),
+		}),
+		RetryIntervalMinutes: types.Float32Value(5),
+		TimeoutMinutes:       types.Int32Null(),
+		Ungraceful:           fwtypes.NewListNestedObjectValueOfNull[tfarcregionswitch.SSMSendCommandUngracefulModel](ctx),
+	}
+
+	_, diags := config.Expand(ctx)
+	if !diags.HasError() {
+		t.Fatal("expected an error for duplicate region_document Regions, got none")
+	}
+
+	if got, want := diags.Errors()[0].Summary(), "Duplicate Region"; got != want {
+		t.Errorf("error summary = %q, want %q", got, want)
+	}
+}
+
 func TestStepModelsFlattenSSMSendCommandConfig(t *testing.T) {
 	t.Parallel()
 
