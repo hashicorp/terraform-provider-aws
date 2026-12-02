@@ -93,7 +93,7 @@ func resourceQueryDefinition() *schema.Resource {
 							names.AttrName: {
 								Type:         schema.TypeString,
 								Required:     true,
-								ValidateFunc: validation.StringMatch(regexache.MustCompile(`^[A-Za-z_][0-9A-Za-z_]*$`), "must start with a letter or underscore and contain only letters, digits, and underscores"),
+								ValidateFunc: lazyvalidation.StringMatch(`^[A-Za-z_][0-9A-Za-z_]*$`, "must start with a letter or underscore and contain only letters, digits, and underscores"),
 							},
 						},
 					},
