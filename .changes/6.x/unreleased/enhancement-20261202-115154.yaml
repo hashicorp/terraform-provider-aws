@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-02T11:51:54.360653-08:00
+custom:
+    Body: Add `master_user_authentication_type` argument
+    Impact: resource/aws_db_instance
+    PullRequest: "50238"
