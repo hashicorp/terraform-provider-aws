@@ -8,6 +8,7 @@ package redshift
 import (
 	"bytes"
 	"context"
+	"encoding/json/jsontext"
 	"fmt"
 	"log"
 	"strings"
@@ -28,6 +29,8 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
+const paramNameWLMJSONConfiguration = "wlm_json_configuration"
+
 // @SDKResource("aws_redshift_parameter_group", name="Parameter Group")
 // @Tags(identifierAttribute="arn")
 // @Testing(existsType="github.com/aws/aws-sdk-go-v2/service/redshift/types;awstypes;awstypes.ClusterParameterGroup")
@@ -37,6 +40,7 @@ func resourceParameterGroup() *schema.Resource {
 		ReadWithoutTimeout:   resourceParameterGroupRead,
 		UpdateWithoutTimeout: resourceParameterGroupUpdate,
 		DeleteWithoutTimeout: resourceParameterGroupDelete,
+		CustomizeDiff:        resourceParameterGroupCustomizeDiff,
 
 		Importer: &schema.ResourceImporter{
 			StateContext: schema.ImportStatePassthroughContext,
@@ -83,6 +87,14 @@ func resourceParameterGroup() *schema.Resource {
 							names.AttrValue: {
 								Type:     schema.TypeString,
 								Required: true,
+								StateFunc: func(v any) string {
+									value := v.(string)
+									if !jsontext.Value(value).IsValid() {
+										return value
+									}
+									normalized, _ := normalizeWLMJSON(value)
+									return normalized
+								},
 							},
 						},
 					},
@@ -95,11 +107,42 @@ func resourceParameterGroup() *schema.Resource {
 	}
 }
 
+func resourceParameterGroupCustomizeDiff(_ context.Context, d *schema.ResourceDiff, _ any) error {
+	config := d.GetRawConfig()
+	if !config.IsKnown() || config.IsNull() {
+		return nil
+	}
+	parameters := config.GetAttr(names.AttrParameter)
+	if !parameters.IsKnown() || parameters.IsNull() {
+		return nil
+	}
+
+	for it := parameters.ElementIterator(); it.Next(); {
+		_, parameter := it.Element()
+		if !parameter.IsKnown() || parameter.IsNull() {
+			continue
+		}
+		name, value := parameter.GetAttr(names.AttrName), parameter.GetAttr(names.AttrValue)
+		if name.IsKnown() && !name.IsNull() && name.AsString() == paramNameWLMJSONConfiguration {
+			if value.IsKnown() && !value.IsNull() && !jsontext.Value(value.AsString()).IsValid() {
+				return fmt.Errorf("parameter %q value must be a valid JSON document", paramNameWLMJSONConfiguration)
+			}
+		}
+	}
+	return nil
+}
+
 func resourceParameterGroupCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).RedshiftClient(ctx)
 
 	name := d.Get(names.AttrName).(string)
+
+	parameters, err := expandParameters(d.Get(names.AttrParameter).(*schema.Set).List())
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting Redshift Parameter Group (%s) parameters: %s", name, err)
+	}
+
 	input := redshift.CreateClusterParameterGroupInput{
 		Description:          aws.String(d.Get(names.AttrDescription).(string)),
 		ParameterGroupFamily: aws.String(d.Get(names.AttrFamily).(string)),
@@ -107,7 +150,7 @@ func resourceParameterGroupCreate(ctx context.Context, d *schema.ResourceData, m
 		Tags:                 getTagsIn(ctx),
 	}
 
-	_, err := conn.CreateClusterParameterGroup(ctx, &input)
+	_, err = conn.CreateClusterParameterGroup(ctx, &input)
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "creating Redshift Parameter Group (%s): %s", name, err)
@@ -115,13 +158,13 @@ func resourceParameterGroupCreate(ctx context.Context, d *schema.ResourceData, m
 
 	d.SetId(name)
 
-	if v := d.Get(names.AttrParameter).(*schema.Set); v.Len() > 0 {
+	if len(parameters) > 0 {
 		input := redshift.ModifyClusterParameterGroupInput{
 			ParameterGroupName: aws.String(d.Id()),
-			Parameters:         expandParameters(v.List()),
+			Parameters:         parameters,
 		}
 
-		_, err := conn.ModifyClusterParameterGroup(ctx, &input)
+		_, err = conn.ModifyClusterParameterGroup(ctx, &input)
 
 		if err != nil {
 			return sdkdiag.AppendErrorf(diags, "setting Redshift Parameter Group (%s) parameters: %s", d.Id(), err)
@@ -165,7 +208,13 @@ func resourceParameterGroupRead(ctx context.Context, d *schema.ResourceData, met
 		return sdkdiag.AppendErrorf(diags, "reading Redshift Parameter Group (%s) parameters: %s", d.Id(), err)
 	}
 
-	d.Set(names.AttrParameter, flattenParameters(parameters))
+	flattened, err := flattenParameters(parameters)
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "reading Redshift Parameter Group (%s) parameters: %s", d.Id(), err)
+	}
+	if err := d.Set(names.AttrParameter, flattened); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting Redshift Parameter Group (%s) parameters in state: %s", d.Id(), err)
+	}
 
 	return diags
 }
@@ -178,7 +227,11 @@ func resourceParameterGroupUpdate(ctx context.Context, d *schema.ResourceData, m
 		o, n := d.GetChange(names.AttrParameter)
 		os, ns := o.(*schema.Set), n.(*schema.Set)
 
-		if parameters := expandParameters(ns.Difference(os).List()); len(parameters) > 0 {
+		parameters, err := expandParameters(ns.Difference(os).List())
+		if err != nil {
+			return sdkdiag.AppendErrorf(diags, "setting Redshift Parameter Group (%s) parameters: %s", d.Id(), err)
+		}
+		if len(parameters) > 0 {
 			input := redshift.ModifyClusterParameterGroupInput{
 				ParameterGroupName: aws.String(d.Id()),
 				Parameters:         parameters,
@@ -220,13 +273,19 @@ func resourceParameterHash(v any) int {
 	var buf bytes.Buffer
 	m := v.(map[string]any)
 	fmt.Fprintf(&buf, "%s-", m[names.AttrName].(string))
+	value := m[names.AttrValue].(string)
+	if m[names.AttrName].(string) == paramNameWLMJSONConfiguration {
+		if normalized, err := normalizeWLMJSON(value); err == nil {
+			value = normalized
+		}
+	}
 	// Store the value as a lower case string, to match how we store them in FlattenParameters
-	fmt.Fprintf(&buf, "%s-", strings.ToLower(m[names.AttrValue].(string)))
+	fmt.Fprintf(&buf, "%s-", strings.ToLower(value))
 
 	return create.StringHashcode(buf.String())
 }
 
-func expandParameters(tfList []any) []awstypes.Parameter {
+func expandParameters(tfList []any) ([]awstypes.Parameter, error) {
 	var apiObjects []awstypes.Parameter
 
 	// Loop over our configured parameters and create
@@ -238,28 +297,52 @@ func expandParameters(tfList []any) []awstypes.Parameter {
 			continue
 		}
 
+		value := tfMap[names.AttrValue].(string)
+		if tfMap[names.AttrName].(string) == paramNameWLMJSONConfiguration {
+			var err error
+			value, err = normalizeWLMJSON(value)
+			if err != nil {
+				return nil, err
+			}
+		}
 		apiObject := awstypes.Parameter{
 			ParameterName:  aws.String(tfMap[names.AttrName].(string)),
-			ParameterValue: aws.String(tfMap[names.AttrValue].(string)),
+			ParameterValue: aws.String(value),
 		}
 
 		apiObjects = append(apiObjects, apiObject)
 	}
 
-	return apiObjects
+	return apiObjects, nil
 }
 
-func flattenParameters(apiObjects []awstypes.Parameter) []any {
+func flattenParameters(apiObjects []awstypes.Parameter) ([]any, error) {
 	tfList := make([]any, 0, len(apiObjects))
 
 	for _, apiObject := range apiObjects {
+		value := aws.ToString(apiObject.ParameterValue)
+		if aws.ToString(apiObject.ParameterName) == paramNameWLMJSONConfiguration {
+			var err error
+			value, err = normalizeWLMJSON(value)
+			if err != nil {
+				return nil, err
+			}
+		}
 		tfList = append(tfList, map[string]any{
 			names.AttrName:  aws.ToString(apiObject.ParameterName),
-			names.AttrValue: aws.ToString(apiObject.ParameterValue),
+			names.AttrValue: value,
 		})
 	}
 
-	return tfList
+	return tfList, nil
+}
+
+func normalizeWLMJSON(value string) (string, error) {
+	result := jsontext.Value(value)
+	if err := result.Canonicalize(); err != nil {
+		return value, fmt.Errorf("parameter %q value must be a valid JSON document: %w", paramNameWLMJSONConfiguration, err)
+	}
+	return string(result), nil
 }
 
 func parameterGroupARN(ctx context.Context, c *conns.AWSClient, id string) string {
