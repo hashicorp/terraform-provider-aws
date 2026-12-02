@@ -1957,6 +1957,22 @@ func statusSecondarySubnet(conn *ec2.Client, id string) retry.StateRefreshFunc {
 	}
 }
 
+func statusSecondaryNetworkACL(conn *ec2.Client, id string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findSecondaryNetworkACLByID(ctx, conn, id)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		return output, string(output.State), nil
+	}
+}
+
 func statusVirtualEdgeNetworkGateway(conn *ec2.Client, id string) retry.StateRefreshFunc {
 	return func(ctx context.Context) (any, string, error) {
 		output, err := findVirtualEdgeNetworkGatewayByID(ctx, conn, id)
