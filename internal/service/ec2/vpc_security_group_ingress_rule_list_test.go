@@ -6,6 +6,7 @@ package ec2_test
 import (
 	"testing"
 
+	"github.com/YakDriver/regexache"
 	"github.com/hashicorp/terraform-plugin-testing/config"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
@@ -15,6 +16,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	tfknownvalue "github.com/hashicorp/terraform-provider-aws/internal/acctest/knownvalue"
+	tfquerycheck "github.com/hashicorp/terraform-provider-aws/internal/acctest/querycheck"
+	tfqueryfilter "github.com/hashicorp/terraform-provider-aws/internal/acctest/queryfilter"
 	tfstatecheck "github.com/hashicorp/terraform-provider-aws/internal/acctest/statecheck"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -138,6 +141,165 @@ func TestAccVPCSecurityGroupIngressRule_List_filter(t *testing.T) {
 						names.AttrAccountID: tfknownvalue.AccountID(),
 						names.AttrRegion:    knownvalue.StringExact(acctest.Region()),
 						names.AttrID:        notExpectedRuleID2.ValueCheck(),
+					}),
+				},
+			},
+		},
+	})
+}
+
+func TestAccVPCSecurityGroupIngressRule_List_includeResource(t *testing.T) {
+	ctx := acctest.Context(t)
+
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	identityTCP := tfstatecheck.Identity()
+	identityAllProtocols := tfstatecheck.Identity()
+	identityIPv6 := tfstatecheck.Identity()
+	identityReferencedSG := tfstatecheck.Identity()
+	identityPrefixList := tfstatecheck.Identity()
+	securityGroupID := tfstatecheck.StateValue()
+	referencedSecurityGroupID := tfstatecheck.StateValue()
+	prefixListID := tfstatecheck.StateValue()
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(tfversion.Version1_14_0),
+		},
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckSecurityGroupIngressRuleDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			// Step 1: Setup
+			{
+				ConfigDirectory: config.StaticDirectory("testdata/SecurityGroupIngressRule/list_include_resource"),
+				ConfigVariables: config.Variables{
+					acctest.CtRName: config.StringVariable(rName),
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					identityTCP.GetIdentity("aws_vpc_security_group_ingress_rule.tcp"),
+					identityAllProtocols.GetIdentity("aws_vpc_security_group_ingress_rule.all_protocols"),
+					identityIPv6.GetIdentity("aws_vpc_security_group_ingress_rule.ipv6"),
+					identityReferencedSG.GetIdentity("aws_vpc_security_group_ingress_rule.referenced_sg"),
+					identityPrefixList.GetIdentity("aws_vpc_security_group_ingress_rule.prefix_list"),
+					securityGroupID.GetStateValue("aws_security_group.test", tfjsonpath.New(names.AttrID)),
+					referencedSecurityGroupID.GetStateValue("aws_security_group.referenced", tfjsonpath.New(names.AttrID)),
+					prefixListID.GetStateValue("aws_ec2_managed_prefix_list.test", tfjsonpath.New(names.AttrID)),
+				},
+			},
+			// Step 2: Query
+			{
+				Query:           true,
+				ConfigDirectory: config.StaticDirectory("testdata/SecurityGroupIngressRule/list_include_resource"),
+				ConfigVariables: config.Variables{
+					acctest.CtRName: config.StringVariable(rName),
+				},
+				QueryResultChecks: []querycheck.QueryResultCheck{
+					tfquerycheck.ExpectIdentityFunc("aws_vpc_security_group_ingress_rule.test", identityTCP.Checks()),
+					tfquerycheck.ExpectIdentityFunc("aws_vpc_security_group_ingress_rule.test", identityAllProtocols.Checks()),
+					tfquerycheck.ExpectIdentityFunc("aws_vpc_security_group_ingress_rule.test", identityIPv6.Checks()),
+					tfquerycheck.ExpectIdentityFunc("aws_vpc_security_group_ingress_rule.test", identityReferencedSG.Checks()),
+					tfquerycheck.ExpectIdentityFunc("aws_vpc_security_group_ingress_rule.test", identityPrefixList.Checks()),
+					querycheck.ExpectResourceKnownValues("aws_vpc_security_group_ingress_rule.test", tfqueryfilter.ByResourceIdentityFunc(identityTCP.Checks()), []querycheck.KnownValueCheck{
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrARN), tfknownvalue.RegionalARNRegexp("ec2", regexache.MustCompile(`security-group-rule/sgr-.+`))),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("cidr_ipv4"), knownvalue.StringExact("10.0.0.0/24")),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("cidr_ipv6"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrDescription), knownvalue.StringExact(rName)),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("from_port"), knownvalue.Int64Exact(80)),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("ip_protocol"), knownvalue.StringExact("tcp")),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("prefix_list_id"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrRegion), knownvalue.StringExact(acctest.Region())),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("referenced_security_group_id"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("security_group_id"), securityGroupID.ValueCheck()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("security_group_rule_id"), knownvalue.NotNull()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrTags), knownvalue.MapExact(map[string]knownvalue.Check{
+							"Name": knownvalue.StringExact(rName + "-tcp"),
+						})),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrTagsAll), knownvalue.MapExact(map[string]knownvalue.Check{
+							"Name": knownvalue.StringExact(rName + "-tcp"),
+						})),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("to_port"), knownvalue.Int64Exact(80)),
+					}),
+					querycheck.ExpectResourceKnownValues("aws_vpc_security_group_ingress_rule.test", tfqueryfilter.ByResourceIdentityFunc(identityAllProtocols.Checks()), []querycheck.KnownValueCheck{
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrARN), tfknownvalue.RegionalARNRegexp("ec2", regexache.MustCompile(`security-group-rule/sgr-.+`))),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("cidr_ipv4"), knownvalue.StringExact("10.0.1.0/24")),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("cidr_ipv6"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrDescription), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("from_port"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("ip_protocol"), knownvalue.StringExact("-1")),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("prefix_list_id"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrRegion), knownvalue.StringExact(acctest.Region())),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("referenced_security_group_id"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("security_group_id"), securityGroupID.ValueCheck()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("security_group_rule_id"), knownvalue.NotNull()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrTags), knownvalue.MapExact(map[string]knownvalue.Check{
+							"Name": knownvalue.StringExact(rName + "-all_protocols"),
+						})),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrTagsAll), knownvalue.MapExact(map[string]knownvalue.Check{
+							"Name": knownvalue.StringExact(rName + "-all_protocols"),
+						})),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("to_port"), knownvalue.Null()),
+					}),
+					querycheck.ExpectResourceKnownValues("aws_vpc_security_group_ingress_rule.test", tfqueryfilter.ByResourceIdentityFunc(identityIPv6.Checks()), []querycheck.KnownValueCheck{
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrARN), tfknownvalue.RegionalARNRegexp("ec2", regexache.MustCompile(`security-group-rule/sgr-.+`))),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("cidr_ipv4"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("cidr_ipv6"), knownvalue.StringExact("2001:db8::/64")),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrDescription), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("from_port"), knownvalue.Int64Exact(443)),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("ip_protocol"), knownvalue.StringExact("tcp")),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("prefix_list_id"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrRegion), knownvalue.StringExact(acctest.Region())),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("referenced_security_group_id"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("security_group_id"), securityGroupID.ValueCheck()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("security_group_rule_id"), knownvalue.NotNull()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrTags), knownvalue.MapExact(map[string]knownvalue.Check{
+							"Name": knownvalue.StringExact(rName + "-ipv6"),
+						})),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrTagsAll), knownvalue.MapExact(map[string]knownvalue.Check{
+							"Name": knownvalue.StringExact(rName + "-ipv6"),
+						})),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("to_port"), knownvalue.Int64Exact(443)),
+					}),
+					querycheck.ExpectResourceKnownValues("aws_vpc_security_group_ingress_rule.test", tfqueryfilter.ByResourceIdentityFunc(identityReferencedSG.Checks()), []querycheck.KnownValueCheck{
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrARN), tfknownvalue.RegionalARNRegexp("ec2", regexache.MustCompile(`security-group-rule/sgr-.+`))),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("cidr_ipv4"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("cidr_ipv6"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrDescription), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("from_port"), knownvalue.Int64Exact(22)),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("ip_protocol"), knownvalue.StringExact("tcp")),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("prefix_list_id"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrRegion), knownvalue.StringExact(acctest.Region())),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("referenced_security_group_id"), referencedSecurityGroupID.ValueCheck()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("security_group_id"), securityGroupID.ValueCheck()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("security_group_rule_id"), knownvalue.NotNull()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrTags), knownvalue.MapExact(map[string]knownvalue.Check{
+							"Name": knownvalue.StringExact(rName + "-referenced_sg"),
+						})),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrTagsAll), knownvalue.MapExact(map[string]knownvalue.Check{
+							"Name": knownvalue.StringExact(rName + "-referenced_sg"),
+						})),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("to_port"), knownvalue.Int64Exact(22)),
+					}),
+					querycheck.ExpectResourceKnownValues("aws_vpc_security_group_ingress_rule.test", tfqueryfilter.ByResourceIdentityFunc(identityPrefixList.Checks()), []querycheck.KnownValueCheck{
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrARN), tfknownvalue.RegionalARNRegexp("ec2", regexache.MustCompile(`security-group-rule/sgr-.+`))),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("cidr_ipv4"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("cidr_ipv6"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrDescription), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("from_port"), knownvalue.Int64Exact(8080)),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("ip_protocol"), knownvalue.StringExact("tcp")),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("prefix_list_id"), prefixListID.ValueCheck()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrRegion), knownvalue.StringExact(acctest.Region())),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("referenced_security_group_id"), knownvalue.Null()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("security_group_id"), securityGroupID.ValueCheck()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("security_group_rule_id"), knownvalue.NotNull()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrTags), knownvalue.MapExact(map[string]knownvalue.Check{
+							"Name": knownvalue.StringExact(rName + "-prefix_list"),
+						})),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrTagsAll), knownvalue.MapExact(map[string]knownvalue.Check{
+							"Name": knownvalue.StringExact(rName + "-prefix_list"),
+						})),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("to_port"), knownvalue.Int64Exact(8080)),
 					}),
 				},
 			},
