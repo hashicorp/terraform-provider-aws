@@ -404,6 +404,7 @@ func RegisterSweepers() {
 	awsv2.Register("aws_ec2_secondary_network_acl_association", sweepSecondaryNetworkACLAssociations)
 	awsv2.Register("aws_ec2_virtual_edge_network_gateway", sweepVirtualEdgeNetworkGateways, "aws_ec2_virtual_edge_network_gateway_route_table", "aws_ec2_virtual_edge_network_route_server_peer")
 	awsv2.Register("aws_ec2_virtual_edge_network_gateway_route_table", sweepVirtualEdgeNetworkGatewayRouteTables, "aws_ec2_virtual_edge_network_gateway_route_table_association")
+	awsv2.Register("aws_ec2_virtual_edge_network_gateway_route_table_association", sweepVirtualEdgeNetworkGatewayRouteTableAssociations)
 
 	resource.AddTestSweepers("aws_vpn_connection", &resource.Sweeper{
 		Name: "aws_vpn_connection",
@@ -3576,6 +3577,33 @@ func sweepVirtualEdgeNetworkGatewayRouteTables(ctx context.Context, client *conn
 			id := aws.ToString(v.VirtualEdgeNetworkGatewayRouteTableId)
 
 			sweepResources = append(sweepResources, framework.NewSweepResource(newVirtualEdgeNetworkGatewayRouteTableResource, client,
+				framework.NewAttribute(names.AttrID, id)))
+		}
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return sweepResources, nil
+}
+
+func sweepVirtualEdgeNetworkGatewayRouteTableAssociations(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.EC2Client(ctx)
+	var sweepResources []sweep.Sweepable
+
+	var input ec2.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkGatewayRouteTableAssociations(ctx, &input)
+		if err != nil {
+			return nil, fmt.Errorf("listing EC2 Virtual Edge Network Gateway Route Table Associations: %w", err)
+		}
+
+		for _, v := range page.VirtualEdgeNetworkGatewayRouteTableAssociations {
+			id := aws.ToString(v.VirtualEdgeNetworkGatewayRouteTableAssociationId)
+
+			sweepResources = append(sweepResources, framework.NewSweepResource(newVirtualEdgeNetworkGatewayRouteTableAssociationResource, client,
 				framework.NewAttribute(names.AttrID, id)))
 		}
 
