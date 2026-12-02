@@ -84,6 +84,8 @@ func TestAccVPCSecurityGroupEgressRule_List_filter(t *testing.T) {
 
 	ruleID1 := tfstatecheck.StateValue()
 	ruleID2 := tfstatecheck.StateValue()
+	notExpectedRuleID1 := tfstatecheck.StateValue()
+	notExpectedRuleID2 := tfstatecheck.StateValue()
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -104,6 +106,8 @@ func TestAccVPCSecurityGroupEgressRule_List_filter(t *testing.T) {
 				ConfigStateChecks: []statecheck.StateCheck{
 					ruleID1.GetStateValue(resourceName1, tfjsonpath.New(names.AttrID)),
 					ruleID2.GetStateValue(resourceName2, tfjsonpath.New(names.AttrID)),
+					notExpectedRuleID1.GetStateValue("aws_vpc_security_group_egress_rule.not_expected[0]", tfjsonpath.New(names.AttrID)),
+					notExpectedRuleID2.GetStateValue("aws_vpc_security_group_egress_rule.not_expected[1]", tfjsonpath.New(names.AttrID)),
 				},
 			},
 			// Step 2: Query
@@ -124,6 +128,16 @@ func TestAccVPCSecurityGroupEgressRule_List_filter(t *testing.T) {
 						names.AttrAccountID: tfknownvalue.AccountID(),
 						names.AttrRegion:    knownvalue.StringExact(acctest.Region()),
 						names.AttrID:        ruleID2.ValueCheck(),
+					}),
+					querycheck.ExpectNoIdentity("aws_vpc_security_group_egress_rule.test", map[string]knownvalue.Check{
+						names.AttrAccountID: tfknownvalue.AccountID(),
+						names.AttrRegion:    knownvalue.StringExact(acctest.Region()),
+						names.AttrID:        notExpectedRuleID1.ValueCheck(),
+					}),
+					querycheck.ExpectNoIdentity("aws_vpc_security_group_egress_rule.test", map[string]knownvalue.Check{
+						names.AttrAccountID: tfknownvalue.AccountID(),
+						names.AttrRegion:    knownvalue.StringExact(acctest.Region()),
+						names.AttrID:        notExpectedRuleID2.ValueCheck(),
 					}),
 				},
 			},
