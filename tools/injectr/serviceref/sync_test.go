@@ -4,7 +4,9 @@
 package serviceref
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -382,7 +384,7 @@ func readDir(t *testing.T, dir string) map[string]string {
 
 	files := make(map[string]string)
 	entries, err := os.ReadDir(dir)
-	if os.IsNotExist(err) {
+	if errors.Is(err, fs.ErrNotExist) {
 		return files
 	}
 	if err != nil {
