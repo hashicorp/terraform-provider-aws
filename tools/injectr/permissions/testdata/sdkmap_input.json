@@ -28,7 +28,7 @@
         "sdk_calls": []
       },
       "customize_diff": {
-        "expr": "customdiff.All",
+        "expr": "customdiff.All(...)",
         "location": "internal/service/s3/bucket.go:40",
         "sdk_calls": [
           "s3.PutBucketTagging"

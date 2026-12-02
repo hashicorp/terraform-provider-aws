@@ -36,21 +36,16 @@ func dataSourcePermissions(d *model.DataSource) docPermissions {
 	return docPermissions{Read: permissionsOf(refs)}
 }
 
-// permissionsOf returns the sorted, deduplicated IAM permissions of refs,
-// including their nested functions. Nil refs are skipped.
+// permissionsOf returns the sorted, deduplicated IAM permissions of refs.
+// Nil refs are skipped. A CustomizeDiff combinator's permissions already
+// include those of the functions it combines.
 func permissionsOf(refs []*model.FuncRef) []string {
 	var perms []string
-	var walk func([]*model.FuncRef)
-	walk = func(refs []*model.FuncRef) {
-		for _, f := range refs {
-			if f == nil {
-				continue
-			}
+	for _, f := range refs {
+		if f != nil {
 			perms = append(perms, f.IAMPermissions...)
-			walk(f.Functions)
 		}
 	}
-	walk(refs)
 
 	slices.Sort(perms)
 	return slices.Compact(perms)
