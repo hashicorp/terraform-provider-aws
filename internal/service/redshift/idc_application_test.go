@@ -123,7 +123,7 @@ func TestAccRedshiftIDCApplication_authorizedTokenIssuerList(t *testing.T) {
 	})
 }
 
-func TestAccRedshiftIDCApplication_ServiceIntegrations_lakehFormation(t *testing.T) {
+func TestAccRedshiftIDCApplication_ServiceIntegrations_lakeFormation(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_redshift_idc_application.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -135,7 +135,7 @@ func TestAccRedshiftIDCApplication_ServiceIntegrations_lakehFormation(t *testing
 		CheckDestroy:             testAccCheckIDCApplicationDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccIdcApplicationConfig_serviceIntegrationsLakehouse(rName),
+				Config: testAccIdcApplicationConfig_serviceIntegrationsLakeFormation(rName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIDCApplicationExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "redshift_idc_application_name", rName),
@@ -464,7 +464,7 @@ resource "aws_redshift_idc_application" "test" {
 `, rName))
 }
 
-func testAccIdcApplicationConfig_serviceIntegrationsLakehouse(rName string) string {
+func testAccIdcApplicationConfig_serviceIntegrationsLakeFormation(rName string) string {
 	return acctest.ConfigCompose(testAccIdcApplicationConfig_baseIAMRole(rName), fmt.Sprintf(`
 data "aws_ssoadmin_instances" "test" {}
 
