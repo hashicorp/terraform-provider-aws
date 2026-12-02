@@ -135,6 +135,8 @@ jobs:
           payload: |
             {
               "channel": "${{ secrets.FEED_SLACK_CHANNEL }}",
+              "unfurl_links": false,
+              "unfurl_media": false,
               "blocks": [
                 {
                   "type": "section",
@@ -155,6 +157,8 @@ jobs:
           payload: |
             {
               "channel": "${{ secrets.FEED_SLACK_CHANNEL }}",
+              "unfurl_links": false,
+              "unfurl_media": false,
               "blocks": [
                 {
                   "type": "section",
@@ -175,6 +179,8 @@ jobs:
           payload: |
             {
               "channel" : "${{ secrets.SLACK_CHANNEL }}",
+              "unfurl_links": false,
+              "unfurl_media": false,
               "blocks": [
                 {
                   "type": "header",
@@ -217,6 +223,8 @@ jobs:
           payload: |
             {
               "channel": "${{ secrets.FEED_SLACK_CHANNEL }}",
+              "unfurl_links": false,
+              "unfurl_media": false,
               "blocks": [
                 {
                   "type": "section",
@@ -279,6 +287,8 @@ jobs:
           payload: |
             {
               "channel": "${{ secrets.FEED_SLACK_CHANNEL }}",
+              "unfurl_links": false,
+              "unfurl_media": false,
               "blocks": [
                 {
                   "type": "section",
@@ -336,6 +346,8 @@ jobs:
           payload: |
             {
               "channel": "${{ secrets.FEED_SLACK_CHANNEL }}",
+              "unfurl_links": false,
+              "unfurl_media": false,
               "blocks": [
                 {
                   "type": "section",
