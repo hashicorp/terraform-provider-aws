@@ -7674,6 +7674,69 @@ func findSecondaryNetworkACLByID(ctx context.Context, conn *ec2.Client, id strin
 	return output, nil
 }
 
+func findSecondaryNetworkACLAssociation(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondaryNetworkAclAssociationsInput) (*awstypes.SecondaryNetworkAclAssociation, error) {
+	output, err := findSecondaryNetworkACLAssociations(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findSecondaryNetworkACLAssociations(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondaryNetworkAclAssociationsInput) ([]awstypes.SecondaryNetworkAclAssociation, error) {
+	var output []awstypes.SecondaryNetworkAclAssociation
+
+	for {
+		page, err := conn.DescribeSecondaryNetworkAclAssociations(ctx, input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidSecondaryNetworkACLAssociationIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		output = append(output, page.SecondaryNetworkAclAssociations...)
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return output, nil
+}
+
+func findSecondaryNetworkACLAssociationByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.SecondaryNetworkAclAssociation, error) {
+	input := ec2.DescribeSecondaryNetworkAclAssociationsInput{
+		SecondaryNetworkAclAssociationIds: []string{id},
+	}
+
+	output, err := findSecondaryNetworkACLAssociation(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// Treat "delete-complete" state as NotFound.
+	if state := output.State; state == awstypes.SecondaryNetworkAclAssociationStateDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	// Eventual consistency check.
+	if aws.ToString(output.SecondaryNetworkAclAssociationId) != id {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
+
 func findVirtualEdgeNetworkGateway(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkGatewaysInput) (*awstypes.VirtualEdgeNetworkGateway, error) {
 	output, err := findVirtualEdgeNetworkGateways(ctx, conn, input)
 

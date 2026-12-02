@@ -401,6 +401,7 @@ func RegisterSweepers() {
 	awsv2.Register("aws_ec2_secondary_network", sweepSecondaryNetworks)
 	awsv2.Register("aws_ec2_secondary_subnet", sweepSecondarySubnets, "aws_ec2_secondary_network")
 	awsv2.Register("aws_ec2_secondary_network_acl", sweepSecondaryNetworkACLs, "aws_ec2_secondary_network_acl_association")
+	awsv2.Register("aws_ec2_secondary_network_acl_association", sweepSecondaryNetworkACLAssociations)
 	awsv2.Register("aws_ec2_virtual_edge_network_gateway", sweepVirtualEdgeNetworkGateways, "aws_ec2_virtual_edge_network_gateway_route_table", "aws_ec2_virtual_edge_network_route_server_peer")
 
 	resource.AddTestSweepers("aws_vpn_connection", &resource.Sweeper{
@@ -3493,6 +3494,33 @@ func sweepSecondaryNetworkACLs(ctx context.Context, client *conns.AWSClient) ([]
 			id := aws.ToString(v.SecondaryNetworkAclId)
 
 			sweepResources = append(sweepResources, framework.NewSweepResource(newSecondaryNetworkACLResource, client,
+				framework.NewAttribute(names.AttrID, id)))
+		}
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return sweepResources, nil
+}
+
+func sweepSecondaryNetworkACLAssociations(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.EC2Client(ctx)
+	var sweepResources []sweep.Sweepable
+
+	var input ec2.DescribeSecondaryNetworkAclAssociationsInput
+	for {
+		page, err := conn.DescribeSecondaryNetworkAclAssociations(ctx, &input)
+		if err != nil {
+			return nil, fmt.Errorf("listing EC2 Secondary Network ACL Associations: %w", err)
+		}
+
+		for _, v := range page.SecondaryNetworkAclAssociations {
+			id := aws.ToString(v.SecondaryNetworkAclAssociationId)
+
+			sweepResources = append(sweepResources, framework.NewSweepResource(newSecondaryNetworkACLAssociationResource, client,
 				framework.NewAttribute(names.AttrID, id)))
 		}
 

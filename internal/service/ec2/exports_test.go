@@ -78,6 +78,7 @@ var (
 	ResourceSecondaryNetwork                              = newSecondaryNetworkResource
 	ResourceSecondarySubnet                               = newSecondarySubnetResource
 	ResourceSecondaryNetworkACL                           = newSecondaryNetworkACLResource
+	ResourceSecondaryNetworkACLAssociation                = newSecondaryNetworkACLAssociationResource
 	ResourceVirtualEdgeNetworkGateway                     = newVirtualEdgeNetworkGatewayResource
 	ResourceSecurityGroupEgressRule                       = newSecurityGroupEgressRuleResource
 	ResourceSecurityGroupIngressRule                      = newSecurityGroupIngressRuleResource
@@ -230,6 +231,7 @@ var (
 	FindSecondaryNetworkByID                                    = findSecondaryNetworkByID
 	FindSecondarySubnetByID                                     = findSecondarySubnetByID
 	FindSecondaryNetworkACLByID                                 = findSecondaryNetworkACLByID
+	FindSecondaryNetworkACLAssociationByID                      = findSecondaryNetworkACLAssociationByID
 	FindVirtualEdgeNetworkGatewayByID                           = findVirtualEdgeNetworkGatewayByID
 	FindSecurityGroupByID                                       = findSecurityGroupByID
 	FindSecurityGroupEgressRuleByID                             = findSecurityGroupEgressRuleByID
