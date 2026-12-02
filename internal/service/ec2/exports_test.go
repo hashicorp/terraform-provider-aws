@@ -77,6 +77,7 @@ var (
 	ResourceRouteTableAssociation                         = resourceRouteTableAssociation
 	ResourceSecondaryNetwork                              = newSecondaryNetworkResource
 	ResourceSecondarySubnet                               = newSecondarySubnetResource
+	ResourceSecondaryNetworkACLEntry                      = newSecondaryNetworkACLEntryResource
 	ResourceSecondaryNetworkACL                           = newSecondaryNetworkACLResource
 	ResourceSecondaryNetworkACLAssociation                = newSecondaryNetworkACLAssociationResource
 	ResourceVirtualEdgeNetworkGateway                     = newVirtualEdgeNetworkGatewayResource
@@ -230,6 +231,7 @@ var (
 	FindRouteTableByID                                          = findRouteTableByID
 	FindSecondaryNetworkByID                                    = findSecondaryNetworkByID
 	FindSecondarySubnetByID                                     = findSecondarySubnetByID
+	FindSecondaryNetworkACLEntryByThreePartKey                  = findSecondaryNetworkACLEntryByThreePartKey
 	FindSecondaryNetworkACLByID                                 = findSecondaryNetworkACLByID
 	FindSecondaryNetworkACLAssociationByID                      = findSecondaryNetworkACLAssociationByID
 	FindVirtualEdgeNetworkGatewayByID                           = findVirtualEdgeNetworkGatewayByID

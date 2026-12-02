@@ -233,6 +233,12 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 			},
 		},
 		{
+			Factory:  newSecondaryNetworkACLEntryResource,
+			TypeName: "aws_ec2_secondary_network_acl_entry",
+			Name:     "Secondary Network ACL Entry",
+			Region:   inttypes.ResourceRegionDefault(),
+		},
+		{
 			Factory:  newSecondarySubnetResource,
 			TypeName: "aws_ec2_secondary_subnet",
 			Name:     "SecondarySubnet",

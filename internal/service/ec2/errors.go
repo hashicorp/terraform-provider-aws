@@ -98,6 +98,7 @@ const (
 	errCodeInvalidRouteTableIDNotFound                                = "InvalidRouteTableID.NotFound"
 	errCodeInvalidRouteTableIdNotFound                                = "InvalidRouteTableId.NotFound"
 	errCodeInvalidSecondaryNetworkACLIdNotFound                       = "InvalidSecondaryNetworkAclId.NotFound"
+	errCodeSecondaryNetworkACLEntryAlreadyExists                      = "SecondaryNetworkACLEntryAlreadyExists"
 	errCodeInvalidSecondaryNetworkACLAssociationIdNotFound            = "InvalidSecondaryNetworkAclAssociationId.NotFound"
 	errCodeInvalidVirtualEdgeNetworkGatewayIdNotFound                 = "InvalidVirtualEdgeNetworkGatewayId.NotFound"
 	errCodeInvalidSecondaryNetworkIdNotFound                          = "InvalidSecondaryNetworkId.NotFound"

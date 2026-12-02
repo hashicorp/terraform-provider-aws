@@ -7799,3 +7799,35 @@ func findVirtualEdgeNetworkGatewayByID(ctx context.Context, conn *ec2.Client, id
 
 	return output, nil
 }
+
+func findSecondaryNetworkACLEntryByThreePartKey(ctx context.Context, conn *ec2.Client, aclID string, direction awstypes.SecondaryNetworkAclEntryDirection, ruleNumber int32) (*awstypes.SecondaryNetworkAclEntry, error) {
+	var input ec2.DescribeSecondaryNetworkAclEntriesInput
+	var output []awstypes.SecondaryNetworkAclEntry
+
+	for {
+		page, err := conn.DescribeSecondaryNetworkAclEntries(ctx, &input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidSecondaryNetworkACLIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		for _, v := range page.SecondaryNetworkAclEntries {
+			if aws.ToString(v.SecondaryNetworkAclId) == aclID && v.Direction == direction && aws.ToInt32(v.RuleNumber) == ruleNumber {
+				output = append(output, v)
+			}
+		}
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
