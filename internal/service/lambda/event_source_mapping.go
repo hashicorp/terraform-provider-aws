@@ -14,7 +14,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/lambda"
@@ -28,6 +27,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
@@ -155,7 +155,7 @@ func resourceEventSourceMapping() *schema.Resource {
 											Required: true,
 											ValidateFunc: validation.Any(
 												verify.ValidARN,
-												validation.StringMatch(regexache.MustCompile(kafkaOrARNPattern), "must be a valid ARN or kafka://broker/topic format"),
+												lazyvalidation.StringMatch(kafkaOrARNPattern, "must be a valid ARN or kafka://broker/topic format"),
 											),
 										},
 									},
@@ -442,7 +442,7 @@ func resourceEventSourceMapping() *schema.Resource {
 					Computed: true,
 				},
 				names.AttrTags:    tftags.TagsSchema(),
-				names.AttrTagsAll: tftags.TagsSchemaComputed(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
 				"topics": {
 					Type:     schema.TypeSet,
 					Optional: true,
@@ -540,7 +540,7 @@ func kafkaSchemaRegistryConfigSchema() *schema.Schema {
 					ForceNew: true,
 					ValidateFunc: validation.All(
 						validation.StringLenBetween(1, 10000),
-						validation.StringMatch(regexache.MustCompile(`[a-zA-Z0-9-/*:_+=.@-]*`), "must be ARN or URL of the registry"),
+						lazyvalidation.StringMatch(`[a-zA-Z0-9-/*:_+=.@-]*`, "must be ARN or URL of the registry"),
 					),
 				},
 				"schema_validation_config": {
@@ -680,7 +680,7 @@ func resourceEventSourceMappingCreate(ctx context.Context, d *schema.ResourceDat
 	}
 
 	createTimeout := d.Timeout(schema.TimeoutCreate)
-	propagationTimeout := lambdaPropagationTimeout
+	propagationTimeout := eventSourceMappingTimeout
 	if d.Get("use_resource_timeout_for_propagation").(bool) {
 		propagationTimeout = createTimeout
 	}
@@ -956,7 +956,7 @@ func resourceEventSourceMappingUpdate(ctx context.Context, d *schema.ResourceDat
 		}
 
 		updateTimeout := d.Timeout(schema.TimeoutUpdate)
-		propagationTimeout := lambdaPropagationTimeout
+		propagationTimeout := eventSourceMappingTimeout
 		if d.Get("use_resource_timeout_for_propagation").(bool) {
 			propagationTimeout = updateTimeout
 		}
@@ -983,7 +983,7 @@ func resourceEventSourceMappingDelete(ctx context.Context, d *schema.ResourceDat
 	log.Printf("[INFO] Deleting Lambda Event Source Mapping: %s", d.Id())
 
 	deleteTimeout := d.Timeout(schema.TimeoutDelete)
-	propagationTimeout := lambdaPropagationTimeout
+	propagationTimeout := eventSourceMappingTimeout
 	if d.Get("use_resource_timeout_for_propagation").(bool) {
 		propagationTimeout = deleteTimeout
 	}
