@@ -219,9 +219,6 @@ func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta any) dia
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ElastiCacheClient(ctx)
 
-	// Read the user once. A missing user is reported immediately: going through the
-	// waiter would poll DescribeUsers up to 21 times (NotFoundChecks defaults to 20)
-	// before giving up.
 	user, err := findUserByID(ctx, conn, d.Id())
 
 	if !d.IsNewResource() && retry.NotFound(err) {
