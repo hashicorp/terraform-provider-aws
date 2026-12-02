@@ -8020,3 +8020,38 @@ func findSecondaryNetworkACLEntryByThreePartKey(ctx context.Context, conn *ec2.C
 
 	return tfresource.AssertSingleValueResult(output)
 }
+
+func findVirtualEdgeNetworkGatewayRouteByTwoPartKey(ctx context.Context, conn *ec2.Client, routeTableID, destination string) (*awstypes.VirtualEdgeNetworkGatewayRoute, error) {
+	var input ec2.DescribeVirtualEdgeNetworkGatewayRoutesInput
+	var output []awstypes.VirtualEdgeNetworkGatewayRoute
+
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkGatewayRoutes(ctx, &input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidVirtualEdgeNetworkGatewayRouteTableIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		for _, v := range page.VirtualEdgeNetworkGatewayRoutes {
+			if aws.ToString(v.VirtualEdgeNetworkGatewayRouteTableId) != routeTableID {
+				continue
+			}
+			if aws.ToString(v.Ipv4DestinationCidrBlock) == destination || aws.ToString(v.Ipv6DestinationCidrBlock) == destination {
+				output = append(output, v)
+			}
+		}
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
