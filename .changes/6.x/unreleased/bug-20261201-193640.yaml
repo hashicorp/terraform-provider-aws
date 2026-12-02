@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-01T19:36:40.496485-06:00
+custom:
+    Body: Allow `secrets_manager_arn` to be a partial ARN or the friendly name of the Secrets Manager secret
+    Impact: resource/aws_dms_endpoint
+    PullRequest: "50394"
