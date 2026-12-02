@@ -268,7 +268,7 @@ The following arguments are optional:
 * `ecs_capacity_increase_config` - (Optional) Configuration for ECS service capacity increase. See [`ecs_capacity_increase_config` Block](#ecs_capacity_increase_config-block) for details.
 * `eks_resource_scaling_config` - (Optional) Configuration for EKS resource scaling. See [`eks_resource_scaling_config` Block](#eks_resource_scaling_config-block) for details.
 * `execution_approval_config` - (Optional) Configuration for manual approval steps. See [`execution_approval_config` Block](#execution_approval_config-block) for details.
-* `execution_block_type` - (Required) Type of execution block. Valid values: `ARCRegionSwitchPlan`, `ARCRoutingControl`, `AuroraGlobalDatabase`, `CustomActionLambda`, `DocumentDb`, `EC2AutoScaling`, `ECSServiceScaling`, `EKSResourceScaling`, `ManualApproval`, `Parallel`, `RdsCreateCrossRegionReplica`, `RdsPromoteReadReplica`, `RdsSwitchoverReadReplica`, `Route53HealthCheck`, `SSMSendCommand`.
+* `execution_block_type` - (Required) Type of execution block. Valid values: `ARCRegionSwitchPlan`, `ARCRoutingControl`, `AuroraGlobalDatabase`, `AuroraProvisionedScaling`, `AuroraServerlessScaling`, `CustomActionLambda`, `DocumentDb`, `EC2AutoScaling`, `ECSServiceScaling`, `EKSResourceScaling`, `LambdaEventSourceMapping`, `ManualApproval`, `NeptuneGlobalDatabase`, `Parallel`, `RdsCreateCrossRegionReplica`, `RdsPromoteReadReplica`, `RdsSwitchoverReadReplica`, `Route53HealthCheck`, `SSMSendCommand`.
 * `global_aurora_config` - (Optional) Configuration for Aurora Global Database operations. See [`global_aurora_config` Block](#global_aurora_config-block) for details.
 * `lambda_event_source_mapping_config` - (Optional) Configuration for Lambda event source mapping operations. See [`lambda_event_source_mapping_config` Block](#lambda_event_source_mapping_config-block) for details.
 * `name` - (Required) Name of the step.
@@ -466,7 +466,7 @@ The following arguments are optional:
 
 * `region_document` - (Required) Systems Manager document and target configuration per Region. See [`region_document` Block](#region_document-block) for details.
 * `retry_interval_minutes` - (Required) How often, in minutes, to retry the command if it returns a failure.
-* `timeout_minutes` - (Optional) Timeout in minutes.
+* `timeout_minutes` - (Optional) Timeout in minutes. Defaults to `60`.
 * `ungraceful` - (Optional) Ungraceful behavior configuration. See [`workflow.step.ssm_send_command_config.ungraceful` Block](#workflowstepssm_send_command_configungraceful-block) for details.
 
 ### `region_document` Block
@@ -550,7 +550,7 @@ The following arguments are optional:
 * `ecs_capacity_increase_config` - (Optional) Configuration for ECS service capacity increase. See [`ecs_capacity_increase_config` Block](#ecs_capacity_increase_config-block) for details.
 * `eks_resource_scaling_config` - (Optional) Configuration for EKS resource scaling. See [`eks_resource_scaling_config` Block](#eks_resource_scaling_config-block) for details.
 * `execution_approval_config` - (Optional) Configuration for manual approval steps. See [`execution_approval_config` Block](#execution_approval_config-block) for details.
-* `execution_block_type` - (Required) Type of execution block. Valid values: `ARCRegionSwitchPlan`, `ARCRoutingControl`, `AuroraGlobalDatabase`, `CustomActionLambda`, `DocumentDb`, `EC2AutoScaling`, `ECSServiceScaling`, `EKSResourceScaling`, `ManualApproval`, `Parallel`, `RdsCreateCrossRegionReplica`, `RdsPromoteReadReplica`, `RdsSwitchoverReadReplica`, `Route53HealthCheck`, `SSMSendCommand`.
+* `execution_block_type` - (Required) Type of execution block. Valid values: `ARCRegionSwitchPlan`, `ARCRoutingControl`, `AuroraGlobalDatabase`, `AuroraProvisionedScaling`, `AuroraServerlessScaling`, `CustomActionLambda`, `DocumentDb`, `EC2AutoScaling`, `ECSServiceScaling`, `EKSResourceScaling`, `LambdaEventSourceMapping`, `ManualApproval`, `NeptuneGlobalDatabase`, `Parallel`, `RdsCreateCrossRegionReplica`, `RdsPromoteReadReplica`, `RdsSwitchoverReadReplica`, `Route53HealthCheck`, `SSMSendCommand`.
 * `global_aurora_config` - (Optional) Configuration for Aurora Global Database operations. See [`global_aurora_config` Block](#global_aurora_config-block) for details.
 * `lambda_event_source_mapping_config` - (Optional) Configuration for Lambda event source mapping operations. See [`lambda_event_source_mapping_config` Block](#lambda_event_source_mapping_config-block) for details.
 * `name` - (Required) Name of the step.
