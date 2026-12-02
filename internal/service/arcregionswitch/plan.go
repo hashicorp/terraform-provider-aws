@@ -2826,6 +2826,10 @@ func (m ssmSendCommandConfigModel) Expand(ctx context.Context) (any, fwdiag.Diag
 			if diags.HasError() {
 				return nil, diags
 			}
+			if _, exists := result.RegionDocuments[dm.Region.ValueString()]; exists {
+				diags.AddError("Duplicate Region", "Each region_document must have a unique region; duplicate region: "+dm.Region.ValueString())
+				return nil, diags
+			}
 			result.RegionDocuments[dm.Region.ValueString()] = doc
 		}
 	}
