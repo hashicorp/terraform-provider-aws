@@ -5886,6 +5886,11 @@ resource "aws_elasticache_replication_group" "test" {
   replicas_per_node_group    = 1
 
 %[4]s
+
+  # Turning durability on or off replaces every node in both shards, which can exceed the 40m default.
+  timeouts {
+    update = "90m"
+  }
 }
 `, rName, description, nodeType, settings),
 	)
