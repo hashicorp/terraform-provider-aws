@@ -10,7 +10,6 @@ on:
   pull_request_review:
     types: [submitted]
 
-
 jobs:
   approved:
     runs-on: ubuntu-latest

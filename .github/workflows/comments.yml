@@ -12,7 +12,6 @@ on:
   issue_comment:
     types: [created]
 
-
 jobs:
   comment:
     runs-on: ubuntu-latest
