@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-01T19:36:49.022581-06:00
+custom:
+    Body: Fix `cannot unmarshal object` errors when a policy in `source_policy_documents` or `override_policy_documents` has a single `Statement` object instead of an array
+    Impact: data-source/aws_iam_policy_document
+    PullRequest: "50389"
