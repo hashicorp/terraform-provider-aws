@@ -316,6 +316,10 @@ func (r *idcApplicationResource) Update(ctx context.Context, req resource.Update
 			return
 		}
 
+		if slices.Contains(diff.ChangedFieldNames(), "AuthorizedTokenIssuerList") && plan.AuthorizedTokenIssuerList.IsNull() {
+			input.AuthorizedTokenIssuerList = []awstypes.AuthorizedTokenIssuer{}
+		}
+
 		if slices.Contains(diff.ChangedFieldNames(), "ServiceIntegrations") {
 			var previous []awstypes.ServiceIntegrationsUnion
 			smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Expand(ctx, state.ServiceIntegrations, &previous))
