@@ -63,6 +63,16 @@ func TestFlattenServiceVolumeConfigurations(t *testing.T) {
 	}
 }
 
+func TestExpandServiceVolumeConfigurationsForUpdate(t *testing.T) {
+	t.Parallel()
+
+	// An empty (non-nil) slice is required so that UpdateService clears
+	// existing volume configurations instead of carrying them forward.
+	if got := tfecs.ExpandServiceVolumeConfigurationsForUpdate(context.Background(), nil); got == nil || len(got) != 0 {
+		t.Errorf("expected non-nil empty slice, got %#v", got)
+	}
+}
+
 func Test_GetRoleNameFromARN(t *testing.T) {
 	t.Parallel()
 

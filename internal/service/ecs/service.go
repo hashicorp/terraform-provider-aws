@@ -1831,8 +1831,12 @@ func resourceServiceUpdate(ctx context.Context, d *schema.ResourceData, meta any
 			input.TaskDefinition = aws.String(d.Get("task_definition").(string))
 		}
 
-		if d.HasChange("volume_configuration") {
-			input.VolumeConfigurations = expandServiceVolumeConfigurations(ctx, d.Get("volume_configuration").([]any))
+		// Omitting VolumeConfigurations on UpdateService makes ECS carry forward the
+		// existing configurations (including those the provider does not manage, such as S3 Files volumes).
+		// When the task definition changes, always send the desired set, even if empty, so stale
+		// configurations that no longer match a volume in the new task definition are cleared.
+		if d.HasChanges("volume_configuration", "task_definition") {
+			input.VolumeConfigurations = expandServiceVolumeConfigurationsForUpdate(ctx, d.Get("volume_configuration").([]any))
 		}
 
 		if d.HasChange("vpc_lattice_configurations") {
@@ -3330,6 +3334,17 @@ func flattenServiceLoadBalancers(apiObjects []awstypes.LoadBalancer) []any {
 	}
 
 	return tfList
+}
+
+// expandServiceVolumeConfigurationsForUpdate is like expandServiceVolumeConfigurations
+// but returns a non-nil empty slice when there are no configurations,
+// so that existing configurations are removed from the service.
+func expandServiceVolumeConfigurationsForUpdate(ctx context.Context, tfList []any) []awstypes.ServiceVolumeConfiguration {
+	if apiObjects := expandServiceVolumeConfigurations(ctx, tfList); apiObjects != nil {
+		return apiObjects
+	}
+
+	return []awstypes.ServiceVolumeConfiguration{}
 }
 
 func expandServiceVolumeConfigurations(ctx context.Context, tfList []any) []awstypes.ServiceVolumeConfiguration {
