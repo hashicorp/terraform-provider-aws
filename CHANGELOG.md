@@ -25,6 +25,7 @@ ENHANCEMENTS:
 * resource/aws_arcregionswitch_plan: Add `wait_elb_target_group_healthy` argument to the `workflow.step.ec2_asg_capacity_increase_config` and `workflow.step.ecs_capacity_increase_config` blocks ([#50568](https://github.com/hashicorp/terraform-provider-aws/issues/50568))
 * resource/aws_ebs_encryption_by_default: Add resource identity support ([#50866](https://github.com/hashicorp/terraform-provider-aws/issues/50866))
 * resource/aws_efs_file_system: List tags with `ListTagsForResource` instead of the deprecated `DescribeTags` API. Requires the `elasticfilesystem:ListTagsForResource` IAM permission ([#49938](https://github.com/hashicorp/terraform-provider-aws/issues/49938))
+* resource/aws_lambda_function: Increase maximum `timeout` to `5400` seconds (90 minutes) ([#51180](https://github.com/hashicorp/terraform-provider-aws/issues/51180))
 * resource/aws_timestreaminfluxdb_db_cluster: Add `db_backup_configuration` and `restore` configuration blocks ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
 * resource/aws_timestreaminfluxdb_db_cluster: Add `restored_from_db_backup_id` attribute ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
 * resource/aws_timestreaminfluxdb_db_cluster: Change `db_instance_type`, `vpc_security_group_ids`, and `vpc_subnet_ids` from required to optional. They remain required unless the `restore` block is configured, in which case they and `allocated_storage` come from the backup ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
