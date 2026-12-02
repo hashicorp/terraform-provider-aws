@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-01T19:36:07.950675-06:00
+custom:
+    Body: Add `propagate_tags` argument
+    Impact: resource/aws_lambda_capacity_provider
+    PullRequest: "50953"
