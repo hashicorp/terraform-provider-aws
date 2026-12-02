@@ -411,8 +411,8 @@ You can find out more about EventBridge Pipes Targets in the [User Guide](https:
 
 ### `target_parameters.batch_job_parameters.container_overrides.resource_requirement` Block
 
-* `type` - (Optional) Type of resource to assign to a container. The supported resources include GPU, MEMORY, and VCPU.
-* `value` - (Optional) Quantity of the specified resource to reserve for the container. [The values vary based on the type specified](https://docs.aws.amazon.com/eventbridge/latest/pipes-reference/API_BatchResourceRequirement.html).
+* `type` - (Required) Type of resource to assign to a container. The supported resources include GPU, MEMORY, and VCPU.
+* `value` - (Required) Quantity of the specified resource to reserve for the container. [The values vary based on the type specified](https://docs.aws.amazon.com/eventbridge/latest/pipes-reference/API_BatchResourceRequirement.html).
 
 ### `depends_on` Block
 
@@ -475,7 +475,7 @@ You can find out more about EventBridge Pipes Targets in the [User Guide](https:
 ### `container_override` Block
 
 * `command` - (Optional) List of commands to send to the container that overrides the default command from the Docker image or the task definition. You must also specify a container name.
-* `cpu` - (Optional) Number of cpu units reserved for the container, instead of the default value from the task definition. You must also specify a container name.
+* `cpu` - (Optional) Number of CPU units reserved for the container, instead of the default value from the task definition. You must also specify a container name.
 * `environment` - (Optional) Environment variables to send to the container. You can add new environment variables, which are added to the container at launch, or you can override the existing environment variables from the Docker image or the task definition. You must also specify a container name. See [`target_parameters.ecs_task_parameters.overrides.container_override.environment` Block](#target_parametersecs_task_parametersoverridescontainer_overrideenvironment-block) for details.
 * `environment_file` - (Optional) List of files containing the environment variables to pass to a container, instead of the value from the container definition. See [`environment_file` Block](#environment_file-block) for details.
 * `memory` - (Optional) Hard limit (in MiB) of memory to present to the container, instead of the default value from the task definition. If your container attempts to exceed the memory specified here, the container is killed. You must also specify a container name.
@@ -490,13 +490,13 @@ You can find out more about EventBridge Pipes Targets in the [User Guide](https:
 
 ### `environment_file` Block
 
-* `type` - (Optional) File type to use. The only supported value is s3.
-* `value` - (Optional) ARN of the Amazon S3 object containing the environment variable file.
+* `type` - (Required) File type to use. The only supported value is s3.
+* `value` - (Required) ARN of the Amazon S3 object containing the environment variable file.
 
 ### `target_parameters.ecs_task_parameters.overrides.container_override.resource_requirement` Block
 
-* `type` - (Optional) Type of resource to assign to a container. The supported values are GPU or InferenceAccelerator.
-* `value` - (Optional) Value for the specified resource type. If the GPU type is used, the value is the number of physical GPUs the Amazon ECS container agent reserves for the container. The number of GPUs that's reserved for all containers in a task can't exceed the number of available GPUs on the container instance that the task is launched on. If the InferenceAccelerator type is used, the value matches the deviceName for an InferenceAccelerator specified in a task definition.
+* `type` - (Required) Type of resource to assign to a container. The supported values are GPU or InferenceAccelerator.
+* `value` - (Required) Value for the specified resource type. If the GPU type is used, the value is the number of physical GPUs the Amazon ECS container agent reserves for the container. The number of GPUs that's reserved for all containers in a task can't exceed the number of available GPUs on the container instance that the task is launched on. If the InferenceAccelerator type is used, the value matches the deviceName for an InferenceAccelerator specified in a task definition.
 
 ### `ephemeral_storage` Block
 
@@ -514,7 +514,7 @@ You can find out more about EventBridge Pipes Targets in the [User Guide](https:
 
 ### `placement_strategy` Block
 
-* `field` - (Optional) Field to apply the placement strategy against. For the spread placement strategy, valid values are instanceId (or host, which has the same effect), or any platform or custom attribute that is applied to a container instance, such as attribute:ecs.availability-zone. For the binpack placement strategy, valid values are cpu and memory. For the random placement strategy, this field is not used. Maximum length of 255.
+* `field` - (Optional) Field to apply the placement strategy against. For the spread placement strategy, valid values are instanceId (or host, which has the same effect), or any platform or custom attribute that is applied to a container instance, such as attribute:ecs.availability-zone. For the binpack placement strategy, valid values are `cpu` and `memory`. For the random placement strategy, this field is not used. Maximum length of 255.
 * `type` - (Optional) Type of placement strategy. The random placement strategy randomly places tasks on available candidates. The spread placement strategy spreads placement across available candidates evenly based on the field parameter. The binpack strategy places tasks on available candidates that have the least available amount of the resource that is specified with the field parameter. For example, if you binpack on memory, a task is placed on the instance with the least amount of remaining memory (but still enough to run the task). Valid Values: random, spread, binpack.
 
 ### `eventbridge_event_bus_parameters` Block
