@@ -8507,7 +8507,7 @@ func TestAccDynamoDBTable_importTable(t *testing.T) {
 	})
 }
 
-func TestAccDynamoDBTable_importTableCSVHeaderList(t *testing.T) {
+func TestAccDynamoDBTable_csvHeaderListOrder(t *testing.T) {
 	ctx := acctest.Context(t)
 	if testing.Short() {
 		t.Skip("skipping long-running test in short mode")
