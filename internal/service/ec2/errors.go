@@ -100,6 +100,7 @@ const (
 	errCodeInvalidSecondaryNetworkACLIdNotFound                            = "InvalidSecondaryNetworkAclId.NotFound"
 	errCodeSecondaryNetworkACLEntryAlreadyExists                           = "SecondaryNetworkACLEntryAlreadyExists"
 	errCodeInvalidSecondaryNetworkACLAssociationIdNotFound                 = "InvalidSecondaryNetworkAclAssociationId.NotFound"
+	errCodeInvalidVirtualEdgeNetworkGatewayAllowedAdvertisementNotFound    = "InvalidVirtualEdgeNetworkGatewayAllowedAdvertisement.NotFound"
 	errCodeInvalidVirtualEdgeNetworkGatewayIdNotFound                      = "InvalidVirtualEdgeNetworkGatewayId.NotFound"
 	errCodeInvalidVirtualEdgeNetworkGatewayRouteTableIdNotFound            = "InvalidVirtualEdgeNetworkGatewayRouteTableId.NotFound"
 	errCodeInvalidVirtualEdgeNetworkGatewayRouteTableAssociationIdNotFound = "InvalidVirtualEdgeNetworkGatewayRouteTableAssociationId.NotFound"

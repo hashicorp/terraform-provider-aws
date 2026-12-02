@@ -4336,3 +4336,65 @@ func waitVirtualEdgeNetworkRouteServerPeerDeleted(ctx context.Context, conn *ec2
 
 	return nil, err
 }
+
+// waitVirtualEdgeNetworkGatewayAllowedAdvertisementAllocated waits for the advertisement created by a
+// request that did not specify a CIDR block. existing are the gateway's advertisements before the request.
+func waitVirtualEdgeNetworkGatewayAllowedAdvertisementAllocated(ctx context.Context, conn *ec2.Client, gatewayID string, existing []awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement, error) {
+	known := make(map[string]int)
+	for _, v := range existing {
+		known[virtualEdgeNetworkGatewayAllowedAdvertisementKey(v)]++
+	}
+
+	stateConf := &retry.StateChangeConf{
+		Pending: []string{"pending"},
+		Target:  []string{"allocated"},
+		Refresh: statusVirtualEdgeNetworkGatewayAllowedAdvertisementAllocated(conn, gatewayID, known),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement); ok {
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitVirtualEdgeNetworkGatewayAllowedAdvertisementCreated(ctx context.Context, conn *ec2.Client, gatewayID, ipv4CIDRBlock, ipv6CIDRBlock string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisementStateCreateInProgress),
+		Target:  enum.Slice(awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisementStateCreateComplete),
+		Refresh: statusVirtualEdgeNetworkGatewayAllowedAdvertisement(conn, gatewayID, ipv4CIDRBlock, ipv6CIDRBlock),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitVirtualEdgeNetworkGatewayAllowedAdvertisementDeleted(ctx context.Context, conn *ec2.Client, gatewayID, ipv4CIDRBlock, ipv6CIDRBlock string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisementStateDeleteInProgress, awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisementStateCreateComplete),
+		Target:  []string{},
+		Refresh: statusVirtualEdgeNetworkGatewayAllowedAdvertisement(conn, gatewayID, ipv4CIDRBlock, ipv6CIDRBlock),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
