@@ -12,7 +12,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
@@ -41,6 +40,7 @@ import (
 	tfsetplanmodifier "github.com/hashicorp/terraform-provider-aws/internal/framework/planmodifiers/setplanmodifier"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	tfobjectvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/objectvalidator"
+	lazystringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator/lazy"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
@@ -51,16 +51,10 @@ import (
 // Namespace variable key validator. The API model pattern is
 // (?!memoryStrategyId$|actorId$|sessionId$)[a-z][a-z0-9]*, which already excludes the
 // built-in camelCase variables once the whole value has to match.
-var validNamespaceKey validator.String = stringvalidator.RegexMatches(
-	regexache.MustCompile(`^[a-z][0-9a-z]{0,31}$`),
-	`must start with a lowercase letter, contain only lowercase letters and digits, and be between 1 and 32 characters`,
-)
+var validNamespaceKey validator.String = lazystringvalidator.RegexMatches(`^[a-z][0-9a-z]{0,31}$`, `must start with a lowercase letter, contain only lowercase letters and digits, and be between 1 and 32 characters`)
 
 // Namespace variable allowed value validator.
-var validNamespaceAllowedValue validator.String = stringvalidator.RegexMatches(
-	regexache.MustCompile(`^[0-9a-z][0-9a-z_-]{0,63}$`),
-	`must start with a lowercase letter or digit, contain only lowercase letters, digits, hyphens and underscores, and be between 1 and 64 characters`,
-)
+var validNamespaceAllowedValue validator.String = lazystringvalidator.RegexMatches(`^[0-9a-z][0-9a-z_-]{0,63}$`, `must start with a lowercase letter or digit, contain only lowercase letters, digits, hyphens and underscores, and be between 1 and 64 characters`)
 
 var _ validator.Object = namespaceKeyValidationNotEmpty{}
 
