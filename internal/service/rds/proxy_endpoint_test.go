@@ -43,6 +43,7 @@ func TestAccRDSProxyEndpoint_basic(t *testing.T) {
 					testAccCheckProxyEndpointExists(ctx, t, resourceName, &v),
 					resource.TestCheckResourceAttr(resourceName, "db_proxy_endpoint_name", rName),
 					resource.TestCheckResourceAttrPair(resourceName, "db_proxy_name", "aws_db_proxy.test", names.AttrName),
+					resource.TestCheckResourceAttr(resourceName, "endpoint_network_type", string(types.EndpointNetworkTypeIpv4)),
 					resource.TestCheckResourceAttr(resourceName, "target_role", "READ_WRITE"),
 					acctest.MatchResourceAttrRegionalARN(ctx, resourceName, names.AttrARN, "rds", regexache.MustCompile(`db-proxy-endpoint:.+`)),
 					resource.TestCheckResourceAttr(resourceName, "vpc_subnet_ids.#", "2"),
@@ -85,6 +86,38 @@ func TestAccRDSProxyEndpoint_targetRole(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckProxyEndpointExists(ctx, t, resourceName, &v),
 					resource.TestCheckResourceAttr(resourceName, "target_role", "READ_ONLY"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccRDSProxyEndpoint_endpointNetworkTypeDual(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var v types.DBProxyEndpoint
+	resourceName := "aws_db_proxy_endpoint.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccDBProxyEndpointPreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.RDSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckProxyEndpointDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccProxyEndpointConfig_endpointNetworkTypeDual(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckProxyEndpointExists(ctx, t, resourceName, &v),
+					resource.TestCheckResourceAttr(resourceName, "endpoint_network_type", string(types.EndpointNetworkTypeDual)),
 				),
 			},
 			{
@@ -322,7 +355,11 @@ func testAccCheckProxyEndpointExists(ctx context.Context, t *testing.T, n string
 }
 
 func testAccProxyEndpointConfig_base(rName string) string {
-	return acctest.ConfigCompose(acctest.ConfigVPCWithSubnets(rName, 2), fmt.Sprintf(`
+	return acctest.ConfigCompose(acctest.ConfigVPCWithSubnets(rName, 2), testAccProxyEndpointConfig_proxy(rName, string(types.EndpointNetworkTypeIpv4)))
+}
+
+func testAccProxyEndpointConfig_proxy(rName, endpointNetworkType string) string {
+	return fmt.Sprintf(`
 resource "aws_secretsmanager_secret" "test" {
   name                    = %[1]q
   recovery_window_in_days = 0
@@ -395,6 +432,7 @@ resource "aws_db_proxy" "test" {
   role_arn               = aws_iam_role.test.arn
   vpc_security_group_ids = aws_security_group.test[*].id
   vpc_subnet_ids         = aws_subnet.test[*].id
+  endpoint_network_type  = %[2]q
 
   auth {
     auth_scheme = "SECRETS"
@@ -403,7 +441,7 @@ resource "aws_db_proxy" "test" {
     secret_arn  = aws_secretsmanager_secret.test.arn
   }
 }
-`, rName))
+`, rName, endpointNetworkType)
 }
 
 func testAccProxyEndpointConfig_basic(rName string) string {
@@ -412,6 +450,20 @@ resource "aws_db_proxy_endpoint" "test" {
   db_proxy_name          = aws_db_proxy.test.name
   db_proxy_endpoint_name = %[1]q
   vpc_subnet_ids         = aws_subnet.test[*].id
+}
+`, rName))
+}
+
+func testAccProxyEndpointConfig_endpointNetworkTypeDual(rName string) string {
+	return acctest.ConfigCompose(
+		acctest.ConfigVPCWithSubnetsIPv6(rName, 2),
+		testAccProxyEndpointConfig_proxy(rName, string(types.EndpointNetworkTypeDual)),
+		fmt.Sprintf(`
+resource "aws_db_proxy_endpoint" "test" {
+  db_proxy_name          = aws_db_proxy.test.name
+  db_proxy_endpoint_name = %[1]q
+  vpc_subnet_ids         = aws_subnet.test[*].id
+  endpoint_network_type  = "DUAL"
 }
 `, rName))
 }

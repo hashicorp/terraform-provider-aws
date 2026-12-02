@@ -71,6 +71,13 @@ func resourceProxyEndpoint() *schema.Resource {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
+				"endpoint_network_type": {
+					Type:             schema.TypeString,
+					Optional:         true,
+					Computed:         true,
+					ForceNew:         true,
+					ValidateDiagFunc: enum.Validate[types.EndpointNetworkType](),
+				},
 				"is_default": {
 					Type:     schema.TypeBool,
 					Computed: true,
@@ -119,6 +126,10 @@ func resourceProxyEndpointCreate(ctx context.Context, d *schema.ResourceData, me
 		VpcSubnetIds:        flex.ExpandStringValueSet(d.Get("vpc_subnet_ids").(*schema.Set)),
 	}
 
+	if v, ok := d.GetOk("endpoint_network_type"); ok {
+		input.EndpointNetworkType = types.EndpointNetworkType(v.(string))
+	}
+
 	if v, ok := d.GetOk(names.AttrVPCSecurityGroupIDs); ok && v.(*schema.Set).Len() > 0 {
 		input.VpcSecurityGroupIds = flex.ExpandStringValueSet(v.(*schema.Set))
 	}
@@ -163,6 +174,7 @@ func resourceProxyEndpointRead(ctx context.Context, d *schema.ResourceData, meta
 	d.Set("db_proxy_endpoint_name", dbProxyEndpoint.DBProxyEndpointName)
 	d.Set("db_proxy_name", dbProxyEndpoint.DBProxyName)
 	d.Set(names.AttrEndpoint, dbProxyEndpoint.Endpoint)
+	d.Set("endpoint_network_type", dbProxyEndpoint.EndpointNetworkType)
 	d.Set("is_default", dbProxyEndpoint.IsDefault)
 	d.Set("target_role", dbProxyEndpoint.TargetRole)
 	d.Set(names.AttrVPCID, dbProxyEndpoint.VpcId)
