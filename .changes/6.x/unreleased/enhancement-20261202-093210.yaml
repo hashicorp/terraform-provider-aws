@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-02T09:32:10.034146+11:00
+custom:
+    Body: Add Resource Identity support
+    Impact: resource/aws_networkfirewall_firewall
+    PullRequest: "51232"
