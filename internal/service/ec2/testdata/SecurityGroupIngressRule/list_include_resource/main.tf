@@ -37,7 +37,7 @@ resource "aws_vpc_security_group_ingress_rule" "ipv6" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "referenced_sg" {
-  security_group_id = aws_security_group.test.id
+  security_group_id            = aws_security_group.test.id
   referenced_security_group_id = aws_security_group.referenced.id
   from_port                    = 22
   to_port                      = 22
