@@ -107,7 +107,12 @@ func (l *listResourceSecurityGroupIngressRule) List(ctx context.Context, request
 			l.SetResult(ctx, awsClient, request.IncludeResource, &data, &result, func() {
 				data.ID = fwflex.StringToFramework(ctx, rule.SecurityGroupRuleId)
 				l.flatten(ctx, &data, &rule)
-				result.DisplayName = ruleID
+
+				if v, ok := keyValueTags(ctx, rule.Tags)["Name"]; ok {
+					result.DisplayName = fmt.Sprintf("%s (%s)", v.ValueString(), ruleID)
+				} else {
+					result.DisplayName = ruleID
+				}
 			})
 
 			if result.Diagnostics.HasError() {
