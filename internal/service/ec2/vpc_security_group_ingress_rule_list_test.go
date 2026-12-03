@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/querycheck"
+	"github.com/hashicorp/terraform-plugin-testing/querycheck/queryfilter"
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
@@ -72,6 +73,16 @@ func TestAccVPCSecurityGroupIngressRule_List_basic(t *testing.T) {
 						names.AttrRegion:    knownvalue.StringExact(acctest.Region()),
 						names.AttrID:        ruleID2.ValueCheck(),
 					}),
+					querycheck.ExpectResourceDisplayName("aws_vpc_security_group_ingress_rule.test", queryfilter.ByResourceIdentity(map[string]knownvalue.Check{
+						names.AttrAccountID: tfknownvalue.AccountID(),
+						names.AttrRegion:    knownvalue.StringExact(acctest.Region()),
+						names.AttrID:        ruleID1.ValueCheck(),
+					}), ruleID1.ValueCheck()),
+					querycheck.ExpectResourceDisplayName("aws_vpc_security_group_ingress_rule.test", queryfilter.ByResourceIdentity(map[string]knownvalue.Check{
+						names.AttrAccountID: tfknownvalue.AccountID(),
+						names.AttrRegion:    knownvalue.StringExact(acctest.Region()),
+						names.AttrID:        ruleID2.ValueCheck(),
+					}), ruleID2.ValueCheck()),
 				},
 			},
 		},
@@ -201,6 +212,11 @@ func TestAccVPCSecurityGroupIngressRule_List_includeResource(t *testing.T) {
 					tfquerycheck.ExpectIdentityFunc("aws_vpc_security_group_ingress_rule.test", identityIPv6.Checks()),
 					tfquerycheck.ExpectIdentityFunc("aws_vpc_security_group_ingress_rule.test", identityReferencedSG.Checks()),
 					tfquerycheck.ExpectIdentityFunc("aws_vpc_security_group_ingress_rule.test", identityPrefixList.Checks()),
+					querycheck.ExpectResourceDisplayName("aws_vpc_security_group_ingress_rule.test", tfqueryfilter.ByResourceIdentityFunc(identityTCP.Checks()), knownvalue.StringRegexp(regexache.MustCompile(`^`+rName+`-tcp \(sgr-.+\)$`))),
+					querycheck.ExpectResourceDisplayName("aws_vpc_security_group_ingress_rule.test", tfqueryfilter.ByResourceIdentityFunc(identityAllProtocols.Checks()), knownvalue.StringRegexp(regexache.MustCompile(`^`+rName+`-all_protocols \(sgr-.+\)$`))),
+					querycheck.ExpectResourceDisplayName("aws_vpc_security_group_ingress_rule.test", tfqueryfilter.ByResourceIdentityFunc(identityIPv6.Checks()), knownvalue.StringRegexp(regexache.MustCompile(`^`+rName+`-ipv6 \(sgr-.+\)$`))),
+					querycheck.ExpectResourceDisplayName("aws_vpc_security_group_ingress_rule.test", tfqueryfilter.ByResourceIdentityFunc(identityReferencedSG.Checks()), knownvalue.StringRegexp(regexache.MustCompile(`^`+rName+`-referenced_sg \(sgr-.+\)$`))),
+					querycheck.ExpectResourceDisplayName("aws_vpc_security_group_ingress_rule.test", tfqueryfilter.ByResourceIdentityFunc(identityPrefixList.Checks()), knownvalue.StringRegexp(regexache.MustCompile(`^`+rName+`-prefix_list \(sgr-.+\)$`))),
 					querycheck.ExpectResourceKnownValues("aws_vpc_security_group_ingress_rule.test", tfqueryfilter.ByResourceIdentityFunc(identityTCP.Checks()), []querycheck.KnownValueCheck{
 						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrARN), tfknownvalue.RegionalARNRegexp("ec2", regexache.MustCompile(`security-group-rule/sgr-.+`))),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("cidr_ipv4"), knownvalue.StringExact("10.0.0.0/24")),
