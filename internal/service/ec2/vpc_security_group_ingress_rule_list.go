@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/list"
 	listschema "github.com/hashicorp/terraform-plugin-framework/list/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
@@ -90,10 +90,9 @@ func (l *listResourceSecurityGroupIngressRule) List(ctx context.Context, request
 	stream.Results = func(yield func(list.ListResult) bool) {
 		for rule, err := range listSecurityGroupIngressRules(ctx, conn, &input) {
 			if err != nil {
-				tflog.Error(ctx, "Listing resources", map[string]any{
-					"error": err.Error(),
-				})
-				continue
+				result := fwdiag.NewListResultErrorDiagnostic(err)
+				yield(result)
+				return
 			}
 
 			ruleID := aws.ToString(rule.SecurityGroupRuleId)
@@ -116,11 +115,8 @@ func (l *listResourceSecurityGroupIngressRule) List(ctx context.Context, request
 			})
 
 			if result.Diagnostics.HasError() {
-				tflog.Error(ctx, "Setting result", map[string]any{
-					names.AttrID: ruleID,
-					"diags":      result.Diagnostics,
-				})
-				continue
+				yield(result)
+				return
 			}
 
 			if !yield(result) {
