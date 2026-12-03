@@ -12,7 +12,7 @@ Lists VPC Security Group Egress Rule resources.
 
 ## Example Usage
 
-### List All Egress Rules
+### Basic Usage
 
 ```terraform
 list "aws_vpc_security_group_egress_rule" "example" {
@@ -39,11 +39,13 @@ list "aws_vpc_security_group_egress_rule" "example" {
 
 This list resource supports the following arguments:
 
-* `filter` - (Optional) Custom filter block as described below.
-* `region` - (Optional) Region to query. Defaults to provider region.
-* `security_group_rule_ids` - (Optional) List of security group rule IDs to retrieve.
+* `filter` - (Optional) One or more filters to apply to the search. If multiple `filter` blocks are provided, they all must be true. See [`filter` Block](#filter-block) below.
+* `region` - (Optional) Region to query. Defaults to the Region set in the provider configuration.
+* `security_group_rule_ids` - (Optional) Security group rule IDs to query.
 
 ### `filter` Block
 
-* `name` - (Required) Name of the filter field. Valid values can be found in the [EC2 DescribeSecurityGroupRules API Reference](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeSecurityGroupRules.html).
-* `values` - (Required) Set of values for the filter.
+The `filter` block supports the following arguments:
+
+* `name` - (Required) Name of the filter. For a full reference of filter names, see [describe-security-group-rules in the AWS CLI reference](https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-security-group-rules.html).
+* `values` - (Required) One or more values to match.
