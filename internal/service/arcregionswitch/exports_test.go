@@ -14,10 +14,11 @@ type (
 	ParallelStepModel = parallelStepModel
 	StepModel         = stepModel
 
-	RDSSwitchoverReadReplicaConfigModel = rdsSwitchoverReadReplicaConfigModel
-	RDSSwitchoverUngracefulModel        = rdsSwitchoverUngracefulModel
-	SSMRegionDocumentModel              = ssmRegionDocumentModel
-	SSMSendCommandConfigModel           = ssmSendCommandConfigModel
-	SSMSendCommandUngracefulModel       = ssmSendCommandUngracefulModel
-	SSMTargetModel                      = ssmTargetModel
+	RDSSwitchoverReadReplicaConfigModel     = rdsSwitchoverReadReplicaConfigModel
+	RDSSwitchoverUngracefulModel            = rdsSwitchoverUngracefulModel
+	SSMRegionDocumentModel                  = ssmRegionDocumentModel
+	SSMRegionDocumentUniqueRegionsValidator = ssmRegionDocumentUniqueRegionsValidator
+	SSMSendCommandConfigModel               = ssmSendCommandConfigModel
+	SSMSendCommandUngracefulModel           = ssmSendCommandUngracefulModel
+	SSMTargetModel                          = ssmTargetModel
 )

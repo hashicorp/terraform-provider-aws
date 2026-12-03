@@ -6,15 +6,19 @@ package arcregionswitch
 import (
 	"cmp"
 	"context"
+	"fmt"
 	"slices"
 	"time"
 
+	"github.com/YakDriver/regexache"
 	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/arcregionswitch"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/arcregionswitch/types"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	fwdiag "github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	fwschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -25,6 +29,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
@@ -2696,10 +2701,32 @@ func ssmSendCommandConfigBlock(ctx context.Context) fwschema.Block {
 					CustomType: fwtypes.NewSetNestedObjectTypeOf[ssmRegionDocumentModel](ctx),
 					NestedObject: fwschema.NestedBlockObject{
 						Attributes: map[string]fwschema.Attribute{
-							names.AttrRegion:     fwschema.StringAttribute{Required: true},
-							"document_arn":       fwschema.StringAttribute{Required: true},
-							"document_version":   fwschema.StringAttribute{Optional: true},
-							"cross_account_role": fwschema.StringAttribute{Optional: true},
+							names.AttrRegion: fwschema.StringAttribute{
+								Required: true,
+								Validators: []validator.String{
+									fwvalidators.AWSRegion(),
+								},
+							},
+							"document_arn": fwschema.StringAttribute{
+								Required: true,
+								Validators: []validator.String{
+									stringvalidator.LengthBetween(20, 256),
+									stringvalidator.RegexMatches(regexache.MustCompile(`^arn:[0-9a-z-]+:ssm:[0-9a-z-]+:([0-9]{12})?:document/[0-9A-Za-z_.-]+$`), "must be a valid Systems Manager document ARN"),
+								},
+							},
+							"document_version": fwschema.StringAttribute{
+								Optional: true,
+								Validators: []validator.String{
+									stringvalidator.LengthBetween(1, 8),
+									stringvalidator.RegexMatches(regexache.MustCompile(`^(\$LATEST|\$DEFAULT|[1-9][0-9]*)$`), "must be $LATEST, $DEFAULT, or a positive integer"),
+								},
+							},
+							"cross_account_role": fwschema.StringAttribute{
+								Optional: true,
+								Validators: []validator.String{
+									fwvalidators.ARN(),
+								},
+							},
 							names.AttrExternalID: fwschema.StringAttribute{Optional: true},
 							names.AttrParameters: fwschema.MapAttribute{
 								CustomType: fwtypes.NewMapTypeOf[fwtypes.ListValueOf[types.String]](ctx),
@@ -2718,8 +2745,17 @@ func ssmSendCommandConfigBlock(ctx context.Context) fwschema.Block {
 										},
 									},
 								},
+								Validators: []validator.List{
+									listvalidator.IsRequired(),
+									listvalidator.SizeBetween(1, 5),
+								},
 							},
 						},
+					},
+					Validators: []validator.Set{
+						setvalidator.IsRequired(),
+						setvalidator.SizeBetween(1, 2),
+						ssmRegionDocumentUniqueRegionsValidator{},
 					},
 				},
 				"ungraceful": fwschema.ListNestedBlock{
@@ -2765,6 +2801,50 @@ type ssmTargetModel struct {
 
 type ssmSendCommandUngracefulModel struct {
 	Behavior fwtypes.StringEnum[awstypes.SsmSendCommandUngracefulBehavior] `tfsdk:"behavior"`
+}
+
+// RegionDocuments is a map keyed by Region, so a duplicate would silently overwrite another entry on Expand.
+type ssmRegionDocumentUniqueRegionsValidator struct{}
+
+func (v ssmRegionDocumentUniqueRegionsValidator) Description(context.Context) string {
+	return "each region_document must have a unique region"
+}
+
+func (v ssmRegionDocumentUniqueRegionsValidator) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+
+func (v ssmRegionDocumentUniqueRegionsValidator) ValidateSet(ctx context.Context, req validator.SetRequest, resp *validator.SetResponse) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+
+	seen := make(map[string]struct{})
+	for _, elem := range req.ConfigValue.Elements() {
+		objValuable, ok := elem.(basetypes.ObjectValuable)
+		if !ok {
+			continue
+		}
+		obj, d := objValuable.ToObjectValue(ctx)
+		resp.Diagnostics.Append(d...)
+		if d.HasError() {
+			return
+		}
+
+		region, ok := obj.Attributes()[names.AttrRegion].(types.String)
+		if !ok || region.IsNull() || region.IsUnknown() {
+			continue
+		}
+		if _, ok := seen[region.ValueString()]; ok {
+			resp.Diagnostics.AddAttributeError(
+				req.Path.AtSetValue(elem).AtName(names.AttrRegion),
+				"Duplicate Region",
+				fmt.Sprintf("Region %q is configured in more than one region_document block.", region.ValueString()),
+			)
+			continue
+		}
+		seen[region.ValueString()] = struct{}{}
+	}
 }
 
 var (

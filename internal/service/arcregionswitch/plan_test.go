@@ -16,6 +16,8 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -488,6 +490,50 @@ func TestStepModelsFlattenSSMSendCommandConfig(t *testing.T) {
 				t.Errorf("ungraceful.behavior = %q, want %q", got, want)
 			}
 		})
+	}
+}
+
+// Two region_document blocks with the same region are distinct set elements,
+// but would collapse into a single RegionDocuments map entry on Expand.
+func TestSSMRegionDocumentUniqueRegionsValidatorDuplicateRegion(t *testing.T) {
+	t.Parallel()
+
+	ctx := t.Context()
+
+	regionDocument := func(region, documentARN string) tfarcregionswitch.SSMRegionDocumentModel {
+		return tfarcregionswitch.SSMRegionDocumentModel{
+			CrossAccountRole: types.StringNull(),
+			DocumentARN:      types.StringValue(documentARN),
+			DocumentVersion:  types.StringNull(),
+			ExternalID:       types.StringNull(),
+			Parameters:       fwtypes.NewMapValueOfNull[fwtypes.ListValueOf[types.String]](ctx),
+			Region:           types.StringValue(region),
+			Targets: fwtypes.NewListNestedObjectValueOfValueSliceMust(ctx, []tfarcregionswitch.SSMTargetModel{
+				{
+					Key:    types.StringValue("InstanceIds"),
+					Values: fwtypes.NewListValueOfMust[types.String](ctx, []attr.Value{types.StringValue("i-1234567890abcdef0")}),
+				},
+			}),
+		}
+	}
+
+	documents := fwtypes.NewSetNestedObjectValueOfValueSliceMust(ctx, []tfarcregionswitch.SSMRegionDocumentModel{
+		regionDocument("us-east-1", "arn:aws:ssm:us-east-1:123456789012:document/runbook-a"),
+		regionDocument("us-east-1", "arn:aws:ssm:us-east-1:123456789012:document/runbook-b"),
+	})
+
+	request := validator.SetRequest{
+		Path:        path.Root("region_document"),
+		ConfigValue: documents.SetValue,
+	}
+	var response validator.SetResponse
+	tfarcregionswitch.SSMRegionDocumentUniqueRegionsValidator{}.ValidateSet(ctx, request, &response)
+
+	if got, want := response.Diagnostics.ErrorsCount(), 1; got != want {
+		t.Fatalf("ErrorsCount = %d, want %d: %v", got, want, response.Diagnostics)
+	}
+	if got, want := response.Diagnostics.Errors()[0].Summary(), "Duplicate Region"; got != want {
+		t.Errorf("Summary = %q, want %q", got, want)
 	}
 }
 

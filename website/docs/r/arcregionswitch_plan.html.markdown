@@ -464,7 +464,7 @@ The following arguments are optional:
 
 ### `ssm_send_command_config` Block
 
-* `region_document` - (Required) Systems Manager document and target configuration per Region. See [`region_document` Block](#region_document-block) for details.
+* `region_document` - (Required) Systems Manager document and target configuration per Region. Specify one or two blocks, each with a unique `region`. See [`region_document` Block](#region_document-block) for details.
 * `retry_interval_minutes` - (Required) How often, in minutes, to retry the command if it returns a failure.
 * `timeout_minutes` - (Optional) Timeout in minutes. Defaults to `60`.
 * `ungraceful` - (Optional) Ungraceful behavior configuration. See [`workflow.step.ssm_send_command_config.ungraceful` Block](#workflowstepssm_send_command_configungraceful-block) for details.
@@ -473,11 +473,11 @@ The following arguments are optional:
 
 * `cross_account_role` - (Optional) ARN of the cross-account role to assume.
 * `document_arn` - (Required) ARN of the Systems Manager document to run.
-* `document_version` - (Optional) Systems Manager document version to run. When omitted, the document's default version is used.
+* `document_version` - (Optional) Systems Manager document version to run. Valid values: `$LATEST`, `$DEFAULT`, or a version number. When omitted, the document's default version is used.
 * `external_id` - (Optional) External ID for cross-account role assumption.
 * `parameters` - (Optional) Map of Systems Manager document parameter names to lists of values.
 * `region` - (Required) AWS Region. Each `region_document` must use a different Region.
-* `target` - (Required) SendCommand targets that resolve to managed nodes. See [`target` Block](#target-block) for details.
+* `target` - (Required) SendCommand targets that resolve to managed nodes. Specify between one and five blocks. See [`target` Block](#target-block) for details.
 
 ### `target` Block
 
