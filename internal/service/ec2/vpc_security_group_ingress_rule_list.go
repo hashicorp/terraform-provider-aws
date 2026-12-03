@@ -106,19 +106,7 @@ func (l *listResourceSecurityGroupIngressRule) List(ctx context.Context, request
 			var data securityGroupRuleResourceModel
 			l.SetResult(ctx, awsClient, request.IncludeResource, &data, &result, func() {
 				data.ID = fwflex.StringToFramework(ctx, rule.SecurityGroupRuleId)
-				data.ARN = l.securityGroupRuleARN(ctx, ruleID)
-				data.CIDRIPv4 = fwflex.StringToFramework(ctx, rule.CidrIpv4)
-				data.CIDRIPv6 = fwflex.StringToFramework(ctx, rule.CidrIpv6)
-				data.Description = fwflex.StringToFramework(ctx, rule.Description)
-				data.FromPort = fwflex.Int32ToFrameworkInt64(ctx, rule.FromPort)
-				data.IPProtocol = fwflex.StringToFrameworkValuable[ipProtocol](ctx, rule.IpProtocol)
-				data.PrefixListID = fwflex.StringToFramework(ctx, rule.PrefixListId)
-				data.ReferencedSecurityGroupID = flattenReferencedSecurityGroup(ctx, rule.ReferencedGroupInfo, awsClient.AccountID(ctx))
-				data.SecurityGroupID = fwflex.StringToFramework(ctx, rule.GroupId)
-				data.SecurityGroupRuleID = fwflex.StringToFramework(ctx, rule.SecurityGroupRuleId)
-				data.ToPort = fwflex.Int32ToFrameworkInt64(ctx, rule.ToPort)
-
-				setTagsOut(ctx, rule.Tags)
+				l.flatten(ctx, &data, &rule)
 				result.DisplayName = ruleID
 			})
 
