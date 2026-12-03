@@ -173,8 +173,8 @@ func dataSourceConfigurationSetRead(ctx context.Context, d *schema.ResourceData,
 
 	d.Set(names.AttrARN, configurationSetARN(ctx, meta.(*conns.AWSClient), aws.ToString(output.ConfigurationSetName)))
 	d.Set("configuration_set_name", output.ConfigurationSetName)
-	if output.DeliveryOptions != nil {
-		if err := d.Set("delivery_options", []any{flattenDeliveryOptions(output.DeliveryOptions)}); err != nil {
+	if tfMap := flattenDeliveryOptions(output.DeliveryOptions); len(tfMap) > 0 {
+		if err := d.Set("delivery_options", []any{tfMap}); err != nil {
 			return sdkdiag.AppendErrorf(diags, "setting delivery_options: %s", err)
 		}
 	} else {
