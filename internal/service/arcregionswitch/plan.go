@@ -10,7 +10,6 @@ import (
 	"slices"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/arcregionswitch"
@@ -35,6 +34,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	fwvalidators "github.com/hashicorp/terraform-provider-aws/internal/framework/validators"
+	lazystringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator/lazy"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
@@ -2711,14 +2711,14 @@ func ssmSendCommandConfigBlock(ctx context.Context) fwschema.Block {
 								Required: true,
 								Validators: []validator.String{
 									stringvalidator.LengthBetween(20, 256),
-									stringvalidator.RegexMatches(regexache.MustCompile(`^arn:[0-9a-z-]+:ssm:[0-9a-z-]+:([0-9]{12})?:document/[0-9A-Za-z_.-]+$`), "must be a valid Systems Manager document ARN"),
+									lazystringvalidator.RegexMatches(`^arn:[0-9a-z-]+:ssm:[0-9a-z-]+:([0-9]{12})?:document/[0-9A-Za-z_.-]+$`, "must be a valid Systems Manager document ARN"),
 								},
 							},
 							"document_version": fwschema.StringAttribute{
 								Optional: true,
 								Validators: []validator.String{
 									stringvalidator.LengthBetween(1, 8),
-									stringvalidator.RegexMatches(regexache.MustCompile(`^(\$LATEST|\$DEFAULT|[1-9][0-9]*)$`), "must be $LATEST, $DEFAULT, or a positive integer"),
+									lazystringvalidator.RegexMatches(`^(\$LATEST|\$DEFAULT|[1-9][0-9]*)$`, "must be $LATEST, $DEFAULT, or a positive integer"),
 								},
 							},
 							"cross_account_role": fwschema.StringAttribute{
@@ -2826,7 +2826,7 @@ func (v ssmRegionDocumentUniqueRegionsValidator) ValidateSet(ctx context.Context
 			continue
 		}
 		obj, d := objValuable.ToObjectValue(ctx)
-		resp.Diagnostics.Append(d...)
+		smerr.AddEnrich(ctx, &resp.Diagnostics, d)
 		if d.HasError() {
 			return
 		}
