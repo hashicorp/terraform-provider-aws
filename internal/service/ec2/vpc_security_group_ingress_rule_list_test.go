@@ -159,6 +159,74 @@ func TestAccVPCSecurityGroupIngressRule_List_filter(t *testing.T) {
 	})
 }
 
+func TestAccVPCSecurityGroupIngressRule_List_excludeEgress(t *testing.T) {
+	ctx := acctest.Context(t)
+
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	ingressRuleID1 := tfstatecheck.StateValue()
+	ingressRuleID2 := tfstatecheck.StateValue()
+	egressRuleID1 := tfstatecheck.StateValue()
+	egressRuleID2 := tfstatecheck.StateValue()
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(tfversion.Version1_14_0),
+		},
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckSecurityGroupIngressRuleDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			// Step 1: Setup
+			{
+				ConfigDirectory: config.StaticDirectory("testdata/SecurityGroupIngressRule/list_exclude_egress"),
+				ConfigVariables: config.Variables{
+					acctest.CtRName:  config.StringVariable(rName),
+					"resource_count": config.IntegerVariable(2),
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					ingressRuleID1.GetStateValue("aws_vpc_security_group_ingress_rule.test[0]", tfjsonpath.New(names.AttrID)),
+					ingressRuleID2.GetStateValue("aws_vpc_security_group_ingress_rule.test[1]", tfjsonpath.New(names.AttrID)),
+					egressRuleID1.GetStateValue("aws_vpc_security_group_egress_rule.test[0]", tfjsonpath.New(names.AttrID)),
+					egressRuleID2.GetStateValue("aws_vpc_security_group_egress_rule.test[1]", tfjsonpath.New(names.AttrID)),
+				},
+			},
+			// Step 2: Query
+			{
+				Query:           true,
+				ConfigDirectory: config.StaticDirectory("testdata/SecurityGroupIngressRule/list_exclude_egress"),
+				ConfigVariables: config.Variables{
+					acctest.CtRName:  config.StringVariable(rName),
+					"resource_count": config.IntegerVariable(2),
+				},
+				QueryResultChecks: []querycheck.QueryResultCheck{
+					querycheck.ExpectIdentity("aws_vpc_security_group_ingress_rule.test", map[string]knownvalue.Check{
+						names.AttrAccountID: tfknownvalue.AccountID(),
+						names.AttrRegion:    knownvalue.StringExact(acctest.Region()),
+						names.AttrID:        ingressRuleID1.ValueCheck(),
+					}),
+					querycheck.ExpectIdentity("aws_vpc_security_group_ingress_rule.test", map[string]knownvalue.Check{
+						names.AttrAccountID: tfknownvalue.AccountID(),
+						names.AttrRegion:    knownvalue.StringExact(acctest.Region()),
+						names.AttrID:        ingressRuleID2.ValueCheck(),
+					}),
+					querycheck.ExpectNoIdentity("aws_vpc_security_group_ingress_rule.test", map[string]knownvalue.Check{
+						names.AttrAccountID: tfknownvalue.AccountID(),
+						names.AttrRegion:    knownvalue.StringExact(acctest.Region()),
+						names.AttrID:        egressRuleID1.ValueCheck(),
+					}),
+					querycheck.ExpectNoIdentity("aws_vpc_security_group_ingress_rule.test", map[string]knownvalue.Check{
+						names.AttrAccountID: tfknownvalue.AccountID(),
+						names.AttrRegion:    knownvalue.StringExact(acctest.Region()),
+						names.AttrID:        egressRuleID2.ValueCheck(),
+					}),
+				},
+			},
+		},
+	})
+}
+
 func TestAccVPCSecurityGroupIngressRule_List_includeResource(t *testing.T) {
 	ctx := acctest.Context(t)
 
