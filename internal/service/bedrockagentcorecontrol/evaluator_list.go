@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -37,7 +37,7 @@ type evaluatorListResource struct {
 }
 
 func (l *evaluatorListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream) {
-	conn := l.Meta().BedrockAgentCoreClient(ctx)
+	conn := l.Meta().BedrockAgentCoreControlClient(ctx)
 
 	stream.Results = func(yield func(list.ListResult) bool) {
 		var input bedrockagentcorecontrol.ListEvaluatorsInput

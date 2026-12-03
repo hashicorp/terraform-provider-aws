@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore_test
+package bedrockagentcorecontrol_test
 
 import (
 	"context"
@@ -22,7 +22,7 @@ import (
 	tfknownvalue "github.com/hashicorp/terraform-provider-aws/internal/acctest/knownvalue"
 	tfstatecheck "github.com/hashicorp/terraform-provider-aws/internal/acctest/statecheck"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfbedrockagentcore "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcore"
+	tfbedrockagentcorecontrol "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcorecontrol"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -38,7 +38,7 @@ func TestAccBedrockAgentCoreMemory_basic(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -79,7 +79,7 @@ func TestAccBedrockAgentCoreMemory_disappears(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -87,7 +87,7 @@ func TestAccBedrockAgentCoreMemory_disappears(t *testing.T) {
 				Config: testAccMemoryConfig_basic(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckMemoryExists(ctx, t, resourceName, &m),
-					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcore.ResourceMemory, resourceName),
+					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcorecontrol.ResourceMemory, resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -115,7 +115,7 @@ func TestAccBedrockAgentCoreMemory_description(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -168,7 +168,7 @@ func TestAccBedrockAgentCoreMemory_memoryExecutionRole(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -207,7 +207,7 @@ func TestAccBedrockAgentCoreMemory_indexedKeys(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -343,7 +343,7 @@ func TestAccBedrockAgentCoreMemory_streamDeliveryResources(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -373,14 +373,14 @@ func TestAccBedrockAgentCoreMemory_streamDeliveryResources(t *testing.T) {
 
 func testAccCheckMemoryDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 		for _, rs := range s.RootModule().Resources {
 			if rs.Type != "aws_bedrockagentcore_memory" {
 				continue
 			}
 
-			_, err := tfbedrockagentcore.FindMemoryByID(ctx, conn, rs.Primary.ID)
+			_, err := tfbedrockagentcorecontrol.FindMemoryByID(ctx, conn, rs.Primary.ID)
 			if retry.NotFound(err) {
 				continue
 			}
@@ -403,9 +403,9 @@ func testAccCheckMemoryExists(ctx context.Context, t *testing.T, n string, v *aw
 			return fmt.Errorf("Not found: %s", n)
 		}
 
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
-		resp, err := tfbedrockagentcore.FindMemoryByID(ctx, conn, rs.Primary.ID)
+		resp, err := tfbedrockagentcorecontrol.FindMemoryByID(ctx, conn, rs.Primary.ID)
 		if err != nil {
 			return err
 		}
@@ -417,7 +417,7 @@ func testAccCheckMemoryExists(ctx context.Context, t *testing.T, n string, v *aw
 }
 
 func testAccPreCheckMemories(ctx context.Context, t *testing.T) {
-	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 	input := bedrockagentcorecontrol.ListMemoriesInput{}
 

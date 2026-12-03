@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -66,7 +66,7 @@ func (r *resourcePolicyResource) Schema(ctx context.Context, req resource.Schema
 }
 
 func (r *resourcePolicyResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var plan resourcePolicyResourceModel
 	smerr.AddEnrich(ctx, &resp.Diagnostics, req.Plan.Get(ctx, &plan))
@@ -95,7 +95,7 @@ func (r *resourcePolicyResource) Create(ctx context.Context, req resource.Create
 }
 
 func (r *resourcePolicyResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var state resourcePolicyResourceModel
 	smerr.AddEnrich(ctx, &resp.Diagnostics, req.State.Get(ctx, &state))
@@ -120,7 +120,7 @@ func (r *resourcePolicyResource) Read(ctx context.Context, req resource.ReadRequ
 }
 
 func (r *resourcePolicyResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var plan resourcePolicyResourceModel
 	smerr.AddEnrich(ctx, &resp.Diagnostics, req.Plan.Get(ctx, &plan))
@@ -149,7 +149,7 @@ func (r *resourcePolicyResource) Update(ctx context.Context, req resource.Update
 }
 
 func (r *resourcePolicyResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var state resourcePolicyResourceModel
 	smerr.AddEnrich(ctx, &resp.Diagnostics, req.State.Get(ctx, &state))

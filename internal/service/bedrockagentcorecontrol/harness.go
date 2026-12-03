@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -879,7 +879,7 @@ func (r *harnessResource) Create(ctx context.Context, request resource.CreateReq
 	environmentIsConfigured := config.Environment.Length(fwtypes.CollectionLengthUnhandledAsZero) > 0
 	memoryIsConfigured := config.Memory.Length(fwtypes.CollectionLengthUnhandledAsZero) > 0
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var input bedrockagentcorecontrol.CreateHarnessInput
 	smerr.AddEnrich(ctx, &response.Diagnostics, fwflex.Expand(ctx, data, &input))
@@ -1003,7 +1003,7 @@ func (r *harnessResource) Read(ctx context.Context, request resource.ReadRequest
 	environmentIsConfigured := data.Environment.Length(fwtypes.CollectionLengthUnhandledAsZero) > 0
 	memoryIsConfigured := data.Memory.Length(fwtypes.CollectionLengthUnhandledAsZero) > 0
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	harnessID := fwflex.StringValueFromFramework(ctx, data.HarnessID)
 	harness, err := findHarnessByID(ctx, conn, harnessID)
@@ -1043,7 +1043,7 @@ func (r *harnessResource) Update(ctx context.Context, request resource.UpdateReq
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	diff, d := fwflex.Diff(ctx, plan, state)
 	smerr.AddEnrich(ctx, &response.Diagnostics, d)
@@ -1110,7 +1110,7 @@ func (r *harnessResource) Delete(ctx context.Context, request resource.DeleteReq
 }
 
 func (r *harnessResource) deleteSync(ctx context.Context, harnessID string, timeout time.Duration) error {
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	input := bedrockagentcorecontrol.DeleteHarnessInput{
 		HarnessId: aws.String(harnessID),
@@ -1164,7 +1164,7 @@ func (r *harnessResource) flattenEnvironment(ctx context.Context, data *harnessR
 func (r *harnessResource) flattenMemory(ctx context.Context, data *harnessResourceModel, populateMemory bool) diag.Diagnostics {
 	var diags diag.Diagnostics
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	memoryBlock, d := data.Memory.ToPtr(ctx)
 	diags.Append(d...)

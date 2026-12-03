@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore_test
+package bedrockagentcorecontrol_test
 
 import (
 	"context"
@@ -25,7 +25,7 @@ import (
 	tfknownvalue "github.com/hashicorp/terraform-provider-aws/internal/acctest/knownvalue"
 	tfstatecheck "github.com/hashicorp/terraform-provider-aws/internal/acctest/statecheck"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfbedrockagentcore "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcore"
+	tfbedrockagentcorecontrol "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcorecontrol"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -59,7 +59,7 @@ func TestAccBedrockAgentCoreHarness_basic(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -198,7 +198,7 @@ func TestAccBedrockAgentCoreHarness_disappears(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -209,7 +209,7 @@ func TestAccBedrockAgentCoreHarness_disappears(t *testing.T) {
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckHarnessExists(ctx, t, resourceName, &harness),
-					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcore.ResourceHarness, resourceName),
+					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcorecontrol.ResourceHarness, resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -237,7 +237,7 @@ func TestAccBedrockAgentCoreHarness_update_systemPrompt(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -298,7 +298,7 @@ func TestAccBedrockAgentCoreHarness_update_allowedTools(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -348,7 +348,7 @@ func TestAccBedrockAgentCoreHarness_update_limits(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -398,7 +398,7 @@ func TestAccBedrockAgentCoreHarness_model(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -718,7 +718,7 @@ func TestAccBedrockAgentCoreHarness_skill(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -866,7 +866,7 @@ func TestAccBedrockAgentCoreHarness_truncation_slidingWindow(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -916,7 +916,7 @@ func TestAccBedrockAgentCoreHarness_truncation_summarization(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -955,7 +955,7 @@ func TestAccBedrockAgentCoreHarness_tools_inlineFunction(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -994,7 +994,7 @@ func TestAccBedrockAgentCoreHarness_environmentVariables(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1062,7 +1062,7 @@ func TestAccBedrockAgentCoreHarness_Memory_agentCoreMemoryConfiguration_basic(t 
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1129,7 +1129,7 @@ func TestAccBedrockAgentCoreHarness_Memory_agentCoreMemoryConfiguration_options(
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1218,7 +1218,7 @@ func TestAccBedrockAgentCoreHarness_Memory_agentCoreMemoryConfiguration_addRetri
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1288,7 +1288,7 @@ func TestAccBedrockAgentCoreHarness_Memory_agentCoreMemoryConfiguration_removeRe
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1351,7 +1351,7 @@ func TestAccBedrockAgentCoreHarness_Memory_managedMemoryConfiguration_empty(t *t
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1422,7 +1422,7 @@ func TestAccBedrockAgentCoreHarness_Memory_managedMemoryConfiguration_update(t *
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1493,7 +1493,7 @@ func TestAccBedrockAgentCoreHarness_Memory_managedMemoryConfiguration_encryption
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1544,7 +1544,7 @@ func TestAccBedrockAgentCoreHarness_Memory_disabled(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1631,7 +1631,7 @@ func TestAccBedrockAgentCoreHarness_Memory_changeType(t *testing.T) {
 					acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 					testAccPreCheckHarness(ctx, t)
 				},
-				ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+				ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 				ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 				CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 				Steps: []resource.TestStep{
@@ -1672,7 +1672,7 @@ func TestAccBedrockAgentCoreHarness_environmentArtifact(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1722,7 +1722,7 @@ func TestAccBedrockAgentCoreHarness_authorizerConfiguration(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1774,7 +1774,7 @@ func TestAccBedrockAgentCoreHarness_Environment_Network_VPC(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1841,7 +1841,7 @@ func TestAccBedrockAgentCoreHarness_Environment_Network_Public(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1902,7 +1902,7 @@ func TestAccBedrockAgentCoreHarness_Environment_lifecycleConfiguration(t *testin
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1970,7 +1970,7 @@ func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_sessionS
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2046,7 +2046,7 @@ func TestAccBedrockAgentCoreHarness_Environment_addEnvironment(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2167,7 +2167,7 @@ func TestAccBedrockAgentCoreHarness_Environment_removeEnvironment(t *testing.T) 
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2290,7 +2290,7 @@ func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_s3FilesA
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2346,7 +2346,7 @@ func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_efsAcces
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2402,7 +2402,7 @@ func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_multiple
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2470,7 +2470,7 @@ func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_addFiles
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2538,7 +2538,7 @@ func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_removeFi
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2606,7 +2606,7 @@ func TestAccBedrockAgentCoreHarness_Environment_Network_updatePublicToVPC(t *tes
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2718,7 +2718,7 @@ func TestAccBedrockAgentCoreHarness_Environment_Network_updateVPCToPublic(t *tes
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckHarness(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2820,14 +2820,14 @@ func TestAccBedrockAgentCoreHarness_Environment_Network_updateVPCToPublic(t *tes
 
 func testAccCheckHarnessDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 		for _, rs := range s.RootModule().Resources {
 			if rs.Type != "aws_bedrockagentcore_harness" {
 				continue
 			}
 
-			_, err := tfbedrockagentcore.FindHarnessByID(ctx, conn, rs.Primary.Attributes["harness_id"])
+			_, err := tfbedrockagentcorecontrol.FindHarnessByID(ctx, conn, rs.Primary.Attributes["harness_id"])
 			if retry.NotFound(err) {
 				continue
 			}
@@ -2850,9 +2850,9 @@ func testAccCheckHarnessExists(ctx context.Context, t *testing.T, n string, v *a
 			return fmt.Errorf("Not found: %s", n)
 		}
 
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
-		resp, err := tfbedrockagentcore.FindHarnessByID(ctx, conn, rs.Primary.Attributes["harness_id"])
+		resp, err := tfbedrockagentcorecontrol.FindHarnessByID(ctx, conn, rs.Primary.Attributes["harness_id"])
 		if err != nil {
 			return err
 		}
@@ -2864,7 +2864,7 @@ func testAccCheckHarnessExists(ctx context.Context, t *testing.T, n string, v *a
 }
 
 func testAccPreCheckHarness(ctx context.Context, t *testing.T) {
-	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 	input := bedrockagentcorecontrol.ListHarnessesInput{}
 

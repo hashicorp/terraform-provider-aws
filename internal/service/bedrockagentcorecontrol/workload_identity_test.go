@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore_test
+package bedrockagentcorecontrol_test
 
 import (
 	"context"
@@ -19,7 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	tfknownvalue "github.com/hashicorp/terraform-provider-aws/internal/acctest/knownvalue"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfbedrockagentcore "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcore"
+	tfbedrockagentcorecontrol "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcorecontrol"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -35,7 +35,7 @@ func TestAccBedrockAgentCoreWorkloadIdentity_basic(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckWorkloadIdentities(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckWorkloadIdentityDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -77,7 +77,7 @@ func TestAccBedrockAgentCoreWorkloadIdentity_disappears(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckWorkloadIdentities(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckWorkloadIdentityDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -85,7 +85,7 @@ func TestAccBedrockAgentCoreWorkloadIdentity_disappears(t *testing.T) {
 				Config: testAccWorkloadIdentityConfig_basic(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckWorkloadIdentityExists(ctx, t, resourceName, &w),
-					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcore.ResourceWorkloadIdentity, resourceName),
+					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcorecontrol.ResourceWorkloadIdentity, resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -113,7 +113,7 @@ func TestAccBedrockAgentCoreWorkloadIdentity_update(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckWorkloadIdentities(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckWorkloadIdentityDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -158,14 +158,14 @@ func TestAccBedrockAgentCoreWorkloadIdentity_update(t *testing.T) {
 
 func testAccCheckWorkloadIdentityDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 		for _, rs := range s.RootModule().Resources {
 			if rs.Type != "aws_bedrockagentcore_workload_identity" {
 				continue
 			}
 
-			_, err := tfbedrockagentcore.FindWorkloadIdentityByName(ctx, conn, rs.Primary.Attributes[names.AttrName])
+			_, err := tfbedrockagentcorecontrol.FindWorkloadIdentityByName(ctx, conn, rs.Primary.Attributes[names.AttrName])
 			if retry.NotFound(err) {
 				continue
 			}
@@ -188,9 +188,9 @@ func testAccCheckWorkloadIdentityExists(ctx context.Context, t *testing.T, n str
 			return fmt.Errorf("Not found: %s", n)
 		}
 
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
-		resp, err := tfbedrockagentcore.FindWorkloadIdentityByName(ctx, conn, rs.Primary.Attributes[names.AttrName])
+		resp, err := tfbedrockagentcorecontrol.FindWorkloadIdentityByName(ctx, conn, rs.Primary.Attributes[names.AttrName])
 		if err != nil {
 			return err
 		}
@@ -202,7 +202,7 @@ func testAccCheckWorkloadIdentityExists(ctx context.Context, t *testing.T, n str
 }
 
 func testAccPreCheckWorkloadIdentities(ctx context.Context, t *testing.T) {
-	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 	input := bedrockagentcorecontrol.ListWorkloadIdentitiesInput{}
 

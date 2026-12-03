@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore_test
+package bedrockagentcorecontrol_test
 
 import (
 	"context"
@@ -20,7 +20,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	tfknownvalue "github.com/hashicorp/terraform-provider-aws/internal/acctest/knownvalue"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfbedrockagentcore "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcore"
+	tfbedrockagentcorecontrol "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcorecontrol"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -48,7 +48,7 @@ func TestAccBedrockAgentCoreBrowserProfile_basic(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckBrowserProfiles(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckBrowserProfileDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -91,7 +91,7 @@ func TestAccBedrockAgentCoreBrowserProfile_disappears(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckBrowserProfiles(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckBrowserProfileDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -99,7 +99,7 @@ func TestAccBedrockAgentCoreBrowserProfile_disappears(t *testing.T) {
 				Config: testAccBrowserProfileConfig_basic(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckBrowserProfileExists(ctx, t, resourceName, &browserProfile),
-					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcore.ResourceBrowserProfile, resourceName),
+					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcorecontrol.ResourceBrowserProfile, resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -127,7 +127,7 @@ func TestAccBedrockAgentCoreBrowserProfile_description(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckBrowserProfiles(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckBrowserProfileDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -158,14 +158,14 @@ func TestAccBedrockAgentCoreBrowserProfile_description(t *testing.T) {
 
 func testAccCheckBrowserProfileDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 		for _, rs := range s.RootModule().Resources {
 			if rs.Type != "aws_bedrockagentcore_browser_profile" {
 				continue
 			}
 
-			_, err := tfbedrockagentcore.FindBrowserProfileByID(ctx, conn, rs.Primary.Attributes["profile_id"])
+			_, err := tfbedrockagentcorecontrol.FindBrowserProfileByID(ctx, conn, rs.Primary.Attributes["profile_id"])
 			if retry.NotFound(err) {
 				continue
 			}
@@ -188,9 +188,9 @@ func testAccCheckBrowserProfileExists(ctx context.Context, t *testing.T, n strin
 			return fmt.Errorf("Not found: %s", n)
 		}
 
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
-		resp, err := tfbedrockagentcore.FindBrowserProfileByID(ctx, conn, rs.Primary.Attributes["profile_id"])
+		resp, err := tfbedrockagentcorecontrol.FindBrowserProfileByID(ctx, conn, rs.Primary.Attributes["profile_id"])
 		if err != nil {
 			return err
 		}
@@ -202,7 +202,7 @@ func testAccCheckBrowserProfileExists(ctx context.Context, t *testing.T, n strin
 }
 
 func testAccPreCheckBrowserProfiles(ctx context.Context, t *testing.T) {
-	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 	input := bedrockagentcorecontrol.ListBrowserProfilesInput{}
 

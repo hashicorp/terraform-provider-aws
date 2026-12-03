@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore_test
+package bedrockagentcorecontrol_test
 
 import (
 	"context"
@@ -26,7 +26,7 @@ import (
 	tfknownvalue "github.com/hashicorp/terraform-provider-aws/internal/acctest/knownvalue"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfbedrockagentcore "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcore"
+	tfbedrockagentcorecontrol "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcorecontrol"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -138,7 +138,7 @@ func TestCustomJWTAuthorizerPrivateEndpointRoundTrip(t *testing.T) {
 				},
 			}
 
-			var model tfbedrockagentcore.CustomJWTAuthorizerConfigurationModel
+			var model tfbedrockagentcorecontrol.CustomJWTAuthorizerConfigurationModel
 			if diags := fwflex.Flatten(ctx, in, &model); diags.HasError() {
 				t.Fatalf("Flatten: %v", diags)
 			}
@@ -172,7 +172,7 @@ func TestAccBedrockAgentCoreAgentRuntime_basic(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -269,7 +269,7 @@ func TestAccBedrockAgentCoreAgentRuntime_disappears(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -277,7 +277,7 @@ func TestAccBedrockAgentCoreAgentRuntime_disappears(t *testing.T) {
 				Config: testAccAgentRuntimeConfig_codeConfiguration(rName, rBucketName),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckAgentRuntimeExists(ctx, t, resourceName, &agentRuntime),
-					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcore.ResourceAgentRuntime, resourceName),
+					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcorecontrol.ResourceAgentRuntime, resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -306,7 +306,7 @@ func TestAccBedrockAgentCoreAgentRuntime_description(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -369,7 +369,7 @@ func TestAccBedrockAgentCoreAgentRuntime_platformVersion_V1ToV2(t *testing.T) {
 			acctest.PreCheckRegion(t, endpoints.UsEast1RegionID, endpoints.UsEast2RegionID, endpoints.UsWest2RegionID, endpoints.EuWest1RegionID, endpoints.ApNortheast1RegionID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -433,7 +433,7 @@ func TestAccBedrockAgentCoreAgentRuntime_platformVersion_defaultToV1(t *testing.
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -502,7 +502,7 @@ func TestAccBedrockAgentCoreAgentRuntime_platformVersion_defaultToV2(t *testing.
 			acctest.PreCheckRegion(t, endpoints.UsEast1RegionID, endpoints.UsEast2RegionID, endpoints.UsWest2RegionID, endpoints.EuWest1RegionID, endpoints.ApNortheast1RegionID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -571,7 +571,7 @@ func TestAccBedrockAgentCoreAgentRuntime_platformVersion_V2ToV1(t *testing.T) {
 			acctest.PreCheckRegion(t, endpoints.UsEast1RegionID, endpoints.UsEast2RegionID, endpoints.UsWest2RegionID, endpoints.EuWest1RegionID, endpoints.ApNortheast1RegionID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -635,7 +635,7 @@ func TestAccBedrockAgentCoreAgentRuntime_platformVersion_V1_remove(t *testing.T)
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -701,7 +701,7 @@ func TestAccBedrockAgentCoreAgentRuntime_platformVersion_V2_remove(t *testing.T)
 			acctest.PreCheckRegion(t, endpoints.UsEast1RegionID, endpoints.UsEast2RegionID, endpoints.UsWest2RegionID, endpoints.EuWest1RegionID, endpoints.ApNortheast1RegionID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -761,7 +761,7 @@ func TestAccBedrockAgentCoreAgentRuntime_environmentVariables(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -821,7 +821,7 @@ func TestAccBedrockAgentCoreAgentRuntime_filesystemSessionStorage(t *testing.T) 
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -890,7 +890,7 @@ func TestAccBedrockAgentCoreAgentRuntime_authorizerConfiguration(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -994,7 +994,7 @@ func TestAccBedrockAgentCoreAgentRuntime_authorizerConfigurationCustomClaim(t *t
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1221,7 +1221,7 @@ func TestAccBedrockAgentCoreAgentRuntime_protocolConfiguration(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1305,7 +1305,7 @@ func TestAccBedrockAgentCoreAgentRuntime_artifactContainer(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1381,7 +1381,7 @@ func TestAccBedrockAgentCoreAgentRuntime_artifactCode(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1485,7 +1485,7 @@ func TestAccBedrockAgentCoreAgentRuntime_artifactTypeChanged(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1593,7 +1593,7 @@ func TestAccBedrockAgentCoreAgentRuntime_authorizer_privateEndpointOverrides(t *
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckAgentRuntimes(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1622,14 +1622,14 @@ func TestAccBedrockAgentCoreAgentRuntime_authorizer_privateEndpointOverrides(t *
 
 func testAccCheckAgentRuntimeDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 		for _, rs := range s.RootModule().Resources {
 			if rs.Type != "aws_bedrockagentcore_agent_runtime" {
 				continue
 			}
 
-			_, err := tfbedrockagentcore.FindAgentRuntimeByID(ctx, conn, rs.Primary.Attributes["agent_runtime_id"])
+			_, err := tfbedrockagentcorecontrol.FindAgentRuntimeByID(ctx, conn, rs.Primary.Attributes["agent_runtime_id"])
 			if retry.NotFound(err) {
 				continue
 			}
@@ -1652,9 +1652,9 @@ func testAccCheckAgentRuntimeExists(ctx context.Context, t *testing.T, n string,
 			return fmt.Errorf("Not found: %s", n)
 		}
 
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
-		resp, err := tfbedrockagentcore.FindAgentRuntimeByID(ctx, conn, rs.Primary.Attributes["agent_runtime_id"])
+		resp, err := tfbedrockagentcorecontrol.FindAgentRuntimeByID(ctx, conn, rs.Primary.Attributes["agent_runtime_id"])
 		if err != nil {
 			return err
 		}
@@ -1666,7 +1666,7 @@ func testAccCheckAgentRuntimeExists(ctx context.Context, t *testing.T, n string,
 }
 
 func testAccPreCheckAgentRuntimes(ctx context.Context, t *testing.T) {
-	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 	var input bedrockagentcorecontrol.ListAgentRuntimesInput
 

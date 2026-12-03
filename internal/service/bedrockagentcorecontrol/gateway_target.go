@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -1252,7 +1252,7 @@ func (r *gatewayTargetResource) Create(ctx context.Context, request resource.Cre
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	gatewayIdentifier := fwflex.StringValueFromFramework(ctx, data.GatewayIdentifier)
 	var input bedrockagentcorecontrol.CreateGatewayTargetInput
@@ -1316,7 +1316,7 @@ func (r *gatewayTargetResource) Read(ctx context.Context, request resource.ReadR
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	gatewayIdentifier, targetID := fwflex.StringValueFromFramework(ctx, data.GatewayIdentifier), fwflex.StringValueFromFramework(ctx, data.TargetID)
 	out, err := findGatewayTargetByTwoPartKey(ctx, conn, gatewayIdentifier, targetID)
@@ -1347,7 +1347,7 @@ func (r *gatewayTargetResource) Update(ctx context.Context, request resource.Upd
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	diff, d := fwflex.Diff(ctx, new, old)
 	smerr.AddEnrich(ctx, &response.Diagnostics, d)
@@ -1398,7 +1398,7 @@ func (r *gatewayTargetResource) Delete(ctx context.Context, request resource.Del
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	gatewayIdentifier, targetID := fwflex.StringValueFromFramework(ctx, data.GatewayIdentifier), fwflex.StringValueFromFramework(ctx, data.TargetID)
 	if err := deleteGatewayTarget(ctx, conn, gatewayIdentifier, targetID); err != nil {

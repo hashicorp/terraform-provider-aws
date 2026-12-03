@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore_test
+package bedrockagentcorecontrol_test
 
 import (
 	"context"
@@ -20,7 +20,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	tfknownvalue "github.com/hashicorp/terraform-provider-aws/internal/acctest/knownvalue"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfbedrockagentcore "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcore"
+	tfbedrockagentcorecontrol "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcorecontrol"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -36,7 +36,7 @@ func TestAccBedrockAgentCoreCodeInterpreter_basic(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckCodeInterpreters(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckCodeInterpreterDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -79,7 +79,7 @@ func TestAccBedrockAgentCoreCodeInterpreter_disappears(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckCodeInterpreters(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckCodeInterpreterDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -87,7 +87,7 @@ func TestAccBedrockAgentCoreCodeInterpreter_disappears(t *testing.T) {
 				Config: testAccCodeInterpreterConfig_basic(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckCodeInterpreterExists(ctx, t, resourceName, &codeinterpreter),
-					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcore.ResourceCodeInterpreter, resourceName),
+					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcorecontrol.ResourceCodeInterpreter, resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -115,7 +115,7 @@ func TestAccBedrockAgentCoreCodeInterpreter_certificates(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckCodeInterpreters(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckCodeInterpreterDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -162,7 +162,7 @@ func TestAccBedrockAgentCoreCodeInterpreter_full(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckCodeInterpreters(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckCodeInterpreterDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -190,14 +190,14 @@ func TestAccBedrockAgentCoreCodeInterpreter_full(t *testing.T) {
 
 func testAccCheckCodeInterpreterDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 		for _, rs := range s.RootModule().Resources {
 			if rs.Type != "aws_bedrockagentcore_code_interpreter" {
 				continue
 			}
 
-			_, err := tfbedrockagentcore.FindCodeInterpreterByID(ctx, conn, rs.Primary.Attributes["code_interpreter_id"])
+			_, err := tfbedrockagentcorecontrol.FindCodeInterpreterByID(ctx, conn, rs.Primary.Attributes["code_interpreter_id"])
 			if retry.NotFound(err) {
 				continue
 			}
@@ -220,9 +220,9 @@ func testAccCheckCodeInterpreterExists(ctx context.Context, t *testing.T, n stri
 			return fmt.Errorf("Not found: %s", n)
 		}
 
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
-		resp, err := tfbedrockagentcore.FindCodeInterpreterByID(ctx, conn, rs.Primary.Attributes["code_interpreter_id"])
+		resp, err := tfbedrockagentcorecontrol.FindCodeInterpreterByID(ctx, conn, rs.Primary.Attributes["code_interpreter_id"])
 		if err != nil {
 			return err
 		}
@@ -234,7 +234,7 @@ func testAccCheckCodeInterpreterExists(ctx context.Context, t *testing.T, n stri
 }
 
 func testAccPreCheckCodeInterpreters(ctx context.Context, t *testing.T) {
-	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 	input := bedrockagentcorecontrol.ListCodeInterpretersInput{}
 

@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -161,7 +161,7 @@ func (r *codeInterpreterResource) Create(ctx context.Context, request resource.C
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var input bedrockagentcorecontrol.CreateCodeInterpreterInput
 	smerr.AddEnrich(ctx, &response.Diagnostics, fwflex.Expand(ctx, data, &input))
@@ -221,7 +221,7 @@ func (r *codeInterpreterResource) Read(ctx context.Context, request resource.Rea
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	codeInterpreterID := fwflex.StringValueFromFramework(ctx, data.CodeInterpreterID)
 	out, err := findCodeInterpreterByID(ctx, conn, codeInterpreterID)
@@ -250,7 +250,7 @@ func (r *codeInterpreterResource) Delete(ctx context.Context, request resource.D
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	codeInterpreterID := fwflex.StringValueFromFramework(ctx, data.CodeInterpreterID)
 	input := bedrockagentcorecontrol.DeleteCodeInterpreterInput{

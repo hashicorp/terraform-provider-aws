@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -87,7 +87,7 @@ func (r *tokenVaultCMKResource) Create(ctx context.Context, request resource.Cre
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	tokenVaultID := fwflex.StringValueFromFramework(ctx, data.TokenVaultID)
 	var input bedrockagentcorecontrol.SetTokenVaultCMKInput
@@ -112,7 +112,7 @@ func (r *tokenVaultCMKResource) Read(ctx context.Context, request resource.ReadR
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	tokenVaultID := fwflex.StringValueFromFramework(ctx, data.TokenVaultID)
 	out, err := findTokenVaultByID(ctx, conn, tokenVaultID)
@@ -142,7 +142,7 @@ func (r *tokenVaultCMKResource) Update(ctx context.Context, request resource.Upd
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	diff, d := fwflex.Diff(ctx, new, old)
 	smerr.AddEnrich(ctx, &response.Diagnostics, d)

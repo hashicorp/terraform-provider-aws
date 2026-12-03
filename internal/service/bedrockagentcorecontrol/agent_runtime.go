@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -651,7 +651,7 @@ func (r *agentRuntimeResource) Create(ctx context.Context, request resource.Crea
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var input bedrockagentcorecontrol.CreateAgentRuntimeInput
 	smerr.AddEnrich(ctx, &response.Diagnostics, fwflex.Expand(ctx, data, &input, fwflex.WithFieldNamePrefix("AgentRuntime")))
@@ -735,7 +735,7 @@ func (r *agentRuntimeResource) Read(ctx context.Context, request resource.ReadRe
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	agentRuntimeID := fwflex.StringValueFromFramework(ctx, data.AgentRuntimeID)
 	out, err := findAgentRuntimeByID(ctx, conn, agentRuntimeID)
@@ -773,7 +773,7 @@ func (r *agentRuntimeResource) Update(ctx context.Context, request resource.Upda
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	diff, d := fwflex.Diff(ctx, new, old)
 	smerr.AddEnrich(ctx, &response.Diagnostics, d)
@@ -844,7 +844,7 @@ func (r *agentRuntimeResource) Delete(ctx context.Context, request resource.Dele
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	agentRuntimeID := fwflex.StringValueFromFramework(ctx, data.AgentRuntimeID)
 	input := bedrockagentcorecontrol.DeleteAgentRuntimeInput{

@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -338,7 +338,7 @@ func (r *evaluatorResource) Create(ctx context.Context, request resource.CreateR
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var input bedrockagentcorecontrol.CreateEvaluatorInput
 	smerr.AddEnrich(ctx, &response.Diagnostics, fwflex.Expand(ctx, data, &input))
@@ -396,7 +396,7 @@ func (r *evaluatorResource) Read(ctx context.Context, request resource.ReadReque
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	evaluatorID := fwflex.StringValueFromFramework(ctx, data.EvaluatorID)
 	out, err := findEvaluatorByID(ctx, conn, evaluatorID)
@@ -426,7 +426,7 @@ func (r *evaluatorResource) Update(ctx context.Context, request resource.UpdateR
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	diff, d := fwflex.Diff(ctx, new, old)
 	smerr.AddEnrich(ctx, &response.Diagnostics, d)
@@ -474,7 +474,7 @@ func (r *evaluatorResource) Delete(ctx context.Context, request resource.DeleteR
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	evaluatorID := fwflex.StringValueFromFramework(ctx, data.EvaluatorID)
 	input := bedrockagentcorecontrol.DeleteEvaluatorInput{

@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -548,7 +548,7 @@ func (r *oauth2CredentialProviderResource) Create(ctx context.Context, request r
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	// Get the effective client credentials.
 	clientCredentials, d := plan.writeOnlyCredentials(ctx)
@@ -617,7 +617,7 @@ func (r *oauth2CredentialProviderResource) Read(ctx context.Context, request res
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	name := fwflex.StringValueFromFramework(ctx, data.Name)
 	out, err := findOAuth2CredentialProviderByName(ctx, conn, name)
@@ -651,7 +651,7 @@ func (r *oauth2CredentialProviderResource) Update(ctx context.Context, request r
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	diff, d := fwflex.Diff(ctx, plan, state)
 	smerr.AddEnrich(ctx, &response.Diagnostics, d)
@@ -716,7 +716,7 @@ func (r *oauth2CredentialProviderResource) Delete(ctx context.Context, request r
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	const (
 		conflictTimeout = 2 * time.Minute

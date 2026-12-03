@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -144,7 +144,7 @@ func (r *apiKeyCredentialProviderResource) Create(ctx context.Context, request r
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	name := fwflex.StringValueFromFramework(ctx, plan.Name)
 	var input bedrockagentcorecontrol.CreateApiKeyCredentialProviderInput
@@ -182,7 +182,7 @@ func (r *apiKeyCredentialProviderResource) Read(ctx context.Context, request res
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	name := fwflex.StringValueFromFramework(ctx, data.Name)
 	out, err := findAPIKeyCredentialProviderByName(ctx, conn, name)
@@ -213,7 +213,7 @@ func (r *apiKeyCredentialProviderResource) Update(ctx context.Context, request r
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	diff, d := fwflex.Diff(ctx, plan, state)
 	smerr.AddEnrich(ctx, &response.Diagnostics, d)
@@ -251,7 +251,7 @@ func (r *apiKeyCredentialProviderResource) Delete(ctx context.Context, request r
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	name := fwflex.StringValueFromFramework(ctx, data.Name)
 	input := bedrockagentcorecontrol.DeleteApiKeyCredentialProviderInput{

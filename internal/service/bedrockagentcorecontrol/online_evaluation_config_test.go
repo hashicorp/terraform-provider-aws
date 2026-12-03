@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore_test
+package bedrockagentcorecontrol_test
 
 import (
 	"context"
@@ -21,12 +21,12 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	tfknownvalue "github.com/hashicorp/terraform-provider-aws/internal/acctest/knownvalue"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfbedrockagentcore "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcore"
+	tfbedrockagentcorecontrol "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcorecontrol"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 func init() {
-	acctest.RegisterServiceErrorCheckFunc(names.BedrockAgentCoreServiceID, testAccErrorCheckSkip)
+	acctest.RegisterServiceErrorCheckFunc(names.BedrockAgentCoreControlServiceID, testAccErrorCheckSkip)
 }
 
 func testAccErrorCheckSkip(t *testing.T) resource.ErrorCheckFunc {
@@ -62,7 +62,7 @@ func TestAccBedrockAgentCoreOnlineEvaluationConfig_basic(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckOnlineEvaluationConfig(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckOnlineEvaluationConfigDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -116,7 +116,7 @@ func TestAccBedrockAgentCoreOnlineEvaluationConfig_disappears(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckOnlineEvaluationConfig(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckOnlineEvaluationConfigDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -127,7 +127,7 @@ func TestAccBedrockAgentCoreOnlineEvaluationConfig_disappears(t *testing.T) {
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckOnlineEvaluationConfigExists(ctx, t, resourceName, &v),
-					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcore.ResourceOnlineEvaluationConfig, resourceName),
+					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcorecontrol.ResourceOnlineEvaluationConfig, resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -155,7 +155,7 @@ func TestAccBedrockAgentCoreOnlineEvaluationConfig_update(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckOnlineEvaluationConfig(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckOnlineEvaluationConfigDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -203,7 +203,7 @@ func TestAccBedrockAgentCoreOnlineEvaluationConfig_executionStatus(t *testing.T)
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckOnlineEvaluationConfig(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckOnlineEvaluationConfigDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -260,7 +260,7 @@ func TestAccBedrockAgentCoreOnlineEvaluationConfig_filters(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckOnlineEvaluationConfig(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckOnlineEvaluationConfigDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -284,14 +284,14 @@ func TestAccBedrockAgentCoreOnlineEvaluationConfig_filters(t *testing.T) {
 
 func testAccCheckOnlineEvaluationConfigDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 		for _, rs := range s.RootModule().Resources {
 			if rs.Type != "aws_bedrockagentcore_online_evaluation_config" {
 				continue
 			}
 
-			_, err := tfbedrockagentcore.FindOnlineEvaluationConfigByID(ctx, conn, rs.Primary.Attributes["online_evaluation_config_id"])
+			_, err := tfbedrockagentcorecontrol.FindOnlineEvaluationConfigByID(ctx, conn, rs.Primary.Attributes["online_evaluation_config_id"])
 			if retry.NotFound(err) {
 				continue
 			}
@@ -314,9 +314,9 @@ func testAccCheckOnlineEvaluationConfigExists(ctx context.Context, t *testing.T,
 			return fmt.Errorf("Not found: %s", n)
 		}
 
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
-		resp, err := tfbedrockagentcore.FindOnlineEvaluationConfigByID(ctx, conn, rs.Primary.Attributes["online_evaluation_config_id"])
+		resp, err := tfbedrockagentcorecontrol.FindOnlineEvaluationConfigByID(ctx, conn, rs.Primary.Attributes["online_evaluation_config_id"])
 		if err != nil {
 			return err
 		}
@@ -328,7 +328,7 @@ func testAccCheckOnlineEvaluationConfigExists(ctx context.Context, t *testing.T,
 }
 
 func testAccPreCheckOnlineEvaluationConfig(ctx context.Context, t *testing.T) {
-	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 	input := bedrockagentcorecontrol.ListOnlineEvaluationConfigsInput{}
 

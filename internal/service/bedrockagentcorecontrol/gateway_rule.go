@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -422,7 +422,7 @@ func (r *gatewayRuleResource) Create(ctx context.Context, request resource.Creat
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	gatewayIdentifier := fwflex.StringValueFromFramework(ctx, data.GatewayIdentifier)
 	var input bedrockagentcorecontrol.CreateGatewayRuleInput
@@ -471,7 +471,7 @@ func (r *gatewayRuleResource) Read(ctx context.Context, request resource.ReadReq
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	gatewayIdentifier, ruleID := fwflex.StringValueFromFramework(ctx, data.GatewayIdentifier), fwflex.StringValueFromFramework(ctx, data.RuleID)
 	out, err := findGatewayRuleByTwoPartKey(ctx, conn, gatewayIdentifier, ruleID)
@@ -501,7 +501,7 @@ func (r *gatewayRuleResource) Update(ctx context.Context, request resource.Updat
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	diff, d := fwflex.Diff(ctx, plan, state)
 	smerr.AddEnrich(ctx, &response.Diagnostics, d)
@@ -551,7 +551,7 @@ func (r *gatewayRuleResource) Delete(ctx context.Context, request resource.Delet
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	gatewayIdentifier, ruleID := fwflex.StringValueFromFramework(ctx, data.GatewayIdentifier), fwflex.StringValueFromFramework(ctx, data.RuleID)
 	input := bedrockagentcorecontrol.DeleteGatewayRuleInput{

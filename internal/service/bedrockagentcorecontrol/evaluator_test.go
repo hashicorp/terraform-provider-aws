@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore_test
+package bedrockagentcorecontrol_test
 
 import (
 	"context"
@@ -20,7 +20,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	tfknownvalue "github.com/hashicorp/terraform-provider-aws/internal/acctest/knownvalue"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfbedrockagentcore "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcore"
+	tfbedrockagentcorecontrol "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcorecontrol"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -35,7 +35,7 @@ func TestAccBedrockAgentCoreEvaluator_basic(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckEvaluators(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckEvaluatorDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -94,7 +94,7 @@ func TestAccBedrockAgentCoreEvaluator_disappears(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckEvaluators(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckEvaluatorDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -102,7 +102,7 @@ func TestAccBedrockAgentCoreEvaluator_disappears(t *testing.T) {
 				Config: testAccEvaluatorConfig_basic(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckEvaluatorExists(ctx, t, resourceName),
-					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcore.ResourceEvaluator, resourceName),
+					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcorecontrol.ResourceEvaluator, resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -129,7 +129,7 @@ func TestAccBedrockAgentCoreEvaluator_description(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckEvaluators(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckEvaluatorDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -171,7 +171,7 @@ func TestAccBedrockAgentCoreEvaluator_categorical(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckEvaluators(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckEvaluatorDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -219,7 +219,7 @@ func TestAccBedrockAgentCoreEvaluator_inferenceConfig(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckEvaluators(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckEvaluatorDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -262,7 +262,7 @@ func TestAccBedrockAgentCoreEvaluator_codeBased(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckEvaluators(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckEvaluatorDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -298,7 +298,7 @@ func TestAccBedrockAgentCoreEvaluator_kmsKey(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckEvaluators(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckEvaluatorDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -348,7 +348,7 @@ func TestAccBedrockAgentCoreEvaluator_additionalModelRequestFields(t *testing.T)
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckEvaluators(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckEvaluatorDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -374,14 +374,14 @@ func TestAccBedrockAgentCoreEvaluator_additionalModelRequestFields(t *testing.T)
 
 func testAccCheckEvaluatorDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 		for _, rs := range s.RootModule().Resources {
 			if rs.Type != "aws_bedrockagentcore_evaluator" {
 				continue
 			}
 
-			_, err := tfbedrockagentcore.FindEvaluatorByID(ctx, conn, rs.Primary.Attributes["evaluator_id"])
+			_, err := tfbedrockagentcorecontrol.FindEvaluatorByID(ctx, conn, rs.Primary.Attributes["evaluator_id"])
 			if retry.NotFound(err) {
 				continue
 			}
@@ -404,15 +404,15 @@ func testAccCheckEvaluatorExists(ctx context.Context, t *testing.T, n string) re
 			return fmt.Errorf("Not found: %s", n)
 		}
 
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
-		_, err := tfbedrockagentcore.FindEvaluatorByID(ctx, conn, rs.Primary.Attributes["evaluator_id"])
+		_, err := tfbedrockagentcorecontrol.FindEvaluatorByID(ctx, conn, rs.Primary.Attributes["evaluator_id"])
 		return err
 	}
 }
 
 func testAccPreCheckEvaluators(ctx context.Context, t *testing.T) {
-	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+	conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 	input := bedrockagentcorecontrol.ListEvaluatorsInput{}
 

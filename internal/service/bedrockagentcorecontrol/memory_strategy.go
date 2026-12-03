@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -632,7 +632,7 @@ func (r *resourceMemoryStrategy) Schema(ctx context.Context, request resource.Sc
 }
 
 func (r *resourceMemoryStrategy) Create(ctx context.Context, request resource.CreateRequest, response *resource.CreateResponse) {
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var config, plan memoryStrategyResourceModel
 	smerr.AddEnrich(ctx, &response.Diagnostics, request.Config.Get(ctx, &config))
@@ -727,7 +727,7 @@ func (r *resourceMemoryStrategy) Create(ctx context.Context, request resource.Cr
 }
 
 func (r *resourceMemoryStrategy) Read(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var state memoryStrategyResourceModel
 	smerr.AddEnrich(ctx, &response.Diagnostics, request.State.Get(ctx, &state))
@@ -820,7 +820,7 @@ func (r *resourceMemoryStrategy) Read(ctx context.Context, request resource.Read
 }
 
 func (r *resourceMemoryStrategy) Update(ctx context.Context, request resource.UpdateRequest, response *resource.UpdateResponse) {
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var config, plan, state memoryStrategyResourceModel
 	smerr.AddEnrich(ctx, &response.Diagnostics, request.Config.Get(ctx, &config))
@@ -911,7 +911,7 @@ func (r *resourceMemoryStrategy) Update(ctx context.Context, request resource.Up
 }
 
 func (r *resourceMemoryStrategy) Delete(ctx context.Context, request resource.DeleteRequest, response *resource.DeleteResponse) {
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var state memoryStrategyResourceModel
 	smerr.AddEnrich(ctx, &response.Diagnostics, request.State.Get(ctx, &state))

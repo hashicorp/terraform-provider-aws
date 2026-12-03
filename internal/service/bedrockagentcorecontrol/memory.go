@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -210,7 +210,7 @@ func (r *memoryResource) Create(ctx context.Context, request resource.CreateRequ
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var input bedrockagentcorecontrol.CreateMemoryInput
 	smerr.AddEnrich(ctx, &response.Diagnostics, fwflex.Expand(ctx, data, &input))
@@ -278,7 +278,7 @@ func (r *memoryResource) Read(ctx context.Context, request resource.ReadRequest,
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	memoryID := fwflex.StringValueFromFramework(ctx, data.ID)
 	out, err := findMemoryByID(ctx, conn, memoryID)
@@ -308,7 +308,7 @@ func (r *memoryResource) Update(ctx context.Context, request resource.UpdateRequ
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	diff, d := fwflex.Diff(ctx, new, old)
 	smerr.AddEnrich(ctx, &response.Diagnostics, d)
@@ -390,7 +390,7 @@ func (r *memoryResource) Delete(ctx context.Context, request resource.DeleteRequ
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	memoryID := fwflex.StringValueFromFramework(ctx, data.ID)
 	input := bedrockagentcorecontrol.DeleteMemoryInput{

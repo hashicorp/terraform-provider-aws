@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore_test
+package bedrockagentcorecontrol_test
 
 import (
 	"context"
@@ -26,7 +26,7 @@ import (
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfbedrockagentcore "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcore"
+	tfbedrockagentcorecontrol "github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcorecontrol"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -37,21 +37,21 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 
 	testCases := []struct {
 		name     string
-		model    tfbedrockagentcore.MemoryStrategyResourceModel
+		model    tfbedrockagentcorecontrol.MemoryStrategyResourceModel
 		expected awstypes.MemoryStrategyInput
 	}{
 		{
 			name: "basic summarization",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("summarization_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeSummarization),
 			},
 			expected: &awstypes.MemoryStrategyInputMemberSummaryMemoryStrategy{
@@ -63,16 +63,16 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 		},
 		{
 			name: "basic summarization with description",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:             types.StringValue("description_001"),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("summarization_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeSummarization),
 			},
 			expected: &awstypes.MemoryStrategyInputMemberSummaryMemoryStrategy{
@@ -85,22 +85,22 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 		},
 		{
 			name: "basic summarization with memory_record_schema",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:            types.StringNull(),
 				MemoryExecutionRoleARN: fwtypes.ARNNull(),
 				MemoryID:               types.StringValue("memory_001"),
-				MemoryRecordSchema: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.MemoryRecordSchemaModel{
-					MetadataSchema: fwtypes.NewListNestedObjectValueOfSliceMust(ctx, []*tfbedrockagentcore.MetadataSchemaEntryModel{
+				MemoryRecordSchema: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.MemoryRecordSchemaModel{
+					MetadataSchema: fwtypes.NewListNestedObjectValueOfSliceMust(ctx, []*tfbedrockagentcorecontrol.MetadataSchemaEntryModel{
 						{
-							ExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.ExtractionConfigModel{
-								LLMExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.LLMExtractionConfigModel{
+							ExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.ExtractionConfigModel{
+								LLMExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.LLMExtractionConfigModel{
 									Definition:               types.StringValue("Issue priority level based on customer impact. Values range from critical (most severe) to low (least severe)."),
 									LLMExtractionInstruction: types.StringValue("LATEST_VALUE"),
-									Validation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.ValidationModel{
-										NumberValidation:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.NumberValidationModel](ctx),
-										StringListValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.StringListValidationModel](ctx),
-										StringValidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.StringValidationModel{
+									Validation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.ValidationModel{
+										NumberValidation:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.NumberValidationModel](ctx),
+										StringListValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.StringListValidationModel](ctx),
+										StringValidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.StringValidationModel{
 											AllowedValues: fwflex.FlattenFrameworkStringValueListOfString(ctx, []string{"critical", "high", "medium", "low"}),
 										}),
 									}),
@@ -115,7 +115,7 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 				Name:                    types.StringValue("summarization_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeSummarization),
 			},
 			expected: &awstypes.MemoryStrategyInputMemberSummaryMemoryStrategy{
@@ -146,16 +146,16 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 		},
 		{
 			name: "basic semantic",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("semantic_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeSemantic),
 			},
 			expected: &awstypes.MemoryStrategyInputMemberSemanticMemoryStrategy{
@@ -167,15 +167,15 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 		},
 		{
 			name: "basic semantic with memory_record_schema",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:            types.StringNull(),
 				MemoryExecutionRoleARN: fwtypes.ARNNull(),
 				MemoryID:               types.StringValue("memory_001"),
-				MemoryRecordSchema: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.MemoryRecordSchemaModel{
-					MetadataSchema: fwtypes.NewListNestedObjectValueOfSliceMust(ctx, []*tfbedrockagentcore.MetadataSchemaEntryModel{
+				MemoryRecordSchema: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.MemoryRecordSchemaModel{
+					MetadataSchema: fwtypes.NewListNestedObjectValueOfSliceMust(ctx, []*tfbedrockagentcorecontrol.MetadataSchemaEntryModel{
 						{
-							ExtractionConfig: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.ExtractionConfigModel](ctx),
+							ExtractionConfig: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.ExtractionConfigModel](ctx),
 							ExtractionType:   fwtypes.StringEnumValue(awstypes.ExtractionTypeStrictlyConsistent),
 							Key:              types.StringValue("key_001"),
 							Type:             fwtypes.StringEnumNull[awstypes.MetadataValueType](),
@@ -185,7 +185,7 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 				Name:                    types.StringValue("semantic_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeSemantic),
 			},
 			expected: &awstypes.MemoryStrategyInputMemberSemanticMemoryStrategy{
@@ -205,16 +205,16 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 		},
 		{
 			name: "basic user preference",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("user_preference_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeUserPreference),
 			},
 			expected: &awstypes.MemoryStrategyInputMemberUserPreferenceMemoryStrategy{
@@ -226,16 +226,16 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 		},
 		{
 			name: "basic episodic",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:            types.StringNull(),
 				MemoryExecutionRoleARN: fwtypes.ARNNull(),
 				MemoryID:               types.StringValue("memory_001"),
-				MemoryRecordSchema:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                   types.StringValue("episodic_builtin_001"),
 				Namespaces:             fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:     fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.EpisodicReflectionConfigurationModel{
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel{
 					NamespaceTemplates: fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
 				}),
 				Type: fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeEpisodic),
@@ -252,25 +252,25 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 		},
 		{
 			name: "summarization override",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Consolidate</task>"),
 						ModelID:        types.StringValue("us.amazon.nova-2-lite-v1:0"),
 					}),
-					Extraction:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					Extraction:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeSummaryOverride),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("summarization_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 			expected: &awstypes.MemoryStrategyInputMemberCustomMemoryStrategy{
@@ -290,28 +290,28 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 		},
 		{
 			name: "semantic override",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Consolidate</task>"),
 						ModelID:        types.StringValue("us.amazon.nova-2-lite-v1:0"),
 					}),
-					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Extract</task>"),
 						ModelID:        types.StringValue("amazon.nova-lite-v1:0"),
 					}),
-					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeSemanticOverride),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("semantic_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 			expected: &awstypes.MemoryStrategyInputMemberCustomMemoryStrategy{
@@ -335,28 +335,28 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 		},
 		{
 			name: "user preference override",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Consolidate</task>"),
 						ModelID:        types.StringValue("us.amazon.nova-2-lite-v1:0"),
 					}),
-					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Extract</task>"),
 						ModelID:        types.StringValue("amazon.nova-lite-v1:0"),
 					}),
-					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeUserPreferenceOverride),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("user_preference_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 			expected: &awstypes.MemoryStrategyInputMemberCustomMemoryStrategy{
@@ -380,22 +380,22 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 		},
 		{
 			name: "episodic override",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Consolidate</task>"),
 						ModelID:        types.StringValue("us.amazon.nova-2-lite-v1:0"),
 					}),
-					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Extract</task>"),
 						ModelID:        types.StringValue("amazon.nova-lite-v1:0"),
 					}),
-					Reflection: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel{
+					Reflection: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel{
 						AppendToPrompt:     types.StringValue("<task>Reflect</task>"),
 						ModelID:            types.StringValue("us.amazon.nova-micro-v1:0"),
 						NamespaceTemplates: fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
 					}),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeEpisodicOverride),
 				}),
 				Description:             types.StringNull(),
@@ -404,7 +404,7 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 				Name:                    types.StringValue("episodic_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 			expected: &awstypes.MemoryStrategyInputMemberCustomMemoryStrategy{
@@ -433,30 +433,30 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 		},
 		{
 			name: "self-managed",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Extraction:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Reflection:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.SelfManagedConfigurationModel{
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Extraction:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Reflection:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.SelfManagedConfigurationModel{
 						HistoricalContextWindowSize: types.Int32Value(4),
-						InvocationConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.InvocationConfigurationModel{
+						InvocationConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.InvocationConfigurationModel{
 							PayloadDeliveryBucketName: types.StringValue("bucket001"),
 							TopicARN:                  fwtypes.ARNValue("arn:aws:sns:us-east-1:123456789012:memory_001"), //lintignore:AWSAT003,AWSAT005
 						}),
-						TriggerConditions:       fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.TriggerConditionsModel](ctx),
-						TriggerConditionsActual: fwtypes.NewListNestedObjectValueOfUnknown[tfbedrockagentcore.TriggerConditionsModel](ctx),
+						TriggerConditions:       fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.TriggerConditionsModel](ctx),
+						TriggerConditionsActual: fwtypes.NewListNestedObjectValueOfUnknown[tfbedrockagentcorecontrol.TriggerConditionsModel](ctx),
 					}),
 					Type: fwtypes.StringEnumValue(awstypes.OverrideTypeSelfManaged),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("self_managed_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwtypes.NewSetValueOfNull[types.String](ctx),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 			expected: &awstypes.MemoryStrategyInputMemberCustomMemoryStrategy{
@@ -476,38 +476,38 @@ func TestMemoryStrategyResourceModelExpandOnCreate(t *testing.T) {
 		},
 		{
 			name: "self-managed with trigger_conditions",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Extraction:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Reflection:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.SelfManagedConfigurationModel{
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Extraction:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Reflection:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.SelfManagedConfigurationModel{
 						HistoricalContextWindowSize: types.Int32Value(4),
-						InvocationConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.InvocationConfigurationModel{
+						InvocationConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.InvocationConfigurationModel{
 							PayloadDeliveryBucketName: types.StringValue("bucket001"),
 							TopicARN:                  fwtypes.ARNValue("arn:aws:sns:us-east-1:123456789012:memory_001"), //lintignore:AWSAT003,AWSAT005
 						}),
-						TriggerConditions: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.TriggerConditionsModel{
-							MessageBasedTrigger: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.MessageBasedTriggerModel{
+						TriggerConditions: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.TriggerConditionsModel{
+							MessageBasedTrigger: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.MessageBasedTriggerModel{
 								MessageCount: types.Int32Value(10),
 							}),
-							TimeBasedTrigger: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.TimeBasedTriggerModel](ctx),
-							TokenBasedTrigger: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.TokenBasedTriggerModel{
+							TimeBasedTrigger: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.TimeBasedTriggerModel](ctx),
+							TokenBasedTrigger: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.TokenBasedTriggerModel{
 								TokenCount: types.Int32Value(100),
 							}),
 						}),
-						TriggerConditionsActual: fwtypes.NewListNestedObjectValueOfUnknown[tfbedrockagentcore.TriggerConditionsModel](ctx),
+						TriggerConditionsActual: fwtypes.NewListNestedObjectValueOfUnknown[tfbedrockagentcorecontrol.TriggerConditionsModel](ctx),
 					}),
 					Type: fwtypes.StringEnumValue(awstypes.OverrideTypeSelfManaged),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("self_managed_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwtypes.NewSetValueOfNull[types.String](ctx),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 			expected: &awstypes.MemoryStrategyInputMemberCustomMemoryStrategy{
@@ -614,21 +614,21 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 
 	testCases := []struct {
 		name     string
-		model    tfbedrockagentcore.MemoryStrategyResourceModel
+		model    tfbedrockagentcorecontrol.MemoryStrategyResourceModel
 		expected awstypes.ModifyMemoryStrategyInput
 	}{
 		{
 			name: "basic summarization",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("summarization_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeSummarization),
 			},
 			expected: awstypes.ModifyMemoryStrategyInput{
@@ -637,16 +637,16 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 		},
 		{
 			name: "basic summarization with description",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:             types.StringValue("description_001"),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("summarization_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeSummarization),
 			},
 			expected: awstypes.ModifyMemoryStrategyInput{
@@ -656,16 +656,16 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 		},
 		{
 			name: "basic semantic",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("semantic_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeSemantic),
 			},
 			expected: awstypes.ModifyMemoryStrategyInput{
@@ -674,16 +674,16 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 		},
 		{
 			name: "basic semantic with description",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:             types.StringValue("description_001"),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("semantic_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeSemantic),
 			},
 			expected: awstypes.ModifyMemoryStrategyInput{
@@ -693,16 +693,16 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 		},
 		{
 			name: "basic user preference",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("user_preference_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeUserPreference),
 			},
 			expected: awstypes.ModifyMemoryStrategyInput{
@@ -711,16 +711,16 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 		},
 		{
 			name: "basic user preference with description",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:             types.StringValue("description_001"),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("user_preference_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeUserPreference),
 			},
 			expected: awstypes.ModifyMemoryStrategyInput{
@@ -730,25 +730,25 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 		},
 		{
 			name: "basic user preference with memory_record_schema",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:            types.StringNull(),
 				MemoryExecutionRoleARN: fwtypes.ARNNull(),
 				MemoryID:               types.StringValue("memory_001"),
-				MemoryRecordSchema: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.MemoryRecordSchemaModel{
-					MetadataSchema: fwtypes.NewListNestedObjectValueOfSliceMust(ctx, []*tfbedrockagentcore.MetadataSchemaEntryModel{
+				MemoryRecordSchema: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.MemoryRecordSchemaModel{
+					MetadataSchema: fwtypes.NewListNestedObjectValueOfSliceMust(ctx, []*tfbedrockagentcorecontrol.MetadataSchemaEntryModel{
 						{
-							ExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.ExtractionConfigModel{
-								LLMExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.LLMExtractionConfigModel{
+							ExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.ExtractionConfigModel{
+								LLMExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.LLMExtractionConfigModel{
 									Definition:               types.StringValue("Support ranking."),
 									LLMExtractionInstruction: types.StringValue("LATEST_VALUE"),
-									Validation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.ValidationModel{
-										NumberValidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.NumberValidationModel{
+									Validation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.ValidationModel{
+										NumberValidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.NumberValidationModel{
 											MinValue: types.Float64Value(1.0),
 											MaxValue: types.Float64Value(5.0),
 										}),
-										StringListValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.StringListValidationModel](ctx),
-										StringValidation:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.StringValidationModel](ctx),
+										StringListValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.StringListValidationModel](ctx),
+										StringValidation:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.StringValidationModel](ctx),
 									}),
 								}),
 							}),
@@ -757,17 +757,17 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 							Type:           fwtypes.StringEnumValue(awstypes.MetadataValueTypeNumber),
 						},
 						{
-							ExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.ExtractionConfigModel{
-								LLMExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.LLMExtractionConfigModel{
+							ExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.ExtractionConfigModel{
+								LLMExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.LLMExtractionConfigModel{
 									Definition:               types.StringValue("Support vibes."),
 									LLMExtractionInstruction: types.StringValue("LATEST_VALUE"),
-									Validation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.ValidationModel{
-										NumberValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.NumberValidationModel](ctx),
-										StringListValidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.StringListValidationModel{
+									Validation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.ValidationModel{
+										NumberValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.NumberValidationModel](ctx),
+										StringListValidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.StringListValidationModel{
 											AllowedValues: fwflex.FlattenFrameworkStringValueListOfString(ctx, []string{"cool", "creepy", "hot"}),
 											MaxItems:      types.Int32Value(2),
 										}),
-										StringValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.StringValidationModel](ctx),
+										StringValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.StringValidationModel](ctx),
 									}),
 								}),
 							}),
@@ -780,7 +780,7 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 				Name:                    types.StringValue("user_preference_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeUserPreference),
 			},
 			expected: awstypes.ModifyMemoryStrategyInput{
@@ -825,16 +825,16 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 		},
 		{
 			name: "basic episodic",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:            types.StringNull(),
 				MemoryExecutionRoleARN: fwtypes.ARNNull(),
 				MemoryID:               types.StringValue("memory_001"),
-				MemoryRecordSchema:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                   types.StringValue("episodic_builtin_001"),
 				Namespaces:             fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:     fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.EpisodicReflectionConfigurationModel{
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel{
 					NamespaceTemplates: fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
 				}),
 				Type: fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeEpisodic),
@@ -852,16 +852,16 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 		},
 		{
 			name: "basic episodic with description",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:            types.StringValue("description_001"),
 				MemoryExecutionRoleARN: fwtypes.ARNNull(),
 				MemoryID:               types.StringValue("memory_001"),
-				MemoryRecordSchema:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                   types.StringValue("episodic_builtin_001"),
 				Namespaces:             fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:     fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.EpisodicReflectionConfigurationModel{
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel{
 					NamespaceTemplates: fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
 				}),
 				Type: fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeEpisodic),
@@ -880,25 +880,25 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 		},
 		{
 			name: "summarization override",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Consolidate</task>"),
 						ModelID:        types.StringValue("us.amazon.nova-2-lite-v1:0"),
 					}),
-					Extraction:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					Extraction:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeSummaryOverride),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("summarization_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 			expected: awstypes.ModifyMemoryStrategyInput{
@@ -917,28 +917,28 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 		},
 		{
 			name: "semantic override",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Consolidate</task>"),
 						ModelID:        types.StringValue("us.amazon.nova-2-lite-v1:0"),
 					}),
-					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Extract</task>"),
 						ModelID:        types.StringValue("amazon.nova-lite-v1:0"),
 					}),
-					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeSemanticOverride),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("semantic_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 			expected: awstypes.ModifyMemoryStrategyInput{
@@ -965,28 +965,28 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 		},
 		{
 			name: "user preference override",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Consolidate</task>"),
 						ModelID:        types.StringValue("us.amazon.nova-2-lite-v1:0"),
 					}),
-					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Extract</task>"),
 						ModelID:        types.StringValue("amazon.nova-lite-v1:0"),
 					}),
-					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeUserPreferenceOverride),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("user_preference_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 			expected: awstypes.ModifyMemoryStrategyInput{
@@ -1013,32 +1013,32 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 		},
 		{
 			name: "episodic override",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Consolidate</task>"),
 						ModelID:        types.StringValue("us.amazon.nova-2-lite-v1:0"),
 					}),
-					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Extract</task>"),
 						ModelID:        types.StringValue("amazon.nova-lite-v1:0"),
 					}),
-					Reflection: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel{
+					Reflection: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel{
 						AppendToPrompt:     types.StringValue("<task>Reflect</task>"),
 						ModelID:            types.StringValue("us.amazon.nova-micro-v1:0"),
 						NamespaceTemplates: fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
 					}),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeEpisodicOverride),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("episodic_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 			expected: awstypes.ModifyMemoryStrategyInput{
@@ -1074,30 +1074,30 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 		},
 		{
 			name: "self-managed",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Extraction:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Reflection:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.SelfManagedConfigurationModel{
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Extraction:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Reflection:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.SelfManagedConfigurationModel{
 						HistoricalContextWindowSize: types.Int32Value(4),
-						InvocationConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.InvocationConfigurationModel{
+						InvocationConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.InvocationConfigurationModel{
 							PayloadDeliveryBucketName: types.StringValue("bucket001"),
 							TopicARN:                  fwtypes.ARNValue("arn:aws:sns:us-east-1:123456789012:memory_001"), //lintignore:AWSAT003,AWSAT005
 						}),
-						TriggerConditions:       fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.TriggerConditionsModel](ctx),
-						TriggerConditionsActual: fwtypes.NewListNestedObjectValueOfUnknown[tfbedrockagentcore.TriggerConditionsModel](ctx),
+						TriggerConditions:       fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.TriggerConditionsModel](ctx),
+						TriggerConditionsActual: fwtypes.NewListNestedObjectValueOfUnknown[tfbedrockagentcorecontrol.TriggerConditionsModel](ctx),
 					}),
 					Type: fwtypes.StringEnumValue(awstypes.OverrideTypeSelfManaged),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("self_managed_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwtypes.NewSetValueOfNull[types.String](ctx),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 			expected: awstypes.ModifyMemoryStrategyInput{
@@ -1114,38 +1114,38 @@ func TestMemoryStrategyResourceModelExpandOnUpdate(t *testing.T) {
 		},
 		{
 			name: "self-managed with trigger_conditions",
-			model: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Extraction:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Reflection:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.SelfManagedConfigurationModel{
+			model: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Extraction:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Reflection:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.SelfManagedConfigurationModel{
 						HistoricalContextWindowSize: types.Int32Value(4),
-						InvocationConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.InvocationConfigurationModel{
+						InvocationConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.InvocationConfigurationModel{
 							PayloadDeliveryBucketName: types.StringValue("bucket001"),
 							TopicARN:                  fwtypes.ARNValue("arn:aws:sns:us-east-1:123456789012:memory_001"), //lintignore:AWSAT003,AWSAT005
 						}),
-						TriggerConditions: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.TriggerConditionsModel{
-							MessageBasedTrigger: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.MessageBasedTriggerModel{
+						TriggerConditions: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.TriggerConditionsModel{
+							MessageBasedTrigger: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.MessageBasedTriggerModel{
 								MessageCount: types.Int32Value(10),
 							}),
-							TimeBasedTrigger: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.TimeBasedTriggerModel{
+							TimeBasedTrigger: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.TimeBasedTriggerModel{
 								IdleSessionTimeout: types.Int32Value(600),
 							}),
-							TokenBasedTrigger: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.TokenBasedTriggerModel](ctx),
+							TokenBasedTrigger: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.TokenBasedTriggerModel](ctx),
 						}),
-						TriggerConditionsActual: fwtypes.NewListNestedObjectValueOfUnknown[tfbedrockagentcore.TriggerConditionsModel](ctx),
+						TriggerConditionsActual: fwtypes.NewListNestedObjectValueOfUnknown[tfbedrockagentcorecontrol.TriggerConditionsModel](ctx),
 					}),
 					Type: fwtypes.StringEnumValue(awstypes.OverrideTypeSelfManaged),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringValue("memory_001"),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				Name:                    types.StringValue("self_managed_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwtypes.NewSetValueOfNull[types.String](ctx),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 			expected: awstypes.ModifyMemoryStrategyInput{
@@ -1245,7 +1245,7 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 	testCases := []struct {
 		name     string
 		input    awstypes.MemoryStrategy
-		expected tfbedrockagentcore.MemoryStrategyResourceModel
+		expected tfbedrockagentcorecontrol.MemoryStrategyResourceModel
 	}{
 		{
 			name: "basic summarization",
@@ -1255,17 +1255,17 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId:         aws.String("summarization_builtin_001-YJnphM84r5"),
 				Type:               awstypes.MemoryStrategyTypeSummarization,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringNull(),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				MemoryStrategyID:        types.StringValue("summarization_builtin_001-YJnphM84r5"),
 				Name:                    types.StringValue("summarization_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeSummarization),
 			},
 		},
@@ -1278,17 +1278,17 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId:         aws.String("summarization_builtin_001-YJnphM84r5"),
 				Type:               awstypes.MemoryStrategyTypeSummarization,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:             types.StringValue("description_001"),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringNull(),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				MemoryStrategyID:        types.StringValue("summarization_builtin_001-YJnphM84r5"),
 				Name:                    types.StringValue("summarization_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeSummarization),
 			},
 		},
@@ -1300,17 +1300,17 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId:         aws.String("semantic_builtin_001-YJnphM84r5"),
 				Type:               awstypes.MemoryStrategyTypeSemantic,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringNull(),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				MemoryStrategyID:        types.StringValue("semantic_builtin_001-YJnphM84r5"),
 				Name:                    types.StringValue("semantic_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeSemantic),
 			},
 		},
@@ -1322,17 +1322,17 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId:         aws.String("user_preference_builtin_001-YJnphM84r5"),
 				Type:               awstypes.MemoryStrategyTypeUserPreference,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:           fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringNull(),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				MemoryStrategyID:        types.StringValue("user_preference_builtin_001-YJnphM84r5"),
 				Name:                    types.StringValue("user_preference_builtin_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeUserPreference),
 			},
 		},
@@ -1352,17 +1352,17 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId:         aws.String("episodic_builtin_001-Qw47TlFGX5"),
 				Type:               awstypes.MemoryStrategyTypeEpisodic,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:            types.StringNull(),
 				MemoryExecutionRoleARN: fwtypes.ARNNull(),
 				MemoryID:               types.StringNull(),
-				MemoryRecordSchema:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				MemoryStrategyID:       types.StringValue("episodic_builtin_001-Qw47TlFGX5"),
 				Name:                   types.StringValue("episodic_builtin_001"),
 				Namespaces:             fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:     fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.EpisodicReflectionConfigurationModel{
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel{
 					NamespaceTemplates: fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
 				}),
 				Type: fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeEpisodic),
@@ -1435,22 +1435,22 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId:         aws.String("episodic_builtin_001-Qw47TlFGX5"),
 				Type:               awstypes.MemoryStrategyTypeEpisodic,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.CustomConfigurationModel](ctx),
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration:          fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.CustomConfigurationModel](ctx),
 				Description:            types.StringNull(),
 				MemoryExecutionRoleARN: fwtypes.ARNNull(),
 				MemoryID:               types.StringNull(),
-				MemoryRecordSchema: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.MemoryRecordSchemaModel{
-					MetadataSchema: fwtypes.NewListNestedObjectValueOfSliceMust(ctx, []*tfbedrockagentcore.MetadataSchemaEntryModel{
+				MemoryRecordSchema: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.MemoryRecordSchemaModel{
+					MetadataSchema: fwtypes.NewListNestedObjectValueOfSliceMust(ctx, []*tfbedrockagentcorecontrol.MetadataSchemaEntryModel{
 						{
-							ExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.ExtractionConfigModel{
-								LLMExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.LLMExtractionConfigModel{
+							ExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.ExtractionConfigModel{
+								LLMExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.LLMExtractionConfigModel{
 									Definition:               types.StringValue("Issue priority level based on customer impact. Values range from critical (most severe) to low (least severe)."),
 									LLMExtractionInstruction: types.StringValue("LATEST_VALUE"),
-									Validation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.ValidationModel{
-										NumberValidation:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.NumberValidationModel](ctx),
-										StringListValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.StringListValidationModel](ctx),
-										StringValidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.StringValidationModel{
+									Validation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.ValidationModel{
+										NumberValidation:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.NumberValidationModel](ctx),
+										StringListValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.StringListValidationModel](ctx),
+										StringValidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.StringValidationModel{
 											AllowedValues: fwflex.FlattenFrameworkStringValueListOfString(ctx, []string{"critical", "high", "medium", "low"}),
 										}),
 									}),
@@ -1461,17 +1461,17 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 							Type:           fwtypes.StringEnumValue(awstypes.MetadataValueTypeString),
 						},
 						{
-							ExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.ExtractionConfigModel{
-								LLMExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.LLMExtractionConfigModel{
+							ExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.ExtractionConfigModel{
+								LLMExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.LLMExtractionConfigModel{
 									Definition:               types.StringValue("Support ranking."),
 									LLMExtractionInstruction: types.StringValue("LATEST_VALUE"),
-									Validation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.ValidationModel{
-										NumberValidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.NumberValidationModel{
+									Validation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.ValidationModel{
+										NumberValidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.NumberValidationModel{
 											MinValue: types.Float64Value(1.0),
 											MaxValue: types.Float64Value(5.0),
 										}),
-										StringListValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.StringListValidationModel](ctx),
-										StringValidation:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.StringValidationModel](ctx),
+										StringListValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.StringListValidationModel](ctx),
+										StringValidation:     fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.StringValidationModel](ctx),
 									}),
 								}),
 							}),
@@ -1480,17 +1480,17 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 							Type:           fwtypes.StringEnumValue(awstypes.MetadataValueTypeNumber),
 						},
 						{
-							ExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.ExtractionConfigModel{
-								LLMExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.LLMExtractionConfigModel{
+							ExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.ExtractionConfigModel{
+								LLMExtractionConfig: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.LLMExtractionConfigModel{
 									Definition:               types.StringValue("Support vibes."),
 									LLMExtractionInstruction: types.StringValue("LATEST_VALUE"),
-									Validation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.ValidationModel{
-										NumberValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.NumberValidationModel](ctx),
-										StringListValidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.StringListValidationModel{
+									Validation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.ValidationModel{
+										NumberValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.NumberValidationModel](ctx),
+										StringListValidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.StringListValidationModel{
 											AllowedValues: fwflex.FlattenFrameworkStringValueListOfString(ctx, []string{"cool", "creepy", "hot"}),
 											MaxItems:      types.Int32Value(2),
 										}),
-										StringValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.StringValidationModel](ctx),
+										StringValidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.StringValidationModel](ctx),
 									}),
 								}),
 							}),
@@ -1504,7 +1504,7 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				Name:               types.StringValue("episodic_builtin_001"),
 				Namespaces:         fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates: fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.EpisodicReflectionConfigurationModel{
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel{
 					NamespaceTemplates: fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
 				}),
 				Type: fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeEpisodic),
@@ -1529,26 +1529,26 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId:         aws.String("summarization_override_001-XJf3fg7IP1"),
 				Type:               awstypes.MemoryStrategyTypeCustom,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Consolidate</task>"),
 						ModelID:        types.StringValue("us.amazon.nova-2-lite-v1:0"),
 					}),
-					Extraction:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					Extraction:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeSummaryOverride),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringNull(),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				MemoryStrategyID:        types.StringValue("summarization_override_001-XJf3fg7IP1"),
 				Name:                    types.StringValue("summarization_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 		},
@@ -1579,29 +1579,29 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId:         aws.String("semantic_override_001-XJf3fg7IP1"),
 				Type:               awstypes.MemoryStrategyTypeCustom,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Consolidate</task>"),
 						ModelID:        types.StringValue("us.amazon.nova-2-lite-v1:0"),
 					}),
-					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Extract</task>"),
 						ModelID:        types.StringValue("amazon.nova-lite-v1:0"),
 					}),
-					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeSemanticOverride),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringNull(),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				MemoryStrategyID:        types.StringValue("semantic_override_001-XJf3fg7IP1"),
 				Name:                    types.StringValue("semantic_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 		},
@@ -1624,26 +1624,26 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId:         aws.String("semantic_override_001-XJf3fg7IP1"),
 				Type:               awstypes.MemoryStrategyTypeCustom,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Extract</task>"),
 						ModelID:        types.StringValue("amazon.nova-lite-v1:0"),
 					}),
-					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeSemanticOverride),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringNull(),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				MemoryStrategyID:        types.StringValue("semantic_override_001-XJf3fg7IP1"),
 				Name:                    types.StringValue("semantic_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 		},
@@ -1669,26 +1669,26 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId:         aws.String("semantic_override_001-XJf3fg7IP1"),
 				Type:               awstypes.MemoryStrategyTypeCustom,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Extract</task>"),
 						ModelID:        types.StringValue("amazon.nova-lite-v1:0"),
 					}),
-					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeSemanticOverride),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringNull(),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				MemoryStrategyID:        types.StringValue("semantic_override_001-XJf3fg7IP1"),
 				Name:                    types.StringValue("semantic_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 		},
@@ -1711,26 +1711,26 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId:         aws.String("semantic_override_001-XJf3fg7IP1"),
 				Type:               awstypes.MemoryStrategyTypeCustom,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Consolidate</task>"),
 						ModelID:        types.StringValue("us.amazon.nova-2-lite-v1:0"),
 					}),
-					Extraction:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					Extraction:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeSemanticOverride),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringNull(),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				MemoryStrategyID:        types.StringValue("semantic_override_001-XJf3fg7IP1"),
 				Name:                    types.StringValue("semantic_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 		},
@@ -1756,26 +1756,26 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId:         aws.String("semantic_override_001-XJf3fg7IP1"),
 				Type:               awstypes.MemoryStrategyTypeCustom,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Consolidate</task>"),
 						ModelID:        types.StringValue("us.amazon.nova-2-lite-v1:0"),
 					}),
-					Extraction:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					Extraction:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeSemanticOverride),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringNull(),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				MemoryStrategyID:        types.StringValue("semantic_override_001-XJf3fg7IP1"),
 				Name:                    types.StringValue("semantic_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 		},
@@ -1806,29 +1806,29 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId:         aws.String("user_preference_override_001-XJf3fg7IP1"),
 				Type:               awstypes.MemoryStrategyTypeCustom,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Consolidate</task>"),
 						ModelID:        types.StringValue("us.amazon.nova-2-lite-v1:0"),
 					}),
-					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Extract</task>"),
 						ModelID:        types.StringValue("amazon.nova-lite-v1:0"),
 					}),
-					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					Reflection:               fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeUserPreferenceOverride),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringNull(),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				MemoryStrategyID:        types.StringValue("user_preference_override_001-XJf3fg7IP1"),
 				Name:                    types.StringValue("user_preference_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 		},
@@ -1868,33 +1868,33 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId:         aws.String("episodic_override_001-XJf3fg7IP1"),
 				Type:               awstypes.MemoryStrategyTypeCustom,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Consolidate</task>"),
 						ModelID:        types.StringValue("us.amazon.nova-2-lite-v1:0"),
 					}),
-					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.OverrideDetailsModel{
+					Extraction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.OverrideDetailsModel{
 						AppendToPrompt: types.StringValue("<task>Extract</task>"),
 						ModelID:        types.StringValue("amazon.nova-lite-v1:0"),
 					}),
-					Reflection: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel{
+					Reflection: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel{
 						AppendToPrompt:     types.StringValue("<task>Reflect</task>"),
 						ModelID:            types.StringValue("us.amazon.nova-micro-v1:0"),
 						NamespaceTemplates: fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/"}),
 					}),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.SelfManagedConfigurationModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.SelfManagedConfigurationModel](ctx),
 					Type:                     fwtypes.StringEnumValue(awstypes.OverrideTypeEpisodicOverride),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringNull(),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				MemoryStrategyID:        types.StringValue("episodic_override_001-XJf3fg7IP1"),
 				Name:                    types.StringValue("episodic_override_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwflex.FlattenFrameworkStringValueSetOfString(ctx, []string{"/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/"}),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 		},
@@ -1915,31 +1915,31 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId: aws.String("self_managed_001-5xKsqQHSWW"),
 				Type:       awstypes.MemoryStrategyTypeCustom,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Extraction:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Reflection:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.SelfManagedConfigurationModel{
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Extraction:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Reflection:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.SelfManagedConfigurationModel{
 						HistoricalContextWindowSize: types.Int32Value(4),
-						InvocationConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.InvocationConfigurationModel{
+						InvocationConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.InvocationConfigurationModel{
 							PayloadDeliveryBucketName: types.StringValue("bucket001"),
 							TopicARN:                  fwtypes.ARNValue("arn:aws:sns:us-east-1:123456789012:memory_001"), //lintignore:AWSAT003,AWSAT005
 						}),
-						TriggerConditions:       fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.TriggerConditionsModel](ctx),
-						TriggerConditionsActual: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.TriggerConditionsModel](ctx),
+						TriggerConditions:       fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.TriggerConditionsModel](ctx),
+						TriggerConditionsActual: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.TriggerConditionsModel](ctx),
 					}),
 					Type: fwtypes.StringEnumValue(awstypes.OverrideTypeSelfManaged),
 				}),
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringNull(),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				MemoryStrategyID:        types.StringValue("self_managed_001-5xKsqQHSWW"),
 				Name:                    types.StringValue("self_managed_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwtypes.NewSetValueOfNull[types.String](ctx),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 		},
@@ -1977,26 +1977,26 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				StrategyId: aws.String("self_managed_001-5xKsqQHSWW"),
 				Type:       awstypes.MemoryStrategyTypeCustom,
 			},
-			expected: tfbedrockagentcore.MemoryStrategyResourceModel{
-				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.CustomConfigurationModel{
-					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Extraction:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.OverrideDetailsModel](ctx),
-					Reflection:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionOverrideDetailsModel](ctx),
-					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.SelfManagedConfigurationModel{
+			expected: tfbedrockagentcorecontrol.MemoryStrategyResourceModel{
+				Configuration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.CustomConfigurationModel{
+					Consolidation: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Extraction:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.OverrideDetailsModel](ctx),
+					Reflection:    fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionOverrideDetailsModel](ctx),
+					SelfManagedConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.SelfManagedConfigurationModel{
 						HistoricalContextWindowSize: types.Int32Value(4),
-						InvocationConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.InvocationConfigurationModel{
+						InvocationConfiguration: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.InvocationConfigurationModel{
 							PayloadDeliveryBucketName: types.StringValue("bucket001"),
 							TopicARN:                  fwtypes.ARNValue("arn:aws:sns:us-east-1:123456789012:memory_001"), //lintignore:AWSAT003,AWSAT005
 						}),
-						TriggerConditions: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.TriggerConditionsModel](ctx),
-						TriggerConditionsActual: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.TriggerConditionsModel{
-							MessageBasedTrigger: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.MessageBasedTriggerModel{
+						TriggerConditions: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.TriggerConditionsModel](ctx),
+						TriggerConditionsActual: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.TriggerConditionsModel{
+							MessageBasedTrigger: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.MessageBasedTriggerModel{
 								MessageCount: types.Int32Value(5),
 							}),
-							TimeBasedTrigger: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.TimeBasedTriggerModel{
+							TimeBasedTrigger: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.TimeBasedTriggerModel{
 								IdleSessionTimeout: types.Int32Value(300),
 							}),
-							TokenBasedTrigger: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcore.TokenBasedTriggerModel{
+							TokenBasedTrigger: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &tfbedrockagentcorecontrol.TokenBasedTriggerModel{
 								TokenCount: types.Int32Value(100),
 							}),
 						}),
@@ -2006,12 +2006,12 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 				Description:             types.StringNull(),
 				MemoryExecutionRoleARN:  fwtypes.ARNNull(),
 				MemoryID:                types.StringNull(),
-				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.MemoryRecordSchemaModel](ctx),
+				MemoryRecordSchema:      fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.MemoryRecordSchemaModel](ctx),
 				MemoryStrategyID:        types.StringValue("self_managed_001-5xKsqQHSWW"),
 				Name:                    types.StringValue("self_managed_001"),
 				Namespaces:              fwtypes.NewSetValueOfNull[types.String](ctx),
 				NamespaceTemplates:      fwtypes.NewSetValueOfNull[types.String](ctx),
-				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcore.EpisodicReflectionConfigurationModel](ctx),
+				ReflectionConfiguration: fwtypes.NewListNestedObjectValueOfNull[tfbedrockagentcorecontrol.EpisodicReflectionConfigurationModel](ctx),
 				Type:                    fwtypes.StringEnumValue(awstypes.MemoryStrategyTypeCustom),
 			},
 		},
@@ -2021,7 +2021,7 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			var model tfbedrockagentcore.MemoryStrategyResourceModel
+			var model tfbedrockagentcorecontrol.MemoryStrategyResourceModel
 			if diags := fwflex.Flatten(ctx, tc.input, &model, fwflex.WithFieldNamePrefix("Memory")); diags.HasError() {
 				t.Fatalf("Flatten: %v", diags)
 			}
@@ -2045,7 +2045,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_basic(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryStrategyDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2105,7 +2105,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_disappears(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryStrategyDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2116,7 +2116,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_disappears(t *testing.T) {
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckMemoryStrategyExists(ctx, t, resourceName, &m),
-					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcore.ResourceMemoryStrategy, resourceName),
+					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcorecontrol.ResourceMemoryStrategy, resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -2145,7 +2145,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_multipleStrategies(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryStrategyDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2186,7 +2186,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_namespacesToNamespaceTemplates(t *tes
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryStrategyDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2265,7 +2265,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_namespaceTemplatesToNamespaces(t *tes
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryStrategyDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2344,7 +2344,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_standard(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryStrategyDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2526,7 +2526,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_custom(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryStrategyDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2691,7 +2691,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_episodicBuiltin(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryStrategyDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2785,7 +2785,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_episodicBuiltinReflectionConfiguratio
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryStrategyDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2891,7 +2891,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_episodicOverride(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryStrategyDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -3018,7 +3018,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_selfManaged(t *testing.T) {
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryStrategyDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -3139,7 +3139,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_selfManagedTriggerConditions(t *testi
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryStrategyDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -3243,7 +3243,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_summarizationMemoryRecordSchemaBasic(
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryStrategyDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -3353,7 +3353,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_semanticMemoryRecordSchema(t *testing
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryStrategyDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -3499,7 +3499,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_userPreferenceMemoryRecordSchema(t *t
 			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
 			testAccPreCheckMemories(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckMemoryStrategyDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -3595,14 +3595,14 @@ func TestAccBedrockAgentCoreMemoryStrategy_userPreferenceMemoryRecordSchema(t *t
 
 func testAccCheckMemoryStrategyDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
 		for _, rs := range s.RootModule().Resources {
 			if rs.Type != "aws_bedrockagentcore_memory_strategy" {
 				continue
 			}
 
-			_, err := tfbedrockagentcore.FindMemoryStrategyByTwoPartKey(ctx, conn, rs.Primary.Attributes["memory_id"], rs.Primary.Attributes["memory_strategy_id"])
+			_, err := tfbedrockagentcorecontrol.FindMemoryStrategyByTwoPartKey(ctx, conn, rs.Primary.Attributes["memory_id"], rs.Primary.Attributes["memory_strategy_id"])
 			if retry.NotFound(err) {
 				continue
 			}
@@ -3625,9 +3625,9 @@ func testAccCheckMemoryStrategyExists(ctx context.Context, t *testing.T, n strin
 			return fmt.Errorf("Not found: %s", n)
 		}
 
-		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
+		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreControlClient(ctx)
 
-		resp, err := tfbedrockagentcore.FindMemoryStrategyByTwoPartKey(ctx, conn, rs.Primary.Attributes["memory_id"], rs.Primary.Attributes["memory_strategy_id"])
+		resp, err := tfbedrockagentcorecontrol.FindMemoryStrategyByTwoPartKey(ctx, conn, rs.Primary.Attributes["memory_id"], rs.Primary.Attributes["memory_strategy_id"])
 		if err != nil {
 			return err
 		}

@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -40,7 +40,7 @@ func RegisterSweepers() {
 
 func sweepAgentRuntimes(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	var input bedrockagentcorecontrol.ListAgentRuntimesInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListAgentRuntimesPaginator(conn, &input)
@@ -62,7 +62,7 @@ func sweepAgentRuntimes(ctx context.Context, client *conns.AWSClient) ([]sweep.S
 
 func sweepAgentRuntimeEndpoints(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	var input bedrockagentcorecontrol.ListAgentRuntimesInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListAgentRuntimesPaginator(conn, &input)
@@ -101,7 +101,7 @@ func sweepAgentRuntimeEndpoints(ctx context.Context, client *conns.AWSClient) ([
 
 func sweepGateways(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	var input bedrockagentcorecontrol.ListGatewaysInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListGatewaysPaginator(conn, &input)
@@ -123,7 +123,7 @@ func sweepGateways(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepa
 
 func sweepGatewayTargets(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	var input bedrockagentcorecontrol.ListGatewaysInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListGatewaysPaginator(conn, &input)
@@ -161,7 +161,7 @@ func sweepGatewayTargets(ctx context.Context, client *conns.AWSClient) ([]sweep.
 
 func sweepBrowsers(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	var input bedrockagentcorecontrol.ListBrowsersInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListBrowsersPaginator(conn, &input)
@@ -183,7 +183,7 @@ func sweepBrowsers(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepa
 
 func sweepBrowserProfiles(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	var input bedrockagentcorecontrol.ListBrowserProfilesInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListBrowserProfilesPaginator(conn, &input)
@@ -205,7 +205,7 @@ func sweepBrowserProfiles(ctx context.Context, client *conns.AWSClient) ([]sweep
 
 func sweepAPIKeyCredentialProviders(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	var input bedrockagentcorecontrol.ListApiKeyCredentialProvidersInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListApiKeyCredentialProvidersPaginator(conn, &input)
@@ -227,7 +227,7 @@ func sweepAPIKeyCredentialProviders(ctx context.Context, client *conns.AWSClient
 
 func sweepOAuth2CredentialProviders(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	var input bedrockagentcorecontrol.ListOauth2CredentialProvidersInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListOauth2CredentialProvidersPaginator(conn, &input)
@@ -249,7 +249,7 @@ func sweepOAuth2CredentialProviders(ctx context.Context, client *conns.AWSClient
 
 func sweepCodeInterpreters(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	var input bedrockagentcorecontrol.ListCodeInterpretersInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListCodeInterpretersPaginator(conn, &input)
@@ -271,7 +271,7 @@ func sweepCodeInterpreters(ctx context.Context, client *conns.AWSClient) ([]swee
 
 func sweepWorkloadIdentities(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	var input bedrockagentcorecontrol.ListWorkloadIdentitiesInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListWorkloadIdentitiesPaginator(conn, &input)
@@ -299,7 +299,7 @@ func sweepPolicyEngines(ctx context.Context, client *conns.AWSClient) ([]sweep.S
 		return nil, nil // nosemgrep:ci.semgrep.smarterr.go-no-bare-return-err
 	}
 	var input bedrockagentcorecontrol.ListPolicyEnginesInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListPolicyEnginesPaginator(conn, &input)
@@ -327,7 +327,7 @@ func sweepMemories(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepa
 		return nil, nil // nosemgrep:ci.semgrep.smarterr.go-no-bare-return-err
 	}
 	var input bedrockagentcorecontrol.ListMemoriesInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListMemoriesPaginator(conn, &input)
@@ -356,7 +356,7 @@ func sweepMemories(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepa
 
 func sweepHarnesses(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	var input bedrockagentcorecontrol.ListHarnessesInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListHarnessesPaginator(conn, &input)
@@ -378,7 +378,7 @@ func sweepHarnesses(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweep
 
 func sweepOnlineEvaluationConfigs(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	var input bedrockagentcorecontrol.ListOnlineEvaluationConfigsInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListOnlineEvaluationConfigsPaginator(conn, &input)
@@ -400,7 +400,7 @@ func sweepOnlineEvaluationConfigs(ctx context.Context, client *conns.AWSClient) 
 
 func sweepEvaluators(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	var input bedrockagentcorecontrol.ListEvaluatorsInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListEvaluatorsPaginator(conn, &input)
@@ -443,7 +443,7 @@ func sweepPolicies(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepa
 		return nil, nil // nosemgrep:ci.semgrep.smarterr.go-no-bare-return-err
 	}
 	var input bedrockagentcorecontrol.ListPolicyEnginesInput
-	conn := client.BedrockAgentCoreClient(ctx)
+	conn := client.BedrockAgentCoreControlClient(ctx)
 	var sweepResources []sweep.Sweepable
 
 	pages := bedrockagentcorecontrol.NewListPolicyEnginesPaginator(conn, &input)

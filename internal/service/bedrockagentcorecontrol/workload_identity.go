@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -80,7 +80,7 @@ func (r *workloadIdentityResource) Create(ctx context.Context, request resource.
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	name := fwflex.StringValueFromFramework(ctx, data.Name)
 	var input bedrockagentcorecontrol.CreateWorkloadIdentityInput
@@ -109,7 +109,7 @@ func (r *workloadIdentityResource) Read(ctx context.Context, request resource.Re
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	name := fwflex.StringValueFromFramework(ctx, data.Name)
 	out, err := findWorkloadIdentityByName(ctx, conn, data.Name.ValueString())
@@ -144,7 +144,7 @@ func (r *workloadIdentityResource) Update(ctx context.Context, request resource.
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	diff, d := fwflex.Diff(ctx, new, old)
 	smerr.AddEnrich(ctx, &response.Diagnostics, d)
@@ -176,7 +176,7 @@ func (r *workloadIdentityResource) Delete(ctx context.Context, request resource.
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	name := fwflex.StringValueFromFramework(ctx, data.Name)
 	input := bedrockagentcorecontrol.DeleteWorkloadIdentityInput{

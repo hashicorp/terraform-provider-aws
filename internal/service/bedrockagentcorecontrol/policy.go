@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -147,7 +147,7 @@ func (r *policyResource) Create(ctx context.Context, request resource.CreateRequ
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var input bedrockagentcorecontrol.CreatePolicyInput
 	smerr.AddEnrich(ctx, &response.Diagnostics, fwflex.Expand(ctx, data, &input))
@@ -188,7 +188,7 @@ func (r *policyResource) Read(ctx context.Context, request resource.ReadRequest,
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	policyEngineID, policyID := fwflex.StringValueFromFramework(ctx, data.PolicyEngineID), fwflex.StringValueFromFramework(ctx, data.PolicyID)
 	out, err := findPolicyByTwoPartKey(ctx, conn, policyEngineID, policyID)
@@ -218,7 +218,7 @@ func (r *policyResource) Update(ctx context.Context, request resource.UpdateRequ
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	diff, d := fwflex.Diff(ctx, plan, state)
 	smerr.AddEnrich(ctx, &response.Diagnostics, d)
@@ -263,7 +263,7 @@ func (r *policyResource) Delete(ctx context.Context, request resource.DeleteRequ
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	policyEngineID, policyID := fwflex.StringValueFromFramework(ctx, data.PolicyEngineID), fwflex.StringValueFromFramework(ctx, data.PolicyID)
 	input := bedrockagentcorecontrol.DeletePolicyInput{

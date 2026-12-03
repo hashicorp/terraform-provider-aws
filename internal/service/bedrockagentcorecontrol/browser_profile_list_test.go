@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore_test
+package bedrockagentcorecontrol_test
 
 import (
 	"testing"
@@ -36,7 +36,7 @@ func TestAccBedrockAgentCoreBrowserProfile_List_basic(t *testing.T) {
 			acctest.PreCheck(ctx, t)
 			testAccPreCheckBrowserProfiles(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		CheckDestroy:             testAccCheckBrowserProfileDestroy(ctx, t),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		Steps: []resource.TestStep{
@@ -92,7 +92,7 @@ func TestAccBedrockAgentCoreBrowserProfile_List_includeResource(t *testing.T) {
 			acctest.PreCheck(ctx, t)
 			testAccPreCheckBrowserProfiles(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		CheckDestroy:             testAccCheckBrowserProfileDestroy(ctx, t),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		Steps: []resource.TestStep{
@@ -160,7 +160,7 @@ func TestAccBedrockAgentCoreBrowserProfile_List_regionOverride(t *testing.T) {
 			acctest.PreCheckMultipleRegion(t, 2)
 			testAccPreCheckBrowserProfiles(ctx, t)
 		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreControlServiceID),
 		CheckDestroy:             testAccCheckBrowserProfileDestroy(ctx, t),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		Steps: []resource.TestStep{

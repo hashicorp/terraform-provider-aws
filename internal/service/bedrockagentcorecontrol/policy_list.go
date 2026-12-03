@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -47,7 +47,7 @@ func (l *policyListResource) ListResourceConfigSchema(ctx context.Context, reque
 }
 
 func (l *policyListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream) {
-	conn := l.Meta().BedrockAgentCoreClient(ctx)
+	conn := l.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var query listPolicyModel
 	if request.Config.Raw.IsKnown() && !request.Config.Raw.IsNull() {

@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -267,7 +267,7 @@ func (r *onlineEvaluationConfigResource) Create(ctx context.Context, request res
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var input bedrockagentcorecontrol.CreateOnlineEvaluationConfigInput
 	smerr.AddEnrich(ctx, &response.Diagnostics, fwflex.Expand(ctx, data, &input))
@@ -332,7 +332,7 @@ func (r *onlineEvaluationConfigResource) Read(ctx context.Context, request resou
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	configID := fwflex.StringValueFromFramework(ctx, data.OnlineEvaluationConfigID)
 	out, err := findOnlineEvaluationConfigByID(ctx, conn, configID)
@@ -362,7 +362,7 @@ func (r *onlineEvaluationConfigResource) Update(ctx context.Context, request res
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	diff, d := fwflex.Diff(ctx, new, old)
 	smerr.AddEnrich(ctx, &response.Diagnostics, d)
@@ -404,7 +404,7 @@ func (r *onlineEvaluationConfigResource) Delete(ctx context.Context, request res
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	configID := fwflex.StringValueFromFramework(ctx, data.OnlineEvaluationConfigID)
 	input := bedrockagentcorecontrol.DeleteOnlineEvaluationConfigInput{

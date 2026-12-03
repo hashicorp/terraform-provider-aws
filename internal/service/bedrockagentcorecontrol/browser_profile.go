@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package bedrockagentcore
+package bedrockagentcorecontrol
 
 import (
 	"context"
@@ -100,7 +100,7 @@ func (r *browserProfileResource) Create(ctx context.Context, request resource.Cr
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	var input bedrockagentcorecontrol.CreateBrowserProfileInput
 	smerr.AddEnrich(ctx, &response.Diagnostics, fwflex.Expand(ctx, data, &input))
@@ -142,7 +142,7 @@ func (r *browserProfileResource) Read(ctx context.Context, request resource.Read
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	profileID := fwflex.StringValueFromFramework(ctx, data.ProfileID)
 	out, err := findBrowserProfileByID(ctx, conn, profileID)
@@ -171,7 +171,7 @@ func (r *browserProfileResource) Delete(ctx context.Context, request resource.De
 		return
 	}
 
-	conn := r.Meta().BedrockAgentCoreClient(ctx)
+	conn := r.Meta().BedrockAgentCoreControlClient(ctx)
 
 	profileID := fwflex.StringValueFromFramework(ctx, data.ProfileID)
 	input := bedrockagentcorecontrol.DeleteBrowserProfileInput{
