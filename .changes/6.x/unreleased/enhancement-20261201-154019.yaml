@@ -1,6 +1,0 @@
-kind: enhancement
-time: 2026-12-01T15:40:19.132206+05:30
-custom:
-    Body: Add `service_quota_checks_enabled` argument
-    Impact: resource/aws_arcregionswitch_plan
-    PullRequest: "50568"

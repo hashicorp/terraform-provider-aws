@@ -1,6 +1,0 @@
-kind: enhancement
-time: 2026-12-01T15:40:17.057035+05:30
-custom:
-    Body: Add `payload` argument to the `workflow.step.custom_action_lambda_config.lambda` and `workflow.step.parallel_config.step.custom_action_lambda_config.lambda` blocks
-    Impact: resource/aws_arcregionswitch_plan
-    PullRequest: "50568"
