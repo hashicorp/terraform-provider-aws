@@ -2701,10 +2701,10 @@ func ssmSendCommandConfigBlock(ctx context.Context) fwschema.Block {
 					CustomType: fwtypes.NewSetNestedObjectTypeOf[ssmRegionDocumentModel](ctx),
 					NestedObject: fwschema.NestedBlockObject{
 						Attributes: map[string]fwschema.Attribute{
-							names.AttrRegion: fwschema.StringAttribute{
-								Required: true,
+							"cross_account_role": fwschema.StringAttribute{
+								Optional: true,
 								Validators: []validator.String{
-									fwvalidators.AWSRegion(),
+									fwvalidators.ARN(),
 								},
 							},
 							"document_arn": fwschema.StringAttribute{
@@ -2721,16 +2721,16 @@ func ssmSendCommandConfigBlock(ctx context.Context) fwschema.Block {
 									lazystringvalidator.RegexMatches(`^(\$LATEST|\$DEFAULT|[1-9][0-9]*)$`, "must be $LATEST, $DEFAULT, or a positive integer"),
 								},
 							},
-							"cross_account_role": fwschema.StringAttribute{
-								Optional: true,
-								Validators: []validator.String{
-									fwvalidators.ARN(),
-								},
-							},
 							names.AttrExternalID: fwschema.StringAttribute{Optional: true},
 							names.AttrParameters: fwschema.MapAttribute{
 								CustomType: fwtypes.NewMapTypeOf[fwtypes.ListValueOf[types.String]](ctx),
 								Optional:   true,
+							},
+							names.AttrRegion: fwschema.StringAttribute{
+								Required: true,
+								Validators: []validator.String{
+									fwvalidators.AWSRegion(),
+								},
 							},
 						},
 						Blocks: map[string]fwschema.Block{
@@ -2785,12 +2785,12 @@ type ssmSendCommandConfigModel struct {
 }
 
 type ssmRegionDocumentModel struct {
-	Region           types.String                                          `tfsdk:"region"`
+	CrossAccountRole types.String                                          `tfsdk:"cross_account_role"`
 	DocumentARN      types.String                                          `tfsdk:"document_arn"`
 	DocumentVersion  types.String                                          `tfsdk:"document_version"`
-	CrossAccountRole types.String                                          `tfsdk:"cross_account_role"`
 	ExternalID       types.String                                          `tfsdk:"external_id"`
 	Parameters       fwtypes.MapValueOf[fwtypes.ListValueOf[types.String]] `tfsdk:"parameters"`
+	Region           types.String                                          `tfsdk:"region"`
 	Targets          fwtypes.ListNestedObjectValueOf[ssmTargetModel]       `tfsdk:"target" autoflex:"-"`
 }
 
