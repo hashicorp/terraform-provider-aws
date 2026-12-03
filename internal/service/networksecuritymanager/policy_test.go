@@ -5,7 +5,7 @@ package networksecuritymanager_test
 
 import (
 	"context"
-	"crypto/sha1"
+	"crypto/sha1" //nolint:gosec // SHA1 used for identifier, not cryptographic security
 	"encoding/hex"
 	"fmt"
 	"strconv"
@@ -34,7 +34,7 @@ var checkPolicyARN knownvalue.Check = tfknownvalue.RegionalARNRegexp("network-se
 // Policy priorities must be unique within an account. To allow parallel tests, the test configurations
 // derive the priority from the random resource name: parseint(substr(sha1(var.rName), 0, 6), 16) + 1.
 func testAccPolicyPriority(rName string) int32 {
-	sum := sha1.Sum([]byte(rName))
+	sum := sha1.Sum([]byte(rName)) //nolint:gosec // SHA1 used for identifier, not cryptographic security
 	v, _ := strconv.ParseInt(hex.EncodeToString(sum[:])[:6], 16, 32)
 
 	return int32(v) + 1
