@@ -922,6 +922,55 @@ func TestAccGlueJob_workerType(t *testing.T) {
 	})
 }
 
+func TestAccGlueJob_workerTypeGraviton(t *testing.T) {
+	ctx := acctest.Context(t)
+	var job awstypes.Job
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_glue_job.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.GlueServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckJobDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccJobConfig_workerTypeGraviton(rName, "G.1X.GRAVITON"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckJobExists(ctx, t, resourceName, &job),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("worker_type"), knownvalue.StringExact("G.1X.GRAVITON")),
+				},
+			},
+			{
+				Config: testAccJobConfig_workerTypeGraviton(rName, "R.1X.GRAVITON"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckJobExists(ctx, t, resourceName, &job),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("worker_type"), knownvalue.StringExact("R.1X.GRAVITON")),
+				},
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
 func TestAccGlueJob_pythonShell(t *testing.T) {
 	ctx := acctest.Context(t)
 	var job awstypes.Job
@@ -1646,6 +1695,24 @@ func testAccJobConfig_workerType(rName string, workerType string) string {
 resource "aws_glue_job" "test" {
   name              = %[1]q
   role_arn          = aws_iam_role.test.arn
+  worker_type       = %[2]q
+  number_of_workers = 10
+
+  command {
+    script_location = "testscriptlocation"
+  }
+
+  depends_on = [aws_iam_role_policy_attachment.test]
+}
+`, rName, workerType))
+}
+
+func testAccJobConfig_workerTypeGraviton(rName, workerType string) string {
+	return acctest.ConfigCompose(testAccJobConfig_base(rName), fmt.Sprintf(`
+resource "aws_glue_job" "test" {
+  name              = %[1]q
+  role_arn          = aws_iam_role.test.arn
+  glue_version      = "6.0"
   worker_type       = %[2]q
   number_of_workers = 10
 
