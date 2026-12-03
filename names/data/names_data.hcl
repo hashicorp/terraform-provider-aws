@@ -1001,6 +1001,40 @@ service "bedrockagent" {
 
 service "bedrockagentcore" {
   cli_v2_command {
+    aws_cli_v2_command           = "bedrock-agentcore"
+    aws_cli_v2_command_no_dashes = "bedrockagentcore"
+  }
+
+  go_packages {
+    v2_package = "bedrockagentcore"
+  }
+
+  sdk {
+    id            = "Bedrock AgentCore"
+    arn_namespace = "bedrock-agentcore"
+  }
+
+  names {
+    provider_name_upper = "BedrockAgentCore"
+    human_friendly      = "Bedrock AgentCore"
+  }
+
+  endpoint_info {
+    endpoint_api_call = "ListActors"
+    endpoint_api_params = "MemoryId: aws.String(\"testmemory-12345\")"
+  }
+
+  resource_prefix {
+    correct = "aws_bedrockagentcore_"
+  }
+
+  provider_package_correct = "bedrockagentcore"
+  doc_prefix               = ["bedrockagentcore_"]
+  brand                    = "Amazon"
+}
+
+service "bedrockagentcorecontrol" {
+  cli_v2_command {
     aws_cli_v2_command           = "bedrock-agentcore-control"
     aws_cli_v2_command_no_dashes = "bedrockagentcorecontrol"
   }
@@ -1015,7 +1049,7 @@ service "bedrockagentcore" {
   }
 
   names {
-    provider_name_upper = "BedrockAgentCore"
+    provider_name_upper = "BedrockAgentCoreControl"
     human_friendly      = "Bedrock AgentCore"
   }
 
@@ -1024,10 +1058,11 @@ service "bedrockagentcore" {
   }
 
   resource_prefix {
-    correct = "aws_bedrockagentcore_"
+    actual = "aws_bedrockagentcore_"
+    correct = "aws_bedrockagentcorecontrol_"
   }
 
-  provider_package_correct = "bedrockagentcore"
+  provider_package_correct = "bedrockagentcorecontrol"
   doc_prefix               = ["bedrockagentcore_"]
   brand                    = "Amazon"
 }
