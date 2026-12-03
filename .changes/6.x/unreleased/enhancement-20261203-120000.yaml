@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-03T12:00:00.000000-03:00
+custom:
+    Body: Add `enable_tls_key_exchange_header` argument
+    Impact: resource/aws_lb
+    PullRequest: ""

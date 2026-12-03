@@ -125,6 +125,10 @@ func dataSourceLoadBalancer() *schema.Resource {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
+				"enable_tls_key_exchange_header": {
+					Type:     schema.TypeBool,
+					Computed: true,
+				},
 				"enable_tls_version_and_cipher_suite_headers": {
 					Type:     schema.TypeBool,
 					Computed: true,
