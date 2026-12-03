@@ -922,52 +922,104 @@ func TestAccGlueJob_workerType(t *testing.T) {
 	})
 }
 
+func TestJobWorkerTypeValidation(t *testing.T) {
+	t.Parallel()
+
+	validate := tfglue.ResourceJob().SchemaMap()["worker_type"].ValidateFunc
+
+	testCases := map[string]struct {
+		value     string
+		wantError bool
+	}{
+		"Standard":          {value: "Standard"},
+		"G.1X":              {value: "G.1X"},
+		"G.16X":             {value: "G.16X"},
+		"R.8X":              {value: "R.8X"},
+		"Z.2X":              {value: "Z.2X"},
+		"G.1X.GRAVITON":     {value: "G.1X.GRAVITON"},
+		"G.2X.GRAVITON":     {value: "G.2X.GRAVITON"},
+		"G.4X.GRAVITON":     {value: "G.4X.GRAVITON"},
+		"G.8X.GRAVITON":     {value: "G.8X.GRAVITON"},
+		"G.12X.GRAVITON":    {value: "G.12X.GRAVITON"},
+		"G.16X.GRAVITON":    {value: "G.16X.GRAVITON"},
+		"R.1X.GRAVITON":     {value: "R.1X.GRAVITON"},
+		"R.2X.GRAVITON":     {value: "R.2X.GRAVITON"},
+		"R.4X.GRAVITON":     {value: "R.4X.GRAVITON"},
+		"R.8X.GRAVITON":     {value: "R.8X.GRAVITON"},
+		"lowercase suffix":  {value: "G.1X.graviton", wantError: true},
+		"G.025X.GRAVITON":   {value: "G.025X.GRAVITON", wantError: true},
+		"Z.2X.GRAVITON":     {value: "Z.2X.GRAVITON", wantError: true},
+		"Standard.GRAVITON": {value: "Standard.GRAVITON", wantError: true},
+		"GRAVITON":          {value: "GRAVITON", wantError: true},
+		"empty":             {value: "", wantError: true},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			_, errs := validate(testCase.value, "worker_type")
+
+			if got := len(errs) > 0; got != testCase.wantError {
+				t.Errorf("worker_type %q: got error %t, want %t (errors: %v)", testCase.value, got, testCase.wantError, errs)
+			}
+		})
+	}
+}
+
 func TestAccGlueJob_workerTypeGraviton(t *testing.T) {
 	ctx := acctest.Context(t)
 	var job awstypes.Job
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_glue_job.test"
 
+	workerTypes := []string{
+		"G.1X.GRAVITON",
+		"G.2X.GRAVITON",
+		"G.4X.GRAVITON",
+		"G.8X.GRAVITON",
+		"G.12X.GRAVITON",
+		"G.16X.GRAVITON",
+		"R.1X.GRAVITON",
+		"R.2X.GRAVITON",
+		"R.4X.GRAVITON",
+		"R.8X.GRAVITON",
+	}
+
+	var steps []resource.TestStep
+	for i, workerType := range workerTypes {
+		action := plancheck.ResourceActionUpdate
+		if i == 0 {
+			action = plancheck.ResourceActionCreate
+		}
+
+		steps = append(steps, resource.TestStep{
+			Config: testAccJobConfig_workerTypeGraviton(rName, workerType),
+			Check: resource.ComposeTestCheckFunc(
+				testAccCheckJobExists(ctx, t, resourceName, &job),
+			),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(resourceName, action),
+				},
+			},
+			ConfigStateChecks: []statecheck.StateCheck{
+				statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("worker_type"), knownvalue.StringExact(workerType)),
+			},
+		})
+	}
+	steps = append(steps, resource.TestStep{
+		ResourceName:      resourceName,
+		ImportState:       true,
+		ImportStateVerify: true,
+	})
+
 	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.GlueServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckJobDestroy(ctx, t),
-		Steps: []resource.TestStep{
-			{
-				Config: testAccJobConfig_workerTypeGraviton(rName, "G.1X.GRAVITON"),
-				Check: resource.ComposeTestCheckFunc(
-					testAccCheckJobExists(ctx, t, resourceName, &job),
-				),
-				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
-					},
-				},
-				ConfigStateChecks: []statecheck.StateCheck{
-					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("worker_type"), knownvalue.StringExact("G.1X.GRAVITON")),
-				},
-			},
-			{
-				Config: testAccJobConfig_workerTypeGraviton(rName, "R.1X.GRAVITON"),
-				Check: resource.ComposeTestCheckFunc(
-					testAccCheckJobExists(ctx, t, resourceName, &job),
-				),
-				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
-					},
-				},
-				ConfigStateChecks: []statecheck.StateCheck{
-					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("worker_type"), knownvalue.StringExact("R.1X.GRAVITON")),
-				},
-			},
-			{
-				ResourceName:      resourceName,
-				ImportState:       true,
-				ImportStateVerify: true,
-			},
-		},
+		Steps:                    steps,
 	})
 }
 
