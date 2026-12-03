@@ -1,4 +1,4 @@
-## 6.75.0 (Unreleased)
+## 6.75.0 (December 3, 2026)
 
 BREAKING CHANGES:
 
