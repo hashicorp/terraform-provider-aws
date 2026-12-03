@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"reflect"
 	"slices"
 	"testing"
@@ -20,7 +21,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	sdkacctest "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/provider"
@@ -132,6 +137,56 @@ func TestAccProvider_DefaultTagsTags_envVars(t *testing.T) {
 						"test2": "envValue2",
 					}),
 				),
+			},
+		},
+	})
+}
+
+func TestAccProvider_DefaultTags_removeAllNoRefresh(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	resourceName := "aws_sqs_queue.test"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             nil,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccProviderConfig_defaultTagsSQSQueue(rName, acctest.CtKey1, acctest.CtValue1),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrTags), knownvalue.Null()),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrTagsAll), knownvalue.MapExact(map[string]knownvalue.Check{
+						acctest.CtKey1: knownvalue.StringExact(acctest.CtValue1),
+					})),
+				},
+			},
+			{
+				PreConfig: func() {
+					t.Setenv("TF_CLI_ARGS_plan", "-refresh=false")
+					t.Setenv("TF_CLI_ARGS_apply", "-refresh=false")
+				},
+				Config: testAccProviderConfig_noDefaultTagsSQSQueue(rName),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						plancheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrTags), knownvalue.MapExact(map[string]knownvalue.Check{})),
+						plancheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrTagsAll), knownvalue.MapExact(map[string]knownvalue.Check{})),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrTags), knownvalue.MapExact(map[string]knownvalue.Check{})),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrTagsAll), knownvalue.MapExact(map[string]knownvalue.Check{})),
+				},
+			},
+			{
+				PreConfig: func() {
+					os.Unsetenv("TF_CLI_ARGS_plan")
+					os.Unsetenv("TF_CLI_ARGS_apply")
+				},
+				Config:   testAccProviderConfig_noDefaultTagsSQSQueue(rName),
+				PlanOnly: true,
 			},
 		},
 	})
@@ -1204,6 +1259,34 @@ provider "aws" {
   skip_requesting_account_id  = true
 }
 `)
+}
+
+func testAccProviderConfig_defaultTagsSQSQueue(rName, tagKey, tagValue string) string {
+	//lintignore:AT004
+	return fmt.Sprintf(`
+provider "aws" {
+  default_tags {
+    tags = {
+      %[2]q = %[3]q
+    }
+  }
+}
+
+resource "aws_sqs_queue" "test" {
+  name = %[1]q
+}
+`, rName, tagKey, tagValue)
+}
+
+func testAccProviderConfig_noDefaultTagsSQSQueue(rName string) string {
+	//lintignore:AT004
+	return fmt.Sprintf(`
+provider "aws" {}
+
+resource "aws_sqs_queue" "test" {
+  name = %[1]q
+}
+`, rName)
 }
 
 func testAccProviderConfig_defaultAndIgnoreTagsEmptyConfigurationBlock() string {

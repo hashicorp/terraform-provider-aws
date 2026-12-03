@@ -9,11 +9,14 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-cty/cty"
+	"github.com/hashicorp/go-cty/cty/msgpack"
+	"github.com/hashicorp/terraform-plugin-go/tfprotov5"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/types/option"
+	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 type mockService struct{}
@@ -166,4 +169,148 @@ func (d *resourceData) HasChanges(keys ...string) bool {
 
 func (d *resourceData) Identity() (*schema.IdentityData, error) {
 	return nil, nil
+}
+
+func TestSetTagsAll(t *testing.T) {
+	t.Parallel()
+
+	schemas := []struct {
+		name   string
+		schema func() *schema.Schema
+	}{
+		{
+			name:   "optional_computed",
+			schema: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly,
+		},
+		{
+			name:   "computed_only",
+			schema: tftags.TagsSchemaComputedOnly,
+		},
+	}
+
+	testCases := []struct {
+		name           string
+		priorTagsAll   map[string]string
+		newDefaultTags map[string]any
+		wantTagsAll    cty.Value
+	}{
+		{
+			name:           "remove all default tags clears tags_all without refresh",
+			priorTagsAll:   map[string]string{"env": "prod"},
+			newDefaultTags: nil,
+			wantTagsAll:    cty.MapValEmpty(cty.String),
+		},
+		{
+			name:           "remove all empty-string default tags clears tags_all without refresh",
+			priorTagsAll:   map[string]string{"env": ""},
+			newDefaultTags: nil,
+			wantTagsAll:    cty.MapValEmpty(cty.String),
+		},
+		{
+			name:           "update default tag updates tags_all without refresh",
+			priorTagsAll:   map[string]string{"env": "prod"},
+			newDefaultTags: map[string]any{"env": "staging"},
+			wantTagsAll:    cty.MapVal(map[string]cty.Value{"env": cty.StringVal("staging")}),
+		},
+		{
+			name:           "untagged resource stays no-op without spurious diff",
+			priorTagsAll:   map[string]string{},
+			newDefaultTags: nil,
+			wantTagsAll:    cty.MapValEmpty(cty.String),
+		},
+	}
+
+	for _, sc := range schemas {
+		for _, tc := range testCases {
+			t.Run(sc.name+"/"+tc.name, func(t *testing.T) {
+				t.Parallel()
+
+				ctx := t.Context()
+				conn := &conns.AWSClient{}
+				if tc.newDefaultTags != nil {
+					conns.SetDefaultTagsConfig(conn, expandDefaultTags(ctx, map[string]any{
+						names.AttrTags: tc.newDefaultTags,
+					}))
+				}
+
+				r := &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						names.AttrTags:    tftags.TagsSchema(),
+						names.AttrTagsAll: sc.schema(),
+					},
+					CustomizeDiff: func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+						return setTagsAll().run(ctx, customizeDiffInterceptorOptions{
+							c:    meta.(*conns.AWSClient),
+							d:    d,
+							when: Before,
+							why:  CustomizeDiff,
+						})
+					},
+				}
+				p := &schema.Provider{
+					ResourcesMap: map[string]*schema.Resource{
+						"aws_test_tags": r,
+					},
+				}
+				p.SetMeta(conn)
+
+				impliedType := r.CoreConfigSchema().ImpliedType()
+
+				priorTagsAllVal := cty.MapValEmpty(cty.String)
+				if len(tc.priorTagsAll) > 0 {
+					elems := make(map[string]cty.Value, len(tc.priorTagsAll))
+					for k, v := range tc.priorTagsAll {
+						elems[k] = cty.StringVal(v)
+					}
+					priorTagsAllVal = cty.MapVal(elems)
+				}
+
+				priorStateVal := cty.ObjectVal(map[string]cty.Value{
+					"id":              cty.StringVal("test-id"),
+					names.AttrTags:    cty.NullVal(cty.Map(cty.String)),
+					names.AttrTagsAll: priorTagsAllVal,
+				})
+				proposedVal := cty.ObjectVal(map[string]cty.Value{
+					"id":              cty.StringVal("test-id"),
+					names.AttrTags:    cty.NullVal(cty.Map(cty.String)),
+					names.AttrTagsAll: priorTagsAllVal,
+				})
+				configVal := cty.ObjectVal(map[string]cty.Value{
+					"id":              cty.NullVal(cty.String),
+					names.AttrTags:    cty.NullVal(cty.Map(cty.String)),
+					names.AttrTagsAll: cty.NullVal(cty.Map(cty.String)),
+				})
+
+				marshal := func(v cty.Value) *tfprotov5.DynamicValue {
+					b, err := msgpack.Marshal(v, impliedType)
+					if err != nil {
+						t.Fatalf("marshaling cty value: %s", err)
+					}
+					return &tfprotov5.DynamicValue{MsgPack: b}
+				}
+
+				resp, err := p.GRPCProvider().PlanResourceChange(ctx, &tfprotov5.PlanResourceChangeRequest{
+					TypeName:         "aws_test_tags",
+					PriorState:       marshal(priorStateVal),
+					ProposedNewState: marshal(proposedVal),
+					Config:           marshal(configVal),
+				})
+				if err != nil {
+					t.Fatalf("PlanResourceChange error: %s", err)
+				}
+				if len(resp.Diagnostics) > 0 {
+					t.Fatalf("unexpected diagnostics: %+v", resp.Diagnostics)
+				}
+
+				planned, err := msgpack.Unmarshal(resp.PlannedState.MsgPack, impliedType)
+				if err != nil {
+					t.Fatalf("unmarshaling PlannedState: %s", err)
+				}
+				gotTagsAll := planned.GetAttr(names.AttrTagsAll)
+				if !gotTagsAll.RawEquals(tc.wantTagsAll) {
+					t.Fatalf("got planned tags_all = %#v, want %#v", gotTagsAll, tc.wantTagsAll)
+				}
+			})
+		}
+	}
 }
