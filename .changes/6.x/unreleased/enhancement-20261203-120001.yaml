@@ -3,4 +3,4 @@ time: 2026-12-03T12:00:01.000000-03:00
 custom:
     Body: Add `enable_tls_key_exchange_header` attribute
     Impact: data-source/aws_lb
-    PullRequest: ""
+    PullRequest: "51572"
