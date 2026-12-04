@@ -246,6 +246,63 @@ func TestAssertSingleValueResult(t *testing.T) {
 	}
 }
 
+func TestAssertSinglePointerResult(t *testing.T) {
+	t.Parallel()
+
+	value := 42
+	other := 43
+	testCases := map[string]struct {
+		input         []*int
+		filters       []foundFunc[int]
+		expectedValue *int
+		expectedError error
+	}{
+		"empty slice": {
+			expectedError: NewEmptyResultError(),
+		},
+		"nil pointer": {
+			input:         []*int{nil},
+			expectedError: NewEmptyResultError(),
+		},
+		"single element": {
+			input:         []*int{&value},
+			expectedValue: &value,
+		},
+		"multiple elements": {
+			input:         []*int{&value, &other},
+			expectedError: NewTooManyResultsError(2, nil),
+		},
+		"matching predicate": {
+			input:         []*int{&value},
+			filters:       []foundFunc[int]{func(v *int) bool { return *v == 42 }},
+			expectedValue: &value,
+		},
+		"non-matching predicate": {
+			input:         []*int{&value},
+			filters:       []foundFunc[int]{func(v *int) bool { return *v == 43 }},
+			expectedError: NewEmptyResultError(),
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			result, err := AssertSinglePointerResult(testCase.input, testCase.filters...)
+			if testCase.expectedError != nil {
+				if err == nil || err.Error() != testCase.expectedError.Error() {
+					t.Errorf("expected error %v, got %v", testCase.expectedError, err)
+				}
+			} else if err != nil {
+				t.Errorf("unexpected error: %v", err)
+			}
+			if result != testCase.expectedValue {
+				t.Errorf("expected pointer %p, got %p", testCase.expectedValue, result)
+			}
+		})
+	}
+}
+
 func TestAssertSingleValueResultMap(t *testing.T) {
 	t.Parallel()
 
