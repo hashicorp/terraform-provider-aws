@@ -27,27 +27,27 @@ make injectr
 Pass options with `INJECTR_ARGS`. To inject IAM permissions into all resource and data source docs:
 
 ```bash
-make injectr INJECTR_ARGS="-insert-all"
+make injectr INJECTR_ARGS="-all"
 ```
 
 To report documentation changes without writing them, or select a specific service:
 
 ```bash
-make injectr INJECTR_ARGS="-insert-all -dry-run"
-make injectr INJECTR_ARGS="-insert-service sns"
+make injectr INJECTR_ARGS="-all -dry-run"
+make injectr INJECTR_ARGS="-service sns"
 ```
 
 You can also run the installed binary directly from the repository root. Each run writes `permissions_map.json`, including dry runs. For example, to also insert IAM permissions for a service, e.g. `sns`:
 
 ```bash
-injectr -insert-service sns
+injectr -service sns
 ```
 
 To skip checking for updated service reference files, e.g. when re-running after a recent sync:
 
 ```bash
-injectr -skip-sync -insert-service sqs,sns
-injectr -skip-sync -insert-file website/docs/r/sqs_queue.html.markdown,website/docs/d/sqs_queue.html.markdown
+injectr -skip-sync -service sqs,sns
+injectr -skip-sync -file website/docs/r/sqs_queue.html.markdown,website/docs/d/sqs_queue.html.markdown
 ```
 
 ## Options
@@ -57,9 +57,9 @@ injectr -skip-sync -insert-file website/docs/r/sqs_queue.html.markdown,website/d
 Relative paths are relative to the current working directory. The defaults assume the repository root.
 
 - `-root DIR` - Path to the root of the repository, whose service packages are analyzed and whose docs are updated (default: `.`)
-- `-permissions-map FILE` - Path of the permissions map JSON file to write (default: `permissions_map.json`)
-- `-out DIR` - Directory to download service reference files to (default: `tools/injectr/service-data`)
-- `-index FILE` - Path of the service reference cache file (default: `tools/injectr/service-urls-cache.json`)
+- `-permissions-file FILE` - Path of the permissions map JSON file to write (default: `permissions_map.json`)
+- `-serviceref-dir DIR` - Directory to download service reference files to (default: `tools/injectr/service-data`)
+- `-serviceref-index-file FILE` - Path of the service reference cache file (default: `tools/injectr/service-urls-cache.json`)
 
 ### Service reference sync
 
@@ -67,11 +67,11 @@ Relative paths are relative to the current working directory. The defaults assum
 
 ### Doc insertion
 
-Docs are only changed when at least one of `-insert-file`, `-insert-service`, or `-insert-all` is set.
+Docs are only changed when at least one of `-file`, `-service`, or `-all` is set.
 
-- `-insert-file FILES` - Comma-separated docs to add IAM permissions to, relative to `-root`
-- `-insert-service NAMES` - Comma-separated service packages to add IAM permissions to, e.g. `s3,sqs`
-- `-insert-all` - Add IAM permissions to every resource and data source doc (default: `false`)
+- `-file FILES` - Comma-separated docs to add IAM permissions to, relative to `-root`
+- `-service NAMES` - Comma-separated service packages to add IAM permissions to, e.g. `s3,sqs`
+- `-all` - Add IAM permissions to every resource and data source doc (default: `false`)
 - `-dry-run` - Report doc changes without writing them. `permissions_map.json` is still written (default: `false`)
 
 ## Output
