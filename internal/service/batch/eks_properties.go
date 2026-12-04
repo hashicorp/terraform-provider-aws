@@ -28,7 +28,8 @@ func (ep *eksProperties) reduce() {
 	if len(ep.PodProperties.Containers) == 0 {
 		ep.PodProperties.Containers = nil
 	} else {
-		for j, container := range ep.PodProperties.Containers {
+		for j := range ep.PodProperties.Containers {
+			container := &ep.PodProperties.Containers[j]
 			if len(container.Args) == 0 {
 				container.Args = nil
 			}
@@ -41,13 +42,13 @@ func (ep *eksProperties) reduce() {
 			if len(container.VolumeMounts) == 0 {
 				container.VolumeMounts = nil
 			}
-			ep.PodProperties.Containers[j] = container
 		}
 	}
 	if len(ep.PodProperties.InitContainers) == 0 {
 		ep.PodProperties.InitContainers = nil
 	} else {
-		for j, container := range ep.PodProperties.InitContainers {
+		for j := range ep.PodProperties.InitContainers {
+			container := &ep.PodProperties.InitContainers[j]
 			if len(container.Args) == 0 {
 				container.Args = nil
 			}
@@ -60,7 +61,6 @@ func (ep *eksProperties) reduce() {
 			if len(container.VolumeMounts) == 0 {
 				container.VolumeMounts = nil
 			}
-			ep.PodProperties.InitContainers[j] = container
 		}
 	}
 	if ep.PodProperties.DnsPolicy == nil {
@@ -84,7 +84,8 @@ func (ep *eksProperties) orderContainers() {
 }
 
 func (ep *eksProperties) orderEnvironmentVariables() {
-	for j, container := range ep.PodProperties.Containers {
+	for j := range ep.PodProperties.Containers {
+		container := &ep.PodProperties.Containers[j]
 		// Remove environment variables with empty values.
 		container.Env = tfslices.Filter(container.Env, func(kvp awstypes.EksContainerEnvironmentVariable) bool {
 			return aws.ToString(kvp.Value) != ""
@@ -93,8 +94,6 @@ func (ep *eksProperties) orderEnvironmentVariables() {
 		slices.SortFunc(container.Env, func(a, b awstypes.EksContainerEnvironmentVariable) int {
 			return cmp.Compare(aws.ToString(a.Name), aws.ToString(b.Name))
 		})
-
-		ep.PodProperties.Containers[j].Env = container.Env
 	}
 }
 
@@ -196,8 +195,8 @@ func serializeEKSContainers(v []awstypes.EksContainer, value smithyjson.Value) {
 	a := value.Array()
 	defer a.Close()
 
-	for _, container := range v {
-		serializeEKSContainer(&container, a.Value())
+	for i := range v {
+		serializeEKSContainer(&v[i], a.Value())
 	}
 }
 
