@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/YakDriver/regexache"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/ecs"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/ecs/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -488,7 +490,11 @@ func testAccCheckDaemonDestroy(ctx context.Context, t *testing.T) resource.TestC
 
 			arn := rs.Primary.Attributes[names.AttrARN]
 
-			_, err := tfecs.FindDaemonByARN(ctx, conn, arn)
+			// FindDaemonByARN treats DELETE_IN_PROGRESS as not found; destroy must wait until the daemon is gone.
+			input := ecs.DescribeDaemonInput{
+				DaemonArn: aws.String(arn),
+			}
+			_, err := tfecs.FindDaemon(ctx, conn, &input)
 
 			if retry.NotFound(err) {
 				continue
