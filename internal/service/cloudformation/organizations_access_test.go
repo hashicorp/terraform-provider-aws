@@ -7,12 +7,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/http"
-	"net/http/httptest"
 	"testing"
 
-	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/service/cloudformation"
+	awstypes "github.com/aws/aws-sdk-go-v2/service/cloudformation/types"
 	"github.com/hashicorp/terraform-plugin-testing/config"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -125,36 +122,24 @@ func testAccCheckOrganizationsAccessDestroy(ctx context.Context, t *testing.T) r
 	}
 }
 
-func TestFindOrganizationsAccess(t *testing.T) {
+func TestCheckOrganizationsAccessStatus(t *testing.T) {
 	t.Parallel()
 
 	for _, tc := range []struct {
-		status       string
+		status       awstypes.OrganizationStatus
 		wantError    bool
 		wantNotFound bool
 	}{
-		{status: "ENABLED"},
-		{status: "DISABLED", wantError: true, wantNotFound: true},
-		{status: "DISABLED_PERMANENTLY", wantError: true, wantNotFound: true},
+		{status: awstypes.OrganizationStatusEnabled},
+		{status: awstypes.OrganizationStatusDisabled, wantError: true, wantNotFound: true},
+		{status: awstypes.OrganizationStatusDisabledPermanently, wantError: true, wantNotFound: true},
 		{status: "UNKNOWN", wantError: true},
 		{status: "", wantError: true},
 	} {
-		t.Run(tc.status, func(t *testing.T) {
+		t.Run(string(tc.status), func(t *testing.T) {
 			t.Parallel()
 
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-				_, err := fmt.Fprintf(w, "<DescribeOrganizationsAccessResponse><DescribeOrganizationsAccessResult><Status>%s</Status></DescribeOrganizationsAccessResult></DescribeOrganizationsAccessResponse>", tc.status)
-				if err != nil {
-					t.Error(err)
-				}
-			}))
-			defer server.Close()
-			conn := cloudformation.New(cloudformation.Options{
-				BaseEndpoint: aws.String(server.URL),
-				Region:       acctest.Region(),
-				Credentials:  aws.AnonymousCredentials{},
-			})
-			_, err := tfcloudformation.FindOrganizationsAccess(t.Context(), conn)
+			err := tfcloudformation.CheckOrganizationsAccessStatus(tc.status)
 			if (err != nil) != tc.wantError || retry.NotFound(err) != tc.wantNotFound {
 				t.Errorf("status %q: got error %v, want error=%t and not found=%t", tc.status, err, tc.wantError, tc.wantNotFound)
 			}
