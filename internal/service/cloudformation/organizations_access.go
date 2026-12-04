@@ -67,16 +67,19 @@ func (r *organizationsAccessResource) Create(ctx context.Context, req resource.C
 		smerr.AddError(ctx, &resp.Diagnostics, err)
 		return
 	}
+	// Activation changes organization-wide access even if subsequent verification fails.
+	data := organizationsAccessResourceModel{AccountID: types.StringValue(accountID)}
+	smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, &data))
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	_, err = tfresource.RetryWhenNotFound(ctx, propagationTimeout, func(ctx context.Context) (*cloudformation.DescribeOrganizationsAccessOutput, error) {
 		return findOrganizationsAccess(ctx, conn)
 	})
 	if err != nil {
 		smerr.AddError(ctx, &resp.Diagnostics, err)
-		return
 	}
-
-	data := organizationsAccessResourceModel{AccountID: types.StringValue(accountID)}
-	smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, &data))
 }
 
 func validateOrganizationsAccessAccount(ctx context.Context, state tfsdk.State, accountID string) diag.Diagnostics {
