@@ -248,6 +248,9 @@ func TestAccFSxONTAPFileSystem_singleAZ3HAPairs(t *testing.T) {
 
 func TestAccFSxONTAPFileSystem_multiAZ3(t *testing.T) {
 	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
 	var filesystem1, filesystem2 awstypes.FileSystem
 	throughput1 := 384
 	throughput2 := 768
