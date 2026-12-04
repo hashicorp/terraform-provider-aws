@@ -44,7 +44,8 @@ func sweepApps(region string) error {
 			return fmt.Errorf("error listing Amplify Apps: %w", err)
 		}
 
-		for _, v := range page.Apps {
+		for i := range page.Apps {
+			v := &page.Apps[i]
 			r := resourceApp()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.AppId))
