@@ -320,6 +320,12 @@ func setTagsAll() customizeDiffInterceptor {
 						}
 						return nil
 					}
+					if len(allTags) == 0 && len(newTagsAll) > 0 {
+						if err := d.SetNew(names.AttrTagsAll, allTags.Map()); err != nil {
+							return fmt.Errorf("setting new tags_all diff: %w", err)
+						}
+						return nil
+					}
 				}
 			}
 		}
