@@ -83,18 +83,18 @@ func (l *modelInvocationJobListResource) List(ctx context.Context, request list.
 	}
 }
 
-func listModelInvocationJobs(ctx context.Context, conn *bedrock.Client, input *bedrock.ListModelInvocationJobsInput) iter.Seq2[awstypes.ModelInvocationJobSummary, error] {
-	return func(yield func(awstypes.ModelInvocationJobSummary, error) bool) {
+func listModelInvocationJobs(ctx context.Context, conn *bedrock.Client, input *bedrock.ListModelInvocationJobsInput) iter.Seq2[*awstypes.ModelInvocationJobSummary, error] {
+	return func(yield func(*awstypes.ModelInvocationJobSummary, error) bool) {
 		pages := bedrock.NewListModelInvocationJobsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.ModelInvocationJobSummary{}, fmt.Errorf("listing Bedrock Model Invocation Job resources: %w", err))
+				yield(nil, fmt.Errorf("listing Bedrock Model Invocation Job resources: %w", err))
 				return
 			}
 
-			for _, item := range page.InvocationJobSummaries {
-				if !yield(item, nil) {
+			for i := range page.InvocationJobSummaries {
+				if !yield(&page.InvocationJobSummaries[i], nil) {
 					return
 				}
 			}
