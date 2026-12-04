@@ -9,6 +9,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"sync"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -651,11 +652,18 @@ func resourceFunctionCreate(ctx context.Context, d *schema.ResourceData, meta an
 		input.CapacityProviderConfig = expandCapacityProviderConfig(v.([]any))
 	}
 
+	// Released as soon as the deployment package has been sent to Lambda, so that
+	// the state waiters below do not hold the lock. No-op unless "filename" is set.
+	unlockZipRead := func() {}
+	defer func() { unlockZipRead() }()
+
 	if v, ok := d.GetOk("filename"); ok {
 		// Grab an exclusive lock so that we're only reading one function into memory at a time.
 		// See https://github.com/hashicorp/terraform/issues/9364.
 		conns.GlobalMutexKV.Lock(mutexKey)
-		defer conns.GlobalMutexKV.Unlock(mutexKey)
+		unlockZipRead = sync.OnceFunc(func() {
+			conns.GlobalMutexKV.Unlock(mutexKey)
+		})
 
 		zipFile, err := tfio.ReadFileContents(v.(string))
 
@@ -777,6 +785,8 @@ func resourceFunctionCreate(ctx context.Context, d *schema.ResourceData, meta an
 	_, err := retryFunctionOp(ctx, propagationTimeout, func() (*lambda.CreateFunctionOutput, error) {
 		return conn.CreateFunction(ctx, &input)
 	})
+
+	unlockZipRead()
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "creating Lambda Function (%s): %s", functionName, err)
@@ -1059,11 +1069,18 @@ func resourceFunctionUpdate(ctx context.Context, d *schema.ResourceData, meta an
 			}
 		}
 
+		// Released as soon as the deployment package has been sent to Lambda, so that
+		// the state waiter below does not hold the lock. No-op unless "filename" is set.
+		unlockZipRead := func() {}
+		defer func() { unlockZipRead() }()
+
 		if v, ok := d.GetOk("filename"); ok {
 			// Grab an exclusive lock so that we're only reading one function into memory at a time.
 			// See https://github.com/hashicorp/terraform/issues/9364
 			conns.GlobalMutexKV.Lock(mutexKey)
-			defer conns.GlobalMutexKV.Unlock(mutexKey)
+			unlockZipRead = sync.OnceFunc(func() {
+				conns.GlobalMutexKV.Unlock(mutexKey)
+			})
 
 			zipFile, err := tfio.ReadFileContents(v.(string))
 
@@ -1092,6 +1109,8 @@ func resourceFunctionUpdate(ctx context.Context, d *schema.ResourceData, meta an
 		}
 
 		_, err := conn.UpdateFunctionCode(ctx, &input)
+
+		unlockZipRead()
 
 		if err != nil {
 			return sdkdiag.AppendErrorf(diags, "updating Lambda Function (%s) code: %s", d.Id(), err)
