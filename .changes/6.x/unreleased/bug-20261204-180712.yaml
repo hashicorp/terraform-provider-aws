@@ -1,0 +1,8 @@
+kind: bug
+time: 2026-12-04T18:07:12.304667-03:00
+custom:
+    Body: Allow `/` in `authorizer_configuration.custom_jwt_authorizer.custom_claim.inbound_token_claim_name` and forbid `-`, matching the AgentCore API pattern
+    Impact: |-
+        resource/aws_bedrockagentcore_agent_runtime
+        resource/aws_bedrockagentcore_gateway
+    PullRequest: ""
