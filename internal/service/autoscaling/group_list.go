@@ -60,7 +60,7 @@ func (l *groupListResource) List(ctx context.Context, request list.ListRequest, 
 			rd.Set(names.AttrName, g.AutoScalingGroupName)
 
 			if request.IncludeResource {
-				diags := resourceGroupFlatten(ctx, awsClient, &g, rd)
+				diags := resourceGroupFlatten(ctx, awsClient, g, rd)
 				if diags.HasError() {
 					tflog.Error(ctx, "Reading Auto Scaling Group", map[string]any{
 						names.AttrName: name,
@@ -85,18 +85,18 @@ func (l *groupListResource) List(ctx context.Context, request list.ListRequest, 
 	}
 }
 
-func listGroups(ctx context.Context, conn *autoscaling.Client, input *autoscaling.DescribeAutoScalingGroupsInput) iter.Seq2[awstypes.AutoScalingGroup, error] {
-	return func(yield func(awstypes.AutoScalingGroup, error) bool) {
+func listGroups(ctx context.Context, conn *autoscaling.Client, input *autoscaling.DescribeAutoScalingGroupsInput) iter.Seq2[*awstypes.AutoScalingGroup, error] {
+	return func(yield func(*awstypes.AutoScalingGroup, error) bool) {
 		pages := autoscaling.NewDescribeAutoScalingGroupsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.AutoScalingGroup{}, fmt.Errorf("listing Auto Scaling Groups: %w", err))
+				yield(nil, fmt.Errorf("listing Auto Scaling Groups: %w", err))
 				return
 			}
 
-			for _, g := range page.AutoScalingGroups {
-				if !yield(g, nil) {
+			for i := range page.AutoScalingGroups {
+				if !yield(&page.AutoScalingGroups[i], nil) {
 					return
 				}
 			}
