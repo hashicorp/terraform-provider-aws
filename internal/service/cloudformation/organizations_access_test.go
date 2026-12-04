@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	awstypes "github.com/aws/aws-sdk-go-v2/service/cloudformation/types"
+	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-testing/config"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -87,6 +88,9 @@ func testAccPreCheckOrganizationsAccess(ctx context.Context, t *testing.T) {
 	_, err := tfcloudformation.FindOrganizationsAccess(ctx, acctest.ProviderMeta(ctx, t).CloudFormationClient(ctx))
 	if err == nil {
 		acctest.Skip(t, "StackSets trusted access is already enabled in this organization")
+	}
+	if acctest.PreCheckSkipError(err) || tfawserr.ErrMessageContains(err, "ValidationError", "AWS CloudFormation StackSets is not supported") {
+		t.Skipf("skipping acceptance testing: %s", err)
 	}
 	if !retry.NotFound(err) {
 		t.Fatalf("checking CloudFormation Organizations access: %s", err)
