@@ -1,3 +1,14 @@
+## 6.76.0 (Unreleased)
+
+BUG FIXES:
+
+* list-resource/aws_vpc_security_group_egress_rule: Does not silently fail when encountering errors ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+* list-resource/aws_vpc_security_group_egress_rule: Return null for unset `from_port` and `to_port` values ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+* list-resource/aws_vpc_security_group_egress_rule: Use the `Name` tag in result display names ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+* list-resource/aws_vpc_security_group_ingress_rule: Does not silently fail when encountering errors ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+* list-resource/aws_vpc_security_group_ingress_rule: Return null for unset `from_port` and `to_port` values ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+* list-resource/aws_vpc_security_group_ingress_rule: Use the `Name` tag in result display names ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+
 ## 6.75.0 (December 3, 2026)
 
 BREAKING CHANGES:
