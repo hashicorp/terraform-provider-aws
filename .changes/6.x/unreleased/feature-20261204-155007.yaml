@@ -1,0 +1,5 @@
+kind: feature
+time: 2026-12-04T15:50:07.000000+01:00
+custom:
+    Name: aws_route53globalresolver_global_resolver
+    NewType: New Resource
