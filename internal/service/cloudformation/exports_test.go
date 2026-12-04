@@ -5,12 +5,14 @@ package cloudformation
 
 // Exports for use in tests only.
 var (
-	ResourceStack            = resourceStack
-	ResourceStackSet         = resourceStackSet
-	ResourceStackSetInstance = resourceStackSetInstance
-	ResourceStackInstances   = resourceStackInstances
-	ResourceType             = resourceType
+	ResourceOrganizationsAccess = newOrganizationsAccessResource
+	ResourceStack               = resourceStack
+	ResourceStackSet            = resourceStackSet
+	ResourceStackSetInstance    = resourceStackSetInstance
+	ResourceStackInstances      = resourceStackInstances
+	ResourceType                = resourceType
 
+	FindOrganizationsAccess                 = findOrganizationsAccess
 	FindStackInstanceByFourPartKey          = findStackInstanceByFourPartKey
 	FindStackInstanceSummariesByFourPartKey = findStackInstanceSummariesByFourPartKey
 	FindStackSetByName                      = findStackSetByName
