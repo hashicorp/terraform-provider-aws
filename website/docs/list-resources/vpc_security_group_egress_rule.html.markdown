@@ -35,6 +35,18 @@ list "aws_vpc_security_group_egress_rule" "example" {
 }
 ```
 
+### Filter by Rule IDs
+
+```terraform
+list "aws_vpc_security_group_egress_rule" "example" {
+  provider = aws
+
+  config {
+    security_group_rule_ids = [aws_vpc_security_group_egress_rule.example.id]
+  }
+}
+```
+
 ## Argument Reference
 
 This list resource supports the following arguments:
