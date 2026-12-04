@@ -140,6 +140,8 @@ func TestFindOrganizationsAccess(t *testing.T) {
 		{status: "", wantError: true},
 	} {
 		t.Run(tc.status, func(t *testing.T) {
+			t.Parallel()
+
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 				_, err := fmt.Fprintf(w, "<DescribeOrganizationsAccessResponse><DescribeOrganizationsAccessResult><Status>%s</Status></DescribeOrganizationsAccessResult></DescribeOrganizationsAccessResponse>", tc.status)
 				if err != nil {
