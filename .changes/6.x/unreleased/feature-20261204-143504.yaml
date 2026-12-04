@@ -1,0 +1,5 @@
+kind: feature
+time: 2026-12-04T14:35:04.19953-08:00
+custom:
+    Name: aws_cloudformation_organizations_access
+    NewType: New Resource
