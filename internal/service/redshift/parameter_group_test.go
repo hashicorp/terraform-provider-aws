@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/YakDriver/regexache"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/redshift/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -152,6 +153,107 @@ func TestAccRedshiftParameterGroup_update(t *testing.T) {
 	})
 }
 
+func TestAccRedshiftParameterGroup_wlmJSONConfiguration(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v awstypes.ClusterParameterGroup
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_redshift_parameter_group.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.RedshiftServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckParameterGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccParameterGroupConfig_wlmJSONConfiguration(rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckParameterGroupExists(ctx, t, resourceName, &v),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "parameter.*", map[string]string{
+						names.AttrName:  "wlm_json_configuration",
+						names.AttrValue: `[{"auto_wlm":true,"concurrency_scaling":"auto","query_concurrency":15,"query_group":[],"query_group_wild_card":0,"rules":[{"action":"abort","predicate":[{"metric_name":"query_execution_time","operator":">","value":10000}],"rule_name":"rule_query_execution"}],"user_group":[],"user_group_wild_card":0},{"short_query_queue":true}]`,
+					}),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccRedshiftParameterGroup_wlmJSONFormatting(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v awstypes.ClusterParameterGroup
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_redshift_parameter_group.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.RedshiftServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckParameterGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccParameterGroupConfig_wlmJSONValue(rName, `not JSON`),
+				ExpectError: regexache.MustCompile(`parameter "wlm_json_configuration" value must be a valid JSON document`),
+			},
+			{
+				Config: testAccParameterGroupConfig_noParameters(rName),
+			},
+			{
+				Config: testAccParameterGroupConfig_wlmJSONValue(rName, `[{ "query_concurrency": 5 }]`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckParameterGroupExists(ctx, t, resourceName, &v),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "parameter.*", map[string]string{
+						names.AttrName:  "wlm_json_configuration",
+						names.AttrValue: `[{"query_concurrency":5}]`,
+					}),
+				),
+			},
+			{
+				Config: testAccParameterGroupConfig_wlmJSONValue(rName, `[{"query_concurrency":5}]`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+			},
+			{
+				Config:      testAccParameterGroupConfig_wlmJSONValue(rName, `not JSON`),
+				ExpectError: regexache.MustCompile(`parameter "wlm_json_configuration" value must be a valid JSON document`),
+			},
+			{
+				Config: testAccParameterGroupConfig_wlmJSONValue(rName, `[{ "query_concurrency": 7 }]`),
+				Check: resource.TestCheckTypeSetElemNestedAttrs(resourceName, "parameter.*", map[string]string{
+					names.AttrName:  "wlm_json_configuration",
+					names.AttrValue: `[{"query_concurrency":7}]`,
+				}),
+			},
+		},
+	})
+}
+
+func TestAccRedshiftParameterGroup_wlmJSONInvalid(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.RedshiftServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckParameterGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccParameterGroupConfig_wlmJSONValue(rName, `not JSON`),
+				ExpectError: regexache.MustCompile(`parameter "wlm_json_configuration" value must be a valid JSON document`),
+			},
+		},
+	})
+}
+
 func testAccCheckParameterGroupDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		conn := acctest.ProviderMeta(ctx, t).RedshiftClient(ctx)
@@ -234,4 +336,58 @@ resource "aws_redshift_parameter_group" "test" {
   family = "redshift-1.0"
 }
 `, rName)
+}
+
+func testAccParameterGroupConfig_wlmJSONConfiguration(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_redshift_parameter_group" "test" {
+  name   = %[1]q
+  family = "redshift-1.0"
+
+  parameter {
+    name = "wlm_json_configuration"
+    value = jsonencode([
+      {
+        query_concurrency     = 15
+        query_group           = []
+        query_group_wild_card = 0
+        user_group            = []
+        user_group_wild_card  = 0
+        auto_wlm              = true
+        concurrency_scaling   = "auto"
+        rules = [
+          {
+            rule_name = "rule_query_execution"
+            predicate = [
+              {
+                metric_name = "query_execution_time"
+                operator    = ">"
+                value       = 10000
+              }
+            ]
+            action = "abort"
+          }
+        ]
+      },
+      {
+        short_query_queue = true
+      }
+    ])
+  }
+}
+`, rName)
+}
+
+func testAccParameterGroupConfig_wlmJSONValue(rName, value string) string {
+	return fmt.Sprintf(`
+resource "aws_redshift_parameter_group" "test" {
+  name   = %[1]q
+  family = "redshift-1.0"
+
+  parameter {
+    name  = "wlm_json_configuration"
+    value = %[2]q
+  }
+}
+`, rName, value)
 }
