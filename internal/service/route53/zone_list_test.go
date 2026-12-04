@@ -6,6 +6,7 @@ package route53_test
 import (
 	"testing"
 
+	awstypes "github.com/aws/aws-sdk-go-v2/service/route53/types"
 	"github.com/hashicorp/terraform-plugin-testing/config"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
@@ -14,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
+	tfknownvalue "github.com/hashicorp/terraform-provider-aws/internal/acctest/knownvalue"
 	tfquerycheck "github.com/hashicorp/terraform-provider-aws/internal/acctest/querycheck"
 	tfqueryfilter "github.com/hashicorp/terraform-provider-aws/internal/acctest/queryfilter"
 	tfstatecheck "github.com/hashicorp/terraform-provider-aws/internal/acctest/statecheck"
@@ -132,6 +134,10 @@ func TestAccRoute53Zone_List_includeResource(t *testing.T) {
 						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrComment), knownvalue.StringExact("Managed by Terraform")),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("delegation_set_id"), knownvalue.NotNull()),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("enable_accelerated_recovery"), knownvalue.Bool(false)),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("enable_public_dns_fallback"), knownvalue.Bool(false)),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("change_history_retention_starts_at"), knownvalue.StringExact("")),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("change_history_status"), tfknownvalue.StringExact(awstypes.FeatureEnablementDisabled)),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("hosted_zone_tier"), tfknownvalue.StringExact(awstypes.HostedZoneTierStandard)),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrID), knownvalue.NotNull()),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrName), knownvalue.StringExact("subdomain0."+zoneName)),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("name_servers"), knownvalue.ListSizeExact(4)),
