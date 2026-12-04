@@ -66,7 +66,7 @@ The following arguments are optional:
 * `kms_key_id` - (Optional) Identifier of the AWS KMS key used to encrypt data in the agent space. If not set, the application's default KMS key is used when one is configured. Forces new resource.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `tags` - (Optional) Map of tags assigned to the resource. If configured with a provider [`default_tags` configuration block](/docs/providers/aws/index.html#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
-* `target_domain_ids` - (Optional) Set of target domain identifiers associated with the agent space.
+* `target_domain_ids` - (Optional) Set of target domain identifiers associated with the agent space. Removing every target domain forces a new resource.
 
 ### `aws_resources`
 

@@ -313,6 +313,64 @@ func TestAccSecurityAgentAgentSpace_codeReviewSettings(t *testing.T) {
 	})
 }
 
+func TestAccSecurityAgentAgentSpace_targetDomainIDs(t *testing.T) {
+	ctx := acctest.Context(t)
+	resourceName := "aws_securityagent_agent_space.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	domainName1 := acctest.RandomDomainName(t)
+	domainName2 := acctest.RandomDomainName(t)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckAgentSpaceDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccAgentSpaceConfig_targetDomainIDs(rName, domainName1, domainName2, "test1"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckAgentSpaceExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "target_domain_ids.#", "1"),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "target_domain_ids.*", "aws_securityagent_target_domain.test1", "target_domain_id"),
+				),
+			},
+			{
+				ResourceName:                         resourceName,
+				ImportState:                          true,
+				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, "agent_space_id"),
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: "agent_space_id",
+			},
+			{
+				Config: testAccAgentSpaceConfig_targetDomainIDs(rName, domainName1, domainName2, "test1", "test2"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckAgentSpaceExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "target_domain_ids.#", "2"),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "target_domain_ids.*", "aws_securityagent_target_domain.test1", "target_domain_id"),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "target_domain_ids.*", "aws_securityagent_target_domain.test2", "target_domain_id"),
+				),
+			},
+			{
+				Config: testAccAgentSpaceConfig_targetDomainIDs(rName, domainName1, domainName2),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionDestroyBeforeCreate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckAgentSpaceExists(ctx, t, resourceName),
+					resource.TestCheckNoResourceAttr(resourceName, "target_domain_ids.#"),
+				),
+			},
+		},
+	})
+}
+
 func testAccCheckAgentSpaceDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		conn := acctest.ProviderMeta(ctx, t).SecurityAgentClient(ctx)
@@ -358,6 +416,38 @@ resource "aws_securityagent_agent_space" "test" {
   name = %[1]q
 }
 `, rName)
+}
+
+// The target domains always exist; domainRefs picks which ones the agent space uses.
+func testAccAgentSpaceConfig_targetDomainIDs(rName, domainName1, domainName2 string, domainRefs ...string) string {
+	ids := "null"
+	if len(domainRefs) > 0 {
+		ids = "["
+		for i, ref := range domainRefs {
+			if i > 0 {
+				ids += ", "
+			}
+			ids += fmt.Sprintf("aws_securityagent_target_domain.%s.target_domain_id", ref)
+		}
+		ids += "]"
+	}
+
+	return fmt.Sprintf(`
+resource "aws_securityagent_target_domain" "test1" {
+  domain_name         = %[2]q
+  verification_method = "DNS_TXT"
+}
+
+resource "aws_securityagent_target_domain" "test2" {
+  domain_name         = %[3]q
+  verification_method = "DNS_TXT"
+}
+
+resource "aws_securityagent_agent_space" "test" {
+  name              = %[1]q
+  target_domain_ids = %[4]s
+}
+`, rName, domainName1, domainName2, ids)
 }
 
 func testAccAgentSpaceConfig_description(rName, description string) string {

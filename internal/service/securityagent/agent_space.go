@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -83,6 +84,12 @@ func (r *agentSpaceResource) Schema(ctx context.Context, request resource.Schema
 				CustomType:  fwtypes.SetOfStringType,
 				ElementType: types.StringType,
 				Optional:    true,
+				PlanModifiers: []planmodifier.Set{
+					// The API ignores an empty list, so removing every target domain needs a new agent space.
+					setplanmodifier.RequiresReplaceIf(func(ctx context.Context, request planmodifier.SetRequest, response *setplanmodifier.RequiresReplaceIfFuncResponse) {
+						response.RequiresReplace = len(request.PlanValue.Elements()) == 0 && len(request.StateValue.Elements()) > 0
+					}, "Removing every target domain requires replacement.", "Removing every target domain requires replacement."),
+				},
 			},
 			"updated_at": schema.StringAttribute{
 				CustomType: timetypes.RFC3339Type{},
@@ -262,13 +269,12 @@ func (r *agentSpaceResource) Update(ctx context.Context, request resource.Update
 			return
 		}
 		input.AgentSpaceId = old.AgentSpaceID.ValueStringPointer()
+		// The API requires the name on every update.
+		input.Name = new.Name.ValueStringPointer()
 
 		// An omitted member leaves the current value in place, so removed values are sent as empty.
 		if new.Description.IsNull() && !old.Description.IsNull() {
 			input.Description = aws.String("")
-		}
-		if new.TargetDomainIDs.IsNull() && !old.TargetDomainIDs.IsNull() {
-			input.TargetDomainIds = []string{}
 		}
 		if new.AWSResources.IsNull() && !old.AWSResources.IsNull() {
 			input.AwsResources = &awstypes.AWSResources{}
@@ -383,27 +389,27 @@ type agentSpaceResourceModel struct {
 	AWSResources       fwtypes.ListNestedObjectValueOf[awsResourcesModel]       `tfsdk:"aws_resources"`
 	CodeReviewSettings fwtypes.ListNestedObjectValueOf[codeReviewSettingsModel] `tfsdk:"code_review_settings"`
 	CreatedAt          timetypes.RFC3339                                        `tfsdk:"created_at"`
-	Description        types.String                                             `tfsdk:"description"`
+	Description        types.String                                             `tfsdk:"description" autoflex:",omitempty"`
 	KMSKeyID           types.String                                             `tfsdk:"kms_key_id"`
 	Name               types.String                                             `tfsdk:"name"`
 	Tags               tftags.Map                                               `tfsdk:"tags"`
 	TagsAll            tftags.Map                                               `tfsdk:"tags_all"`
-	TargetDomainIDs    fwtypes.SetOfString                                      `tfsdk:"target_domain_ids"`
+	TargetDomainIDs    fwtypes.SetOfString                                      `tfsdk:"target_domain_ids" autoflex:",omitempty"`
 	UpdatedAt          timetypes.RFC3339                                        `tfsdk:"updated_at"`
 }
 
 type awsResourcesModel struct {
-	IAMRoles           fwtypes.SetOfARN                               `tfsdk:"iam_roles"`
-	LambdaFunctionARNs fwtypes.SetOfARN                               `tfsdk:"lambda_function_arns"`
-	LogGroups          fwtypes.SetOfARN                               `tfsdk:"log_groups"`
-	S3Buckets          fwtypes.SetOfARN                               `tfsdk:"s3_buckets"`
-	SecretARNs         fwtypes.SetOfARN                               `tfsdk:"secret_arns"`
-	VPCs               fwtypes.SetNestedObjectValueOf[vpcConfigModel] `tfsdk:"vpcs"`
+	IAMRoles           fwtypes.SetOfARN                               `tfsdk:"iam_roles" autoflex:",omitempty"`
+	LambdaFunctionARNs fwtypes.SetOfARN                               `tfsdk:"lambda_function_arns" autoflex:",omitempty"`
+	LogGroups          fwtypes.SetOfARN                               `tfsdk:"log_groups" autoflex:",omitempty"`
+	S3Buckets          fwtypes.SetOfARN                               `tfsdk:"s3_buckets" autoflex:",omitempty"`
+	SecretARNs         fwtypes.SetOfARN                               `tfsdk:"secret_arns" autoflex:",omitempty"`
+	VPCs               fwtypes.SetNestedObjectValueOf[vpcConfigModel] `tfsdk:"vpcs" autoflex:",omitempty"`
 }
 
 type vpcConfigModel struct {
-	SecurityGroupARNs fwtypes.SetOfARN `tfsdk:"security_group_arns"`
-	SubnetARNs        fwtypes.SetOfARN `tfsdk:"subnet_arns"`
+	SecurityGroupARNs fwtypes.SetOfARN `tfsdk:"security_group_arns" autoflex:",omitempty"`
+	SubnetARNs        fwtypes.SetOfARN `tfsdk:"subnet_arns" autoflex:",omitempty"`
 	VPCARN            fwtypes.ARN      `tfsdk:"vpc_arn"`
 }
 
