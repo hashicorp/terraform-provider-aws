@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-01T19:35:58.660833-06:00
+custom:
+    Body: Add `field_selection_criteria` argument
+    Impact: resource/aws_cloudwatch_log_subscription_filter
+    PullRequest: "50954"
