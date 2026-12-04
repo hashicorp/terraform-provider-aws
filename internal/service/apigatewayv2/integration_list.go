@@ -118,15 +118,15 @@ type listIntegrationModel struct {
 	ApiId types.String `tfsdk:"api_id"`
 }
 
-func listIntegrations(ctx context.Context, conn *apigatewayv2.Client, input *apigatewayv2.GetIntegrationsInput) iter.Seq2[awstypes.Integration, error] {
-	return func(yield func(awstypes.Integration, error) bool) {
+func listIntegrations(ctx context.Context, conn *apigatewayv2.Client, input *apigatewayv2.GetIntegrationsInput) iter.Seq2[*awstypes.Integration, error] {
+	return func(yield func(*awstypes.Integration, error) bool) {
 		var stopped bool
 		err := getIntegrationsPages(ctx, conn, input, func(page *apigatewayv2.GetIntegrationsOutput, lastPage bool) bool {
 			if page == nil {
 				return !lastPage
 			}
-			for _, item := range page.Items {
-				if !yield(item, nil) {
+			for i := range page.Items {
+				if !yield(&page.Items[i], nil) {
 					stopped = true
 					return false
 				}
@@ -134,12 +134,12 @@ func listIntegrations(ctx context.Context, conn *apigatewayv2.Client, input *api
 			return !lastPage
 		})
 		if !stopped && err != nil {
-			yield(inttypes.Zero[awstypes.Integration](), fmt.Errorf("listing API Gateway V2 Integrations: %w", err))
+			yield(nil, fmt.Errorf("listing API Gateway V2 Integrations: %w", err))
 		}
 	}
 }
 
-func flattenIntegrationPage(d *schema.ResourceData, item awstypes.Integration) error {
+func flattenIntegrationPage(d *schema.ResourceData, item *awstypes.Integration) error {
 	d.Set(names.AttrConnectionID, item.ConnectionId)
 	d.Set("connection_type", item.ConnectionType)
 	d.Set("content_handling_strategy", item.ContentHandlingStrategy)

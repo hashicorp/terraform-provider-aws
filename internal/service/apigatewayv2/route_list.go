@@ -113,15 +113,15 @@ type listRouteModel struct {
 	ApiId types.String `tfsdk:"api_id"`
 }
 
-func listRoutes(ctx context.Context, conn *apigatewayv2.Client, input *apigatewayv2.GetRoutesInput) iter.Seq2[awstypes.Route, error] {
-	return func(yield func(awstypes.Route, error) bool) {
+func listRoutes(ctx context.Context, conn *apigatewayv2.Client, input *apigatewayv2.GetRoutesInput) iter.Seq2[*awstypes.Route, error] {
+	return func(yield func(*awstypes.Route, error) bool) {
 		var stopped bool
 		err := getRoutesPages(ctx, conn, input, func(page *apigatewayv2.GetRoutesOutput, lastPage bool) bool {
 			if page == nil {
 				return !lastPage
 			}
-			for _, item := range page.Items {
-				if !yield(item, nil) {
+			for i := range page.Items {
+				if !yield(&page.Items[i], nil) {
 					stopped = true
 					return false
 				}
@@ -129,12 +129,12 @@ func listRoutes(ctx context.Context, conn *apigatewayv2.Client, input *apigatewa
 			return !lastPage
 		})
 		if !stopped && err != nil {
-			yield(inttypes.Zero[awstypes.Route](), fmt.Errorf("listing API Gateway V2 Routes: %w", err))
+			yield(nil, fmt.Errorf("listing API Gateway V2 Routes: %w", err))
 		}
 	}
 }
 
-func flattenRoutePage(d *schema.ResourceData, item awstypes.Route) error {
+func flattenRoutePage(d *schema.ResourceData, item *awstypes.Route) error {
 	d.Set("api_key_required", item.ApiKeyRequired)
 	d.Set("authorization_scopes", item.AuthorizationScopes)
 	d.Set("authorization_type", item.AuthorizationType)
