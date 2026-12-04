@@ -4,6 +4,7 @@
 package fsx_test
 
 import (
+	"strconv"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -58,8 +59,46 @@ func TestAccFSxONTAPFileSystemDataSource_Id(t *testing.T) {
 	})
 }
 
+func TestAccFSxONTAPFileSystemDataSource_singleAZ3HAPairs(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	ctx := acctest.Context(t)
+	throughput := 1536
+	resourceName := "aws_fsx_ontap_file_system.test"
+	datasourceName := "data.aws_fsx_ontap_file_system.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckPartitionHasService(t, names.FSxEndpointID) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.FSxServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccONTAPFileSystemDataSourceConfig_singleAZ3HAPairs(rName, throughput),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(datasourceName, "deployment_type", "SINGLE_AZ_3"),
+					resource.TestCheckResourceAttr(datasourceName, "ha_pairs", "2"),
+					resource.TestCheckResourceAttr(datasourceName, "throughput_capacity_per_ha_pair", strconv.Itoa(throughput)),
+					resource.TestCheckResourceAttrPair(datasourceName, "throughput_capacity", resourceName, "throughput_capacity"),
+					resource.TestCheckResourceAttrPair(datasourceName, "throughput_capacity_per_ha_pair", resourceName, "throughput_capacity_per_ha_pair"),
+				),
+			},
+		},
+	})
+}
+
 func testAccONTAPFileSystemDataSourceConfig_id(rName string) string {
 	return acctest.ConfigCompose(testAccONTAPFileSystemConfig_basic(rName), `
+data "aws_fsx_ontap_file_system" "test" {
+  id = aws_fsx_ontap_file_system.test.id
+}
+`)
+}
+
+func testAccONTAPFileSystemDataSourceConfig_singleAZ3HAPairs(rName string, throughput int) string {
+	return acctest.ConfigCompose(testAccONTAPFileSystemConfig_singleAZ3HAPairs(rName, throughput), `
 data "aws_fsx_ontap_file_system" "test" {
   id = aws_fsx_ontap_file_system.test.id
 }
