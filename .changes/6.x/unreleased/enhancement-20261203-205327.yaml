@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-03T20:53:27.208409-06:00
+custom:
+    Body: Increase maximum `event_expiry_duration` to `3650` days
+    Impact: resource/aws_bedrockagentcore_memory
