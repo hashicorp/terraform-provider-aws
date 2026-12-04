@@ -58,7 +58,7 @@ func (l *apiListResource) List(ctx context.Context, request list.ListRequest, st
 			rd.SetId(id)
 
 			if request.IncludeResource {
-				if err := resourceAPIFlattenPage(ctx, l.Meta(), rd, &item); err != nil {
+				if err := resourceAPIFlattenPage(ctx, l.Meta(), rd, item); err != nil {
 					tflog.Error(ctx, "Reading API Gateway V2 API", map[string]any{
 						"error": err.Error(),
 					})
@@ -81,15 +81,15 @@ func (l *apiListResource) List(ctx context.Context, request list.ListRequest, st
 	}
 }
 
-func listAPIs(ctx context.Context, conn *apigatewayv2.Client, input *apigatewayv2.GetApisInput) iter.Seq2[awstypes.Api, error] {
-	return func(yield func(awstypes.Api, error) bool) {
+func listAPIs(ctx context.Context, conn *apigatewayv2.Client, input *apigatewayv2.GetApisInput) iter.Seq2[*awstypes.Api, error] {
+	return func(yield func(*awstypes.Api, error) bool) {
 		var stopped bool
 		err := getAPIsPages(ctx, conn, input, func(page *apigatewayv2.GetApisOutput, lastPage bool) bool {
 			if page == nil {
 				return !lastPage
 			}
-			for _, item := range page.Items {
-				if !yield(item, nil) {
+			for i := range page.Items {
+				if !yield(&page.Items[i], nil) {
 					stopped = true
 					return false
 				}
@@ -97,7 +97,7 @@ func listAPIs(ctx context.Context, conn *apigatewayv2.Client, input *apigatewayv
 			return !lastPage
 		})
 		if !stopped && err != nil {
-			yield(inttypes.Zero[awstypes.Api](), fmt.Errorf("listing API Gateway V2 APIs: %w", err))
+			yield(nil, fmt.Errorf("listing API Gateway V2 APIs: %w", err))
 		}
 	}
 }
