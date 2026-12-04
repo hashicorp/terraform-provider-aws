@@ -172,6 +172,61 @@ resource "aws_arcregionswitch_plan" "complex" {
 }
 ```
 
+### Post-Recovery Workflow
+
+```terraform
+resource "aws_arcregionswitch_plan" "post_recovery" {
+  name                         = "post-recovery-plan"
+  execution_role               = aws_iam_role.example.arn
+  recovery_approach            = "activePassive"
+  regions                      = ["us-east-1", "us-west-2"]
+  primary_region               = "us-east-1"
+  service_quota_checks_enabled = true
+
+  workflow {
+    workflow_target_action = "activate"
+    workflow_target_region = "us-west-2"
+
+    step {
+      name                 = "ec2-scaling"
+      execution_block_type = "EC2AutoScaling"
+
+      ec2_asg_capacity_increase_config {
+        asg {
+          arn = aws_autoscaling_group.example.arn
+        }
+        capacity_monitoring_approach  = "sampledMaxInLast24Hours"
+        target_percent                = 100
+        wait_elb_target_group_healthy = "enabled"
+      }
+    }
+  }
+
+  # A postRecovery workflow runs after a recovery to restore the original
+  # configuration, for example re-creating cross-region read replicas.
+  workflow {
+    workflow_target_action = "postRecovery"
+    workflow_description   = "Restore cross-region read replicas after recovery"
+
+    step {
+      name                 = "post-recovery-lambda"
+      execution_block_type = "CustomActionLambda"
+
+      custom_action_lambda_config {
+        region_to_run          = "activeRegion"
+        retry_interval_minutes = 5.0
+        timeout_minutes        = 30
+
+        lambda {
+          arn     = aws_lambda_function.example.arn
+          payload = jsonencode({ action = "post-recovery" })
+        }
+      }
+    }
+  }
+}
+```
+
 ## Argument Reference
 
 The following arguments are required:
@@ -190,6 +245,7 @@ The following arguments are optional:
 * `recovery_time_objective_minutes` - (Optional) Recovery time objective in minutes.
 * `region` - (Optional, **Deprecated**) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `report_configuration` - (Optional) Configuration for automated execution reports. See [`report_configuration` Block](#report_configuration-block) for details.
+* `service_quota_checks_enabled` - (Optional) Whether to enable service quota checks for the plan.
 * `tags` - (Optional) Map of tags to assign to the resource. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 * `triggers` - (Optional) Triggers that can initiate the plan execution. See [`triggers` Block](#triggers-block) for details.
 
@@ -197,7 +253,7 @@ The following arguments are optional:
 
 * `step` - (Optional) Steps in the workflow. See [`workflow.step` Block](#workflowstep-block) for details.
 * `workflow_description` - (Optional) Description of the workflow.
-* `workflow_target_action` - (Required) Action to perform. Valid values: `activate`, `deactivate`.
+* `workflow_target_action` - (Required) Action to perform. Valid values: `activate`, `deactivate`, `postRecovery`.
 * `workflow_target_region` - (Optional) Target region for the workflow.
 
 ### `workflow.step` Block
@@ -212,7 +268,7 @@ The following arguments are optional:
 * `ecs_capacity_increase_config` - (Optional) Configuration for ECS service capacity increase. See [`ecs_capacity_increase_config` Block](#ecs_capacity_increase_config-block) for details.
 * `eks_resource_scaling_config` - (Optional) Configuration for EKS resource scaling. See [`eks_resource_scaling_config` Block](#eks_resource_scaling_config-block) for details.
 * `execution_approval_config` - (Optional) Configuration for manual approval steps. See [`execution_approval_config` Block](#execution_approval_config-block) for details.
-* `execution_block_type` - (Required) Type of execution block. Valid values: `ARCRegionSwitchPlan`, `ARCRoutingControl`, `AuroraGlobalDatabase`, `CustomActionLambda`, `DocumentDb`, `EC2AutoScaling`, `ECSServiceScaling`, `EKSResourceScaling`, `ManualApproval`, `Parallel`, `RdsCreateCrossRegionReplica`, `RdsPromoteReadReplica`, `Route53HealthCheck`.
+* `execution_block_type` - (Required) Type of execution block. Valid values: `ARCRegionSwitchPlan`, `ARCRoutingControl`, `AuroraGlobalDatabase`, `CustomActionLambda`, `DocumentDb`, `EC2AutoScaling`, `ECSServiceScaling`, `EKSResourceScaling`, `ManualApproval`, `Parallel`, `RdsCreateCrossRegionReplica`, `RdsPromoteReadReplica`, `RdsSwitchoverReadReplica`, `Route53HealthCheck`.
 * `global_aurora_config` - (Optional) Configuration for Aurora Global Database operations. See [`global_aurora_config` Block](#global_aurora_config-block) for details.
 * `lambda_event_source_mapping_config` - (Optional) Configuration for Lambda event source mapping operations. See [`lambda_event_source_mapping_config` Block](#lambda_event_source_mapping_config-block) for details.
 * `name` - (Required) Name of the step.
@@ -220,6 +276,7 @@ The following arguments are optional:
 * `parallel_config` - (Optional) Configuration for parallel execution of multiple steps. See [`parallel_config` Block](#parallel_config-block) for details.
 * `rds_create_cross_region_read_replica_config` - (Optional) Configuration for creating cross-region RDS read replicas. See [`rds_create_cross_region_read_replica_config` Block](#rds_create_cross_region_read_replica_config-block) for details.
 * `rds_promote_read_replica_config` - (Optional) Configuration for promoting RDS read replicas. See [`rds_promote_read_replica_config` Block](#rds_promote_read_replica_config-block) for details.
+* `rds_switchover_read_replica_config` - (Optional) Configuration for switching over RDS read replicas. See [`rds_switchover_read_replica_config` Block](#rds_switchover_read_replica_config-block) for details.
 * `region_switch_plan_config` - (Optional) Configuration for executing a nested region switch plan. See [`region_switch_plan_config` Block](#region_switch_plan_config-block) for details.
 * `route53_health_check_config` - (Optional) Configuration for Route53 health check operations. See [`route53_health_check_config` Block](#route53_health_check_config-block) for details.
 
@@ -253,6 +310,7 @@ The following arguments are optional:
 * `arn` - (Required) ARN of the Lambda function.
 * `cross_account_role` - (Optional) ARN of the cross-account role to assume.
 * `external_id` - (Optional) External ID for cross-account role assumption.
+* `payload` - (Optional, Sensitive) Custom payload passed to the Lambda invocation.
 
 ### `workflow.step.custom_action_lambda_config.ungraceful` Block
 
@@ -279,6 +337,7 @@ The following arguments are optional:
 * `target_percent` - (Optional) Target capacity percentage.
 * `timeout_minutes` - (Optional) Timeout in minutes.
 * `ungraceful` - (Optional) Ungraceful behavior configuration. See [`workflow.step.ec2_asg_capacity_increase_config.ungraceful` Block](#workflowstepec2_asg_capacity_increase_configungraceful-block) for details.
+* `wait_elb_target_group_healthy` - (Optional) Whether the step waits for instances to be healthy in the Auto Scaling group's ELB target groups before completing. Valid values: `enabled`, `disabled`.
 
 ### `asg` Block
 
@@ -297,6 +356,7 @@ The following arguments are optional:
 * `target_percent` - (Optional) Target capacity percentage.
 * `timeout_minutes` - (Optional) Timeout in minutes.
 * `ungraceful` - (Optional) Ungraceful behavior configuration. See [`workflow.step.ecs_capacity_increase_config.ungraceful` Block](#workflowstepecs_capacity_increase_configungraceful-block) for details.
+* `wait_elb_target_group_healthy` - (Optional) Whether the step waits for tasks to be healthy in the service's ELB target groups before completing. Valid values: `enabled`, `disabled`.
 
 ### `service` Block
 
@@ -418,16 +478,28 @@ The following arguments are optional:
 ### `rds_create_cross_region_read_replica_config` Block
 
 * `cross_account_role` - (Optional) ARN of the cross-account role to assume.
-* `db_instance_arn_map` - (Required) Map of source DB instance identifiers to target DB instance ARNs.
+* `db_instance_arn_map` - (Required) Map of regions to DB instance ARNs. Provide an ARN for each region in the plan.
 * `external_id` - (Optional) External ID for cross-account role assumption.
 * `timeout_minutes` - (Optional) Timeout in minutes.
 
 ### `rds_promote_read_replica_config` Block
 
 * `cross_account_role` - (Optional) ARN of the cross-account role to assume.
-* `db_instance_arn_map` - (Required) Map of source DB instance identifiers to target DB instance ARNs.
+* `db_instance_arn_map` - (Required) Map of regions to DB instance ARNs. Provide an ARN for each region in the plan.
 * `external_id` - (Optional) External ID for cross-account role assumption.
 * `timeout_minutes` - (Optional) Timeout in minutes.
+
+### `rds_switchover_read_replica_config` Block
+
+* `cross_account_role` - (Optional) ARN of the cross-account role to assume.
+* `db_instance_arn_map` - (Required) Map of regions to DB instance ARNs. Provide an ARN for each region in the plan.
+* `external_id` - (Optional) External ID for cross-account role assumption.
+* `timeout_minutes` - (Optional) Timeout in minutes.
+* `ungraceful` - (Optional) Ungraceful behavior configuration. See [`workflow.step.rds_switchover_read_replica_config.ungraceful` Block](#workflowsteprds_switchover_read_replica_configungraceful-block) for details.
+
+### `workflow.step.rds_switchover_read_replica_config.ungraceful` Block
+
+* `ungraceful` - (Required) Ungraceful behavior. Valid values: `promoteReadReplica`.
 
 ### `region_switch_plan_config` Block
 
@@ -451,13 +523,14 @@ The following arguments are optional:
 * `ecs_capacity_increase_config` - (Optional) Configuration for ECS service capacity increase. See [`ecs_capacity_increase_config` Block](#ecs_capacity_increase_config-block) for details.
 * `eks_resource_scaling_config` - (Optional) Configuration for EKS resource scaling. See [`eks_resource_scaling_config` Block](#eks_resource_scaling_config-block) for details.
 * `execution_approval_config` - (Optional) Configuration for manual approval steps. See [`execution_approval_config` Block](#execution_approval_config-block) for details.
-* `execution_block_type` - (Required) Type of execution block. Valid values: `ARCRegionSwitchPlan`, `ARCRoutingControl`, `AuroraGlobalDatabase`, `CustomActionLambda`, `DocumentDb`, `EC2AutoScaling`, `ECSServiceScaling`, `EKSResourceScaling`, `ManualApproval`, `Parallel`, `RdsCreateCrossRegionReplica`, `RdsPromoteReadReplica`, `Route53HealthCheck`.
+* `execution_block_type` - (Required) Type of execution block. Valid values: `ARCRegionSwitchPlan`, `ARCRoutingControl`, `AuroraGlobalDatabase`, `CustomActionLambda`, `DocumentDb`, `EC2AutoScaling`, `ECSServiceScaling`, `EKSResourceScaling`, `ManualApproval`, `Parallel`, `RdsCreateCrossRegionReplica`, `RdsPromoteReadReplica`, `RdsSwitchoverReadReplica`, `Route53HealthCheck`.
 * `global_aurora_config` - (Optional) Configuration for Aurora Global Database operations. See [`global_aurora_config` Block](#global_aurora_config-block) for details.
 * `lambda_event_source_mapping_config` - (Optional) Configuration for Lambda event source mapping operations. See [`lambda_event_source_mapping_config` Block](#lambda_event_source_mapping_config-block) for details.
 * `name` - (Required) Name of the step.
 * `neptune_global_database_config` - (Optional) Configuration for Neptune global database operations. See [`neptune_global_database_config` Block](#neptune_global_database_config-block) for details.
 * `rds_create_cross_region_read_replica_config` - (Optional) Configuration for creating cross-region RDS read replicas. See [`rds_create_cross_region_read_replica_config` Block](#rds_create_cross_region_read_replica_config-block) for details.
 * `rds_promote_read_replica_config` - (Optional) Configuration for promoting RDS read replicas. See [`rds_promote_read_replica_config` Block](#rds_promote_read_replica_config-block) for details.
+* `rds_switchover_read_replica_config` - (Optional) Configuration for switching over RDS read replicas. See [`rds_switchover_read_replica_config` Block](#rds_switchover_read_replica_config-block) for details.
 * `region_switch_plan_config` - (Optional) Configuration for executing a nested region switch plan. See [`region_switch_plan_config` Block](#region_switch_plan_config-block) for details.
 * `route53_health_check_config` - (Optional) Configuration for Route53 health check operations. See [`route53_health_check_config` Block](#route53_health_check_config-block) for details.
 
@@ -540,6 +613,10 @@ The following arguments are optional:
 ### `workflow.step.parallel_config.step.neptune_global_database_config.ungraceful` Block
 
 * `ungraceful` - (Required) Ungraceful behavior.
+
+### `workflow.step.parallel_config.step.rds_switchover_read_replica_config.ungraceful` Block
+
+* `ungraceful` - (Required) Ungraceful behavior. Valid values: `promoteReadReplica`.
 
 ## Attribute Reference
 

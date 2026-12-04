@@ -5,9 +5,23 @@ package cloudwatchomni
 
 // Exports for use in tests only.
 var (
-	ResourceDomain = newDomainResource
-	ResourceSpace  = newSpaceResource
+	ResourceAccessGrant             = newAccessGrantResource
+	ResourceAccessProfile           = newAccessProfileResource
+	ResourceAlert                   = newAlertResource
+	ResourceDashboard               = newDashboardResource
+	ResourceDomain                  = newDomainResource
+	ResourceOrganizationAccessGrant = newOrganizationAccessGrantResource
+	ResourceOrganizationDomain      = newOrganizationDomainResource
+	ResourceSpace                   = newSpaceResource
+	ResourceView                    = newViewResource
 
-	FindDomainByID = findDomainByID
-	FindSpaceByID  = findSpaceByID
+	FindAccessGrantByID             = findAccessGrantByID
+	FindAccessProfileByTwoPartKey   = findAccessProfileByTwoPartKey
+	FindAlertByTwoPartKey           = findAlertByTwoPartKey
+	FindDashboardByTwoPartKey       = findDashboardByTwoPartKey
+	FindDomainByID                  = findDomainByID
+	FindOrganizationAccessGrantByID = findOrganizationAccessGrantByID
+	FindOrganizationDomainByID      = findOrganizationDomainByID
+	FindSpaceByID                   = findSpaceByID
+	FindViewByName                  = findViewByName
 )
