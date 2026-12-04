@@ -64,6 +64,14 @@ jobs:
 
           read -ra repos <<<"$TARGET_REPOS"
 
+          # Check that secrets can be written to every repository before using the refresh token.
+          for repo in "${repos[@]}"; do
+            if ! date -u +%Y-%m-%dT%H:%M:%SZ | gh secret set SLACK_TOKEN_ROTATION_PREFLIGHT --repo "$repo"; then
+              echo "::error::Cannot write secrets to ${repo}; install the GitHub App on it and grant the Secrets (write) permission."
+              exit 1
+            fi
+          done
+
           # Pass credentials via stdin to keep them out of process arguments.
           body=$(jq -rn '"client_id=\(env.CLIENT_ID|@uri)&client_secret=\(env.CLIENT_SECRET|@uri)&grant_type=refresh_token&refresh_token=\(env.REFRESH_TOKEN|@uri)"')
           response=$(curl --silent --show-error --fail --retry 3 --data @- https://slack.com/api/oauth.v2.access <<<"$body")
