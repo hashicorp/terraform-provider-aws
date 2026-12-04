@@ -5,7 +5,9 @@ package securityagent
 
 // Exports for use in tests only.
 var (
-	ResourceApplication = newApplicationResource
+	ResourceApplication  = newApplicationResource
+	ResourceTargetDomain = newTargetDomainResource
 
-	FindApplicationByID = findApplicationByID
+	FindApplicationByID  = findApplicationByID
+	FindTargetDomainByID = findTargetDomainByID
 )

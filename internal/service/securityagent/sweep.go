@@ -17,6 +17,7 @@ import (
 
 func RegisterSweepers() {
 	awsv2.Register("aws_securityagent_application", sweepApplications)
+	awsv2.Register("aws_securityagent_target_domain", sweepTargetDomains)
 }
 
 func sweepApplications(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
@@ -34,6 +35,27 @@ func sweepApplications(ctx context.Context, client *conns.AWSClient) ([]sweep.Sw
 		for _, v := range page.ApplicationSummaries {
 			sweepResources = append(sweepResources, framework.NewSweepResource(newApplicationResource, client,
 				framework.NewAttribute("application_id", aws.ToString(v.ApplicationId))))
+		}
+	}
+
+	return sweepResources, nil
+}
+
+func sweepTargetDomains(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.SecurityAgentClient(ctx)
+	var input securityagent.ListTargetDomainsInput
+	var sweepResources []sweep.Sweepable
+
+	pages := securityagent.NewListTargetDomainsPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if err != nil {
+			return nil, smarterr.NewError(err)
+		}
+
+		for _, v := range page.TargetDomainSummaries {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newTargetDomainResource, client,
+				framework.NewAttribute("target_domain_id", aws.ToString(v.TargetDomainId))))
 		}
 	}
 
