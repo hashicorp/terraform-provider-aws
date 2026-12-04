@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-01T19:36:44.746797-06:00
+custom:
+    Body: Fix perpetual `key_id` diff when `key_id` is configured as a key ARN
+    Impact: resource/aws_kms_key_policy
+    PullRequest: "50393"
