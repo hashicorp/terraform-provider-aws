@@ -136,6 +136,28 @@ func AssertSingleValueResult[T any](a []T, fs ...foundFunc[T]) (*T, error) {
 	}
 }
 
+// AssertSinglePointerResult returns the single non-nil pointer in the specified slice.
+// It returns a NotFound error if the slice has zero or multiple elements, the pointer is nil, or a predicate fails.
+func AssertSinglePointerResult[T any](a []*T, fs ...foundFunc[T]) (*T, error) {
+	if l := len(a); l == 0 {
+		return nil, NewEmptyResultError()
+	} else if l > 1 {
+		return nil, NewTooManyResultsError(l, nil)
+	}
+
+	v := a[0]
+	if v == nil {
+		return nil, NewEmptyResultError()
+	}
+	for _, f := range fs {
+		if !f(v) {
+			return nil, NewEmptyResultError()
+		}
+	}
+
+	return v, nil
+}
+
 // AssertSingleValueResultIterErr returns either a pointer to the single value in the iterator or the error value from the iterator.
 // If there are not exactly one value, returns a `NotFound` error.
 func AssertSingleValueResultIterErr[T any](i iter.Seq2[T, error]) (*T, error) {
