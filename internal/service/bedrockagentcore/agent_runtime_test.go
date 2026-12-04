@@ -1006,6 +1006,7 @@ func TestAccBedrockAgentCoreAgentRuntime_authorizerConfigurationCustomClaim(t *t
 					"weather", "sports",
 					"client-999", "client-888",
 					"openid", names.AttrEmail,
+					"cognito:groups",
 					awstypes.InboundTokenClaimValueTypeString,
 					awstypes.ClaimMatchOperatorTypeEquals,
 				),
@@ -1077,6 +1078,7 @@ func TestAccBedrockAgentCoreAgentRuntime_authorizerConfigurationCustomClaim(t *t
 					"weather", "sports",
 					"client-999", "client-888",
 					"openid", names.AttrEmail,
+					"cognito:groups",
 					awstypes.InboundTokenClaimValueTypeStringArray,
 					awstypes.ClaimMatchOperatorTypeContains,
 				),
@@ -1203,6 +1205,73 @@ func TestAccBedrockAgentCoreAgentRuntime_authorizerConfigurationCustomClaim(t *t
 				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, "agent_runtime_id"),
 				ImportStateVerify:                    true,
 				ImportStateVerifyIdentifierAttribute: "agent_runtime_id",
+			},
+		},
+	})
+}
+
+func TestAccBedrockAgentCoreAgentRuntime_authorizerConfigurationCustomClaimName(t *testing.T) {
+	ctx := acctest.Context(t)
+	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
+	rName := testAccRandomAgentRuntimeName(t)
+	rBucketName := strings.ReplaceAll(rName, "_", "-")
+	resourceName := "aws_bedrockagentcore_agent_runtime.test"
+	customClaimPath := tfjsonpath.New("authorizer_configuration").AtSliceIndex(0).AtMapKey("custom_jwt_authorizer").AtSliceIndex(0).AtMapKey("custom_claim")
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
+			testAccPreCheckAgentRuntimes(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				// The API pattern is [A-Za-z0-9_.-:]+, where .-: is a range: it allows / but not a literal hyphen.
+				// This step runs first because the post-test destroy uses the last step's config.
+				Config: testAccAgentRuntimeConfig_authorizerConfigurationCustomClaimString(
+					rName,
+					rBucketName,
+					"https://accounts.google.com/.well-known/openid-configuration",
+					"weather", "sports",
+					"client-999", "client-888",
+					"openid", names.AttrEmail,
+					"custom-roles",
+					awstypes.InboundTokenClaimValueTypeStringArray,
+					awstypes.ClaimMatchOperatorTypeContains,
+				),
+				ExpectError: regexache.MustCompile(`Invalid Attribute Value Match`),
+			},
+			{
+				// Namespaced claim names are commonly URLs, e.g. Auth0 custom claims.
+				Config: testAccAgentRuntimeConfig_authorizerConfigurationCustomClaimString(
+					rName,
+					rBucketName,
+					"https://accounts.google.com/.well-known/openid-configuration",
+					"weather", "sports",
+					"client-999", "client-888",
+					"openid", names.AttrEmail,
+					"https://example.com/roles",
+					awstypes.InboundTokenClaimValueTypeStringArray,
+					awstypes.ClaimMatchOperatorTypeContains,
+				),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckAgentRuntimeExists(ctx, t, resourceName, &agentRuntime),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, customClaimPath, knownvalue.SetExact([]knownvalue.Check{
+						knownvalue.ObjectPartial(map[string]knownvalue.Check{
+							"inbound_token_claim_name": knownvalue.StringExact("https://example.com/roles"),
+						}),
+					})),
+				},
 			},
 		},
 	})
@@ -1940,7 +2009,7 @@ resource "aws_bedrockagentcore_agent_runtime" "test" {
 `, rName, discoveryUrl, audience1, audience2, client1, client2, scope1, scope2))
 }
 
-func testAccAgentRuntimeConfig_authorizerConfigurationCustomClaimString(rName, rBucketName, discoveryUrl, audience1, audience2, client1, client2, scope1, scope2 string, inboundTokenClaimValueType awstypes.InboundTokenClaimValueType, claimMatchOperator awstypes.ClaimMatchOperatorType) string {
+func testAccAgentRuntimeConfig_authorizerConfigurationCustomClaimString(rName, rBucketName, discoveryUrl, audience1, audience2, client1, client2, scope1, scope2, inboundTokenClaimName string, inboundTokenClaimValueType awstypes.InboundTokenClaimValueType, claimMatchOperator awstypes.ClaimMatchOperatorType) string {
 	return acctest.ConfigCompose(
 		testAccAgentRuntimeConfig_baseIAMRole(rName),
 		testAccAgentRuntimeConfig_baseS3Bucket(rBucketName),
@@ -1969,10 +2038,10 @@ resource "aws_bedrockagentcore_agent_runtime" "test" {
       allowed_clients  = [%[5]q, %[6]q]
       allowed_scopes   = [%[7]q, %[8]q]
       custom_claim {
-        inbound_token_claim_name       = "cognito:groups"
-        inbound_token_claim_value_type = %[9]q
+        inbound_token_claim_name       = %[9]q
+        inbound_token_claim_value_type = %[10]q
         authorizing_claim_match_value {
-          claim_match_operator = %[10]q
+          claim_match_operator = %[11]q
           claim_match_value {
             match_value_string = "admin"
           }
@@ -1985,7 +2054,7 @@ resource "aws_bedrockagentcore_agent_runtime" "test" {
     network_mode = "PUBLIC"
   }
 }
-`, rName, discoveryUrl, audience1, audience2, client1, client2, scope1, scope2, inboundTokenClaimValueType, claimMatchOperator))
+`, rName, discoveryUrl, audience1, audience2, client1, client2, scope1, scope2, inboundTokenClaimName, inboundTokenClaimValueType, claimMatchOperator))
 }
 
 func testAccAgentRuntimeConfig_authorizerConfigurationCustomClaimStringList(rName, rBucketName, discoveryUrl, audience1, audience2, client1, client2, scope1, scope2 string) string {
