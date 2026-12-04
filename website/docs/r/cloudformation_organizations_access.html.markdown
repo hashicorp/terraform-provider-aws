@@ -12,6 +12,8 @@ Manages [trusted access between AWS CloudFormation StackSets and AWS Organizatio
 
 Creating this resource activates trusted access. Destroying it deactivates trusted access for the entire organization and prevents the management account from creating or managing service-managed StackSets.
 
+~> **Note:** The [`aws_organizations_organization` resource](/docs/providers/aws/r/organizations_organization.html) manages the complete set of trusted service principals through `aws_service_access_principals`. When using both resources, set `lifecycle { ignore_changes = [aws_service_access_principals] }` on the organization resource and manage service access separately. Otherwise, the organization resource can disable StackSets trusted access on a later apply. This lifecycle rule applies to the entire list of principals.
+
 ## Example Usage
 
 ### Basic Usage
