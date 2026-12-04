@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-01T11:20:31.381813-07:00
+custom:
+    Body: Require replacement when `application_type` changes
+    Impact: resource/aws_redshift_idc_application
