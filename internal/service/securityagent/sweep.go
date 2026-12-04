@@ -17,7 +17,8 @@ import (
 
 func RegisterSweepers() {
 	awsv2.Register("aws_securityagent_application", sweepApplications)
-	awsv2.Register("aws_securityagent_target_domain", sweepTargetDomains)
+	awsv2.Register("aws_securityagent_agent_space", sweepAgentSpaces)
+	awsv2.Register("aws_securityagent_target_domain", sweepTargetDomains, "aws_securityagent_agent_space")
 }
 
 func sweepApplications(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
@@ -56,6 +57,27 @@ func sweepTargetDomains(ctx context.Context, client *conns.AWSClient) ([]sweep.S
 		for _, v := range page.TargetDomainSummaries {
 			sweepResources = append(sweepResources, framework.NewSweepResource(newTargetDomainResource, client,
 				framework.NewAttribute("target_domain_id", aws.ToString(v.TargetDomainId))))
+		}
+	}
+
+	return sweepResources, nil
+}
+
+func sweepAgentSpaces(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.SecurityAgentClient(ctx)
+	var input securityagent.ListAgentSpacesInput
+	var sweepResources []sweep.Sweepable
+
+	pages := securityagent.NewListAgentSpacesPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if err != nil {
+			return nil, smarterr.NewError(err)
+		}
+
+		for _, v := range page.AgentSpaceSummaries {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newAgentSpaceResource, client,
+				framework.NewAttribute("agent_space_id", aws.ToString(v.AgentSpaceId))))
 		}
 	}
 

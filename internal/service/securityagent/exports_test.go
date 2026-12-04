@@ -5,9 +5,11 @@ package securityagent
 
 // Exports for use in tests only.
 var (
+	ResourceAgentSpace   = newAgentSpaceResource
 	ResourceApplication  = newApplicationResource
 	ResourceTargetDomain = newTargetDomainResource
 
+	FindAgentSpaceByID   = findAgentSpaceByID
 	FindApplicationByID  = findApplicationByID
 	FindTargetDomainByID = findTargetDomainByID
 )
