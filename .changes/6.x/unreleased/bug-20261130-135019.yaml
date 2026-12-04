@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-11-30T13:50:19.005796-07:00
+custom:
+    Body: Allow multiple `authorized_token_issuer` blocks
+    Impact: resource/aws_redshift_idc_application
+    PullRequest: "51466"
