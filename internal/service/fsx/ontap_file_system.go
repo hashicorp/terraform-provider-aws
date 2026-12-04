@@ -8,7 +8,6 @@ package fsx
 import (
 	"context"
 	"log"
-	"strings"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -73,9 +72,10 @@ func resourceONTAPFileSystem() *schema.Resource {
 					),
 				},
 				"deployment_type": {
-					Type:     schema.TypeString,
-					Required: true,
-					ForceNew: true,
+					Type:             schema.TypeString,
+					Required:         true,
+					ForceNew:         true,
+					ValidateDiagFunc: enum.Validate[awstypes.OntapDeploymentType](),
 				},
 				"disk_iops_configuration": {
 					Type:     schema.TypeList,
@@ -419,10 +419,11 @@ func resourceONTAPFileSystemRead(ctx context.Context, d *schema.ResourceData, me
 	d.Set("storage_capacity", filesystem.StorageCapacity)
 	d.Set(names.AttrStorageType, filesystem.StorageType)
 	d.Set(names.AttrSubnetIDs, filesystem.SubnetIds)
-	if deploymentType := ontapConfig.DeploymentType; strings.HasPrefix(string(deploymentType), "SINGLE_AZ_") && deploymentType != awstypes.OntapDeploymentTypeSingleAz1 {
+	switch ontapConfig.DeploymentType {
+	case awstypes.OntapDeploymentTypeSingleAz2, awstypes.OntapDeploymentTypeSingleAz3:
 		d.Set("throughput_capacity", nil)
 		d.Set("throughput_capacity_per_ha_pair", ontapConfig.ThroughputCapacityPerHAPair)
-	} else {
+	default:
 		d.Set("throughput_capacity", ontapConfig.ThroughputCapacity)
 		d.Set("throughput_capacity_per_ha_pair", ontapConfig.ThroughputCapacityPerHAPair)
 	}
