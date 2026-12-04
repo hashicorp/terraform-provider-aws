@@ -2263,21 +2263,21 @@ func TestAccDMSEndpoint_pauseReplicationTasks(t *testing.T) {
 		CheckDestroy:             testAccCheckReplicationTaskDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccEndpointConfig_pauseReplicationTasks(rName, false),
+				Config: testAccEndpointConfig_pauseReplicationTasks(rName, false, "EventsPollInterval=30;"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckEndpointExists(ctx, t, endpointNameSource),
 					testAccCheckEndpointExists(ctx, t, endpointNameTarget),
 					testAccCheckReplicationTaskExists(ctx, t, replicationTaskName, &task),
-					resource.TestCheckResourceAttr(replicationTaskName, names.AttrStatus, "running"),
+					testAccCheckReplicationTaskStatus(&task, "running"),
 				),
 			},
 			{
-				Config: testAccEndpointConfig_pauseReplicationTasks(rName, true),
+				Config: testAccEndpointConfig_pauseReplicationTasks(rName, true, "EventsPollInterval=40;"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckEndpointExists(ctx, t, endpointNameSource),
 					testAccCheckEndpointExists(ctx, t, endpointNameTarget),
 					testAccCheckReplicationTaskExists(ctx, t, replicationTaskName, &task),
-					resource.TestCheckResourceAttr(replicationTaskName, names.AttrStatus, "running"),
+					testAccCheckReplicationTaskStatus(&task, "running"),
 				),
 			},
 		},
@@ -4374,18 +4374,19 @@ resource "aws_kms_key" "test" {
 `, rName))
 }
 
-func testAccEndpointConfig_pauseReplicationTasks(rName string, pause bool) string {
+func testAccEndpointConfig_pauseReplicationTasks(rName string, pause bool, extraConnectionAttributes string) string {
 	return acctest.ConfigCompose(testAccEndpointConfig_rdsClusterBase(rName), fmt.Sprintf(`
 resource "aws_dms_endpoint" "source" {
-  database_name           = "tftest"
-  endpoint_id             = "%[1]s-source"
-  endpoint_type           = "source"
-  engine_name             = "aurora"
-  password                = "mustbeeightcharaters"
-  pause_replication_tasks = %[2]t
-  port                    = 3306
-  server_name             = aws_rds_cluster.source.endpoint
-  username                = "tftest"
+  database_name               = "tftest"
+  endpoint_id                 = "%[1]s-source"
+  endpoint_type               = "source"
+  engine_name                 = "aurora"
+  extra_connection_attributes = %[3]q
+  password                    = "mustbeeightcharaters"
+  pause_replication_tasks     = %[2]t
+  port                        = 3306
+  server_name                 = aws_rds_cluster.source.endpoint
+  username                    = "tftest"
 }
 
 resource "aws_dms_endpoint" "target" {
@@ -4449,7 +4450,7 @@ resource "aws_dms_replication_task" "test" {
 
   depends_on = [aws_rds_cluster_instance.source, aws_rds_cluster_instance.target]
 }
-`, rName, pause))
+`, rName, pause, extraConnectionAttributes))
 }
 
 // testAccEndpointConfig_rdsClusterBase configures a pair of Aurora RDS clusters (and instances) ready for replication.
