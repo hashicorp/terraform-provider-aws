@@ -174,18 +174,13 @@ func findRestAPI(ctx context.Context, conn *apigateway.Client, input *apigateway
 func findRestAPIs(ctx context.Context, conn *apigateway.Client, input *apigateway.GetRestApisInput, filter tfslices.Predicate[*types.RestApi]) ([]types.RestApi, error) {
 	var output []types.RestApi
 
-	pages := apigateway.NewGetRestApisPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listRestAPIs(ctx, conn, input) {
 		if err != nil {
 			return nil, err
 		}
 
-		for _, v := range page.Items {
-			if filter(&v) {
-				output = append(output, v)
-			}
+		if filter(v) {
+			output = append(output, *v)
 		}
 	}
 
