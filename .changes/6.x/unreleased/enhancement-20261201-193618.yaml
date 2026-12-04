@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-01T19:36:18.145881-06:00
+custom:
+    Body: Add `record_expiry_duration_days` argument
+    Impact: resource/aws_bedrockagentcore_memory_strategy
+    PullRequest: "50881"
