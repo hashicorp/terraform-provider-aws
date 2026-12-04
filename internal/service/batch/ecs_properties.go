@@ -24,8 +24,10 @@ func (ep *ecsProperties) reduce() {
 
 	// Set all empty slices to nil.
 	// Deal with special fields which have defaults.
-	for i, taskProps := range ep.TaskProperties {
-		for j, container := range taskProps.Containers {
+	for i := range ep.TaskProperties {
+		taskProps := &ep.TaskProperties[i]
+		for j := range taskProps.Containers {
+			container := &taskProps.Containers[j]
 			if container.Essential == nil {
 				container.Essential = aws.Bool(true)
 			}
@@ -51,8 +53,6 @@ func (ep *ecsProperties) reduce() {
 			if len(container.Ulimits) == 0 {
 				container.Ulimits = nil
 			}
-
-			taskProps.Containers[j] = container
 		}
 
 		if taskProps.PlatformVersion == nil {
@@ -62,24 +62,23 @@ func (ep *ecsProperties) reduce() {
 		if len(taskProps.Volumes) == 0 {
 			taskProps.Volumes = nil
 		}
-
-		ep.TaskProperties[i] = taskProps
 	}
 }
 
 func (ep *ecsProperties) orderContainers() {
-	for i, taskProps := range ep.TaskProperties {
+	for i := range ep.TaskProperties {
+		taskProps := &ep.TaskProperties[i]
 		slices.SortFunc(taskProps.Containers, func(a, b awstypes.TaskContainerProperties) int {
 			return cmp.Compare(aws.ToString(a.Name), aws.ToString(b.Name))
 		})
-
-		ep.TaskProperties[i].Containers = taskProps.Containers
 	}
 }
 
 func (ep *ecsProperties) orderEnvironmentVariables() {
-	for i, taskProps := range ep.TaskProperties {
-		for j, container := range taskProps.Containers {
+	for i := range ep.TaskProperties {
+		taskProps := &ep.TaskProperties[i]
+		for j := range taskProps.Containers {
+			container := &taskProps.Containers[j]
 			// Remove environment variables with empty values.
 			container.Environment = tfslices.Filter(container.Environment, func(kvp awstypes.KeyValuePair) bool {
 				return aws.ToString(kvp.Value) != ""
@@ -88,20 +87,18 @@ func (ep *ecsProperties) orderEnvironmentVariables() {
 			slices.SortFunc(container.Environment, func(a, b awstypes.KeyValuePair) int {
 				return cmp.Compare(aws.ToString(a.Name), aws.ToString(b.Name))
 			})
-
-			ep.TaskProperties[i].Containers[j].Environment = container.Environment
 		}
 	}
 }
 
 func (ep *ecsProperties) orderSecrets() {
-	for i, taskProps := range ep.TaskProperties {
-		for j, container := range taskProps.Containers {
+	for i := range ep.TaskProperties {
+		taskProps := &ep.TaskProperties[i]
+		for j := range taskProps.Containers {
+			container := &taskProps.Containers[j]
 			slices.SortFunc(container.Secrets, func(a, b awstypes.Secret) int {
 				return cmp.Compare(aws.ToString(a.Name), aws.ToString(b.Name))
 			})
-
-			ep.TaskProperties[i].Containers[j].Secrets = container.Secrets
 		}
 	}
 }
@@ -156,8 +153,8 @@ func serializeECSPProperties(v *awstypes.EcsProperties, value smithyjson.Value) 
 
 	if v.TaskProperties != nil {
 		a := o.Key("taskProperties").Array()
-		for _, task := range v.TaskProperties {
-			serializeECSTaskProperties(&task, a.Value())
+		for i := range v.TaskProperties {
+			serializeECSTaskProperties(&v.TaskProperties[i], a.Value())
 		}
 		a.Close()
 	}
@@ -171,8 +168,8 @@ func serializeECSTaskProperties(v *awstypes.EcsTaskProperties, value smithyjson.
 
 	if v.Containers != nil {
 		a := o.Key("containers").Array()
-		for _, container := range v.Containers {
-			serializeTaskContainerProperties(&container, a.Value())
+		for i := range v.Containers {
+			serializeTaskContainerProperties(&v.Containers[i], a.Value())
 		}
 		a.Close()
 	}

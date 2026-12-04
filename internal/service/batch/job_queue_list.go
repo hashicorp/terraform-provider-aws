@@ -68,18 +68,18 @@ func (r *listResourceJobQueue) List(ctx context.Context, request list.ListReques
 }
 
 // DescribeJobQueues is an "All-Or-Some" call.
-func listJobQueues(ctx context.Context, conn *batch.Client, input *batch.DescribeJobQueuesInput) iter.Seq2[awstypes.JobQueueDetail, error] {
-	return func(yield func(awstypes.JobQueueDetail, error) bool) {
+func listJobQueues(ctx context.Context, conn *batch.Client, input *batch.DescribeJobQueuesInput) iter.Seq2[*awstypes.JobQueueDetail, error] {
+	return func(yield func(*awstypes.JobQueueDetail, error) bool) {
 		pages := batch.NewDescribeJobQueuesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.JobQueueDetail{}, fmt.Errorf("listing Batch Job Queues: %w", err))
+				yield(nil, fmt.Errorf("listing Batch Job Queues: %w", err))
 				return
 			}
 
-			for _, jobQueue := range page.JobQueues {
-				if !yield(jobQueue, nil) {
+			for i := range page.JobQueues {
+				if !yield(&page.JobQueues[i], nil) {
 					return
 				}
 			}
