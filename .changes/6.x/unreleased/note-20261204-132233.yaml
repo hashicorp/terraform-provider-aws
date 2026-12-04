@@ -1,7 +1,8 @@
 kind: note
 time: 2026-12-04T13:22:33.467689-05:00
 custom:
-    Body: Warn when `load_balancing_anomaly_mitigation` is configured. The value has no effect, and a future version of the provider will reject it
-    Impact: |-
-        data-source/aws_alb_target_group
-        data-source/aws_lb_target_group
+  Body: Warn when `load_balancing_anomaly_mitigation` is configured. The value has no effect, and a future version of the provider will reject it
+  Impact: |-
+    data-source/aws_alb_target_group
+    data-source/aws_lb_target_group
+  PullRequest: "51594"

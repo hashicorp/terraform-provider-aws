@@ -1,5 +1,12 @@
 ## 6.76.0 (Unreleased)
 
+NOTES:
+
+* data-source/aws_alb_target_group: Warn when `load_balancing_anomaly_mitigation` is configured. The value has no effect, and a future version of the provider will reject it ([#51594](https://github.com/hashicorp/terraform-provider-aws/issues/51594))
+* data-source/aws_lb_target_group: Warn when `load_balancing_anomaly_mitigation` is configured. The value has no effect, and a future version of the provider will reject it ([#51594](https://github.com/hashicorp/terraform-provider-aws/issues/51594))
+* resource/aws_lexv2models_bot_locale: Warn when `name` is configured. The value has no effect, and a future version of the provider will reject it ([#51594](https://github.com/hashicorp/terraform-provider-aws/issues/51594))
+* resource/aws_lexv2models_bot_version: Warn when `bot_version` is configured. The value has no effect, and a future version of the provider will reject it ([#51594](https://github.com/hashicorp/terraform-provider-aws/issues/51594))
+
 BUG FIXES:
 
 * list-resource/aws_vpc_security_group_egress_rule: Does not silently fail when encountering errors ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
