@@ -82,18 +82,18 @@ func (l *listResourceFlow) List(ctx context.Context, request list.ListRequest, s
 	}
 }
 
-func listFlows(ctx context.Context, conn *appflow.Client, input *appflow.ListFlowsInput) iter.Seq2[awstypes.FlowDefinition, error] {
-	return func(yield func(awstypes.FlowDefinition, error) bool) {
+func listFlows(ctx context.Context, conn *appflow.Client, input *appflow.ListFlowsInput) iter.Seq2[*awstypes.FlowDefinition, error] {
+	return func(yield func(*awstypes.FlowDefinition, error) bool) {
 		pages := appflow.NewListFlowsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.FlowDefinition{}, fmt.Errorf("listing AppFlow Flow resources: %w", err))
+				yield(nil, fmt.Errorf("listing AppFlow Flow resources: %w", err))
 				return
 			}
 
-			for _, item := range page.Flows {
-				if !yield(item, nil) {
+			for i := range page.Flows {
+				if !yield(&page.Flows[i], nil) {
 					return
 				}
 			}
