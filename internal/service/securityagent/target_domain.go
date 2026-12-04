@@ -70,34 +70,10 @@ func (r *targetDomainResource) Schema(ctx context.Context, request resource.Sche
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
-			"verification_details": schema.ListNestedAttribute{
-				CustomType: fwtypes.NewListNestedObjectTypeOf[verificationDetailsModel](ctx),
-				Computed:   true,
-				NestedObject: schema.NestedAttributeObject{
-					Attributes: map[string]schema.Attribute{
-						"dns_txt": schema.ListNestedAttribute{
-							CustomType: fwtypes.NewListNestedObjectTypeOf[dnsTXTVerificationModel](ctx),
-							Computed:   true,
-							NestedObject: schema.NestedAttributeObject{
-								Attributes: map[string]schema.Attribute{
-									"dns_record_name": schema.StringAttribute{Computed: true},
-									"dns_record_type": schema.StringAttribute{Computed: true},
-									"token":           schema.StringAttribute{Computed: true},
-								},
-							},
-						},
-						"http_route": schema.ListNestedAttribute{
-							CustomType: fwtypes.NewListNestedObjectTypeOf[httpRouteVerificationModel](ctx),
-							Computed:   true,
-							NestedObject: schema.NestedAttributeObject{
-								Attributes: map[string]schema.Attribute{
-									"route_path": schema.StringAttribute{Computed: true},
-									"token":      schema.StringAttribute{Computed: true},
-								},
-							},
-						},
-					},
-				},
+			"verification_details": schema.ListAttribute{
+				CustomType:  fwtypes.NewListNestedObjectTypeOf[verificationDetailsModel](ctx),
+				Computed:    true,
+				ElementType: fwtypes.NewObjectTypeOf[verificationDetailsModel](ctx),
 			},
 			"verification_method": schema.StringAttribute{
 				CustomType: fwtypes.StringEnumType[awstypes.DomainVerificationMethod](),
