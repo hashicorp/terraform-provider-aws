@@ -92,18 +92,18 @@ func (l *vaultListResource) List(ctx context.Context, request list.ListRequest, 
 	}
 }
 
-func listVaults(ctx context.Context, conn *backup.Client, input *backup.ListBackupVaultsInput) iter.Seq2[awstypes.BackupVaultListMember, error] {
-	return func(yield func(awstypes.BackupVaultListMember, error) bool) {
+func listVaults(ctx context.Context, conn *backup.Client, input *backup.ListBackupVaultsInput) iter.Seq2[*awstypes.BackupVaultListMember, error] {
+	return func(yield func(*awstypes.BackupVaultListMember, error) bool) {
 		pages := backup.NewListBackupVaultsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.BackupVaultListMember{}, fmt.Errorf("listing Backup Vaults: %w", err))
+				yield(nil, fmt.Errorf("listing Backup Vaults: %w", err))
 				return
 			}
 
-			for _, item := range page.BackupVaultList {
-				if !yield(item, nil) {
+			for i := range page.BackupVaultList {
+				if !yield(&page.BackupVaultList[i], nil) {
 					return
 				}
 			}
