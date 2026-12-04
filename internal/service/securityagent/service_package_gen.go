@@ -73,6 +73,14 @@ func (p *servicePackage) FrameworkListResources(ctx context.Context) iter.Seq[*i
 			Region:   inttypes.ResourceRegionDefault(),
 			Identity: inttypes.RegionalSingleParameterIdentity(inttypes.StringIdentityAttribute(names.AttrApplicationID, true)),
 		},
+		{
+			Factory:  newTargetDomainResourceAsListResource,
+			TypeName: "aws_securityagent_target_domain",
+			Name:     "Target Domain",
+			Tags:     inttypes.ResourceTagsAttribute(names.AttrARN),
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalSingleParameterIdentity(inttypes.StringIdentityAttribute("target_domain_id", true)),
+		},
 	})
 }
 
