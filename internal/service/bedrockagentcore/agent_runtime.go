@@ -395,7 +395,8 @@ func authorizerConfigurationBlock(ctx context.Context, extraValidators ...valida
 											Required: true,
 											Validators: []validator.String{
 												stringvalidator.LengthBetween(1, 255),
-												lazystringvalidator.RegexMatches(`^[A-Za-z0-9_.:-]+$`, "must contain only letters, numbers, and the characters _ . - :"),
+												// Same as the API pattern. .-: is a range (. / 0-9 :), not a literal hyphen.
+												lazystringvalidator.RegexMatches(`^[A-Za-z0-9_.-:]+$`, "must contain only letters, numbers, and the characters _ . / :"),
 											},
 										},
 										"inbound_token_claim_value_type": schema.StringAttribute{
