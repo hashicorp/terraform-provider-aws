@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-03T16:47:59.949647-07:00
+custom:
+    Body: Does not silently fail when encountering errors
+    Impact: list-resource/aws_vpc_security_group_egress_rule
