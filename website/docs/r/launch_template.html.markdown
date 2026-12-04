@@ -499,11 +499,15 @@ Each `secondary_interfaces` block supports the following:
 
 * `delete_on_termination` - (Optional) Whether the secondary interface is deleted when the instance is terminated. The only supported value is `true`.
 * `device_index` - (Optional) Device index for the secondary interface attachment.
+* `ena_queue_count` - (Optional) Number of ENA queues for the secondary interface.
 * `interface_type` - (Optional) Type of secondary interface. The only supported value is: `secondary`.
+* `ipv6_address_count` - (Optional) Number of IPv6 addresses to assign to the secondary interface.
+* `ipv6_addresses` - (Optional) IPv6 addresses to assign to the secondary interface.
 * `network_card_index` - (Optional) Index of the network card.
 * `private_ip_address_count` - (Optional) Number of private IPv4 addresses to assign to the secondary interface.
 * `private_ip_addresses` - (Optional) Private IPv4 addresses to assign to the secondary interface.
 * `secondary_subnet_id` - (Optional) ID of the secondary subnet.
+* `vlan_mode` - (Optional) VLAN mode of the secondary interface. Valid value is `access`.
 
 ### Tag Specifications
 

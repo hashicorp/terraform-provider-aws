@@ -4108,3 +4108,293 @@ func waitSecondarySubnetDeleted(ctx context.Context, conn *ec2.Client, id string
 
 	return nil, err
 }
+
+func waitSecondaryNetworkAclCreated(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.SecondaryNetworkAcl, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.SecondaryNetworkAclStateCreateInProgress),
+		Target:  enum.Slice(awstypes.SecondaryNetworkAclStateCreateComplete),
+		Refresh: statusSecondaryNetworkAcl(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.SecondaryNetworkAcl); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitSecondaryNetworkAclDeleted(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.SecondaryNetworkAcl, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.SecondaryNetworkAclStateDeleteInProgress, awstypes.SecondaryNetworkAclStateCreateComplete, awstypes.SecondaryNetworkAclStateUpdateInProgress, awstypes.SecondaryNetworkAclStateUpdateComplete),
+		Target:  []string{},
+		Refresh: statusSecondaryNetworkAcl(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.SecondaryNetworkAcl); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitSecondaryNetworkAclAssociationCreated(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.SecondaryNetworkAclAssociation, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.SecondaryNetworkAclAssociationStateCreateInProgress),
+		Target:  enum.Slice(awstypes.SecondaryNetworkAclAssociationStateCreateComplete),
+		Refresh: statusSecondaryNetworkAclAssociation(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.SecondaryNetworkAclAssociation); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitSecondaryNetworkAclAssociationDeleted(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.SecondaryNetworkAclAssociation, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.SecondaryNetworkAclAssociationStateDeleteInProgress, awstypes.SecondaryNetworkAclAssociationStateCreateComplete, awstypes.SecondaryNetworkAclAssociationStateUpdateInProgress, awstypes.SecondaryNetworkAclAssociationStateUpdateComplete),
+		Target:  []string{},
+		Refresh: statusSecondaryNetworkAclAssociation(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.SecondaryNetworkAclAssociation); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitVirtualEdgeNetworkGatewayCreated(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGateway, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkGatewayStateCreateInProgress),
+		Target:  enum.Slice(awstypes.VirtualEdgeNetworkGatewayStateCreateComplete),
+		Refresh: statusVirtualEdgeNetworkGateway(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGateway); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitVirtualEdgeNetworkGatewayDeleted(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGateway, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkGatewayStateDeleteInProgress, awstypes.VirtualEdgeNetworkGatewayStateCreateComplete, awstypes.VirtualEdgeNetworkGatewayStateUpdateInProgress, awstypes.VirtualEdgeNetworkGatewayStateUpdateComplete),
+		Target:  []string{},
+		Refresh: statusVirtualEdgeNetworkGateway(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGateway); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitVirtualEdgeNetworkGatewayRouteTableCreated(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGatewayRouteTable, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkGatewayRouteTableStateCreateInProgress),
+		Target:  enum.Slice(awstypes.VirtualEdgeNetworkGatewayRouteTableStateCreateComplete),
+		Refresh: statusVirtualEdgeNetworkGatewayRouteTable(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGatewayRouteTable); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitVirtualEdgeNetworkGatewayRouteTableDeleted(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGatewayRouteTable, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkGatewayRouteTableStateDeleteInProgress, awstypes.VirtualEdgeNetworkGatewayRouteTableStateCreateComplete, awstypes.VirtualEdgeNetworkGatewayRouteTableStateUpdateInProgress, awstypes.VirtualEdgeNetworkGatewayRouteTableStateUpdateComplete),
+		Target:  []string{},
+		Refresh: statusVirtualEdgeNetworkGatewayRouteTable(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGatewayRouteTable); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitVirtualEdgeNetworkGatewayRouteTableAssociationCreated(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGatewayRouteTableAssociation, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkGatewayRouteTableAssociationStateCreateInProgress),
+		Target:  enum.Slice(awstypes.VirtualEdgeNetworkGatewayRouteTableAssociationStateCreateComplete),
+		Refresh: statusVirtualEdgeNetworkGatewayRouteTableAssociation(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGatewayRouteTableAssociation); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitVirtualEdgeNetworkGatewayRouteTableAssociationDeleted(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGatewayRouteTableAssociation, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkGatewayRouteTableAssociationStateDeleteInProgress, awstypes.VirtualEdgeNetworkGatewayRouteTableAssociationStateCreateComplete, awstypes.VirtualEdgeNetworkGatewayRouteTableAssociationStateUpdateInProgress, awstypes.VirtualEdgeNetworkGatewayRouteTableAssociationStateUpdateComplete),
+		Target:  []string{},
+		Refresh: statusVirtualEdgeNetworkGatewayRouteTableAssociation(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGatewayRouteTableAssociation); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitVirtualEdgeNetworkRouteServerPeerCreated(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkRouteServerPeer, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkRouteServerPeerStateCreateInProgress),
+		Target:  enum.Slice(awstypes.VirtualEdgeNetworkRouteServerPeerStateCreateComplete),
+		Refresh: statusVirtualEdgeNetworkRouteServerPeer(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkRouteServerPeer); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitVirtualEdgeNetworkRouteServerPeerDeleted(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkRouteServerPeer, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkRouteServerPeerStateDeleteInProgress, awstypes.VirtualEdgeNetworkRouteServerPeerStateCreateComplete),
+		Target:  []string{},
+		Refresh: statusVirtualEdgeNetworkRouteServerPeer(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkRouteServerPeer); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+// waitVirtualEdgeNetworkGatewayAllowedAdvertisementAllocated waits for the advertisement created by a
+// request that did not specify a CIDR block. existing are the gateway's advertisements before the request.
+func waitVirtualEdgeNetworkGatewayAllowedAdvertisementAllocated(ctx context.Context, conn *ec2.Client, gatewayID string, existing []awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement, error) {
+	known := make(map[string]int)
+	for _, v := range existing {
+		known[virtualEdgeNetworkGatewayAllowedAdvertisementKey(v)]++
+	}
+
+	stateConf := &retry.StateChangeConf{
+		Pending: []string{"pending"},
+		Target:  []string{"allocated"},
+		Refresh: statusVirtualEdgeNetworkGatewayAllowedAdvertisementAllocated(conn, gatewayID, known),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement); ok {
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitVirtualEdgeNetworkGatewayAllowedAdvertisementCreated(ctx context.Context, conn *ec2.Client, gatewayID, ipv4CIDRBlock, ipv6CIDRBlock string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisementStateCreateInProgress),
+		Target:  enum.Slice(awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisementStateCreateComplete),
+		Refresh: statusVirtualEdgeNetworkGatewayAllowedAdvertisement(conn, gatewayID, ipv4CIDRBlock, ipv6CIDRBlock),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitVirtualEdgeNetworkGatewayAllowedAdvertisementDeleted(ctx context.Context, conn *ec2.Client, gatewayID, ipv4CIDRBlock, ipv6CIDRBlock string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisementStateDeleteInProgress, awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisementStateCreateComplete),
+		Target:  []string{},
+		Refresh: statusVirtualEdgeNetworkGatewayAllowedAdvertisement(conn, gatewayID, ipv4CIDRBlock, ipv6CIDRBlock),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}

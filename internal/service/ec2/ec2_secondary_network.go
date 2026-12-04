@@ -16,8 +16,10 @@ import (
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -59,11 +61,43 @@ func (r *secondaryNetworkResource) Schema(ctx context.Context, request resource.
 	response.Schema = schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			names.AttrARN: framework.ARNAttributeComputedOnly(),
-			names.AttrID:  framework.IDAttribute(),
-			"ipv4_cidr_block": schema.StringAttribute{
-				Required: true,
+			names.AttrAvailabilityZone: schema.StringAttribute{
+				Optional: true,
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
+					stringplanmodifier.UseStateForUnknown(),
+				},
+				Validators: []validator.String{
+					stringvalidator.ConflictsWith(path.MatchRoot("availability_zone_id")),
+				},
+			},
+			"availability_zone_id": schema.StringAttribute{
+				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplace(),
+					stringplanmodifier.UseStateForUnknown(),
+				},
+				Validators: []validator.String{
+					stringvalidator.ConflictsWith(path.MatchRoot(names.AttrAvailabilityZone)),
+				},
+			},
+			"default_native_vlan": schema.Int64Attribute{
+				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.Int64{
+					int64planmodifier.RequiresReplace(),
+					int64planmodifier.UseStateForUnknown(),
+				},
+			},
+			names.AttrID: framework.IDAttribute(),
+			"ipv4_cidr_block": schema.StringAttribute{
+				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplaceIfConfigured(),
+					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"ipv4_cidr_block_associations": framework.ResourceComputedListOfObjectsAttribute[ipv4CidrBlockAssociationModel](ctx, listplanmodifier.UseStateForUnknown()),
@@ -73,7 +107,7 @@ func (r *secondaryNetworkResource) Schema(ctx context.Context, request resource.
 					stringplanmodifier.RequiresReplace(),
 				},
 				Validators: []validator.String{
-					stringvalidator.OneOf(string(awstypes.SecondaryNetworkTypeRdma)),
+					stringvalidator.OneOf(string(awstypes.SecondaryNetworkTypeRdma), string(awstypes.SecondaryNetworkTypeVirtualEdge)),
 				},
 			},
 			names.AttrOwnerID: schema.StringAttribute{
@@ -96,6 +130,15 @@ func (r *secondaryNetworkResource) Schema(ctx context.Context, request resource.
 			},
 			names.AttrTags:    tftags.TagsAttribute(),
 			names.AttrTagsAll: tftags.TagsAttributeComputedOnly(),
+			"vlan_mode": schema.StringAttribute{
+				CustomType: fwtypes.StringEnumType[awstypes.SecondaryNetworkVlanMode](),
+				Optional:   true,
+				Computed:   true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplace(),
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
 		},
 		Blocks: map[string]schema.Block{
 			names.AttrTimeouts: timeouts.Block(ctx, timeouts.Opts{
@@ -141,6 +184,8 @@ func (r *secondaryNetworkResource) Create(ctx context.Context, request resource.
 		return
 	}
 
+	data.setIPv4CidrBlock(waitOutput.Ipv4CidrBlockAssociations)
+
 	setTagsOut(ctx, waitOutput.Tags)
 
 	response.Diagnostics.Append(response.State.Set(ctx, data)...)
@@ -173,10 +218,7 @@ func (r *secondaryNetworkResource) Read(ctx context.Context, request resource.Re
 	}
 	data.NetworkType = types.StringValue(string(output.Type))
 
-	// Try to get IPv4 CIDR block from associations if available
-	if len(output.Ipv4CidrBlockAssociations) > 0 && output.Ipv4CidrBlockAssociations[0].CidrBlock != nil {
-		data.IPv4CidrBlock = types.StringValue(aws.ToString(output.Ipv4CidrBlockAssociations[0].CidrBlock))
-	}
+	data.setIPv4CidrBlock(output.Ipv4CidrBlockAssociations)
 
 	setTagsOut(ctx, output.Tags)
 
@@ -215,9 +257,43 @@ func (r *secondaryNetworkResource) Delete(ctx context.Context, request resource.
 	}
 }
 
+// ValidateConfig requires a CIDR block for the network types that need one.
+// Other types (for example virtual-edge) may omit it; the API treats it as optional.
+func (r *secondaryNetworkResource) ValidateConfig(ctx context.Context, request resource.ValidateConfigRequest, response *resource.ValidateConfigResponse) {
+	var data secondaryNetworkResourceModel
+	response.Diagnostics.Append(request.Config.Get(ctx, &data)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+
+	if data.NetworkType.IsNull() || data.NetworkType.IsUnknown() || !data.IPv4CidrBlock.IsNull() {
+		return
+	}
+
+	if data.NetworkType.ValueString() == string(awstypes.SecondaryNetworkTypeRdma) {
+		response.Diagnostics.AddAttributeError(path.Root("ipv4_cidr_block"), "Missing Required Argument",
+			fmt.Sprintf("ipv4_cidr_block is required when network_type is %q", awstypes.SecondaryNetworkTypeRdma))
+	}
+}
+
+// setIPv4CidrBlock sets IPv4CidrBlock from the first CIDR block association, if any.
+// When the network has no CIDR block and none was configured, it is null rather than unknown.
+func (m *secondaryNetworkResourceModel) setIPv4CidrBlock(associations []awstypes.SecondaryNetworkIpv4CidrBlockAssociation) {
+	if len(associations) > 0 && associations[0].CidrBlock != nil {
+		m.IPv4CidrBlock = types.StringValue(aws.ToString(associations[0].CidrBlock))
+		return
+	}
+	if m.IPv4CidrBlock.IsUnknown() {
+		m.IPv4CidrBlock = types.StringNull()
+	}
+}
+
 type secondaryNetworkResourceModel struct {
 	framework.WithRegionModel
 	ARN                       types.String                                                   `tfsdk:"arn"`
+	AvailabilityZone          types.String                                                   `tfsdk:"availability_zone"`
+	AvailabilityZoneID        types.String                                                   `tfsdk:"availability_zone_id"`
+	DefaultNativeVlan         types.Int64                                                    `tfsdk:"default_native_vlan"`
 	ID                        types.String                                                   `tfsdk:"id"`
 	IPv4CidrBlock             types.String                                                   `tfsdk:"ipv4_cidr_block"`
 	IPv4CidrBlockAssociations fwtypes.ListNestedObjectValueOf[ipv4CidrBlockAssociationModel] `tfsdk:"ipv4_cidr_block_associations"`
@@ -228,6 +304,7 @@ type secondaryNetworkResourceModel struct {
 	Tags                      tftags.Map                                                     `tfsdk:"tags"`
 	TagsAll                   tftags.Map                                                     `tfsdk:"tags_all"`
 	Timeouts                  timeouts.Value                                                 `tfsdk:"timeouts"`
+	VlanMode                  fwtypes.StringEnum[awstypes.SecondaryNetworkVlanMode]          `tfsdk:"vlan_mode"`
 }
 
 type ipv4CidrBlockAssociationModel struct {

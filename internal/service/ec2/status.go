@@ -5,6 +5,7 @@ package ec2
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 	"strings"
 
@@ -1944,6 +1945,153 @@ func statusSecondaryNetwork(conn *ec2.Client, id string) retry.StateRefreshFunc 
 func statusSecondarySubnet(conn *ec2.Client, id string) retry.StateRefreshFunc {
 	return func(ctx context.Context) (any, string, error) {
 		output, err := findSecondarySubnetByID(ctx, conn, id)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		return output, string(output.State), nil
+	}
+}
+
+func statusSecondaryNetworkAcl(conn *ec2.Client, id string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findSecondaryNetworkAclByID(ctx, conn, id)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		return output, string(output.State), nil
+	}
+}
+
+func statusSecondaryNetworkAclAssociation(conn *ec2.Client, id string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findSecondaryNetworkAclAssociationByID(ctx, conn, id)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		return output, string(output.State), nil
+	}
+}
+
+func statusVirtualEdgeNetworkGateway(conn *ec2.Client, id string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findVirtualEdgeNetworkGatewayByID(ctx, conn, id)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		return output, string(output.State), nil
+	}
+}
+
+func statusVirtualEdgeNetworkGatewayRouteTable(conn *ec2.Client, id string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findVirtualEdgeNetworkGatewayRouteTableByID(ctx, conn, id)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		return output, string(output.State), nil
+	}
+}
+
+func statusVirtualEdgeNetworkGatewayRouteTableAssociation(conn *ec2.Client, id string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findVirtualEdgeNetworkGatewayRouteTableAssociationByID(ctx, conn, id)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		return output, string(output.State), nil
+	}
+}
+
+func statusVirtualEdgeNetworkRouteServerPeer(conn *ec2.Client, id string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findVirtualEdgeNetworkRouteServerPeerByID(ctx, conn, id)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		return output, string(output.State), nil
+	}
+}
+
+// statusVirtualEdgeNetworkGatewayAllowedAdvertisementAllocated looks for an allowed advertisement
+// that was not present before the create request. It is used when the CIDR block is allocated by
+// the service (netmask length), so the advertisement's key is not known in advance.
+func statusVirtualEdgeNetworkGatewayAllowedAdvertisementAllocated(conn *ec2.Client, gatewayID string, known map[string]int) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		advertisements, err := findVirtualEdgeNetworkGatewayAllowedAdvertisementsByGatewayID(ctx, conn, gatewayID)
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		seen := make(map[string]int)
+		for _, v := range advertisements {
+			key := virtualEdgeNetworkGatewayAllowedAdvertisementKey(v)
+			seen[key]++
+			if seen[key] <= known[key] {
+				continue
+			}
+
+			// A failed allocation has no CIDR block, so it can only be reported here.
+			if key == "|" {
+				return nil, "", fmt.Errorf("allocating CIDR block: %s", aws.ToString(v.StateReason))
+			}
+
+			return &v, "allocated", nil
+		}
+
+		return nil, "pending", nil
+	}
+}
+
+func virtualEdgeNetworkGatewayAllowedAdvertisementKey(v awstypes.VirtualEdgeNetworkGatewayAllowedAdvertisement) string {
+	return aws.ToString(v.Ipv4CidrBlock) + "|" + aws.ToString(v.Ipv6CidrBlock)
+}
+
+func statusVirtualEdgeNetworkGatewayAllowedAdvertisement(conn *ec2.Client, gatewayID, ipv4CIDRBlock, ipv6CIDRBlock string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findVirtualEdgeNetworkGatewayAllowedAdvertisementByThreePartKey(ctx, conn, gatewayID, ipv4CIDRBlock, ipv6CIDRBlock)
 
 		if retry.NotFound(err) {
 			return nil, "", nil

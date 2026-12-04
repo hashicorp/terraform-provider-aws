@@ -82,12 +82,24 @@ func (r *secondarySubnetResource) Schema(ctx context.Context, request resource.S
 			},
 			names.AttrID: framework.IDAttribute(),
 			"ipv4_cidr_block": schema.StringAttribute{
-				Required: true,
+				Optional: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
+				Validators: []validator.String{
+					stringvalidator.ExactlyOneOf(path.MatchRoot("ipv6_cidr_block")),
+				},
 			},
 			"ipv4_cidr_block_associations": framework.ResourceComputedListOfObjectsAttribute[ipv4CidrBlockAssociationModel](ctx, listplanmodifier.UseStateForUnknown()),
+			"ipv6_cidr_block": schema.StringAttribute{
+				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplaceIfConfigured(),
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
+			"ipv6_cidr_block_associations": framework.ResourceComputedListOfObjectsAttribute[ipv6CidrBlockAssociationModel](ctx, listplanmodifier.UseStateForUnknown()),
 			names.AttrOwnerID: schema.StringAttribute{
 				Computed: true,
 				PlanModifiers: []planmodifier.String{
@@ -165,6 +177,8 @@ func (r *secondarySubnetResource) Create(ctx context.Context, request resource.C
 		return
 	}
 
+	data.IPv6CidrBlock = secondarySubnetIPv6CidrBlock(waitOutput)
+
 	setTagsOut(ctx, waitOutput.Tags)
 
 	response.Diagnostics.Append(response.State.Set(ctx, data)...)
@@ -200,6 +214,8 @@ func (r *secondarySubnetResource) Read(ctx context.Context, request resource.Rea
 	if len(output.Ipv4CidrBlockAssociations) > 0 && output.Ipv4CidrBlockAssociations[0].CidrBlock != nil {
 		data.IPv4CidrBlock = types.StringValue(aws.ToString(output.Ipv4CidrBlockAssociations[0].CidrBlock))
 	}
+
+	data.IPv6CidrBlock = secondarySubnetIPv6CidrBlock(output)
 
 	setTagsOut(ctx, output.Tags)
 
@@ -246,6 +262,8 @@ type secondarySubnetResourceModel struct {
 	ID                        types.String                                                   `tfsdk:"id"`
 	IPv4CidrBlock             types.String                                                   `tfsdk:"ipv4_cidr_block"`
 	IPv4CidrBlockAssociations fwtypes.ListNestedObjectValueOf[ipv4CidrBlockAssociationModel] `tfsdk:"ipv4_cidr_block_associations"`
+	IPv6CidrBlock             types.String                                                   `tfsdk:"ipv6_cidr_block"`
+	IPv6CidrBlockAssociations fwtypes.ListNestedObjectValueOf[ipv6CidrBlockAssociationModel] `tfsdk:"ipv6_cidr_block_associations"`
 	OwnerID                   types.String                                                   `tfsdk:"owner_id"`
 	SecondaryNetworkID        types.String                                                   `tfsdk:"secondary_network_id"`
 	SecondaryNetworkType      types.String                                                   `tfsdk:"secondary_network_type"`
@@ -254,4 +272,19 @@ type secondarySubnetResourceModel struct {
 	Tags                      tftags.Map                                                     `tfsdk:"tags"`
 	TagsAll                   tftags.Map                                                     `tfsdk:"tags_all"`
 	Timeouts                  timeouts.Value                                                 `tfsdk:"timeouts"`
+}
+
+type ipv6CidrBlockAssociationModel struct {
+	AssociationID types.String `tfsdk:"association_id"`
+	IPv6CidrBlock types.String `tfsdk:"ipv6_cidr_block"`
+	State         types.String `tfsdk:"state"`
+}
+
+// secondarySubnetIPv6CidrBlock returns the subnet's IPv6 CIDR block, or null if it has none.
+func secondarySubnetIPv6CidrBlock(v *awstypes.SecondarySubnet) types.String {
+	if len(v.Ipv6CidrBlockAssociations) > 0 && v.Ipv6CidrBlockAssociations[0].Ipv6CidrBlock != nil {
+		return types.StringValue(aws.ToString(v.Ipv6CidrBlockAssociations[0].Ipv6CidrBlock))
+	}
+
+	return types.StringNull()
 }
