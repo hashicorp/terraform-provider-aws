@@ -7,8 +7,13 @@ NOTES:
 * resource/aws_lexv2models_bot_locale: Warn when `name` is configured. The value has no effect, and a future version of the provider will reject it ([#51594](https://github.com/hashicorp/terraform-provider-aws/issues/51594))
 * resource/aws_lexv2models_bot_version: Warn when `bot_version` is configured. The value has no effect, and a future version of the provider will reject it ([#51594](https://github.com/hashicorp/terraform-provider-aws/issues/51594))
 
+ENHANCEMENTS:
+
+* resource/aws_fsx_ontap_file_system: Support third-generation `SINGLE_AZ_3` and `MULTI_AZ_3` file systems. Remove client-side validation of `throughput_capacity`, `throughput_capacity_per_ha_pair`, and the `disk_iops_configuration.iops` maximum, which are validated by the Amazon FSx API ([#51398](https://github.com/hashicorp/terraform-provider-aws/issues/51398))
+
 BUG FIXES:
 
+* data-source/aws_fsx_ontap_file_system: Correctly set `throughput_capacity` and `throughput_capacity_per_ha_pair` for third-generation `SINGLE_AZ_3` file systems ([#51398](https://github.com/hashicorp/terraform-provider-aws/issues/51398))
 * list-resource/aws_vpc_security_group_egress_rule: Does not silently fail when encountering errors ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
 * list-resource/aws_vpc_security_group_egress_rule: Return null for unset `from_port` and `to_port` values ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
 * list-resource/aws_vpc_security_group_egress_rule: Use the `Name` tag in result display names ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
