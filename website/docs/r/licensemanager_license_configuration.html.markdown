@@ -36,35 +36,23 @@ resource "aws_licensemanager_license_configuration" "example" {
 
 This resource supports the following arguments:
 
-* `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `name` - (Required) Name of the license configuration.
 * `description` - (Optional) Description of the license configuration.
 * `license_count` - (Optional) Number of licenses managed by the license configuration.
 * `license_count_hard_limit` - (Optional) Sets the number of available licenses as a hard limit.
 * `license_counting_type` - (Required) Dimension to use to track license inventory. Specify either `vCPU`, `Instance`, `Core` or `Socket`.
-* `license_rules` - (Optional) Array of configured License Manager rules.
-* `tags` - (Optional) A map of tags to assign to the resource. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
-
-### Rules
-
-License rules should be in the format of `#RuleType=RuleValue`. Supported rule types:
-
-* `minimumVcpus` - Resource must have minimum vCPU count in order to use the license. Default: 1
-* `maximumVcpus` - Resource must have maximum vCPU count in order to use the license. Default: unbounded, limit: 10000
-* `minimumCores` - Resource must have minimum core count in order to use the license. Default: 1
-* `maximumCores` - Resource must have maximum core count in order to use the license. Default: unbounded, limit: 10000
-* `minimumSockets` - Resource must have minimum socket count in order to use the license. Default: 1
-* `maximumSockets` - Resource must have maximum socket count in order to use the license. Default: unbounded, limit: 10000
-* `allowedTenancy` - Defines where the license can be used. If set, restricts license usage to selected tenancies. Specify a comma delimited list of `EC2-Default`, `EC2-DedicatedHost`, `EC2-DedicatedInstance`
+* `license_rules` - (Optional) Array of configured License Manager rules, in the format `#RuleType=RuleValue`. Supported rule types: `minimumVcpus` (resource must have minimum vCPU count in order to use the license; default 1), `maximumVcpus` (maximum vCPU count; default unbounded, limit 10000), `minimumCores` (minimum core count; default 1), `maximumCores` (maximum core count; default unbounded, limit 10000), `minimumSockets` (minimum socket count; default 1), `maximumSockets` (maximum socket count; default unbounded, limit 10000), and `allowedTenancy` (defines where the license can be used; if set, restricts license usage to selected tenancies, specified as a comma delimited list of `EC2-Default`, `EC2-DedicatedHost`, `EC2-DedicatedInstance`).
+* `name` - (Required) Name of the license configuration.
+* `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
+* `tags` - (Optional) Map of tags to assign to the resource. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 
 ## Attribute Reference
 
 This resource exports the following attributes in addition to the arguments above:
 
-* `arn` - The license configuration ARN.
-* `id` - The license configuration ARN.
+* `arn` - License configuration ARN.
+* `id` - License configuration ARN.
 * `owner_account_id` - Account ID of the owner of the license configuration.
-* `tags_all` - A map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
+* `tags_all` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
 
 ## Import
 
