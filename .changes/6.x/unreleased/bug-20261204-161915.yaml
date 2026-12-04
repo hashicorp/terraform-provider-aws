@@ -1,5 +1,5 @@
 kind: bug
 time: 2026-12-04T16:19:15.448691+05:30
 custom:
-    Body: Fix functions that use `filename` being created and code-updated one at a time. The deployment package lock is now released once the package has been sent to Lambda rather than held while waiting for the function to become active
+    Body: Fix functions that use `filename` being created or updated one at a time
     Impact: resource/aws_lambda_function
