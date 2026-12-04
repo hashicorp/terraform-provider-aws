@@ -94,5 +94,7 @@ jobs:
           payload: |
             {
               "channel": "${{ secrets.SLACK_CHANNEL }}",
+              "unfurl_links": false,
+              "unfurl_media": false,
               "text": ":rotating_light: crt-post-promote-production failed for version ${{ github.event.client_payload.payload.version }}. One or more post-release dispatches (registry-check, post-publish) may not have started. Check which downstream workflows already started (a dispatch can succeed even if the call reported failure), then re-run only the failed jobs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             }

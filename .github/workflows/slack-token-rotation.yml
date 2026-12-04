@@ -1,0 +1,102 @@
+# Copyright IBM Corp. 2014, 2026
+# "SPDX-License-Identifier: MPL-2.0"
+
+# This workflow refreshes the Slack bot token used by the other workflows.
+# Slack access tokens expire after 12 hours and each refresh returns a new
+# refresh token, so both are written back to the SLACK_BOT_TOKEN and
+# SLACK_REFRESH_TOKEN secrets on every run.
+#
+# Do not refresh the token anywhere else, as that invalidates the stored
+# refresh token.
+
+name: Slack Token Rotation
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: slack-token-rotation
+  cancel-in-progress: false
+
+jobs:
+  rotate:
+    name: Rotate Slack Bot Token
+    if: github.repository == 'hashicorp/terraform-provider-aws'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Rotation Is Configured
+        id: check
+        env:
+          REFRESH_TOKEN: ${{ secrets.SLACK_REFRESH_TOKEN }}
+        run: |
+          if [[ -z "$REFRESH_TOKEN" ]]; then
+            echo "::notice::SLACK_REFRESH_TOKEN is not set; skipping rotation."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        if: steps.check.outputs.configured == 'true'
+        id: app-token
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PEM }}
+          permission-secrets: write
+
+      - name: Refresh and Store Slack Tokens
+        if: steps.check.outputs.configured == 'true'
+        env:
+          CLIENT_ID: ${{ secrets.SLACK_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.SLACK_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.SLACK_REFRESH_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+
+          # Check that secrets can be written before using the refresh token.
+          if ! date -u +%Y-%m-%dT%H:%M:%SZ | gh secret set SLACK_TOKEN_ROTATION_PREFLIGHT --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::Cannot write repository secrets; grant the GitHub App the Secrets (write) permission."
+            exit 1
+          fi
+
+          # Pass credentials via stdin to keep them out of process arguments.
+          body=$(jq -rn '"client_id=\(env.CLIENT_ID|@uri)&client_secret=\(env.CLIENT_SECRET|@uri)&grant_type=refresh_token&refresh_token=\(env.REFRESH_TOKEN|@uri)"')
+          response=$(curl --silent --show-error --fail --retry 3 --data @- https://slack.com/api/oauth.v2.access <<<"$body")
+
+          if [[ "$(jq -r '.ok' <<<"$response")" != "true" ]]; then
+            echo "::error::Slack token refresh failed: $(jq -r '.error // "unknown error"' <<<"$response")"
+            exit 1
+          fi
+
+          access_token=$(jq -r '.access_token // empty' <<<"$response")
+          refresh_token=$(jq -r '.refresh_token // empty' <<<"$response")
+
+          if [[ -z "$access_token" || -z "$refresh_token" ]]; then
+            echo "::error::Slack token refresh response did not include both tokens."
+            exit 1
+          fi
+
+          echo "::add-mask::$access_token"
+          echo "::add-mask::$refresh_token"
+
+          store_secret() {
+            local attempt
+            for attempt in 1 2 3; do
+              if printf '%s' "$2" | gh secret set "$1" --repo "$GITHUB_REPOSITORY"; then
+                return 0
+              fi
+              echo "::warning::Failed to store $1 (attempt ${attempt}); retrying..."
+              sleep 10
+            done
+            return 1
+          }
+
+          store_secret SLACK_REFRESH_TOKEN "$refresh_token"
+          store_secret SLACK_BOT_TOKEN "$access_token"
+
+          echo "Slack tokens rotated; new access token expires in $(jq -r '.expires_in' <<<"$response") seconds."
