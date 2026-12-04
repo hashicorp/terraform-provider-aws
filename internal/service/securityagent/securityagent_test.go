@@ -15,12 +15,15 @@ func TestAccSecurityAgent_serial(t *testing.T) {
 
 	testCases := map[string]map[string]func(t *testing.T){
 		"Application": {
-			acctest.CtBasic:      testAccApplication_basic,
-			acctest.CtDisappears: testAccApplication_disappears,
-			"defaultKMSKeyID":    testAccApplication_defaultKMSKeyID,
-			"identity":           testAccSecurityAgentApplication_identitySerial,
-			"roleARN":            testAccApplication_roleARN,
-			"tags":               testAccSecurityAgentApplication_tagsSerial,
+			acctest.CtBasic:       testAccApplication_basic,
+			acctest.CtDisappears:  testAccApplication_disappears,
+			"defaultKMSKeyID":     testAccApplication_defaultKMSKeyID,
+			"identity":            testAccSecurityAgentApplication_identitySerial,
+			"list":                testAccApplication_list,
+			"listIncludeResource": testAccApplication_listIncludeResource,
+			"listRegionOverride":  testAccApplication_listRegionOverride,
+			"roleARN":             testAccApplication_roleARN,
+			"tags":                testAccSecurityAgentApplication_tagsSerial,
 		},
 	}
 
