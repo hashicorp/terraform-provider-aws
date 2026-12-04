@@ -14,8 +14,25 @@ Creating this resource activates trusted access. Destroying it deactivates trust
 
 ## Example Usage
 
+### Basic Usage
+
 ```terraform
 resource "aws_cloudformation_organizations_access" "example" {}
+```
+
+### With a StackSets Delegated Administrator
+
+Deregister all StackSets delegated administrators before deactivating trusted access. When Terraform manages both resources, make the delegated administrator depend on trusted access so Terraform deregisters it first during destroy.
+
+```terraform
+resource "aws_cloudformation_organizations_access" "example" {}
+
+resource "aws_organizations_delegated_administrator" "example" {
+  account_id        = "123456789012"
+  service_principal = "member.org.stacksets.cloudformation.amazonaws.com"
+
+  depends_on = [aws_cloudformation_organizations_access.example]
+}
 ```
 
 ## Argument Reference
