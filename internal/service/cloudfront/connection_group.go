@@ -445,6 +445,21 @@ func disableConnectionGroup(ctx context.Context, conn *cloudfront.Client, id str
 
 	_, err = conn.UpdateConnectionGroup(ctx, &input)
 
+	// The ETag may be out of date, e.g. if a retried request was already applied.
+	// Re-read the connection group and attempt update again if it is still enabled.
+	if errs.IsA[*awstypes.PreconditionFailed](err) {
+		output, err = findConnectionGroupByID(ctx, conn, id)
+
+		if err != nil {
+			return fmt.Errorf("reading CloudFront Connection Group (%s): %w", id, err)
+		}
+
+		if aws.ToBool(output.ConnectionGroup.Enabled) {
+			input.IfMatch = output.ETag
+			_, err = conn.UpdateConnectionGroup(ctx, &input)
+		}
+	}
+
 	if err != nil {
 		return fmt.Errorf("updating CloudFront Connection Group (%s): %w", id, err)
 	}
