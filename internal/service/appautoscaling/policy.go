@@ -615,36 +615,31 @@ func findScalingPolicyByFourPartKey(ctx context.Context, conn *applicationautosc
 		ServiceNamespace:  awstypes.ServiceNamespace(serviceNamespace),
 	}
 
-	return findScalingPolicy(ctx, conn, &input, func(v awstypes.ScalingPolicy) bool {
+	return findScalingPolicy(ctx, conn, &input, func(v *awstypes.ScalingPolicy) bool {
 		return aws.ToString(v.PolicyName) == name && string(v.ScalableDimension) == scalableDimension
 	})
 }
 
-func findScalingPolicy(ctx context.Context, conn *applicationautoscaling.Client, input *applicationautoscaling.DescribeScalingPoliciesInput, filter tfslices.Predicate[awstypes.ScalingPolicy]) (*awstypes.ScalingPolicy, error) {
+func findScalingPolicy(ctx context.Context, conn *applicationautoscaling.Client, input *applicationautoscaling.DescribeScalingPoliciesInput, filter tfslices.Predicate[*awstypes.ScalingPolicy]) (*awstypes.ScalingPolicy, error) {
 	output, err := findScalingPolicies(ctx, conn, input, filter)
 
 	if err != nil {
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findScalingPolicies(ctx context.Context, conn *applicationautoscaling.Client, input *applicationautoscaling.DescribeScalingPoliciesInput, filter tfslices.Predicate[awstypes.ScalingPolicy]) ([]awstypes.ScalingPolicy, error) {
-	var output []awstypes.ScalingPolicy
+func findScalingPolicies(ctx context.Context, conn *applicationautoscaling.Client, input *applicationautoscaling.DescribeScalingPoliciesInput, filter tfslices.Predicate[*awstypes.ScalingPolicy]) ([]*awstypes.ScalingPolicy, error) {
+	var output []*awstypes.ScalingPolicy
 
-	pages := applicationautoscaling.NewDescribeScalingPoliciesPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listScalingPolicies(ctx, conn, input) {
 		if err != nil {
 			return nil, err
 		}
 
-		for _, v := range page.ScalingPolicies {
-			if filter(v) {
-				output = append(output, v)
-			}
+		if filter(v) {
+			output = append(output, v)
 		}
 	}
 

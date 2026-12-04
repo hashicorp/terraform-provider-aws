@@ -43,9 +43,7 @@ func sweepPolicy(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepabl
 		input := applicationautoscaling.DescribeScalingPoliciesInput{
 			ServiceNamespace: serviceNamespace,
 		}
-		pages := applicationautoscaling.NewDescribeScalingPoliciesPaginator(conn, &input)
-		for pages.HasMorePages() {
-			page, err := pages.NextPage(ctx)
+		for policy, err := range listScalingPolicies(ctx, conn, &input) {
 			if errs.IsAErrorMessageContains[*awstypes.ValidationException](err, "at 'serviceNamespace' failed to satisfy constraint") {
 				tflog.Info(ctx, "Skipping service namespace", map[string]any{
 					"error": err.Error(),
@@ -56,16 +54,14 @@ func sweepPolicy(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepabl
 				return nil, err
 			}
 
-			for _, policies := range page.ScalingPolicies {
-				d := r.Data(nil)
-				d.SetId(aws.ToString(policies.PolicyName)) // unused
-				d.Set(names.AttrName, policies.PolicyName)
-				d.Set(names.AttrResourceID, policies.ResourceId)
-				d.Set("scalable_dimension", policies.ScalableDimension)
-				d.Set("service_namespace", policies.ServiceNamespace)
+			d := r.Data(nil)
+			d.SetId(aws.ToString(policy.PolicyName)) // unused
+			d.Set(names.AttrName, policy.PolicyName)
+			d.Set(names.AttrResourceID, policy.ResourceId)
+			d.Set("scalable_dimension", policy.ScalableDimension)
+			d.Set("service_namespace", policy.ServiceNamespace)
 
-				sweepResources = append(sweepResources, sdk.NewSweepResource(r, d, client))
-			}
+			sweepResources = append(sweepResources, sdk.NewSweepResource(r, d, client))
 		}
 	}
 
