@@ -65,18 +65,14 @@ func sweepScraper(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepab
 
 	var sweepResources []sweep.Sweepable
 
-	pages := amp.NewListScrapersPaginator(conn, &amp.ListScrapersInput{})
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
+	for scraper, err := range listScrapers(ctx, conn, &amp.ListScrapersInput{}) {
 		if err != nil {
 			return nil, err
 		}
 
-		for _, scraper := range page.Scrapers {
-			sweepResources = append(sweepResources, framework.NewSweepResource(newScraperResource, client,
-				framework.NewAttribute(names.AttrID, aws.ToString(scraper.ScraperId)),
-			))
-		}
+		sweepResources = append(sweepResources, framework.NewSweepResource(newScraperResource, client,
+			framework.NewAttribute(names.AttrID, aws.ToString(scraper.ScraperId)),
+		))
 	}
 
 	return sweepResources, nil
