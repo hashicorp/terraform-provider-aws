@@ -11,9 +11,11 @@ import (
 	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/service/cloudformation"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/cloudformation/types"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
@@ -54,6 +56,11 @@ func (r *organizationsAccessResource) Schema(ctx context.Context, req resource.S
 }
 
 func (r *organizationsAccessResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
+	accountID := r.Meta().AccountID(ctx)
+	if accountID == "" {
+		resp.Diagnostics.AddError("Missing management account ID", "The provider must identify the management account before activating StackSets trusted access.")
+		return
+	}
 	conn := r.Meta().CloudFormationClient(ctx)
 	_, err := conn.ActivateOrganizationsAccess(ctx, &cloudformation.ActivateOrganizationsAccessInput{})
 	if err != nil {
@@ -68,11 +75,27 @@ func (r *organizationsAccessResource) Create(ctx context.Context, req resource.C
 		return
 	}
 
-	data := organizationsAccessResourceModel{AccountID: types.StringValue(r.Meta().AccountID(ctx))}
+	data := organizationsAccessResourceModel{AccountID: types.StringValue(accountID)}
 	smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, &data))
 }
 
+func validateOrganizationsAccessAccount(ctx context.Context, state tfsdk.State, accountID string) diag.Diagnostics {
+	var owner types.String
+	diags := state.GetAttribute(ctx, path.Root(names.AttrAccountID), &owner)
+	if diags.HasError() {
+		return diags
+	}
+	if accountID == "" || owner.ValueString() != accountID {
+		diags.AddError("Management account mismatch", fmt.Sprintf("StackSets trusted access belongs to account %q in Terraform state, but the provider is configured for account %q. Configure the provider with credentials for the management account in state.", owner.ValueString(), accountID))
+	}
+	return diags
+}
+
 func (r *organizationsAccessResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
+	resp.Diagnostics.Append(validateOrganizationsAccessAccount(ctx, req.State, r.Meta().AccountID(ctx))...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 	_, err := findOrganizationsAccess(ctx, r.Meta().CloudFormationClient(ctx))
 	if retry.NotFound(err) {
 		resp.Diagnostics.Append(fwdiag.NewResourceNotFoundWarningDiagnostic(err))
@@ -81,14 +104,14 @@ func (r *organizationsAccessResource) Read(ctx context.Context, req resource.Rea
 	}
 	if err != nil {
 		smerr.AddError(ctx, &resp.Diagnostics, err)
-		return
 	}
-
-	data := organizationsAccessResourceModel{AccountID: types.StringValue(r.Meta().AccountID(ctx))}
-	smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, &data))
 }
 
 func (r *organizationsAccessResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
+	resp.Diagnostics.Append(validateOrganizationsAccessAccount(ctx, req.State, r.Meta().AccountID(ctx))...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 	conn := r.Meta().CloudFormationClient(ctx)
 	_, err := conn.DeactivateOrganizationsAccess(ctx, &cloudformation.DeactivateOrganizationsAccessInput{})
 	if err != nil {
@@ -112,6 +135,10 @@ func (r *organizationsAccessResource) Delete(ctx context.Context, req resource.D
 
 func (r *organizationsAccessResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	accountID := r.Meta().AccountID(ctx)
+	if accountID == "" {
+		resp.Diagnostics.AddError("Missing management account ID", "The provider must identify the management account before importing StackSets trusted access.")
+		return
+	}
 	if req.ID != "" && req.ID != accountID {
 		resp.Diagnostics.AddError("Invalid import ID", fmt.Sprintf("Expected management account ID %q, got %q.", accountID, req.ID))
 		return
