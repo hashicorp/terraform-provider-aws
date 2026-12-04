@@ -169,7 +169,8 @@ func resourceVaultDelete(ctx context.Context, d *schema.ResourceData, meta any) 
 				return sdkdiag.AppendErrorf(diags, "deleting Backup Vault (%s): %s", d.Id(), err)
 			}
 
-			for _, v := range page.RecoveryPoints {
+			for i := range page.RecoveryPoints {
+				v := &page.RecoveryPoints[i]
 				recoveryPointARN := aws.ToString(v.RecoveryPointArn)
 
 				log.Printf("[DEBUG] Deleting Backup Vault recovery point: %s", recoveryPointARN)
