@@ -44,6 +44,7 @@ func (l *certificateListResource) List(ctx context.Context, request list.ListReq
 	stream.Results = func(yield func(list.ListResult) bool) {
 		input := acm.ListCertificatesInput{
 			Includes: &awstypes.Filters{
+				// By default, ListCertificates only returns  RSA_1024 and RSA_2048 certificates
 				KeyTypes: enum.EnumValues[awstypes.KeyAlgorithm](),
 			},
 		}
@@ -96,18 +97,18 @@ func (l *certificateListResource) List(ctx context.Context, request list.ListReq
 	}
 }
 
-func listCertificates(ctx context.Context, conn *acm.Client, input *acm.ListCertificatesInput) iter.Seq2[awstypes.CertificateSummary, error] {
-	return func(yield func(awstypes.CertificateSummary, error) bool) {
+func listCertificates(ctx context.Context, conn *acm.Client, input *acm.ListCertificatesInput) iter.Seq2[*awstypes.CertificateSummary, error] {
+	return func(yield func(*awstypes.CertificateSummary, error) bool) {
 		pages := acm.NewListCertificatesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.CertificateSummary{}, fmt.Errorf("listing ACM Certificates: %w", err))
+				yield(nil, fmt.Errorf("listing ACM Certificates: %w", err))
 				return
 			}
 
-			for _, item := range page.CertificateSummaryList {
-				if !yield(item, nil) {
+			for i := range page.CertificateSummaryList {
+				if !yield(&page.CertificateSummaryList[i], nil) {
 					return
 				}
 			}
