@@ -32,7 +32,8 @@ func sweepPlans(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable
 			return nil, smarterr.NewError(err)
 		}
 
-		for _, plan := range page.Plans {
+		for i := range page.Plans {
+			plan := &page.Plans[i]
 			sweepResources = append(sweepResources, framework.NewSweepResource(newResourcePlan, client,
 				framework.NewAttribute(names.AttrARN, aws.ToString(plan.Arn)),
 			))
