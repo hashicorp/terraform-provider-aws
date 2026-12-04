@@ -16,10 +16,10 @@ import (
 
 func main() {
 	log.SetFlags(0)
-	root := flag.String("root", "../..", "path to the root of the terraform-provider-aws repository")
-	serviceDataDir := flag.String("out", "service-data", "directory to write service reference files to")
-	serviceIndexFile := flag.String("index", "service-urls-cache.json", "file to write the service name to URL index to")
-	permissionsMapFile := flag.String("permissions-map", "../../permissions_map.json", "file to write the permissions map to")
+	root := flag.String("root", ".", "path to the root of the terraform-provider-aws repository")
+	serviceDataDir := flag.String("out", "tools/injectr/service-data", "directory to write service reference files to")
+	serviceIndexFile := flag.String("index", "tools/injectr/service-urls-cache.json", "file to write the service name to URL index to")
+	permissionsMapFile := flag.String("permissions-map", "permissions_map.json", "file to write the permissions map to")
 	skipSync := flag.Bool("skip-sync", false, "use the existing service reference files without checking for updates")
 
 	var insert docs.InsertOptions

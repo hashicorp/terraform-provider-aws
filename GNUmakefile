@@ -6,6 +6,7 @@ BASE_REF                     ?= main
 GOFMT                        ?= $(shell $(GO_VER) env GOROOT 2>/dev/null)/bin/gofmt
 GO_VER                       ?= $(shell echo go`cat .go-version | xargs`)
 GOVULNCHECK_ARGS             ?=
+INJECTR_ARGS                 ?=
 P                            ?= 20
 PKG_NAME                     ?= internal
 SEMGREP_ARGS                 ?= --error
@@ -513,6 +514,9 @@ help: ## Display this help
 import-lint: ## [CI] Provider Checks / import-lint
 	@echo "make: Provider Checks / import-lint..."
 	@impi --local . --scheme stdThirdPartyLocal $(TEST)
+
+injectr: ## Generate IAM permissions and optionally inject them into registry documentation
+	@injectr $(INJECTR_ARGS)
 
 install: build ## build
 
@@ -1170,6 +1174,7 @@ tflint-init: ## Initialize tflint
 tools: prereq-go ## Install tools
 	@echo "make: Installing tools..."
 	cd .ci/providerlint && $(GO_VER) install .
+	cd tools/injectr && $(GO_VER) install .
 	cd .ci/tools && $(GO_VER) install github.com/YakDriver/copyplop
 	cd .ci/tools && $(GO_VER) install github.com/YakDriver/swissshepherd
 	cd .ci/tools && $(GO_VER) install github.com/golangci/misspell/cmd/misspell
@@ -1389,6 +1394,7 @@ yamllint: ## [CI] YAML Linting / yamllint
 	govulncheck \
 	help \
 	import-lint \
+	injectr \
 	install \
 	lint \
 	lint-fix \
