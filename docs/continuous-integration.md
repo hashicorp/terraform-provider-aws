@@ -844,6 +844,12 @@ Use the `terraform-fmt` target to format all Terraform files:
 make terraform-fmt
 ```
 
+To format a single service's Terraform files, set `PKG` or `K`:
+
+```shell
+make terraform-fmt PKG=rds
+```
+
 !!! note
     Install [Terraform](https://developer.hashicorp.com/terraform/install) to run this check. On macOS, you can use Homebrew:
 

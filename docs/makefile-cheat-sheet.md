@@ -192,7 +192,7 @@ Variables are often defined before the `make` call on the same line, such as `MY
 | `swissshepherd-count` | Count all Swiss Shepherd findings | ✔️ |  |  |
 | `swissshepherd-refresh` | Run Swiss Shepherd checks and refresh schemas | ✔️ |  |  |
 | `t`<sup>D</sup> | Run acceptance tests  (similar to `testacc`) |  |  | `ACCTEST_PARALLELISM`, `ACCTEST_TIMEOUT`, `GO_VER`, `K`, `PKG`, `PKG_NAME`, `RUNARGS`, `TEST_COUNT`, `TESTARGS` |
-| `terraform-fmt` | Format all .tf, .tfvars, .tftest.hcl, and .tfquery.hcl files | ✔️ |  |  |
+| `terraform-fmt` | Format .tf, .tfvars, .tftest.hcl, and .tfquery.hcl files, optionally scoped to a service | ✔️ |  | `K`, `PKG` |
 | `test`<sup>D</sup> | Run unit tests (auto-detects single service or full codebase, optimizes for macOS/CrowdStrike) |  |  | `GO_VER`, `K`, `PKG`, `TEST`, `TESTARGS`, `TEST_P`, `TEST_PARALLEL` |
 | `test-compile`<sup>D</sup> | Test package compilation |  |  | `GO_VER`, `K`, `PKG`, `PKG_NAME`, `TEST`, `TESTARGS` |
 | `test-naming` | Check test function naming conventions | ✔️ |  |  |
