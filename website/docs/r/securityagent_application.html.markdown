@@ -10,6 +10,8 @@ description: |-
 
 Manages an AWS Security Agent Application. An application is the top-level configuration for AWS Security Agent, including the IAM role used by the web application and optional encryption and IAM Identity Center settings.
 
+~> **NOTE:** An AWS account can have only one Security Agent application per Region. Creating a second one in the same Region fails.
+
 ## Example Usage
 
 ### Basic Usage
@@ -79,7 +81,7 @@ The following arguments are required:
 
 The following arguments are optional:
 
-* `default_kms_key_id` - (Optional) Identifier of the AWS KMS key used by default to encrypt new Agent Spaces and integrations that do not specify a key.
+* `default_kms_key_id` - (Optional) ARN of the AWS KMS key used by default to encrypt new Agent Spaces and integrations that do not specify a key.
 * `idc_configuration` - (Optional) IAM Identity Center configuration. See [`idc_configuration`](#idc_configuration) below. Forces new resource.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `tags` - (Optional) Map of tags assigned to the resource. If configured with a provider [`default_tags` configuration block](/docs/providers/aws/index.html#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.

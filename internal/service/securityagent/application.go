@@ -50,15 +50,17 @@ type applicationResource struct {
 func (r *applicationResource) Schema(ctx context.Context, request resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		Attributes: map[string]schema.Attribute{
-			"application_id": schema.StringAttribute{
+			names.AttrApplicationID: schema.StringAttribute{
 				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			names.AttrARN: framework.ARNAttributeComputedOnly(),
+			// The API returns the key ARN even when given a key ID or alias, so only ARNs are accepted.
 			"default_kms_key_id": schema.StringAttribute{
-				Optional: true,
+				CustomType: fwtypes.ARNType,
+				Optional:   true,
 			},
 			names.AttrDomain: schema.StringAttribute{
 				Computed: true,
@@ -247,7 +249,7 @@ func (r *applicationResource) Delete(ctx context.Context, request resource.Delet
 	}
 
 	tflog.Debug(ctx, "deleting Security Agent Application", map[string]any{
-		"application_id": data.ApplicationID.ValueString(),
+		names.AttrApplicationID: data.ApplicationID.ValueString(),
 	})
 
 	input := securityagent.DeleteApplicationInput{
@@ -286,7 +288,7 @@ type applicationResourceModel struct {
 	framework.WithRegionModel
 	ApplicationID    types.String                                           `tfsdk:"application_id"`
 	ARN              types.String                                           `tfsdk:"arn"`
-	DefaultKMSKeyID  types.String                                           `tfsdk:"default_kms_key_id"`
+	DefaultKMSKeyID  fwtypes.ARN                                            `tfsdk:"default_kms_key_id"`
 	Domain           types.String                                           `tfsdk:"domain"`
 	IDCConfiguration fwtypes.ListNestedObjectValueOf[idcConfigurationModel] `tfsdk:"idc_configuration"`
 	Name             types.String                                           `tfsdk:"name"`
@@ -307,8 +309,12 @@ func (r *applicationResource) flatten(ctx context.Context, output *securityagent
 	}
 	// The API returns the name as ApplicationName, and does not return an ARN.
 	data.Name = fwflex.StringToFramework(ctx, output.ApplicationName)
-	data.DefaultKMSKeyID = fwflex.StringValueToFramework(ctx, aws.ToString(output.DefaultKmsKeyId))
-	data.ARN = types.StringValue(r.Meta().RegionalARN(ctx, "securityagent", "application/"+data.ApplicationID.ValueString()))
+	data.DefaultKMSKeyID = fwtypes.ARNNull()
+	if v := aws.ToString(output.DefaultKmsKeyId); v != "" {
+		data.DefaultKMSKeyID = fwtypes.ARNValue(v)
+	}
+	// ARN format from the Service Authorization Reference: arn:${Partition}:securityagent:${Region}:${Account}:application/${ApplicationId}.
+	data.ARN = types.StringValue(r.Meta().RegionalARN(ctx, names.SecurityAgent, "application/"+data.ApplicationID.ValueString()))
 
 	return diags
 }

@@ -163,6 +163,52 @@ func testAccApplication_defaultKMSKeyID(t *testing.T) {
 	})
 }
 
+func testAccApplication_idcConfiguration(t *testing.T) {
+	ctx := acctest.Context(t)
+	resourceName := "aws_securityagent_application.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.Test(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckSSOAdminInstances(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckApplicationDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccApplicationConfig_idcConfiguration(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckApplicationExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "idc_configuration.#", "1"),
+					resource.TestCheckResourceAttrPair(resourceName, "idc_configuration.0.idc_instance_arn", "data.aws_ssoadmin_instances.test", "arns.0"),
+					resource.TestCheckResourceAttrSet(resourceName, "idc_configuration.0.idc_application_arn"),
+				),
+			},
+			{
+				ResourceName:                         resourceName,
+				ImportState:                          true,
+				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, names.AttrApplicationID),
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: names.AttrApplicationID,
+			},
+			{
+				Config: testAccApplicationConfig_basic(rName),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionDestroyBeforeCreate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckApplicationExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "idc_configuration.#", "0"),
+				),
+			},
+		},
+	})
+}
+
 func testAccCheckApplicationDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		conn := acctest.ProviderMeta(ctx, t).SecurityAgentClient(ctx)
@@ -265,4 +311,18 @@ resource "aws_securityagent_application" "test" {
   default_kms_key_id = aws_kms_key.test.arn
 }
 `, rName))
+}
+
+func testAccApplicationConfig_idcConfiguration(rName string) string {
+	return acctest.ConfigCompose(testAccApplicationConfig_base(rName, "test"), `
+data "aws_ssoadmin_instances" "test" {}
+
+resource "aws_securityagent_application" "test" {
+  role_arn = aws_iam_role.test.arn
+
+  idc_configuration {
+    idc_instance_arn = tolist(data.aws_ssoadmin_instances.test.arns)[0]
+  }
+}
+`)
 }

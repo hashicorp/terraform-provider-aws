@@ -80,7 +80,8 @@ func (r *targetDomainResource) Schema(ctx context.Context, request resource.Sche
 				Required:   true,
 			},
 			"verification_status": schema.StringAttribute{
-				Computed: true,
+				CustomType: fwtypes.StringEnumType[awstypes.TargetDomainStatus](),
+				Computed:   true,
 			},
 			"verification_status_reason": schema.StringAttribute{
 				Computed: true,
@@ -261,7 +262,7 @@ type targetDomainResourceModel struct {
 	TargetDomainID           types.String                                              `tfsdk:"target_domain_id"`
 	VerificationDetails      fwtypes.ListNestedObjectValueOf[verificationDetailsModel] `tfsdk:"verification_details"`
 	VerificationMethod       fwtypes.StringEnum[awstypes.DomainVerificationMethod]     `tfsdk:"verification_method"`
-	VerificationStatus       types.String                                              `tfsdk:"verification_status"`
+	VerificationStatus       fwtypes.StringEnum[awstypes.TargetDomainStatus]           `tfsdk:"verification_status"`
 	VerificationStatusReason types.String                                              `tfsdk:"verification_status_reason"`
 	VerifiedAt               timetypes.RFC3339                                         `tfsdk:"verified_at"`
 }
@@ -288,7 +289,8 @@ func (r *targetDomainResource) flatten(ctx context.Context, output *awstypes.Tar
 		return diags
 	}
 	// The API does not return an ARN, and returns the verification method only within the verification details.
-	data.ARN = types.StringValue(r.Meta().RegionalARN(ctx, "securityagent", "target-domain/"+data.TargetDomainID.ValueString()))
+	// ARN format from the Service Authorization Reference: arn:${Partition}:securityagent:${Region}:${Account}:target-domain/${TargetDomainId}.
+	data.ARN = types.StringValue(r.Meta().RegionalARN(ctx, names.SecurityAgent, "target-domain/"+data.TargetDomainID.ValueString()))
 	if output.VerificationDetails != nil {
 		data.VerificationMethod = fwtypes.StringEnumValue(output.VerificationDetails.Method)
 	}

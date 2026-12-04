@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/YakDriver/regexache"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
@@ -17,6 +19,37 @@ import (
 	tfsecurityagent "github.com/hashicorp/terraform-provider-aws/internal/service/securityagent"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
+
+func TestAgentSpaceAllTargetDomainsRemoved(t *testing.T) {
+	t.Parallel()
+
+	one := types.SetValueMust(types.StringType, []attr.Value{types.StringValue("td-1")})
+	empty := types.SetValueMust(types.StringType, []attr.Value{})
+	null := types.SetNull(types.StringType)
+	unknown := types.SetUnknown(types.StringType)
+
+	testCases := map[string]struct {
+		state, plan types.Set
+		want        bool
+	}{
+		"remove all, null":   {state: one, plan: null, want: true},
+		"remove all, empty":  {state: one, plan: empty, want: true},
+		"unknown plan":       {state: one, plan: unknown, want: false},
+		"unchanged":          {state: one, plan: one, want: false},
+		"add to empty state": {state: null, plan: one, want: false},
+		"null to null":       {state: null, plan: null, want: false},
+	}
+
+	for name, tc := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := tfsecurityagent.AllTargetDomainsRemoved(tc.state, tc.plan); got != tc.want {
+				t.Errorf("got %t, want %t", got, tc.want)
+			}
+		})
+	}
+}
 
 func TestAccSecurityAgentAgentSpace_basic(t *testing.T) {
 	ctx := acctest.Context(t)
@@ -231,7 +264,7 @@ func TestAccSecurityAgentAgentSpace_awsResources(t *testing.T) {
 		CheckDestroy:             testAccCheckAgentSpaceDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccAgentSpaceConfig_awsResources(rName),
+				Config: testAccAgentSpaceConfig_awsResources(rName, true),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckAgentSpaceExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "aws_resources.#", "1"),
@@ -252,6 +285,20 @@ func TestAccSecurityAgentAgentSpace_awsResources(t *testing.T) {
 				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, "agent_space_id"),
 				ImportStateVerify:                    true,
 				ImportStateVerifyIdentifierAttribute: "agent_space_id",
+			},
+			{
+				Config: testAccAgentSpaceConfig_awsResources(rName, false),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckAgentSpaceExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "aws_resources.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "aws_resources.0.iam_roles.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "aws_resources.0.vpcs.#", "1"),
+				),
 			},
 			{
 				Config: testAccAgentSpaceConfig_basic(rName),
@@ -309,6 +356,32 @@ func TestAccSecurityAgentAgentSpace_codeReviewSettings(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "code_review_settings.0.general_purpose_scanning", acctest.CtTrue),
 				),
 			},
+			{
+				Config: testAccAgentSpaceConfig_codeReviewSettings(rName, false, false),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckAgentSpaceExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "code_review_settings.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "code_review_settings.0.controls_scanning", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "code_review_settings.0.general_purpose_scanning", acctest.CtFalse),
+				),
+			},
+			{
+				Config: testAccAgentSpaceConfig_basic(rName),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckAgentSpaceExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "code_review_settings.#", "0"),
+				),
+			},
 		},
 	})
 }
@@ -352,6 +425,19 @@ func TestAccSecurityAgentAgentSpace_targetDomainIDs(t *testing.T) {
 					testAccCheckAgentSpaceExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "target_domain_ids.#", "2"),
 					resource.TestCheckTypeSetElemAttrPair(resourceName, "target_domain_ids.*", "aws_securityagent_target_domain.test1", "target_domain_id"),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "target_domain_ids.*", "aws_securityagent_target_domain.test2", "target_domain_id"),
+				),
+			},
+			{
+				Config: testAccAgentSpaceConfig_targetDomainIDs(rName, domainName1, domainName2, "test2"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckAgentSpaceExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "target_domain_ids.#", "1"),
 					resource.TestCheckTypeSetElemAttrPair(resourceName, "target_domain_ids.*", "aws_securityagent_target_domain.test2", "target_domain_id"),
 				),
 			},
@@ -606,7 +692,12 @@ resource "aws_securityagent_agent_space" "test" {
 `, rName, keyName)
 }
 
-func testAccAgentSpaceConfig_awsResources(rName string) string {
+func testAccAgentSpaceConfig_awsResources(rName string, withIAMRole bool) string {
+	iamRoles := "null"
+	if withIAMRole {
+		iamRoles = "[aws_iam_role.test.arn]"
+	}
+
 	return acctest.ConfigCompose(acctest.ConfigVPCWithSubnets(rName, 2), fmt.Sprintf(`
 data "aws_caller_identity" "current" {}
 
@@ -643,7 +734,7 @@ resource "aws_securityagent_agent_space" "test" {
   name = %[1]q
 
   aws_resources {
-    iam_roles = [aws_iam_role.test.arn]
+    iam_roles = %[2]s
 
     vpcs {
       vpc_arn             = aws_vpc.test.arn
@@ -652,5 +743,5 @@ resource "aws_securityagent_agent_space" "test" {
     }
   }
 }
-`, rName))
+`, rName, iamRoles))
 }

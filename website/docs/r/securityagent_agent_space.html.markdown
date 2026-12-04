@@ -63,7 +63,7 @@ The following arguments are optional:
 * `aws_resources` - (Optional) AWS resources that the agent space can access. See [`aws_resources`](#aws_resources) below.
 * `code_review_settings` - (Optional) Code review settings. See [`code_review_settings`](#code_review_settings) below.
 * `description` - (Optional) Description of the agent space.
-* `kms_key_id` - (Optional) Identifier of the AWS KMS key used to encrypt data in the agent space. If not set, the application's default KMS key is used when one is configured. Forces new resource.
+* `kms_key_id` - (Optional) ARN of the AWS KMS key used to encrypt data in the agent space. If not set, the application's default KMS key is used when one is configured. Forces new resource. Once set, the key cannot be removed: removing this argument from the configuration keeps the current key.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `tags` - (Optional) Map of tags assigned to the resource. If configured with a provider [`default_tags` configuration block](/docs/providers/aws/index.html#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 * `target_domain_ids` - (Optional) Set of target domain identifiers associated with the agent space. Removing every target domain forces a new resource.
@@ -93,6 +93,7 @@ The following arguments are optional:
 This resource exports the following attributes in addition to the arguments above:
 
 * `agent_space_id` - Unique identifier of the agent space.
+* `kms_key_id` - ARN of the AWS KMS key that encrypts the agent space, including a key inherited from the application's default.
 * `arn` - ARN of the agent space.
 * `created_at` - Date and time the agent space was created, in RFC3339 format.
 * `tags_all` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).

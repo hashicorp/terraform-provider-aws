@@ -49,7 +49,7 @@ resource "aws_route53_record" "verification" {
 The following arguments are required:
 
 * `domain_name` - (Required) Domain name to register as a target domain. Forces new resource.
-* `verification_method` - (Required) Method used to verify ownership of the domain. Valid values are `DNS_TXT`, `HTTP_ROUTE`, and `PRIVATE_VPC`.
+* `verification_method` - (Required) Method used to verify ownership of the domain. Valid values are `DNS_TXT`, `HTTP_ROUTE`, and `PRIVATE_VPC`. `PRIVATE_VPC` returns no verification details.
 
 The following arguments are optional:
 

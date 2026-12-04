@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
+	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 // @FrameworkListResource("aws_securityagent_application")
@@ -42,7 +43,7 @@ func (l *applicationListResource) List(ctx context.Context, request list.ListReq
 				return
 			}
 			id := aws.ToString(item.ApplicationId)
-			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey("application_id"), id)
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrApplicationID), id)
 
 			result := request.NewListResult(ctx)
 			var data applicationResourceModel

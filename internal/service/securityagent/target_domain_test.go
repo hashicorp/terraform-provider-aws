@@ -167,6 +167,20 @@ func TestAccSecurityAgentTargetDomain_verificationMethod(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "verification_details.0.http_route.#", "0"),
 				),
 			},
+			{
+				Config: testAccTargetDomainConfig_basic(domainName, "PRIVATE_VPC"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckTargetDomainExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "verification_method", "PRIVATE_VPC"),
+					resource.TestCheckResourceAttr(resourceName, "verification_details.0.dns_txt.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "verification_details.0.http_route.#", "0"),
+				),
+			},
 		},
 	})
 }

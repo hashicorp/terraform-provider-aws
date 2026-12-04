@@ -13,8 +13,11 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/framework"
+	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
+// Only run sweepers in dedicated test accounts: an account has at most one application per Region,
+// so the application sweeper removes any real one.
 func RegisterSweepers() {
 	awsv2.Register("aws_securityagent_application", sweepApplications)
 	awsv2.Register("aws_securityagent_agent_space", sweepAgentSpaces)
@@ -35,7 +38,7 @@ func sweepApplications(ctx context.Context, client *conns.AWSClient) ([]sweep.Sw
 
 		for _, v := range page.ApplicationSummaries {
 			sweepResources = append(sweepResources, framework.NewSweepResource(newApplicationResource, client,
-				framework.NewAttribute("application_id", aws.ToString(v.ApplicationId))))
+				framework.NewAttribute(names.AttrApplicationID, aws.ToString(v.ApplicationId))))
 		}
 	}
 

@@ -67,9 +67,11 @@ func (r *agentSpaceResource) Schema(ctx context.Context, request resource.Schema
 			names.AttrDescription: schema.StringAttribute{
 				Optional: true,
 			},
+			// Computed because the application's default key is used when this is not set.
 			names.AttrKMSKeyID: schema.StringAttribute{
-				Optional: true,
-				Computed: true,
+				CustomType: fwtypes.ARNType,
+				Optional:   true,
+				Computed:   true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 					stringplanmodifier.RequiresReplace(),
@@ -87,7 +89,7 @@ func (r *agentSpaceResource) Schema(ctx context.Context, request resource.Schema
 				PlanModifiers: []planmodifier.Set{
 					// The API ignores an empty list, so removing every target domain needs a new agent space.
 					setplanmodifier.RequiresReplaceIf(func(ctx context.Context, request planmodifier.SetRequest, response *setplanmodifier.RequiresReplaceIfFuncResponse) {
-						response.RequiresReplace = len(request.PlanValue.Elements()) == 0 && len(request.StateValue.Elements()) > 0
+						response.RequiresReplace = allTargetDomainsRemoved(request.StateValue, request.PlanValue)
 					}, "Removing every target domain requires replacement.", "Removing every target domain requires replacement."),
 				},
 			},
@@ -390,7 +392,7 @@ type agentSpaceResourceModel struct {
 	CodeReviewSettings fwtypes.ListNestedObjectValueOf[codeReviewSettingsModel] `tfsdk:"code_review_settings"`
 	CreatedAt          timetypes.RFC3339                                        `tfsdk:"created_at"`
 	Description        types.String                                             `tfsdk:"description" autoflex:",omitempty"`
-	KMSKeyID           types.String                                             `tfsdk:"kms_key_id"`
+	KMSKeyID           fwtypes.ARN                                              `tfsdk:"kms_key_id"`
 	Name               types.String                                             `tfsdk:"name"`
 	Tags               tftags.Map                                               `tfsdk:"tags"`
 	TagsAll            tftags.Map                                               `tfsdk:"tags_all"`
@@ -421,6 +423,7 @@ type codeReviewSettingsModel struct {
 func (r *agentSpaceResource) flatten(ctx context.Context, space *awstypes.AgentSpace, data *agentSpaceResourceModel) diag.Diagnostics {
 	v := *space
 	// Treat empty blocks returned by the API as unset when they are not configured.
+	// A configured block is always kept, so an explicit false/false code_review_settings is preserved.
 	if res := v.AwsResources; res != nil && data.AWSResources.IsNull() &&
 		len(res.IamRoles) == 0 && len(res.LambdaFunctionArns) == 0 && len(res.LogGroups) == 0 &&
 		len(res.S3Buckets) == 0 && len(res.SecretArns) == 0 && len(res.Vpcs) == 0 {
@@ -436,7 +439,18 @@ func (r *agentSpaceResource) flatten(ctx context.Context, space *awstypes.AgentS
 		return diags
 	}
 	// The API does not return an ARN.
-	data.ARN = types.StringValue(r.Meta().RegionalARN(ctx, "securityagent", "agent-space/"+data.AgentSpaceID.ValueString()))
+	// ARN format from the Service Authorization Reference: arn:${Partition}:securityagent:${Region}:${Account}:agent-space/${AgentId}.
+	data.ARN = types.StringValue(r.Meta().RegionalARN(ctx, names.SecurityAgent, "agent-space/"+data.AgentSpaceID.ValueString()))
 
 	return diags
+}
+
+// allTargetDomainsRemoved reports whether a plan removes every target domain.
+// The API ignores an empty list, so that change needs a new agent space.
+// An unknown plan value is not a removal; it is decided at apply time.
+func allTargetDomainsRemoved(state, plan types.Set) bool {
+	if plan.IsUnknown() || state.IsUnknown() {
+		return false
+	}
+	return len(plan.Elements()) == 0 && len(state.Elements()) > 0
 }

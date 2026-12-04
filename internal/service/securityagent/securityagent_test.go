@@ -17,6 +17,7 @@ func TestAccSecurityAgent_serial(t *testing.T) {
 		"Application": {
 			acctest.CtBasic:       testAccApplication_basic,
 			acctest.CtDisappears:  testAccApplication_disappears,
+			"idcConfiguration":    testAccApplication_idcConfiguration,
 			"defaultKMSKeyID":     testAccApplication_defaultKMSKeyID,
 			"identity":            testAccSecurityAgentApplication_identitySerial,
 			"list":                testAccApplication_list,

@@ -9,6 +9,8 @@ var (
 	ResourceApplication  = newApplicationResource
 	ResourceTargetDomain = newTargetDomainResource
 
+	AllTargetDomainsRemoved = allTargetDomainsRemoved
+
 	FindAgentSpaceByID   = findAgentSpaceByID
 	FindApplicationByID  = findApplicationByID
 	FindTargetDomainByID = findTargetDomainByID
