@@ -162,12 +162,19 @@ func findOrganizationsAccess(ctx context.Context, conn *cloudformation.Client) (
 		return nil, smarterr.NewError(errors.New("empty DescribeOrganizationsAccess response"))
 	}
 
-	switch out.Status {
+	if err := checkOrganizationsAccessStatus(out.Status); err != nil {
+		return nil, smarterr.NewError(err)
+	}
+	return out, nil
+}
+
+func checkOrganizationsAccessStatus(status awstypes.OrganizationStatus) error {
+	switch status {
 	case awstypes.OrganizationStatusEnabled:
-		return out, nil
+		return nil
 	case awstypes.OrganizationStatusDisabled, awstypes.OrganizationStatusDisabledPermanently:
-		return nil, smarterr.NewError(&retry.NotFoundError{Message: string(out.Status)})
+		return &retry.NotFoundError{Message: string(status)}
 	default:
-		return nil, smarterr.NewError(fmt.Errorf("unexpected CloudFormation Organizations access status %q", out.Status))
+		return fmt.Errorf("unexpected CloudFormation Organizations access status %q", status)
 	}
 }

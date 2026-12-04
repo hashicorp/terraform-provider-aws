@@ -12,6 +12,7 @@ var (
 	ResourceStackInstances      = resourceStackInstances
 	ResourceType                = resourceType
 
+	CheckOrganizationsAccessStatus          = checkOrganizationsAccessStatus
 	FindOrganizationsAccess                 = findOrganizationsAccess
 	FindStackInstanceByFourPartKey          = findStackInstanceByFourPartKey
 	FindStackInstanceSummariesByFourPartKey = findStackInstanceSummariesByFourPartKey
