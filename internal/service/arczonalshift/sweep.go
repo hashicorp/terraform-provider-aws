@@ -26,19 +26,15 @@ func sweepZonalAutoshiftConfigurations(ctx context.Context, client *conns.AWSCli
 	conn := client.ARCZonalShiftClient(ctx)
 	var sweepResources []sweep.Sweepable
 
-	pages := arczonalshift.NewListManagedResourcesPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
+	for v, err := range listManagedResources(ctx, conn, &input) {
 		if err != nil {
 			return nil, smarterr.NewError(err)
 		}
 
-		for _, v := range page.Items {
-			if v.ZonalAutoshiftStatus == awstypes.ZonalAutoshiftStatusEnabled || v.PracticeRunStatus != "" {
-				sweepResources = append(sweepResources, sweepfw.NewSweepResource(newResourceZonalAutoshiftConfiguration, client,
-					sweepfw.NewAttribute(names.AttrResourceARN, aws.ToString(v.Arn))),
-				)
-			}
+		if v.ZonalAutoshiftStatus == awstypes.ZonalAutoshiftStatusEnabled || v.PracticeRunStatus != "" {
+			sweepResources = append(sweepResources, sweepfw.NewSweepResource(newResourceZonalAutoshiftConfiguration, client,
+				sweepfw.NewAttribute(names.AttrResourceARN, aws.ToString(v.Arn))),
+			)
 		}
 	}
 
