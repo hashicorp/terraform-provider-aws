@@ -16,11 +16,6 @@ on:
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
-    inputs:
-      check_app_access:
-        description: Check GitHub App access without rotating Slack tokens
-        type: boolean
-        default: false
 
 permissions: {}
 
@@ -29,36 +24,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  check-app-access:
-    name: Check GitHub App Repository Access
-    if: github.repository == 'hashicorp/terraform-provider-aws' && inputs.check_app_access
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        id: app-token
-        with:
-          app-id: ${{ secrets.APP_ID }}
-          private-key: ${{ secrets.APP_PEM }}
-          owner: ${{ github.repository_owner }}
-          repositories: terraform-provider-aws,terraform-provider-awscc
-
-      - name: Verify Access to Both Repositories
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          repositories=$(gh api --paginate /installation/repositories --jq '.repositories[].full_name')
-          for repo in hashicorp/terraform-provider-aws hashicorp/terraform-provider-awscc; do
-            if ! grep -Fxq "$repo" <<<"$repositories"; then
-              echo "::error::GitHub App token cannot access ${repo}."
-              exit 1
-            fi
-            echo "GitHub App token can access ${repo}."
-          done
-
   rotate:
     name: Rotate Slack Bot Token
-    if: github.repository == 'hashicorp/terraform-provider-aws' && !inputs.check_app_access
+    if: github.repository == 'hashicorp/terraform-provider-aws'
     runs-on: ubuntu-latest
     steps:
       - name: Check Rotation Is Configured
