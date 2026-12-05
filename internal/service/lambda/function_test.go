@@ -1262,26 +1262,56 @@ func TestAccLambdaFunction_ephemeralStorage(t *testing.T) {
 	})
 }
 
-func TestSuppressRuntimeConfigRuntimeNameARN(t *testing.T) {
+func TestRuntimeNameMatchesARN(t *testing.T) {
 	t.Parallel()
 
+	const (
+		accountID  = acctest.Ct12Digit
+		region     = "us-east-1"
+		runtimeARN = "arn:aws:lambda:us-east-1:123456789012:runtime/companyphp8"
+	)
+
 	testCases := []struct {
-		old, new string
-		want     bool
+		name, runtimeARN, accountID, region string
+		want                                bool
 	}{
-		{"arn:aws:lambda:us-east-1:123456789012:runtime/companyphp8", "arn:aws:lambda:us-east-1:123456789012:runtime/companyphp8", true},
-		{"arn:aws:lambda:us-east-1:123456789012:runtime/companyphp8", "companyphp8", true},
-		{"arn:aws:lambda:us-east-1:123456789012:runtime/companyphp8", "otherruntime", false},
-		{"arn:aws:lambda:us-east-1:123456789012:runtime/companyphp8", "arn:aws:lambda:us-east-1:210987654321:runtime/companyphp8", false},
-		{"", "companyphp8", false},
-		{"companyphp8", "otherruntime", false},
+		{"companyphp8", runtimeARN, accountID, region, true},
+		{"otherruntime", runtimeARN, accountID, region, false},
+		{runtimeARN, runtimeARN, accountID, region, false},
+		{"", runtimeARN, accountID, region, false},
+		{"companyphp8", "arn:aws:lambda:us-east-1:210987654321:runtime/companyphp8", accountID, region, false},
+		{"companyphp8", "arn:aws:lambda:us-west-2:123456789012:runtime/companyphp8", accountID, region, false},
+		{"companyphp8", "arn:aws:lambda:us-east-1:123456789012:function:companyphp8", accountID, region, false},
+		{"companyphp8", "companyphp8", accountID, region, false},
 	}
 
 	for _, testCase := range testCases {
-		if got := tflambda.SuppressRuntimeConfigRuntimeNameARN("runtime_config.0.runtime_arn", testCase.old, testCase.new, nil); got != testCase.want {
-			t.Errorf("SuppressRuntimeConfigRuntimeNameARN(%q, %q) = %t, want %t", testCase.old, testCase.new, got, testCase.want)
+		if got := tflambda.RuntimeNameMatchesARN(testCase.name, testCase.runtimeARN, testCase.accountID, testCase.region); got != testCase.want {
+			t.Errorf("RuntimeNameMatchesARN(%q, %q, %q, %q) = %t, want %t", testCase.name, testCase.runtimeARN, testCase.accountID, testCase.region, got, testCase.want)
 		}
 	}
+}
+
+func TestAccLambdaFunction_runtimeConfigValidation(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.LambdaServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckFunctionDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccFunctionConfig_runtimeConfigCustomRuntimeNoBlock(rName),
+				ExpectError: regexache.MustCompile(`runtime_config must be set when runtime is "custom"`),
+			},
+			{
+				Config:      testAccFunctionConfig_runtimeConfigManagedRuntimeWithBlock(rName),
+				ExpectError: regexache.MustCompile(`runtime_config can only be set when runtime is "custom"`),
+			},
+		},
+	})
 }
 
 func TestAccLambdaFunction_runtimeConfig(t *testing.T) {
@@ -4667,6 +4697,43 @@ resource "aws_lambda_function" "test" {
   role          = aws_iam_role.iam_for_lambda.arn
   handler       = "index.handler"
   runtime       = "provided.al2023"
+}
+`, rName))
+}
+
+func testAccFunctionConfig_runtimeConfigCustomRuntimeNoBlock(rName string) string {
+	return acctest.ConfigCompose(
+		acctest.ConfigLambdaBase(rName, rName, rName),
+		fmt.Sprintf(`
+resource "aws_lambda_function" "test" {
+  filename      = "test-fixtures/lambdatest.zip"
+  function_name = %[1]q
+  role          = aws_iam_role.iam_for_lambda.arn
+  handler       = "index.handler"
+  runtime       = "custom"
+}
+`, rName))
+}
+
+func testAccFunctionConfig_runtimeConfigManagedRuntimeWithBlock(rName string) string {
+	return acctest.ConfigCompose(
+		acctest.ConfigLambdaBase(rName, rName, rName),
+		fmt.Sprintf(`
+data "aws_caller_identity" "current" {}
+
+data "aws_region" "current" {}
+
+resource "aws_lambda_function" "test" {
+  filename      = "test-fixtures/lambdatest.zip"
+  function_name = %[1]q
+  role          = aws_iam_role.iam_for_lambda.arn
+  handler       = "index.handler"
+  runtime       = "provided.al2023"
+
+  runtime_config {
+    runtime_arn   = "arn:${data.aws_partition.current.partition}:lambda:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:runtime/%[1]s"
+    runtime_alias = "prod"
+  }
 }
 `, rName))
 }

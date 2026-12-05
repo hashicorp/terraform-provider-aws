@@ -454,10 +454,9 @@ func resourceFunction() *schema.Resource {
 								ValidateFunc: validation.StringLenBetween(1, 128),
 							},
 							"runtime_arn": {
-								Type:             schema.TypeString,
-								Required:         true,
-								ValidateFunc:     validation.StringLenBetween(1, 2048),
-								DiffSuppressFunc: suppressRuntimeConfigRuntimeNameARN,
+								Type:         schema.TypeString,
+								Required:     true,
+								ValidateFunc: validation.StringLenBetween(1, 2048),
 							},
 						},
 					},
@@ -623,6 +622,7 @@ func resourceFunction() *schema.Resource {
 
 		CustomizeDiff: customdiff.Sequence(
 			checkHandlerRuntimeForZipFunction,
+			checkRuntimeConfig,
 			updateComputedAttributesOnPublish,
 			customdiff.ForceNewIfChange("durable_config", func(_ context.Context, old, new, meta any) bool {
 				// Force new when durable_config is being added (from empty to non-empty) or removed (from non-empty to empty)
@@ -1709,6 +1709,28 @@ func checkHandlerRuntimeForZipFunction(_ context.Context, d *schema.ResourceDiff
 	return nil
 }
 
+// checkRuntimeConfig requires runtime_config when runtime is "custom", and runtime = "custom" when runtime_config is set.
+// Lambda needs RuntimeConfig for a customer-managed runtime and has no way to remove it, and it ignores
+// RuntimeConfig for any other runtime, so other combinations can't converge.
+func checkRuntimeConfig(_ context.Context, d *schema.ResourceDiff, meta any) error {
+	if !d.NewValueKnown("runtime") || !d.NewValueKnown("runtime_config") {
+		return nil
+	}
+
+	runtime := awstypes.Runtime(d.Get("runtime").(string))
+	_, runtimeConfigOk := d.GetOk("runtime_config")
+
+	if runtime == awstypes.RuntimeCustom && !runtimeConfigOk {
+		return fmt.Errorf("runtime_config must be set when runtime is %q", awstypes.RuntimeCustom)
+	}
+
+	if runtime != awstypes.RuntimeCustom && runtimeConfigOk {
+		return fmt.Errorf("runtime_config can only be set when runtime is %q", awstypes.RuntimeCustom)
+	}
+
+	return nil
+}
+
 func updateComputedAttributesOnPublish(_ context.Context, d *schema.ResourceDiff, meta any) error {
 	configChanged := needsFunctionConfigUpdate(d)
 	codeChanged := needsFunctionCodeUpdate(d)
@@ -2100,23 +2122,20 @@ func flattenFunctionRuntimeConfig(apiObject *awstypes.FunctionRuntimeConfig) []a
 	return []any{tfMap}
 }
 
-// suppressRuntimeConfigRuntimeNameARN suppresses the difference between a runtime name in configuration
-// and the runtime ARN that Lambda returns. Lambda accepts the name of a runtime in the caller's account.
-func suppressRuntimeConfigRuntimeNameARN(k, old, new string, d *schema.ResourceData) bool {
-	if old == new {
-		return true
-	}
-
-	if !arn.IsARN(old) || arn.IsARN(new) {
+// runtimeNameMatchesARN returns whether name is the name of the runtime with the specified ARN
+// in the specified account and Region. Lambda accepts a runtime name for a runtime in the caller's
+// account and Region, and returns the runtime ARN.
+func runtimeNameMatchesARN(name, runtimeARN, accountID, region string) bool {
+	if name == "" || arn.IsARN(name) {
 		return false
 	}
 
-	v, err := arn.Parse(old)
+	v, err := arn.Parse(runtimeARN)
 	if err != nil {
 		return false
 	}
 
-	return v.Resource == "runtime/"+new
+	return v.Service == names.LambdaEndpointID && v.AccountID == accountID && v.Region == region && v.Resource == "runtime/"+name
 }
 
 func expandSnapStart(tfList []any) *awstypes.SnapStart {
@@ -2247,7 +2266,15 @@ func resourceFunctionFlatten(ctx context.Context, awsClient *conns.AWSClient, d 
 	d.Set("runtime", function.Runtime)
 	// Lambda only uses RuntimeConfig when runtime is "custom".
 	if function.Runtime == awstypes.RuntimeCustom {
-		if err := d.Set("runtime_config", flattenFunctionRuntimeConfig(function.RuntimeConfig)); err != nil {
+		runtimeConfig := flattenFunctionRuntimeConfig(function.RuntimeConfig)
+		// Keep a configured runtime name instead of the ARN that Lambda returns for it.
+		if len(runtimeConfig) > 0 {
+			tfMap := runtimeConfig[0].(map[string]any)
+			if v := d.Get("runtime_config.0.runtime_arn").(string); runtimeNameMatchesARN(v, tfMap["runtime_arn"].(string), awsClient.AccountID(ctx), awsClient.Region(ctx)) {
+				tfMap["runtime_arn"] = v
+			}
+		}
+		if err := d.Set("runtime_config", runtimeConfig); err != nil {
 			return sdkdiag.AppendErrorf(diags, "setting runtime_config: %s", err)
 		}
 	} else {

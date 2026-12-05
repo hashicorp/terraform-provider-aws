@@ -333,6 +333,7 @@ func TestAccLambdaFunctionDataSource_runtimeConfig(t *testing.T) {
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.LambdaServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckFunctionDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccFunctionDataSourceConfig_runtimeConfig(rName, runtimeARN, runtimeAlias),
