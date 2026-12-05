@@ -7,9 +7,12 @@ package odb
 
 import (
 	"context"
+	"fmt"
 
+	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/odb"
 	odbtypes "github.com/aws/aws-sdk-go-v2/service/odb/types"
+	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -19,6 +22,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
+	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -161,7 +165,28 @@ func (d *dataSourceNetwork) Read(ctx context.Context, req datasource.ReadRequest
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	networkARN := data.OdbNetworkArn.ValueString()
+	if isSharedNetworkARN(networkARN, d.Meta().AccountID(ctx)) {
+		// The RAM share can grant GetOdbNetwork without granting ListTagsForResource.
+		tags, err := listTags(ctx, conn, networkARN)
+		switch {
+		case tfawserr.ErrCodeEquals(err, "AccessDeniedException"):
+			resp.Diagnostics.AddWarning("Shared ODB network tags unavailable", fmt.Sprintf("AWS denied odb:ListTagsForResource for %s. The tags attribute is empty.", networkARN))
+			setTagsOut(ctx, nil)
+		case err != nil:
+			resp.Diagnostics.AddError(fmt.Sprintf("listing tags for Oracle Database@AWS Network (%s)", networkARN), err.Error())
+			return
+		default:
+			setTagsOut(ctx, svcTags(tags))
+		}
+	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+}
+
+func isSharedNetworkARN(networkARN, callerAccountID string) bool {
+	owner, err := arn.Parse(networkARN)
+	return err == nil && owner.Service == names.ODB && inttypes.IsAWSAccountID(owner.AccountID) &&
+		inttypes.IsAWSAccountID(callerAccountID) && owner.AccountID != callerAccountID
 }
 
 type odbNetworkDataSourceModel struct {

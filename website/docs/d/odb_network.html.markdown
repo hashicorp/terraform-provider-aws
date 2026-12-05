@@ -56,7 +56,7 @@ This data source exports the following attributes in addition to the arguments a
 * `percent_progress` - Amount of progress made on the current operation on the ODB network, expressed as a percentage.
 * `status` - Status of the network resource.
 * `status_reason` - Additional information about the current status of the ODB network.
-* `tags` - Map of tags assigned to the resource.
+* `tags` - Map of tags assigned to the resource. If the provider identifies a different owner account and `ListTagsForResource` returns `AccessDeniedException`, the data source returns an empty map for `tags` and reports a warning.
 
 ### `managed_services` Block
 
