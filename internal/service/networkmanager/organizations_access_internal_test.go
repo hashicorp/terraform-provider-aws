@@ -82,3 +82,18 @@ func TestOrganizationsAccessStatusDuringMemberAccountDeployment(t *testing.T) {
 		t.Fatalf("got status %q and error %v, want enabled access", status, err)
 	}
 }
+
+func TestOrganizationsAccessStatusWithoutAggregateDeploymentStatus(t *testing.T) {
+	t.Parallel()
+	org := &awstypes.OrganizationStatus{
+		OrganizationAwsServiceAccessStatus: aws.String(accessEnabled),
+		AccountStatusList: []awstypes.AccountStatus{
+			{SLRDeploymentStatus: aws.String("SUCCEEDED")},
+			{SLRDeploymentStatus: aws.String(accessDeploying)},
+		},
+	}
+	status, err := organizationsAccessStatus(org, true)
+	if status != accessDeploying || err != nil {
+		t.Fatalf("got status %q and error %v, want an in-progress deployment", status, err)
+	}
+}

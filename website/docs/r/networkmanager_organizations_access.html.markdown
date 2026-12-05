@@ -10,7 +10,7 @@ description: |-
 
 Manages [Network Manager trusted access to AWS Organizations](https://docs.aws.amazon.com/organizations/latest/userguide/services-that-can-integrate-network-manager.html) from the organization's management account. Creating this resource enables trusted access and waits for any service-linked role deployment that Network Manager reports in progress. Destroying this resource disables trusted access across the organization. AWS retains service-linked roles after disabling access.
 
-The Network Manager console also uses CloudFormation StackSets to deploy custom IAM roles for cross-account monitoring and console access. Manage those roles and StackSets separately when your workflow requires them.
+The Network Manager console also uses CloudFormation StackSets to deploy custom IAM roles for cross-account monitoring and console access. If you import trusted access that was enabled through the console, destroying this resource can leave those StackSets and their IAM roles in member accounts. See the [AWS guidance for disabling trusted access](https://docs.aws.amazon.com/organizations/latest/userguide/services-that-can-integrate-network-manager.html#integrate-disable-ta-network-manager) for cleanup instructions.
 
 ~> **Note:** Manage trusted access for `networkmanager.amazonaws.com` in one place. If `aws_organizations_organization` manages the complete `aws_service_access_principals` list, it can revoke access on a later apply. To manage service access individually, set `lifecycle { ignore_changes = [aws_service_access_principals] }` on the organization resource. This applies to the entire list.
 
