@@ -142,6 +142,29 @@ func resourceEndpointConfiguration() *schema.Resource {
 						},
 					},
 				},
+				"cross_region_traffic_config": {
+					Type:          schema.TypeList,
+					MaxItems:      1,
+					Optional:      true,
+					ForceNew:      true,
+					ConflictsWith: []string{"async_inference_config"},
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"max_cross_region_percent_per_endpoint": {
+								Type:         schema.TypeInt,
+								Required:     true,
+								ForceNew:     true,
+								ValidateFunc: validation.IntBetween(1, 100),
+							},
+							"max_invocations_per_second_per_instance": {
+								Type:         schema.TypeInt,
+								Required:     true,
+								ForceNew:     true,
+								ValidateFunc: validation.IntBetween(1, 10000),
+							},
+						},
+					},
+				},
 				"data_capture_config": {
 					Type:     schema.TypeList,
 					MaxItems: 1,
@@ -763,6 +786,10 @@ func resourceEndpointConfigurationCreate(ctx context.Context, d *schema.Resource
 		input.AsyncInferenceConfig = expandEndpointConfigAsyncInferenceConfig(v.([]any))
 	}
 
+	if v, ok := d.GetOk("cross_region_traffic_config"); ok {
+		input.CrossRegionTrafficConfig = expandCrossRegionTrafficConfig(v.([]any))
+	}
+
 	if v, ok := d.GetOk("data_capture_config"); ok {
 		input.DataCaptureConfig = expandDataCaptureConfig(v.([]any))
 	}
@@ -808,6 +835,9 @@ func resourceEndpointConfigurationRead(ctx context.Context, d *schema.ResourceDa
 	d.Set(names.AttrARN, endpointConfig.EndpointConfigArn)
 	if err := d.Set("async_inference_config", flattenEndpointConfigAsyncInferenceConfig(endpointConfig.AsyncInferenceConfig)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting async_inference_config: %s", err)
+	}
+	if err := d.Set("cross_region_traffic_config", flattenCrossRegionTrafficConfig(endpointConfig.CrossRegionTrafficConfig)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting cross_region_traffic_config: %s", err)
 	}
 	if err := d.Set("data_capture_config", flattenDataCaptureConfig(endpointConfig.DataCaptureConfig)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting data_capture_config: %s", err)
@@ -1035,6 +1065,32 @@ func flattenProductionVariants(list []awstypes.ProductionVariant) []map[string]a
 		result = append(result, l)
 	}
 	return result
+}
+
+func expandCrossRegionTrafficConfig(tfList []any) *awstypes.CrossRegionTrafficConfig {
+	if len(tfList) == 0 || tfList[0] == nil {
+		return nil
+	}
+
+	tfMap := tfList[0].(map[string]any)
+
+	return &awstypes.CrossRegionTrafficConfig{
+		MaxCrossRegionPercentPerEndpoint:   aws.Int32(int32(tfMap["max_cross_region_percent_per_endpoint"].(int))),
+		MaxInvocationsPerSecondPerInstance: aws.Int32(int32(tfMap["max_invocations_per_second_per_instance"].(int))),
+	}
+}
+
+func flattenCrossRegionTrafficConfig(apiObject *awstypes.CrossRegionTrafficConfig) []any {
+	if apiObject == nil {
+		return []any{}
+	}
+
+	tfMap := map[string]any{
+		"max_cross_region_percent_per_endpoint":   aws.ToInt32(apiObject.MaxCrossRegionPercentPerEndpoint),
+		"max_invocations_per_second_per_instance": aws.ToInt32(apiObject.MaxInvocationsPerSecondPerInstance),
+	}
+
+	return []any{tfMap}
 }
 
 func expandDataCaptureConfig(configured []any) *awstypes.DataCaptureConfig {
