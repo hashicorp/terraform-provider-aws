@@ -81,18 +81,18 @@ func (l *listResourceConfiguredTable) List(ctx context.Context, request list.Lis
 	}
 }
 
-func listConfiguredTables(ctx context.Context, conn *cleanrooms.Client, input *cleanrooms.ListConfiguredTablesInput) iter.Seq2[awstypes.ConfiguredTableSummary, error] {
-	return func(yield func(awstypes.ConfiguredTableSummary, error) bool) {
+func listConfiguredTables(ctx context.Context, conn *cleanrooms.Client, input *cleanrooms.ListConfiguredTablesInput) iter.Seq2[*awstypes.ConfiguredTableSummary, error] {
+	return func(yield func(*awstypes.ConfiguredTableSummary, error) bool) {
 		pages := cleanrooms.NewListConfiguredTablesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.ConfiguredTableSummary{}, fmt.Errorf("listing Clean Rooms Configured Table resources: %w", err))
+				yield(nil, fmt.Errorf("listing Clean Rooms Configured Table resources: %w", err))
 				return
 			}
 
-			for _, item := range page.ConfiguredTableSummaries {
-				if !yield(item, nil) {
+			for i := range page.ConfiguredTableSummaries {
+				if !yield(&page.ConfiguredTableSummaries[i], nil) {
 					return
 				}
 			}

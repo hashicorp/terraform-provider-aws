@@ -92,18 +92,18 @@ func (l *membershipListResource) List(ctx context.Context, request list.ListRequ
 	}
 }
 
-func listMemberships(ctx context.Context, conn *cleanrooms.Client, input *cleanrooms.ListMembershipsInput) iter.Seq2[awstypes.MembershipSummary, error] {
-	return func(yield func(awstypes.MembershipSummary, error) bool) {
+func listMemberships(ctx context.Context, conn *cleanrooms.Client, input *cleanrooms.ListMembershipsInput) iter.Seq2[*awstypes.MembershipSummary, error] {
+	return func(yield func(*awstypes.MembershipSummary, error) bool) {
 		pages := cleanrooms.NewListMembershipsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.MembershipSummary{}, fmt.Errorf("listing Clean Rooms Membership resources: %w", err))
+				yield(nil, fmt.Errorf("listing Clean Rooms Membership resources: %w", err))
 				return
 			}
 
-			for _, item := range page.MembershipSummaries {
-				if !yield(item, nil) {
+			for i := range page.MembershipSummaries {
+				if !yield(&page.MembershipSummaries[i], nil) {
 					return
 				}
 			}
