@@ -149,9 +149,16 @@ The `issuer` block supports the following arguments:
 The `additional_claim` block supports the following arguments:
 
 * `claim_name` - (Required) Name of the claim to check. Cannot be `iss`, `aud`, `exp`, `nbf`, `iat`, `scope` or `scp`.
-* `expected_values` - (Optional) List with at most one accepted value for the claim. When set, the claim must match it exactly (case-sensitive). When not set, the claim only has to be present.
+* `expected_values` - (Optional) List with at most one accepted value for the claim. When set, a claim that is present must match it exactly (case-sensitive).
 * `format` - (Optional) Format of the claim value. The only valid value is `SINGLE_STRING`, which is also the default.
 * `required` - (Optional) Whether the token must contain the claim. Defaults to `false`.
+
+The two arguments combine as follows:
+
+* `required = true` with an expected value: the claim must be present and match the value.
+* `required = true` without an expected value: the claim must be present, with any value.
+* `required = false` with an expected value: if the claim is present it must match the value; a token without the claim passes.
+* `required = false` without an expected value: the rule checks nothing.
 
 ## Attribute Reference
 

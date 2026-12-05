@@ -8,6 +8,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/apigateway/types"
+	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 func TestJWTConfigurationPatchValue(t *testing.T) {
@@ -83,6 +84,35 @@ func TestJWTConfigurationPatchValue(t *testing.T) {
 
 			if got != testCase.expected {
 				t.Errorf("got %s, expected %s", got, testCase.expected)
+			}
+		})
+	}
+}
+
+func TestValidJWTIssuerURL(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]struct {
+		value     string
+		expectErr bool
+	}{
+		"host only":      {value: "https://idp.example.com"},
+		"with path":      {value: "https://cognito-idp.example.com/pool_id"},
+		"user info":      {value: "https://user:pass@idp.example.com", expectErr: true},
+		"query":          {value: "https://idp.example.com/?tenant=a", expectErr: true},
+		"empty query":    {value: "https://idp.example.com/?", expectErr: true},
+		"fragment":       {value: "https://idp.example.com/#a", expectErr: true},
+		"empty fragment": {value: "https://idp.example.com/#", expectErr: true},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			_, errs := validJWTIssuerURL(testCase.value, names.AttrIssuer)
+
+			if got := len(errs) > 0; got != testCase.expectErr {
+				t.Errorf("validJWTIssuerURL(%q) errors = %v, expected error: %t", testCase.value, errs, testCase.expectErr)
 			}
 		})
 	}

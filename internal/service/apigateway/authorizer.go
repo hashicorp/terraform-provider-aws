@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -167,7 +168,7 @@ func resourceAuthorizer() *schema.Resource {
 										names.AttrIssuer: {
 											Type:         schema.TypeString,
 											Required:     true,
-											ValidateFunc: validation.IsURLWithHTTPS,
+											ValidateFunc: validation.All(validation.IsURLWithHTTPS, validJWTIssuerURL),
 										},
 										"jwks_uri": {
 											Type:     schema.TypeString,
@@ -530,6 +531,33 @@ func resourceAuthorizerCustomizeDiff(ctx context.Context, diff *schema.ResourceD
 	}
 
 	return nil
+}
+
+// validJWTIssuerURL rejects the URL parts that a JWT authorizer issuer cannot have.
+func validJWTIssuerURL(v any, k string) (ws []string, errors []error) {
+	value, ok := v.(string)
+	if !ok {
+		errors = append(errors, fmt.Errorf("expected type of %q to be string", k))
+		return
+	}
+
+	u, err := url.Parse(value)
+	if err != nil {
+		errors = append(errors, fmt.Errorf("%q must be a valid URL: %w", k, err))
+		return
+	}
+
+	if u.User != nil {
+		errors = append(errors, fmt.Errorf("%q must not contain user information, got: %s", k, value))
+	}
+	if u.RawQuery != "" || u.ForceQuery {
+		errors = append(errors, fmt.Errorf("%q must not contain a query, got: %s", k, value))
+	}
+	if u.Fragment != "" || strings.Contains(value, "#") {
+		errors = append(errors, fmt.Errorf("%q must not contain a fragment, got: %s", k, value))
+	}
+
+	return
 }
 
 func expandJWTConfigurationInput(tfMap map[string]any) *awstypes.JwtConfigurationInput {
