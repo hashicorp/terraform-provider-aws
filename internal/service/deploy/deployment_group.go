@@ -514,7 +514,7 @@ func resourceDeploymentGroupCreate(ctx context.Context, d *schema.ResourceData, 
 	}
 
 	if v, ok := d.GetOk("ec2_deployment_options"); ok {
-		input.Ec2DeploymentOptions = expandEC2DeploymentOptions(v.([]any))
+		input.Ec2DeploymentOptions = expandEC2Options(v.([]any))
 	}
 
 	if v, ok := d.GetOk("ec2_tag_set"); ok {
@@ -621,7 +621,7 @@ func resourceDeploymentGroupRead(ctx context.Context, d *schema.ResourceData, me
 	if err := d.Set("deployment_style", flattenDeploymentStyle(group.DeploymentStyle)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting deployment_style: %s", err)
 	}
-	if err := d.Set("ec2_deployment_options", flattenEC2DeploymentOptions(group.Ec2DeploymentOptions)); err != nil {
+	if err := d.Set("ec2_deployment_options", flattenEC2Options(group.Ec2DeploymentOptions)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting ec2_deployment_options: %s", err)
 	}
 	if err := d.Set("ec2_tag_filter", flattenEC2TagFilters(group.Ec2TagFilters)); err != nil {
@@ -691,7 +691,7 @@ func resourceDeploymentGroupUpdate(ctx context.Context, d *schema.ResourceData, 
 		}
 
 		if d.HasChange("ec2_deployment_options") {
-			if v := expandEC2DeploymentOptions(d.Get("ec2_deployment_options").([]any)); v != nil {
+			if v := expandEC2Options(d.Get("ec2_deployment_options").([]any)); v != nil {
 				input.Ec2DeploymentOptions = v
 			} else {
 				// Removing the block sends an empty process list, which tells CodeDeploy to suspend no processes.
@@ -1051,7 +1051,7 @@ func expandDeploymentStyle(list []any) *types.DeploymentStyle {
 	return result
 }
 
-func expandEC2DeploymentOptions(tfList []any) *types.EC2DeploymentOptions {
+func expandEC2Options(tfList []any) *types.EC2DeploymentOptions {
 	if len(tfList) == 0 || tfList[0] == nil {
 		return nil
 	}
@@ -1343,7 +1343,7 @@ func flattenDeploymentStyle(style *types.DeploymentStyle) []map[string]any {
 	return result
 }
 
-func flattenEC2DeploymentOptions(apiObject *types.EC2DeploymentOptions) []any {
+func flattenEC2Options(apiObject *types.EC2DeploymentOptions) []any {
 	// An empty process list has the same effect as no options, so it is not written to state.
 	if apiObject == nil || len(apiObject.AutoScalingGroupProcessesToSuspend) == 0 {
 		return nil

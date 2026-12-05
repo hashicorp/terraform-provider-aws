@@ -1656,7 +1656,7 @@ func TestAccDeployDeploymentGroup_ec2DeploymentOptions(t *testing.T) {
 		CheckDestroy:             testAccCheckDeploymentGroupDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccDeploymentGroupConfig_ec2DeploymentOptions(rName, `"Terminate", "AZRebalance"`),
+				Config: testAccDeploymentGroupConfig_ec2Options(rName, `"Terminate", "AZRebalance"`),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckDeploymentGroupExists(ctx, t, resourceName, &group),
 					resource.TestCheckResourceAttr(resourceName, "ec2_deployment_options.#", "1"),
@@ -1672,7 +1672,7 @@ func TestAccDeployDeploymentGroup_ec2DeploymentOptions(t *testing.T) {
 				ImportStateVerify: true,
 			},
 			{
-				Config: testAccDeploymentGroupConfig_ec2DeploymentOptions(rName, `"Terminate", "InstanceRefresh", "ScheduledActions"`),
+				Config: testAccDeploymentGroupConfig_ec2Options(rName, `"Terminate", "InstanceRefresh", "ScheduledActions"`),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -1688,7 +1688,7 @@ func TestAccDeployDeploymentGroup_ec2DeploymentOptions(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccDeploymentGroupConfig_ec2DeploymentOptionsNone(rName),
+				Config: testAccDeploymentGroupConfig_ec2OptionsNone(rName),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -3049,7 +3049,7 @@ resource "aws_codedeploy_deployment_group" "test" {
 `, rName))
 }
 
-func testAccDeploymentGroupConfig_baseEC2DeploymentOptions(rName string) string {
+func testAccDeploymentGroupConfig_baseEC2Options(rName string) string {
 	return acctest.ConfigCompose(
 		testAccDeploymentGroupConfig_base(rName),
 		acctest.ConfigVPCWithSubnets(rName, 1),
@@ -3076,8 +3076,8 @@ resource "aws_autoscaling_group" "test" {
 `, rName))
 }
 
-func testAccDeploymentGroupConfig_ec2DeploymentOptions(rName, processes string) string {
-	return acctest.ConfigCompose(testAccDeploymentGroupConfig_baseEC2DeploymentOptions(rName), fmt.Sprintf(`
+func testAccDeploymentGroupConfig_ec2Options(rName, processes string) string {
+	return acctest.ConfigCompose(testAccDeploymentGroupConfig_baseEC2Options(rName), fmt.Sprintf(`
 resource "aws_codedeploy_deployment_group" "test" {
   app_name              = aws_codedeploy_app.test.name
   deployment_group_name = %[1]q
@@ -3091,8 +3091,8 @@ resource "aws_codedeploy_deployment_group" "test" {
 `, rName, processes))
 }
 
-func testAccDeploymentGroupConfig_ec2DeploymentOptionsNone(rName string) string {
-	return acctest.ConfigCompose(testAccDeploymentGroupConfig_baseEC2DeploymentOptions(rName), fmt.Sprintf(`
+func testAccDeploymentGroupConfig_ec2OptionsNone(rName string) string {
+	return acctest.ConfigCompose(testAccDeploymentGroupConfig_baseEC2Options(rName), fmt.Sprintf(`
 resource "aws_codedeploy_deployment_group" "test" {
   app_name              = aws_codedeploy_app.test.name
   deployment_group_name = %[1]q
