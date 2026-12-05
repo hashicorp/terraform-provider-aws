@@ -91,6 +91,7 @@ func (r *healthCheckSourceResource) Schema(ctx context.Context, request resource
 					setvalidator.SizeBetween(2, 3),
 				},
 				NestedObject: schema.NestedBlockObject{
+					CustomType: fwtypes.NewObjectTypeOf[subnetConfigurationModel](ctx),
 					Attributes: map[string]schema.Attribute{
 						"availability_zone_id": schema.StringAttribute{
 							Required: true,
