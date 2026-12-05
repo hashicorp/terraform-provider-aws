@@ -10,7 +10,7 @@ description: |-
 
 Manages the [AWS Health organizational view](https://docs.aws.amazon.com/health/latest/ug/aggregate-events.html) from the AWS Organizations management account. Creating this resource enables trusted access to aggregate Health events for member accounts and creates the AWS Health service-linked role. Destroying the resource stops event aggregation and leaves the service-linked role in the management account.
 
-The management account must have a [support plan that includes access to the AWS Health API](https://docs.aws.amazon.com/health/latest/APIReference/API_EnableHealthServiceAccessForOrganization.html).
+The management account must have a [support plan that includes access to the AWS Health API](https://docs.aws.amazon.com/health/latest/APIReference/API_EnableHealthServiceAccessForOrganization.html). AWS Health organizational view is [unavailable in the China Regions](https://docs.amazonaws.cn/en_us/aws/latest/userguide/health.html).
 
 ~> **Note:** Manage trusted access for `health.amazonaws.com` in one place. If `aws_organizations_organization` manages the complete `aws_service_access_principals` list, it can revoke access on a later apply. To manage service access individually, set `lifecycle { ignore_changes = [aws_service_access_principals] }` on the organization resource. This applies to the entire list.
 

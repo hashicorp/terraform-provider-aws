@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/YakDriver/regexache"
+	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-testing/config"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -54,6 +56,12 @@ func testAccOrganizationsAccess_basic(t *testing.T) {
 				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, names.AttrAccountID),
 				ImportStateVerifyIdentifierAttribute: names.AttrAccountID,
 			},
+			{
+				ResourceName:  resourceName,
+				ImportState:   true,
+				ImportStateId: "000000000000",
+				ExpectError:   regexache.MustCompile("Invalid import ID"),
+			},
 		},
 	})
 }
@@ -82,6 +90,7 @@ func testAccOrganizationsAccess_disappears(t *testing.T) {
 
 func testAccPreCheckOrganizationsAccess(ctx context.Context, t *testing.T) {
 	t.Helper()
+	acctest.PreCheckPartitionNot(t, endpoints.AwsCnPartitionID)
 	acctest.PreCheckOrganizationManagementAccount(ctx, t)
 
 	_, err := tfhealth.FindOrganizationsAccess(ctx, acctest.ProviderMeta(ctx, t).HealthClient(ctx))
