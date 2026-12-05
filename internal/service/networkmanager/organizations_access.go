@@ -66,7 +66,7 @@ func (r *organizationsAccessResource) Create(ctx context.Context, req resource.C
 	conn := r.Meta().NetworkManagerClient(ctx)
 	err := startOrganizationsAccessUpdate(ctx, conn, "ENABLE")
 	if err != nil {
-		smerr.AddError(ctx, &resp.Diagnostics, err)
+		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, accountID)
 		return
 	}
 	// Activation changes organization-wide access even if subsequent verification fails.
@@ -78,7 +78,7 @@ func (r *organizationsAccessResource) Create(ctx context.Context, req resource.C
 
 	err = waitOrganizationsAccess(ctx, conn, accessDisabled, accessEnabled)
 	if err != nil {
-		smerr.AddError(ctx, &resp.Diagnostics, err)
+		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, accountID)
 	}
 }
 
@@ -95,7 +95,8 @@ func validateOrganizationsAccessAccount(ctx context.Context, state tfsdk.State, 
 }
 
 func (r *organizationsAccessResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	resp.Diagnostics.Append(validateOrganizationsAccessAccount(ctx, req.State, r.Meta().AccountID(ctx))...)
+	accountID := r.Meta().AccountID(ctx)
+	resp.Diagnostics.Append(validateOrganizationsAccessAccount(ctx, req.State, accountID)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -106,12 +107,13 @@ func (r *organizationsAccessResource) Read(ctx context.Context, req resource.Rea
 		return
 	}
 	if err != nil {
-		smerr.AddError(ctx, &resp.Diagnostics, err)
+		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, accountID)
 	}
 }
 
 func (r *organizationsAccessResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
-	resp.Diagnostics.Append(validateOrganizationsAccessAccount(ctx, req.State, r.Meta().AccountID(ctx))...)
+	accountID := r.Meta().AccountID(ctx)
+	resp.Diagnostics.Append(validateOrganizationsAccessAccount(ctx, req.State, accountID)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -125,12 +127,12 @@ func (r *organizationsAccessResource) Delete(ctx context.Context, req resource.D
 		if readErr != nil {
 			err = errors.Join(err, readErr)
 		}
-		smerr.AddError(ctx, &resp.Diagnostics, err)
+		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, accountID)
 		return
 	}
 	err = waitOrganizationsAccess(ctx, conn, accessEnabled, accessDisabled)
 	if err != nil {
-		smerr.AddError(ctx, &resp.Diagnostics, err)
+		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, accountID)
 	}
 }
 
@@ -191,20 +193,30 @@ func waitOrganizationsAccess(ctx context.Context, conn *networkmanager.Client, p
 }
 
 func readOrganizationsAccessStatus(ctx context.Context, conn *networkmanager.Client, waitForDeployment bool) (string, error) {
-	out, err := conn.ListOrganizationServiceAccessStatus(ctx, &networkmanager.ListOrganizationServiceAccessStatusInput{})
-	if errs.IsA[*awstypes.ResourceNotFoundException](err) {
-		return accessDisabled, nil
+	input := &networkmanager.ListOrganizationServiceAccessStatusInput{}
+	for {
+		out, err := conn.ListOrganizationServiceAccessStatus(ctx, input)
+		if errs.IsA[*awstypes.ResourceNotFoundException](err) {
+			return accessDisabled, nil
+		}
+		if err != nil {
+			return "", err
+		}
+		if out == nil {
+			return "", errors.New("empty Network Manager organization service access response")
+		}
+		status, err := organizationsAccessStatus(out.OrganizationStatus, waitForDeployment)
+		if err != nil || status != accessEnabled || !waitForDeployment {
+			return status, err
+		}
+		// When the aggregate deployment status is absent, inspect the remaining member accounts.
+		if aws.ToString(out.OrganizationStatus.SLRDeploymentStatus) != "" || aws.ToString(out.NextToken) == "" {
+			return status, nil
+		}
+		input.NextToken = out.NextToken
 	}
-	if err != nil {
-		return "", err
-	}
-	if out == nil {
-		return "", errors.New("empty Network Manager organization service access response")
-	}
-	return organizationsAccessStatus(out.OrganizationStatus, waitForDeployment)
 }
 
-// OrganizationAwsServiceAccessStatus and SLRDeploymentStatus apply to the whole organization on every page.
 func organizationsAccessStatus(org *awstypes.OrganizationStatus, waitForDeployment bool) (string, error) {
 	if org == nil {
 		return "", errors.New("missing Network Manager organization status")
@@ -217,7 +229,18 @@ func organizationsAccessStatus(org *awstypes.OrganizationStatus, waitForDeployme
 			return accessEnabled, nil
 		}
 		switch deployment := aws.ToString(org.SLRDeploymentStatus); deployment {
-		case "", "SUCCEEDED":
+		case "":
+			for _, account := range org.AccountStatusList {
+				switch status := aws.ToString(account.SLRDeploymentStatus); status {
+				case "", "SUCCEEDED":
+				case accessDeploying:
+					return accessDeploying, nil
+				default:
+					return "", fmt.Errorf("unexpected Network Manager service-linked role deployment status %q for account %s", status, aws.ToString(account.AccountId))
+				}
+			}
+			return accessEnabled, nil
+		case "SUCCEEDED":
 			return accessEnabled, nil
 		case accessDeploying:
 			return accessDeploying, nil
