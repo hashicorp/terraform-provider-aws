@@ -1337,6 +1337,30 @@ func resourceService() *schema.Resource {
 					Optional: true,
 					Elem: &schema.Resource{
 						Schema: map[string]*schema.Schema{
+							"advanced_configuration": {
+								Type:     schema.TypeList,
+								Optional: true,
+								MaxItems: 1,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										"alternate_target_group_arn": {
+											Type:         schema.TypeString,
+											Required:     true,
+											ValidateFunc: verify.ValidARN,
+										},
+										"production_listener_rule": {
+											Type:         schema.TypeString,
+											Required:     true,
+											ValidateFunc: verify.ValidARN,
+										},
+										"test_listener_rule": {
+											Type:         schema.TypeString,
+											Optional:     true,
+											ValidateFunc: verify.ValidARN,
+										},
+									},
+								},
+							},
 							names.AttrRoleARN: {
 								Type:         schema.TypeString,
 								Required:     true,
@@ -2945,10 +2969,44 @@ func expandVPCLatticeConfiguration(tfSet *schema.Set) []awstypes.VpcLatticeConfi
 			PortName:       aws.String(config["port_name"].(string)),
 		}
 
+		if v, ok := config["advanced_configuration"].([]any); ok && len(v) > 0 && v[0] != nil {
+			apiObject.AdvancedConfiguration = expandVPCLatticeAdvancedConfiguration(v[0].(map[string]any))
+		}
+
 		apiObjects = append(apiObjects, apiObject)
 	}
 
 	return apiObjects
+}
+
+func expandVPCLatticeAdvancedConfiguration(tfMap map[string]any) *awstypes.VpcLatticeAdvancedConfiguration {
+	apiObject := &awstypes.VpcLatticeAdvancedConfiguration{
+		AlternateTargetGroupArn: aws.String(tfMap["alternate_target_group_arn"].(string)),
+		ProductionListenerRule:  aws.String(tfMap["production_listener_rule"].(string)),
+	}
+
+	if v, ok := tfMap["test_listener_rule"].(string); ok && v != "" {
+		apiObject.TestListenerRule = aws.String(v)
+	}
+
+	return apiObject
+}
+
+func flattenVPCLatticeAdvancedConfiguration(apiObject *awstypes.VpcLatticeAdvancedConfiguration) []any {
+	if apiObject == nil {
+		return nil
+	}
+
+	tfMap := map[string]any{
+		"alternate_target_group_arn": aws.ToString(apiObject.AlternateTargetGroupArn),
+		"production_listener_rule":   aws.ToString(apiObject.ProductionListenerRule),
+	}
+
+	if apiObject.TestListenerRule != nil {
+		tfMap["test_listener_rule"] = aws.ToString(apiObject.TestListenerRule)
+	}
+
+	return []any{tfMap}
 }
 
 func flattenVPCLatticeConfigurations(apiObjects []awstypes.VpcLatticeConfiguration) []any {
@@ -2964,6 +3022,11 @@ func flattenVPCLatticeConfigurations(apiObjects []awstypes.VpcLatticeConfigurati
 			"target_group_arn": aws.ToString(apiObject.TargetGroupArn),
 			"port_name":        aws.ToString(apiObject.PortName),
 		}
+
+		if v := flattenVPCLatticeAdvancedConfiguration(apiObject.AdvancedConfiguration); v != nil {
+			tfMap["advanced_configuration"] = v
+		}
+
 		tfList = append(tfList, tfMap)
 	}
 
