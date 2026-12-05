@@ -1,0 +1,5 @@
+kind: feature
+time: 2026-12-04T17:26:20.000000+01:00
+custom:
+    Name: aws_route53globalresolver_dns_view
+    NewType: New Resource
