@@ -45,8 +45,8 @@ import (
 func newHealthCheckSourceResource(_ context.Context) (resource.ResourceWithConfigure, error) {
 	r := &healthCheckSourceResource{}
 
-	r.SetDefaultCreateTimeout(15 * time.Minute)
-	r.SetDefaultDeleteTimeout(15 * time.Minute)
+	r.SetDefaultCreateTimeout(25 * time.Minute)
+	r.SetDefaultDeleteTimeout(25 * time.Minute)
 
 	return r, nil
 }
