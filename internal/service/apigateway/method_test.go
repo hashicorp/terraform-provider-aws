@@ -107,6 +107,49 @@ func TestAccAPIGatewayMethod_customAuthorizer(t *testing.T) {
 	})
 }
 
+func TestAccAPIGatewayMethod_jwtAuthorizer(t *testing.T) {
+	ctx := acctest.Context(t)
+	var conf apigateway.GetMethodOutput
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_api_gateway_method.test"
+	authorizerResourceName := "aws_api_gateway_authorizer.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckAPIGatewayTypeEDGE(t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.APIGatewayServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckMethodDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccMethodConfig_jwtAuthorizer(rName, `"test.read", "test.write"`),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckMethodExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "authorization", "JWT"),
+					resource.TestCheckResourceAttrPair(resourceName, "authorizer_id", authorizerResourceName, names.AttrID),
+					resource.TestCheckResourceAttr(resourceName, "authorization_scopes.#", "2"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "authorization_scopes.*", "test.read"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "authorization_scopes.*", "test.write"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateIdFunc: testAccMethodImportStateIdFunc(resourceName),
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccMethodConfig_jwtAuthorizer(rName, `"test.read", "test.write", "test.delete"`),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckMethodExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "authorization", "JWT"),
+					resource.TestCheckResourceAttr(resourceName, "authorization_scopes.#", "3"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "authorization_scopes.*", "test.delete"),
+				),
+			},
+		},
+	})
+}
+
 func TestAccAPIGatewayMethod_cognitoAuthorizer(t *testing.T) {
 	ctx := acctest.Context(t)
 	var conf apigateway.GetMethodOutput
@@ -678,4 +721,51 @@ resource "aws_api_gateway_method" "test" {
   }
 }
 `, rName, operationName)
+}
+
+func testAccMethodConfig_jwtAuthorizer(rName, scopes string) string {
+	return fmt.Sprintf(`
+resource "aws_api_gateway_rest_api" "test" {
+  name = %[1]q
+}
+
+resource "aws_api_gateway_resource" "test" {
+  rest_api_id = aws_api_gateway_rest_api.test.id
+  parent_id   = aws_api_gateway_rest_api.test.root_resource_id
+  path_part   = "test"
+}
+
+resource "aws_cognito_user_pool" "test" {
+  name = %[1]q
+}
+
+resource "aws_cognito_user_pool_client" "test" {
+  name         = %[1]q
+  user_pool_id = aws_cognito_user_pool.test.id
+}
+
+resource "aws_api_gateway_authorizer" "test" {
+  name        = %[1]q
+  rest_api_id = aws_api_gateway_rest_api.test.id
+  type        = "JWT"
+
+  jwt_configuration {
+    default_algorithms = ["RS256"]
+
+    issuer {
+      issuer    = "https://${aws_cognito_user_pool.test.endpoint}"
+      audiences = [aws_cognito_user_pool_client.test.id]
+    }
+  }
+}
+
+resource "aws_api_gateway_method" "test" {
+  rest_api_id          = aws_api_gateway_rest_api.test.id
+  resource_id          = aws_api_gateway_resource.test.id
+  http_method          = "GET"
+  authorization        = "JWT"
+  authorizer_id        = aws_api_gateway_authorizer.test.id
+  authorization_scopes = [%[2]s]
+}
+`, rName, scopes)
 }

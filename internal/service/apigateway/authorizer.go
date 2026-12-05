@@ -8,6 +8,7 @@ package apigateway
 import (
 	"cmp"
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
 	"strconv"
@@ -36,6 +37,9 @@ import (
 )
 
 const defaultAuthorizerTTL = 300
+
+// Claim names that a JWT authorizer validates itself and that cannot be used in an additional claim rule.
+var jwtAuthorizerReservedClaimNames = []string{"aud", "exp", "iat", "iss", "nbf", "scope", "scp"}
 
 // @SDKResource("aws_api_gateway_authorizer", name="Authorizer")
 func resourceAuthorizer() *schema.Resource {
@@ -91,6 +95,90 @@ func resourceAuthorizer() *schema.Resource {
 					Type:     schema.TypeString,
 					Optional: true,
 				},
+				"jwt_configuration": {
+					Type:     schema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"default_algorithms": {
+								Type:     schema.TypeSet,
+								Required: true,
+								MinItems: 1,
+								Elem: &schema.Schema{
+									Type:             schema.TypeString,
+									ValidateDiagFunc: enum.Validate[awstypes.JwtSigningAlgorithm](),
+								},
+							},
+							names.AttrIssuer: {
+								Type:     schema.TypeList,
+								Required: true,
+								MinItems: 1,
+								MaxItems: 10,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										"additional_claim": {
+											Type:     schema.TypeList,
+											Optional: true,
+											MaxItems: 10,
+											Elem: &schema.Resource{
+												Schema: map[string]*schema.Schema{
+													"claim_name": {
+														Type:     schema.TypeString,
+														Required: true,
+														ValidateFunc: validation.All(
+															validation.StringIsNotEmpty,
+															validation.StringNotInSlice(jwtAuthorizerReservedClaimNames, false),
+														),
+													},
+													"expected_values": {
+														Type:     schema.TypeList,
+														Optional: true,
+														MaxItems: 1,
+														Elem: &schema.Schema{
+															Type:         schema.TypeString,
+															ValidateFunc: validation.StringIsNotEmpty,
+														},
+													},
+													names.AttrFormat: {
+														Type:             schema.TypeString,
+														Optional:         true,
+														Default:          awstypes.JwtClaimFormatSingleString,
+														ValidateDiagFunc: enum.Validate[awstypes.JwtClaimFormat](),
+													},
+													"required": {
+														Type:     schema.TypeBool,
+														Optional: true,
+														Default:  false,
+													},
+												},
+											},
+										},
+										"audiences": {
+											Type:     schema.TypeSet,
+											Required: true,
+											MinItems: 1,
+											MaxItems: 100,
+											Elem: &schema.Schema{
+												Type:         schema.TypeString,
+												ValidateFunc: validation.StringIsNotEmpty,
+											},
+										},
+										names.AttrIssuer: {
+											Type:         schema.TypeString,
+											Required:     true,
+											ValidateFunc: validation.IsURLWithHTTPS,
+										},
+										"jwks_uri": {
+											Type:     schema.TypeString,
+											Computed: true,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
 				names.AttrName: {
 					Type:     schema.TypeString,
 					Required: true,
@@ -126,11 +214,15 @@ func resourceAuthorizerCreate(ctx context.Context, d *schema.ResourceData, meta 
 	var postCreateOps []awstypes.PatchOperation
 	name := d.Get(names.AttrName).(string)
 	input := apigateway.CreateAuthorizerInput{
-		IdentitySource:               aws.String(d.Get("identity_source").(string)),
-		Name:                         aws.String(name),
-		RestApiId:                    aws.String(d.Get(attrRestAPIID).(string)),
-		Type:                         awstypes.AuthorizerType(d.Get(names.AttrType).(string)),
-		AuthorizerResultTtlInSeconds: aws.Int32(int32(d.Get("authorizer_result_ttl_in_seconds").(int))),
+		IdentitySource: aws.String(d.Get("identity_source").(string)),
+		Name:           aws.String(name),
+		RestApiId:      aws.String(d.Get(attrRestAPIID).(string)),
+		Type:           awstypes.AuthorizerType(d.Get(names.AttrType).(string)),
+	}
+
+	// JWT authorizers do not support authorizer result caching.
+	if input.Type != awstypes.AuthorizerTypeJwt {
+		input.AuthorizerResultTtlInSeconds = aws.Int32(int32(d.Get("authorizer_result_ttl_in_seconds").(int)))
 	}
 
 	if v, ok := d.GetOk("authorizer_uri"); ok {
@@ -155,6 +247,10 @@ func resourceAuthorizerCreate(ctx context.Context, d *schema.ResourceData, meta 
 
 	if v, ok := d.GetOk("identity_validation_expression"); ok {
 		input.IdentityValidationExpression = aws.String(v.(string))
+	}
+
+	if v, ok := d.GetOk("jwt_configuration"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
+		input.JwtConfiguration = expandJWTConfigurationInput(v.([]any)[0].(map[string]any))
 	}
 
 	if v, ok := d.GetOk("provider_arns"); ok {
@@ -206,7 +302,8 @@ func resourceAuthorizerRead(ctx context.Context, d *schema.ResourceData, meta an
 
 	d.Set(names.AttrARN, authorizerARN(ctx, c, apiID, d.Id()))
 	d.Set("authorizer_credentials", authorizer.AuthorizerCredentials)
-	if authorizer.AuthorizerResultTtlInSeconds != nil { // nosemgrep:ci.helper-schema-ResourceData-Set-extraneous-nil-check
+	// JWT authorizers do not support authorizer result caching; keep the schema default to avoid a diff.
+	if authorizer.AuthorizerResultTtlInSeconds != nil && authorizer.Type != awstypes.AuthorizerTypeJwt { // nosemgrep:ci.helper-schema-ResourceData-Set-extraneous-nil-check
 		d.Set("authorizer_result_ttl_in_seconds", authorizer.AuthorizerResultTtlInSeconds)
 	} else {
 		d.Set("authorizer_result_ttl_in_seconds", defaultAuthorizerTTL)
@@ -214,6 +311,9 @@ func resourceAuthorizerRead(ctx context.Context, d *schema.ResourceData, meta an
 	d.Set("authorizer_uri", authorizer.AuthorizerUri)
 	d.Set("identity_source", authorizer.IdentitySource)
 	d.Set("identity_validation_expression", authorizer.IdentityValidationExpression)
+	if err := d.Set("jwt_configuration", flattenJWTConfiguration(authorizer.JwtConfiguration)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting jwt_configuration: %s", err)
+	}
 	d.Set(names.AttrName, authorizer.Name)
 	d.Set("provider_arns", authorizer.ProviderARNs)
 	d.Set(names.AttrType, authorizer.Type)
@@ -262,7 +362,7 @@ func resourceAuthorizerUpdate(ctx context.Context, d *schema.ResourceData, meta 
 			Value: aws.String(d.Get("authorizer_credentials").(string)),
 		})
 	}
-	if d.HasChange("authorizer_result_ttl_in_seconds") {
+	if d.HasChange("authorizer_result_ttl_in_seconds") && awstypes.AuthorizerType(d.Get(names.AttrType).(string)) != awstypes.AuthorizerTypeJwt {
 		operations = append(operations, awstypes.PatchOperation{
 			Op:    awstypes.OpReplace,
 			Path:  aws.String("/authorizerResultTtlInSeconds"),
@@ -275,6 +375,21 @@ func resourceAuthorizerUpdate(ctx context.Context, d *schema.ResourceData, meta 
 			Path:  aws.String("/identityValidationExpression"),
 			Value: aws.String(d.Get("identity_validation_expression").(string)),
 		})
+	}
+	if d.HasChange("jwt_configuration") {
+		// The only JWT patch operation is a replace of the whole configuration, given as JSON.
+		if v, ok := d.GetOk("jwt_configuration"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
+			value, err := jwtConfigurationPatchValue(expandJWTConfigurationInput(v.([]any)[0].(map[string]any)))
+			if err != nil {
+				return sdkdiag.AppendErrorf(diags, "updating API Gateway Authorizer (%s): %s", d.Id(), err)
+			}
+
+			operations = append(operations, awstypes.PatchOperation{
+				Op:    awstypes.OpReplace,
+				Path:  aws.String("/jwtConfiguration"),
+				Value: aws.String(value),
+			})
+		}
 	}
 	if d.HasChange("provider_arns") {
 		old, new := d.GetChange("provider_arns")
@@ -357,16 +472,27 @@ func resourceAuthorizerCustomizeDiff(ctx context.Context, diff *schema.ResourceD
 			return fmt.Errorf("RawState to framework model: %w", err)
 		}
 
-		if o, n := state.Type.ValueEnum(), authType; o != n && (o == awstypes.AuthorizerTypeCognitoUserPools || n == awstypes.AuthorizerTypeCognitoUserPools) {
+		// Likewise, switching type to or from JWT will create new resource.
+		if o, n := state.Type.ValueEnum(), authType; o != n && (o == awstypes.AuthorizerTypeCognitoUserPools || n == awstypes.AuthorizerTypeCognitoUserPools || o == awstypes.AuthorizerTypeJwt || n == awstypes.AuthorizerTypeJwt) {
 			if err := diff.ForceNew(names.AttrType); err != nil {
 				return err
 			}
 		}
 	}
 
+	rawConfig := diff.GetRawConfig()
 	var config authorizerResourceModel
-	if err := tfcty.ToFramework(ctx, diff.GetRawConfig(), &config); err != nil {
+	if err := tfcty.ToFramework(ctx, rawConfig, &config); err != nil {
 		return fmt.Errorf("RawConfig to framework model: %w", err)
+	}
+
+	// jwt_configuration is a block, so it is never null in RawConfig: it is an empty list when absent.
+	jwtConfiguration := rawConfig.GetAttr("jwt_configuration")
+	jwtConfigurationKnown := jwtConfiguration.IsKnown()
+	jwtConfigurationSet := jwtConfigurationKnown && !jwtConfiguration.IsNull() && jwtConfiguration.LengthInt() > 0
+
+	if authType != awstypes.AuthorizerTypeJwt && jwtConfigurationSet {
+		return fmt.Errorf("jwt_configuration can only be set when authorizer type is %s", awstypes.AuthorizerTypeJwt)
 	}
 
 	switch authType {
@@ -380,9 +506,211 @@ func resourceAuthorizerCustomizeDiff(ctx context.Context, diff *schema.ResourceD
 		if providerARNs := config.ProviderARNs; !providerARNs.IsUnknown() && providerARNs.Length(basetypes.CollectionLengthOptions{UnhandledNullAsZero: true}) == 0 {
 			return fmt.Errorf("provider_arns must be set non-empty when authorizer type is %s", authType)
 		}
+	case awstypes.AuthorizerTypeJwt:
+		// jwt_configuration is required for authorizer JWT.
+		if jwtConfigurationKnown && !jwtConfigurationSet {
+			return fmt.Errorf("jwt_configuration must be set when authorizer type is %s", authType)
+		}
+
+		// These arguments are not supported for authorizer JWT.
+		for _, v := range []struct {
+			attr string
+			set  bool
+		}{
+			{"authorizer_credentials", !config.AuthorizerCredentials.IsNull()},
+			{"authorizer_result_ttl_in_seconds", !config.AuthorizerResultTTLInSeconds.IsNull()},
+			{"authorizer_uri", !config.AuthorizerURI.IsNull()},
+			{"identity_validation_expression", !config.IdentityValidationExpression.IsNull()},
+			{"provider_arns", !config.ProviderARNs.IsNull()},
+		} {
+			if v.set {
+				return fmt.Errorf("%s cannot be set when authorizer type is %s", v.attr, authType)
+			}
+		}
 	}
 
 	return nil
+}
+
+func expandJWTConfigurationInput(tfMap map[string]any) *awstypes.JwtConfigurationInput {
+	if tfMap == nil {
+		return nil
+	}
+
+	apiObject := &awstypes.JwtConfigurationInput{}
+
+	if v, ok := tfMap["default_algorithms"].(*schema.Set); ok && v.Len() > 0 {
+		apiObject.DefaultAlgorithms = flex.ExpandStringyValueSet[awstypes.JwtSigningAlgorithm](v)
+	}
+
+	if v, ok := tfMap[names.AttrIssuer].([]any); ok && len(v) > 0 {
+		apiObject.Issuers = expandJWTIssuerInputs(v)
+	}
+
+	return apiObject
+}
+
+func expandJWTIssuerInputs(tfList []any) []awstypes.JwtIssuerInput {
+	apiObjects := make([]awstypes.JwtIssuerInput, 0, len(tfList))
+
+	for _, tfMapRaw := range tfList {
+		tfMap, ok := tfMapRaw.(map[string]any)
+		if !ok {
+			continue
+		}
+
+		apiObject := awstypes.JwtIssuerInput{}
+
+		if v, ok := tfMap["additional_claim"].([]any); ok && len(v) > 0 {
+			apiObject.AdditionalClaims = expandJWTAdditionalClaims(v)
+		}
+
+		if v, ok := tfMap["audiences"].(*schema.Set); ok && v.Len() > 0 {
+			apiObject.Audiences = flex.ExpandStringValueSet(v)
+		}
+
+		if v, ok := tfMap[names.AttrIssuer].(string); ok && v != "" {
+			apiObject.Issuer = aws.String(v)
+		}
+
+		apiObjects = append(apiObjects, apiObject)
+	}
+
+	return apiObjects
+}
+
+func expandJWTAdditionalClaims(tfList []any) []awstypes.JwtAdditionalClaim {
+	apiObjects := make([]awstypes.JwtAdditionalClaim, 0, len(tfList))
+
+	for _, tfMapRaw := range tfList {
+		tfMap, ok := tfMapRaw.(map[string]any)
+		if !ok {
+			continue
+		}
+
+		apiObject := awstypes.JwtAdditionalClaim{}
+
+		if v, ok := tfMap["claim_name"].(string); ok && v != "" {
+			apiObject.ClaimName = aws.String(v)
+		}
+
+		if v, ok := tfMap["expected_values"].([]any); ok && len(v) > 0 {
+			apiObject.ExpectedValues = flex.ExpandStringValueList(v)
+		}
+
+		if v, ok := tfMap[names.AttrFormat].(string); ok && v != "" {
+			apiObject.Format = awstypes.JwtClaimFormat(v)
+		}
+
+		if v, ok := tfMap["required"].(bool); ok {
+			apiObject.Required = v
+		}
+
+		apiObjects = append(apiObjects, apiObject)
+	}
+
+	return apiObjects
+}
+
+func flattenJWTConfiguration(apiObject *awstypes.JwtConfiguration) []any {
+	if apiObject == nil {
+		return nil
+	}
+
+	tfMap := map[string]any{
+		"default_algorithms": flex.FlattenStringyValueList(apiObject.DefaultAlgorithms),
+		names.AttrIssuer:     flattenJWTIssuers(apiObject.Issuers),
+	}
+
+	return []any{tfMap}
+}
+
+func flattenJWTIssuers(apiObjects []awstypes.JwtIssuer) []any {
+	tfList := make([]any, 0, len(apiObjects))
+
+	for _, apiObject := range apiObjects {
+		tfMap := map[string]any{
+			"additional_claim": flattenJWTAdditionalClaims(apiObject.AdditionalClaims),
+			"audiences":        flex.FlattenStringValueList(apiObject.Audiences),
+			names.AttrIssuer:   aws.ToString(apiObject.Issuer),
+			"jwks_uri":         aws.ToString(apiObject.JwksUri),
+		}
+
+		tfList = append(tfList, tfMap)
+	}
+
+	return tfList
+}
+
+func flattenJWTAdditionalClaims(apiObjects []awstypes.JwtAdditionalClaim) []any {
+	tfList := make([]any, 0, len(apiObjects))
+
+	for _, apiObject := range apiObjects {
+		tfMap := map[string]any{
+			"claim_name":      aws.ToString(apiObject.ClaimName),
+			"expected_values": flex.FlattenStringValueList(apiObject.ExpectedValues),
+			names.AttrFormat:  string(apiObject.Format),
+			"required":        apiObject.Required,
+		}
+
+		tfList = append(tfList, tfMap)
+	}
+
+	return tfList
+}
+
+// jwtConfigurationPatchValue returns the JSON value of the replace operation on /jwtConfiguration.
+// The value is the complete configuration in the JwtConfigurationInput shape, which has no jwksUri.
+func jwtConfigurationPatchValue(apiObject *awstypes.JwtConfigurationInput) (string, error) {
+	type additionalClaim struct {
+		ClaimName      string                  `json:"claimName"`
+		ExpectedValues []string                `json:"expectedValues,omitempty"`
+		Format         awstypes.JwtClaimFormat `json:"format"`
+		Required       bool                    `json:"required"`
+	}
+	type issuer struct {
+		AdditionalClaims []additionalClaim `json:"additionalClaims,omitempty"`
+		Audiences        []string          `json:"audiences"`
+		Issuer           string            `json:"issuer"`
+	}
+	type configuration struct {
+		DefaultAlgorithms []awstypes.JwtSigningAlgorithm `json:"defaultAlgorithms"`
+		Issuers           []issuer                       `json:"issuers"`
+	}
+
+	if apiObject == nil {
+		return "", fmt.Errorf("JWT configuration is required")
+	}
+
+	value := configuration{
+		DefaultAlgorithms: apiObject.DefaultAlgorithms,
+		Issuers:           make([]issuer, 0, len(apiObject.Issuers)),
+	}
+
+	for _, apiIssuer := range apiObject.Issuers {
+		v := issuer{
+			Audiences: apiIssuer.Audiences,
+			Issuer:    aws.ToString(apiIssuer.Issuer),
+		}
+
+		for _, apiClaim := range apiIssuer.AdditionalClaims {
+			v.AdditionalClaims = append(v.AdditionalClaims, additionalClaim{
+				ClaimName:      aws.ToString(apiClaim.ClaimName),
+				ExpectedValues: apiClaim.ExpectedValues,
+				Format:         apiClaim.Format,
+				Required:       apiClaim.Required,
+			})
+		}
+
+		value.Issuers = append(value.Issuers, v)
+	}
+
+	b, err := json.Marshal(value)
+	if err != nil {
+		return "", fmt.Errorf("marshalling JWT configuration: %w", err)
+	}
+
+	return string(b), nil
 }
 
 func findAuthorizerByTwoPartKey(ctx context.Context, conn *apigateway.Client, authorizerID, apiID string) (*apigateway.GetAuthorizerOutput, error) {
