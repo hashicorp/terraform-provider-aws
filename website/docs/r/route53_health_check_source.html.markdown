@@ -12,6 +12,8 @@ Manages a Route 53 health check source, the VPC location from which Route 53 sen
 
 The health check source is in the Region of its VPC. Health checks that use the source, and their metrics and alarms, are in that Region too.
 
+~> **Note:** To create or delete a health check source, the principal that Terraform uses must have the `iam:CreateServiceLinkedRole` permission for the `AWSServiceRoleForRoute53PrivateHealthChecks` service-linked role (service principal `route53healthchecks.amazonaws.com`). Route 53 creates and uses this role in your account to operate in your subnets, and checks the permission on every create and delete request, even after the role exists. The AWS managed policy `AmazonRoute53FullAccess` includes this permission. Otherwise, the request fails with `AccessDenied`.
+
 ~> **Note:** Route 53 can't delete a health check source while a health check uses it. Move those health checks to another source or delete them first.
 
 ## Example Usage
