@@ -54,21 +54,17 @@ func sweepConfiguredTables(ctx context.Context, client *conns.AWSClient) ([]swee
 	input := &cleanrooms.ListConfiguredTablesInput{}
 	sweepResources := make([]sweep.Sweepable, 0)
 
-	pages := cleanrooms.NewListConfiguredTablesPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
+	for c, err := range listConfiguredTables(ctx, conn, input) {
 		if err != nil {
 			return nil, smarterr.NewError(err)
 		}
 
-		for _, c := range page.ConfiguredTableSummaries {
-			id := aws.ToString(c.Id)
-			r := resourceConfiguredTable()
-			d := r.Data(nil)
-			d.SetId(id)
+		id := aws.ToString(c.Id)
+		r := resourceConfiguredTable()
+		d := r.Data(nil)
+		d.SetId(id)
 
-			sweepResources = append(sweepResources, sdk.NewSweepResource(r, d, client))
-		}
+		sweepResources = append(sweepResources, sdk.NewSweepResource(r, d, client))
 	}
 
 	return sweepResources, nil
@@ -79,20 +75,16 @@ func sweepMemberships(ctx context.Context, client *conns.AWSClient) ([]sweep.Swe
 	input := &cleanrooms.ListMembershipsInput{}
 	sweepResources := make([]sweep.Sweepable, 0)
 
-	pages := cleanrooms.NewListMembershipsPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
+	for c, err := range listMemberships(ctx, conn, input) {
 		if err != nil {
 			return nil, smarterr.NewError(err)
 		}
 
-		for _, c := range page.MembershipSummaries {
-			id := aws.ToString(c.Id)
+		id := aws.ToString(c.Id)
 
-			sweepResources = append(sweepResources, framework.NewSweepResource(newMembershipResource, client,
-				framework.NewAttribute(names.AttrID, id),
-			))
-		}
+		sweepResources = append(sweepResources, framework.NewSweepResource(newMembershipResource, client,
+			framework.NewAttribute(names.AttrID, id),
+		))
 	}
 
 	return sweepResources, nil
