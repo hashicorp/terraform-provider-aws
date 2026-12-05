@@ -213,6 +213,7 @@ provider "aws" {
 |IoT Greengrass|`greengrass`|`AWS_ENDPOINT_URL_GREENGRASS`|`greengrass`|
 |Ground Station|`groundstation`|`AWS_ENDPOINT_URL_GROUNDSTATION`|`groundstation`|
 |GuardDuty|`guardduty`|`AWS_ENDPOINT_URL_GUARDDUTY`|`guardduty`|
+|Health|`health`|`AWS_ENDPOINT_URL_HEALTH`|`health`|
 |HealthLake|`healthlake`|`AWS_ENDPOINT_URL_HEALTHLAKE`|`healthlake`|
 |IAM (Identity & Access Management)|`iam`|`AWS_ENDPOINT_URL_IAM`|`iam`|
 |SSO Identity Store|`identitystore`|`AWS_ENDPOINT_URL_IDENTITYSTORE`|`identitystore`|
