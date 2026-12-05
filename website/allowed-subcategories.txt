@@ -146,6 +146,7 @@ Glue
 Glue DataBrew
 Ground Station
 GuardDuty
+Health
 HealthLake
 IAM (Identity & Access Management)
 IAM Access Analyzer

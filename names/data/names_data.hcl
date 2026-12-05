@@ -4389,6 +4389,15 @@ service "health" {
     human_friendly      = "Health"
   }
 
+  endpoint_info {
+    endpoint_api_call = "DescribeHealthServiceStatusForOrganization"
+    endpoint_region_overrides = {
+      "aws"        = "us-east-1"
+      "aws-cn"     = "cn-northwest-1"
+      "aws-us-gov" = "us-gov-west-1"
+    }
+  }
+
   resource_prefix {
     correct = "aws_health_"
   }
@@ -4396,7 +4405,8 @@ service "health" {
   provider_package_correct = "health"
   doc_prefix               = ["health_"]
   brand                    = "AWS"
-  not_implemented          = true
+
+  is_global = true
 }
 
 service "healthlake" {
