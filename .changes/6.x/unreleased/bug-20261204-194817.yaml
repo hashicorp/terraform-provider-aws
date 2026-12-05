@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-04T19:48:17.226845-06:00
+custom:
+    Body: Return `null` tags and a warning when a consumer account is denied permission to list tags on an AWS RAM-shared ODB network
+    Impact: data-source/aws_odb_network
