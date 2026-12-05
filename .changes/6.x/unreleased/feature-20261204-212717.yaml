@@ -1,0 +1,5 @@
+kind: feature
+time: 2026-12-04T21:27:17.184325-08:00
+custom:
+    Name: aws_health_organizations_access
+    NewType: New Resource
