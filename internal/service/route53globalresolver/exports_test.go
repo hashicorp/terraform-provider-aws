@@ -5,7 +5,9 @@ package route53globalresolver
 
 // Exports for use in tests only.
 var (
+	ResourceDNSView        = newDNSViewResource
 	ResourceGlobalResolver = newGlobalResolverResource
 
+	FindDNSViewByID        = findDNSViewByID
 	FindGlobalResolverByID = findGlobalResolverByID
 )
