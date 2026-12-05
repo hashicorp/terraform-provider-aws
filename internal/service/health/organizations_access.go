@@ -67,7 +67,7 @@ func (r *organizationsAccessResource) Create(ctx context.Context, req resource.C
 		return conn.EnableHealthServiceAccessForOrganization(ctx, &health.EnableHealthServiceAccessForOrganizationInput{})
 	})
 	if err != nil {
-		smerr.AddError(ctx, &resp.Diagnostics, err)
+		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, accountID)
 		return
 	}
 	// Activation changes organization-wide access even if subsequent verification fails.
@@ -79,7 +79,7 @@ func (r *organizationsAccessResource) Create(ctx context.Context, req resource.C
 
 	_, err = waitOrganizationsAccess(ctx, conn, []string{accessPending, accessDisabled}, []string{accessEnabled})
 	if err != nil {
-		smerr.AddError(ctx, &resp.Diagnostics, err)
+		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, accountID)
 	}
 }
 
@@ -96,7 +96,8 @@ func validateOrganizationsAccessAccount(ctx context.Context, state tfsdk.State, 
 }
 
 func (r *organizationsAccessResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	resp.Diagnostics.Append(validateOrganizationsAccessAccount(ctx, req.State, r.Meta().AccountID(ctx))...)
+	accountID := r.Meta().AccountID(ctx)
+	resp.Diagnostics.Append(validateOrganizationsAccessAccount(ctx, req.State, accountID)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -107,12 +108,13 @@ func (r *organizationsAccessResource) Read(ctx context.Context, req resource.Rea
 		return
 	}
 	if err != nil {
-		smerr.AddError(ctx, &resp.Diagnostics, err)
+		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, accountID)
 	}
 }
 
 func (r *organizationsAccessResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
-	resp.Diagnostics.Append(validateOrganizationsAccessAccount(ctx, req.State, r.Meta().AccountID(ctx))...)
+	accountID := r.Meta().AccountID(ctx)
+	resp.Diagnostics.Append(validateOrganizationsAccessAccount(ctx, req.State, accountID)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -128,12 +130,12 @@ func (r *organizationsAccessResource) Delete(ctx context.Context, req resource.D
 		if readErr != nil {
 			err = errors.Join(err, readErr)
 		}
-		smerr.AddError(ctx, &resp.Diagnostics, err)
+		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, accountID)
 		return
 	}
 	_, err = waitOrganizationsAccess(ctx, conn, []string{accessPending, accessEnabled}, []string{accessDisabled})
 	if err != nil {
-		smerr.AddError(ctx, &resp.Diagnostics, err)
+		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, accountID)
 	}
 }
 
