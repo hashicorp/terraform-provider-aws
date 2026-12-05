@@ -771,7 +771,7 @@ The following arguments are optional:
 * `replacement_security_group_ids` - (Optional) List of security group IDs to assign to the function's VPC configuration prior to destruction. Required if `replace_security_groups_on_destroy` is `true`.
 * `reserved_concurrent_executions` - (Optional) Amount of reserved concurrent executions for this lambda function. A value of `0` disables lambda from being triggered and `-1` removes any concurrency limitations. Defaults to Unreserved Concurrency Limits `-1`.
 * `runtime` - (Optional) Identifier of the function's runtime. Required if `package_type` is `Zip`. See [Runtimes](https://docs.aws.amazon.com/lambda/latest/dg/API_CreateFunction.html#SSS-CreateFunction-request-Runtime) for valid values. Use `custom` together with `runtime_config` for a customer-managed runtime.
-* `runtime_config` - (Optional) Configuration block for a customer-managed runtime. Required when `runtime` is `custom`, and can only be set when `runtime` is `custom` and `package_type` is `Zip`. To move the function back to a Lambda-managed runtime, set `runtime` to a Lambda runtime identifier and remove this block. [See below](#runtime_config-block).
+* `runtime_config` - (Optional) Configuration block for a customer-managed runtime. Required when `runtime` is `custom`, and can only be set when `runtime` is `custom` and `package_type` is `Zip`. To move the function back to a Lambda-managed runtime, set `runtime` to a Lambda runtime identifier and remove this block; Lambda then clears the runtime configuration. [See below](#runtime_config-block).
 * `s3_bucket` - (Optional) S3 bucket location containing the function's deployment package. Conflicts with `filename` and `image_uri`. One of `filename`, `image_uri`, or `s3_bucket` must be specified.
 * `s3_key` - (Optional) S3 key of an object containing the function's deployment package. Required if `s3_bucket` is set.
 * `s3_object_version` - (Optional) Object version containing the function's deployment package. Conflicts with `filename` and `image_uri`.
@@ -845,7 +845,7 @@ The following arguments are optional:
 ### `runtime_config` Block
 
 * `runtime_alias` - (Required) Name of the runtime alias that the function uses, such as `prod`.
-* `runtime_arn` - (Required) ARN of the customer-managed runtime. For a runtime in your own account, you can specify the runtime name instead. The runtime must be in the same Region as the function.
+* `runtime_arn` - (Required) ARN of the customer-managed runtime, such as `arn:aws:lambda:us-east-1:123456789012:runtime/companyphp8`. Lambda does not accept a runtime name here. The runtime must be in the same Region as the function.
 
 ### `snap_start` Block
 

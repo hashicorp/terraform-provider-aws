@@ -1262,36 +1262,6 @@ func TestAccLambdaFunction_ephemeralStorage(t *testing.T) {
 	})
 }
 
-func TestRuntimeNameMatchesARN(t *testing.T) {
-	t.Parallel()
-
-	const (
-		accountID  = acctest.Ct12Digit
-		region     = "us-east-1"
-		runtimeARN = "arn:aws:lambda:us-east-1:123456789012:runtime/companyphp8"
-	)
-
-	testCases := []struct {
-		name, runtimeARN, accountID, region string
-		want                                bool
-	}{
-		{"companyphp8", runtimeARN, accountID, region, true},
-		{"otherruntime", runtimeARN, accountID, region, false},
-		{runtimeARN, runtimeARN, accountID, region, false},
-		{"", runtimeARN, accountID, region, false},
-		{"companyphp8", "arn:aws:lambda:us-east-1:210987654321:runtime/companyphp8", accountID, region, false},
-		{"companyphp8", "arn:aws:lambda:us-west-2:123456789012:runtime/companyphp8", accountID, region, false},
-		{"companyphp8", "arn:aws:lambda:us-east-1:123456789012:function:companyphp8", accountID, region, false},
-		{"companyphp8", "companyphp8", accountID, region, false},
-	}
-
-	for _, testCase := range testCases {
-		if got := tflambda.RuntimeNameMatchesARN(testCase.name, testCase.runtimeARN, testCase.accountID, testCase.region); got != testCase.want {
-			t.Errorf("RuntimeNameMatchesARN(%q, %q, %q, %q) = %t, want %t", testCase.name, testCase.runtimeARN, testCase.accountID, testCase.region, got, testCase.want)
-		}
-	}
-}
-
 func TestAccLambdaFunction_runtimeConfigValidation(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1313,6 +1283,14 @@ func TestAccLambdaFunction_runtimeConfigValidation(t *testing.T) {
 			{
 				Config:      testAccFunctionConfig_runtimeConfigImageWithBlock(rName),
 				ExpectError: regexache.MustCompile(`runtime_config can only be set when package_type is "Zip"`),
+			},
+			{
+				Config:      testAccFunctionConfig_runtimeConfigRuntimeARN(rName, rName),
+				ExpectError: regexache.MustCompile(`must be a Lambda runtime ARN`),
+			},
+			{
+				Config:      testAccFunctionConfig_runtimeConfigRuntimeARN(rName, "arn:aws:lambda:us-west-2:111122223333:function:"+rName),
+				ExpectError: regexache.MustCompile(`must be a Lambda runtime ARN`),
 			},
 		},
 	})
@@ -4763,6 +4741,25 @@ resource "aws_lambda_function" "test" {
   }
 }
 `, rName))
+}
+
+func testAccFunctionConfig_runtimeConfigRuntimeARN(rName, runtimeARN string) string {
+	return acctest.ConfigCompose(
+		acctest.ConfigLambdaBase(rName, rName, rName),
+		fmt.Sprintf(`
+resource "aws_lambda_function" "test" {
+  filename      = "test-fixtures/lambdatest.zip"
+  function_name = %[1]q
+  role          = aws_iam_role.iam_for_lambda.arn
+  handler       = "index.handler"
+  runtime       = "custom"
+
+  runtime_config {
+    runtime_arn   = %[2]q
+    runtime_alias = "prod"
+  }
+}
+`, rName, runtimeARN))
 }
 
 func testAccFunctionConfig_loggingConfig(rName string) string {

@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/lambda"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/lambda/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
@@ -454,9 +453,13 @@ func resourceFunction() *schema.Resource {
 								ValidateFunc: validation.StringLenBetween(1, 128),
 							},
 							"runtime_arn": {
-								Type:         schema.TypeString,
-								Required:     true,
-								ValidateFunc: validation.StringLenBetween(1, 2048),
+								Type:     schema.TypeString,
+								Required: true,
+								ValidateFunc: validation.All(
+									validation.StringLenBetween(48, 2048),
+									verify.ValidARN,
+									lazyvalidation.StringMatch(`^arn:[a-z-]+:lambda:[a-z0-9-]+:\d{12}:runtime/.+$`, "must be a Lambda runtime ARN"),
+								),
 							},
 						},
 					},
@@ -1027,8 +1030,8 @@ func resourceFunctionUpdate(ctx context.Context, d *schema.ResourceData, meta an
 		}
 
 		// A customer-managed runtime is selected with runtime = "custom" plus a RuntimeConfig.
-		// Send both together whenever either changes. There is no way to clear RuntimeConfig:
-		// Lambda ignores it once runtime is set back to a Lambda-managed runtime identifier.
+		// Lambda requires both to be sent together, so send both whenever either changes.
+		// Setting runtime back to a Lambda-managed runtime identifier clears RuntimeConfig.
 		if d.HasChanges("runtime", "runtime_config") {
 			if v, ok := d.GetOk("runtime_config"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
 				input.Runtime = awstypes.Runtime(d.Get("runtime").(string))
@@ -1711,8 +1714,8 @@ func checkHandlerRuntimeForZipFunction(_ context.Context, d *schema.ResourceDiff
 
 // checkRuntimeConfig requires runtime_config when runtime is "custom", and a Zip package with runtime = "custom"
 // when runtime_config is set.
-// Lambda needs RuntimeConfig for a customer-managed runtime and has no way to remove it, and it ignores
-// RuntimeConfig for any other runtime, so other combinations can't converge.
+// Lambda needs RuntimeConfig for a customer-managed runtime and clears it when the function is switched
+// to a Lambda-managed runtime, so other combinations can't converge.
 func checkRuntimeConfig(_ context.Context, d *schema.ResourceDiff, meta any) error {
 	if !d.NewValueKnown("runtime_config") {
 		return nil
@@ -2133,22 +2136,6 @@ func flattenFunctionRuntimeConfig(apiObject *awstypes.FunctionRuntimeConfig) []a
 	return []any{tfMap}
 }
 
-// runtimeNameMatchesARN returns whether name is the name of the runtime with the specified ARN
-// in the specified account and Region. Lambda accepts a runtime name for a runtime in the caller's
-// account and Region, and returns the runtime ARN.
-func runtimeNameMatchesARN(name, runtimeARN, accountID, region string) bool {
-	if name == "" || arn.IsARN(name) {
-		return false
-	}
-
-	v, err := arn.Parse(runtimeARN)
-	if err != nil {
-		return false
-	}
-
-	return v.Service == names.LambdaEndpointID && v.AccountID == accountID && v.Region == region && v.Resource == "runtime/"+name
-}
-
 func expandSnapStart(tfList []any) *awstypes.SnapStart {
 	apiObject := &awstypes.SnapStart{
 		ApplyOn: awstypes.SnapStartApplyOnNone,
@@ -2275,21 +2262,8 @@ func resourceFunctionFlatten(ctx context.Context, awsClient *conns.AWSClient, d 
 	d.Set("response_streaming_invoke_arn", responseStreamingInvokeARN(ctx, awsClient, functionARN))
 	d.Set(names.AttrRole, function.Role)
 	d.Set("runtime", function.Runtime)
-	// Lambda only uses RuntimeConfig when runtime is "custom".
-	if function.Runtime == awstypes.RuntimeCustom {
-		runtimeConfig := flattenFunctionRuntimeConfig(function.RuntimeConfig)
-		// Keep a configured runtime name instead of the ARN that Lambda returns for it.
-		if len(runtimeConfig) > 0 {
-			tfMap := runtimeConfig[0].(map[string]any)
-			if v := d.Get("runtime_config.0.runtime_arn").(string); runtimeNameMatchesARN(v, tfMap["runtime_arn"].(string), awsClient.AccountID(ctx), awsClient.Region(ctx)) {
-				tfMap["runtime_arn"] = v
-			}
-		}
-		if err := d.Set("runtime_config", runtimeConfig); err != nil {
-			return sdkdiag.AppendErrorf(diags, "setting runtime_config: %s", err)
-		}
-	} else {
-		d.Set("runtime_config", nil)
+	if err := d.Set("runtime_config", flattenFunctionRuntimeConfig(function.RuntimeConfig)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting runtime_config: %s", err)
 	}
 	d.Set("signing_job_arn", function.SigningJobArn)
 	d.Set("signing_profile_version_arn", function.SigningProfileVersionArn)

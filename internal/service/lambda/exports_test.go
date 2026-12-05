@@ -43,7 +43,6 @@ var (
 	LayerVersionPermissionParseResourceID        = layerVersionPermissionParseResourceID
 	ParseLayerVersionARN                         = parseLayerVersionARN
 	SignerServiceIsAvailable                     = signerServiceIsAvailable
-	RuntimeNameMatchesARN                        = runtimeNameMatchesARN
 	InvocationParseResourceID                    = invocationParseResourceID
 
 	ValidFunctionName               = validFunctionName
