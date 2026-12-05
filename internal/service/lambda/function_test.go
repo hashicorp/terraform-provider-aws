@@ -1310,6 +1310,10 @@ func TestAccLambdaFunction_runtimeConfigValidation(t *testing.T) {
 				Config:      testAccFunctionConfig_runtimeConfigManagedRuntimeWithBlock(rName),
 				ExpectError: regexache.MustCompile(`runtime_config can only be set when runtime is "custom"`),
 			},
+			{
+				Config:      testAccFunctionConfig_runtimeConfigImageWithBlock(rName),
+				ExpectError: regexache.MustCompile(`runtime_config can only be set when package_type is "Zip"`),
+			},
 		},
 	})
 }
@@ -4729,6 +4733,29 @@ resource "aws_lambda_function" "test" {
   role          = aws_iam_role.iam_for_lambda.arn
   handler       = "index.handler"
   runtime       = "provided.al2023"
+
+  runtime_config {
+    runtime_arn   = "arn:${data.aws_partition.current.partition}:lambda:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:runtime/%[1]s"
+    runtime_alias = "prod"
+  }
+}
+`, rName))
+}
+
+func testAccFunctionConfig_runtimeConfigImageWithBlock(rName string) string {
+	return acctest.ConfigCompose(
+		acctest.ConfigLambdaBase(rName, rName, rName),
+		fmt.Sprintf(`
+data "aws_caller_identity" "current" {}
+
+data "aws_region" "current" {}
+
+resource "aws_lambda_function" "test" {
+  image_uri     = "${data.aws_caller_identity.current.account_id}.dkr.ecr.${data.aws_region.current.region}.amazonaws.com/%[1]s:latest"
+  function_name = %[1]q
+  role          = aws_iam_role.iam_for_lambda.arn
+  package_type  = "Image"
+  runtime       = "custom"
 
   runtime_config {
     runtime_arn   = "arn:${data.aws_partition.current.partition}:lambda:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:runtime/%[1]s"

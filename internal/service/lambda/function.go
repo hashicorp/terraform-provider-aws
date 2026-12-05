@@ -1709,16 +1709,27 @@ func checkHandlerRuntimeForZipFunction(_ context.Context, d *schema.ResourceDiff
 	return nil
 }
 
-// checkRuntimeConfig requires runtime_config when runtime is "custom", and runtime = "custom" when runtime_config is set.
+// checkRuntimeConfig requires runtime_config when runtime is "custom", and a Zip package with runtime = "custom"
+// when runtime_config is set.
 // Lambda needs RuntimeConfig for a customer-managed runtime and has no way to remove it, and it ignores
 // RuntimeConfig for any other runtime, so other combinations can't converge.
 func checkRuntimeConfig(_ context.Context, d *schema.ResourceDiff, meta any) error {
-	if !d.NewValueKnown("runtime") || !d.NewValueKnown("runtime_config") {
+	if !d.NewValueKnown("runtime_config") {
+		return nil
+	}
+
+	_, runtimeConfigOk := d.GetOk("runtime_config")
+
+	// Customer-managed runtimes are only supported for .zip file archives.
+	if runtimeConfigOk && d.NewValueKnown("package_type") && awstypes.PackageType(d.Get("package_type").(string)) != awstypes.PackageTypeZip {
+		return fmt.Errorf("runtime_config can only be set when package_type is %q", awstypes.PackageTypeZip)
+	}
+
+	if !d.NewValueKnown("runtime") {
 		return nil
 	}
 
 	runtime := awstypes.Runtime(d.Get("runtime").(string))
-	_, runtimeConfigOk := d.GetOk("runtime_config")
 
 	if runtime == awstypes.RuntimeCustom && !runtimeConfigOk {
 		return fmt.Errorf("runtime_config must be set when runtime is %q", awstypes.RuntimeCustom)
