@@ -53,7 +53,7 @@ func TestOrganizationsAccessStatus(t *testing.T) {
 		name, access, deployment, want string
 		wantError                      bool
 	}{
-		{"enabled", "ENABLED", "SUCCEEDED", accessEnabled, false},
+		{"role deployment succeeded", "ENABLED", "SUCCEEDED", accessEnabled, false},
 		{"enabled without deployment status", "ENABLED", "", accessEnabled, false},
 		{"roles deploying", "ENABLED", "IN_PROGRESS", accessDeploying, false},
 		{"disabled", "DISABLED", "", accessDisabled, false},
@@ -63,7 +63,11 @@ func TestOrganizationsAccessStatus(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			status, err := organizationsAccessStatus(&awstypes.OrganizationStatus{OrganizationAwsServiceAccessStatus: aws.String(tc.access), SLRDeploymentStatus: aws.String(tc.deployment)}, true)
+			org := &awstypes.OrganizationStatus{
+				OrganizationAwsServiceAccessStatus: aws.String(tc.access),
+				SLRDeploymentStatus:                aws.String(tc.deployment),
+			}
+			status, err := organizationsAccessStatus(org, true)
 			if status != tc.want || (err != nil) != tc.wantError {
 				t.Errorf("got status %q and error %v, want status %q and error = %t", status, err, tc.want, tc.wantError)
 			}
