@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/create"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
@@ -27,8 +28,6 @@ import (
 )
 
 // @FrameworkDataSource("aws_odb_network", name="Network")
-// @Tags(identifierAttribute="arn")
-// @Testing(tagsTest=false)
 func newDataSourceNetwork(context.Context) (datasource.DataSourceWithConfigure, error) {
 	return &dataSourceNetwork{}, nil
 }
@@ -165,19 +164,24 @@ func (d *dataSourceNetwork) Read(ctx context.Context, req datasource.ReadRequest
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	networkARN := data.OdbNetworkArn.ValueString()
-	if isSharedNetworkARN(networkARN, d.Meta().AccountID(ctx)) {
-		// The RAM share can grant GetOdbNetwork without granting ListTagsForResource.
+	// Transparent tagging always writes a map. A denied shared-network lookup
+	// must remain distinguishable from a successful lookup with no visible tags.
+	data.Tags = tftags.FlattenStringValueMap(ctx, nil)
+	if networkARN := data.OdbNetworkArn.ValueString(); networkARN != "" {
 		tags, err := listTags(ctx, conn, networkARN)
+		shared := isSharedNetworkARN(networkARN, d.Meta().AccountID(ctx))
 		switch {
-		case tfawserr.ErrCodeEquals(err, "AccessDeniedException"):
-			resp.Diagnostics.AddWarning("Shared ODB network tags unavailable", fmt.Sprintf("AWS denied odb:ListTagsForResource for %s. The tags attribute is empty.", networkARN))
-			setTagsOut(ctx, nil)
-		case err != nil:
+		case err == nil:
+			visible := tags.IgnoreSystem(names.ODB).IgnoreConfig(d.Meta().IgnoreTagsConfig(ctx))
+			data.Tags = tftags.FlattenStringValueMap(ctx, visible.Map())
+		case shared && tfawserr.ErrCodeEquals(err, "AccessDeniedException"):
+			data.Tags = tftags.NewMapValueNull()
+			resp.Diagnostics.AddWarning("Shared ODB network tags unavailable", fmt.Sprintf("AWS denied odb:ListTagsForResource for %s. The tags attribute is null.", networkARN))
+		case !shared && errs.IsUnsupportedOperationInPartitionError(d.Meta().Partition(ctx), err):
+			// Preserve the existing empty map for partitions without tagging support.
+		default:
 			resp.Diagnostics.AddError(fmt.Sprintf("listing tags for Oracle Database@AWS Network (%s)", networkARN), err.Error())
 			return
-		default:
-			setTagsOut(ctx, svcTags(tags))
 		}
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)

@@ -10,12 +10,16 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/aws/arn"
+	"github.com/aws/aws-sdk-go-v2/feature/ec2/imds"
 	"github.com/aws/aws-sdk-go-v2/service/odb"
 	odbtypes "github.com/aws/aws-sdk-go-v2/service/odb/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
@@ -43,7 +47,13 @@ type oracleDBNetworkDataSourceTest struct {
 var oracleDBNetworkDataSourceTestEntity = oracleDBNetworkDataSourceTest{}
 
 func TestNetworkDataSourceSharedTags(t *testing.T) {
-	servicemocks.InitSessionTestEnv(t)
+	t.Parallel()
+
+	configPath := filepath.Join(t.TempDir(), "config")
+	if err := os.WriteFile(configPath, []byte("[profile odb-test]\nregion = "+endpoints.UsEast1RegionID+"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+
 	const networkID = "odbnet-testnetwork"
 	const denied = "AccessDeniedException"
 	for _, tc := range []struct {
@@ -52,12 +62,15 @@ func TestNetworkDataSourceSharedTags(t *testing.T) {
 		useARN         bool
 		getDenied      bool
 		unknownAccount bool
+		emptyTags      bool
 		tagError       string
 		wantWarning    bool
 	}{
 		{name: "owner tags", owner: true},
+		{name: "owner empty tags", owner: true, emptyTags: true},
 		{name: "owner denial", owner: true, useARN: true, tagError: denied},
 		{name: "shared tags"},
+		{name: "shared empty tags", emptyTags: true},
 		{name: "shared GetOdbNetwork denied", useARN: true, getDenied: true},
 		{name: "shared denial", useARN: true, tagError: denied, wantWarning: true},
 		{name: "shared unrelated failure", tagError: "ResourceNotFoundException"},
@@ -72,7 +85,13 @@ func TestNetworkDataSourceSharedTags(t *testing.T) {
 			if tc.owner {
 				ownerAccount = servicemocks.MockStsGetCallerIdentityAccountID
 			}
-			networkARN := fmt.Sprintf("arn:aws:odb:%s:%s:odb-network/%s", endpoints.UsEast1RegionID, ownerAccount, networkID)
+			networkARN := arn.ARN{
+				Partition: endpoints.AwsPartitionID,
+				Service:   names.ODB,
+				Region:    endpoints.UsEast1RegionID,
+				AccountID: ownerAccount,
+				Resource:  "odb-network/" + networkID,
+			}.String()
 			lookupID := networkID
 			if tc.useARN {
 				lookupID = networkARN
@@ -80,6 +99,12 @@ func TestNetworkDataSourceSharedTags(t *testing.T) {
 			var gets, lists atomic.Int32
 			odbServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "application/x-amz-json-1.0")
+				writeResponse := func(status int, body string) {
+					w.WriteHeader(status)
+					if _, err := fmt.Fprint(w, body); err != nil {
+						t.Error(err)
+					}
+				}
 				var input map[string]string
 				if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 					t.Error(err)
@@ -93,11 +118,10 @@ func TestNetworkDataSourceSharedTags(t *testing.T) {
 						t.Errorf("GetOdbNetwork ID = %q, want %q", got, lookupID)
 					}
 					if tc.getDenied {
-						w.WriteHeader(http.StatusForbidden)
-						fmt.Fprintf(w, `{"__type":%q,"message":"network lookup denied"}`, denied)
+						writeResponse(http.StatusForbidden, fmt.Sprintf(`{"__type":%q,"message":"network lookup denied"}`, denied))
 						return
 					}
-					fmt.Fprintf(w, `{"odbNetwork":{"odbNetworkId":%q,"odbNetworkArn":%q}}`, networkID, networkARN)
+					writeResponse(http.StatusOK, fmt.Sprintf(`{"odbNetwork":{"odbNetworkId":%q,"odbNetworkArn":%q}}`, networkID, networkARN))
 				case "Odb.ListTagsForResource":
 					lists.Add(1)
 					if got := input["resourceArn"]; got != networkARN {
@@ -108,11 +132,14 @@ func TestNetworkDataSourceSharedTags(t *testing.T) {
 						if tc.tagError == denied {
 							status = http.StatusForbidden
 						}
-						w.WriteHeader(status)
-						fmt.Fprintf(w, `{"__type":%q,"message":"test failure"}`, tc.tagError)
+						writeResponse(status, fmt.Sprintf(`{"__type":%q,"message":"test failure"}`, tc.tagError))
 						return
 					}
-					fmt.Fprint(w, `{"tags":{"Team":"network","aws:system":"hidden"}}`)
+					if tc.emptyTags {
+						writeResponse(http.StatusOK, `{"tags":{}}`)
+						return
+					}
+					writeResponse(http.StatusOK, `{"tags":{"Team":"network","aws:system":"hidden"}}`)
 				default:
 					t.Errorf("unexpected ODB operation %q", op)
 					w.WriteHeader(http.StatusBadRequest)
@@ -120,12 +147,16 @@ func TestNetworkDataSourceSharedTags(t *testing.T) {
 			}))
 			t.Cleanup(odbServer.Close)
 			cfg := conns.Config{
-				AccessKey:               servicemocks.MockStaticAccessKey,
-				SecretKey:               servicemocks.MockStaticSecretKey,
-				Region:                  endpoints.UsEast1RegionID,
-				Endpoints:               map[string]string{names.ODB: odbServer.URL, names.STS: sts.URL, names.IAM: sts.URL},
-				SkipCredsValidation:     tc.unknownAccount,
-				SkipRequestingAccountId: tc.unknownAccount,
+				AccessKey:                     servicemocks.MockStaticAccessKey,
+				SecretKey:                     servicemocks.MockStaticSecretKey,
+				Profile:                       "odb-test",
+				SharedConfigFiles:             []string{configPath},
+				SharedCredentialsFiles:        []string{os.DevNull},
+				EC2MetadataServiceEnableState: imds.ClientDisabled,
+				Region:                        endpoints.UsEast1RegionID,
+				Endpoints:                     map[string]string{names.ODB: odbServer.URL, names.STS: sts.URL, names.IAM: sts.URL},
+				SkipCredsValidation:           tc.unknownAccount,
+				SkipRequestingAccountId:       tc.unknownAccount,
 			}
 			client, diags := cfg.ConfigureProvider(ctx, new(conns.AWSClient))
 			if diags.HasError() {
@@ -201,12 +232,19 @@ func TestNetworkDataSourceSharedTags(t *testing.T) {
 			if !attrs[names.AttrARN].Equal(tftypes.NewValue(tftypes.String, networkARN)) {
 				t.Errorf("network ARN = %v, want %s", attrs[names.AttrARN], networkARN)
 			}
+			gotTags := attrs[names.AttrTags]
+			if tc.wantWarning {
+				if !gotTags.IsNull() {
+					t.Errorf("tags = %v, want null", gotTags)
+				}
+				return
+			}
 			wantTags := map[string]tftypes.Value{}
-			if tc.tagError == "" {
+			if !tc.emptyTags {
 				wantTags["Team"] = tftypes.NewValue(tftypes.String, "network")
 			}
-			if !attrs[names.AttrTags].Equal(tftypes.NewValue(tftypes.Map{ElementType: tftypes.String}, wantTags)) {
-				t.Errorf("tags = %v, want %v", attrs[names.AttrTags], wantTags)
+			if !gotTags.Equal(tftypes.NewValue(tftypes.Map{ElementType: tftypes.String}, wantTags)) {
+				t.Errorf("tags = %v, want %v", gotTags, wantTags)
 			}
 		})
 	}
