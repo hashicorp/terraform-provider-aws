@@ -1262,6 +1262,121 @@ func TestAccLambdaFunction_ephemeralStorage(t *testing.T) {
 	})
 }
 
+func TestSuppressRuntimeConfigRuntimeNameARN(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		old, new string
+		want     bool
+	}{
+		{"arn:aws:lambda:us-east-1:123456789012:runtime/companyphp8", "arn:aws:lambda:us-east-1:123456789012:runtime/companyphp8", true},
+		{"arn:aws:lambda:us-east-1:123456789012:runtime/companyphp8", "companyphp8", true},
+		{"arn:aws:lambda:us-east-1:123456789012:runtime/companyphp8", "otherruntime", false},
+		{"arn:aws:lambda:us-east-1:123456789012:runtime/companyphp8", "arn:aws:lambda:us-east-1:210987654321:runtime/companyphp8", false},
+		{"", "companyphp8", false},
+		{"companyphp8", "otherruntime", false},
+	}
+
+	for _, testCase := range testCases {
+		if got := tflambda.SuppressRuntimeConfigRuntimeNameARN("runtime_config.0.runtime_arn", testCase.old, testCase.new, nil); got != testCase.want {
+			t.Errorf("SuppressRuntimeConfigRuntimeNameARN(%q, %q) = %t, want %t", testCase.old, testCase.new, got, testCase.want)
+		}
+	}
+}
+
+func TestAccLambdaFunction_runtimeConfig(t *testing.T) {
+	ctx := acctest.Context(t)
+	var conf lambda.GetFunctionOutput
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_lambda_function.test"
+	runtimeARN := acctest.SkipIfEnvVarNotSet(t, "AWS_LAMBDA_CUSTOM_RUNTIME_ARN")
+	runtimeAlias := acctest.SkipIfEnvVarNotSet(t, "AWS_LAMBDA_CUSTOM_RUNTIME_ALIAS")
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.LambdaServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckFunctionDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccFunctionConfig_runtimeConfig(rName, runtimeARN, runtimeAlias),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckFunctionExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "runtime", string(awstypes.RuntimeCustom)),
+					resource.TestCheckResourceAttr(resourceName, "runtime_config.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "runtime_config.0.runtime_alias", runtimeAlias),
+					resource.TestCheckResourceAttr(resourceName, "runtime_config.0.runtime_arn", runtimeARN),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"filename", "publish"},
+			},
+			{
+				Config: testAccFunctionConfig_runtimeConfigManagedRuntime(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckFunctionExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "runtime", string(awstypes.RuntimeProvidedal2023)),
+					resource.TestCheckResourceAttr(resourceName, "runtime_config.#", "0"),
+				),
+			},
+			{
+				Config: testAccFunctionConfig_runtimeConfig(rName, runtimeARN, runtimeAlias),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckFunctionExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "runtime", string(awstypes.RuntimeCustom)),
+					resource.TestCheckResourceAttr(resourceName, "runtime_config.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "runtime_config.0.runtime_alias", runtimeAlias),
+					resource.TestCheckResourceAttr(resourceName, "runtime_config.0.runtime_arn", runtimeARN),
+				),
+			},
+		},
+	})
+}
+
+func TestAccLambdaFunction_runtimeConfigUpdateAlias(t *testing.T) {
+	ctx := acctest.Context(t)
+	var conf lambda.GetFunctionOutput
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_lambda_function.test"
+	runtimeARN := acctest.SkipIfEnvVarNotSet(t, "AWS_LAMBDA_CUSTOM_RUNTIME_ARN")
+	runtimeAlias := acctest.SkipIfEnvVarNotSet(t, "AWS_LAMBDA_CUSTOM_RUNTIME_ALIAS")
+	runtimeAliasUpdated := acctest.SkipIfEnvVarNotSet(t, "AWS_LAMBDA_CUSTOM_RUNTIME_ALIAS_UPDATED")
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.LambdaServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckFunctionDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccFunctionConfig_runtimeConfig(rName, runtimeARN, runtimeAlias),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckFunctionExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "runtime_config.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "runtime_config.0.runtime_alias", runtimeAlias),
+				),
+			},
+			{
+				Config: testAccFunctionConfig_runtimeConfig(rName, runtimeARN, runtimeAliasUpdated),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckFunctionExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "runtime_config.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "runtime_config.0.runtime_alias", runtimeAliasUpdated),
+					resource.TestCheckResourceAttr(resourceName, "runtime_config.0.runtime_arn", runtimeARN),
+				),
+			},
+		},
+	})
+}
+
 func TestAccLambdaFunction_loggingConfig(t *testing.T) {
 	ctx := acctest.Context(t)
 	var conf lambda.GetFunctionOutput
@@ -4519,6 +4634,39 @@ resource "aws_lambda_function" "test" {
   ephemeral_storage {
     size = 2048
   }
+}
+`, rName))
+}
+
+func testAccFunctionConfig_runtimeConfig(rName, runtimeARN, runtimeAlias string) string {
+	return acctest.ConfigCompose(
+		acctest.ConfigLambdaBase(rName, rName, rName),
+		fmt.Sprintf(`
+resource "aws_lambda_function" "test" {
+  filename      = "test-fixtures/lambdatest.zip"
+  function_name = %[1]q
+  role          = aws_iam_role.iam_for_lambda.arn
+  handler       = "index.handler"
+  runtime       = "custom"
+
+  runtime_config {
+    runtime_arn   = %[2]q
+    runtime_alias = %[3]q
+  }
+}
+`, rName, runtimeARN, runtimeAlias))
+}
+
+func testAccFunctionConfig_runtimeConfigManagedRuntime(rName string) string {
+	return acctest.ConfigCompose(
+		acctest.ConfigLambdaBase(rName, rName, rName),
+		fmt.Sprintf(`
+resource "aws_lambda_function" "test" {
+  filename      = "test-fixtures/lambdatest.zip"
+  function_name = %[1]q
+  role          = aws_iam_role.iam_for_lambda.arn
+  handler       = "index.handler"
+  runtime       = "provided.al2023"
 }
 `, rName))
 }

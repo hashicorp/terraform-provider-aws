@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/lambda"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/lambda/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
@@ -441,6 +442,26 @@ func resourceFunction() *schema.Resource {
 					Optional:         true,
 					ValidateDiagFunc: enum.Validate[awstypes.Runtime](),
 				},
+				"runtime_config": {
+					Type:     schema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"runtime_alias": {
+								Type:         schema.TypeString,
+								Required:     true,
+								ValidateFunc: validation.StringLenBetween(1, 128),
+							},
+							"runtime_arn": {
+								Type:             schema.TypeString,
+								Required:         true,
+								ValidateFunc:     validation.StringLenBetween(1, 2048),
+								DiffSuppressFunc: suppressRuntimeConfigRuntimeNameARN,
+							},
+						},
+					},
+				},
 				names.AttrS3Bucket: {
 					Type:         schema.TypeString,
 					Optional:     true,
@@ -717,6 +738,10 @@ func resourceFunctionCreate(ctx context.Context, d *schema.ResourceData, meta an
 	if packageType == awstypes.PackageTypeZip {
 		input.Handler = aws.String(d.Get("handler").(string))
 		input.Runtime = awstypes.Runtime(d.Get("runtime").(string))
+
+		if v, ok := d.GetOk("runtime_config"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
+			input.RuntimeConfig = expandFunctionRuntimeConfig(v.([]any))
+		}
 	}
 
 	if v, ok := d.GetOk("publish_to"); ok {
@@ -999,6 +1024,16 @@ func resourceFunctionUpdate(ctx context.Context, d *schema.ResourceData, meta an
 
 		if d.HasChange("runtime") {
 			input.Runtime = awstypes.Runtime(d.Get("runtime").(string))
+		}
+
+		// A customer-managed runtime is selected with runtime = "custom" plus a RuntimeConfig.
+		// Send both together whenever either changes. There is no way to clear RuntimeConfig:
+		// Lambda ignores it once runtime is set back to a Lambda-managed runtime identifier.
+		if d.HasChanges("runtime", "runtime_config") {
+			if v, ok := d.GetOk("runtime_config"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
+				input.Runtime = awstypes.Runtime(d.Get("runtime").(string))
+				input.RuntimeConfig = expandFunctionRuntimeConfig(v.([]any))
+			}
 		}
 
 		if d.HasChange("snap_start") {
@@ -1736,6 +1771,7 @@ func needsFunctionConfigUpdate(d sdkv2.ResourceDiffer) bool {
 		d.HasChange("vpc_config.0.security_group_ids") ||
 		d.HasChange("vpc_config.0.subnet_ids") ||
 		d.HasChange("runtime") ||
+		d.HasChange("runtime_config") ||
 		d.HasChange(names.AttrEnvironment) ||
 		d.HasChange("ephemeral_storage") ||
 		d.HasChange("capacity_provider_config") ||
@@ -2038,6 +2074,51 @@ func flattenEphemeralStorage(apiObject *awstypes.EphemeralStorage) []any {
 	return []any{tfMap}
 }
 
+func expandFunctionRuntimeConfig(tfList []any) *awstypes.FunctionRuntimeConfig {
+	if len(tfList) == 0 || tfList[0] == nil {
+		return nil
+	}
+
+	tfMap := tfList[0].(map[string]any)
+
+	return &awstypes.FunctionRuntimeConfig{
+		RuntimeAlias: aws.String(tfMap["runtime_alias"].(string)),
+		RuntimeArn:   aws.String(tfMap["runtime_arn"].(string)),
+	}
+}
+
+func flattenFunctionRuntimeConfig(apiObject *awstypes.FunctionRuntimeConfig) []any {
+	if apiObject == nil {
+		return nil
+	}
+
+	tfMap := map[string]any{
+		"runtime_alias": aws.ToString(apiObject.RuntimeAlias),
+		"runtime_arn":   aws.ToString(apiObject.RuntimeArn),
+	}
+
+	return []any{tfMap}
+}
+
+// suppressRuntimeConfigRuntimeNameARN suppresses the difference between a runtime name in configuration
+// and the runtime ARN that Lambda returns. Lambda accepts the name of a runtime in the caller's account.
+func suppressRuntimeConfigRuntimeNameARN(k, old, new string, d *schema.ResourceData) bool {
+	if old == new {
+		return true
+	}
+
+	if !arn.IsARN(old) || arn.IsARN(new) {
+		return false
+	}
+
+	v, err := arn.Parse(old)
+	if err != nil {
+		return false
+	}
+
+	return v.Resource == "runtime/"+new
+}
+
 func expandSnapStart(tfList []any) *awstypes.SnapStart {
 	apiObject := &awstypes.SnapStart{
 		ApplyOn: awstypes.SnapStartApplyOnNone,
@@ -2164,6 +2245,14 @@ func resourceFunctionFlatten(ctx context.Context, awsClient *conns.AWSClient, d 
 	d.Set("response_streaming_invoke_arn", responseStreamingInvokeARN(ctx, awsClient, functionARN))
 	d.Set(names.AttrRole, function.Role)
 	d.Set("runtime", function.Runtime)
+	// Lambda only uses RuntimeConfig when runtime is "custom".
+	if function.Runtime == awstypes.RuntimeCustom {
+		if err := d.Set("runtime_config", flattenFunctionRuntimeConfig(function.RuntimeConfig)); err != nil {
+			return sdkdiag.AppendErrorf(diags, "setting runtime_config: %s", err)
+		}
+	} else {
+		d.Set("runtime_config", nil)
+	}
 	d.Set("signing_job_arn", function.SigningJobArn)
 	d.Set("signing_profile_version_arn", function.SigningProfileVersionArn)
 	// Support in-place update of non-refreshable attribute.
