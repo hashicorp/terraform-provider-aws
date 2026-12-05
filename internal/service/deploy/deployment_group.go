@@ -227,6 +227,24 @@ func resourceDeploymentGroup() *schema.Resource {
 						},
 					},
 				},
+				"ec2_deployment_options": {
+					Type:     schema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"auto_scaling_group_processes_to_suspend": {
+								Type:     schema.TypeSet,
+								Required: true,
+								MinItems: 1,
+								Elem: &schema.Schema{
+									Type:             schema.TypeString,
+									ValidateDiagFunc: enum.Validate[types.AutoScalingGroupProcess](),
+								},
+							},
+						},
+					},
+				},
 				"ec2_tag_filter": {
 					Type:     schema.TypeSet,
 					Optional: true,
@@ -495,6 +513,10 @@ func resourceDeploymentGroupCreate(ctx context.Context, d *schema.ResourceData, 
 		input.DeploymentConfigName = aws.String(v.(string))
 	}
 
+	if v, ok := d.GetOk("ec2_deployment_options"); ok {
+		input.Ec2DeploymentOptions = expandEC2Options(v.([]any))
+	}
+
 	if v, ok := d.GetOk("ec2_tag_set"); ok {
 		input.Ec2TagSet = expandEC2TagSet(v.(*schema.Set).List())
 	}
@@ -599,6 +621,9 @@ func resourceDeploymentGroupRead(ctx context.Context, d *schema.ResourceData, me
 	if err := d.Set("deployment_style", flattenDeploymentStyle(group.DeploymentStyle)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting deployment_style: %s", err)
 	}
+	if err := d.Set("ec2_deployment_options", flattenEC2Options(group.Ec2DeploymentOptions)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting ec2_deployment_options: %s", err)
+	}
 	if err := d.Set("ec2_tag_filter", flattenEC2TagFilters(group.Ec2TagFilters)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting ec2_tag_filter: %s", err)
 	}
@@ -663,6 +688,18 @@ func resourceDeploymentGroupUpdate(ctx context.Context, d *schema.ResourceData, 
 			_, n := d.GetChange("on_premises_instance_tag_filter")
 			onPremFilters := expandTagFilters(n.(*schema.Set).List())
 			input.OnPremisesInstanceTagFilters = onPremFilters
+		}
+
+		if d.HasChange("ec2_deployment_options") {
+			if v := expandEC2Options(d.Get("ec2_deployment_options").([]any)); v != nil {
+				input.Ec2DeploymentOptions = v
+			} else {
+				// Removing the block sends an empty process list, which tells CodeDeploy to suspend no processes.
+				// Leaving Ec2DeploymentOptions out of the request would keep the current setting.
+				input.Ec2DeploymentOptions = &types.EC2DeploymentOptions{
+					AutoScalingGroupProcessesToSuspend: []types.AutoScalingGroupProcess{},
+				}
+			}
 		}
 
 		if d.HasChange("ec2_tag_set") {
@@ -1014,6 +1051,21 @@ func expandDeploymentStyle(list []any) *types.DeploymentStyle {
 	return result
 }
 
+func expandEC2Options(tfList []any) *types.EC2DeploymentOptions {
+	if len(tfList) == 0 || tfList[0] == nil {
+		return nil
+	}
+
+	tfMap := tfList[0].(map[string]any)
+	apiObject := &types.EC2DeploymentOptions{}
+
+	if v, ok := tfMap["auto_scaling_group_processes_to_suspend"].(*schema.Set); ok && v.Len() > 0 {
+		apiObject.AutoScalingGroupProcessesToSuspend = flex.ExpandStringyValueSet[types.AutoScalingGroupProcess](v)
+	}
+
+	return apiObject
+}
+
 func expandLoadBalancerInfo(list []any) *types.LoadBalancerInfo {
 	loadBalancerInfo := &types.LoadBalancerInfo{}
 	if len(list) == 0 || list[0] == nil {
@@ -1289,6 +1341,19 @@ func flattenDeploymentStyle(style *types.DeploymentStyle) []map[string]any {
 	result := make([]map[string]any, 0, 1)
 	result = append(result, item)
 	return result
+}
+
+func flattenEC2Options(apiObject *types.EC2DeploymentOptions) []any {
+	// An empty process list has the same effect as no options, so it is not written to state.
+	if apiObject == nil || len(apiObject.AutoScalingGroupProcessesToSuspend) == 0 {
+		return nil
+	}
+
+	tfMap := map[string]any{
+		"auto_scaling_group_processes_to_suspend": flex.FlattenStringyValueSet(apiObject.AutoScalingGroupProcessesToSuspend),
+	}
+
+	return []any{tfMap}
 }
 
 func flattenLoadBalancerInfo(loadBalancerInfo *types.LoadBalancerInfo) []any {
