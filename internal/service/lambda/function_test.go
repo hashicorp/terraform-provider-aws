@@ -1289,7 +1289,7 @@ func TestAccLambdaFunction_runtimeConfigValidation(t *testing.T) {
 				ExpectError: regexache.MustCompile(`must be a Lambda runtime ARN`),
 			},
 			{
-				Config:      testAccFunctionConfig_runtimeConfigRuntimeARN(rName, "arn:aws:lambda:us-west-2:111122223333:function:"+rName),
+				Config:      testAccFunctionConfig_runtimeConfigRuntimeARN(rName, fmt.Sprintf("arn:%s:lambda:%s:%s:function:%s", acctest.Partition(), acctest.Region(), acctest.Ct12Digit, rName)),
 				ExpectError: regexache.MustCompile(`must be a Lambda runtime ARN`),
 			},
 		},
