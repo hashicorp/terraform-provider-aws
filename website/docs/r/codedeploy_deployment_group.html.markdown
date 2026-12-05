@@ -273,7 +273,7 @@ _Only one `deployment_style` is allowed_.
 
 The `ec2_deployment_options` configuration block supports the following:
 
-* `auto_scaling_group_processes_to_suspend` - (Required) Amazon EC2 Auto Scaling processes that CodeDeploy suspends before it deploys to instances in an Auto Scaling group, and resumes when the deployment succeeds, fails, or is stopped. Valid values are `Terminate`, `AZRebalance`, `InstanceRefresh`, and `ScheduledActions`. Applies only to in-place deployments on the EC2/On-premises compute platform. The service role must be allowed to call `autoscaling:SuspendProcesses` and `autoscaling:ResumeProcesses` on the target Auto Scaling groups.
+* `auto_scaling_group_processes_to_suspend` - (Required) Amazon EC2 Auto Scaling processes that CodeDeploy suspends before it deploys to instances in an Auto Scaling group, and resumes when the deployment succeeds, fails, or is stopped. Valid values are `Terminate`, `AZRebalance`, `InstanceRefresh`, and `ScheduledActions`. The deployment group must use in-place deployments and include at least one Auto Scaling group in `autoscaling_groups`, otherwise CodeDeploy rejects the request. The service role must be allowed to call `autoscaling:SuspendProcesses` and `autoscaling:ResumeProcesses` on the target Auto Scaling groups.
 
 _Only one `ec2_deployment_options` is allowed_. Removing the block sets an empty process list, so CodeDeploy no longer suspends any processes.
 
