@@ -1,0 +1,21 @@
+# Copyright IBM Corp. 2014, 2026
+# SPDX-License-Identifier: MPL-2.0
+
+resource "aws_route53globalresolver_global_resolver" "test" {
+  name    = var.rName
+  regions = [data.aws_region.current.region, var.secondary_region]
+}
+
+data "aws_region" "current" {}
+
+variable "rName" {
+  description = "Name for resource"
+  type        = string
+  nullable    = false
+}
+
+variable "secondary_region" {
+  description = "Secondary region"
+  type        = string
+  nullable    = false
+}
