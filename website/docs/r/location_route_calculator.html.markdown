@@ -23,13 +23,13 @@ resource "aws_location_route_calculator" "example" {
 
 The following arguments are required:
 
-* `calculator_name` - (Required) The name of the route calculator resource.
-* `data_source` - (Required) Specifies the data provider of traffic and road network data.
+* `calculator_name` - (Required) Name of the route calculator resource.
+* `data_source` - (Required) Data provider of traffic and road network data.
 
 The following arguments are optional:
 
+* `description` - (Optional) Optional description for the route calculator resource.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `description` - (Optional) The optional description for the route calculator resource.
 * `tags` - (Optional) Key-value tags for the route calculator. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 
 ## Attribute Reference
@@ -37,9 +37,9 @@ The following arguments are optional:
 This resource exports the following attributes in addition to the arguments above:
 
 * `calculator_arn` - ARN for the Route calculator resource. Use the ARN when you specify a resource across AWS.
-* `create_time` - The timestamp for when the route calculator resource was created in ISO 8601 format.
-* `update_time` - The timestamp for when the route calculator resource was last update in ISO 8601.
-* `tags_all` - A map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
+* `create_time` - Timestamp for when the route calculator resource was created in ISO 8601 format.
+* `tags_all` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
+* `update_time` - Timestamp for when the route calculator resource was last updated in ISO 8601 format.
 
 ## Timeouts
 
