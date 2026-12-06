@@ -3645,6 +3645,39 @@ service "elb" {
   doc_prefix               = ["app_cookie_stickiness_policy", "elb", "lb_cookie_stickiness_policy", "lb_ssl_negotiation_policy", "load_balancer", "proxy_protocol_policy"]
 }
 
+service "elbproxy" {
+  cli_v2_command {
+    aws_cli_v2_command           = "elb-proxy"
+    aws_cli_v2_command_no_dashes = "elbproxy"
+  }
+
+  go_packages {
+    v2_package = "elbproxy"
+  }
+
+  sdk {
+    id            = "ELB Proxy"
+    arn_namespace = "elasticloadbalancing"
+  }
+
+  names {
+    provider_name_upper = "ELBProxy"
+    human_friendly      = "ELB for Envoy"
+  }
+
+  endpoint_info {
+    endpoint_api_call = "ListProxies"
+  }
+
+  resource_prefix {
+    correct = "aws_elbproxy_"
+  }
+
+  provider_package_correct = "elbproxy"
+  doc_prefix               = ["elbproxy_"]
+  brand                    = "AWS"
+}
+
 service "invoicing" {
   sdk {
     id            = "Invoicing"

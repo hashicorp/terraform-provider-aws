@@ -296,6 +296,8 @@ service/elastictranscoder:
   - '((\*|-)\s*`?|(data|resource)\s+"?)aws_elastictranscoder_'
 service/elb:
   - '((\*|-)\s*`?|(data|resource)\s+"?)aws_(app_cookie_stickiness_policy|elb|lb_cookie_stickiness_policy|lb_ssl_negotiation_policy|load_balancer_|proxy_protocol_policy)'
+service/elbproxy:
+  - '((\*|-)\s*`?|(data|resource)\s+"?)aws_elbproxy_'
 service/elbv2:
   - '((\*|-)\s*`?|(data|resource)\s+"?)aws_a?lb(\b|_listener|_target_group|s|_trust_store)'
 service/emr:
