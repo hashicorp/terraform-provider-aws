@@ -37,6 +37,38 @@ resource "aws_route53globalresolver_global_resolver" "example" {
 }
 ```
 
+### Private Access Only
+
+A global resolver without public IP addresses, reached only from an AWS Cloud WAN core network through a core network endpoint. The DNS view depends on the endpoint, so Terraform creates the endpoint first and destroys it last. The core network configuration is shown in [`aws_route53globalresolver_core_network_endpoint`](route53globalresolver_core_network_endpoint.html).
+
+```terraform
+resource "aws_route53globalresolver_global_resolver" "example" {
+  name             = "example"
+  regions          = ["us-east-1", "us-west-2"]
+  public_ip_status = "DISABLED_RELEASED"
+}
+
+resource "aws_route53globalresolver_core_network_endpoint" "example" {
+  global_resolver_id = aws_route53globalresolver_global_resolver.example.id
+  core_network_arn   = aws_networkmanager_core_network.example.arn
+
+  ip_address {
+    ipv4_address = "10.255.0.53"
+    dns_label    = "dns1"
+    region_scope = "ALL"
+  }
+
+  depends_on = [aws_networkmanager_core_network_policy_attachment.example]
+}
+
+resource "aws_route53globalresolver_dns_view" "example" {
+  global_resolver_id = aws_route53globalresolver_global_resolver.example.id
+  name               = "example"
+
+  depends_on = [aws_route53globalresolver_core_network_endpoint.example]
+}
+```
+
 ## Argument Reference
 
 The following arguments are required:
