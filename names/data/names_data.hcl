@@ -3637,12 +3637,12 @@ service "elb" {
   }
 
   resource_prefix {
-    actual  = "aws_(app_cookie_stickiness_policy|elb|lb_cookie_stickiness_policy|lb_ssl_negotiation_policy|load_balancer_|proxy_protocol_policy)"
+    actual  = "aws_(app_cookie_stickiness_policy|elb(\\b|_)|lb_cookie_stickiness_policy|lb_ssl_negotiation_policy|load_balancer_|proxy_protocol_policy)"
     correct = "aws_elb_"
   }
 
   provider_package_correct = "elb"
-  doc_prefix               = ["app_cookie_stickiness_policy", "elb", "lb_cookie_stickiness_policy", "lb_ssl_negotiation_policy", "load_balancer", "proxy_protocol_policy"]
+  doc_prefix               = ["app_cookie_stickiness_policy", "elb\\.", "elb_", "lb_cookie_stickiness_policy", "lb_ssl_negotiation_policy", "load_balancer", "proxy_protocol_policy"]
 }
 
 service "elbproxy" {

@@ -954,7 +954,8 @@ service/elb:
           - any-glob-to-any-file:
               - 'internal/service/elb/**/*'
               - 'website/**/app_cookie_stickiness_policy*'
-              - 'website/**/elb*'
+              - 'website/**/elb\.*'
+              - 'website/**/elb_*'
               - 'website/**/lb_cookie_stickiness_policy*'
               - 'website/**/lb_ssl_negotiation_policy*'
               - 'website/**/load_balancer*'

@@ -295,7 +295,7 @@ service/elasticsearch:
 service/elastictranscoder:
   - '((\*|-)\s*`?|(data|resource)\s+"?)aws_elastictranscoder_'
 service/elb:
-  - '((\*|-)\s*`?|(data|resource)\s+"?)aws_(app_cookie_stickiness_policy|elb|lb_cookie_stickiness_policy|lb_ssl_negotiation_policy|load_balancer_|proxy_protocol_policy)'
+  - '((\*|-)\s*`?|(data|resource)\s+"?)aws_(app_cookie_stickiness_policy|elb(\b|_)|lb_cookie_stickiness_policy|lb_ssl_negotiation_policy|load_balancer_|proxy_protocol_policy)'
 service/elbproxy:
   - '((\*|-)\s*`?|(data|resource)\s+"?)aws_elbproxy_'
 service/elbv2:
