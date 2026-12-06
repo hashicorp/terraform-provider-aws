@@ -883,6 +883,11 @@ func TestWarnShouldBeComputedOnly(t *testing.T) {
 			dataSource: true,
 			config:     map[string]any{"collection_name": "n", names.AttrKMSKeyID: "k"},
 		},
+		"aws_lb_target_group load_balancing_anomaly_mitigation": {
+			typeName:   "aws_lb_target_group",
+			dataSource: true,
+			config:     map[string]any{names.AttrName: "n", "load_balancing_anomaly_mitigation": "on"},
+		},
 	}
 
 	for name, tc := range testCases {
