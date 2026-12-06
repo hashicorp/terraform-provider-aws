@@ -116,6 +116,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
 	"github.com/aws/aws-sdk-go-v2/service/elasticsearchservice"
 	"github.com/aws/aws-sdk-go-v2/service/elastictranscoder"
+	"github.com/aws/aws-sdk-go-v2/service/elbproxy"
 	"github.com/aws/aws-sdk-go-v2/service/emr"
 	"github.com/aws/aws-sdk-go-v2/service/emrcontainers"
 	"github.com/aws/aws-sdk-go-v2/service/emrserverless"
@@ -702,6 +703,10 @@ func (c *AWSClient) EKSClient(ctx context.Context) *eks.Client {
 
 func (c *AWSClient) ELBClient(ctx context.Context) *elasticloadbalancing.Client {
 	return errs.Must(c.client[*elasticloadbalancing.Client](ctx, names.ELB, make(map[string]any)))
+}
+
+func (c *AWSClient) ELBProxyClient(ctx context.Context) *elbproxy.Client {
+	return errs.Must(c.client[*elbproxy.Client](ctx, names.ELBProxy, make(map[string]any)))
 }
 
 func (c *AWSClient) ELBV2Client(ctx context.Context) *elasticloadbalancingv2.Client {
