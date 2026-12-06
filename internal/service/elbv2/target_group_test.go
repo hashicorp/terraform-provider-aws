@@ -142,9 +142,6 @@ func TestAccELBV2TargetGroup_basic(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 				ImportStateVerifyIgnore: []string{
-					"connection_termination",
-					"lambda_multi_value_headers_enabled",
-					"proxy_protocol_v2",
 					"slow_start",
 				},
 			},
@@ -209,9 +206,6 @@ func TestAccELBV2TargetGroup_nameGenerated(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 				ImportStateVerifyIgnore: []string{
-					"connection_termination",
-					"lambda_multi_value_headers_enabled",
-					"proxy_protocol_v2",
 					"slow_start",
 				},
 			},
@@ -244,9 +238,6 @@ func TestAccELBV2TargetGroup_namePrefix(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 				ImportStateVerifyIgnore: []string{
-					"connection_termination",
-					"lambda_multi_value_headers_enabled",
-					"proxy_protocol_v2",
 					"slow_start",
 				},
 			},
@@ -463,9 +454,6 @@ func TestAccELBV2TargetGroup_ipAddressType(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 				ImportStateVerifyIgnore: []string{
-					"connection_termination",
-					"lambda_multi_value_headers_enabled",
-					"proxy_protocol_v2",
 					"slow_start",
 				},
 			},
@@ -1093,9 +1081,6 @@ func TestAccELBV2TargetGroup_Geneve_basic(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 				ImportStateVerifyIgnore: []string{
-					"connection_termination",
-					"lambda_multi_value_headers_enabled",
-					"proxy_protocol_v2",
 					"slow_start",
 				},
 			},
@@ -1209,9 +1194,6 @@ func TestAccELBV2TargetGroup_Geneve_targetFailover(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 				ImportStateVerifyIgnore: []string{
-					"connection_termination",
-					"lambda_multi_value_headers_enabled",
-					"proxy_protocol_v2",
 					"slow_start",
 				},
 			},
@@ -1230,9 +1212,6 @@ func TestAccELBV2TargetGroup_Geneve_targetFailover(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 				ImportStateVerifyIgnore: []string{
-					"connection_termination",
-					"lambda_multi_value_headers_enabled",
-					"proxy_protocol_v2",
 					"slow_start",
 				},
 			},
@@ -2099,9 +2078,7 @@ func TestAccELBV2TargetGroup_ALBAlias_lambda(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 				ImportStateVerifyIgnore: []string{
-					"connection_termination",
 					"deregistration_delay",
-					"proxy_protocol_v2",
 					"slow_start",
 					"load_balancing_algorithm_type",
 				},
@@ -2135,9 +2112,7 @@ func TestAccELBV2TargetGroup_ALBAlias_lambdaMultiValueHeadersEnabled(t *testing.
 				ImportState:       true,
 				ImportStateVerify: true,
 				ImportStateVerifyIgnore: []string{
-					"connection_termination",
 					"deregistration_delay",
-					"proxy_protocol_v2",
 					"slow_start",
 					"load_balancing_algorithm_type",
 				},
