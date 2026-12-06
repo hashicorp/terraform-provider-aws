@@ -174,7 +174,7 @@ func TestValidLoadBalancerHealthCheckTarget(t *testing.T) {
 
 		s := make([]rune, n)
 		for i := range s {
-			s[i] = runes[rand.Intn(len(runes))]
+			s[i] = runes[rand.Intn(len(runes))] //nolint:gosec // Weak RNG OK for tests
 		}
 		return string(s)
 	}
