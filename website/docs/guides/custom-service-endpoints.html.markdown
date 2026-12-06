@@ -192,6 +192,7 @@ provider "aws" {
 |Elasticsearch|`elasticsearch`(or `es` or `elasticsearchservice`)|`AWS_ENDPOINT_URL_ELASTICSEARCH_SERVICE`|`elasticsearch_service`|
 |Elastic Transcoder|`elastictranscoder`|`AWS_ENDPOINT_URL_ELASTIC_TRANSCODER`|`elastic_transcoder`|
 |ELB Classic|`elb`(or `elasticloadbalancing`)|`AWS_ENDPOINT_URL_ELASTIC_LOAD_BALANCING`|`elastic_load_balancing`|
+|ELB for Envoy|`elbproxy`|`AWS_ENDPOINT_URL_ELB_PROXY`|`elb_proxy`|
 |ELB (Elastic Load Balancing)|`elbv2`(or `elasticloadbalancingv2`)|`AWS_ENDPOINT_URL_ELASTIC_LOAD_BALANCING_V2`|`elastic_load_balancing_v2`|
 |EMR|`emr`|`AWS_ENDPOINT_URL_EMR`|`emr`|
 |EMR Containers|`emrcontainers`|`AWS_ENDPOINT_URL_EMR_CONTAINERS`|`emr_containers`|

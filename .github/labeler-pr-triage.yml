@@ -959,6 +959,12 @@ service/elb:
               - 'website/**/lb_ssl_negotiation_policy*'
               - 'website/**/load_balancer*'
               - 'website/**/proxy_protocol_policy*'
+service/elbproxy:
+  - any:
+      - changed-files:
+          - any-glob-to-any-file:
+              - 'internal/service/elbproxy/**/*'
+              - 'website/**/elbproxy_*'
 service/elbv2:
   - any:
       - changed-files:

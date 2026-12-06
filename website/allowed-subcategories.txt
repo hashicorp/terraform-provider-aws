@@ -114,6 +114,7 @@ EFS (Elastic File System)
 EKS (Elastic Kubernetes)
 ELB (Elastic Load Balancing)
 ELB Classic
+ELB for Envoy
 EMR
 EMR Containers
 EMR Serverless
