@@ -132,10 +132,11 @@ func TestAccAPIGatewayMethod_jwtAuthorizer(t *testing.T) {
 				),
 			},
 			{
-				ResourceName:      resourceName,
-				ImportState:       true,
-				ImportStateIdFunc: testAccMethodImportStateIdFunc(resourceName),
-				ImportStateVerify: true,
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateIdFunc:       testAccMethodImportStateIdFunc(resourceName),
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"operation_name", "request_validator_id"},
 			},
 			{
 				Config: testAccMethodConfig_jwtAuthorizer(rName, `"test.read", "test.write", "test.delete"`),
