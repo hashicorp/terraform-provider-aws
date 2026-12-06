@@ -30,7 +30,6 @@ var (
 	FindConnectAttachmentByID                               = findConnectAttachmentByID
 	FindConnectionByTwoPartKey                              = findConnectionByTwoPartKey
 	FindConnectPeerByID                                     = findConnectPeerByID
-	FindCoreNetworkByID                                     = findCoreNetworkByID
 	FindCoreNetworkPolicyByTwoPartKey                       = findCoreNetworkPolicyByTwoPartKey
 	FindCustomerGatewayAssociationByTwoPartKey              = findCustomerGatewayAssociationByTwoPartKey
 	FindDeviceByTwoPartKey                                  = findDeviceByTwoPartKey
