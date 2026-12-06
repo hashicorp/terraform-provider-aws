@@ -1,0 +1,48 @@
+// Copyright IBM Corp. 2014, 2026
+// SPDX-License-Identifier: MPL-2.0
+
+package route53globalresolver_test
+
+import (
+	"context"
+	"testing"
+
+	"github.com/aws/aws-sdk-go-v2/service/route53globalresolver"
+	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
+)
+
+// Global resolvers are limited to 2 per account by default.
+func TestAccRoute53GlobalResolver_serial(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]map[string]func(t *testing.T){
+		"GlobalResolver": {
+			acctest.CtBasic:                          testAccGlobalResolver_basic,
+			acctest.CtDisappears:                     testAccGlobalResolver_disappears,
+			"update":                                 testAccGlobalResolver_update,
+			"ipAddressType":                          testAccGlobalResolver_ipAddressType,
+			"publicIPStatus":                         testAccGlobalResolver_publicIPStatus,
+			"publicIPStatusDisabledReservedOnCreate": testAccGlobalResolver_publicIPStatusDisabledReservedOnCreate,
+			"observabilityRegion":                    testAccGlobalResolver_observabilityRegion,
+			"regions":                                testAccGlobalResolver_regions,
+			"Identity":                               testAccRoute53GlobalResolverGlobalResolver_identitySerial,
+			"Tags":                                   testAccRoute53GlobalResolverGlobalResolver_tagsSerial,
+		},
+	}
+
+	acctest.RunSerialTests2Levels(t, testCases, 0)
+}
+
+func testAccPreCheck(ctx context.Context, t *testing.T) {
+	conn := acctest.ProviderMeta(ctx, t).Route53GlobalResolverClient(ctx)
+
+	var input route53globalresolver.ListGlobalResolversInput
+	_, err := conn.ListGlobalResolvers(ctx, &input)
+
+	if acctest.PreCheckSkipError(err) {
+		t.Skipf("skipping acceptance testing: %s", err)
+	}
+	if err != nil {
+		t.Fatalf("unexpected PreCheck error: %s", err)
+	}
+}
