@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-07T01:31:04.520777+05:30
+custom:
+    Body: Fixes `null -> false` plan diff on `proxy_protocol_v2` and `lambda_multi_value_headers_enabled` after import
+    Impact: resource/aws_lb_target_group
+    PullRequest: ""
