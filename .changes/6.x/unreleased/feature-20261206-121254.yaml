@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-06T12:12:54.939009+01:00
+custom:
+    Name: aws_networkmanager_attachments
+    NewType: New Data Source
+    PullRequest: "50776"
