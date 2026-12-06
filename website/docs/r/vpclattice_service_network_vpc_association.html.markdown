@@ -34,7 +34,7 @@ This resource supports the following arguments:
 * `tags` - (Optional) Key-value mapping of resource tags. If configured with a provider [`default_tags` configuration block](/docs/providers/aws/index.html#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 * `vpc_identifier` - (Required) ID of the VPC.
 
-~> **NOTE:** Since November 17, 2026, VPC Lattice supports updating `private_dns_enabled` and `dns_options` in place. The new settings apply only to [service network resource associations](/docs/providers/aws/r/vpclattice_service_network_resource_association.html) created after this date. Existing resource associations created before this date keep their previous DNS records regardless of the in-place update. To apply the new settings, the resource association must be re-created, which briefly interrupts access to that resource configuration from every VPC connected to the service network.
+~> **NOTE:** When `private_dns_enabled` or `dns_options` is updated in place, the new settings apply only to resource configurations connected to the service network after the update. Resource configurations that are already connected keep their existing DNS records until they are reconnected, either by re-creating this VPC association or by the service network owner removing and re-adding the resource configuration (re-creating the [service network resource association](/docs/providers/aws/r/vpclattice_service_network_resource_association.html)). Re-creating the resource association briefly interrupts access to that resource configuration from every VPC connected to the service network.
 
 ### `dns_options` Block
 
