@@ -17,8 +17,32 @@ import (
 )
 
 func RegisterSweepers() {
+	awsv2.Register("aws_route53globalresolver_core_network_endpoint", sweepCoreNetworkEndpoints, "aws_route53globalresolver_dns_view")
 	awsv2.Register("aws_route53globalresolver_dns_view", sweepDNSViews)
-	awsv2.Register("aws_route53globalresolver_global_resolver", sweepGlobalResolvers, "aws_route53globalresolver_dns_view")
+	awsv2.Register("aws_route53globalresolver_global_resolver", sweepGlobalResolvers, "aws_route53globalresolver_core_network_endpoint", "aws_route53globalresolver_dns_view")
+}
+
+func sweepCoreNetworkEndpoints(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.Route53GlobalResolverClient(ctx)
+	var input route53globalresolver.ListCoreNetworkEndpointsInput
+	var sweepResources []sweep.Sweepable
+
+	pages := route53globalresolver.NewListCoreNetworkEndpointsPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if err != nil {
+			return nil, smarterr.NewError(err)
+		}
+
+		for _, v := range page.CoreNetworkEndpoints {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newCoreNetworkEndpointResource, client,
+				framework.NewAttribute(names.AttrID, aws.ToString(v.Id)),
+				framework.NewAttribute("core_network_arn", aws.ToString(v.CoreNetworkArn)),
+			))
+		}
+	}
+
+	return sweepResources, nil
 }
 
 func sweepDNSViews(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
