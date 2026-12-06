@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-02T09:35:50.419436+11:00
+custom:
+    Name: aws_cloudwatch_log_account_policy
+    NewType: New List Resource
+    PullRequest: "50873"
