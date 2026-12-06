@@ -31,6 +31,7 @@ var (
 
 	ValidName                  = validName
 	ValidNamePrefix            = validNamePrefix
+	ValidSANURIFilterValue     = validateSANURIFilterValue
 	ValidTargetGroupName       = validTargetGroupName
 	ValidTargetGroupNamePrefix = validTargetGroupNamePrefix
 )

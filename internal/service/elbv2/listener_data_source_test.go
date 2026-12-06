@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"testing"
 
+	awstypes "github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -49,6 +50,41 @@ func TestAccELBV2ListenerDataSource_basic(t *testing.T) {
 					resource.TestCheckResourceAttrPair(dataSourceName2, names.AttrProtocol, dataSource1Name, names.AttrProtocol),
 					resource.TestCheckResourceAttrPair(dataSourceName2, "ssl_policy", dataSource1Name, "ssl_policy"),
 					resource.TestCheckResourceAttrPair(dataSourceName2, acctest.CtTagsPercent, dataSource1Name, acctest.CtTagsPercent),
+				),
+			},
+		},
+	})
+}
+
+func TestAccELBV2ListenerDataSource_mutualAuthenticationNetwork(t *testing.T) {
+	ctx := acctest.Context(t)
+	key := acctest.TLSRSAPrivateKeyPEM(t, 2048)
+	resourceName := "aws_lb_listener.test"
+	dataSourceName := "data.aws_lb_listener.test"
+	certificate := acctest.TLSRSAX509SelfSignedCertificatePEM(t, key, "example.com")
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.ELBV2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccListenerDataSourceConfig_mutualAuthenticationNetwork(rName, key, certificate),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttrPair(dataSourceName, "mutual_authentication.#", resourceName, "mutual_authentication.#"),
+					resource.TestCheckResourceAttrPair(dataSourceName, "mutual_authentication.0.mode", resourceName, "mutual_authentication.0.mode"),
+					resource.TestCheckResourceAttrPair(dataSourceName, "mutual_authentication.0.client_certificate_identity_filter.#", resourceName, "mutual_authentication.0.client_certificate_identity_filter.#"),
+					resource.TestCheckTypeSetElemNestedAttrs(dataSourceName, "mutual_authentication.0.client_certificate_identity_filter.*", map[string]string{
+						names.AttrAction: "accept",
+						names.AttrField:  "san-uri",
+						"match_type":     string(awstypes.ClientCertificateIdentityFilterMatchTypePrefix),
+						names.AttrValue:  "spiffe://example.com/",
+					}),
 				),
 			},
 		},
@@ -136,6 +172,21 @@ data "aws_alb_listener" "from_lb_and_port" {
 
 func testAccListenerDataSourceConfig_mutualAuthentication(rName, key, certificate string) string {
 	return acctest.ConfigCompose(testAccListenerConfig_mutualAuthentication(rName, key, certificate), `
+data "aws_lb_listener" "test" {
+  arn = aws_lb_listener.test.arn
+}
+`)
+}
+
+func testAccListenerDataSourceConfig_mutualAuthenticationNetwork(rName, key, certificate string) string {
+	return acctest.ConfigCompose(testAccListenerConfig_mutualAuthenticationNetwork(rName, key, certificate, `
+    client_certificate_identity_filter {
+      action     = "accept"
+      field      = "san-uri"
+      match_type = "prefix"
+      value      = "spiffe://example.com/"
+    }
+`), `
 data "aws_lb_listener" "test" {
   arn = aws_lb_listener.test.arn
 }
