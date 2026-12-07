@@ -111,3 +111,22 @@ This resource exports the following attributes in addition to the arguments abov
 * `create` - (Default `5m`)
 * `update` - (Default `5m`)
 * `delete` - (Default `5m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appfabric:GetIngestionDestination`
+- `appfabric:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appfabric:CreateIngestionDestination`
+- `appfabric:DeleteIngestionDestination`
+- `appfabric:GetIngestionDestination`
+- `appfabric:ListTagsForResource`
+- `appfabric:TagResource`
+- `appfabric:UntagResource`
+- `appfabric:UpdateIngestionDestination`
