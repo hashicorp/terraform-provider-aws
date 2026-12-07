@@ -57,3 +57,22 @@ Using `terraform import`, import `aws_location_tracker` resources using the trac
 ```console
 % terraform import aws_location_tracker.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `geo:DescribeTracker`
+- `geo:ListTagsForResource`
+
+### Write (`apply`)
+
+- `geo:CreateTracker`
+- `geo:DeleteTracker`
+- `geo:DescribeTracker`
+- `geo:ListTagsForResource`
+- `geo:TagResource`
+- `geo:UntagResource`
+- `geo:UpdateTracker`

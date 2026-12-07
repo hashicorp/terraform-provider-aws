@@ -36,3 +36,11 @@ This data source exports the following attributes in addition to the arguments a
 * `map_arn` - ARN for the map resource.
 * `tags` - Key-value map of resource tags for the map.
 * `update_time` - Timestamp for when the map resource was last updated in ISO 8601 format.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `geo:DescribeMap`

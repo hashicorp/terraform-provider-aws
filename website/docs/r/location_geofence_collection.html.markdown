@@ -63,3 +63,22 @@ Using `terraform import`, import Location Geofence Collection using the `collect
 ```console
 % terraform import aws_location_geofence_collection.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `geo:DescribeGeofenceCollection`
+- `geo:ListTagsForResource`
+
+### Write (`apply`)
+
+- `geo:CreateGeofenceCollection`
+- `geo:DeleteGeofenceCollection`
+- `geo:DescribeGeofenceCollection`
+- `geo:ListTagsForResource`
+- `geo:TagResource`
+- `geo:UntagResource`
+- `geo:UpdateGeofenceCollection`
