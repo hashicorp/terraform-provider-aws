@@ -544,6 +544,46 @@ func TestAccELBProxyProxy_certificateARNs(t *testing.T) {
 	})
 }
 
+func TestAccELBProxyProxy_wafWebACLAssociation(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v elbproxy.GetProxyOutput
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	proxyResourceName := "aws_elbproxy_proxy.test"
+	resourceName := "aws_wafv2_web_acl_association.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ELBProxyServiceID, names.WAFV2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckProxyDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccProxyConfig_wafWebACLAssociation(rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckProxyExists(ctx, t, proxyResourceName, &v),
+				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.CompareValuePairs(resourceName, tfjsonpath.New(names.AttrResourceARN), proxyResourceName, tfjsonpath.New(names.AttrARN), compare.ValuesSame()),
+					statecheck.CompareValuePairs(resourceName, tfjsonpath.New("web_acl_arn"), "aws_wafv2_web_acl.test", tfjsonpath.New(names.AttrARN), compare.ValuesSame()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
 func testAccCheckProxyDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		for _, rs := range s.RootModule().Resources {
@@ -964,4 +1004,28 @@ resource "aws_acm_certificate" "test" {
   private_key      = local.certificates[count.index].key
 }
 `, acctest.TLSPEMEscapeNewlines(certificate1), acctest.TLSPEMEscapeNewlines(key1), acctest.TLSPEMEscapeNewlines(certificate2), acctest.TLSPEMEscapeNewlines(key2)))
+}
+
+func testAccProxyConfig_wafWebACLAssociation(rName string) string {
+	return acctest.ConfigCompose(testAccProxyConfig_basic(rName), fmt.Sprintf(`
+resource "aws_wafv2_web_acl" "test" {
+  name  = %[1]q
+  scope = "REGIONAL"
+
+  default_action {
+    allow {}
+  }
+
+  visibility_config {
+    cloudwatch_metrics_enabled = false
+    metric_name                = %[1]q
+    sampled_requests_enabled   = false
+  }
+}
+
+resource "aws_wafv2_web_acl_association" "test" {
+  resource_arn = aws_elbproxy_proxy.test.arn
+  web_acl_arn  = aws_wafv2_web_acl.test.arn
+}
+`, rName))
 }
