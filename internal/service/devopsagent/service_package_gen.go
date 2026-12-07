@@ -67,6 +67,20 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 				ImportID:      assetFileImportID{},
 			},
 		},
+		{
+			Factory:  newAssociationResource,
+			TypeName: "aws_devopsagent_association",
+			Name:     "Association",
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalParameterizedIdentity([]inttypes.IdentityAttribute{
+				inttypes.StringIdentityAttribute("agent_space_id", true),
+				inttypes.StringIdentityAttribute(names.AttrAssociationID, true),
+			}),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+				ImportID:      associationImportID{},
+			},
+		},
 	}
 }
 
