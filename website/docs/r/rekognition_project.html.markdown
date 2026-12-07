@@ -101,3 +101,21 @@ Using `terraform import`, import Rekognition Project using the `name`. For examp
 ```console
 % terraform import aws_rekognition_project.example project-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rekognition:DescribeProjects`
+- `rekognition:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rekognition:CreateProject`
+- `rekognition:DeleteProject`
+- `rekognition:DescribeProjects`
+- `rekognition:ListTagsForResource`
+- `rekognition:TagResource`
+- `rekognition:UntagResource`
