@@ -88,3 +88,23 @@ Using `terraform import`, import Transcribe Vocabulary using the `vocabulary_nam
 ```console
 % terraform import aws_transcribe_vocabulary.example example-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `transcribe:GetVocabulary`
+- `transcribe:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `transcribe:CreateVocabulary`
+- `transcribe:DeleteVocabulary`
+- `transcribe:GetVocabulary`
+- `transcribe:ListTagsForResource`
+- `transcribe:TagResource`
+- `transcribe:UntagResource`
+- `transcribe:UpdateVocabulary`

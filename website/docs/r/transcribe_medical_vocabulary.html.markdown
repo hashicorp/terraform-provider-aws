@@ -87,3 +87,22 @@ Using `terraform import`, import Transcribe MedicalVocabulary using the `vocabul
 ```console
 % terraform import aws_transcribe_medical_vocabulary.example example-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `transcribe:GetMedicalVocabulary`
+- `transcribe:ListTagsForResource`
+
+### Write (`apply`)
+
+- `transcribe:CreateMedicalVocabulary`
+- `transcribe:DeleteMedicalVocabulary`
+- `transcribe:GetMedicalVocabulary`
+- `transcribe:ListTagsForResource`
+- `transcribe:TagResource`
+- `transcribe:UntagResource`
+- `transcribe:UpdateMedicalVocabulary`
