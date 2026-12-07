@@ -49,3 +49,12 @@ This data source exports the following attributes in addition to the arguments a
 
 * `bucket` - Name of the S3 bucket that contains the file.
 * `key` - Name of the file.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kendra:DescribeFaq`
+- `kendra:ListTagsForResource`

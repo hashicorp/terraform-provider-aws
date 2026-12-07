@@ -108,3 +108,19 @@ Using `terraform import`, import Kendra Experience using the unique identifiers 
 ```console
 % terraform import aws_kendra_experience.example 1045d08d-66ef-4882-b3ed-dfb7df183e90/b34dfdf7-1f2b-4704-9581-79e00296845f
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kendra:DescribeExperience`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `kendra:CreateExperience`
+- `kendra:DeleteExperience`
+- `kendra:DescribeExperience`
+- `kendra:UpdateExperience`
