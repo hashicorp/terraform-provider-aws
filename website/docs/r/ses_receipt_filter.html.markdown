@@ -52,3 +52,17 @@ Using `terraform import`, import SES Receipt Filter using their `name`. For exam
 ```console
 % terraform import aws_ses_receipt_filter.test some-filter
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:ListReceiptFilters`
+
+### Write (`apply`)
+
+- `ses:CreateReceiptFilter`
+- `ses:DeleteReceiptFilter`
+- `ses:ListReceiptFilters`

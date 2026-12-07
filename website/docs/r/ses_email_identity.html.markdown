@@ -47,3 +47,17 @@ Using `terraform import`, import SES email identities using the email address. F
 ```console
 % terraform import aws_ses_email_identity.example email@example.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetIdentityVerificationAttributes`
+
+### Write (`apply`)
+
+- `ses:DeleteIdentity`
+- `ses:GetIdentityVerificationAttributes`
+- `ses:VerifyEmailIdentity`

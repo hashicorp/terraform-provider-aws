@@ -62,3 +62,16 @@ Using `terraform import`, import DKIM tokens using the `domain` attribute. For e
 ```console
 % terraform import aws_ses_domain_dkim.example example.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetIdentityDkimAttributes`
+
+### Write (`apply`)
+
+- `ses:GetIdentityDkimAttributes`
+- `ses:VerifyDomainDkim`
