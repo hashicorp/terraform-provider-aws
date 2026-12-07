@@ -33,3 +33,12 @@ This data source exports the following attributes in addition to the arguments a
 * `name` - Same as `id`.
 * `status` - Status of the queue.
 * `tags` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `mediaconvert:GetQueue`
+- `mediaconvert:ListTagsForResource`
