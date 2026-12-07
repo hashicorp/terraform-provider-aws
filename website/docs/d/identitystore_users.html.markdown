@@ -72,3 +72,13 @@ This data source exports the following attributes in addition to the arguments a
     * `user_name` - User's user name value.
     * `user_status` - Current status of the user account.
     * `user_type` - User type.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `identitystore:ListUsers`
+- `sso-directory:ListUsers`
+- `sso-directory:SearchUsers`

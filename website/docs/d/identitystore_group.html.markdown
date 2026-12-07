@@ -78,3 +78,15 @@ This data source exports the following attributes in addition to the arguments a
 * `external_ids` - List of identifiers issued to this resource by an external identity provider.
     * `id` - The identifier issued to this resource by an external identity provider.
     * `issuer` - The issuer for an external identifier.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `identitystore:DescribeGroup`
+- `identitystore:GetGroupId`
+- `sso-directory:DescribeGroup`
+- `sso-directory:DescribeGroups`
+- `sso-directory:GetGroupId`

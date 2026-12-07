@@ -126,3 +126,28 @@ Using `terraform import`, import an Identity Store User using the combination `i
 ```console
 % terraform import aws_identitystore_user.example d-9c6705e95c/065212b4-9061-703b-5876-13a517ae2a7c
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `identitystore:DescribeUser`
+- `sso-directory:DescribeUser`
+- `sso-directory:DescribeUsers`
+
+### Write (`apply`)
+
+- `identitystore:CreateUser`
+- `identitystore:DeleteUser`
+- `identitystore:DescribeUser`
+- `identitystore:UpdateUser`
+- `sso-directory:CreateUser`
+- `sso-directory:DeleteUser`
+- `sso-directory:DescribeUser`
+- `sso-directory:DescribeUsers`
+- `sso-directory:DisableUser`
+- `sso-directory:EnableUser`
+- `sso-directory:UpdateUser`
+- `sso-directory:UpdateUserName`
