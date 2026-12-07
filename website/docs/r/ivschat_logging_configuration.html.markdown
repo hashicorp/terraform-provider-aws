@@ -167,3 +167,22 @@ Using `terraform import`, import IVS (Interactive Video) Chat Logging Configurat
 ```console
 % terraform import aws_ivschat_logging_configuration.example arn:aws:ivschat:us-west-2:326937407773:logging-configuration/MMUQc8wcqZmC
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ivschat:GetLoggingConfiguration`
+- `ivschat:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ivschat:CreateLoggingConfiguration`
+- `ivschat:DeleteLoggingConfiguration`
+- `ivschat:GetLoggingConfiguration`
+- `ivschat:ListTagsForResource`
+- `ivschat:TagResource`
+- `ivschat:UntagResource`
+- `ivschat:UpdateLoggingConfiguration`
