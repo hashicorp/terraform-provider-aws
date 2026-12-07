@@ -54,3 +54,16 @@ Using `terraform import`, import `aws_dynamodb_contributor_insights` using the f
 ```console
 % terraform import aws_dynamodb_contributor_insights.test name:ExampleTableName/index:ExampleIndexName/123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dynamodb:DescribeContributorInsights`
+
+### Write (`apply`)
+
+- `dynamodb:DescribeContributorInsights`
+- `dynamodb:UpdateContributorInsights`

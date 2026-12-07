@@ -109,3 +109,41 @@ Using `terraform import`, import DynamoDB table replicas using the `table-name:m
 ```console
 % terraform import aws_dynamodb_table_replica.example TestTable:us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dynamodb:DescribeContinuousBackups`
+- `dynamodb:DescribeTable`
+- `dynamodb:ListTagsOfResource`
+- `dynamodb:ReadDataForReplication`
+- `dynamodb:ReplicateSettings`
+- `kms:DescribeKey`
+
+### Write (`apply`)
+
+- `dynamodb:BatchWriteItem`
+- `dynamodb:CreateGlobalTableWitness`
+- `dynamodb:CreateTable`
+- `dynamodb:CreateTableReplica`
+- `dynamodb:DeleteGlobalTableWitness`
+- `dynamodb:DeleteItem`
+- `dynamodb:DescribeContinuousBackups`
+- `dynamodb:DescribeTable`
+- `dynamodb:GetItem`
+- `dynamodb:ListTagsOfResource`
+- `dynamodb:PutItem`
+- `dynamodb:Query`
+- `dynamodb:ReadDataForReplication`
+- `dynamodb:ReplicateSettings`
+- `dynamodb:Scan`
+- `dynamodb:TagResource`
+- `dynamodb:UntagResource`
+- `dynamodb:UpdateContinuousBackups`
+- `dynamodb:UpdateItem`
+- `dynamodb:UpdateTable`
+- `dynamodb:WriteDataForReplication`
+- `kms:DescribeKey`

@@ -69,3 +69,17 @@ Using `terraform import`, import DynamoDB Kinesis Streaming Destinations using t
 ```console
 % terraform import aws_dynamodb_kinesis_streaming_destination.example example,arn:aws:kinesis:us-east-1:111122223333:exampleStreamName
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dynamodb:DescribeKinesisStreamingDestination`
+
+### Write (`apply`)
+
+- `dynamodb:DescribeKinesisStreamingDestination`
+- `dynamodb:DisableKinesisStreamingDestination`
+- `dynamodb:EnableKinesisStreamingDestination`

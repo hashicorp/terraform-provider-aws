@@ -48,3 +48,11 @@ This data source exports the following attributes in addition to the arguments a
 * `table_arn` - ARN associated with the table.
 * `table_id` - Unique identifier for the table.
 * `table_name` - Name of the table.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `dynamodb:ListBackups`
