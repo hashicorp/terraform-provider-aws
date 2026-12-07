@@ -110,3 +110,22 @@ Using `terraform import`, import DevOps Agent Space using the `agent_space_id`. 
 ```console
 % terraform import aws_devopsagent_agent_space.example 08975e27-f587-49ca-b7b8-2e1019783803
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aidevops:GetAgentSpace`
+- `aidevops:ListTagsForResource`
+
+### Write (`apply`)
+
+- `aidevops:CreateAgentSpace`
+- `aidevops:DeleteAgentSpace`
+- `aidevops:GetAgentSpace`
+- `aidevops:ListTagsForResource`
+- `aidevops:TagResource`
+- `aidevops:UntagResource`
+- `aidevops:UpdateAgentSpace`
