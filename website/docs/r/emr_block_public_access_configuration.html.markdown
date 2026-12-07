@@ -105,3 +105,16 @@ Using `terraform import`, import the current EMR Block Public Access Configurati
 ```console
 % terraform import aws_emr_block_public_access_configuration.example current
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticmapreduce:GetBlockPublicAccessConfiguration`
+
+### Write (`apply`)
+
+- `elasticmapreduce:GetBlockPublicAccessConfiguration`
+- `elasticmapreduce:PutBlockPublicAccessConfiguration`

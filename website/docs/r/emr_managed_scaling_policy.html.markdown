@@ -77,3 +77,17 @@ Using `terraform import`, import EMR Managed Scaling Policies using the EMR Clus
 ```console
 % terraform import aws_emr_managed_scaling_policy.example j-123456ABCDEF
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticmapreduce:GetManagedScalingPolicy`
+
+### Write (`apply`)
+
+- `elasticmapreduce:GetManagedScalingPolicy`
+- `elasticmapreduce:PutManagedScalingPolicy`
+- `elasticmapreduce:RemoveManagedScalingPolicy`

@@ -142,3 +142,17 @@ Using `terraform import`, import EMR Instance Fleet using the EMR Cluster identi
 ```console
 % terraform import aws_emr_instance_fleet.example j-123456ABCDEF/if-15EK4O09RZLNR
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticmapreduce:ListInstanceFleets`
+
+### Write (`apply`)
+
+- `elasticmapreduce:AddInstanceFleet`
+- `elasticmapreduce:ListInstanceFleets`
+- `elasticmapreduce:ModifyInstanceFleet`
