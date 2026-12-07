@@ -76,3 +76,11 @@ This data source exports the following attributes in addition to the arguments a
         * `data_type` - The data type of the SSM parameter.
 * `name` - Name of the distribution configuration.
 * `tags` - Key-value map of resource tags for the distribution configuration.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `imagebuilder:GetDistributionConfiguration`
