@@ -74,3 +74,19 @@ Using `terraform import`, import WAF Regex Match Set using their ID. For example
 ```console
 % terraform import aws_waf_regex_match_set.example a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf:GetRegexMatchSet`
+
+### Write (`apply`)
+
+- `waf:CreateRegexMatchSet`
+- `waf:DeleteRegexMatchSet`
+- `waf:GetChangeToken`
+- `waf:GetRegexMatchSet`
+- `waf:UpdateRegexMatchSet`

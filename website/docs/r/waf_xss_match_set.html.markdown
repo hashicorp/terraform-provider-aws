@@ -74,3 +74,19 @@ Using `terraform import`, import WAF XSS Match Set using their ID. For example:
 ```console
 % terraform import aws_waf_xss_match_set.example a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf:GetXssMatchSet`
+
+### Write (`apply`)
+
+- `waf:CreateXssMatchSet`
+- `waf:DeleteXssMatchSet`
+- `waf:GetChangeToken`
+- `waf:GetXssMatchSet`
+- `waf:UpdateXssMatchSet`

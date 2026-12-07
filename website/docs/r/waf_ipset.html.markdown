@@ -63,3 +63,19 @@ Using `terraform import`, import WAF IPSets using their ID. For example:
 ```console
 % terraform import aws_waf_ipset.example a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf:GetIPSet`
+
+### Write (`apply`)
+
+- `waf:CreateIPSet`
+- `waf:DeleteIPSet`
+- `waf:GetChangeToken`
+- `waf:GetIPSet`
+- `waf:UpdateIPSet`

@@ -157,3 +157,27 @@ Using `terraform import`, import WAF Web ACL using the `id`. For example:
 ```console
 % terraform import aws_waf_web_acl.main 0c8e583e-18f3-4c13-9e2a-67c4805d2f94
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf:GetLoggingConfiguration`
+- `waf:GetWebACL`
+- `waf:ListTagsForResource`
+
+### Write (`apply`)
+
+- `waf:CreateWebACL`
+- `waf:DeleteLoggingConfiguration`
+- `waf:DeleteWebACL`
+- `waf:GetChangeToken`
+- `waf:GetLoggingConfiguration`
+- `waf:GetWebACL`
+- `waf:ListTagsForResource`
+- `waf:PutLoggingConfiguration`
+- `waf:TagResource`
+- `waf:UntagResource`
+- `waf:UpdateWebACL`

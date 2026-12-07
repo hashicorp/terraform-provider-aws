@@ -76,3 +76,23 @@ Using `terraform import`, import WAF rules using the ID. For example:
 ```console
 % terraform import aws_waf_rule.example a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf:GetRule`
+- `waf:ListTagsForResource`
+
+### Write (`apply`)
+
+- `waf:CreateRule`
+- `waf:DeleteRule`
+- `waf:GetChangeToken`
+- `waf:GetRule`
+- `waf:ListTagsForResource`
+- `waf:TagResource`
+- `waf:UntagResource`
+- `waf:UpdateRule`
