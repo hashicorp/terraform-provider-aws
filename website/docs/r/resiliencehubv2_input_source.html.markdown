@@ -184,3 +184,17 @@ Using `terraform import`, import Resilience Hub V2 Input Source using the `servi
 ```console
 % terraform import aws_resiliencehubv2_input_source.example arn:aws:resiliencehub:us-west-2:123456789012:service/example-service:abc123,12345678-1234-1234-1234-123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `resiliencehub:ListInputSources`
+
+### Write (`apply`)
+
+- `resiliencehub:CreateInputSource`
+- `resiliencehub:DeleteInputSource`
+- `resiliencehub:ListInputSources`

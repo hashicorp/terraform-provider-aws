@@ -160,3 +160,23 @@ Using `terraform import`, import Resilience Hub V2 Service using the `arn`. For 
 ```console
 % terraform import aws_resiliencehubv2_service.example arn:aws:resiliencehub:us-west-2:123456789012:service/example-service:abc123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `resiliencehub:GetService`
+- `resiliencehub:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `resiliencehub:CreateService`
+- `resiliencehub:DeleteService`
+- `resiliencehub:GetService`
+- `resiliencehub:ListTagsForResource`
+- `resiliencehub:TagResource`
+- `resiliencehub:UntagResource`
+- `resiliencehub:UpdateService`
