@@ -629,6 +629,7 @@ var requestBodySchema = sync.OnceValue(func() *schema.Schema {
 				"app_runner_service":       requestBodyAssociatedResourceTypeSchema(),
 				"cloudfront":               requestBodyAssociatedResourceTypeSchema(),
 				"cognito_user_pool":        requestBodyAssociatedResourceTypeSchema(),
+				"elb_proxy":                requestBodyAssociatedResourceTypeSchema(),
 				"verified_access_instance": requestBodyAssociatedResourceTypeSchema(),
 			},
 		},
