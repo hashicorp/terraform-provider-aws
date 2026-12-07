@@ -85,3 +85,18 @@ Using `terraform import`, import Subscription Filters using `log_group_name` and
 ```console
 % terraform import aws_cloudwatch_log_subscription_filter.example example-group|example-filter
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:DescribeSubscriptionFilters`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `logs:DeleteSubscriptionFilter`
+- `logs:DescribeSubscriptionFilters`
+- `logs:PutSubscriptionFilter`

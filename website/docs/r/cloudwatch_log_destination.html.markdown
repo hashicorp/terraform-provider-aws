@@ -79,3 +79,22 @@ Using `terraform import`, import Destinations using `name`. For example:
 ```console
 % terraform import aws_cloudwatch_log_destination.test_destination test_destination
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:DescribeDestinations`
+- `logs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `logs:DeleteDestination`
+- `logs:DescribeDestinations`
+- `logs:ListTagsForResource`
+- `logs:PutDestination`
+- `logs:TagResource`
+- `logs:UntagResource`

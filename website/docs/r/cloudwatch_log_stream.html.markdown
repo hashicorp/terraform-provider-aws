@@ -81,3 +81,17 @@ Using `terraform import`, import Log Streams using `log_group_name` and `name` s
 ```console
 % terraform import aws_cloudwatch_log_stream.example example-group:example-stream
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:DescribeLogStreams`
+
+### Write (`apply`)
+
+- `logs:CreateLogStream`
+- `logs:DeleteLogStream`
+- `logs:DescribeLogStreams`

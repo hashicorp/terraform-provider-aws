@@ -81,3 +81,17 @@ Using `terraform import`, import Index Policies using `log_group_name`. For exam
 ```console
 % terraform import aws_cloudwatch_log_index_policy.example /aws/log/group/name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:DescribeIndexPolicies`
+
+### Write (`apply`)
+
+- `logs:DeleteIndexPolicy`
+- `logs:DescribeIndexPolicies`
+- `logs:PutIndexPolicy`

@@ -82,3 +82,21 @@ Using `terraform import`, import Delivery Sources using `name`. For example:
 ```console
 % terraform import aws_cloudwatch_log_delivery_source.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:GetDeliverySource`
+- `logs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `logs:DeleteDeliverySource`
+- `logs:GetDeliverySource`
+- `logs:ListTagsForResource`
+- `logs:PutDeliverySource`
+- `logs:TagResource`
+- `logs:UntagResource`
