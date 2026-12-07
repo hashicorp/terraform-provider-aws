@@ -80,3 +80,17 @@ Using `terraform import`, import MediaStore Container Policy using the MediaStor
 ```console
 % terraform import aws_media_store_container_policy.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mediastore:GetContainerPolicy`
+
+### Write (`apply`)
+
+- `mediastore:DeleteContainerPolicy`
+- `mediastore:GetContainerPolicy`
+- `mediastore:PutContainerPolicy`

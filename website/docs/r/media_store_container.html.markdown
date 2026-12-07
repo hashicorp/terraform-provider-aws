@@ -52,3 +52,21 @@ Using `terraform import`, import MediaStore Container using the MediaStore Conta
 ```console
 % terraform import aws_media_store_container.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mediastore:DescribeContainer`
+- `mediastore:ListTagsForResource`
+
+### Write (`apply`)
+
+- `mediastore:CreateContainer`
+- `mediastore:DeleteContainer`
+- `mediastore:DescribeContainer`
+- `mediastore:ListTagsForResource`
+- `mediastore:TagResource`
+- `mediastore:UntagResource`
