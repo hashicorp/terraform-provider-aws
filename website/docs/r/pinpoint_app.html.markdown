@@ -83,3 +83,24 @@ Using `terraform import`, import End User Messaging App using the `application-i
 ```console
 % terraform import aws_pinpoint_app.name application-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mobiletargeting:GetApp`
+- `mobiletargeting:GetApplicationSettings`
+- `mobiletargeting:ListTagsForResource`
+
+### Write (`apply`)
+
+- `mobiletargeting:CreateApp`
+- `mobiletargeting:DeleteApp`
+- `mobiletargeting:GetApp`
+- `mobiletargeting:GetApplicationSettings`
+- `mobiletargeting:ListTagsForResource`
+- `mobiletargeting:TagResource`
+- `mobiletargeting:UntagResource`
+- `mobiletargeting:UpdateApplicationSettings`

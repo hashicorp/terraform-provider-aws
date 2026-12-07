@@ -55,3 +55,17 @@ Using `terraform import`, import End User Messaging Baidu Channel using the `app
 ```console
 % terraform import aws_pinpoint_baidu_channel.channel application-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mobiletargeting:GetBaiduChannel`
+
+### Write (`apply`)
+
+- `mobiletargeting:DeleteBaiduChannel`
+- `mobiletargeting:GetBaiduChannel`
+- `mobiletargeting:UpdateBaiduChannel`

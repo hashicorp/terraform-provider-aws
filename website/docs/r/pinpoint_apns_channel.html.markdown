@@ -61,3 +61,17 @@ Using `terraform import`, import End User Messaging APNs Channel using the `appl
 ```console
 % terraform import aws_pinpoint_apns_channel.apns application-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mobiletargeting:GetApnsChannel`
+
+### Write (`apply`)
+
+- `mobiletargeting:DeleteApnsChannel`
+- `mobiletargeting:GetApnsChannel`
+- `mobiletargeting:UpdateApnsChannel`
