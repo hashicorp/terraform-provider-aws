@@ -95,3 +95,20 @@ Using `terraform import`, import Directory Service Data User using the directory
 ```console
 % terraform import aws_directoryservicedata_user.example d-1234567890,exampleuser
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ds-data:DescribeUser`
+- `ds:AccessDSData`
+
+### Write (`apply`)
+
+- `ds-data:CreateUser`
+- `ds-data:DeleteUser`
+- `ds-data:DescribeUser`
+- `ds-data:UpdateUser`
+- `ds:AccessDSData`
