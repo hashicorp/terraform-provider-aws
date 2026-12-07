@@ -54,6 +54,7 @@ Using `terraform import`, import EC2 Default Credit Specification using the `ins
 
 ```console
 % terraform import aws_ec2_default_credit_specification.example t2
+```
 
 ## IAM Permissions
 
