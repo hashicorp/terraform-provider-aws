@@ -134,3 +134,18 @@ Using `terraform import`, import EFS Replication Configurations using the file s
 ```console
 % terraform import aws_efs_replication_configuration.example fs-6fa144c6
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticfilesystem:DescribeReplicationConfigurations`
+
+### Write (`apply`)
+
+- `elasticfilesystem:CreateReplicationConfiguration`
+- `elasticfilesystem:DeleteReplicationConfiguration`
+- `elasticfilesystem:DescribeReplicationConfigurations`
+- `iam:PassRole`
