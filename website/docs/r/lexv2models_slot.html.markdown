@@ -323,3 +323,18 @@ Using `terraform import`, import Lex V2 Models Slot using the `id`. For example:
 ```console
 % terraform import aws_lexv2models_slot.example bot-1234,1,intent-5678,en-US,slot-9012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lex:DescribeSlot`
+
+### Write (`apply`)
+
+- `lex:CreateSlot`
+- `lex:DeleteSlot`
+- `lex:DescribeSlot`
+- `lex:UpdateSlot`
