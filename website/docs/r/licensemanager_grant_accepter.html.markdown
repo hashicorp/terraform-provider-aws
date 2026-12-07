@@ -55,3 +55,17 @@ Using `terraform import`, import `aws_licensemanager_grant_accepter` using the g
 ```console
 % terraform import aws_licensemanager_grant_accepter.test arn:aws:license-manager::123456789012:grant:g-1cf9fba4ba2f42dcab11c686c4b4d329
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `license-manager:ListReceivedGrants`
+
+### Write (`apply`)
+
+- `license-manager:AcceptGrant`
+- `license-manager:ListReceivedGrants`
+- `license-manager:RejectGrant`

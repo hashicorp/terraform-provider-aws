@@ -106,3 +106,11 @@ A list with a single map.
 
 * `begin` - Start of the validity time range.
 * `end` - End of the validity time range.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `license-manager:ListReceivedLicenses`
