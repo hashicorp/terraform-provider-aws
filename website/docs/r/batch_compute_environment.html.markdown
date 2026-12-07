@@ -298,3 +298,24 @@ Using `terraform import`, import AWS Batch compute using the `name`. For example
 ```console
 % terraform import aws_batch_compute_environment.sample sample
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `batch:DescribeComputeEnvironments`
+- `batch:ListTagsForResource`
+
+### Write (`apply`)
+
+- `batch:CreateComputeEnvironment`
+- `batch:DeleteComputeEnvironment`
+- `batch:DescribeComputeEnvironments`
+- `batch:ListTagsForResource`
+- `batch:SetCapacityTags`
+- `batch:TagResource`
+- `batch:UntagResource`
+- `batch:UpdateComputeEnvironment`
+- `iam:PassRole`
