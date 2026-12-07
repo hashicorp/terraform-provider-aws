@@ -47,3 +47,11 @@ This data source exports the following attributes in addition to the arguments a
 * `region` - The AWS Region.
 * `offering_id` - The ID of the offering.
 * `tags` - A map of tags assigned to the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `savingsplans:DescribeSavingsPlans`
