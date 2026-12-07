@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-07T11:56:26.029176+01:00
+custom:
+    Name: aws_elbproxy_proxy_certificate
+    NewType: New List Resource
+    PullRequest: ""
