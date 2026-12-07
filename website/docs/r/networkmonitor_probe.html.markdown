@@ -69,3 +69,22 @@ Using `terraform import`, import `aws_networkmonitor_probe` using the monitor na
 ```console
 % terraform import aws_networkmonitor_probe.example monitor-7786087912324693644,probe-3qm8p693i4fi1h8lqylzkbp42e
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmonitor:GetProbe`
+- `networkmonitor:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkmonitor:CreateProbe`
+- `networkmonitor:DeleteProbe`
+- `networkmonitor:GetProbe`
+- `networkmonitor:ListTagsForResource`
+- `networkmonitor:TagResource`
+- `networkmonitor:UntagResource`
+- `networkmonitor:UpdateProbe`
