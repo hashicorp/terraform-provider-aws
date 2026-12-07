@@ -58,3 +58,22 @@ Using `terraform import`, import Neptune Subnet groups using the `name`. For exa
 ```console
 % terraform import aws_neptune_subnet_group.default production-subnet-group
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBSubnetGroups`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateDBSubnetGroup`
+- `rds:DeleteDBSubnetGroup`
+- `rds:DescribeDBSubnetGroups`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBSubnetGroup`
+- `rds:RemoveTagsFromResource`

@@ -57,3 +57,22 @@ Using `terraform import`, import `aws_neptune_cluster_endpoint` using the `clust
 ```console
 % terraform import aws_neptune_cluster_endpoint.example my-cluster:my-endpoint
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusterEndpoints`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateDBClusterEndpoint`
+- `rds:DeleteDBClusterEndpoint`
+- `rds:DescribeDBClusterEndpoints`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBClusterEndpoint`
+- `rds:RemoveTagsFromResource`
