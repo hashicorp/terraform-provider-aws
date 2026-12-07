@@ -624,3 +624,35 @@ Using `terraform import`, import `aws_kinesisanalyticsv2_application` using the 
 ```console
 % terraform import aws_kinesisanalyticsv2_application.example arn:aws:kinesisanalytics:us-west-2:123456789012:application/example-sql-application
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kinesisanalytics:DescribeApplication`
+- `kinesisanalytics:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `kinesisanalytics:AddApplicationCloudWatchLoggingOption`
+- `kinesisanalytics:AddApplicationInput`
+- `kinesisanalytics:AddApplicationOutput`
+- `kinesisanalytics:AddApplicationVpcConfiguration`
+- `kinesisanalytics:CreateApplication`
+- `kinesisanalytics:DeleteApplication`
+- `kinesisanalytics:DeleteApplicationCloudWatchLoggingOption`
+- `kinesisanalytics:DeleteApplicationInputProcessingConfiguration`
+- `kinesisanalytics:DeleteApplicationOutput`
+- `kinesisanalytics:DeleteApplicationReferenceDataSource`
+- `kinesisanalytics:DeleteApplicationVpcConfiguration`
+- `kinesisanalytics:DescribeApplication`
+- `kinesisanalytics:DescribeApplicationOperation`
+- `kinesisanalytics:ListTagsForResource`
+- `kinesisanalytics:StartApplication`
+- `kinesisanalytics:StopApplication`
+- `kinesisanalytics:TagResource`
+- `kinesisanalytics:UntagResource`
+- `kinesisanalytics:UpdateApplication`
