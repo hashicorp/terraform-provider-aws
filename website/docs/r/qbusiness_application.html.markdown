@@ -81,3 +81,23 @@ Using `terraform import`, import a Q Business Application using the `id`. For ex
 ```console
 % terraform import aws_qbusiness_application.example id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `qbusiness:GetApplication`
+- `qbusiness:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `qbusiness:CreateApplication`
+- `qbusiness:DeleteApplication`
+- `qbusiness:GetApplication`
+- `qbusiness:ListTagsForResource`
+- `qbusiness:TagResource`
+- `qbusiness:UntagResource`
+- `qbusiness:UpdateApplication`
