@@ -52,3 +52,11 @@ This data source supports the following arguments:
 This data source exports the following attributes in addition to the arguments above:
 
 * `asset_ids` - List of all the asset IDs found. This data source will fail if none are found.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `outposts:ListAssets`
