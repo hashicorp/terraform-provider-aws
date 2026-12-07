@@ -50,3 +50,17 @@ Using `terraform import`, import `aws_macie2_organization_admin_account` using t
 ```console
 % terraform import aws_macie2_organization_admin_account.example abcd1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `macie2:ListOrganizationAdminAccounts`
+
+### Write (`apply`)
+
+- `macie2:DisableOrganizationAdminAccount`
+- `macie2:EnableOrganizationAdminAccount`
+- `macie2:ListOrganizationAdminAccounts`
