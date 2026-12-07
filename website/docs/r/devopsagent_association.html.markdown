@@ -10,6 +10,7 @@ description: |-
 
 Manages one side of an AWS Ops Agent Agent Space constellation connection.
 The connection becomes active after both Agent Space owners create their respective associations.
+Import an existing association before managing it with this resource. The provider needs the `aidevops:ListAssociations` permission to check for existing connections.
 
 Register the constellation IAM role as an `agentspace` service before creating the association. For role permissions and the supported relationships, see the [AWS Ops Agent constellation guide](https://docs.aws.amazon.com/devopsagent/latest/userguide/agent-space-constellations-connecting-agent-spaces-in-a-constellation.html).
 

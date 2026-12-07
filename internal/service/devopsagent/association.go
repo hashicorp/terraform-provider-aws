@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/devopsagent"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/devopsagent/types"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -38,6 +39,7 @@ func newAssociationResource(_ context.Context) (resource.ResourceWithConfigure, 
 type associationResource struct {
 	framework.ResourceWithModel[associationResourceModel]
 	framework.WithImportByIdentity
+	framework.WithNoUpdate
 }
 
 func (r *associationResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
@@ -84,7 +86,22 @@ func (r *associationResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
-	out, err := r.Meta().DevOpsAgentClient(ctx).AssociateService(ctx, &devopsagent.AssociateServiceInput{
+	conn := r.Meta().DevOpsAgentClient(ctx)
+	agentSpaceID := plan.AgentSpaceID.ValueString()
+	existing, err := findAssociationByTargetARN(ctx, conn, agentSpaceID, plan.TargetAgentSpaceARN.ValueString())
+	if err != nil {
+		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, agentSpaceID)
+		return
+	}
+	if existing != nil {
+		resp.Diagnostics.AddError(
+			"DevOps Agent association already exists",
+			fmt.Sprintf("Import the existing association with ID %q before managing it with Terraform.", agentSpaceID+","+aws.ToString(existing.AssociationId)),
+		)
+		return
+	}
+
+	out, err := conn.AssociateService(ctx, &devopsagent.AssociateServiceInput{
 		AgentSpaceId:  plan.AgentSpaceID.ValueStringPointer(),
 		ServiceId:     plan.ServiceID.ValueStringPointer(),
 		Configuration: plan.configuration(),
@@ -128,15 +145,6 @@ func (r *associationResource) Read(ctx context.Context, req resource.ReadRequest
 	smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, &state))
 }
 
-func (r *associationResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var state associationResourceModel
-	smerr.AddEnrich(ctx, &resp.Diagnostics, req.State.Get(ctx, &state))
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, &state))
-}
-
 func (r *associationResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state associationResourceModel
 	smerr.AddEnrich(ctx, &resp.Diagnostics, req.State.Get(ctx, &state))
@@ -151,6 +159,25 @@ func (r *associationResource) Delete(ctx context.Context, req resource.DeleteReq
 	if err != nil && !errs.IsA[*awstypes.ResourceNotFoundException](err) {
 		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, state.AssociationID.ValueString())
 	}
+}
+
+func findAssociationByTargetARN(ctx context.Context, conn devopsagent.ListAssociationsAPIClient, agentSpaceID, targetARN string) (*awstypes.Association, error) {
+	pages := devopsagent.NewListAssociationsPaginator(conn, &devopsagent.ListAssociationsInput{
+		AgentSpaceId: aws.String(agentSpaceID),
+	})
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, association := range page.Associations {
+			configuration, ok := association.Configuration.(*awstypes.ServiceConfigurationMemberAgentspace)
+			if ok && configuration != nil && aws.ToString(configuration.Value.TargetAgentSpaceArn) == targetARN {
+				return &association, nil
+			}
+		}
+	}
+	return nil, nil
 }
 
 type associationResourceModel struct {
