@@ -385,3 +385,31 @@ Using `terraform import`, import KMS Keys using the `id`. For example:
 ```console
 % terraform import aws_kms_key.a 1234abcd-12ab-34cd-56ef-1234567890ab
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kms:DescribeKey`
+- `kms:GetKeyPolicy`
+- `kms:GetKeyRotationStatus`
+- `kms:ListResourceTags`
+
+### Write (`apply`)
+
+- `kms:CreateKey`
+- `kms:DescribeKey`
+- `kms:DisableKey`
+- `kms:DisableKeyRotation`
+- `kms:EnableKey`
+- `kms:EnableKeyRotation`
+- `kms:GetKeyPolicy`
+- `kms:GetKeyRotationStatus`
+- `kms:ListResourceTags`
+- `kms:PutKeyPolicy`
+- `kms:ScheduleKeyDeletion`
+- `kms:TagResource`
+- `kms:UntagResource`
+- `kms:UpdateKeyDescription`

@@ -37,3 +37,11 @@ This data source exports the following attributes in addition to the arguments a
 * `creation_date` - Date and time when the custom key store was created.
 * `id` - ID for the custom key store.
 * `trust_anchor_certificate` - Trust anchor certificate of the associated CloudHSM cluster.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kms:DescribeCustomKeyStores`

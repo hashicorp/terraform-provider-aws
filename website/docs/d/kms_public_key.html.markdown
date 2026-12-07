@@ -50,3 +50,11 @@ This data source exports the following attributes in addition to the arguments a
 * `public_key` - Exported public key. The value is a DER-encoded X.509 public key, also known as SubjectPublicKeyInfo (SPKI), as defined in [RFC 5280](https://tools.ietf.org/html/rfc5280). The value is Base64-encoded.
 * `public_key_pem` - Exported public key. The value is Privacy Enhanced Mail (PEM) encoded.
 * `signing_algorithms` - Signing algorithms that AWS KMS supports for this key. Only set when the `key_usage` of the public key is `SIGN_VERIFY`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kms:GetPublicKey`
