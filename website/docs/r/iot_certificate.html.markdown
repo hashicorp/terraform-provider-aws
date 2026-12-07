@@ -66,3 +66,21 @@ This resource exports the following attributes in addition to the arguments abov
 * `certificate_pem` - The certificate data, in PEM format.
 * `public_key` - When neither CSR nor certificate is provided, the public key.
 * `private_key` - When neither CSR nor certificate is provided, the private key.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:DescribeCertificate`
+
+### Write (`apply`)
+
+- `iot:CreateCertificateFromCsr`
+- `iot:CreateKeysAndCertificate`
+- `iot:DeleteCertificate`
+- `iot:DescribeCertificate`
+- `iot:RegisterCertificate`
+- `iot:RegisterCertificateWithoutCA`
+- `iot:UpdateCertificate`

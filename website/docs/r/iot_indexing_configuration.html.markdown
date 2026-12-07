@@ -88,3 +88,16 @@ The `filter` configuration block supports the following:
 ## Attribute Reference
 
 This resource exports no additional attributes.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:GetIndexingConfiguration`
+
+### Write (`apply`)
+
+- `iot:GetIndexingConfiguration`
+- `iot:UpdateIndexingConfiguration`

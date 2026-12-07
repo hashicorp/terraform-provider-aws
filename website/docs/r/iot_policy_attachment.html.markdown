@@ -48,3 +48,17 @@ This resource supports the following arguments:
 ## Attribute Reference
 
 This resource exports no additional attributes.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:ListAttachedPolicies`
+
+### Write (`apply`)
+
+- `iot:AttachPolicy`
+- `iot:DetachPolicy`
+- `iot:ListAttachedPolicies`
