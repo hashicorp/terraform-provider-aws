@@ -94,3 +94,17 @@ Using `terraform import`, import DataZone User Profile using the `user_identifie
 ```console
 % terraform import aws_datazone_user_profile.example arn:aws:iam::123456789012:user/example,dzd_54nakfrg9k6suo,IAM
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datazone:GetUserProfile`
+
+### Write (`apply`)
+
+- `datazone:CreateUserProfile`
+- `datazone:GetUserProfile`
+- `datazone:UpdateUserProfile`

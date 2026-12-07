@@ -162,3 +162,18 @@ Using `terraform import`, import DataZone Glossary Term using a comma-delimited 
 ```console
 % terraform import aws_datazone_glossary_term.example domain-id,glossary-term-id,glossary-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datazone:GetGlossaryTerm`
+
+### Write (`apply`)
+
+- `datazone:CreateGlossaryTerm`
+- `datazone:DeleteGlossaryTerm`
+- `datazone:GetGlossaryTerm`
+- `datazone:UpdateGlossaryTerm`

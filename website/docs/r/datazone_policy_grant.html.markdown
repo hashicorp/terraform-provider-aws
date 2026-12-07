@@ -250,3 +250,17 @@ Using `terraform import`, import DataZone Policy Grant using the `domain_identif
 ```console
 % terraform import aws_datazone_policy_grant.example dzd_54nakfrg9k6sri,DOMAIN_UNIT,9v3oj4n26k4yrq,CREATE_DOMAIN_UNIT,3v8lox42tj5zic
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datazone:ListPolicyGrants`
+
+### Write (`apply`)
+
+- `datazone:AddPolicyGrant`
+- `datazone:ListPolicyGrants`
+- `datazone:RemovePolicyGrant`
