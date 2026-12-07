@@ -186,3 +186,17 @@ Using `terraform import`, import Aurora DSQL Cluster Policies using the cluster 
 ```console
 % terraform import aws_dsql_cluster_policy.example abcde1f234ghijklmnop5qr6st
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dsql:GetClusterPolicy`
+
+### Write (`apply`)
+
+- `dsql:DeleteClusterPolicy`
+- `dsql:GetClusterPolicy`
+- `dsql:PutClusterPolicy`

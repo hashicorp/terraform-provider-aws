@@ -79,3 +79,20 @@ Using `terraform import`, import DSQL Cluster Peering using the `identifier`. Fo
 ```console
 % terraform import aws_dsql_cluster_peering.example cluster-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dsql:GetCluster`
+
+### Write (`apply`)
+
+- `dsql:AddPeerCluster`
+- `dsql:GetCluster`
+- `dsql:PutMultiRegionProperties`
+- `dsql:PutWitnessRegion`
+- `dsql:RemovePeerCluster`
+- `dsql:UpdateCluster`
