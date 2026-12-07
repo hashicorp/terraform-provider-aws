@@ -7,9 +7,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
+	"os"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/odb"
 	odbtypes "github.com/aws/aws-sdk-go-v2/service/odb/types"
 	sdkacctest "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -268,6 +273,204 @@ func TestAccODBCloudVmCluster_real(t *testing.T) {
 						return nil
 					}),
 				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccODBCloudVmCluster_scaling(t *testing.T) {
+	testAccCloudVmClusterScaling(t, false)
+}
+
+func TestAccODBCloudVmCluster_scalingDBServers(t *testing.T) {
+	testAccCloudVmClusterScaling(t, true)
+}
+
+func testAccCloudVmClusterScaling(t *testing.T, membership bool) {
+	t.Helper()
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+	infraID, networkID, giVersion := os.Getenv("TF_ACC_ODB_EXA_INFRA_ID"), os.Getenv("TF_ACC_ODB_NETWORK_ID"), os.Getenv("TF_ACC_ODB_GI_VERSION")
+	if infraID == "" || networkID == "" || giVersion == "" {
+		t.Skip("set TF_ACC_ODB_EXA_INFRA_ID, TF_ACC_ODB_NETWORK_ID, and TF_ACC_ODB_GI_VERSION to test a disposable VM cluster on existing infrastructure")
+	}
+	capacity := func(suffix string) [4]string {
+		var values [4]string
+		for i, field := range []string{"CPU", "MEMORY", "DATA_STORAGE", "DB_NODE_STORAGE"} {
+			key := "TF_ACC_ODB_EXA_" + field + suffix
+			value := os.Getenv(key)
+			if value == "" {
+				t.Skipf("set %s to a capacity supported by the live infrastructure", key)
+			}
+			if i == 2 {
+				parsed, err := strconv.ParseFloat(value, 64)
+				if err != nil || parsed <= 0 || math.IsNaN(parsed) || math.IsInf(parsed, 0) {
+					t.Fatalf("%s must be a positive number", key)
+				}
+				value = strconv.FormatFloat(parsed, 'f', -1, 64)
+			} else {
+				parsed, err := strconv.ParseInt(value, 10, 32)
+				if err != nil || parsed <= 0 {
+					t.Fatalf("%s must be a positive integer", key)
+				}
+				value = strconv.FormatInt(parsed, 10)
+			}
+			values[i] = value
+		}
+		return values
+	}
+	initial := capacity("")
+	scaled := initial
+	if !membership {
+		scaled = capacity("_SCALED")
+		for i := range initial {
+			before, err := strconv.ParseFloat(initial[i], 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			after, err := strconv.ParseFloat(scaled[i], 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if after <= before {
+				t.Fatal("each scaled capacity must exceed the corresponding initial capacity")
+			}
+		}
+	}
+	publicKey, _, err := sdkacctest.RandSSHKeyPair(acctest.DefaultEmailAddress)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rName := acctest.RandomWithPrefix(t, "tf-scale")
+	hostnamePrefix := "tf" + acctest.RandString(t, 8)
+	resourceName := "aws_odb_cloud_vm_cluster.test"
+	var before, after odbtypes.CloudVmCluster
+	config := func(values [4]string, servers int) string {
+		return fmt.Sprintf(`
+data "aws_odb_db_servers" "test" {
+  cloud_exadata_infrastructure_id = %[1]q
+}
+
+resource "aws_odb_cloud_vm_cluster" "test" {
+  display_name                    = %[4]q
+  cloud_exadata_infrastructure_id = %[1]q
+  odb_network_id                  = %[2]q
+  gi_version                      = %[3]q
+  hostname_prefix                 = %[11]q
+  ssh_public_keys                 = [%[5]q]
+  license_model                   = "LICENSE_INCLUDED"
+  cpu_core_count                  = %[6]s
+  memory_size_in_gbs              = %[7]s
+  data_storage_size_in_tbs        = %[8]s
+  db_node_storage_size_in_gbs     = %[9]s
+  db_servers                      = slice(sort([for server in data.aws_odb_db_servers.test.db_servers : server.id]), 0, %[10]d)
+  tags = {
+    "odb:input_gi_version" = %[3]q
+  }
+
+  data_collection_options {
+    is_diagnostics_events_enabled = false
+    is_health_monitoring_enabled  = false
+    is_incident_logs_enabled      = false
+  }
+}
+`, infraID, networkID, giVersion, rName, publicKey, values[0], values[1], values[2], values[3], servers, hostnamePrefix)
+	}
+	check := func(values [4]string, servers int, unchangedID bool) resource.TestCheckFunc {
+		checks := []resource.TestCheckFunc{
+			vmClusterTestEntity.testAccCheckCloudVmClusterExists(ctx, t, resourceName, &after),
+			resource.TestCheckResourceAttr(resourceName, "cpu_core_count", values[0]),
+			resource.TestCheckResourceAttr(resourceName, "memory_size_in_gbs", values[1]),
+			resource.TestCheckResourceAttr(resourceName, "data_storage_size_in_tbs", values[2]),
+			resource.TestCheckResourceAttr(resourceName, "db_node_storage_size_in_gbs", values[3]),
+			resource.TestCheckResourceAttr(resourceName, "db_servers.#", strconv.Itoa(servers)),
+			resource.TestCheckResourceAttr(resourceName, "node_count", strconv.Itoa(servers)),
+			resource.TestCheckResourceAttr(resourceName, names.AttrStatus, "AVAILABLE"),
+			func(state *terraform.State) error {
+				if after.CpuCoreCount == nil || after.MemorySizeInGBs == nil || after.DataStorageSizeInTBs == nil || after.DbNodeStorageSizeInGBs == nil || after.NodeCount == nil {
+					return errors.New("API readback omitted cluster capacity")
+				}
+				actual := [4]string{strconv.FormatInt(int64(*after.CpuCoreCount), 10), strconv.FormatInt(int64(*after.MemorySizeInGBs), 10), strconv.FormatFloat(*after.DataStorageSizeInTBs, 'f', -1, 64), strconv.FormatInt(int64(*after.DbNodeStorageSizeInGBs), 10)}
+				if actual != values || int(aws.ToInt32(after.NodeCount)) != servers || len(after.DbServers) != servers || after.Status != odbtypes.ResourceStatusAvailable {
+					return errors.New("API readback does not match requested cluster scaling")
+				}
+				data, ok := state.RootModule().Resources["data.aws_odb_db_servers.test"]
+				if !ok || data.Primary == nil {
+					return errors.New("database server data source missing from state")
+				}
+				count, err := strconv.Atoi(data.Primary.Attributes["db_servers.#"])
+				if err != nil {
+					return err
+				}
+				available := make([]string, count)
+				for i := range available {
+					available[i] = data.Primary.Attributes[fmt.Sprintf("db_servers.%d.id", i)]
+				}
+				slices.Sort(available)
+				actualServers := slices.Clone(after.DbServers)
+				slices.Sort(actualServers)
+				if len(available) < servers || !slices.Equal(actualServers, available[:servers]) {
+					return errors.New("API database server membership does not match configured server IDs")
+				}
+				return nil
+			},
+		}
+		if unchangedID {
+			checks = append(checks, func(*terraform.State) error {
+				if before.CloudVmClusterId == nil || after.CloudVmClusterId == nil || *before.CloudVmClusterId != *after.CloudVmClusterId {
+					return errors.New("scaling replaced the VM cluster")
+				}
+				return nil
+			})
+		}
+		return resource.ComposeAggregateTestCheckFunc(checks...)
+	}
+	scaledServers := 2
+	if membership {
+		scaledServers = 3
+	}
+	final := scaled
+	final[0], final[1] = initial[0], initial[1]
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			vmClusterTestEntity.testAccPreCheck(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ODBServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             vmClusterTestEntity.testAccCheckCloudVmClusterDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: config(initial, 2),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					vmClusterTestEntity.testAccCheckCloudVmClusterExists(ctx, t, resourceName, &before),
+					check(initial, 2, false),
+				),
+			},
+			{
+				Config: config(scaled, scaledServers),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+				}},
+				Check: check(scaled, scaledServers, true),
+			},
+			{
+				Config: config(final, 2),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+				}},
+				Check: check(final, 2, true),
+			},
+			{
+				Config:           config(final, 2),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}},
 			},
 			{
 				ResourceName:      resourceName,

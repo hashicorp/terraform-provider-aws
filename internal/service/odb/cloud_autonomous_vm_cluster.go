@@ -8,6 +8,7 @@ package odb
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -17,12 +18,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/float32planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/float64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int32planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -30,6 +31,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/create"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
@@ -38,6 +40,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -96,38 +99,23 @@ func (r *resourceCloudAutonomousVmCluster) Schema(ctx context.Context, req resou
 				Description: "The unique identifier of the Exadata infrastructure for this VM cluster. Changing this will create a new resource.",
 			},
 			"autonomous_data_storage_percentage": schema.Float32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Float32{
-					float32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The progress of the current operation on the Autonomous VM cluster, as a percentage.",
 			},
 			"autonomous_data_storage_size_in_tbs": schema.Float64Attribute{
-				Required: true,
-				PlanModifiers: []planmodifier.Float64{
-					float64planmodifier.RequiresReplace(),
-				},
-				Description: "The data storage size allocated for Autonomous Databases in the Autonomous VM cluster, in TB. Changing this will force terraform to create new resource.",
+				Required:    true,
+				Description: "The data storage size allocated for Autonomous Databases in the Autonomous VM cluster, in TB.",
 			},
 			"available_autonomous_data_storage_size_in_tbs": schema.Float64Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Float64{
-					float64planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The available data storage space for Autonomous Databases in the Autonomous VM cluster, in TB.",
 			},
 			"available_container_databases": schema.Int32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Int32{
-					int32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The number of Autonomous CDBs that you can create with the currently available storage.",
 			},
 			"available_cpus": schema.Float32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Float32{
-					float32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The number of CPU cores available for allocation to Autonomous Databases",
 			},
 			"compute_model": schema.StringAttribute{
@@ -139,24 +127,15 @@ func (r *resourceCloudAutonomousVmCluster) Schema(ctx context.Context, req resou
 				Description: "The compute model of the Autonomous VM cluster: ECPU or OCPU.",
 			},
 			"cpu_core_count": schema.Int32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Int32{
-					int32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The total number of CPU cores in the Autonomous VM cluster.",
 			},
 			"cpu_core_count_per_node": schema.Int32Attribute{
-				Required: true,
-				PlanModifiers: []planmodifier.Int32{
-					int32planmodifier.RequiresReplace(),
-				},
+				Required:    true,
 				Description: "The number of CPU cores enabled per node in the Autonomous VM cluster.",
 			},
 			"cpu_percentage": schema.Float32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Float32{
-					float32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The percentage of total CPU cores currently in use in the Autonomous VM cluster.",
 			},
 			names.AttrCreatedAt: schema.StringAttribute{
@@ -168,24 +147,15 @@ func (r *resourceCloudAutonomousVmCluster) Schema(ctx context.Context, req resou
 				Description: "The date and time when the Autonomous VM cluster was created.",
 			},
 			"data_storage_size_in_gbs": schema.Float64Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Float64{
-					float64planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The total data storage allocated to the Autonomous VM cluster, in GB.",
 			},
 			"data_storage_size_in_tbs": schema.Float64Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Float64{
-					float64planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The total data storage allocated to the Autonomous VM cluster, in TB.",
 			},
 			"odb_node_storage_size_in_gbs": schema.Int32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Int32{
-					int32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: " The local node storage allocated to the Autonomous VM cluster, in gigabytes (GB)",
 			},
 			"db_servers": schema.SetAttribute{
@@ -220,10 +190,7 @@ func (r *resourceCloudAutonomousVmCluster) Schema(ctx context.Context, req resou
 				Description: "The domain name of the Autonomous VM cluster.",
 			},
 			"exadata_storage_in_tbs_lowest_scaled_value": schema.Float64Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Float64{
-					float64planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The minimum value to which you can scale down the Exadata storage, in TB.",
 			},
 			"hostname": schema.StringAttribute{
@@ -253,10 +220,7 @@ func (r *resourceCloudAutonomousVmCluster) Schema(ctx context.Context, req resou
 				Description: "The license model for the Autonomous VM cluster. Valid values are LICENSE_INCLUDED or BRING_YOUR_OWN_LICENSE . Changing this will force terraform to create new resource.",
 			},
 			"max_acds_lowest_scaled_value": schema.Int32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Int32{
-					int32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The minimum value to which you can scale down the maximum number of Autonomous CDBs.",
 			},
 			"memory_per_oracle_compute_unit_in_gbs": schema.Int32Attribute{
@@ -267,10 +231,7 @@ func (r *resourceCloudAutonomousVmCluster) Schema(ctx context.Context, req resou
 				Description: "The amount of memory allocated per Oracle Compute Unit, in GB. Changing this will force terraform to create new resource.",
 			},
 			"memory_size_in_gbs": schema.Int32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Int32{
-					int32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The total amount of memory allocated to the Autonomous VM cluster, in gigabytes(GB).",
 			},
 			"node_count": schema.Int32Attribute{
@@ -281,10 +242,7 @@ func (r *resourceCloudAutonomousVmCluster) Schema(ctx context.Context, req resou
 				Description: "The number of database server nodes in the Autonomous VM cluster.",
 			},
 			"non_provisionable_autonomous_container_databases": schema.Int32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Int32{
-					int32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The number of Autonomous CDBs that can't be provisioned because of resource constraints.",
 			},
 			"oci_resource_anchor_name": schema.StringAttribute{
@@ -327,45 +285,27 @@ func (r *resourceCloudAutonomousVmCluster) Schema(ctx context.Context, req resou
 				Description: "The unique identifier of the ODB network for the VM cluster. This member is required. Changing this will create a new resource.",
 			},
 			"percent_progress": schema.Float32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Float32{
-					float32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: `The progress of the current operation on the Autonomous VM cluster, as a percentage.`,
 			},
 			"provisionable_autonomous_container_databases": schema.Int32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Int32{
-					int32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The number of Autonomous CDBs that can be provisioned in the Autonomous VM cluster.",
 			},
 			"provisioned_autonomous_container_databases": schema.Int32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Int32{
-					int32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The number of Autonomous CDBs currently provisioned in the Autonomous VM cluster.",
 			},
 			"provisioned_cpus": schema.Float32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Float32{
-					float32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The number of CPUs provisioned in the Autonomous VM cluster.",
 			},
 			"reclaimable_cpus": schema.Float32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Float32{
-					float32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The number of CPU cores that can be reclaimed from terminated or scaled-down Autonomous Databases.",
 			},
 			"reserved_cpus": schema.Float32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Float32{
-					float32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The number of CPU cores reserved for system operations and redundancy.",
 			},
 			"scan_listener_port_non_tls": schema.Int32Attribute{
@@ -390,18 +330,12 @@ func (r *resourceCloudAutonomousVmCluster) Schema(ctx context.Context, req resou
 				Description: "The shape of the Exadata infrastructure for the Autonomous VM cluster.",
 			},
 			names.AttrStatus: schema.StringAttribute{
-				CustomType: status,
-				Computed:   true,
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
-				},
+				CustomType:  status,
+				Computed:    true,
 				Description: "The status of the Autonomous VM cluster. Possible values include CREATING, AVAILABLE , UPDATING , DELETING , DELETED , FAILED ",
 			},
 			names.AttrStatusReason: schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "Additional information about the current status of the Autonomous VM cluster.",
 			},
 			"time_zone": schema.StringAttribute{
@@ -414,11 +348,8 @@ func (r *resourceCloudAutonomousVmCluster) Schema(ctx context.Context, req resou
 				Description: "The time zone of the Autonomous VM cluster. Changing this will force terraform to create new resource.",
 			},
 			"total_container_databases": schema.Int32Attribute{
-				Required: true,
-				PlanModifiers: []planmodifier.Int32{
-					int32planmodifier.RequiresReplace(),
-				},
-				Description: "The total number of Autonomous Container Databases that can be created with the allocated local storage. Changing this will force terraform to create new resource.",
+				Required:    true,
+				Description: "The total number of Autonomous Container Databases that can be created with the allocated local storage.",
 			},
 			"time_ords_certificate_expires": schema.StringAttribute{
 				Computed: true,
@@ -643,6 +574,96 @@ func (r *resourceCloudAutonomousVmCluster) Read(ctx context.Context, req resourc
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
+func (r *resourceCloudAutonomousVmCluster) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+	var plan, state cloudAutonomousVmClusterResourceModel
+	smerr.AddEnrich(ctx, &resp.Diagnostics, req.Plan.Get(ctx, &plan))
+	smerr.AddEnrich(ctx, &resp.Diagnostics, req.State.Get(ctx, &state))
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	// The tagging interceptor has already applied these values before Update.
+	state.Tags, state.TagsAll, state.Timeouts = plan.Tags, plan.TagsAll, plan.Timeouts
+	defer func() {
+		if resp.Diagnostics.HasError() {
+			smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, &state))
+		}
+	}()
+
+	for name, value := range map[string]attr.Value{
+		"cpu_core_count_per_node":             plan.CpuCoreCountPerNode,
+		"autonomous_data_storage_size_in_tbs": plan.AutonomousDataStorageSizeInTBs,
+		"total_container_databases":           plan.TotalContainerDatabases,
+	} {
+		if value.IsNull() || value.IsUnknown() {
+			smerr.AddOne(ctx, &resp.Diagnostics, diag.NewAttributeErrorDiagnostic(path.Root(name), "Unknown scaling capacity", "The scaling capacity must be known and non-null before updating the cluster."))
+		}
+	}
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	input := odb.UpdateCloudAutonomousVmClusterInput{
+		CloudAutonomousVmClusterId: state.CloudAutonomousVmClusterId.ValueStringPointer(),
+	}
+	var changedFields []string
+	if !plan.CpuCoreCountPerNode.Equal(state.CpuCoreCountPerNode) {
+		input.CpuCoreCountPerNode = plan.CpuCoreCountPerNode.ValueInt32Pointer()
+		changedFields = append(changedFields, "cpu_core_count_per_node")
+	}
+	if !plan.AutonomousDataStorageSizeInTBs.Equal(state.AutonomousDataStorageSizeInTBs) {
+		input.AutonomousDataStorageSizeInTBs = plan.AutonomousDataStorageSizeInTBs.ValueFloat64Pointer()
+		changedFields = append(changedFields, "autonomous_data_storage_size_in_tbs")
+	}
+	if !plan.TotalContainerDatabases.Equal(state.TotalContainerDatabases) {
+		input.TotalContainerDatabases = plan.TotalContainerDatabases.ValueInt32Pointer()
+		changedFields = append(changedFields, "total_container_databases")
+	}
+
+	updateTimeout := r.UpdateTimeout(ctx, plan.Timeouts)
+	ctx, cancel := context.WithTimeout(ctx, updateTimeout)
+	defer cancel()
+	conn := r.Meta().ODBClient(ctx)
+	id := state.CloudAutonomousVmClusterId.ValueString()
+	var updated *odbtypes.CloudAutonomousVmCluster
+	var err error
+	if len(changedFields) > 0 {
+		tflog.Info(ctx, "Scaling ODB Cloud Autonomous VM Cluster", map[string]any{"operation": "UpdateCloudAutonomousVmCluster", "changed_fields": changedFields})
+		_, err = conn.UpdateCloudAutonomousVmCluster(ctx, &input)
+		if err != nil {
+			// A failed response can follow an accepted update. Preserve any
+			// observable changes, keeping the original error if the read fails.
+			if observed, readErr := findCloudAutonomousVmClusterByID(ctx, conn, id); readErr == nil {
+				smerr.AddEnrich(ctx, &resp.Diagnostics, flex.Flatten(ctx, observed, &state))
+			}
+			smerr.AddError(ctx, &resp.Diagnostics, fmt.Errorf("updating Cloud Autonomous VM Cluster: %w", err), smerr.ID, id)
+			return
+		}
+		updated, err = waitCloudAutonomousVmClusterUpdated(ctx, conn, &input, updateTimeout)
+	} else {
+		updated, err = findCloudAutonomousVmClusterByID(ctx, conn, id)
+	}
+
+	if err != nil {
+		// Preserve the last observed capacity when an asynchronous update only
+		// partially succeeds, or the wait is interrupted after AWS accepted it.
+		if updated != nil {
+			smerr.AddEnrich(ctx, &resp.Diagnostics, flex.Flatten(ctx, updated, &state))
+		}
+		smerr.AddError(ctx, &resp.Diagnostics, fmt.Errorf("waiting for Cloud Autonomous VM Cluster scaling: %w", err), smerr.ID, id)
+		return
+	}
+
+	smerr.AddEnrich(ctx, &resp.Diagnostics, flex.Flatten(ctx, updated, &plan))
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, &plan))
+	if len(changedFields) > 0 && !resp.Diagnostics.HasError() {
+		tflog.Info(ctx, "Scaled ODB Cloud Autonomous VM Cluster", map[string]any{"operation": "UpdateCloudAutonomousVmCluster", names.AttrStatus: updated.Status, "changed_fields": changedFields})
+	}
+}
+
 func (r *resourceCloudAutonomousVmCluster) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	conn := r.Meta().ODBClient(ctx)
 
@@ -694,6 +715,43 @@ func waitCloudAutonomousVmClusterCreated(ctx context.Context, conn *odb.Client, 
 	}
 
 	return nil, err
+}
+
+func waitCloudAutonomousVmClusterUpdated(ctx context.Context, conn *odb.Client, input *odb.UpdateCloudAutonomousVmClusterInput, timeout time.Duration) (*odbtypes.CloudAutonomousVmCluster, error) {
+	var latest *odbtypes.CloudAutonomousVmCluster
+	var previousStatus odbtypes.ResourceStatus
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(odbtypes.ResourceStatusUpdating),
+		Target:  enum.Slice(odbtypes.ResourceStatusAvailable),
+		Timeout: timeout,
+		Refresh: func(ctx context.Context) (any, string, error) {
+			out, err := findCloudAutonomousVmClusterByID(ctx, conn, aws.ToString(input.CloudAutonomousVmClusterId))
+			if err != nil {
+				return nil, "", err
+			}
+			latest = out
+			if out.Status != previousStatus {
+				tflog.Debug(ctx, "Waiting for ODB Cloud Autonomous VM Cluster scaling", map[string]any{"operation": "GetCloudAutonomousVmCluster", names.AttrStatus: out.Status})
+				previousStatus = out.Status
+			}
+
+			// An AVAILABLE response may predate the accepted update. Confirm
+			// changed capacities before completing the wait.
+			if out.Status == odbtypes.ResourceStatusAvailable &&
+				((input.CpuCoreCountPerNode != nil && (out.CpuCoreCountPerNode == nil || *out.CpuCoreCountPerNode != *input.CpuCoreCountPerNode)) ||
+					(input.AutonomousDataStorageSizeInTBs != nil && (out.AutonomousDataStorageSizeInTBs == nil || *out.AutonomousDataStorageSizeInTBs != *input.AutonomousDataStorageSizeInTBs)) ||
+					(input.TotalContainerDatabases != nil && (out.TotalContainerDatabases == nil || *out.TotalContainerDatabases != *input.TotalContainerDatabases))) {
+				return out, string(odbtypes.ResourceStatusUpdating), nil
+			}
+			return out, string(out.Status), nil
+		},
+	}
+
+	_, err := stateConf.WaitForStateContext(ctx)
+	if latest != nil && aws.ToString(latest.StatusReason) != "" {
+		retry.SetLastError(err, errors.New(aws.ToString(latest.StatusReason)))
+	}
+	return latest, err
 }
 
 func waitCloudAutonomousVmClusterDeleted(ctx context.Context, conn *odb.Client, id string, timeout time.Duration) (*odbtypes.CloudAutonomousVmCluster, error) {

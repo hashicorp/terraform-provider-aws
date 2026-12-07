@@ -12,6 +12,10 @@ Terraform to manage cloud vm cluster resource in AWS for Oracle Database@AWS. If
 
 You can find out more about Oracle Database@AWS from [User Guide](https://docs.aws.amazon.com/odb/latest/UserGuide/what-is-odb.html).
 
+Changes to `cpu_core_count`, `data_storage_size_in_tbs`, `db_node_storage_size_in_gbs`, and `memory_size_in_gbs` update the existing VM cluster in place. Adding or removing entries in `db_servers` adds or removes virtual machines while preserving the cluster ID. Reordering `db_servers` does not change the cluster.
+
+Requested allocations must satisfy the AWS service's capacity and scaling constraints. See [UpdateCloudVmCluster](https://docs.aws.amazon.com/odb/latest/APIReference/API_UpdateCloudVmCluster.html), [AssociateVirtualMachinesToCloudVmCluster](https://docs.aws.amazon.com/odb/latest/APIReference/API_AssociateVirtualMachinesToCloudVmCluster.html), and [DisassociateVirtualMachinesFromCloudVmCluster](https://docs.aws.amazon.com/odb/latest/APIReference/API_DisassociateVirtualMachinesFromCloudVmCluster.html). Terraform waits for scaling to finish within the configured `update` timeout and refreshes the cluster's capacity and membership.
+
 ## Example Usage
 
 ### Basic Usage
@@ -108,10 +112,10 @@ resource "aws_odb_cloud_vm_cluster" "gi_version_tag_example" {
 
 The following arguments are required:
 
-* `cpu_core_count` - (Required) Number of CPU cores to enable on the VM cluster. Changing this will create a new resource.
+* `cpu_core_count` - (Required) Number of CPU cores to enable on the VM cluster. Supports in-place scaling.
 * `data_collection_options` - (Required) Set of preferences for the various diagnostic collection options for the VM cluster. See [`data_collection_options` Block](#data_collection_options-block) below. Changing this will create a new resource.
-* `data_storage_size_in_tbs` - (Required) Size of the data disk group, in terabytes (TBs), to allocate for the VM cluster. Changing this will create a new resource.
-* `db_servers` - (Required) List of database servers for the VM cluster. Changing this will create a new resource.
+* `data_storage_size_in_tbs` - (Required) Size of the data disk group, in terabytes (TBs), to allocate for the VM cluster. Supports in-place scaling.
+* `db_servers` - (Required) Set of database server IDs for the VM cluster. Adding or removing entries adds or removes virtual machines in place.
 * `display_name` - (Required) User-friendly name for the VM cluster. Changing this will create a new resource.
 * `gi_version` - (Required) Valid Oracle Grid Infrastructure (GI) software version. To get valid values, use the ListGiVersions operation for the Exadata infrastructure shape. Example: `19.0.0.0`. Changing this creates a new resource. Prefer to provide `odb:input_gi_version` tag. If `odb:input_gi_version` tag is provided, its value must exactly match `gi_version`, otherwise Terraform returns an error. See the [`With GI Version Tag`](#with-gi-version-tag) example above.
 * `hostname_prefix` - (Required) Host name prefix for the VM cluster. Constraints: - Can't be "localhost" or "hostname". - Can't contain "-version". - Maximum length of the combined hostname and domain is 63 characters. - Hostname must be unique within the subnet. Changing this will create a new resource.
@@ -122,11 +126,11 @@ The following arguments are optional:
 * `cloud_exadata_infrastructure_arn` - (Optional) ARN of the Exadata infrastructure for this VM cluster. Changing this will create a new resource. Either the combination of cloud_exadata_infrastructure_id and odb_network_id or cloud_exadata_infrastructure_arn and odb_network_arn must be used.
 * `cloud_exadata_infrastructure_id` - (Optional) Unique identifier of the Exadata infrastructure for this VM cluster. Changing this will create a new resource. Either the combination of cloud_exadata_infrastructure_id and odb_network_id or cloud_exadata_infrastructure_arn and odb_network_arn must be used.
 * `cluster_name` - (Optional) Name of the Grid Infrastructure (GI) cluster. Changing this will create a new resource.
-* `db_node_storage_size_in_gbs` - (Optional) Amount of local node storage, in gigabytes (GBs), to allocate for the VM cluster. Changing this will create a new resource.
+* `db_node_storage_size_in_gbs` - (Optional) Amount of local node storage, in gigabytes (GBs), to allocate for the VM cluster. Supports in-place scaling.
 * `is_local_backup_enabled` - (Optional) Whether to enable database backups to local Exadata storage for the VM cluster. Changing this will create a new resource.
 * `is_sparse_diskgroup_enabled` - (Optional) Whether to create a sparse disk group for the VM cluster. Changing this will create a new resource.
 * `license_model` - (Optional) Oracle license model to apply to the VM cluster. Default: LICENSE_INCLUDED. Changing this will create a new resource.
-* `memory_size_in_gbs` - (Optional) Amount of memory, in gigabytes (GBs), to allocate for the VM cluster. Changing this will create a new resource.
+* `memory_size_in_gbs` - (Optional) Amount of memory, in gigabytes (GBs), to allocate for the VM cluster. Supports in-place scaling.
 * `odb_network_arn` - (Optional) ARN of the ODB network for the VM cluster. Changing this will create a new resource. Either the combination of cloud_exadata_infrastructure_id and odb_network_id or cloud_exadata_infrastructure_arn and odb_network_arn must be used.
 * `odb_network_id` - (Optional) Unique identifier of the ODB network for the VM cluster. Changing this will create a new resource. Either the combination of cloud_exadata_infrastructure_id and odb_network_id or cloud_exadata_infrastructure_arn and odb_network_arn must be used.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).

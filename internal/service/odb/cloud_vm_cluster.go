@@ -8,22 +8,23 @@ package odb
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/YakDriver/regexache"
+	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/odb"
 	odbtypes "github.com/aws/aws-sdk-go-v2/service/odb/types"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/float32planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/float64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int32planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -31,6 +32,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/create"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
@@ -40,6 +42,7 @@ import (
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	lazystringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator/lazy"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -112,36 +115,23 @@ func (r *resourceCloudVmCluster) Schema(ctx context.Context, req resource.Schema
 				Description: "The name of the Grid Infrastructure (GI) cluster. Changing this will create a new resource.",
 			},
 			"cpu_core_count": schema.Int32Attribute{
-				Required: true,
-				PlanModifiers: []planmodifier.Int32{
-					int32planmodifier.RequiresReplace(),
-				},
-				Description: "The number of CPU cores to enable on the VM cluster. Changing this will create a new resource.",
+				Required:    true,
+				Description: "The number of CPU cores to enable on the VM cluster.",
 			},
 			"data_storage_size_in_tbs": schema.Float64Attribute{
-				Required: true,
-				PlanModifiers: []planmodifier.Float64{
-					float64planmodifier.RequiresReplace(),
-				},
-				Description: "The size of the data disk group, in terabytes (TBs), to allocate for the VM cluster. Changing this will create a new resource.",
+				Required:    true,
+				Description: "The size of the data disk group, in terabytes (TBs), to allocate for the VM cluster.",
 			},
 			"db_node_storage_size_in_gbs": schema.Int32Attribute{
-				Optional: true,
-				Computed: true,
-				PlanModifiers: []planmodifier.Int32{
-					int32planmodifier.RequiresReplace(),
-					int32planmodifier.UseStateForUnknown(),
-				},
-				Description: "The amount of local node storage, in gigabytes (GBs), to allocate for the VM cluster. Changing this will create a new resource.",
+				Optional:    true,
+				Computed:    true,
+				Description: "The amount of local node storage, in gigabytes (GBs), to allocate for the VM cluster.",
 			},
 			"db_servers": schema.SetAttribute{
 				CustomType:  fwtypes.SetOfStringType,
 				ElementType: types.StringType,
 				Required:    true,
-				PlanModifiers: []planmodifier.Set{
-					setplanmodifier.RequiresReplace(),
-				},
-				Description: "The list of database servers for the VM cluster. Changing this will create a new resource.",
+				Description: "The list of database servers for the VM cluster.",
 			},
 			"disk_redundancy": schema.StringAttribute{
 				CustomType: diskRedundancyType,
@@ -201,10 +191,7 @@ func (r *resourceCloudVmCluster) Schema(ctx context.Context, req resource.Schema
 					"This member is required. Changing this will create a new resource.",
 			},
 			"iorm_config_cache": schema.ListAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.List{
-					listplanmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				CustomType:  fwtypes.NewListNestedObjectTypeOf[cloudVMCExadataIormConfigResourceModel](ctx),
 				Description: "The Exadata IORM (I/O Resource Manager) configuration cache details for the VM cluster.",
 			},
@@ -225,10 +212,7 @@ func (r *resourceCloudVmCluster) Schema(ctx context.Context, req resource.Schema
 				Description: "Specifies whether to create a sparse disk group for the VM cluster. Changing this will create a new resource.",
 			},
 			"last_update_history_entry_id": schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The OCID of the most recent maintenance update history entry.",
 			},
 			"license_model": schema.StringAttribute{
@@ -248,19 +232,12 @@ func (r *resourceCloudVmCluster) Schema(ctx context.Context, req resource.Schema
 				Description: "The listener port number configured on the VM cluster.",
 			},
 			"memory_size_in_gbs": schema.Int32Attribute{
-				Optional: true,
-				Computed: true,
-				PlanModifiers: []planmodifier.Int32{
-					int32planmodifier.RequiresReplace(),
-					int32planmodifier.UseStateForUnknown(),
-				},
-				Description: "The amount of memory, in gigabytes (GBs), to allocate for the VM cluster. Changing this will create a new resource.",
+				Optional:    true,
+				Computed:    true,
+				Description: "The amount of memory, in gigabytes (GBs), to allocate for the VM cluster.",
 			},
 			"node_count": schema.Int32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Int32{
-					int32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The total number of nodes in the VM cluster.",
 			},
 			"ocid": schema.StringAttribute{
@@ -303,10 +280,7 @@ func (r *resourceCloudVmCluster) Schema(ctx context.Context, req resource.Schema
 				Description: "The unique identifier of the ODB network for the VM cluster. This member is required. Changing this will create a new resource.",
 			},
 			"percent_progress": schema.Float32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Float32{
-					float32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The percentage of progress made on the current operation for the VM cluster.",
 			},
 			"scan_dns_name": schema.StringAttribute{
@@ -327,9 +301,6 @@ func (r *resourceCloudVmCluster) Schema(ctx context.Context, req resource.Schema
 				CustomType:  fwtypes.ListOfStringType,
 				ElementType: types.StringType,
 				Computed:    true,
-				PlanModifiers: []planmodifier.List{
-					listplanmodifier.UseStateForUnknown(),
-				},
 				Description: "The list of OCIDs for SCAN IP addresses associated with the VM cluster.",
 			},
 			"shape": schema.StringAttribute{
@@ -349,25 +320,16 @@ func (r *resourceCloudVmCluster) Schema(ctx context.Context, req resource.Schema
 				Description: "The public key portion of one or more key pairs used for SSH access to the VM cluster. This member is required. Changing this will create a new resource.",
 			},
 			names.AttrStatus: schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				CustomType:  statusType,
 				Description: "The current lifecycle status of the VM cluster.",
 			},
 			names.AttrStatusReason: schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "Additional information regarding the current status of the VM cluster.",
 			},
 			"storage_size_in_gbs": schema.Int32Attribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Int32{
-					int32planmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
 				Description: "The local node storage allocated to the VM cluster, in gigabytes (GB).",
 			},
 			"system_version": schema.StringAttribute{
@@ -398,11 +360,8 @@ func (r *resourceCloudVmCluster) Schema(ctx context.Context, req resource.Schema
 				Description: "The configured time zone of the VM cluster. Changing this will create a new resource.",
 			},
 			"vip_ids": schema.ListAttribute{
-				Computed:   true,
-				CustomType: fwtypes.ListOfStringType,
-				PlanModifiers: []planmodifier.List{
-					listplanmodifier.UseStateForUnknown(),
-				},
+				Computed:    true,
+				CustomType:  fwtypes.ListOfStringType,
 				ElementType: types.StringType,
 				Description: "The virtual IP (VIP) addresses assigned to the VM cluster. CRS assigns one VIP per node for failover support.",
 			},
@@ -646,6 +605,195 @@ func (r *resourceCloudVmCluster) Read(ctx context.Context, req resource.ReadRequ
 		return
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+}
+
+func (r *resourceCloudVmCluster) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+	resp.State = req.State
+	var plan, state, config cloudVmClusterResourceModel
+	smerr.AddEnrich(ctx, &resp.Diagnostics, req.Plan.Get(ctx, &plan))
+	smerr.AddEnrich(ctx, &resp.Diagnostics, req.State.Get(ctx, &state))
+	smerr.AddEnrich(ctx, &resp.Diagnostics, req.Config.Get(ctx, &config))
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if plan.CpuCoreCount.IsNull() || plan.CpuCoreCount.IsUnknown() || plan.DataStorageSizeInTBs.IsNull() || plan.DataStorageSizeInTBs.IsUnknown() ||
+		(!config.MemorySizeInGbs.IsNull() && (plan.MemorySizeInGbs.IsNull() || plan.MemorySizeInGbs.IsUnknown())) ||
+		(!config.DbNodeStorageSizeInGBs.IsNull() && (plan.DbNodeStorageSizeInGBs.IsNull() || plan.DbNodeStorageSizeInGBs.IsUnknown())) ||
+		plan.DbServers.IsNull() || !plan.DbServers.IsFullyKnown() {
+		smerr.AddOne(ctx, &resp.Diagnostics, diag.NewErrorDiagnostic("Unresolved VM cluster scaling values", "Configured capacity and db_servers must be known before updating the VM cluster."))
+		return
+	}
+	var desiredServers, currentServers []string
+	smerr.AddEnrich(ctx, &resp.Diagnostics, plan.DbServers.ElementsAs(ctx, &desiredServers, false))
+	smerr.AddEnrich(ctx, &resp.Diagnostics, state.DbServers.ElementsAs(ctx, &currentServers, false))
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	for _, server := range plan.DbServers.Elements() {
+		if server.IsNull() {
+			smerr.AddOne(ctx, &resp.Diagnostics, diag.NewAttributeErrorDiagnostic(path.Root("db_servers"), "Invalid VM cluster database server", "db_servers cannot contain null elements."))
+			return
+		}
+	}
+	slices.Sort(desiredServers)
+	slices.Sort(currentServers)
+	var add, remove []string
+	for _, server := range desiredServers {
+		if !slices.Contains(currentServers, server) {
+			add = append(add, server)
+		}
+	}
+	for _, server := range currentServers {
+		if !slices.Contains(desiredServers, server) {
+			remove = append(remove, server)
+		}
+	}
+
+	conn := r.Meta().ODBClient(ctx)
+	timeout := r.UpdateTimeout(ctx, plan.Timeouts)
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	// Tags are updated by the framework interceptor before this handler runs.
+	state.Tags, state.TagsAll, state.Timeouts = plan.Tags, plan.TagsAll, plan.Timeouts
+	defer func() {
+		smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, &state))
+	}()
+	save := func(out *odbtypes.CloudVmCluster) {
+		if out != nil {
+			tags, tagsAll := state.Tags, state.TagsAll
+			smerr.AddEnrich(ctx, &resp.Diagnostics, flex.Flatten(ctx, out, &state))
+			state.Tags, state.TagsAll = tags, tagsAll
+		}
+	}
+	fail := func(operation string, err error) {
+		// An interrupted request may have reached AWS. Save any observable result
+		// without replacing the last confirmed state if the read also fails.
+		if out, readErr := findCloudVmClusterForResourceByID(ctx, conn, state.CloudVmClusterId.ValueString()); readErr == nil {
+			save(out)
+		}
+		tflog.Error(ctx, "VM cluster scaling operation failed", map[string]any{"operation": operation})
+		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, state.CloudVmClusterId.ValueString())
+	}
+	wait := func(operation string, capacity *odb.UpdateCloudVmClusterInput, servers []string) bool {
+		out, err := waitCloudVmClusterUpdated(ctx, conn, state.CloudVmClusterId.ValueString(), timeout, capacity, servers)
+		save(out)
+		if err != nil {
+			tflog.Error(ctx, "VM cluster scaling did not complete", map[string]any{"operation": operation})
+			smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, state.CloudVmClusterId.ValueString())
+			return false
+		}
+		tflog.Debug(ctx, "VM cluster scaling operation completed", map[string]any{"operation": operation})
+		return !resp.Diagnostics.HasError()
+	}
+
+	// Reconcile membership before capacity: the requested totals may only be
+	// valid for the final topology, rather than the temporary union of servers.
+	if len(add) > 0 {
+		const operation = "AssociateVirtualMachinesToCloudVmCluster"
+		tflog.Debug(ctx, "Adding virtual machines to VM cluster", map[string]any{"operation": operation, "server_count": len(add)})
+		_, err := conn.AssociateVirtualMachinesToCloudVmCluster(ctx, &odb.AssociateVirtualMachinesToCloudVmClusterInput{CloudVmClusterId: state.CloudVmClusterId.ValueStringPointer(), DbServers: add})
+		if err != nil {
+			fail(operation, err)
+			return
+		}
+		expected := append(slices.Clone(currentServers), add...)
+		slices.Sort(expected)
+		if !wait(operation, nil, expected) {
+			return
+		}
+	}
+	if len(remove) > 0 {
+		const operation = "DisassociateVirtualMachinesFromCloudVmCluster"
+		tflog.Debug(ctx, "Removing virtual machines from VM cluster", map[string]any{"operation": operation, "server_count": len(remove)})
+		_, err := conn.DisassociateVirtualMachinesFromCloudVmCluster(ctx, &odb.DisassociateVirtualMachinesFromCloudVmClusterInput{CloudVmClusterId: state.CloudVmClusterId.ValueStringPointer(), DbServers: remove})
+		if err != nil {
+			fail(operation, err)
+			return
+		}
+		if !wait(operation, nil, desiredServers) {
+			return
+		}
+	}
+	// Membership changes can change aggregate capacity. Reconcile only values
+	// that differ from configured totals, using the latest readback, once.
+	input, fields := cloudVmClusterCapacityUpdateInput(plan, state, config)
+	if len(fields) == 0 {
+		return
+	}
+	var expectedServers []string
+	smerr.AddEnrich(ctx, &resp.Diagnostics, state.DbServers.ElementsAs(ctx, &expectedServers, false))
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	slices.Sort(expectedServers)
+	const operation = "UpdateCloudVmCluster"
+	tflog.Debug(ctx, "Updating VM cluster capacity", map[string]any{"operation": operation, "changed_fields": fields})
+	if _, err := conn.UpdateCloudVmCluster(ctx, &input); err != nil {
+		fail(operation, err)
+		return
+	}
+	wait(operation, &input, expectedServers)
+}
+
+func cloudVmClusterCapacityUpdateInput(plan, state, config cloudVmClusterResourceModel) (odb.UpdateCloudVmClusterInput, []string) {
+	input := odb.UpdateCloudVmClusterInput{CloudVmClusterId: state.CloudVmClusterId.ValueStringPointer()}
+	var fields []string
+	if !plan.CpuCoreCount.Equal(state.CpuCoreCount) {
+		input.CpuCoreCount = plan.CpuCoreCount.ValueInt32Pointer()
+		fields = append(fields, "cpu_core_count")
+	}
+	if !plan.DataStorageSizeInTBs.Equal(state.DataStorageSizeInTBs) {
+		input.DataStorageSizeInTBs = plan.DataStorageSizeInTBs.ValueFloat64Pointer()
+		fields = append(fields, "data_storage_size_in_tbs")
+	}
+	if !config.MemorySizeInGbs.IsNull() && !plan.MemorySizeInGbs.Equal(state.MemorySizeInGbs) {
+		input.MemorySizeInGBs = plan.MemorySizeInGbs.ValueInt32Pointer()
+		fields = append(fields, "memory_size_in_gbs")
+	}
+	if !config.DbNodeStorageSizeInGBs.IsNull() && !plan.DbNodeStorageSizeInGBs.Equal(state.DbNodeStorageSizeInGBs) {
+		input.DbNodeStorageSizeInGBs = plan.DbNodeStorageSizeInGBs.ValueInt32Pointer()
+		fields = append(fields, "db_node_storage_size_in_gbs")
+	}
+	return input, fields
+}
+
+func waitCloudVmClusterUpdated(ctx context.Context, conn *odb.Client, id string, timeout time.Duration, capacity *odb.UpdateCloudVmClusterInput, servers []string) (*odbtypes.CloudVmCluster, error) {
+	var latest *odbtypes.CloudVmCluster
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(odbtypes.ResourceStatusUpdating, odbtypes.ResourceStatusMaintenanceInProgress),
+		Target:  enum.Slice(odbtypes.ResourceStatusAvailable),
+		Timeout: timeout,
+		Refresh: func(ctx context.Context) (any, string, error) {
+			out, err := findCloudVmClusterForResourceByID(ctx, conn, id)
+			if err != nil {
+				return nil, "", err
+			}
+			latest = out
+			tflog.Debug(ctx, "Waiting for VM cluster scaling", map[string]any{names.AttrStatus: out.Status})
+			if out.Status == odbtypes.ResourceStatusFailed {
+				return out, string(out.Status), smarterr.Errorf("vm cluster scaling failed: %s", aws.ToString(out.StatusReason))
+			}
+			if out.Status == odbtypes.ResourceStatusAvailable {
+				if capacity != nil && ((capacity.CpuCoreCount != nil && (out.CpuCoreCount == nil || *capacity.CpuCoreCount != *out.CpuCoreCount)) ||
+					(capacity.MemorySizeInGBs != nil && (out.MemorySizeInGBs == nil || *capacity.MemorySizeInGBs != *out.MemorySizeInGBs)) ||
+					(capacity.DataStorageSizeInTBs != nil && (out.DataStorageSizeInTBs == nil || *capacity.DataStorageSizeInTBs != *out.DataStorageSizeInTBs)) ||
+					(capacity.DbNodeStorageSizeInGBs != nil && (out.DbNodeStorageSizeInGBs == nil || *capacity.DbNodeStorageSizeInGBs != *out.DbNodeStorageSizeInGBs))) {
+					return out, string(odbtypes.ResourceStatusUpdating), nil
+				}
+				actualServers := slices.Clone(out.DbServers)
+				slices.Sort(actualServers)
+				if servers != nil && !slices.Equal(actualServers, servers) {
+					return out, string(odbtypes.ResourceStatusUpdating), nil
+				}
+			}
+			return out, string(out.Status), nil
+		},
+	}
+	output, err := stateConf.WaitForStateContext(ctx)
+	if out, ok := output.(*odbtypes.CloudVmCluster); ok {
+		return out, smarterr.NewError(err)
+	}
+	return latest, smarterr.NewError(err)
 }
 
 func (r *resourceCloudVmCluster) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
