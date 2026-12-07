@@ -203,3 +203,22 @@ Using `terraform import`, import Network Security Manager Policy using the `arn`
 ```console
 % terraform import aws_networksecuritymanager_policy.example arn:aws:network-security-manager:us-east-1:123456789012:policy:abcd1234efgh
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `network-security-manager:GetPolicy`
+- `network-security-manager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `network-security-manager:CreatePolicy`
+- `network-security-manager:DeletePolicy`
+- `network-security-manager:GetPolicy`
+- `network-security-manager:ListTagsForResource`
+- `network-security-manager:TagResource`
+- `network-security-manager:UntagResource`
+- `network-security-manager:UpdatePolicy`
