@@ -49,6 +49,7 @@ func TestAccS3ControlStorageLensConfiguration_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.account_level.0.bucket_level.0.prefix_level.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.account_level.0.detailed_status_code_metrics.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.aws_org.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.data_export.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.enabled", acctest.CtTrue),
 					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.exclude.#", "0"),
@@ -371,6 +372,63 @@ func TestAccS3ControlStorageLensConfiguration_advancedMetrics(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.exclude.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.include.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "0"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccS3ControlStorageLensConfiguration_costAndUsageReportsPublish(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_s3control_storage_lens_configuration.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.S3ControlServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckStorageLensConfigurationDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccStorageLensConfigurationConfig_costAndUsageReportsPublish(rName, true, 1, 2),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckStorageLensConfigurationExists(ctx, t, resourceName),
+					acctest.CheckResourceAttrAccountID(ctx, resourceName, names.AttrAccountID),
+					acctest.CheckResourceAttrRegionalARN(ctx, resourceName, names.AttrARN, "s3", fmt.Sprintf("storage-lens/%s", rName)),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.0.prefix_level.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.0.prefix_level.0.enabled", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.0.prefix_level.0.selection_criteria.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.0.prefix_level.0.selection_criteria.0.min_depth", "1"),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.0.prefix_level.0.selection_criteria.0.max_depth", "2"),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.prefix_delimiter", "/"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccStorageLensConfigurationConfig_costAndUsageReportsPublish(rName, true, 2, 5),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckStorageLensConfigurationExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.0.prefix_level.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.0.prefix_level.0.enabled", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.0.prefix_level.0.selection_criteria.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.0.prefix_level.0.selection_criteria.0.min_depth", "2"),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.0.prefix_level.0.selection_criteria.0.max_depth", "5"),
+				),
+			},
+			{
+				Config: testAccStorageLensConfigurationConfig_costAndUsageReportsPublishDefaultCriteria(rName, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckStorageLensConfigurationExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.0.prefix_level.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.cost_and_usage_reports_publish.0.prefix_level.0.enabled", acctest.CtFalse),
 				),
 			},
 		},
@@ -721,4 +779,57 @@ resource "aws_s3control_storage_lens_configuration" "test" {
   }
 }
 `, rName)
+}
+
+func testAccStorageLensConfigurationConfig_costAndUsageReportsPublish(rName string, enabled bool, minDepth, maxDepth int) string {
+	return fmt.Sprintf(`
+resource "aws_s3control_storage_lens_configuration" "test" {
+  config_id = %[1]q
+
+  storage_lens_configuration {
+    enabled = true
+
+    account_level {
+      bucket_level {}
+    }
+
+    cost_and_usage_reports_publish {
+      prefix_level {
+        enabled = %[2]t
+
+        selection_criteria {
+          min_depth = %[3]d
+          max_depth = %[4]d
+        }
+      }
+    }
+
+    prefix_delimiter = "/"
+  }
+}
+`, rName, enabled, minDepth, maxDepth)
+}
+
+func testAccStorageLensConfigurationConfig_costAndUsageReportsPublishDefaultCriteria(rName string, enabled bool) string {
+	return fmt.Sprintf(`
+resource "aws_s3control_storage_lens_configuration" "test" {
+  config_id = %[1]q
+
+  storage_lens_configuration {
+    enabled = true
+
+    account_level {
+      bucket_level {}
+    }
+
+    cost_and_usage_reports_publish {
+      prefix_level {
+        enabled = %[2]t
+      }
+    }
+
+    prefix_delimiter = "/"
+  }
+}
+`, rName, enabled)
 }
