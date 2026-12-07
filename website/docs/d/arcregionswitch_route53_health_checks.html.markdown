@@ -37,3 +37,11 @@ This data source exports the following attributes in addition to the arguments a
     * `record_name` - Record name for the health check.
     * `region` - Region for the health check.
     * `status` - Status of the health check. Valid values: `healthy`, `unhealthy`, `unknown`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `arc-region-switch:ListRoute53HealthChecks`
