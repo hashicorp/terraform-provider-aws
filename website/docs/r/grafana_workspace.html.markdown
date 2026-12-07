@@ -134,3 +134,26 @@ Using `terraform import`, import Grafana Workspace using the workspace's `id`. F
 ```console
 % terraform import aws_grafana_workspace.example g-2054c75a02
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `grafana:DescribeWorkspace`
+- `grafana:DescribeWorkspaceConfiguration`
+- `grafana:ListTagsForResource`
+
+### Write (`apply`)
+
+- `grafana:CreateWorkspace`
+- `grafana:DeleteWorkspace`
+- `grafana:DescribeWorkspace`
+- `grafana:DescribeWorkspaceConfiguration`
+- `grafana:ListTagsForResource`
+- `grafana:TagResource`
+- `grafana:UntagResource`
+- `grafana:UpdateWorkspace`
+- `grafana:UpdateWorkspaceConfiguration`
+- `iam:PassRole`
