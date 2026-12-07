@@ -91,3 +91,24 @@ Using `terraform import`, import MQ Configurations using the configuration ID. F
 ```console
 % terraform import aws_mq_configuration.example c-0187d1eb-88c8-475a-9b79-16ef5a10c94f
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mq:DescribeConfiguration`
+- `mq:DescribeConfigurationRevision`
+- `mq:ListTags`
+
+### Write (`apply`)
+
+- `mq:CreateConfiguration`
+- `mq:CreateTags`
+- `mq:DeleteConfiguration`
+- `mq:DeleteTags`
+- `mq:DescribeConfiguration`
+- `mq:DescribeConfigurationRevision`
+- `mq:ListTags`
+- `mq:UpdateConfiguration`
