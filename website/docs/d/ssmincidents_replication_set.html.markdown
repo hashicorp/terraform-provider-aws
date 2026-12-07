@@ -45,3 +45,13 @@ The `regions` configuration block exports the following attributes for each Regi
 * `status` - The current status of the Region.
     * Valid Values: `ACTIVE` | `CREATING` | `UPDATING` | `DELETING` | `FAILED`
 * `status_message` - More information about the status of a Region.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ssm-incidents:GetReplicationSet`
+- `ssm-incidents:ListReplicationSets`
+- `ssm-incidents:ListTagsForResource`
