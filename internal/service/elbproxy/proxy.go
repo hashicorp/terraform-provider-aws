@@ -368,41 +368,55 @@ func (r *proxyResource) Read(ctx context.Context, req resource.ReadRequest, resp
 		return
 	}
 
-	smerr.AddEnrich(ctx, &resp.Diagnostics, flattenProxy(ctx, out, &state))
+	smerr.AddEnrich(ctx, &resp.Diagnostics, r.flatten(ctx, conn, out, &state), smerr.ID, arn)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	configuration, err := readProxyConfiguration(ctx, conn, arn, out.ConfigurationMetadata, state.Configuration)
-	if err != nil {
-		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, arn)
-		return
+	smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, &state))
+}
+
+// flatten also reads the configuration, attributes and certificate associations, which GetProxy does not return.
+// Certificate associations are read only when data already manages them.
+func (r *proxyResource) flatten(ctx context.Context, conn *elbproxy.Client, out *elbproxy.GetProxyOutput, data *proxyResourceModel) diag.Diagnostics {
+	var diags diag.Diagnostics
+	arn := aws.ToString(out.Arn)
+
+	smerr.AddEnrich(ctx, &diags, flattenProxy(ctx, out, data))
+	if diags.HasError() {
+		return diags
 	}
-	state.Configuration = configuration
+
+	configuration, err := readProxyConfiguration(ctx, conn, arn, out.ConfigurationMetadata, data.Configuration)
+	if err != nil {
+		smerr.AddError(ctx, &diags, err)
+		return diags
+	}
+	data.Configuration = configuration
 
 	attributes, err := findProxyAttributesByARN(ctx, conn, arn)
 	if err != nil {
-		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, arn)
-		return
+		smerr.AddError(ctx, &diags, err)
+		return diags
 	}
-	if err := state.setAttributeValues(attributes); err != nil {
-		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, arn)
-		return
+	if err := data.setAttributeValues(attributes); err != nil {
+		smerr.AddError(ctx, &diags, err)
+		return diags
 	}
 
-	if !state.CertificateARNs.IsNull() {
+	if !data.CertificateARNs.IsNull() {
 		certificateARNs, err := findCertificateARNsByProxyARN(ctx, conn, arn)
 		if err != nil {
-			smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, arn)
-			return
+			smerr.AddError(ctx, &diags, err)
+			return diags
 		}
-		smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Flatten(ctx, certificateARNs, &state.CertificateARNs))
-		if resp.Diagnostics.HasError() {
-			return
+		smerr.AddEnrich(ctx, &diags, fwflex.Flatten(ctx, certificateARNs, &data.CertificateARNs))
+		if diags.HasError() {
+			return diags
 		}
 	}
 
-	smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, &state))
+	return diags
 }
 
 func (r *proxyResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
