@@ -88,3 +88,22 @@ Using `terraform import`, import DeviceFarm Network Profiles using their ARN. Fo
 ```console
 % terraform import aws_devicefarm_network_profile.example arn:aws:devicefarm:us-west-2:123456789012:networkprofile:4fa784c7-ccb4-4dbf-ba4f-02198320daa1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `devicefarm:GetNetworkProfile`
+- `devicefarm:ListTagsForResource`
+
+### Write (`apply`)
+
+- `devicefarm:CreateNetworkProfile`
+- `devicefarm:DeleteNetworkProfile`
+- `devicefarm:GetNetworkProfile`
+- `devicefarm:ListTagsForResource`
+- `devicefarm:TagResource`
+- `devicefarm:UntagResource`
+- `devicefarm:UpdateNetworkProfile`
