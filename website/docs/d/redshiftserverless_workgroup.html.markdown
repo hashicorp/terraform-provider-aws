@@ -59,3 +59,11 @@ This data source exports the following attributes in addition to the arguments a
 * `network_interface_id` - The unique identifier of the network interface.
 * `private_ip_address` - The IPv4 address of the network interface within the subnet.
 * `subnet_id` - The unique identifier of the subnet.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `redshift-serverless:GetWorkgroup`
