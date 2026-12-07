@@ -111,7 +111,7 @@ func testAccApplication_listIncludeResource(t *testing.T) {
 					tfquerycheck.ExpectIdentityFunc("aws_securityagent_application.test", identity.Checks()),
 					querycheck.ExpectResourceDisplayName("aws_securityagent_application.test", tfqueryfilter.ByResourceIdentityFunc(identity.Checks()), tfknownvalue.StringNotEmpty()),
 					querycheck.ExpectResourceKnownValues("aws_securityagent_application.test", tfqueryfilter.ByResourceIdentityFunc(identity.Checks()), []querycheck.KnownValueCheck{
-						tfquerycheck.KnownValueCheck(tfjsonpath.New("application_id"), tfknownvalue.StringNotEmpty()),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrApplicationID), tfknownvalue.StringNotEmpty()),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrARN), tfknownvalue.RegionalARNRegexp("securityagent", regexache.MustCompile(`application/.+`))),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("default_kms_key_id"), knownvalue.Null()),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrDomain), tfknownvalue.StringNotEmpty()),

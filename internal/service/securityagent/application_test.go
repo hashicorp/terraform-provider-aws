@@ -33,7 +33,7 @@ func testAccApplication_basic(t *testing.T) {
 				Config: testAccApplicationConfig_basic(rName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckApplicationExists(ctx, t, resourceName),
-					resource.TestCheckResourceAttrSet(resourceName, "application_id"),
+					resource.TestCheckResourceAttrSet(resourceName, names.AttrApplicationID),
 					acctest.MatchResourceAttrRegionalARN(ctx, resourceName, names.AttrARN, "securityagent", regexache.MustCompile(`application/.+`)),
 					resource.TestCheckResourceAttrPair(resourceName, names.AttrRoleARN, "aws_iam_role.test", names.AttrARN),
 					resource.TestCheckResourceAttrSet(resourceName, names.AttrDomain),
@@ -45,9 +45,9 @@ func testAccApplication_basic(t *testing.T) {
 			{
 				ResourceName:                         resourceName,
 				ImportState:                          true,
-				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, "application_id"),
+				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, names.AttrApplicationID),
 				ImportStateVerify:                    true,
-				ImportStateVerifyIdentifierAttribute: "application_id",
+				ImportStateVerifyIdentifierAttribute: names.AttrApplicationID,
 			},
 		},
 	})
@@ -102,9 +102,9 @@ func testAccApplication_roleARN(t *testing.T) {
 			{
 				ResourceName:                         resourceName,
 				ImportState:                          true,
-				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, "application_id"),
+				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, names.AttrApplicationID),
 				ImportStateVerify:                    true,
-				ImportStateVerifyIdentifierAttribute: "application_id",
+				ImportStateVerifyIdentifierAttribute: names.AttrApplicationID,
 			},
 			{
 				Config: testAccApplicationConfig_roleARN(rName, "test2"),
@@ -143,9 +143,9 @@ func testAccApplication_defaultKMSKeyID(t *testing.T) {
 			{
 				ResourceName:                         resourceName,
 				ImportState:                          true,
-				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, "application_id"),
+				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, names.AttrApplicationID),
 				ImportStateVerify:                    true,
-				ImportStateVerifyIdentifierAttribute: "application_id",
+				ImportStateVerifyIdentifierAttribute: names.AttrApplicationID,
 			},
 			{
 				Config: testAccApplicationConfig_basic(rName),
@@ -218,7 +218,7 @@ func testAccCheckApplicationDestroy(ctx context.Context, t *testing.T) resource.
 				continue
 			}
 
-			_, err := tfsecurityagent.FindApplicationByID(ctx, conn, rs.Primary.Attributes["application_id"])
+			_, err := tfsecurityagent.FindApplicationByID(ctx, conn, rs.Primary.Attributes[names.AttrApplicationID])
 			if retry.NotFound(err) {
 				continue
 			}
@@ -226,7 +226,7 @@ func testAccCheckApplicationDestroy(ctx context.Context, t *testing.T) resource.
 				return err
 			}
 
-			return fmt.Errorf("Security Agent Application %s still exists", rs.Primary.Attributes["application_id"])
+			return fmt.Errorf("Security Agent Application %s still exists", rs.Primary.Attributes[names.AttrApplicationID])
 		}
 
 		return nil
@@ -242,7 +242,7 @@ func testAccCheckApplicationExists(ctx context.Context, t *testing.T, n string) 
 
 		conn := acctest.ProviderMeta(ctx, t).SecurityAgentClient(ctx)
 
-		_, err := tfsecurityagent.FindApplicationByID(ctx, conn, rs.Primary.Attributes["application_id"])
+		_, err := tfsecurityagent.FindApplicationByID(ctx, conn, rs.Primary.Attributes[names.AttrApplicationID])
 
 		return err
 	}

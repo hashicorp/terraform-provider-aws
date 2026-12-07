@@ -137,6 +137,7 @@ func (r *agentSpaceResource) Schema(ctx context.Context, request resource.Schema
 						"vpcs": schema.SetNestedBlock{
 							CustomType: fwtypes.NewSetNestedObjectTypeOf[vpcConfigModel](ctx),
 							NestedObject: schema.NestedBlockObject{
+								CustomType: fwtypes.NewObjectTypeOf[vpcConfigModel](ctx),
 								Attributes: map[string]schema.Attribute{
 									"security_group_arns": schema.SetAttribute{
 										CustomType:  fwtypes.SetOfARNType,

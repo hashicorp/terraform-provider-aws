@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 )
 
@@ -44,25 +45,29 @@ func (l *agentSpaceListResource) List(ctx context.Context, request list.ListRequ
 			id := aws.ToString(item.AgentSpaceId)
 			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey("agent_space_id"), id)
 
+			// The list call returns only a summary, so read the full resource when asked to include it.
+			var output *awstypes.AgentSpace
+			if request.IncludeResource {
+				output, err = findAgentSpaceByID(ctx, conn, id)
+				if retry.NotFound(err) {
+					continue
+				}
+				if err != nil {
+					yield(smerr.NewListResultError(ctx, err))
+					return
+				}
+			}
+
 			result := request.NewListResult(ctx)
 			var data agentSpaceResourceModel
 
 			l.SetResult(ctx, l.Meta(), request.IncludeResource, &data, &result, func() {
+				data.AgentSpaceID = types.StringValue(id)
 				if request.IncludeResource {
-					// ListAgentSpaces returns only a summary, so read the full agent space.
-					output, err := findAgentSpaceByID(ctx, conn, id)
-					if err != nil {
-						smerr.AddError(ctx, &result.Diagnostics, err, smerr.ID, id)
-						return
-					}
-
-					data.AgentSpaceID = types.StringValue(id)
 					smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, output, &data), smerr.ID, id)
 					if result.Diagnostics.HasError() {
 						return
 					}
-				} else {
-					data.AgentSpaceID = types.StringValue(id)
 				}
 
 				result.DisplayName = aws.ToString(item.Name)

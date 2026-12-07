@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -45,25 +46,29 @@ func (l *applicationListResource) List(ctx context.Context, request list.ListReq
 			id := aws.ToString(item.ApplicationId)
 			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrApplicationID), id)
 
+			// The list call returns only a summary, so read the full resource when asked to include it.
+			var output *securityagent.GetApplicationOutput
+			if request.IncludeResource {
+				output, err = findApplicationByID(ctx, conn, id)
+				if retry.NotFound(err) {
+					continue
+				}
+				if err != nil {
+					yield(smerr.NewListResultError(ctx, err))
+					return
+				}
+			}
+
 			result := request.NewListResult(ctx)
 			var data applicationResourceModel
 
 			l.SetResult(ctx, l.Meta(), request.IncludeResource, &data, &result, func() {
+				data.ApplicationID = types.StringValue(id)
 				if request.IncludeResource {
-					// ListApplications returns only a summary, so read the full application.
-					output, err := findApplicationByID(ctx, conn, id)
-					if err != nil {
-						smerr.AddError(ctx, &result.Diagnostics, err, smerr.ID, id)
-						return
-					}
-
-					data.ApplicationID = types.StringValue(id)
 					smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, output, &data), smerr.ID, id)
 					if result.Diagnostics.HasError() {
 						return
 					}
-				} else {
-					data.ApplicationID = types.StringValue(id)
 				}
 
 				result.DisplayName = aws.ToString(item.ApplicationName)
