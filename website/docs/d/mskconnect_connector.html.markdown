@@ -33,3 +33,12 @@ This data source exports the following attributes in addition to the arguments a
 * `description` - Summary description of the connector.
 * `tags` - Map of tags assigned to the resource.
 * `version` - Current version of the connector.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kafkaconnect:ListConnectors`
+- `kafkaconnect:ListTagsForResource`
