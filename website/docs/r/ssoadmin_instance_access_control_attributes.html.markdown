@@ -71,3 +71,18 @@ Using `terraform import`, import SSO Account Assignments using the `instance_arn
 ```console
 % terraform import aws_ssoadmin_instance_access_control_attributes.example arn:aws:sso:::instance/ssoins-0123456789abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sso:DescribeInstanceAccessControlAttributeConfiguration`
+
+### Write (`apply`)
+
+- `sso:CreateInstanceAccessControlAttributeConfiguration`
+- `sso:DeleteInstanceAccessControlAttributeConfiguration`
+- `sso:DescribeInstanceAccessControlAttributeConfiguration`
+- `sso:UpdateInstanceAccessControlAttributeConfiguration`

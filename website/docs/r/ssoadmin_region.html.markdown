@@ -97,3 +97,17 @@ Using `terraform import`, import this resource with `instance_arn` and `region_n
 ```console
 % terraform import aws_ssoadmin_region.example arn:aws:sso:::instance/ssoins-1234567890abcdef,us-east-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sso:DescribeRegion`
+
+### Write (`apply`)
+
+- `sso:AddRegion`
+- `sso:DescribeRegion`
+- `sso:RemoveRegion`

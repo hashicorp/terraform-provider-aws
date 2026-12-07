@@ -143,3 +143,20 @@ Using `terraform import`, import SSO Managed Policy Attachments using the `manag
 ```console
 % terraform import aws_ssoadmin_managed_policy_attachment.example arn:aws:iam::aws:policy/AlexaForBusinessDeviceSetup,arn:aws:sso:::permissionSet/ssoins-2938j0x8920sbj72/ps-80383020jr9302rk,arn:aws:sso:::instance/ssoins-2938j0x8920sbj72
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sso:ListManagedPoliciesInPermissionSet`
+
+### Write (`apply`)
+
+- `sso:AttachManagedPolicyToPermissionSet`
+- `sso:DescribePermissionSetProvisioningStatus`
+- `sso:DetachManagedPolicyFromPermissionSet`
+- `sso:ListManagedPoliciesInPermissionSet`
+- `sso:ProvisionPermissionSet`
+- `sso:PutPermissionsPolicy`

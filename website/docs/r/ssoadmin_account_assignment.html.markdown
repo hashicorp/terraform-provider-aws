@@ -163,3 +163,31 @@ Using `terraform import`, import SSO Account Assignments using the `principal_id
 ```console
 % terraform import aws_ssoadmin_account_assignment.example f81d4fae-7dec-11d0-a765-00a0c91e6bf6,GROUP,1234567890,AWS_ACCOUNT,arn:aws:sso:::permissionSet/ssoins-0123456789abcdef/ps-0123456789abcdef,arn:aws:sso:::instance/ssoins-0123456789abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sso:ListAccountAssignments`
+- `sso:ListProfileAssociations`
+
+### Write (`apply`)
+
+- `sso:AssociateProfile`
+- `sso:CreateAccountAssignment`
+- `sso:CreateApplicationInstance`
+- `sso:CreateProfile`
+- `sso:CreateTrust`
+- `sso:DeleteAccountAssignment`
+- `sso:DeleteProfile`
+- `sso:DescribeAccountAssignmentCreationStatus`
+- `sso:DescribeAccountAssignmentDeletionStatus`
+- `sso:GetApplicationInstance`
+- `sso:GetProfile`
+- `sso:GetTrust`
+- `sso:ListAccountAssignments`
+- `sso:ListProfileAssociations`
+- `sso:UpdateProfile`
+- `sso:UpdateTrust`

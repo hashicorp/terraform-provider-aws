@@ -85,3 +85,20 @@ Using `terraform import`, import SSO Permission Set Inline Policies using the `p
 ```console
 % terraform import aws_ssoadmin_permission_set_inline_policy.example arn:aws:sso:::permissionSet/ssoins-2938j0x8920sbj72/ps-80383020jr9302rk,arn:aws:sso:::instance/ssoins-2938j0x8920sbj72
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sso:GetInlinePolicyForPermissionSet`
+
+### Write (`apply`)
+
+- `sso:DeleteInlinePolicyFromPermissionSet`
+- `sso:DescribePermissionSetProvisioningStatus`
+- `sso:GetInlinePolicyForPermissionSet`
+- `sso:ProvisionPermissionSet`
+- `sso:PutInlinePolicyToPermissionSet`
+- `sso:PutPermissionsPolicy`
