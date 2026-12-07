@@ -80,3 +80,18 @@ Using `terraform import`, import `aws_guardduty_invite_accepter` using the membe
 ```console
 % terraform import aws_guardduty_invite_accepter.member 00b00fd5aecc0ab60a708659477e9617
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `guardduty:GetMasterAccount`
+
+### Write (`apply`)
+
+- `guardduty:AcceptInvitation`
+- `guardduty:DisassociateFromMasterAccount`
+- `guardduty:GetMasterAccount`
+- `guardduty:ListInvitations`

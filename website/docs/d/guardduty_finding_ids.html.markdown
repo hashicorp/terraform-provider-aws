@@ -33,3 +33,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `finding_ids` - List of finding IDs for the specified detector.
 * `has_findings` - Whether findings are present for the specified detector.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `guardduty:ListFindings`

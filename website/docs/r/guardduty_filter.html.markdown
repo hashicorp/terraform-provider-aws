@@ -94,3 +94,22 @@ Using `terraform import`, import GuardDuty filters using the detector ID and fil
 ```console
 % terraform import aws_guardduty_filter.MyFilter 00b00fd5aecc0ab60a708659477e9617:MyFilter
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `guardduty:GetFilter`
+- `guardduty:ListTagsForResource`
+
+### Write (`apply`)
+
+- `guardduty:CreateFilter`
+- `guardduty:DeleteFilter`
+- `guardduty:GetFilter`
+- `guardduty:ListTagsForResource`
+- `guardduty:TagResource`
+- `guardduty:UntagResource`
+- `guardduty:UpdateFilter`
