@@ -146,3 +146,11 @@ This data source exports the following attributes in addition to the arguments a
 ### `policies` Block
 
 * `untrusted_artifact_on_deployment` - Code signing configuration policy for deployment validation failure. Valid values: `Warn`, `Enforce`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `lambda:GetCodeSigningConfig`

@@ -136,3 +136,16 @@ Using `terraform import`, import Lambda Function Scaling Config using the `funct
 ```console
 % terraform import aws_lambda_function_scaling_config.example my-function,$LATEST.PUBLISHED
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetFunctionScalingConfig`
+
+### Write (`apply`)
+
+- `lambda:GetFunctionScalingConfig`
+- `lambda:PutFunctionScalingConfig`

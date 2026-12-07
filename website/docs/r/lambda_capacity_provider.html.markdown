@@ -160,3 +160,23 @@ Using `terraform import`, import Lambda Capacity Provider using the `name`. For 
 ```console
 % terraform import aws_lambda_capacity_provider.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetCapacityProvider`
+- `lambda:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `lambda:CreateCapacityProvider`
+- `lambda:DeleteCapacityProvider`
+- `lambda:GetCapacityProvider`
+- `lambda:ListTags`
+- `lambda:TagResource`
+- `lambda:UntagResource`
+- `lambda:UpdateCapacityProvider`

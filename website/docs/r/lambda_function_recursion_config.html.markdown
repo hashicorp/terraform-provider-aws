@@ -88,3 +88,16 @@ For backwards compatibility, the following legacy `terraform import` command is 
 ```console
 % terraform import aws_lambda_function_recursion_config.example recursive_processor
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetFunctionRecursionConfig`
+
+### Write (`apply`)
+
+- `lambda:GetFunctionRecursionConfig`
+- `lambda:PutFunctionRecursionConfig`

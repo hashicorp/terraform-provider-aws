@@ -172,3 +172,22 @@ For backwards compatibility, the following legacy `terraform import` command is 
 ```console
 % terraform import aws_lambda_code_signing_config.example arn:aws:lambda:us-west-2:123456789012:code-signing-config:csc-0f6c334abcdea4d8b
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetCodeSigningConfig`
+- `lambda:ListTags`
+
+### Write (`apply`)
+
+- `lambda:CreateCodeSigningConfig`
+- `lambda:DeleteCodeSigningConfig`
+- `lambda:GetCodeSigningConfig`
+- `lambda:ListTags`
+- `lambda:TagResource`
+- `lambda:UntagResource`
+- `lambda:UpdateCodeSigningConfig`

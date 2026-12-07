@@ -363,3 +363,22 @@ Using `terraform import`, import Lambda event source mappings using the `UUID` (
 ```console
 % terraform import aws_lambda_event_source_mapping.example 12345kxodurf3443
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetEventSourceMapping`
+- `lambda:ListTags`
+
+### Write (`apply`)
+
+- `lambda:CreateEventSourceMapping`
+- `lambda:DeleteEventSourceMapping`
+- `lambda:GetEventSourceMapping`
+- `lambda:ListTags`
+- `lambda:TagResource`
+- `lambda:UntagResource`
+- `lambda:UpdateEventSourceMapping`

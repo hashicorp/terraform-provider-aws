@@ -145,3 +145,17 @@ Using `terraform import`, import Lambda Layer Versions using the `arn`. For exam
 ```console
 % terraform import aws_lambda_layer_version.example arn:aws:lambda:us-west-2:123456789012:layer:example:1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetLayerVersion`
+
+### Write (`apply`)
+
+- `lambda:DeleteLayerVersion`
+- `lambda:GetLayerVersion`
+- `lambda:PublishLayerVersion`
