@@ -100,3 +100,17 @@ Using `terraform import`, import CloudWatch Observability Admin Telemetry Evalua
 ```console
 % terraform import aws_observabilityadmin_telemetry_evaluation.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `observabilityadmin:GetTelemetryEvaluationStatus`
+
+### Write (`apply`)
+
+- `observabilityadmin:GetTelemetryEvaluationStatus`
+- `observabilityadmin:StartTelemetryEvaluation`
+- `observabilityadmin:StopTelemetryEvaluation`
