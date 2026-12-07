@@ -145,3 +145,22 @@ Using `terraform import`, import Redshift Scheduled Action using the `name`. For
 ```console
 % terraform import aws_redshift_scheduled_action.example tf-redshift-scheduled-action
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeScheduledActions`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `redshift:CreateScheduledAction`
+- `redshift:DeleteScheduledAction`
+- `redshift:DescribeScheduledActions`
+- `redshift:ModifyScheduledAction`
+- `redshift:PauseCluster`
+- `redshift:ResizeCluster`
+- `redshift:ResumeCluster`

@@ -60,3 +60,17 @@ Using `terraform import`, import Redshift Resource Policies using the `resource_
 ```console
 % terraform import aws_redshift_resource_policy.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:GetResourcePolicy`
+
+### Write (`apply`)
+
+- `redshift:DeleteResourcePolicy`
+- `redshift:GetResourcePolicy`
+- `redshift:PutResourcePolicy`

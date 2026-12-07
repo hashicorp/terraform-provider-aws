@@ -34,3 +34,11 @@ This data source exports the following attributes in addition to the arguments a
 * `id` - Redshift Subnet group Name.
 * `subnet_ids` - An array of VPC subnet IDs.
 * `tags` - Tags associated to the Subnet Group
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `redshift:DescribeClusterSubnetGroups`

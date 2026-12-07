@@ -68,3 +68,17 @@ Using `terraform import`, import Redshift Logging using the `id`. For example:
 ```console
 % terraform import aws_redshift_logging.example cluster-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeLoggingStatus`
+
+### Write (`apply`)
+
+- `redshift:DescribeLoggingStatus`
+- `redshift:DisableLogging`
+- `redshift:EnableLogging`

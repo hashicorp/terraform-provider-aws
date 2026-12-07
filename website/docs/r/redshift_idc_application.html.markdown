@@ -110,3 +110,22 @@ Using `terraform import`, import Redshift endpoint access using the `redshift_id
 ```console
 % terraform import aws_redshift_idc_application.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeRedshiftIdcApplications`
+- `redshift:DescribeTags`
+
+### Write (`apply`)
+
+- `redshift:CreateRedshiftIdcApplication`
+- `redshift:CreateTags`
+- `redshift:DeleteRedshiftIdcApplication`
+- `redshift:DeleteTags`
+- `redshift:DescribeRedshiftIdcApplications`
+- `redshift:DescribeTags`
+- `redshift:ModifyRedshiftIdcApplication`

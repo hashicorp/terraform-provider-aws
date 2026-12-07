@@ -56,3 +56,18 @@ Using `terraform import`, import Redshift Snapshot Copy using the `id`. For exam
 ```console
 % terraform import aws_redshift_snapshot_copy.example cluster-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeClusters`
+
+### Write (`apply`)
+
+- `redshift:DescribeClusters`
+- `redshift:DisableSnapshotCopy`
+- `redshift:EnableSnapshotCopy`
+- `redshift:ModifySnapshotCopyRetentionPeriod`

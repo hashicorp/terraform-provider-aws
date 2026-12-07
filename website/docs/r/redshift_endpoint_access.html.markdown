@@ -69,3 +69,18 @@ Using `terraform import`, import Redshift endpoint access using the `name`. For 
 ```console
 % terraform import aws_redshift_endpoint_access.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeEndpointAccess`
+
+### Write (`apply`)
+
+- `redshift:CreateEndpointAccess`
+- `redshift:DeleteEndpointAccess`
+- `redshift:DescribeEndpointAccess`
+- `redshift:ModifyEndpointAccess`

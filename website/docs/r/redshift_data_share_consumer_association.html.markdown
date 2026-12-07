@@ -67,3 +67,17 @@ Using `terraform import`, import Redshift Data Share Consumer Association using 
 ```console
 % terraform import aws_redshift_data_share_consumer_association.example arn:aws:redshift:us-west-2:123456789012:datashare:b3bfde75-73fd-408b-9086-d6fccfd6d588/example,,,us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeDataShares`
+
+### Write (`apply`)
+
+- `redshift:AssociateDataShareConsumer`
+- `redshift:DescribeDataShares`
+- `redshift:DisassociateDataShareConsumer`

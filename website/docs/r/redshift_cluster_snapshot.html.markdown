@@ -61,3 +61,22 @@ Using `terraform import`, import Redshift Cluster Snapshots using `snapshot_iden
 ```console
 % terraform import aws_redshift_cluster_snapshot.test example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeClusterSnapshots`
+- `redshift:DescribeTags`
+
+### Write (`apply`)
+
+- `redshift:CreateClusterSnapshot`
+- `redshift:CreateTags`
+- `redshift:DeleteClusterSnapshot`
+- `redshift:DeleteTags`
+- `redshift:DescribeClusterSnapshots`
+- `redshift:DescribeTags`
+- `redshift:ModifyClusterSnapshot`

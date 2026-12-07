@@ -81,3 +81,22 @@ Using `terraform import`, import Redshift subnet groups using the `name`. For ex
 ```console
 % terraform import aws_redshift_subnet_group.testgroup1 test-cluster-subnet-group
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeClusterSubnetGroups`
+- `redshift:DescribeTags`
+
+### Write (`apply`)
+
+- `redshift:CreateClusterSubnetGroup`
+- `redshift:CreateTags`
+- `redshift:DeleteClusterSubnetGroup`
+- `redshift:DeleteTags`
+- `redshift:DescribeClusterSubnetGroups`
+- `redshift:DescribeTags`
+- `redshift:ModifyClusterSubnetGroup`
