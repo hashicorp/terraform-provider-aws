@@ -45,3 +45,11 @@ This data source exports the following attributes in addition to the arguments a
 * `id` - Unique identifier for the reservation. Same as `offering_id`.
 * `fixed_price` - Fixed price charged for this reserved cache node.
 * `offering_id` - Unique identifier for the reservation.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `elasticache:DescribeReservedCacheNodesOfferings`

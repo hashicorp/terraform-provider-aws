@@ -120,3 +120,22 @@ Using `terraform import`, import ElastiCache users using the `user_id`. For exam
 ```console
 % terraform import aws_elasticache_user.my_user userId1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticache:DescribeUsers`
+- `elasticache:ListTagsForResource`
+
+### Write (`apply`)
+
+- `elasticache:AddTagsToResource`
+- `elasticache:CreateUser`
+- `elasticache:DeleteUser`
+- `elasticache:DescribeUsers`
+- `elasticache:ListTagsForResource`
+- `elasticache:ModifyUser`
+- `elasticache:RemoveTagsFromResource`

@@ -58,3 +58,11 @@ This data source exports the following attributes in addition to the arguments a
 * `replica_count` - Number of replica nodes in this node group.
 * `replica_outpost_arns` - List of outpost ARNs for the replica nodes.
 * `slots` - Keyspace for this node group (shard).
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `elasticache:DescribeReplicationGroups`

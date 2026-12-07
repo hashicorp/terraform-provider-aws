@@ -71,3 +71,25 @@ Using `terraform import`, import ElastiCache Parameter Groups using the `name`. 
 ```console
 % terraform import aws_elasticache_parameter_group.default redis-params
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticache:DescribeCacheParameterGroups`
+- `elasticache:DescribeCacheParameters`
+- `elasticache:ListTagsForResource`
+
+### Write (`apply`)
+
+- `elasticache:AddTagsToResource`
+- `elasticache:CreateCacheParameterGroup`
+- `elasticache:DeleteCacheParameterGroup`
+- `elasticache:DescribeCacheParameterGroups`
+- `elasticache:DescribeCacheParameters`
+- `elasticache:ListTagsForResource`
+- `elasticache:ModifyCacheParameterGroup`
+- `elasticache:RemoveTagsFromResource`
+- `elasticache:ResetCacheParameterGroup`

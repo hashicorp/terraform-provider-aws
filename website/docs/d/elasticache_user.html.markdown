@@ -32,3 +32,11 @@ This data source exports the following attributes in addition to the arguments a
 * `user_id` - Identifier for the user.
 * `user_name` - User name of the user.
 * `access_string` - String for what access a user possesses within the associated ElastiCache replication groups or clusters.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `elasticache:DescribeUsers`
