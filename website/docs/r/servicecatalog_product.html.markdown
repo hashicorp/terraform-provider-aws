@@ -101,3 +101,21 @@ Using `terraform import`, import `aws_servicecatalog_product` using the product 
 ```console
 % terraform import aws_servicecatalog_product.example prod-dnigbtea24ste
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicecatalog:DescribeProductAsAdmin`
+- `servicecatalog:DescribeProvisioningArtifact`
+
+### Write (`apply`)
+
+- `codestar-connections:PassConnection`
+- `servicecatalog:CreateProduct`
+- `servicecatalog:DeleteProduct`
+- `servicecatalog:DescribeProductAsAdmin`
+- `servicecatalog:DescribeProvisioningArtifact`
+- `servicecatalog:UpdateProduct`
