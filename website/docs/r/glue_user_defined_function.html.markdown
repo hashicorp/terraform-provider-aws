@@ -74,3 +74,18 @@ Using `terraform import`, import Glue User Defined Functions using the `catalog_
 ```console
 % terraform import aws_glue_user_defined_function.func 123456789012:my_database:my_func
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetUserDefinedFunction`
+
+### Write (`apply`)
+
+- `glue:CreateUserDefinedFunction`
+- `glue:DeleteUserDefinedFunction`
+- `glue:GetUserDefinedFunction`
+- `glue:UpdateUserDefinedFunction`

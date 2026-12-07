@@ -158,3 +158,20 @@ Using `terraform import`, import Glue Catalog Table Optimizer using the `catalog
 ```console
 % terraform import aws_glue_catalog_table_optimizer.example 123456789012,example_database,example_table,compaction
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetTableOptimizer`
+
+### Write (`apply`)
+
+- `glue:CreateTableOptimizer`
+- `glue:DeleteTableOptimizer`
+- `glue:GetTableOptimizer`
+- `glue:PassConnection`
+- `glue:UpdateTableOptimizer`
+- `iam:PassRole`

@@ -218,3 +218,24 @@ Using `terraform import`, import Glue Catalog using the catalog name. For exampl
 ```console
 % terraform import aws_glue_catalog.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetCatalog`
+- `glue:GetTags`
+
+### Write (`apply`)
+
+- `glue:CreateCatalog`
+- `glue:DeleteCatalog`
+- `glue:GetCatalog`
+- `glue:GetTags`
+- `glue:PassConnection`
+- `glue:TagResource`
+- `glue:UntagResource`
+- `glue:UpdateCatalog`
+- `iam:PassRole`

@@ -120,3 +120,12 @@ This data source exports the following attributes in addition to the arguments a
 * `database_name` - Name of the catalog database that contains the target table.
 * `name` - Name of the target table.
 * `region` - Region of the target table.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `athena:GetTable`
+- `glue:GetTable`

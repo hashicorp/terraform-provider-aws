@@ -411,3 +411,24 @@ Using `terraform import`, import Glue Connections using the `CATALOG-ID` (AWS ac
 ```console
 % terraform import aws_glue_connection.MyConnection 123456789012:MyConnection
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetConnection`
+- `glue:GetTags`
+
+### Write (`apply`)
+
+- `glue:CreateConnection`
+- `glue:DeleteConnection`
+- `glue:DescribeConnectionType`
+- `glue:GetConnection`
+- `glue:GetTags`
+- `glue:TagResource`
+- `glue:UntagResource`
+- `glue:UpdateConnection`
+- `iam:PassRole`

@@ -415,3 +415,22 @@ Using `terraform import`, import Glue Tables using the catalog ID (usually AWS a
 ```console
 % terraform import aws_glue_catalog_table.MyTable 123456789012:MyDatabase:MyTable
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `athena:GetTable`
+- `glue:GetTable`
+
+### Write (`apply`)
+
+- `athena:GetTable`
+- `glue:CreateTable`
+- `glue:DeleteTable`
+- `glue:GetTable`
+- `glue:PassConnection`
+- `glue:UpdateTable`
+- `iam:PassRole`

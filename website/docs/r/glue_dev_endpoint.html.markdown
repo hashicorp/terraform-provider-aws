@@ -94,3 +94,23 @@ Using `terraform import`, import a Glue Development Endpoint using the `name`. F
 ```console
 % terraform import aws_glue_dev_endpoint.example foo
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetDevEndpoint`
+- `glue:GetTags`
+
+### Write (`apply`)
+
+- `glue:CreateDevEndpoint`
+- `glue:DeleteDevEndpoint`
+- `glue:GetDevEndpoint`
+- `glue:GetTags`
+- `glue:TagResource`
+- `glue:UntagResource`
+- `glue:UpdateDevEndpoint`
+- `iam:PassRole`

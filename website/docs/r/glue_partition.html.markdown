@@ -96,3 +96,18 @@ Using `terraform import`, import Glue Partitions using the catalog ID (usually A
 ```console
 % terraform import aws_glue_partition.part 123456789012:MyDatabase:MyTable:val1#val2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetPartition`
+
+### Write (`apply`)
+
+- `glue:CreatePartition`
+- `glue:DeletePartition`
+- `glue:GetPartition`
+- `glue:UpdatePartition`

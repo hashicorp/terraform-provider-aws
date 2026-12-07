@@ -82,3 +82,22 @@ Using `terraform import`, import Glue Workflows using `name`. For example:
 ```console
 % terraform import aws_glue_workflow.MyWorkflow MyWorkflow
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetTags`
+- `glue:GetWorkflow`
+
+### Write (`apply`)
+
+- `glue:CreateWorkflow`
+- `glue:DeleteWorkflow`
+- `glue:GetTags`
+- `glue:GetWorkflow`
+- `glue:TagResource`
+- `glue:UntagResource`
+- `glue:UpdateWorkflow`

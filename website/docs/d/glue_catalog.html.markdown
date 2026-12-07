@@ -93,3 +93,12 @@ This data source exports the following attributes in addition to the arguments a
 #### `principal` Block
 
 * `data_lake_principal_identifier` - Identifier for the Lake Formation principal.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `glue:GetCatalog`
+- `glue:GetTags`
