@@ -65,3 +65,17 @@ Using `terraform import`, import S3 Control Bucket Policies using the ARN. For e
 ```console
 % terraform import aws_s3control_bucket_policy.example arn:aws:s3-outposts:us-east-1:123456789012:outpost/op-12345678/bucket/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetBucketPolicy`
+
+### Write (`apply`)
+
+- `s3:DeleteBucketPolicy`
+- `s3:GetBucketPolicy`
+- `s3:PutBucketPolicy`

@@ -104,3 +104,20 @@ Using `terraform import`, import Object Lambda Access Points using the `account_
 ```console
 % terraform import aws_s3control_object_lambda_access_point.example 123456789012:example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetAccessPointConfigurationForObjectLambda`
+- `s3:GetAccessPointForObjectLambda`
+
+### Write (`apply`)
+
+- `s3:CreateAccessPointForObjectLambda`
+- `s3:DeleteAccessPointForObjectLambda`
+- `s3:GetAccessPointConfigurationForObjectLambda`
+- `s3:GetAccessPointForObjectLambda`
+- `s3:PutAccessPointConfigurationForObjectLambda`

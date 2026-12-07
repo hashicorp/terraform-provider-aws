@@ -76,3 +76,16 @@ Using `terraform import`, import `aws_s3_account_public_access_block` using the 
 ```console
 % terraform import aws_s3_account_public_access_block.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetBucketPublicAccessBlock`
+
+### Write (`apply`)
+
+- `s3:GetBucketPublicAccessBlock`
+- `s3:PutBucketPublicAccessBlock`

@@ -61,3 +61,28 @@ Using `terraform import`, import S3 Access Grants instances using the `account_i
 ```console
 % terraform import aws_s3control_access_grants_instance.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetAccessGrantsInstance`
+- `s3:ListTagsForResource`
+
+### Write (`apply`)
+
+- `s3:AssociateAccessGrantsIdentityCenter`
+- `s3:CreateAccessGrantsInstance`
+- `s3:DeleteAccessGrantsInstance`
+- `s3:DissociateAccessGrantsIdentityCenter`
+- `s3:GetAccessGrantsInstance`
+- `s3:ListTagsForResource`
+- `s3:TagResource`
+- `s3:UntagResource`
+- `sso:CreateApplication`
+- `sso:DeleteApplication`
+- `sso:DescribeInstance`
+- `sso:PutApplicationAuthenticationMethod`
+- `sso:PutApplicationGrant`
