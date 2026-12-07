@@ -116,3 +116,18 @@ Using `terraform import`, import AutoScaling Lifecycle Hooks using `autoscaling_
 ```console
 % terraform import aws_autoscaling_lifecycle_hook.example example-asg/example-hook
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `autoscaling:DescribeLifecycleHooks`
+
+### Write (`apply`)
+
+- `autoscaling:DeleteLifecycleHook`
+- `autoscaling:DescribeLifecycleHooks`
+- `autoscaling:PutLifecycleHook`
+- `iam:PassRole`
