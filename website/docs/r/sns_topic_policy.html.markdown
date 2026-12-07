@@ -117,3 +117,17 @@ Using `terraform import`, import SNS Topic Policy using the topic ARN. For examp
 ```console
 % terraform import aws_sns_topic_policy.user_updates arn:aws:sns:us-west-2:123456789012:my-topic
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sns:GetTopicAttributes`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sns:GetTopicAttributes`
+- `sns:SetTopicAttributes`

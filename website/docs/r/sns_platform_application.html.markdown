@@ -93,3 +93,19 @@ Using `terraform import`, import SNS platform applications using the ARN. For ex
 ```console
 % terraform import aws_sns_platform_application.gcm_application arn:aws:sns:us-west-2:123456789012:app/GCM/gcm_application
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sns:GetPlatformApplicationAttributes`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sns:CreatePlatformApplication`
+- `sns:DeletePlatformApplication`
+- `sns:GetPlatformApplicationAttributes`
+- `sns:SetPlatformApplicationAttributes`
