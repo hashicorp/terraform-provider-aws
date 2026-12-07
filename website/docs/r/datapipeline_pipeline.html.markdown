@@ -50,3 +50,19 @@ Using `terraform import`, import `aws_datapipeline_pipeline` using the ID (Pipel
 ```console
 % terraform import aws_datapipeline_pipeline.default df-1234567890
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datapipeline:DescribePipelines`
+
+### Write (`apply`)
+
+- `datapipeline:AddTags`
+- `datapipeline:CreatePipeline`
+- `datapipeline:DeletePipeline`
+- `datapipeline:DescribePipelines`
+- `datapipeline:RemoveTags`
