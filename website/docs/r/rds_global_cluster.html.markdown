@@ -283,3 +283,29 @@ resource "aws_rds_global_cluster" "example" {
   }
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeGlobalClusters`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rds:AddTagsToResource`
+- `rds:CreateGlobalCluster`
+- `rds:DeleteGlobalCluster`
+- `rds:DescribeDBClusters`
+- `rds:DescribeGlobalClusters`
+- `rds:DisableInternetAccessGateway`
+- `rds:EnableVpcNetworking`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBCluster`
+- `rds:ModifyDBInstance`
+- `rds:ModifyGlobalCluster`
+- `rds:RemoveFromGlobalCluster`
+- `rds:RemoveTagsFromResource`

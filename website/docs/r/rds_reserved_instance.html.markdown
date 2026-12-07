@@ -94,3 +94,20 @@ Using `terraform import`, import RDS DB Instance Reservations using the `instanc
 ```console
 % terraform import aws_rds_reserved_instance.reservation_instance CustomReservationID
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeReservedDBInstances`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:DescribeReservedDBInstances`
+- `rds:ListTagsForResource`
+- `rds:PurchaseReservedDBInstancesOffering`
+- `rds:RemoveTagsFromResource`

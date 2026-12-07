@@ -77,3 +77,25 @@ Using `terraform import`, import RDS Cluster Parameter Groups using the `name`. 
 ```console
 % terraform import aws_rds_cluster_parameter_group.cluster_pg production-pg-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusterParameterGroups`
+- `rds:DescribeDBClusterParameters`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateDBClusterParameterGroup`
+- `rds:DeleteDBClusterParameterGroup`
+- `rds:DescribeDBClusterParameterGroups`
+- `rds:DescribeDBClusterParameters`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBClusterParameterGroup`
+- `rds:RemoveTagsFromResource`
+- `rds:ResetDBClusterParameterGroup`

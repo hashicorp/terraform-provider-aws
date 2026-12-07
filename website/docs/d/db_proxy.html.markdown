@@ -54,3 +54,11 @@ The `auth` block exports the following attributes:
 * `iam_auth` - Whether to require or disallow AWS Identity and Access Management (IAM) authentication for connections to the proxy.
 * `secret_arn` - ARN representing the secret that the proxy uses to authenticate to the RDS DB instance or Aurora DB cluster.
 * `username` - Name of the database user to which the proxy connects.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeDBProxies`

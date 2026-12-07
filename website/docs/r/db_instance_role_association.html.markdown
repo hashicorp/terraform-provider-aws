@@ -70,3 +70,18 @@ Using `terraform import`, import `aws_db_instance_role_association` using the DB
 ```console
 % terraform import aws_db_instance_role_association.example my-db-instance,arn:aws:iam::123456789012:role/my-role
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBInstances`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rds:AddRoleToDBInstance`
+- `rds:DescribeDBInstances`
+- `rds:RemoveRoleFromDBInstance`

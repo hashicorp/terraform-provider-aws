@@ -54,3 +54,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `instance_arns` - ARNs of the matched RDS instances.
 * `instance_identifiers` - Identifiers of the matched RDS instances.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeDBInstances`

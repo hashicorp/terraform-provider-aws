@@ -69,3 +69,16 @@ Using `terraform import`, import the RDS certificate override using the `region`
 ```console
 % terraform import aws_rds_certificate.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeCertificates`
+
+### Write (`apply`)
+
+- `rds:DescribeCertificates`
+- `rds:ModifyCertificates`

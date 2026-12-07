@@ -70,3 +70,24 @@ Using `terraform import`, import `aws_db_cluster_snapshot` using the cluster sna
 ```console
 % terraform import aws_db_cluster_snapshot.example my-cluster-snapshot
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusterSnapshotAttributes`
+- `rds:DescribeDBClusterSnapshots`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateDBClusterSnapshot`
+- `rds:DeleteDBClusterSnapshot`
+- `rds:DescribeDBClusterSnapshotAttributes`
+- `rds:DescribeDBClusterSnapshots`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBClusterSnapshotAttribute`
+- `rds:RemoveTagsFromResource`
