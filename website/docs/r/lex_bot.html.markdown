@@ -135,3 +135,28 @@ Using `terraform import`, import bots using their name. For example:
 ```console
 % terraform import aws_lex_bot.order_flowers_bot OrderFlowers
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lex:GetBot`
+- `lex:GetBotVersions`
+
+### Write (`apply`)
+
+- `lex:DeleteBot`
+- `lex:DeleteBotAlias`
+- `lex:DeleteBotChannel`
+- `lex:DeleteBotLocale`
+- `lex:DeleteBotVersion`
+- `lex:DeleteCustomVocabulary`
+- `lex:DeleteIntent`
+- `lex:DeleteResourcePolicy`
+- `lex:DeleteSlot`
+- `lex:DeleteSlotType`
+- `lex:GetBot`
+- `lex:GetBotVersions`
+- `lex:PutBot`

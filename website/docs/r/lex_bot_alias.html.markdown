@@ -83,3 +83,19 @@ Using `terraform import`, import bot aliases using an ID with the format `bot_na
 ```console
 % terraform import aws_lex_bot_alias.order_flowers_prod OrderFlowers:OrderFlowersProd
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lex:GetBotAlias`
+
+### Write (`apply`)
+
+- `lex:DeleteBotAlias`
+- `lex:DeleteResourcePolicy`
+- `lex:GetBotAlias`
+- `lex:PutBotAlias`
+- `lex:TagResource`

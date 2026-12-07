@@ -225,3 +225,19 @@ Using `terraform import`, import intents using their name. For example:
 ```console
 % terraform import aws_lex_intent.order_flowers_intent OrderFlowers
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lex:GetIntent`
+- `lex:GetIntentVersions`
+
+### Write (`apply`)
+
+- `lex:DeleteIntent`
+- `lex:GetIntent`
+- `lex:GetIntentVersions`
+- `lex:PutIntent`
