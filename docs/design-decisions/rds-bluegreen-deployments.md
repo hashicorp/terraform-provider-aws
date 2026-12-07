@@ -5,7 +5,8 @@
 
 **Summary:** Discussion of which resource types can support RDS Blue/Green Deployments for updates<br>
 **Created:** 2023-11-24<br>
-**Updated:** 2024-01-24
+**Updated:** 2024-01-24<br>
+**Updated:** 2026-12-07
 
 ---
 
@@ -24,7 +25,7 @@ The orchestration object is typically deleted after switchover, though it can be
 
 ## Implementations
 
-### `aws_db_instance`
+### `aws_db_instance` in a Single `apply` Step
 
 Because the `aws_db_instance` resource type represents a single, self-contained object, we are able to fit within the Terraform resource model while using an RDS Blue/Green Deployment to reduce downtime for many Instance updates.
 For instance, changing the backing EC2 instance type or the engine version in place can cause downtimes of over 15 minutes.
@@ -32,6 +33,22 @@ When the `blue_green_update.enabled` parameter is set, the AWS Provider will use
 According to [AWS documentation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments-overview.html), "switchover typically takes under a minute".
 
 The update takes place in a single `terraform apply`, and the Blue/Green Deployment object is not exposed by the provider, since it is only an implementation detail.
+
+## Rejected Implementations
+
+The following implementations will not be added as they either do not fit the declarative Terraform model or are not supported by Terraform.
+
+### `aws_db_instance` Orchestrated Over Multiple `apply` Steps
+
+Terraform resources are not intended to be used for orchestration.
+Terraform evaluates resource configuration as desired state: a resource should converge to the configuration and subsequent `apply` operations should leave it in the same state.
+A traditional Blue/Green deployment, however, is a sequence of operations that has meaningful intermediate states.
+Attributes that select workflow operations would represent commands rather than persistent desired state and could require configuration edits between `apply` operations.
+
+The provider should not add attributes to the `blue_green_update` block for orchestration.
+Traditional multi-step Blue/Green deployments must be coordinated outside of Terraform.
+
+Terraform Actions can invoke operations in some cases, but currently cannot modify resource state.
 
 ### `aws_db_instance` Replicas
 
