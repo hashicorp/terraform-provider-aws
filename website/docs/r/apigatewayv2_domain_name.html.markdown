@@ -117,3 +117,23 @@ Using `terraform import`, import `aws_apigatewayv2_domain_name` using the domain
 ```console
 % terraform import aws_apigatewayv2_domain_name.example ws-api.example.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:AddCertificateToDomain`
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:POST`
+- `apigateway:PUT`
+- `apigateway:RemoveCertificateFromDomain`
+- `apigateway:UpdateDomainNameManagementPolicy`
+- `apigateway:UpdateDomainNamePolicy`

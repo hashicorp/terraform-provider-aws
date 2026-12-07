@@ -86,3 +86,18 @@ Using `terraform import`, import `aws_apigatewayv2_deployment` using the API ide
 ```
 
 The `triggers` argument cannot be imported.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:POST`

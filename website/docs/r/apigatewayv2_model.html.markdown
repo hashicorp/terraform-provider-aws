@@ -67,3 +67,18 @@ Using `terraform import`, import `aws_apigatewayv2_model` using the API identifi
 ```console
 % terraform import aws_apigatewayv2_model.example aabbccddee/1122334
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:POST`
