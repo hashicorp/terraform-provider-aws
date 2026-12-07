@@ -162,3 +162,22 @@ Using `terraform import`, import WorkSpaces Web Data Protection Settings using t
 ```console
 % terraform import aws_workspacesweb_data_protection_settings.example arn:aws:workspaces-web:us-west-2:123456789012:dataprotectionsettings/abcdef12345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetDataProtectionSettings`
+- `workspaces-web:ListTagsForResource`
+
+### Write (`apply`)
+
+- `workspaces-web:CreateDataProtectionSettings`
+- `workspaces-web:DeleteDataProtectionSettings`
+- `workspaces-web:GetDataProtectionSettings`
+- `workspaces-web:ListTagsForResource`
+- `workspaces-web:TagResource`
+- `workspaces-web:UntagResource`
+- `workspaces-web:UpdateDataProtectionSettings`

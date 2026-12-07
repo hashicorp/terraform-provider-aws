@@ -212,3 +212,22 @@ Using `terraform import`, import WorkSpaces Web Session Logger using the `sessio
 ```console
 % terraform import aws_workspacesweb_session_logger.example arn:aws:workspaces-web:us-west-2:123456789012:sessionLogger/session_logger-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetSessionLogger`
+- `workspaces-web:ListTagsForResource`
+
+### Write (`apply`)
+
+- `workspaces-web:CreateSessionLogger`
+- `workspaces-web:DeleteSessionLogger`
+- `workspaces-web:GetSessionLogger`
+- `workspaces-web:ListTagsForResource`
+- `workspaces-web:TagResource`
+- `workspaces-web:UntagResource`
+- `workspaces-web:UpdateSessionLogger`

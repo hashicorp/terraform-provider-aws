@@ -83,3 +83,22 @@ Using `terraform import`, import WorkSpaces Web User Access Logging Settings usi
 ```console
 % terraform import aws_workspacesweb_user_access_logging_settings.example arn:aws:workspaces-web:us-west-2:123456789012:userAccessLoggingSettings/abcdef12345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetUserAccessLoggingSettings`
+- `workspaces-web:ListTagsForResource`
+
+### Write (`apply`)
+
+- `workspaces-web:CreateUserAccessLoggingSettings`
+- `workspaces-web:DeleteUserAccessLoggingSettings`
+- `workspaces-web:GetUserAccessLoggingSettings`
+- `workspaces-web:ListTagsForResource`
+- `workspaces-web:TagResource`
+- `workspaces-web:UntagResource`
+- `workspaces-web:UpdateUserAccessLoggingSettings`

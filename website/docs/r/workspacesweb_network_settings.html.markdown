@@ -78,3 +78,22 @@ Using `terraform import`, import WorkSpaces Web Network Settings using the `netw
 ```console
 % terraform import aws_workspacesweb_network_settings.example arn:aws:workspacesweb:us-west-2:123456789012:networksettings/abcdef12345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetNetworkSettings`
+- `workspaces-web:ListTagsForResource`
+
+### Write (`apply`)
+
+- `workspaces-web:CreateNetworkSettings`
+- `workspaces-web:DeleteNetworkSettings`
+- `workspaces-web:GetNetworkSettings`
+- `workspaces-web:ListTagsForResource`
+- `workspaces-web:TagResource`
+- `workspaces-web:UntagResource`
+- `workspaces-web:UpdateNetworkSettings`

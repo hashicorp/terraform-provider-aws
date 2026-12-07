@@ -62,3 +62,17 @@ import {
   id = "arn:aws:workspaces-web:us-west-2:123456789012:userAccessLoggingSettings/user_access_logging_settings-id-12345678,arn:aws:workspaces-web:us-west-2:123456789012:portal/portal-id-12345678"
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetUserAccessLoggingSettings`
+
+### Write (`apply`)
+
+- `workspaces-web:AssociateUserAccessLoggingSettings`
+- `workspaces-web:DisassociateUserAccessLoggingSettings`
+- `workspaces-web:GetUserAccessLoggingSettings`

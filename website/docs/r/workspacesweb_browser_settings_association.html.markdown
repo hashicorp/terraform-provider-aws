@@ -66,3 +66,17 @@ Using `terraform import`, import WorkSpaces Web Browser Settings Association usi
 ```console
 % terraform import aws_workspacesweb_browser_settings_association.example arn:aws:workspaces-web:us-west-2:123456789012:browserSettings/browser_settings-id-12345678,arn:aws:workspaces-web:us-west-2:123456789012:portal/portal-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetBrowserSettings`
+
+### Write (`apply`)
+
+- `workspaces-web:AssociateBrowserSettings`
+- `workspaces-web:DisassociateBrowserSettings`
+- `workspaces-web:GetBrowserSettings`
