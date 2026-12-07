@@ -163,3 +163,11 @@ The `stateless_rule_group_reference` block exports the following attributes:
 
 * `priority` - Integer setting that indicates the order in which the stateless rule groups are run in a single policy.
 * `resource_arn` - ARN of the stateless rule group.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `network-firewall:DescribeFirewallPolicy`

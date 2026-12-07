@@ -375,3 +375,22 @@ Using `terraform import`, import Network Firewall TLS Inspection Configuration u
 ```console
 % terraform import aws_networkfirewall_tls_inspection_configuration.example arn:aws:network-firewall::<region>:<account_id>:tls-configuration/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `network-firewall:DescribeTLSInspectionConfiguration`
+- `network-firewall:ListTagsForResource`
+
+### Write (`apply`)
+
+- `network-firewall:CreateTLSInspectionConfiguration`
+- `network-firewall:DeleteTLSInspectionConfiguration`
+- `network-firewall:DescribeTLSInspectionConfiguration`
+- `network-firewall:ListTagsForResource`
+- `network-firewall:TagResource`
+- `network-firewall:UntagResource`
+- `network-firewall:UpdateTLSInspectionConfiguration`

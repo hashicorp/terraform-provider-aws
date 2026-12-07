@@ -109,3 +109,16 @@ Using `terraform import`, import Network Firewall Logging Configurations using t
 ```console
 % terraform import aws_networkfirewall_logging_configuration.example arn:aws:network-firewall:us-west-1:123456789012:firewall/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `network-firewall:DescribeLoggingConfiguration`
+
+### Write (`apply`)
+
+- `network-firewall:DescribeLoggingConfiguration`
+- `network-firewall:UpdateLoggingConfiguration`
