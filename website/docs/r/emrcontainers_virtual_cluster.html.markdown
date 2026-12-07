@@ -78,3 +78,26 @@ Using `terraform import`, import EKS Clusters using the `id`. For example:
 ```console
 % terraform import aws_emrcontainers_virtual_cluster.example a1b2c3d4e5f6g7h8i9j10k11l
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `emr-containers:DescribeVirtualCluster`
+- `emr-containers:ListTagsForResource`
+
+### Write (`apply`)
+
+- `eks:AssociateAccessPolicy`
+- `eks:DeleteAccessEntry`
+- `eks:DescribeAccessEntry`
+- `eks:DisassociateAccessPolicy`
+- `eks:ListAssociatedAccessPolicies`
+- `emr-containers:CreateVirtualCluster`
+- `emr-containers:DeleteVirtualCluster`
+- `emr-containers:DescribeVirtualCluster`
+- `emr-containers:ListTagsForResource`
+- `emr-containers:TagResource`
+- `emr-containers:UntagResource`
