@@ -149,3 +149,27 @@ Using `terraform import`, import Bedrock custom model using the `job_arn`. For e
 ```console
 % terraform import aws_bedrock_custom_model.example arn:aws:bedrock:us-west-2:123456789012:model-customization-job/amazon.titan-text-express-v1:0:8k/1y5n57gh5y2e
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetCustomModel`
+- `bedrock:GetModelCustomizationJob`
+- `bedrock:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:CreateModelCustomizationJob`
+- `bedrock:DeleteCustomModel`
+- `bedrock:GetCustomModel`
+- `bedrock:GetModelCustomizationJob`
+- `bedrock:ListTagsForResource`
+- `bedrock:StopModelCustomizationJob`
+- `bedrock:TagResource`
+- `bedrock:UntagResource`
+- `iam:PassRole`

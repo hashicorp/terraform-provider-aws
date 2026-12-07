@@ -180,3 +180,17 @@ Using `terraform import`, import Bedrock Enforced Guardrail Configuration using 
 ```console
 % terraform import aws_bedrock_enforced_guardrail_configuration.example TODO
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:ListEnforcedGuardrailsConfiguration`
+
+### Write (`apply`)
+
+- `bedrock:DeleteEnforcedGuardrailConfiguration`
+- `bedrock:ListEnforcedGuardrailsConfiguration`
+- `bedrock:PutEnforcedGuardrailConfiguration`

@@ -28,3 +28,12 @@ This data source does not support any arguments.
 This data source exports the following attributes in addition to the arguments above:
 
 * `form_data` - Form data as JSON from the Anthropic first time user request.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetUseCaseForModelAccess`
