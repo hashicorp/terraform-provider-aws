@@ -1716,8 +1716,8 @@ func flattenCacheBehaviors(apiObject *awstypes.CacheBehaviors) []any {
 
 	tfList := []any{}
 
-	for _, v := range apiObject.Items {
-		tfList = append(tfList, flattenCacheBehavior(&v))
+	for i := range apiObject.Items {
+		tfList = append(tfList, flattenCacheBehavior(&apiObject.Items[i]))
 	}
 
 	return tfList
