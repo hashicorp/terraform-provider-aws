@@ -78,3 +78,22 @@ Using `terraform import`, import Resource Explorer indexes using the `arn`. For 
 ```console
 % terraform import aws_resourceexplorer2_index.example arn:aws:resource-explorer-2:us-east-1:123456789012:index/6047ac4e-207e-4487-9bcf-cb53bb0ff5cc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `resource-explorer-2:GetIndex`
+- `resource-explorer-2:ListTagsForResource`
+
+### Write (`apply`)
+
+- `resource-explorer-2:CreateIndex`
+- `resource-explorer-2:DeleteIndex`
+- `resource-explorer-2:GetIndex`
+- `resource-explorer-2:ListTagsForResource`
+- `resource-explorer-2:TagResource`
+- `resource-explorer-2:UntagResource`
+- `resource-explorer-2:UpdateIndexType`
