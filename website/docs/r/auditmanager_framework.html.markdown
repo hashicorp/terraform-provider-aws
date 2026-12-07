@@ -108,3 +108,22 @@ Using `terraform import`, import Audit Manager Framework using the framework `id
 ```console
 % terraform import aws_auditmanager_framework.example abc123-de45
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `auditmanager:GetAssessmentFramework`
+- `auditmanager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `auditmanager:CreateAssessmentFramework`
+- `auditmanager:DeleteAssessmentFramework`
+- `auditmanager:GetAssessmentFramework`
+- `auditmanager:ListTagsForResource`
+- `auditmanager:TagResource`
+- `auditmanager:UntagResource`
+- `auditmanager:UpdateAssessmentFramework`

@@ -131,3 +131,22 @@ Using `terraform import`, import Audit Manager Assessments using the assessment 
 ```console
 % terraform import aws_auditmanager_assessment.example abc123-de45
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `auditmanager:GetAssessment`
+- `auditmanager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `auditmanager:CreateAssessment`
+- `auditmanager:DeleteAssessment`
+- `auditmanager:GetAssessment`
+- `auditmanager:ListTagsForResource`
+- `auditmanager:TagResource`
+- `auditmanager:UntagResource`
+- `auditmanager:UpdateAssessment`
