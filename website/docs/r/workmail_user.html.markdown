@@ -116,3 +116,21 @@ Using `terraform import`, import WorkMail User using `organization_id,user_id`. 
 ```console
 % terraform import aws_workmail_user.example m-1234567890abcdef1234567890abcdef,12345678-1234-1234-1234-123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workmail:DescribeUser`
+
+### Write (`apply`)
+
+- `workmail:CreateUser`
+- `workmail:DeleteUser`
+- `workmail:DeregisterFromWorkMail`
+- `workmail:DescribeUser`
+- `workmail:RegisterToWorkMail`
+- `workmail:ResetPassword`
+- `workmail:UpdateUser`
