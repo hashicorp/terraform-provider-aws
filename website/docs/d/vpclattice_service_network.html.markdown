@@ -40,3 +40,12 @@ This data source exports the following attributes in addition to the arguments a
 * `number_of_associated_services` - Number of services associated with this service network.
 * `number_of_associated_vpcs` - Number of VPCs associated with this service network.
 * `tags` - Map of tags assigned to the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetServiceNetwork`
+- `vpc-lattice:ListTagsForResource`

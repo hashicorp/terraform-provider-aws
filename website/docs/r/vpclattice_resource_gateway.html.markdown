@@ -101,3 +101,22 @@ Using `terraform import`, import VPC Lattice Resource Gateway using the `id`. Fo
 ```console
 % terraform import aws_vpclattice_resource_gateway.example rgw-0a1b2c3d4e5f
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetResourceGateway`
+- `vpc-lattice:ListTagsForResource`
+
+### Write (`apply`)
+
+- `vpc-lattice:CreateResourceGateway`
+- `vpc-lattice:DeleteResourceGateway`
+- `vpc-lattice:GetResourceGateway`
+- `vpc-lattice:ListTagsForResource`
+- `vpc-lattice:TagResource`
+- `vpc-lattice:UntagResource`
+- `vpc-lattice:UpdateResourceGateway`

@@ -60,3 +60,12 @@ This data source exports the following attributes in addition to the arguments a
 
 * `target_group_identifier` - ID or ARN of the target group.
 * `weight` - Weight assigned to the target group that determines the proportion of traffic it receives.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetListener`
+- `vpc-lattice:ListTagsForResource`

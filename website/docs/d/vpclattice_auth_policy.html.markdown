@@ -34,3 +34,11 @@ This data source supports the following arguments:
 This data source exports the following attributes in addition to the arguments above:
 
 * `id` - ID or ARN of the service network or service for which the policy is created.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetAuthPolicy`

@@ -206,3 +206,22 @@ Using `terraform import`, import VPC Lattice Listener Rule using the `id`. For e
 ```console
 % terraform import aws_vpclattice_listener_rule.example service123/listener456/rule789
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetRule`
+- `vpc-lattice:ListTagsForResource`
+
+### Write (`apply`)
+
+- `vpc-lattice:CreateRule`
+- `vpc-lattice:DeleteRule`
+- `vpc-lattice:GetRule`
+- `vpc-lattice:ListTagsForResource`
+- `vpc-lattice:TagResource`
+- `vpc-lattice:UntagResource`
+- `vpc-lattice:UpdateRule`
