@@ -129,3 +129,22 @@ Using `terraform import`, import Connect instances using the `id`. For example:
 ```console
 % terraform import aws_connect_instance.example f1288a1f-6193-445a-b47e-af739b2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `connect:DescribeInstance`
+- `connect:DescribeInstanceAttribute`
+
+### Write (`apply`)
+
+- `connect:CreateInstance`
+- `connect:DeleteInstance`
+- `connect:DescribeInstance`
+- `connect:DescribeInstanceAttribute`
+- `connect:TagResource`
+- `connect:UntagResource`
+- `connect:UpdateInstanceAttribute`

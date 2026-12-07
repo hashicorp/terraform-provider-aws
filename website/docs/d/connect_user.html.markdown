@@ -73,3 +73,12 @@ A `phone_config` block supports the following attributes:
 * `auto_accept` - When Auto-Accept Call is enabled for an available agent, the agent connects to contacts automatically.
 * `desk_phone_number` - The phone number for the user's desk phone.
 * `phone_type` - The phone type. Valid values are `DESK_PHONE` and `SOFT_PHONE`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `connect:DescribeUser`
+- `connect:ListUsers`
