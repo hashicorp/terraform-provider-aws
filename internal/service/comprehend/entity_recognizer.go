@@ -460,7 +460,8 @@ func resourceEntityRecognizerDelete(ctx context.Context, d *schema.ResourceData,
 				return fmt.Errorf("finding ENIs for version (%s): %w", aws.ToString(v.VersionName), err)
 			}
 
-			for _, v := range networkInterfaces {
+			for i := range networkInterfaces {
+				v := &networkInterfaces[i]
 				g.Go(ctx, func(ctx context.Context) error {
 					networkInterfaceID := aws.ToString(v.NetworkInterfaceId)
 
@@ -646,7 +647,7 @@ func findEntityRecognizer(ctx context.Context, conn *comprehend.Client, in *comp
 	return out.EntityRecognizerProperties, nil
 }
 
-func findEntityRecognizerVersionsByName(ctx context.Context, conn *comprehend.Client, name string) ([]types.EntityRecognizerProperties, error) {
+func findEntityRecognizerVersionsByName(ctx context.Context, conn *comprehend.Client, name string) ([]*types.EntityRecognizerProperties, error) {
 	input := comprehend.ListEntityRecognizersInput{
 		Filter: &types.EntityRecognizerFilter{
 			RecognizerName: aws.String(name),
@@ -656,8 +657,8 @@ func findEntityRecognizerVersionsByName(ctx context.Context, conn *comprehend.Cl
 	return findEntityRecognizerVersions(ctx, conn, &input)
 }
 
-func findEntityRecognizerVersions(ctx context.Context, conn *comprehend.Client, input *comprehend.ListEntityRecognizersInput) ([]types.EntityRecognizerProperties, error) {
-	output := []types.EntityRecognizerProperties{}
+func findEntityRecognizerVersions(ctx context.Context, conn *comprehend.Client, input *comprehend.ListEntityRecognizersInput) ([]*types.EntityRecognizerProperties, error) {
+	output := []*types.EntityRecognizerProperties{}
 
 	pages := comprehend.NewListEntityRecognizersPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -667,7 +668,9 @@ func findEntityRecognizerVersions(ctx context.Context, conn *comprehend.Client, 
 			return nil, err
 		}
 
-		output = append(output, page.EntityRecognizerPropertiesList...)
+		for i := range page.EntityRecognizerPropertiesList {
+			output = append(output, &page.EntityRecognizerPropertiesList[i])
+		}
 	}
 
 	return output, nil
