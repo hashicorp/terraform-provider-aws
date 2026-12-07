@@ -38,3 +38,12 @@ This data source exports the following attributes in addition to the arguments a
 * `creation_date` - Date the state machine was created.
 * `revision_id` - The revision identifier for the state machine.
 * `status` - Set to the current status of the state machine.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `states:DescribeStateMachine`
+- `states:ListStateMachines`
