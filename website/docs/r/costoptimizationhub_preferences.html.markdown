@@ -57,3 +57,16 @@ Using `terraform import`, import Cost Optimization Hub Preferences using the `id
 ```console
 % terraform import aws_costoptimizationhub_preferences.example 111222333444
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cost-optimization-hub:GetPreferences`
+
+### Write (`apply`)
+
+- `cost-optimization-hub:GetPreferences`
+- `cost-optimization-hub:UpdatePreferences`
