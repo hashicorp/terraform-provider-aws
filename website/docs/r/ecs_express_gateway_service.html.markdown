@@ -210,3 +210,32 @@ Using `terraform import`, import ECS Express Gateway Services using the service 
 ```console
 % terraform import aws_ecs_express_gateway_service.example arn:aws:ecs:us-west-2:123456789012:service/my-cluster/my-express-gateway-service
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeSecurityGroups`
+- `ecs:DescribeExpressGatewayService`
+- `ecs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ec2:DescribeSecurityGroups`
+- `ecs:AssociateGatewayWithCluster`
+- `ecs:CreateCluster`
+- `ecs:CreateExpressGatewayService`
+- `ecs:CreateGateway`
+- `ecs:DeleteExpressGatewayService`
+- `ecs:DescribeExpressGatewayService`
+- `ecs:DescribeServiceDeployments`
+- `ecs:DescribeServices`
+- `ecs:ListServiceDeployments`
+- `ecs:ListTagsForResource`
+- `ecs:RegisterTaskDefinition`
+- `ecs:TagResource`
+- `ecs:UntagResource`
+- `ecs:UpdateExpressGatewayService`
+- `iam:PassRole`

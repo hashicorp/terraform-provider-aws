@@ -38,3 +38,11 @@ This data source exports the following attributes in addition to the arguments a
 * `setting` - Settings associated with the ECS Cluster
 * `status` - Status of the ECS Cluster
 * `tags` - Key-value map of resource tags
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ecs:DescribeClusters`

@@ -40,3 +40,11 @@ This data source exports the following attributes in addition to the arguments a
 * `image_digest` - Digest of the docker image in use
 * `memory` - Memory limit for this container definition
 * `memory_reservation` - Soft limit (in MiB) of memory to reserve for the container. When system memory is under contention, Docker attempts to keep the container memory to this soft limit
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ecs:DescribeTaskDefinition`
