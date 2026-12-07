@@ -196,3 +196,17 @@ Using `terraform import`, import Account Access Entitlements using the composite
 ```console
 % terraform import aws_accountaccess_entitlement.example arn:aws:account-access:us-east-1:123456789012:application/aam-0123456789abcdef,ent-0123456789abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `account-access:GetEntitlement`
+
+### Write (`apply`)
+
+- `account-access:CreateEntitlement`
+- `account-access:DeleteEntitlement`
+- `account-access:GetEntitlement`
