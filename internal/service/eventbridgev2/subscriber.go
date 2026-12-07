@@ -5,6 +5,7 @@ package eventbridgev2
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"time"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/eventbridgev2"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/eventbridgev2/types"
 	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
+	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int32validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
@@ -27,6 +29,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
@@ -52,11 +55,17 @@ const subscriberPropagationTimeout = 1 * time.Minute
 // The service returns resolved defaults for these blocks, which are not tracked unless configured.
 // @Testing(importIgnore="batch_configuration;log_configuration;resume_position;retry_policy;transformer")
 func newSubscriberResource(_ context.Context) (resource.ResourceWithConfigure, error) {
-	return &subscriberResource{}, nil
+	r := &subscriberResource{}
+
+	r.SetDefaultCreateTimeout(30 * time.Minute)
+	r.SetDefaultUpdateTimeout(30 * time.Minute)
+
+	return r, nil
 }
 
 type subscriberResource struct {
 	framework.ResourceWithModel[subscriberResourceModel]
+	framework.WithTimeouts
 	framework.WithImportByIdentity
 }
 
@@ -133,6 +142,7 @@ func (r *subscriberResource) Schema(ctx context.Context, req resource.SchemaRequ
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
+			"msk_details":     framework.ResourceComputedListOfObjectsAttribute[mskDetailsModel](ctx),
 			names.AttrTags:    tftags.TagsAttribute(),
 			names.AttrTagsAll: tftags.TagsAttributeComputedOnly(),
 			names.AttrType: schema.StringAttribute{
@@ -332,6 +342,59 @@ func (r *subscriberResource) Schema(ctx context.Context, req resource.SchemaRequ
 									},
 									"qualifier": jsonataStringAttribute,
 									"tenant_id": jsonataStringAttribute,
+								},
+							},
+						},
+						"msk_parameters": schema.ListNestedBlock{
+							CustomType: fwtypes.NewListNestedObjectTypeOf[mskParametersModel](ctx),
+							Validators: []validator.List{
+								listvalidator.SizeAtMost(1),
+							},
+							NestedObject: schema.NestedBlockObject{
+								Attributes: map[string]schema.Attribute{
+									"acks": schema.StringAttribute{
+										CustomType: fwtypes.StringEnumType[awstypes.MskAcks](),
+										Optional:   true,
+										Computed:   true,
+										PlanModifiers: []planmodifier.String{
+											stringplanmodifier.UseStateForUnknown(),
+										},
+									},
+									names.AttrClientID: schema.StringAttribute{
+										Optional: true,
+									},
+									"compression": schema.StringAttribute{
+										CustomType: fwtypes.StringEnumType[awstypes.MskCompression](),
+										Optional:   true,
+										Computed:   true,
+										PlanModifiers: []planmodifier.String{
+											stringplanmodifier.UseStateForUnknown(),
+										},
+									},
+									"connectivity": schema.StringAttribute{
+										CustomType: fwtypes.StringEnumType[awstypes.MskConnectivity](),
+										Required:   true,
+									},
+									"partition_key": jsonataStringAttribute,
+									"topic_name": schema.StringAttribute{
+										Required: true,
+									},
+								},
+								Blocks: map[string]schema.Block{
+									names.AttrHeader: schema.ListNestedBlock{
+										CustomType: fwtypes.NewListNestedObjectTypeOf[mskHeaderModel](ctx),
+										Validators: []validator.List{
+											listvalidator.SizeAtMost(100),
+										},
+										NestedObject: schema.NestedBlockObject{
+											Attributes: map[string]schema.Attribute{
+												names.AttrKey: schema.StringAttribute{
+													Required: true,
+												},
+												names.AttrValue: jsonataStringAttribute,
+											},
+										},
+									},
 								},
 							},
 						},
@@ -535,6 +598,10 @@ func (r *subscriberResource) Schema(ctx context.Context, req resource.SchemaRequ
 					},
 				},
 			},
+			names.AttrTimeouts: timeouts.Block(ctx, timeouts.Opts{
+				Create: true,
+				Update: true,
+			}),
 		},
 	}
 }
@@ -611,6 +678,16 @@ func (r *subscriberResource) Create(ctx context.Context, req resource.CreateRequ
 		return
 	}
 	output.SubscriberArn = aws.String(arn)
+
+	if output.SubscriberDetails != nil && output.SubscriberDetails.MskDetails != nil {
+		output, err = waitSubscriberMSKConnectivityActive(ctx, conn, arn, r.CreateTimeout(ctx, plan.Timeouts))
+		if err != nil {
+			// Taint the resource.
+			resp.State.SetAttribute(ctx, path.Root(names.AttrARN), arn)
+			smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, arn)
+			return
+		}
+	}
 
 	smerr.AddEnrich(ctx, &resp.Diagnostics, r.flattenConfigured(ctx, output, plan, &plan))
 	if resp.Diagnostics.HasError() {
@@ -715,12 +792,21 @@ func (r *subscriberResource) Update(ctx context.Context, req resource.UpdateRequ
 			return
 		}
 
+		if output.SubscriberDetails != nil && output.SubscriberDetails.MskDetails != nil {
+			output, err = waitSubscriberMSKConnectivityActive(ctx, conn, arn, r.UpdateTimeout(ctx, plan.Timeouts))
+			if err != nil {
+				smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, arn)
+				return
+			}
+		}
+
 		smerr.AddEnrich(ctx, &resp.Diagnostics, r.flattenConfigured(ctx, output, plan, &plan))
 		if resp.Diagnostics.HasError() {
 			return
 		}
 	} else {
 		plan.LastModifiedTime = state.LastModifiedTime
+		plan.MSKDetails = state.MSKDetails
 		plan.Revoked = state.Revoked
 	}
 
@@ -779,6 +865,16 @@ func (r *subscriberResource) flatten(ctx context.Context, out *eventbridgev2.Des
 	_, busResource, _ := strings.Cut(aws.ToString(out.EventBusArn), ":event-busv2/")
 	busName, _, _ := strings.Cut(busResource, "/")
 	data.BusName = fwflex.StringValueToFrameworkLegacy(ctx, busName)
+
+	data.MSKDetails = fwtypes.NewListNestedObjectValueOfNull[mskDetailsModel](ctx)
+	if v := out.SubscriberDetails; v != nil && v.MskDetails != nil {
+		var mskDetails mskDetailsModel
+		smerr.AddEnrich(ctx, &diags, fwflex.Flatten(ctx, v.MskDetails, &mskDetails))
+		if diags.HasError() {
+			return diags
+		}
+		data.MSKDetails = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &mskDetails)
+	}
 
 	return diags
 }
@@ -857,6 +953,47 @@ func clearRemovedSubscriberInvokeConfiguration(ctx context.Context, configuratio
 	return diags
 }
 
+// waitSubscriberMSKConnectivityActive waits for EventBridge to finish setting up the connection to a subscriber's MSK cluster.
+// A PRIVATE subscriber doesn't match or deliver events until then.
+func waitSubscriberMSKConnectivityActive(ctx context.Context, conn *eventbridgev2.Client, arn string, timeout time.Duration) (*eventbridgev2.DescribeSubscriberOutput, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.ConnectivityStateProvisioning),
+		Target:  enum.Slice(awstypes.ConnectivityStateActive),
+		Refresh: statusSubscriberMSKConnectivity(conn, arn),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+	if out, ok := outputRaw.(*eventbridgev2.DescribeSubscriberOutput); ok {
+		if v := out.SubscriberDetails; v != nil && v.MskDetails != nil && v.MskDetails.ConnectivityState == awstypes.ConnectivityStateProvisionFailed {
+			retry.SetLastError(err, errors.New(aws.ToString(v.MskDetails.StateReason)))
+		}
+
+		return out, smarterr.NewError(err)
+	}
+
+	return nil, smarterr.NewError(err)
+}
+
+func statusSubscriberMSKConnectivity(conn *eventbridgev2.Client, arn string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		out, err := findSubscriberByARN(ctx, conn, arn)
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", smarterr.NewError(err)
+		}
+
+		if out.SubscriberDetails == nil || out.SubscriberDetails.MskDetails == nil {
+			return nil, "", nil
+		}
+
+		return out, string(out.SubscriberDetails.MskDetails.ConnectivityState), nil
+	}
+}
+
 func findSubscriberByARN(ctx context.Context, conn *eventbridgev2.Client, arn string) (*eventbridgev2.DescribeSubscriberOutput, error) {
 	input := eventbridgev2.DescribeSubscriberInput{
 		SubscriberArn: aws.String(arn),
@@ -891,6 +1028,7 @@ type subscriberResourceModel struct {
 	InvokeConfiguration      fwtypes.ListNestedObjectValueOf[invokeConfigurationModel]      `tfsdk:"invoke_configuration"`
 	LastModifiedTime         timetypes.RFC3339                                              `tfsdk:"last_modified_time"`
 	LogConfiguration         fwtypes.ListNestedObjectValueOf[logConfigurationModel]         `tfsdk:"log_configuration"`
+	MSKDetails               fwtypes.ListNestedObjectValueOf[mskDetailsModel]               `tfsdk:"msk_details"`
 	Name                     types.String                                                   `tfsdk:"name"`
 	OnFailureConfiguration   fwtypes.ListNestedObjectValueOf[onFailureConfigurationModel]   `tfsdk:"on_failure_configuration"`
 	PointInTimeConfiguration fwtypes.ListNestedObjectValueOf[pointInTimeConfigurationModel] `tfsdk:"point_in_time_configuration"`
@@ -901,6 +1039,7 @@ type subscriberResourceModel struct {
 	State                    fwtypes.StringEnum[awstypes.SubscriberState]                   `tfsdk:"state"`
 	Tags                     tftags.Map                                                     `tfsdk:"tags"`
 	TagsAll                  tftags.Map                                                     `tfsdk:"tags_all"`
+	Timeouts                 timeouts.Value                                                 `tfsdk:"timeouts"`
 	Transformer              fwtypes.ListNestedObjectValueOf[transformerModel]              `tfsdk:"transformer"`
 	Type                     fwtypes.StringEnum[awstypes.OrderingType]                      `tfsdk:"type"`
 }
@@ -925,6 +1064,7 @@ type invokeConfigurationModel struct {
 	HTTPParameters            fwtypes.ListNestedObjectValueOf[httpParametersModel]            `tfsdk:"http_parameters"`
 	KinesisParameters         fwtypes.ListNestedObjectValueOf[kinesisParametersModel]         `tfsdk:"kinesis_parameters"`
 	LambdaParameters          fwtypes.ListNestedObjectValueOf[lambdaParametersModel]          `tfsdk:"lambda_parameters"`
+	MSKParameters             fwtypes.ListNestedObjectValueOf[mskParametersModel]             `tfsdk:"msk_parameters"`
 	RoleARN                   fwtypes.ARN                                                     `tfsdk:"role_arn"`
 	SNSParameters             fwtypes.ListNestedObjectValueOf[snsParametersModel]             `tfsdk:"sns_parameters"`
 	SQSParameters             fwtypes.ListNestedObjectValueOf[sqsParametersModel]             `tfsdk:"sqs_parameters"`
@@ -966,6 +1106,27 @@ type lambdaParametersModel struct {
 	InvocationType           fwtypes.StringEnum[awstypes.InvocationType] `tfsdk:"invocation_type"`
 	Qualifier                types.String                                `tfsdk:"qualifier"`
 	TenantID                 types.String                                `tfsdk:"tenant_id"`
+}
+
+type mskParametersModel struct {
+	Acks         fwtypes.StringEnum[awstypes.MskAcks]            `tfsdk:"acks"`
+	ClientID     types.String                                    `tfsdk:"client_id"`
+	Compression  fwtypes.StringEnum[awstypes.MskCompression]     `tfsdk:"compression"`
+	Connectivity fwtypes.StringEnum[awstypes.MskConnectivity]    `tfsdk:"connectivity"`
+	Headers      fwtypes.ListNestedObjectValueOf[mskHeaderModel] `tfsdk:"header"`
+	PartitionKey types.String                                    `tfsdk:"partition_key"`
+	TopicName    types.String                                    `tfsdk:"topic_name"`
+}
+
+type mskHeaderModel struct {
+	Key   types.String `tfsdk:"key"`
+	Value types.String `tfsdk:"value"`
+}
+
+type mskDetailsModel struct {
+	ConnectivityState fwtypes.StringEnum[awstypes.ConnectivityState] `tfsdk:"connectivity_state"`
+	StateReason       types.String                                   `tfsdk:"state_reason"`
+	VPCConnectionARN  types.String                                   `tfsdk:"vpc_connection_arn"`
 }
 
 type snsParametersModel struct {

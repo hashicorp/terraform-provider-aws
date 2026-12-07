@@ -117,6 +117,36 @@ resource "aws_eventbridgev2_subscriber" "example" {
 }
 ```
 
+### Amazon MSK Target
+
+The cluster must use IAM access control. For `PRIVATE` connectivity, a provisioned cluster also needs multi-VPC private connectivity with IAM, and a cluster policy that allows `events.amazonaws.com` to call `kafka:CreateVpcConnection`, `kafka:GetBootstrapBrokers`, and `kafka:DescribeClusterV2`. The role needs `kafka:GetBootstrapBrokers` and `kafka-cluster:Connect` on the cluster, and `kafka-cluster:DescribeTopic` and `kafka-cluster:WriteData` on the topics.
+
+```terraform
+resource "aws_eventbridgev2_subscriber" "example" {
+  name          = "example"
+  event_bus_arn = aws_eventbridgev2_event_bus.example.arn
+
+  invoke_configuration {
+    role_arn   = aws_iam_role.example.arn
+    target_arn = aws_msk_cluster.example.arn
+
+    msk_parameters {
+      connectivity  = "PRIVATE"
+      topic_name    = "orders"
+      partition_key = "{% $events.data.customerId %}"
+      compression   = "ZSTD"
+
+      header {
+        key   = "source"
+        value = "eventbridge"
+      }
+    }
+  }
+
+  depends_on = [aws_msk_cluster_policy.example]
+}
+```
+
 ## Argument Reference
 
 The following arguments are required:
@@ -171,6 +201,7 @@ The `invoke_configuration` block supports the following. At most one target-spec
 * `http_parameters` - (Optional) Parameters for Amazon API Gateway and API destination targets. See [`http_parameters` Block](#http_parameters-block) below.
 * `kinesis_parameters` - (Optional) Parameters for Amazon Kinesis Data Streams targets. See [`kinesis_parameters` Block](#kinesis_parameters-block) below.
 * `lambda_parameters` - (Optional) Parameters for AWS Lambda targets. See [`lambda_parameters` Block](#lambda_parameters-block) below.
+* `msk_parameters` - (Optional) Parameters for Amazon MSK targets, whose `target_arn` is the cluster ARN. See [`msk_parameters` Block](#msk_parameters-block) below.
 * `role_arn` - (Required) ARN of the IAM role the service assumes to invoke the target. Must belong to the same account as the subscriber.
 * `sns_parameters` - (Optional) Parameters for Amazon SNS targets. See [`sns_parameters` Block](#sns_parameters-block) below.
 * `sqs_parameters` - (Optional) Parameters for Amazon SQS targets. See [`sqs_parameters` Block](#sqs_parameters-block) below.
@@ -224,6 +255,25 @@ The `lambda_parameters` block supports the following:
 * `invocation_type` - (Optional) Invocation type. `EVENT` invokes the function asynchronously and `REQUEST_RESPONSE` waits for its result. Allowed values are: `EVENT` and `REQUEST_RESPONSE`.
 * `qualifier` - (Optional) Function qualifier: `$LATEST`, `$LATEST.PUBLISHED`, a version number, or an alias.
 * `tenant_id` - (Optional) Tenant identifier.
+
+### `msk_parameters` Block
+
+The `msk_parameters` block supports the following:
+
+* `acks` - (Optional) Producer acknowledgement mode. Allowed values are: `ALL` and `LEADER`. Default value: `ALL`.
+* `client_id` - (Optional) Producer `client.id` passed to the Kafka brokers. A literal value, not a JSONata expression. If omitted, EventBridge uses the subscriber ARN.
+* `compression` - (Optional) Compression codec applied to each record batch. Allowed values are: `NONE`, `GZIP`, `SNAPPY`, `LZ4`, and `ZSTD`. Default value: `NONE`.
+* `connectivity` - (Required) How EventBridge connects to the cluster. `PUBLIC` uses the cluster's public access. `PRIVATE` uses multi-VPC private connectivity, and EventBridge creates an AWS PrivateLink VPC endpoint billed to the cluster owner. Allowed values are: `PUBLIC` and `PRIVATE`.
+* `header` - (Optional) Up to 100 Kafka record headers attached to each record. See [`header` Block](#header-block) below.
+* `partition_key` - (Optional) Kafka record key, which selects the destination partition. If omitted, the producer selects the partition; FIFO subscribers use the event group ID.
+* `topic_name` - (Required) Name of the Kafka topic events are produced to.
+
+### `header` Block
+
+The `header` block supports the following:
+
+* `key` - (Required) Header key.
+* `value` - (Optional) Header value.
 
 ### `sns_parameters` Block
 
@@ -329,8 +379,22 @@ This resource exports the following attributes in addition to the arguments abov
 * `bus_name` - Name of the event bus the subscriber is attached to.
 * `creation_time` - Time the subscriber was created, in RFC3339 format.
 * `last_modified_time` - Time the subscriber was last modified, in RFC3339 format.
+* `msk_details` - Connection that EventBridge manages to an Amazon MSK cluster target. See [`msk_details` Block](#msk_details-block) below.
 * `revoked` - Whether the event bus owner has revoked the subscriber.
 * `tags_all` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
+
+### `msk_details` Block
+
+* `connectivity_state` - State of the connection to the cluster. Terraform waits for `ACTIVE` when creating or updating the subscriber.
+* `state_reason` - Why setting up the connection failed. Present only when `connectivity_state` is `PROVISION_FAILED`.
+* `vpc_connection_arn` - ARN of the MSK VPC connection EventBridge uses to reach the cluster. Present only for `PRIVATE` connectivity.
+
+## Timeouts
+
+[Configuration options](https://developer.hashicorp.com/terraform/language/resources/syntax#operation-timeouts):
+
+* `create` - (Default `30m`)
+* `update` - (Default `30m`)
 
 ## Import
 
