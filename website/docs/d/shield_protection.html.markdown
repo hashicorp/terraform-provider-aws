@@ -43,3 +43,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `name` - Name of the protection.
 * `protection_arn` - ARN of the protection.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `shield:DescribeProtection`

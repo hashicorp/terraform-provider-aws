@@ -77,3 +77,18 @@ Using `terraform import`, import Shield DRT access role ARN association using th
 ```console
 % terraform import aws_shield_drt_access_role_arn_association.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `shield:DescribeDRTAccess`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `shield:AssociateDRTRole`
+- `shield:DescribeDRTAccess`
+- `shield:DisassociateDRTRole`

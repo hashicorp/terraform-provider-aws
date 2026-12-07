@@ -60,3 +60,17 @@ Using `terraform import`, import Shield DRT access log bucket associations using
 ```console
 % terraform import aws_shield_drt_access_log_bucket_association.example example-bucket
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `shield:DescribeDRTAccess`
+
+### Write (`apply`)
+
+- `shield:AssociateDRTLogBucket`
+- `shield:DescribeDRTAccess`
+- `shield:DisassociateDRTLogBucket`
