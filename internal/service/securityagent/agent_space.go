@@ -38,6 +38,7 @@ import (
 // @Tags(identifierAttribute="arn")
 // @Testing(hasNoPreExistingResource=true)
 // @Testing(importStateIdAttribute="agent_space_id")
+// @Testing(serialize=true)
 func newAgentSpaceResource(_ context.Context) (resource.ResourceWithConfigure, error) {
 	return &agentSpaceResource{}, nil
 }

@@ -51,12 +51,12 @@ func TestAgentSpaceAllTargetDomainsRemoved(t *testing.T) {
 	}
 }
 
-func TestAccSecurityAgentAgentSpace_basic(t *testing.T) {
+func testAccAgentSpace_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -88,12 +88,12 @@ func TestAccSecurityAgentAgentSpace_basic(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_disappears(t *testing.T) {
+func testAccAgentSpace_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -116,13 +116,13 @@ func TestAccSecurityAgentAgentSpace_disappears(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_name(t *testing.T) {
+func testAccAgentSpace_name(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_securityagent_agent_space.test"
 	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -158,12 +158,12 @@ func TestAccSecurityAgentAgentSpace_name(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_description(t *testing.T) {
+func testAccAgentSpace_description(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -211,12 +211,12 @@ func TestAccSecurityAgentAgentSpace_description(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_kmsKeyID(t *testing.T) {
+func testAccAgentSpace_kmsKeyID(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -252,12 +252,12 @@ func TestAccSecurityAgentAgentSpace_kmsKeyID(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_awsResources(t *testing.T) {
+func testAccAgentSpace_awsResources(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -316,12 +316,12 @@ func TestAccSecurityAgentAgentSpace_awsResources(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_codeReviewSettings(t *testing.T) {
+func testAccAgentSpace_codeReviewSettings(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -386,14 +386,14 @@ func TestAccSecurityAgentAgentSpace_codeReviewSettings(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_targetDomainIDs(t *testing.T) {
+func testAccAgentSpace_targetDomainIDs(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	domainName1 := acctest.RandomDomainName(t)
 	domainName2 := acctest.RandomDomainName(t)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,

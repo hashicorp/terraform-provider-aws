@@ -19,13 +19,42 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccSecurityAgentAgentSpace_tags(t *testing.T) {
+func testAccSecurityAgentAgentSpace_tagsSerial(t *testing.T) {
+	t.Helper()
+
+	testCases := map[string]func(t *testing.T){
+		acctest.CtBasic:                             testAccSecurityAgentAgentSpace_tags,
+		"null":                                      testAccSecurityAgentAgentSpace_Tags_null,
+		"EmptyMap":                                  testAccSecurityAgentAgentSpace_Tags_emptyMap,
+		"AddOnUpdate":                               testAccSecurityAgentAgentSpace_Tags_addOnUpdate,
+		"EmptyTag_OnCreate":                         testAccSecurityAgentAgentSpace_Tags_EmptyTag_onCreate,
+		"EmptyTag_OnUpdate_Add":                     testAccSecurityAgentAgentSpace_Tags_EmptyTag_OnUpdate_add,
+		"EmptyTag_OnUpdate_Replace":                 testAccSecurityAgentAgentSpace_Tags_EmptyTag_OnUpdate_replace,
+		"DefaultTags_providerOnly":                  testAccSecurityAgentAgentSpace_Tags_DefaultTags_providerOnly,
+		"DefaultTags_nonOverlapping":                testAccSecurityAgentAgentSpace_Tags_DefaultTags_nonOverlapping,
+		"DefaultTags_overlapping":                   testAccSecurityAgentAgentSpace_Tags_DefaultTags_overlapping,
+		"DefaultTags_updateToProviderOnly":          testAccSecurityAgentAgentSpace_Tags_DefaultTags_updateToProviderOnly,
+		"DefaultTags_updateToResourceOnly":          testAccSecurityAgentAgentSpace_Tags_DefaultTags_updateToResourceOnly,
+		"DefaultTags_emptyResourceTag":              testAccSecurityAgentAgentSpace_Tags_DefaultTags_emptyResourceTag,
+		"DefaultTags_nullOverlappingResourceTag":    testAccSecurityAgentAgentSpace_Tags_DefaultTags_nullOverlappingResourceTag,
+		"DefaultTags_nullNonOverlappingResourceTag": testAccSecurityAgentAgentSpace_Tags_DefaultTags_nullNonOverlappingResourceTag,
+		"ComputedTag_OnCreate":                      testAccSecurityAgentAgentSpace_Tags_ComputedTag_onCreate,
+		"ComputedTag_OnUpdate_Add":                  testAccSecurityAgentAgentSpace_Tags_ComputedTag_OnUpdate_add,
+		"ComputedTag_OnUpdate_Replace":              testAccSecurityAgentAgentSpace_Tags_ComputedTag_OnUpdate_replace,
+		"IgnoreTags_Overlap_DefaultTag":             testAccSecurityAgentAgentSpace_Tags_IgnoreTags_Overlap_defaultTag,
+		"IgnoreTags_Overlap_ResourceTag":            testAccSecurityAgentAgentSpace_Tags_IgnoreTags_Overlap_resourceTag,
+	}
+
+	acctest.RunSerialTests1Level(t, testCases, 0)
+}
+
+func testAccSecurityAgentAgentSpace_tags(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -212,13 +241,13 @@ func TestAccSecurityAgentAgentSpace_tags(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_null(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_null(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -279,13 +308,13 @@ func TestAccSecurityAgentAgentSpace_Tags_null(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_emptyMap(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_emptyMap(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -334,13 +363,13 @@ func TestAccSecurityAgentAgentSpace_Tags_emptyMap(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_addOnUpdate(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_addOnUpdate(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -419,13 +448,13 @@ func TestAccSecurityAgentAgentSpace_Tags_addOnUpdate(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_EmptyTag_onCreate(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_EmptyTag_onCreate(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -516,13 +545,13 @@ func TestAccSecurityAgentAgentSpace_Tags_EmptyTag_onCreate(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_EmptyTag_OnUpdate_add(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_EmptyTag_OnUpdate_add(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -662,13 +691,13 @@ func TestAccSecurityAgentAgentSpace_Tags_EmptyTag_OnUpdate_add(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_EmptyTag_OnUpdate_replace(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_EmptyTag_OnUpdate_replace(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -757,13 +786,13 @@ func TestAccSecurityAgentAgentSpace_Tags_EmptyTag_OnUpdate_replace(t *testing.T)
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_providerOnly(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_DefaultTags_providerOnly(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -949,13 +978,13 @@ func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_providerOnly(t *testing.T) 
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_nonOverlapping(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_DefaultTags_nonOverlapping(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -1118,13 +1147,13 @@ func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_nonOverlapping(t *testing.T
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_overlapping(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_DefaultTags_overlapping(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -1303,13 +1332,13 @@ func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_overlapping(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_updateToProviderOnly(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_DefaultTags_updateToProviderOnly(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -1398,13 +1427,13 @@ func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_updateToProviderOnly(t *tes
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_updateToResourceOnly(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_DefaultTags_updateToResourceOnly(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -1492,13 +1521,13 @@ func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_updateToResourceOnly(t *tes
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_emptyResourceTag(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_DefaultTags_emptyResourceTag(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -1563,13 +1592,13 @@ func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_emptyResourceTag(t *testing
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_emptyProviderOnlyTag(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_DefaultTags_emptyProviderOnlyTag(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -1626,13 +1655,13 @@ func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_emptyProviderOnlyTag(t *tes
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_nullOverlappingResourceTag(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_DefaultTags_nullOverlappingResourceTag(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -1700,13 +1729,13 @@ func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_nullOverlappingResourceTag(
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_nullNonOverlappingResourceTag(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_DefaultTags_nullNonOverlappingResourceTag(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -1776,13 +1805,13 @@ func TestAccSecurityAgentAgentSpace_Tags_DefaultTags_nullNonOverlappingResourceT
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_ComputedTag_onCreate(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_ComputedTag_onCreate(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -1836,13 +1865,13 @@ func TestAccSecurityAgentAgentSpace_Tags_ComputedTag_onCreate(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_ComputedTag_OnUpdate_add(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_ComputedTag_OnUpdate_add(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -1938,13 +1967,13 @@ func TestAccSecurityAgentAgentSpace_Tags_ComputedTag_OnUpdate_add(t *testing.T) 
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_ComputedTag_OnUpdate_replace(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_ComputedTag_OnUpdate_replace(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -2030,13 +2059,13 @@ func TestAccSecurityAgentAgentSpace_Tags_ComputedTag_OnUpdate_replace(t *testing
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_IgnoreTags_Overlap_defaultTag(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_IgnoreTags_Overlap_defaultTag(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
@@ -2195,13 +2224,13 @@ func TestAccSecurityAgentAgentSpace_Tags_IgnoreTags_Overlap_defaultTag(t *testin
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_Tags_IgnoreTags_Overlap_resourceTag(t *testing.T) {
+func testAccSecurityAgentAgentSpace_Tags_IgnoreTags_Overlap_resourceTag(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName := "aws_securityagent_agent_space.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},

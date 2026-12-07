@@ -22,7 +22,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccSecurityAgentAgentSpace_List_basic(t *testing.T) {
+func testAccAgentSpace_list(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName1 := "aws_securityagent_agent_space.test[0]"
@@ -32,7 +32,7 @@ func TestAccSecurityAgentAgentSpace_List_basic(t *testing.T) {
 	identity1 := tfstatecheck.Identity()
 	identity2 := tfstatecheck.Identity()
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
@@ -79,7 +79,7 @@ func TestAccSecurityAgentAgentSpace_List_basic(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_List_includeResource(t *testing.T) {
+func testAccAgentSpace_listIncludeResource(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName1 := "aws_securityagent_agent_space.test[0]"
@@ -89,7 +89,7 @@ func TestAccSecurityAgentAgentSpace_List_includeResource(t *testing.T) {
 	identity1 := tfstatecheck.Identity()
 	identity2 := tfstatecheck.Identity()
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
@@ -151,7 +151,7 @@ func TestAccSecurityAgentAgentSpace_List_includeResource(t *testing.T) {
 	})
 }
 
-func TestAccSecurityAgentAgentSpace_List_regionOverride(t *testing.T) {
+func testAccAgentSpace_listRegionOverride(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName1 := "aws_securityagent_agent_space.test[0]"
@@ -161,7 +161,7 @@ func TestAccSecurityAgentAgentSpace_List_regionOverride(t *testing.T) {
 	identity1 := tfstatecheck.Identity()
 	identity2 := tfstatecheck.Identity()
 
-	acctest.ParallelTest(ctx, t, resource.TestCase{
+	acctest.Test(ctx, t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
