@@ -53,3 +53,11 @@ This data source exports the following attributes in addition to the arguments a
         * `name` - Name of the timestream attribute used for a dimension key.
         * `type` - Type of partition key.
 * `table_status` - Current state of table.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `timestream:DescribeTable`

@@ -135,3 +135,22 @@ Using `terraform import`, import Timestream tables using the `table_name` and `d
 ```console
 % terraform import aws_timestreamwrite_table.example ExampleTable:ExampleDatabase
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `timestream:DescribeTable`
+- `timestream:ListTagsForResource`
+
+### Write (`apply`)
+
+- `timestream:CreateTable`
+- `timestream:DeleteTable`
+- `timestream:DescribeTable`
+- `timestream:ListTagsForResource`
+- `timestream:TagResource`
+- `timestream:UntagResource`
+- `timestream:UpdateTable`

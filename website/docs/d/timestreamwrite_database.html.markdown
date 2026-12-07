@@ -36,3 +36,11 @@ This data source exports the following attributes in addition to the arguments a
 * `kms_key_id` - ARN of the KMS key used to encrypt the data stored in the database.
 * `last_updated_time` - Last time database was updated.
 * `table_count` - Total number of tables in the Timestream database.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `timestream:DescribeDatabase`
