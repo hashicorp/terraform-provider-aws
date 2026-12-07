@@ -5,6 +5,8 @@ package sdkmap
 
 import (
 	"flag"
+	"io"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"slices"
@@ -21,13 +23,14 @@ const (
 )
 
 var update = flag.Bool("update", false, "update the golden files in each fixture root's golden directory")
+var testLogger = slog.New(slog.NewTextHandler(io.Discard, nil))
 
 func TestLoadInvalidRoot(t *testing.T) {
 	t.Parallel()
 
 	root := filepath.Join(testdataRoot, "nonexistent")
 
-	if _, err := load(root); err == nil {
+	if _, err := load(root, testLogger); err == nil {
 		t.Errorf("load(%q) succeeded, want error", root)
 	}
 }
@@ -79,7 +82,7 @@ func TestMapPackages(t *testing.T) {
 func testMapPackages(t *testing.T, root string, testCases map[string]string) {
 	t.Helper()
 
-	a, err := load(root)
+	a, err := load(root, testLogger)
 	if err != nil {
 		t.Fatalf("load(%q): %s", root, err)
 	}
@@ -108,12 +111,19 @@ func testMapPackages(t *testing.T, root string, testCases map[string]string) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
+			a, err := load(root, testLogger)
+			if err != nil {
+				t.Fatalf("load(%q): %s", root, err)
+			}
 			pkg, ok := a.services[servicePathPrefix+pkgName]
 			if !ok {
 				t.Fatalf("service package %s not loaded", pkgName)
 			}
 
 			m := a.mapPackages([]*servicePackage{pkg})
+			if a.locationErr != nil {
+				t.Fatal(a.locationErr)
+			}
 
 			// Order isn't asserted.
 			slices.SortFunc(m.Resources, func(x, y model.Resource) int {

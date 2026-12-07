@@ -6,6 +6,9 @@ package permissions
 import (
 	"bytes"
 	"flag"
+	"io"
+	"log/slog"
+	"maps"
 	"os"
 	"path/filepath"
 	"testing"
@@ -15,6 +18,7 @@ import (
 )
 
 var update = flag.Bool("update", false, "update testdata/permissions_map.json")
+var testLogger = slog.New(slog.NewTextHandler(io.Discard, nil))
 
 const (
 	testServiceDataDir     = "../serviceref/testdata/service-data"
@@ -36,7 +40,7 @@ func TestGeneratePermissionsMap(t *testing.T) {
 
 	out := filepath.Join(t.TempDir(), "permissions_map.json")
 	for run := range 2 {
-		if err := GeneratePermissionsMap(testServiceDataDir, m, out); err != nil {
+		if err := GeneratePermissionsMap(testServiceDataDir, m, out, testLogger); err != nil {
 			t.Fatal(err)
 		}
 
@@ -84,14 +88,18 @@ func TestAddPermissionsStats(t *testing.T) {
 	if got, want := stats.Resolved, 32; got != want {
 		t.Errorf("Resolved = %d, want %d", got, want)
 	}
-	wantUnresolved := map[model.UnresolvedReason]int{
-		reasonNoIAMActions:           1,
-		reasonOperationNotFound:      1,
-		reasonServiceHasNoOperations: 3,
+	wantUnresolved := map[string]map[model.UnresolvedReason]int{
+		"s3":        {reasonNoIAMActions: 1, reasonOperationNotFound: 1, reasonServiceHasNoOperations: 0},
+		"evidently": {reasonNoIAMActions: 0, reasonOperationNotFound: 0, reasonServiceHasNoOperations: 1},
+		"qldb":      {reasonNoIAMActions: 0, reasonOperationNotFound: 0, reasonServiceHasNoOperations: 1},
+		"nonboto3":  {reasonNoIAMActions: 0, reasonOperationNotFound: 0, reasonServiceHasNoOperations: 1},
 	}
-	for reason, want := range wantUnresolved {
-		if got := stats.Unresolved[reason]; got != want {
-			t.Errorf("Unresolved[%s] = %d, want %d", reason, got, want)
+	if len(stats.UnresolvedByPackage) != len(wantUnresolved) {
+		t.Errorf("UnresolvedByPackage = %v, want %v", stats.UnresolvedByPackage, wantUnresolved)
+	}
+	for pkg, want := range wantUnresolved {
+		if got := stats.UnresolvedByPackage[pkg]; !maps.Equal(got, want) {
+			t.Errorf("UnresolvedByPackage[%s] = %v, want %v", pkg, got, want)
 		}
 	}
 }
@@ -125,17 +133,8 @@ func BenchmarkGeneratePermissionsMap(b *testing.B) {
 	}
 
 	out := filepath.Join(b.TempDir(), "permissions_map.json")
-	stdout := os.Stdout
-	devNull, err := os.OpenFile(os.DevNull, os.O_WRONLY, 0)
-	if err != nil {
-		b.Fatal(err)
-	}
-	defer devNull.Close()
-
 	for b.Loop() {
-		os.Stdout = devNull
-		err := GeneratePermissionsMap(realServiceDataDir, m, out)
-		os.Stdout = stdout
+		err := GeneratePermissionsMap(realServiceDataDir, m, out, testLogger)
 		if err != nil {
 			b.Fatal(err)
 		}

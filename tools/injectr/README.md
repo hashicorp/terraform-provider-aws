@@ -13,7 +13,7 @@ Workflow:
 - Parse the `Operations` of every service reference file and index them by Boto3 client and operation name.
 - Map each SDK call, e.g. `elasticloadbalancingv2.CreateLoadBalancer`, to its Boto3 client, e.g. `elbv2`, and look up the IAM actions the operation requires, e.g. `elasticloadbalancing:CreateLoadBalancer`.
 - Add the sorted, deduplicated IAM actions to each handler (CRUD, import, `customize_diff` and its nested functions, `modify_plan`, tags, and data source `read`) as `iam_permissions`. SDK calls that can't be mapped are listed in `unresolved_sdk_calls`, with the reason: `service-has-no-operations`, `operation-not-found`, or `no-iam-actions`.
-- Write `permissions_map.json`, every resource and data source with each handler's `sdk_calls` and `iam_permissions`, and print a summary of resolved and unresolved SDK calls.
+- Write `permissions_map.json`, every resource and data source with each handler's `sdk_calls` and `iam_permissions`. With `-verbose`, print a summary of resolved and unresolved SDK calls.
 - Add an `## IAM Permissions` section to the end of the selected resource and data source docs in `website/docs/r` and `website/docs/d`. It lists the permissions needed to plan (`read`, `customize_diff`, `modify_plan`, `import`, and tags list) and, for resources, to apply (those in plan plus `create`, `update`, `delete`, and tags update). An existing section is updated in place, so re-running does not duplicate it.
 
 ## Usage
@@ -30,10 +30,11 @@ Pass options with `INJECTR_ARGS`. To inject IAM permissions into all resource an
 make injectr INJECTR_ARGS="-all"
 ```
 
-To report documentation changes without writing them, or select a specific service:
+To summarize documentation changes without writing them, show individual changes, or select a specific service:
 
 ```bash
 make injectr INJECTR_ARGS="-all -dry-run"
+make injectr INJECTR_ARGS="-all -dry-run -verbose"
 make injectr INJECTR_ARGS="-service sns"
 ```
 
@@ -51,6 +52,10 @@ injectr -skip-sync -file website/docs/r/sqs_queue.html.markdown,website/docs/d/s
 ```
 
 ## Options
+
+By default, only errors are logged. Use `-verbose` to show warnings, progress, statistics (including unresolved SDK call counts by reason for every affected package), and individual documentation changes. A `-dry-run` always reports a documentation summary to standard output, even without `-verbose`; if no docs are selected, the summary says so. Logs are written to standard error. Some analysis warnings describe SDK calls that could not be followed and are not recorded in `permissions_map.json`; use `-verbose` to see them.
+
+- `-verbose` - Show warnings, progress, statistics, and individual documentation changes (default: `false`)
 
 ### Paths
 
@@ -72,7 +77,7 @@ Docs are only changed when at least one of `-file`, `-service`, or `-all` is set
 - `-file FILES` - Comma-separated docs to add IAM permissions to, relative to `-root`
 - `-service NAMES` - Comma-separated service packages to add IAM permissions to, e.g. `s3,sqs`
 - `-all` - Add IAM permissions to every resource and data source doc (default: `false`)
-- `-dry-run` - Report doc changes without writing them. `permissions_map.json` is still written (default: `false`)
+- `-dry-run` - Summarize doc changes without writing them; use `-verbose` to see individual changes. The permissions map is still written and service references are still synced unless `-skip-sync` is set (default: `false`)
 
 ## Output
 

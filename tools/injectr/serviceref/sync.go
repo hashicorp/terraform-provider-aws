@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"maps"
 	"net/http"
 	"net/url"
@@ -46,27 +47,27 @@ type ServiceURL struct {
 // indexPath up to date with the remote service reference list. Only services
 // that are new or modified since the last sync are downloaded, and files for
 // services no longer listed remotely are removed.
-func SyncServiceRefs(dir, indexPath string) error {
-	return syncServiceRefs(serviceRefURL, dir, indexPath)
+func SyncServiceRefs(dir, indexPath string, logger *slog.Logger) error {
+	return syncServiceRefs(serviceRefURL, dir, indexPath, logger)
 }
 
-func syncServiceRefs(indexURL, dir, indexPath string) error {
+func syncServiceRefs(indexURL, dir, indexPath string, logger *slog.Logger) error {
 	cache := LoadCache(dir, indexPath)
-	fmt.Printf("#### Loaded %d cached services\n", len(cache))
+	logger.Debug("Loaded cached services", "count", len(cache))
 
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
 
-	fmt.Println("#### Fetching service reference urls")
+	logger.Debug("Fetching service reference URLs")
 	urls, err := GetServiceRefURLs(indexURL)
-	fmt.Println("#### Completed fetching service reference urls")
 	if err != nil {
 		return err
 	}
+	logger.Debug("Completed fetching service reference URLs")
 
 	urlCount := len(urls)
-	fmt.Printf("service urls found: %d\n", urlCount)
+	logger.Debug("Service reference URLs found", "count", urlCount)
 
 	var (
 		wg      sync.WaitGroup
@@ -86,7 +87,7 @@ func syncServiceRefs(indexURL, dir, indexPath string) error {
 				return
 			}
 
-			err := GetServiceRef(su, dir)
+			err := GetServiceRef(su, dir, logger)
 
 			mu.Lock()
 			defer mu.Unlock()
@@ -104,7 +105,7 @@ func syncServiceRefs(indexURL, dir, indexPath string) error {
 	}
 	wg.Wait()
 
-	fmt.Printf("#### Service urls: %d, Fetched: %d, Cached (skipped): %d, Failed: %d\n", urlCount, fetched, cached, len(errs))
+	logger.Debug("Service reference sync", "urls", urlCount, "fetched", fetched, "cached", cached, "failed", len(errs))
 
 	// current only holds services from the remote list, so removed services
 	// are already gone from the index; delete their files too.
@@ -113,16 +114,16 @@ func syncServiceRefs(indexURL, dir, indexPath string) error {
 		errs = append(errs, err)
 	}
 	for _, name := range pruned {
-		fmt.Printf("pruned %s\n", name)
+		logger.Debug("Pruned service reference", "service", name)
 	}
-	fmt.Printf("#### Pruned: %d\n", len(pruned))
+	logger.Debug("Pruned service references", "count", len(pruned))
 
 	// Only services with a file on disk are indexed, so a service's presence
 	// in the index means its data exists.
 	if err := WriteServiceIndex(slices.Collect(maps.Values(current)), indexPath); err != nil {
 		return err
 	}
-	fmt.Printf("#### Saved service index (%d services) to %s\n", len(current), indexPath)
+	logger.Debug("Saved service index", "services", len(current), "path", indexPath)
 
 	return errors.Join(errs...)
 }
@@ -216,12 +217,12 @@ func LoadServiceIndex(path string) (map[string]ServiceURL, error) {
 // GetServiceRef downloads the service reference for su and writes it to
 // <dir>/<service>.json. The existing file is replaced only if the download is
 // a valid service reference.
-func GetServiceRef(su ServiceURL, dir string) error {
+func GetServiceRef(su ServiceURL, dir string, logger *slog.Logger) error {
 	if err := validateServiceURL(su); err != nil {
 		return err
 	}
 
-	fmt.Printf("fetching %s...\n", su.Service)
+	logger.Debug("Fetching service reference", "service", su.Service)
 	b, err := fetch(su.URL)
 	if err != nil {
 		return fmt.Errorf("%s: %w", su.Service, err)
@@ -234,7 +235,7 @@ func GetServiceRef(su ServiceURL, dir string) error {
 	if err := atomicfile.Write(path, b); err != nil {
 		return fmt.Errorf("%s: %w", su.Service, err)
 	}
-	fmt.Printf("saved %s\n", path)
+	logger.Debug("Saved service reference", "path", path)
 
 	return nil
 }

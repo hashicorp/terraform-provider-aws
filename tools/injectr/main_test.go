@@ -4,9 +4,48 @@
 package main
 
 import (
+	"bytes"
 	"slices"
 	"testing"
 )
+
+func TestNewLogger(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name    string
+		verbose bool
+		want    string
+	}{
+		{
+			name: "default",
+			want: "level=ERROR msg=\"error message\"\n",
+		},
+		{
+			name:    "verbose",
+			verbose: true,
+			want: `level=DEBUG msg="debug message"
+level=INFO msg="info message"
+level=WARN msg="warning message"
+level=ERROR msg="error message"
+`,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			var output bytes.Buffer
+			logger := newLogger(&output, tc.verbose)
+			logger.Debug("debug message")
+			logger.Info("info message")
+			logger.Warn("warning message")
+			logger.Error("error message")
+			if got := output.String(); got != tc.want {
+				t.Errorf("got %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
 
 func TestStringListSet(t *testing.T) {
 	t.Parallel()
