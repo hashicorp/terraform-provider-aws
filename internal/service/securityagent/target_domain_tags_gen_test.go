@@ -29,7 +29,10 @@ func TestAccSecurityAgentTargetDomain_tags(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy:             testAccCheckTargetDomainDestroy(ctx, t),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -222,7 +225,10 @@ func TestAccSecurityAgentTargetDomain_Tags_null(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy:             testAccCheckTargetDomainDestroy(ctx, t),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -289,7 +295,10 @@ func TestAccSecurityAgentTargetDomain_Tags_emptyMap(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy:             testAccCheckTargetDomainDestroy(ctx, t),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -344,7 +353,10 @@ func TestAccSecurityAgentTargetDomain_Tags_addOnUpdate(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy:             testAccCheckTargetDomainDestroy(ctx, t),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -429,7 +441,10 @@ func TestAccSecurityAgentTargetDomain_Tags_EmptyTag_onCreate(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy:             testAccCheckTargetDomainDestroy(ctx, t),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -526,7 +541,10 @@ func TestAccSecurityAgentTargetDomain_Tags_EmptyTag_OnUpdate_add(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy:             testAccCheckTargetDomainDestroy(ctx, t),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -672,7 +690,10 @@ func TestAccSecurityAgentTargetDomain_Tags_EmptyTag_OnUpdate_replace(t *testing.
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy:             testAccCheckTargetDomainDestroy(ctx, t),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -767,7 +788,10 @@ func TestAccSecurityAgentTargetDomain_Tags_DefaultTags_providerOnly(t *testing.T
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:   acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy: testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -959,7 +983,10 @@ func TestAccSecurityAgentTargetDomain_Tags_DefaultTags_nonOverlapping(t *testing
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:   acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy: testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1128,7 +1155,10 @@ func TestAccSecurityAgentTargetDomain_Tags_DefaultTags_overlapping(t *testing.T)
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:   acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy: testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1313,7 +1343,10 @@ func TestAccSecurityAgentTargetDomain_Tags_DefaultTags_updateToProviderOnly(t *t
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:   acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy: testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1408,7 +1441,10 @@ func TestAccSecurityAgentTargetDomain_Tags_DefaultTags_updateToResourceOnly(t *t
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:   acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy: testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1502,7 +1538,10 @@ func TestAccSecurityAgentTargetDomain_Tags_DefaultTags_emptyResourceTag(t *testi
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:   acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy: testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1573,7 +1612,10 @@ func TestAccSecurityAgentTargetDomain_Tags_DefaultTags_emptyProviderOnlyTag(t *t
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:   acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy: testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1636,7 +1678,10 @@ func TestAccSecurityAgentTargetDomain_Tags_DefaultTags_nullOverlappingResourceTa
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:   acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy: testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1710,7 +1755,10 @@ func TestAccSecurityAgentTargetDomain_Tags_DefaultTags_nullNonOverlappingResourc
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:   acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy: testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1786,7 +1834,10 @@ func TestAccSecurityAgentTargetDomain_Tags_ComputedTag_onCreate(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:   acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy: testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1846,7 +1897,10 @@ func TestAccSecurityAgentTargetDomain_Tags_ComputedTag_OnUpdate_add(t *testing.T
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:   acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy: testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -1948,7 +2002,10 @@ func TestAccSecurityAgentTargetDomain_Tags_ComputedTag_OnUpdate_replace(t *testi
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:   acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy: testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2040,7 +2097,10 @@ func TestAccSecurityAgentTargetDomain_Tags_IgnoreTags_Overlap_defaultTag(t *test
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:   acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy: testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
@@ -2205,7 +2265,10 @@ func TestAccSecurityAgentTargetDomain_Tags_IgnoreTags_Overlap_resourceTag(t *tes
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_1_0),
 		},
-		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
 		ErrorCheck:   acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy: testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
