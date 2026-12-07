@@ -47,7 +47,7 @@ const subscriberPropagationTimeout = 1 * time.Minute
 // @Tags(identifierAttribute="arn")
 // @ArnIdentity
 // @Testing(existsType="github.com/aws/aws-sdk-go-v2/service/eventbridgev2;eventbridgev2.DescribeSubscriberOutput")
-// @Testing(preCheck="testAccPreCheck")
+// @Testing(preCheck="testAccEventBusPreCheck")
 // @Testing(hasNoPreExistingResource=true)
 // The service returns resolved defaults for these blocks, which are not tracked unless configured.
 // @Testing(importIgnore="batch_configuration;log_configuration;resume_position;retry_policy;transformer")
