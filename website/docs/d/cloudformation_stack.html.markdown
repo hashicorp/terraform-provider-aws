@@ -50,3 +50,13 @@ This data source exports the following attributes in addition to the arguments a
 * `template_body` - Structure containing the template body.
 * `iam_role_arn` - ARN of the IAM role used to create the stack.
 * `timeout_in_minutes` - Amount of time that can pass before the stack status becomes `CREATE_FAILED`
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `cloudformation:DescribeStacks`
+- `cloudformation:GetTemplate`
+- `cloudformation:ListStacks`

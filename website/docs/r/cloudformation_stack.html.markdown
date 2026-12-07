@@ -105,3 +105,27 @@ Using `terraform import`, import CloudFormation Stacks using the `name`. For exa
 ```console
 % terraform import aws_cloudformation_stack.stack networking-stack
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudformation:DescribeStacks`
+- `cloudformation:GetTemplate`
+- `cloudformation:ListStacks`
+
+### Write (`apply`)
+
+- `cloudformation:CreateStack`
+- `cloudformation:DeleteStack`
+- `cloudformation:DescribeStackEvents`
+- `cloudformation:DescribeStacks`
+- `cloudformation:GetTemplate`
+- `cloudformation:ListStacks`
+- `cloudformation:SetStackPolicy`
+- `cloudformation:TagResource`
+- `cloudformation:UntagResource`
+- `cloudformation:UpdateStack`
+- `iam:PassRole`
