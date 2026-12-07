@@ -8,7 +8,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/eventbridgev2"
@@ -33,6 +32,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	lazystringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator/lazy"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
@@ -105,7 +105,7 @@ func (r *subscriberResource) Schema(ctx context.Context, req resource.SchemaRequ
 				},
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 256),
-					stringvalidator.RegexMatches(regexache.MustCompile(`^[0-9A-Za-z][0-9A-Za-z._-]*$`), "must start with an alphanumeric character and contain only alphanumeric characters, periods, hyphens, and underscores"),
+					lazystringvalidator.RegexMatches(`^[0-9A-Za-z][0-9A-Za-z._-]*$`, "must start with an alphanumeric character and contain only alphanumeric characters, periods, hyphens, and underscores"),
 				},
 			},
 			// Only honored when the subscriber transitions from STOPPED to RUNNING. Not returned by the API.
@@ -543,6 +543,7 @@ func messageAttributeValueBlock[T any](ctx context.Context) schema.SetNestedBloc
 	return schema.SetNestedBlock{
 		CustomType: fwtypes.NewSetNestedObjectTypeOf[T](ctx),
 		NestedObject: schema.NestedBlockObject{
+			CustomType: fwtypes.NewObjectTypeOf[T](ctx),
 			Attributes: map[string]schema.Attribute{
 				"binary_value": schema.StringAttribute{
 					Optional: true,
