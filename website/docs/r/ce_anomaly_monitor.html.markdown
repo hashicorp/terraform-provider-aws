@@ -104,3 +104,22 @@ Using `terraform import`, import `aws_ce_anomaly_monitor` using the `id`. For ex
 ```console
 % terraform import aws_ce_anomaly_monitor.example costAnomalyMonitorARN
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ce:GetAnomalyMonitors`
+- `ce:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ce:CreateAnomalyMonitor`
+- `ce:DeleteAnomalyMonitor`
+- `ce:GetAnomalyMonitors`
+- `ce:ListTagsForResource`
+- `ce:TagResource`
+- `ce:UntagResource`
+- `ce:UpdateAnomalyMonitor`
