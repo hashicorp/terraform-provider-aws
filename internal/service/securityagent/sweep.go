@@ -5,6 +5,7 @@ package securityagent
 
 import (
 	"context"
+	"strings"
 
 	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -16,10 +17,10 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-// Only run sweepers in dedicated test accounts: an account has at most one application per Region,
-// so the application sweeper removes any real one.
+// The application sweeper only removes applications whose IAM role name starts with the test prefix,
+// because the API offers no tags or name to filter on. Still, only run sweepers in dedicated test accounts.
 func RegisterSweepers() {
-	awsv2.Register("aws_securityagent_application", sweepApplications)
+	awsv2.Register("aws_securityagent_application", sweepApplications, "aws_securityagent_agent_space")
 	awsv2.Register("aws_securityagent_agent_space", sweepAgentSpaces)
 	awsv2.Register("aws_securityagent_target_domain", sweepTargetDomains, "aws_securityagent_agent_space")
 }
@@ -37,8 +38,19 @@ func sweepApplications(ctx context.Context, client *conns.AWSClient) ([]sweep.Sw
 		}
 
 		for _, v := range page.ApplicationSummaries {
+			id := aws.ToString(v.ApplicationId)
+			app, err := findApplicationByID(ctx, conn, id)
+			if err != nil {
+				return nil, smarterr.NewError(err)
+			}
+			// Test roles are named with the test prefix, e.g. arn:aws:iam::123456789012:role/tf-acc-test-123.
+			roleARN := aws.ToString(app.RoleArn)
+			if !strings.HasPrefix(roleARN[strings.LastIndex(roleARN, "/")+1:], sweep.ResourcePrefix) {
+				continue
+			}
+
 			sweepResources = append(sweepResources, framework.NewSweepResource(newApplicationResource, client,
-				framework.NewAttribute(names.AttrApplicationID, aws.ToString(v.ApplicationId))))
+				framework.NewAttribute(names.AttrApplicationID, id)))
 		}
 	}
 

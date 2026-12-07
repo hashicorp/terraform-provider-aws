@@ -5,7 +5,6 @@ package securityagent
 
 import (
 	"context"
-	"errors"
 
 	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -29,6 +28,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
+	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -36,6 +36,7 @@ import (
 // @IdentityAttribute("application_id")
 // @Tags(identifierAttribute="arn")
 // @Testing(hasNoPreExistingResource=true)
+// @Testing(preCheck="testAccPreCheck")
 // @Testing(importStateIdAttribute="application_id")
 // @Testing(serialize=true)
 func newApplicationResource(_ context.Context) (resource.ResourceWithConfigure, error) {
@@ -142,7 +143,7 @@ func (r *applicationResource) Create(ctx context.Context, request resource.Creat
 		return
 	}
 	if output == nil || output.ApplicationId == nil {
-		smerr.AddError(ctx, &response.Diagnostics, errors.New("empty output"))
+		smerr.AddError(ctx, &response.Diagnostics, tfresource.NewEmptyResultError())
 		return
 	}
 
@@ -225,17 +226,7 @@ func (r *applicationResource) Update(ctx context.Context, request resource.Updat
 		}
 	}
 
-	got, err := findApplicationByID(ctx, conn, old.ApplicationID.ValueString())
-	if err != nil {
-		smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, old.ApplicationID.ValueString())
-		return
-	}
-
-	smerr.AddEnrich(ctx, &response.Diagnostics, r.flatten(ctx, got, &new))
-	if response.Diagnostics.HasError() {
-		return
-	}
-
+	// UpdateApplication returns only the ID, and every computed attribute keeps its prior value, so the plan is the new state.
 	smerr.AddEnrich(ctx, &response.Diagnostics, response.State.Set(ctx, &new))
 }
 
@@ -278,7 +269,7 @@ func findApplicationByID(ctx context.Context, conn *securityagent.Client, id str
 	}
 
 	if output == nil || output.ApplicationId == nil {
-		return nil, smarterr.NewError(errors.New("empty output"))
+		return nil, smarterr.NewError(tfresource.NewEmptyResultError())
 	}
 
 	return output, nil

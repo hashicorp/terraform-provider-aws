@@ -5,7 +5,6 @@ package securityagent
 
 import (
 	"context"
-	"errors"
 
 	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -27,6 +26,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
+	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -34,6 +34,7 @@ import (
 // @IdentityAttribute("target_domain_id")
 // @Tags(identifierAttribute="arn")
 // @Testing(hasNoPreExistingResource=true)
+// @Testing(preCheck="testAccPreCheck")
 // @Testing(importStateIdAttribute="target_domain_id")
 // @Testing(generator="github.com/hashicorp/terraform-provider-aws/internal/acctest;acctest.RandomDomainName(t)")
 func newTargetDomainResource(_ context.Context) (resource.ResourceWithConfigure, error) {
@@ -126,7 +127,7 @@ func (r *targetDomainResource) Create(ctx context.Context, request resource.Crea
 		return
 	}
 	if output == nil || output.TargetDomainId == nil {
-		smerr.AddError(ctx, &response.Diagnostics, errors.New("empty output"))
+		smerr.AddError(ctx, &response.Diagnostics, tfresource.NewEmptyResultError())
 		return
 	}
 
@@ -242,7 +243,7 @@ func findTargetDomainByID(ctx context.Context, conn *securityagent.Client, id st
 	}
 
 	if output == nil {
-		return nil, smarterr.NewError(errors.New("empty output"))
+		return nil, smarterr.NewError(tfresource.NewEmptyResultError())
 	}
 
 	// Missing identifiers are reported in NotFound rather than as an error.

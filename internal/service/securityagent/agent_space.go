@@ -5,7 +5,6 @@ package securityagent
 
 import (
 	"context"
-	"errors"
 
 	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -30,6 +29,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
+	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -37,6 +37,7 @@ import (
 // @IdentityAttribute("agent_space_id")
 // @Tags(identifierAttribute="arn")
 // @Testing(hasNoPreExistingResource=true)
+// @Testing(preCheck="testAccPreCheck")
 // @Testing(importStateIdAttribute="agent_space_id")
 // @Testing(serialize=true)
 func newAgentSpaceResource(_ context.Context) (resource.ResourceWithConfigure, error) {
@@ -201,20 +202,24 @@ func (r *agentSpaceResource) Create(ctx context.Context, request resource.Create
 		return
 	}
 	if output == nil || output.AgentSpaceId == nil {
-		smerr.AddError(ctx, &response.Diagnostics, errors.New("empty output"))
+		smerr.AddError(ctx, &response.Diagnostics, tfresource.NewEmptyResultError())
 		return
 	}
 
 	id := aws.ToString(output.AgentSpaceId)
 	data.AgentSpaceID = types.StringValue(id)
 
-	got, err := findAgentSpaceByID(ctx, conn, id)
-	if err != nil {
-		smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, id)
-		return
-	}
-
-	smerr.AddEnrich(ctx, &response.Diagnostics, r.flatten(ctx, got, &data))
+	smerr.AddEnrich(ctx, &response.Diagnostics, r.flatten(ctx, &awstypes.AgentSpace{
+		AgentSpaceId:       output.AgentSpaceId,
+		Name:               output.Name,
+		AwsResources:       output.AwsResources,
+		CodeReviewSettings: output.CodeReviewSettings,
+		CreatedAt:          output.CreatedAt,
+		Description:        output.Description,
+		KmsKeyId:           output.KmsKeyId,
+		TargetDomainIds:    output.TargetDomainIds,
+		UpdatedAt:          output.UpdatedAt,
+	}, &data))
 	if response.Diagnostics.HasError() {
 		return
 	}
@@ -293,21 +298,34 @@ func (r *agentSpaceResource) Update(ctx context.Context, request resource.Update
 			}
 		}
 
-		if _, err := conn.UpdateAgentSpace(ctx, &input); err != nil {
+		output, err := conn.UpdateAgentSpace(ctx, &input)
+		if err != nil {
 			smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, old.AgentSpaceID.ValueString())
 			return
 		}
-	}
+		if output == nil {
+			smerr.AddError(ctx, &response.Diagnostics, tfresource.NewEmptyResultError(), smerr.ID, old.AgentSpaceID.ValueString())
+			return
+		}
 
-	got, err := findAgentSpaceByID(ctx, conn, old.AgentSpaceID.ValueString())
-	if err != nil {
-		smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, old.AgentSpaceID.ValueString())
-		return
-	}
-
-	smerr.AddEnrich(ctx, &response.Diagnostics, r.flatten(ctx, got, &new))
-	if response.Diagnostics.HasError() {
-		return
+		// The update output has no KmsKeyId; the key is RequiresReplace, so the planned value is current.
+		smerr.AddEnrich(ctx, &response.Diagnostics, r.flatten(ctx, &awstypes.AgentSpace{
+			AgentSpaceId:       output.AgentSpaceId,
+			Name:               output.Name,
+			AwsResources:       output.AwsResources,
+			CodeReviewSettings: output.CodeReviewSettings,
+			CreatedAt:          output.CreatedAt,
+			Description:        output.Description,
+			KmsKeyId:           new.KMSKeyID.ValueStringPointer(),
+			TargetDomainIds:    output.TargetDomainIds,
+			UpdatedAt:          output.UpdatedAt,
+		}, &new))
+		if response.Diagnostics.HasError() {
+			return
+		}
+	} else {
+		// A tags-only update does not change updated_at.
+		new.UpdatedAt = old.UpdatedAt
 	}
 
 	smerr.AddEnrich(ctx, &response.Diagnostics, response.State.Set(ctx, &new))
@@ -349,7 +367,7 @@ func findAgentSpaceByID(ctx context.Context, conn *securityagent.Client, id stri
 	}
 
 	if output == nil {
-		return nil, smarterr.NewError(errors.New("empty output"))
+		return nil, smarterr.NewError(tfresource.NewEmptyResultError())
 	}
 
 	// A missing agent space is reported in NotFound rather than as an error.
