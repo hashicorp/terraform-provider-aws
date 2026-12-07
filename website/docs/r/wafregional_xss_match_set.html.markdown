@@ -78,3 +78,19 @@ Using `terraform import`, import AWS WAF Regional XSS Match using the `id`. For 
 ```console
 % terraform import aws_wafregional_xss_match_set.example 12345abcde
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf-regional:GetXssMatchSet`
+
+### Write (`apply`)
+
+- `waf-regional:CreateXssMatchSet`
+- `waf-regional:DeleteXssMatchSet`
+- `waf-regional:GetChangeToken`
+- `waf-regional:GetXssMatchSet`
+- `waf-regional:UpdateXssMatchSet`
