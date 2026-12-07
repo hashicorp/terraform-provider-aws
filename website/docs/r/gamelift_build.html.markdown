@@ -67,3 +67,23 @@ Using `terraform import`, import GameLift Builds using the ID. For example:
 ```console
 % terraform import aws_gamelift_build.example <build-id>
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `gamelift:DescribeBuild`
+- `gamelift:ListTagsForResource`
+
+### Write (`apply`)
+
+- `gamelift:CreateBuild`
+- `gamelift:DeleteBuild`
+- `gamelift:DescribeBuild`
+- `gamelift:ListTagsForResource`
+- `gamelift:TagResource`
+- `gamelift:UntagResource`
+- `gamelift:UpdateBuild`
+- `iam:PassRole`
