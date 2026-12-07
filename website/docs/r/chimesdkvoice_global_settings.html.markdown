@@ -56,3 +56,16 @@ Using `terraform import`, import AWS Chime SDK Voice Global Settings using the `
 ```console
 % terraform import aws_chimesdkvoice_global_settings.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `chime:GetGlobalSettings`
+
+### Write (`apply`)
+
+- `chime:GetGlobalSettings`
+- `chime:UpdateGlobalSettings`

@@ -67,3 +67,22 @@ Using `terraform import`, import a ChimeSDKVoice SIP Media Application using the
 ```console
 % terraform import aws_chimesdkvoice_sip_media_application.example abcdef123456
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `chime:GetSipMediaApplication`
+- `chime:ListTagsForResource`
+
+### Write (`apply`)
+
+- `chime:CreateSipMediaApplication`
+- `chime:DeleteSipMediaApplication`
+- `chime:GetSipMediaApplication`
+- `chime:ListTagsForResource`
+- `chime:TagResource`
+- `chime:UntagResource`
+- `chime:UpdateSipMediaApplication`
