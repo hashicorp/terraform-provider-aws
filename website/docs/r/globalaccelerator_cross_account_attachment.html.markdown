@@ -99,3 +99,22 @@ Using `terraform import`, import Global Accelerator Cross Account Attachment usi
 ```console
 % terraform import aws_globalaccelerator_cross_account_attachment.example arn:aws:globalaccelerator::012345678910:attachment/01234567-abcd-8910-efgh-123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `globalaccelerator:DescribeCrossAccountAttachment`
+- `globalaccelerator:ListTagsForResource`
+
+### Write (`apply`)
+
+- `globalaccelerator:CreateCrossAccountAttachment`
+- `globalaccelerator:DeleteCrossAccountAttachment`
+- `globalaccelerator:DescribeCrossAccountAttachment`
+- `globalaccelerator:ListTagsForResource`
+- `globalaccelerator:TagResource`
+- `globalaccelerator:UntagResource`
+- `globalaccelerator:UpdateCrossAccountAttachment`

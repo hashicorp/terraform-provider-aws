@@ -105,3 +105,25 @@ Using `terraform import`, import Global Accelerator accelerators using the `arn`
 ```console
 % terraform import aws_globalaccelerator_accelerator.example arn:aws:globalaccelerator::111111111111:accelerator/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `globalaccelerator:DescribeAccelerator`
+- `globalaccelerator:DescribeAcceleratorAttributes`
+- `globalaccelerator:ListTagsForResource`
+
+### Write (`apply`)
+
+- `globalaccelerator:CreateAccelerator`
+- `globalaccelerator:DeleteAccelerator`
+- `globalaccelerator:DescribeAccelerator`
+- `globalaccelerator:DescribeAcceleratorAttributes`
+- `globalaccelerator:ListTagsForResource`
+- `globalaccelerator:TagResource`
+- `globalaccelerator:UntagResource`
+- `globalaccelerator:UpdateAccelerator`
+- `globalaccelerator:UpdateAcceleratorAttributes`
