@@ -58,3 +58,11 @@ This data source exports the following attributes in addition to the arguments a
 ### `user_storage` Block
 
 * `capacity` - Size of the user storage.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `workspaces:DescribeWorkspaceBundles`
