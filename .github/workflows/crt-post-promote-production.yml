@@ -87,12 +87,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Post Slack Alert
-        uses: slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d # v4.0.0
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
           method: chat.postMessage
           token: ${{ secrets.SLACK_BOT_TOKEN }}
           payload: |
             {
               "channel": "${{ secrets.SLACK_CHANNEL }}",
+              "unfurl_links": false,
+              "unfurl_media": false,
               "text": ":rotating_light: crt-post-promote-production failed for version ${{ github.event.client_payload.payload.version }}. One or more post-release dispatches (registry-check, post-publish) may not have started. Check which downstream workflows already started (a dispatch can succeed even if the call reported failure), then re-run only the failed jobs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             }
