@@ -141,3 +141,21 @@ Using `terraform import`, import the Trust relationship using the directory ID a
 ```console
 % terraform import aws_directory_service_trust.example d-926724cf57/directory.example.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ds:DescribeConditionalForwarders`
+- `ds:DescribeTrusts`
+
+### Write (`apply`)
+
+- `ds:CreateTrust`
+- `ds:DeleteTrust`
+- `ds:DescribeConditionalForwarders`
+- `ds:DescribeTrusts`
+- `ds:UpdateConditionalForwarder`
+- `ds:UpdateTrust`
