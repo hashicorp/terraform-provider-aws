@@ -553,3 +553,25 @@ Using `terraform import`, import Bedrock Agents Flow using the `id`. For example
 ```console
 % terraform import aws_bedrockagent_flow.example ABCDEFGHIJ
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetFlow`
+- `bedrock:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:CreateFlow`
+- `bedrock:DeleteFlow`
+- `bedrock:GetFlow`
+- `bedrock:ListTagsForResource`
+- `bedrock:TagResource`
+- `bedrock:UntagResource`
+- `bedrock:UpdateFlow`
+- `iam:PassRole`

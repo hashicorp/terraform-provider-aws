@@ -154,3 +154,22 @@ Using `terraform import`, import Bedrock Agents Agent Collaborator using a comma
 ```console
 % terraform import aws_bedrockagent_agent_collaborator.example 9LSJO0BFI8,DRAFT,AG3TN4RQIY
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:GetAgentCollaborator`
+
+### Write (`apply`)
+
+- `bedrock:AssociateAgentCollaborator`
+- `bedrock:DisassociateAgentCollaborator`
+- `bedrock:GetAgent`
+- `bedrock:GetAgentCollaborator`
+- `bedrock:PrepareAgent`
+- `bedrock:UpdateAgent`
+- `bedrock:UpdateAgentCollaborator`
+- `iam:PassRole`

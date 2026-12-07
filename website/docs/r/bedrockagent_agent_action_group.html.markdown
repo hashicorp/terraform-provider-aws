@@ -201,3 +201,20 @@ Using `terraform import`, import Agents for Amazon Bedrock Agent Action Group us
 ```console
 % terraform import aws_bedrockagent_agent_action_group.example MMAUDBZTH4,GGRRAED6JP,DRAFT
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:GetAgentActionGroup`
+
+### Write (`apply`)
+
+- `bedrock:CreateAgentActionGroup`
+- `bedrock:DeleteAgentActionGroup`
+- `bedrock:GetAgent`
+- `bedrock:GetAgentActionGroup`
+- `bedrock:PrepareAgent`
+- `bedrock:UpdateAgentActionGroup`
