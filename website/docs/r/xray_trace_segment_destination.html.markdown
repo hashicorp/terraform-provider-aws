@@ -76,3 +76,16 @@ Using `terraform import`, import XRay Trace Segment Destinations using the regio
 ```console
 % terraform import aws_xray_trace_segment_destination.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `xray:GetTraceSegmentDestination`
+
+### Write (`apply`)
+
+- `xray:GetTraceSegmentDestination`
+- `xray:UpdateTraceSegmentDestination`
