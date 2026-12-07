@@ -125,3 +125,24 @@ Using `terraform import`, import Bedrock Data Automation Blueprint using the `ar
 ```console
 % terraform import aws_bedrockdataautomation_blueprint.example arn:aws:bedrock:us-west-2:123456789012:blueprint/abcd1234efgh
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetBlueprint`
+- `bedrock:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:CreateBlueprint`
+- `bedrock:DeleteBlueprint`
+- `bedrock:GetBlueprint`
+- `bedrock:ListTagsForResource`
+- `bedrock:TagResource`
+- `bedrock:UntagResource`
+- `bedrock:UpdateBlueprint`

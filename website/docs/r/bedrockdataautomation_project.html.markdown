@@ -366,3 +366,24 @@ Using `terraform import`, import Bedrock Data Automation Project using the `arn`
 ```console
 % terraform import aws_bedrockdataautomation_project.example arn:aws:bedrock:us-west-2:123456789012:data-automation-project/abcd1234efgh
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetDataAutomationProject`
+- `bedrock:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:CreateDataAutomationProject`
+- `bedrock:DeleteDataAutomationProject`
+- `bedrock:GetDataAutomationProject`
+- `bedrock:ListTagsForResource`
+- `bedrock:TagResource`
+- `bedrock:UntagResource`
+- `bedrock:UpdateDataAutomationProject`
