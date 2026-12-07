@@ -51,3 +51,13 @@ This data source exports the following attributes in addition to the arguments a
 * `id` - S3 Bucket.
 * `keys` - List of strings representing object keys
 * `owners` - List of strings representing object owner IDs (see `fetch_owner` above)
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `s3-object-lambda:ListBucket`
+- `s3:GetObjectAcl`
+- `s3:ListBucket`

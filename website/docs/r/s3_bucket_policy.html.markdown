@@ -102,3 +102,17 @@ Using `terraform import`, import S3 bucket policies using the bucket name. For e
 ```console
 % terraform import aws_s3_bucket_policy.example my-tf-test-bucket
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetBucketPolicy`
+
+### Write (`apply`)
+
+- `s3:DeleteBucketPolicy`
+- `s3:GetBucketPolicy`
+- `s3:PutBucketPolicy`

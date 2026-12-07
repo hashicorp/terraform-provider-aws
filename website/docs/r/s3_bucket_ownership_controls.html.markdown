@@ -90,3 +90,16 @@ Using `terraform import`, import S3 Bucket Ownership Controls using S3 Bucket na
 ```console
 % terraform import aws_s3_bucket_ownership_controls.example my-bucket
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetBucketOwnershipControls`
+
+### Write (`apply`)
+
+- `s3:GetBucketOwnershipControls`
+- `s3:PutBucketOwnershipControls`

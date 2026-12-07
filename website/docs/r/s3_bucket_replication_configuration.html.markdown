@@ -525,3 +525,17 @@ Using `terraform import`, import S3 bucket replication configuration using the `
 ```console
 % terraform import aws_s3_bucket_replication_configuration.replication bucket-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetReplicationConfiguration`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `s3:GetReplicationConfiguration`
+- `s3:PutReplicationConfiguration`

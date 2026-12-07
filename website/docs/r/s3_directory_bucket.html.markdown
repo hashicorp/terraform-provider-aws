@@ -106,3 +106,33 @@ Using `terraform import`, import S3 bucket using `bucket`. For example:
 ```console
 % terraform import aws_s3_directory_bucket.example example--usw2-az1--x-s3
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:ListBucket`
+- `s3:ListTagsForResource`
+
+### Write (`apply`)
+
+- `s3-object-lambda:DeleteObject`
+- `s3-object-lambda:ListBucket`
+- `s3-object-lambda:PutObjectLegalHold`
+- `s3:BypassGovernanceRetention`
+- `s3:CreateBucket`
+- `s3:DeleteBucket`
+- `s3:DeleteObject`
+- `s3:DeleteObjectVersion`
+- `s3:GetObjectAcl`
+- `s3:ListBucket`
+- `s3:ListTagsForResource`
+- `s3:PutBucketAcl`
+- `s3:PutBucketObjectLockConfiguration`
+- `s3:PutBucketOwnershipControls`
+- `s3:PutBucketVersioning`
+- `s3:PutObjectLegalHold`
+- `s3:TagResource`
+- `s3:UntagResource`
