@@ -1068,3 +1068,19 @@ Using `terraform import`, import gateway targets using `gateway_identifier` and 
 ```console
 % terraform import aws_bedrockagentcore_gateway_target.example GATEWAY1234567890,TARGET0987654321
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetGatewayTarget`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateGatewayTarget`
+- `bedrock-agentcore:DeleteGatewayTarget`
+- `bedrock-agentcore:GetGatewayTarget`
+- `bedrock-agentcore:SynchronizeGatewayTargets`
+- `bedrock-agentcore:UpdateGatewayTarget`

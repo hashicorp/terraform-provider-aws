@@ -58,3 +58,16 @@ Using `terraform import`, import token vault CMKs using the token vault ID. For 
 ```console
 % terraform import aws_bedrockagentcore_token_vault_cmk.example "default"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetTokenVault`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:GetTokenVault`
+- `bedrock-agentcore:SetTokenVaultCMK`

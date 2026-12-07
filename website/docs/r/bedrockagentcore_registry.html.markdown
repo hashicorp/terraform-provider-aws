@@ -204,3 +204,19 @@ Using `terraform import`, import a Bedrock AgentCore Registry by registry ID. Fo
 ```console
 % terraform import aws_bedrockagentcore_registry.example registry-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetRegistry`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateRegistry`
+- `bedrock-agentcore:DeleteRegistry`
+- `bedrock-agentcore:GetRegistry`
+- `bedrock-agentcore:TagResource`
+- `bedrock-agentcore:UpdateRegistry`

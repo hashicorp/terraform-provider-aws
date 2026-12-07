@@ -439,3 +439,18 @@ Using `terraform import`, import memory strategies using `memory_id` and `memory
 ```console
 % terraform import aws_bedrockagentcore_memory_strategy.example example_memory-5JcvKJ4GP0,example_memory_strategy-pblFzi8VyW
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetMemory`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:GetMemory`
+- `bedrock-agentcore:UpdateMemory`
+- `bedrock-agentcore:UpdateMemoryRecordExpirySpecification`
+- `iam:PassRole`

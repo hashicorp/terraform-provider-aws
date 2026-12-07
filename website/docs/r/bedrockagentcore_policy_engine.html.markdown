@@ -115,3 +115,22 @@ Using `terraform import`, import a Bedrock AgentCore Policy Engine by policy eng
 ```console
 % terraform import aws_bedrockagentcore_policy_engine.example policy-engine-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetPolicyEngine`
+- `bedrock-agentcore:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreatePolicyEngine`
+- `bedrock-agentcore:DeletePolicyEngine`
+- `bedrock-agentcore:GetPolicyEngine`
+- `bedrock-agentcore:ListTagsForResource`
+- `bedrock-agentcore:TagResource`
+- `bedrock-agentcore:UntagResource`
+- `bedrock-agentcore:UpdatePolicyEngine`

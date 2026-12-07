@@ -245,3 +245,23 @@ Using `terraform import`, import Bedrock AgentCore Online Evaluation Configs usi
 ```console
 % terraform import aws_bedrockagentcore_online_evaluation_config.example my_evaluation_config-aBcDeFgHiJ
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetOnlineEvaluationConfig`
+- `bedrock-agentcore:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateOnlineEvaluationConfig`
+- `bedrock-agentcore:DeleteOnlineEvaluationConfig`
+- `bedrock-agentcore:GetOnlineEvaluationConfig`
+- `bedrock-agentcore:ListTagsForResource`
+- `bedrock-agentcore:TagResource`
+- `bedrock-agentcore:UntagResource`
+- `bedrock-agentcore:UpdateOnlineEvaluationConfig`
+- `iam:PassRole`

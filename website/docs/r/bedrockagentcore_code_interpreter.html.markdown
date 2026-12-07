@@ -133,3 +133,22 @@ Using `terraform import`, import Bedrock AgentCore Code Interpreter using the co
 ```console
 % terraform import aws_bedrockagentcore_code_interpreter.example CODEINTERPRETER1234567890
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetCodeInterpreter`
+- `bedrock-agentcore:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateCodeInterpreter`
+- `bedrock-agentcore:DeleteCodeInterpreter`
+- `bedrock-agentcore:GetCodeInterpreter`
+- `bedrock-agentcore:ListTagsForResource`
+- `bedrock-agentcore:TagResource`
+- `bedrock-agentcore:UntagResource`
+- `iam:PassRole`
