@@ -81,10 +81,7 @@ func sweepDistributionsByProductionOrStaging(region string, staging bool) error 
 		log.Print("[INFO] Sweeping production CloudFront Distributions")
 	}
 
-	pages := cloudfront.NewListDistributionsPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listDistributions(ctx, conn, &input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping CloudFront Distribution sweep for %s: %s", region, err)
 			return nil
@@ -94,29 +91,27 @@ func sweepDistributionsByProductionOrStaging(region string, staging bool) error 
 			return fmt.Errorf("error listing CloudFront Distributions (%s): %w", region, err)
 		}
 
-		for _, v := range page.DistributionList.Items {
-			id := aws.ToString(v.Id)
-			output, err := findDistributionByID(ctx, conn, id)
+		id := aws.ToString(v.Id)
+		output, err := findDistributionByID(ctx, conn, id)
 
-			if retry.NotFound(err) {
-				continue
-			}
-
-			if err != nil {
-				continue
-			}
-
-			if staging != aws.ToBool(output.Distribution.DistributionConfig.Staging) {
-				continue
-			}
-
-			r := resourceDistribution()
-			d := r.Data(nil)
-			d.SetId(id)
-			d.Set("etag", output.ETag)
-
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
+		if retry.NotFound(err) {
+			continue
 		}
+
+		if err != nil {
+			continue
+		}
+
+		if staging != aws.ToBool(output.Distribution.DistributionConfig.Staging) {
+			continue
+		}
+
+		r := resourceDistribution()
+		d := r.Data(nil)
+		d.SetId(id)
+		d.Set("etag", output.ETag)
+
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	err = sweep.SweepOrchestrator(ctx, sweepResources)
@@ -297,20 +292,16 @@ func sweepMonitoringSubscriptions(ctx context.Context, client *conns.AWSClient) 
 	conn := client.CloudFrontClient(ctx)
 	var sweepResources []sweep.Sweepable
 
-	pages := cloudfront.NewListDistributionsPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
+	for v, err := range listDistributions(ctx, conn, &input) {
 		if err != nil {
 			return nil, err
 		}
 
-		for _, v := range page.DistributionList.Items {
-			r := resourceMonitoringSubscription()
-			d := r.Data(nil)
-			d.SetId(aws.ToString(v.Id))
+		r := resourceMonitoringSubscription()
+		d := r.Data(nil)
+		d.SetId(aws.ToString(v.Id))
 
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
-		}
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	return sweepResources, nil
