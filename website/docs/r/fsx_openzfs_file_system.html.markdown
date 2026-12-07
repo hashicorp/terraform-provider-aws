@@ -153,3 +153,27 @@ resource "aws_fsx_openzfs_file_system" "example" {
   }
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `fsx:DescribeFileSystems`
+- `fsx:DescribeVolumes`
+- `fsx:ListTagsForResource`
+
+### Write (`apply`)
+
+- `fsx:CreateBackup`
+- `fsx:CreateFileSystem`
+- `fsx:CreateFileSystemFromBackup`
+- `fsx:DeleteFileSystem`
+- `fsx:DescribeFileSystems`
+- `fsx:DescribeVolumes`
+- `fsx:ListTagsForResource`
+- `fsx:TagResource`
+- `fsx:UntagResource`
+- `fsx:UpdateFileSystem`
+- `fsx:UpdateVolume`

@@ -76,3 +76,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `dns_name` - File system's DNS name. You can mount your file system using its DNS name.
 * `ip_addresses` - IP addresses of the file system endpoint.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `fsx:DescribeFileSystems`
