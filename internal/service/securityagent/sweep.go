@@ -11,14 +11,16 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/securityagent"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/framework"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-// The application sweeper only removes applications whose IAM role name starts with the test prefix,
-// because the API offers no tags or name to filter on. Still, only run sweepers in dedicated test accounts.
+// Sweepers only remove resources created by acceptance tests: agent spaces named with the test prefix,
+// target domains under the reserved .test top-level domain, and applications whose IAM role name has the
+// test prefix (the application API has no name or tags to filter on).
 func RegisterSweepers() {
 	awsv2.Register("aws_securityagent_application", sweepApplications, "aws_securityagent_agent_space")
 	awsv2.Register("aws_securityagent_agent_space", sweepAgentSpaces)
@@ -40,6 +42,9 @@ func sweepApplications(ctx context.Context, client *conns.AWSClient) ([]sweep.Sw
 		for _, v := range page.ApplicationSummaries {
 			id := aws.ToString(v.ApplicationId)
 			app, err := findApplicationByID(ctx, conn, id)
+			if retry.NotFound(err) {
+				continue
+			}
 			if err != nil {
 				return nil, smarterr.NewError(err)
 			}
@@ -70,6 +75,10 @@ func sweepTargetDomains(ctx context.Context, client *conns.AWSClient) ([]sweep.S
 		}
 
 		for _, v := range page.TargetDomainSummaries {
+			// Test domains come from acctest.RandomDomainName, which uses the reserved .test top-level domain.
+			if !strings.HasSuffix(aws.ToString(v.DomainName), ".test") {
+				continue
+			}
 			sweepResources = append(sweepResources, framework.NewSweepResource(newTargetDomainResource, client,
 				framework.NewAttribute("target_domain_id", aws.ToString(v.TargetDomainId))))
 		}
@@ -91,6 +100,9 @@ func sweepAgentSpaces(ctx context.Context, client *conns.AWSClient) ([]sweep.Swe
 		}
 
 		for _, v := range page.AgentSpaceSummaries {
+			if !strings.HasPrefix(aws.ToString(v.Name), sweep.ResourcePrefix) {
+				continue
+			}
 			sweepResources = append(sweepResources, framework.NewSweepResource(newAgentSpaceResource, client,
 				framework.NewAttribute("agent_space_id", aws.ToString(v.AgentSpaceId))))
 		}

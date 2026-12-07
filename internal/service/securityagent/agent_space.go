@@ -308,7 +308,7 @@ func (r *agentSpaceResource) Update(ctx context.Context, request resource.Update
 			return
 		}
 
-		// The update output has no KmsKeyId; the key is RequiresReplace, so the planned value is current.
+		// The update output has no KmsKeyId; the key forces replacement, so the value in state is current.
 		smerr.AddEnrich(ctx, &response.Diagnostics, r.flatten(ctx, &awstypes.AgentSpace{
 			AgentSpaceId:       output.AgentSpaceId,
 			Name:               output.Name,
@@ -316,7 +316,7 @@ func (r *agentSpaceResource) Update(ctx context.Context, request resource.Update
 			CodeReviewSettings: output.CodeReviewSettings,
 			CreatedAt:          output.CreatedAt,
 			Description:        output.Description,
-			KmsKeyId:           new.KMSKeyID.ValueStringPointer(),
+			KmsKeyId:           old.KMSKeyID.ValueStringPointer(),
 			TargetDomainIds:    output.TargetDomainIds,
 			UpdatedAt:          output.UpdatedAt,
 		}, &new))
@@ -378,7 +378,7 @@ func findAgentSpaceByID(ctx context.Context, conn *securityagent.Client, id stri
 	}
 
 	return nil, smarterr.NewError(&retry.NotFoundError{
-		Message: "agent space not found",
+		Message: "agent space " + id + " not found",
 	})
 }
 
@@ -472,5 +472,5 @@ func allTargetDomainsRemoved(state, plan types.Set) bool {
 	if plan.IsUnknown() || state.IsUnknown() {
 		return false
 	}
-	return len(plan.Elements()) == 0 && len(state.Elements()) > 0
+	return plan.Length(fwtypes.CollectionLengthUnhandledAsZero) == 0 && state.Length(fwtypes.CollectionLengthUnhandledAsZero) > 0
 }

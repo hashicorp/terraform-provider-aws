@@ -89,9 +89,20 @@ func (r *applicationResource) Schema(ctx context.Context, request resource.Schem
 					listvalidator.SizeAtMost(1),
 				},
 				PlanModifiers: []planmodifier.List{
-					listplanmodifier.RequiresReplace(),
+					// Only adding, removing or changing the Identity Center instance needs a new application.
+					// Comparing the whole block would also count the computed idc_application_arn.
+					listplanmodifier.RequiresReplaceIf(func(ctx context.Context, request planmodifier.ListRequest, response *listplanmodifier.RequiresReplaceIfFuncResponse) {
+						var plan, state []idcConfigurationModel
+						response.Diagnostics.Append(request.PlanValue.ElementsAs(ctx, &plan, false)...)
+						response.Diagnostics.Append(request.StateValue.ElementsAs(ctx, &state, false)...)
+						if response.Diagnostics.HasError() {
+							return
+						}
+						response.RequiresReplace = len(plan) != len(state) || (len(plan) == 1 && !plan[0].IDCInstanceARN.Equal(state[0].IDCInstanceARN))
+					}, "Changing the IAM Identity Center instance requires replacement.", "Changing the IAM Identity Center instance requires replacement."),
 				},
 				NestedObject: schema.NestedBlockObject{
+					CustomType: fwtypes.NewObjectTypeOf[idcConfigurationModel](ctx),
 					Attributes: map[string]schema.Attribute{
 						"idc_application_arn": schema.StringAttribute{
 							CustomType: fwtypes.ARNType,

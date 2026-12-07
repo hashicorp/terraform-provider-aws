@@ -183,6 +183,13 @@ func TestAccSecurityAgentTargetDomain_verificationMethod(t *testing.T) {
 					resource.TestCheckNoResourceAttr(resourceName, "http_route_token"),
 				),
 			},
+			{
+				ResourceName:                         resourceName,
+				ImportState:                          true,
+				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, "target_domain_id"),
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: "target_domain_id",
+			},
 		},
 	})
 }

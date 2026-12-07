@@ -186,6 +186,19 @@ func testAccApplication_idcConfiguration(t *testing.T) {
 				ImportStateVerifyIdentifierAttribute: names.AttrApplicationID,
 			},
 			{
+				Config: testAccConfigApplication_idcConfigurationTags(rName, acctest.CtKey1, acctest.CtValue1),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckApplicationExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "idc_configuration.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsKey1, acctest.CtValue1),
+				),
+			},
+			{
 				Config: testAccConfigApplication_basic(rName),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -367,4 +380,62 @@ resource "aws_securityagent_application" "test" {
   }
 }
 `, rName))
+}
+
+func testAccConfigApplication_idcConfigurationTags(rName, tagKey, tagValue string) string {
+	return acctest.ConfigCompose(testAccConfigApplication_base(rName), fmt.Sprintf(`
+data "aws_ssoadmin_instances" "test" {}
+
+data "aws_iam_policy_document" "assume_role_idc" {
+  source_policy_documents = [data.aws_iam_policy_document.assume_role.json]
+
+  statement {
+    sid     = "AllowServiceSetContext"
+    actions = ["sts:SetContext"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["securityagent.${data.aws_partition.current.dns_suffix}"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
+
+    condition {
+      test     = "ForAllValues:ArnEquals"
+      variable = "sts:RequestContextProviders"
+      values   = ["arn:${data.aws_partition.current.partition}:iam::aws:contextProvider/IdentityCenter"]
+    }
+
+    condition {
+      test     = "ArnLike"
+      variable = "aws:SourceArn"
+      values = [
+        "arn:${data.aws_partition.current.partition}:securityagent:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:application/*",
+        "arn:${data.aws_partition.current.partition}:securityagent:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:agent-space/*",
+      ]
+    }
+  }
+}
+
+resource "aws_iam_role" "test" {
+  name               = %[1]q
+  assume_role_policy = data.aws_iam_policy_document.assume_role_idc.json
+}
+
+resource "aws_securityagent_application" "test" {
+  role_arn = aws_iam_role.test.arn
+
+  idc_configuration {
+    idc_instance_arn = tolist(data.aws_ssoadmin_instances.test.arns)[0]
+  }
+
+  tags = {
+    %[2]q = %[3]q
+  }
+}
+`, rName, tagKey, tagValue))
 }
