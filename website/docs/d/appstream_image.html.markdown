@@ -70,3 +70,11 @@ This data source exports the following attributes in addition to the arguments a
 * `state_change_reason` - Reason for the last state change.
     * `code` - State change reason code.
     * `message` - State change reason message.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `appstream:DescribeImages`
