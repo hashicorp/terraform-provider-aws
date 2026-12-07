@@ -45,3 +45,12 @@ This data source exports the following attributes in addition to the arguments a
 * `validator` - Nested list of methods for validating the configuration.
     * `content` - Either the JSON Schema content or the ARN of an AWS Lambda function.
     * `type` - Type of validator. Valid values: JSON_SCHEMA and LAMBDA.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `appconfig:GetConfigurationProfile`
+- `appconfig:ListTagsForResource`

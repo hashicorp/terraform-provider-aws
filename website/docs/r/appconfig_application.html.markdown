@@ -56,3 +56,22 @@ Using `terraform import`, import AppConfig Applications using their application 
 ```console
 % terraform import aws_appconfig_application.example 71rxuzt
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appconfig:GetApplication`
+- `appconfig:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appconfig:CreateApplication`
+- `appconfig:DeleteApplication`
+- `appconfig:GetApplication`
+- `appconfig:ListTagsForResource`
+- `appconfig:TagResource`
+- `appconfig:UntagResource`
+- `appconfig:UpdateApplication`

@@ -92,3 +92,19 @@ Using `terraform import`, import AppConfig Extension Associations using their ex
 ```console
 % terraform import aws_appconfig_extension_association.example 71rxuzt
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appconfig:GetExtensionAssociation`
+
+### Write (`apply`)
+
+- `appconfig:CreateExtensionAssociation`
+- `appconfig:DeleteExtensionAssociation`
+- `appconfig:GetExtensionAssociation`
+- `appconfig:TagResource`
+- `appconfig:UpdateExtensionAssociation`

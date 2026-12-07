@@ -66,3 +66,22 @@ Using `terraform import`, import AppConfig Deployment Strategies using their dep
 ```console
 % terraform import aws_appconfig_deployment_strategy.example 11xxxxx
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appconfig:GetDeploymentStrategy`
+- `appconfig:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appconfig:CreateDeploymentStrategy`
+- `appconfig:DeleteDeploymentStrategy`
+- `appconfig:GetDeploymentStrategy`
+- `appconfig:ListTagsForResource`
+- `appconfig:TagResource`
+- `appconfig:UntagResource`
+- `appconfig:UpdateDeploymentStrategy`
