@@ -77,3 +77,28 @@ Using `terraform import`, import Control Tower Baseline using the `arn`. For exa
 ```console
 % terraform import aws_controltower_baseline.example arn:aws:controltower:us-east-1:012345678912:enabledbaseline/XALULM96QHI525UOC
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `controltower:DescribeManagedAccount`
+- `controltower:DescribeManagedOrganizationalUnit`
+- `controltower:GetEnabledBaseline`
+- `controltower:ListTagsForResource`
+
+### Write (`apply`)
+
+- `controltower:DeregisterOrganizationalUnit`
+- `controltower:DescribeManagedAccount`
+- `controltower:DescribeManagedOrganizationalUnit`
+- `controltower:DisableBaseline`
+- `controltower:EnableBaseline`
+- `controltower:GetEnabledBaseline`
+- `controltower:ListTagsForResource`
+- `controltower:ManageOrganizationalUnit`
+- `controltower:TagResource`
+- `controltower:UntagResource`
+- `controltower:UpdateEnabledBaseline`
