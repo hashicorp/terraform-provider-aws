@@ -159,3 +159,24 @@ Using `terraform import`, import Lambda MicroVMs Image using the `arn`. For exam
 ```console
 % terraform import aws_lambdamicrovms_image.example arn:aws:lambda:us-east-1:123456789012:microvm-image:example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetMicrovmImage`
+- `lambda:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `lambda:CreateMicrovmImage`
+- `lambda:DeleteMicrovmImage`
+- `lambda:GetMicrovmImage`
+- `lambda:ListTags`
+- `lambda:PassNetworkConnector`
+- `lambda:TagResource`
+- `lambda:UntagResource`
+- `lambda:UpdateMicrovmImage`
