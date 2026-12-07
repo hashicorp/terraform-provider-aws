@@ -82,3 +82,23 @@ Using `terraform import`, import Chatbot Microsoft Teams Channel Configuration u
 ```console
 % terraform import aws_chatbot_teams_channel_configuration.example 5f4f15d2-b958-522a-8333-124aa8bf0925
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `chatbot:ListMicrosoftTeamsChannelConfigurations`
+- `chatbot:ListTagsForResource`
+
+### Write (`apply`)
+
+- `chatbot:CreateMicrosoftTeamsChannelConfiguration`
+- `chatbot:DeleteMicrosoftTeamsChannelConfiguration`
+- `chatbot:ListMicrosoftTeamsChannelConfigurations`
+- `chatbot:ListTagsForResource`
+- `chatbot:TagResource`
+- `chatbot:UntagResource`
+- `chatbot:UpdateMicrosoftTeamsChannelConfiguration`
+- `iam:PassRole`
