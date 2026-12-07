@@ -552,3 +552,25 @@ Using `terraform import`, import listeners using their ARN. For example:
 ```console
 % terraform import aws_lb_listener.front_end arn:aws:elasticloadbalancing:us-west-2:187416307283:listener/app/front-end-alb/8e4497da625e2d8a/9ab28ade35828f96
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticloadbalancing:DescribeListenerAttributes`
+- `elasticloadbalancing:DescribeListeners`
+- `elasticloadbalancing:DescribeTags`
+
+### Write (`apply`)
+
+- `elasticloadbalancing:AddTags`
+- `elasticloadbalancing:CreateListener`
+- `elasticloadbalancing:DeleteListener`
+- `elasticloadbalancing:DescribeListenerAttributes`
+- `elasticloadbalancing:DescribeListeners`
+- `elasticloadbalancing:DescribeTags`
+- `elasticloadbalancing:ModifyListener`
+- `elasticloadbalancing:ModifyListenerAttributes`
+- `elasticloadbalancing:RemoveTags`
