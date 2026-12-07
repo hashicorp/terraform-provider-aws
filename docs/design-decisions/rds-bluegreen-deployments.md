@@ -19,7 +19,8 @@ Due to Terraform's resource model and how RDS implements Blue/Green Deployments,
 Terraform treats each resource as a persistent, self-contained object that can be created, modified, and deleted without interacting with other objects, other than having parameter value dependencies on other resources.
 In most cases, this more or less corresponds to how objects within AWS interrelate.
 
-RDS Blue/Green Deployments are implemented using a temporary Blue/Green Deployment orchestration object, which manages both the old and new RDS Instances, data synchronization, switchover, and deletion of the old Instances. The orchestration object is typically deleted after switchover, though it can be retained to, for example, review the operation logs for the deployment.
+RDS Blue/Green Deployments are implemented using a temporary Blue/Green Deployment orchestration object, which manages both the old and new RDS Instances, data synchronization, switchover, and deletion of the old Instances.
+The orchestration object is typically deleted after switchover, though it can be retained to, for example, review the operation logs for the deployment.
 
 ## Implementations
 
@@ -59,7 +60,7 @@ Once these operations are complete, any additional updates are performed on the 
 After these updates are complete, the Green instances can be promoted to be the live instances.
 
 Using a standalone Blue/Green Deployment resource would require multiple iterations of editing the Terraform configuration, applying the configuration, or importing resources.
-This isn't a good fit for Terraform.
+This is not a good fit for Terraform.
 
 The following example shows the steps that would be needed to use a standalone Blue/Green Deployment resource with a single RDS Instance (`aws_db_instance`).
 Using it with an Aurora cluster would be similar, but require changes to all of the resources making up the cluster.
