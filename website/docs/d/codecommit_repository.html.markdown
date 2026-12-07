@@ -34,3 +34,11 @@ This data source exports the following attributes in addition to the arguments a
 * `arn` - ARN of the repository.
 * `clone_url_http` - URL to use for cloning the repository over HTTPS.
 * `clone_url_ssh` - URL to use for cloning the repository over SSH.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `codecommit:GetRepository`

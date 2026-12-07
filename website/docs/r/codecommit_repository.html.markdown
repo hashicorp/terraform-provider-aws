@@ -71,3 +71,26 @@ Using `terraform import`, import CodeCommit repository using repository name. Fo
 ```console
 % terraform import aws_codecommit_repository.imported ExistingRepo
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codecommit:GetRepository`
+- `codecommit:ListTagsForResource`
+
+### Write (`apply`)
+
+- `codecommit:CreateRepository`
+- `codecommit:DeleteRepository`
+- `codecommit:GetRepository`
+- `codecommit:ListBranches`
+- `codecommit:ListTagsForResource`
+- `codecommit:TagResource`
+- `codecommit:UntagResource`
+- `codecommit:UpdateDefaultBranch`
+- `codecommit:UpdateRepositoryDescription`
+- `codecommit:UpdateRepositoryEncryptionKey`
+- `codecommit:UpdateRepositoryName`
