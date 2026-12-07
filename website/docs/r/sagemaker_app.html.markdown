@@ -68,3 +68,23 @@ Using `terraform import`, import SageMaker AI Apps using the `id`. For example:
 ```console
 % terraform import aws_sagemaker_app.example arn:aws:sagemaker:us-west-2:012345678912:app/domain-id/user-profile-name/app-type/app-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeApp`
+- `sagemaker:ListApps`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:CreateApp`
+- `sagemaker:DeleteApp`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeApp`
+- `sagemaker:ListApps`
+- `sagemaker:ListTags`

@@ -178,3 +178,22 @@ Using `terraform import`, import data quality job definitions using the `name`. 
 ```console
 % terraform import aws_sagemaker_data_quality_job_definition.test_data_quality_job_definition data-quality-job-definition-foo
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeDataQualityJobDefinition`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateDataQualityJobDefinition`
+- `sagemaker:DeleteDataQualityJobDefinition`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeDataQualityJobDefinition`
+- `sagemaker:ListTags`

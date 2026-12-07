@@ -219,3 +219,22 @@ Using `terraform import`, import models using the `name`. For example:
 ```console
 % terraform import aws_sagemaker_model.example model-foo
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeModel`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateModel`
+- `sagemaker:DeleteModel`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeModel`
+- `sagemaker:ListTags`

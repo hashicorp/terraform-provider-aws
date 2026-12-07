@@ -123,3 +123,22 @@ Using `terraform import`, import SageMaker AI App Image Configs using the `name`
 ```console
 % terraform import aws_sagemaker_app_image_config.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeAppImageConfig`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:CreateAppImageConfig`
+- `sagemaker:DeleteAppImageConfig`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeAppImageConfig`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateAppImageConfig`

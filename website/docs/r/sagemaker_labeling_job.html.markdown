@@ -186,3 +186,22 @@ Using `terraform import`, import labeling jobs using the `labeling_job_name`. Fo
 ```console
 % terraform import aws_sagemaker_labeling_job.example my-labeling-job
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeLabelingJob`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateLabelingJob`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeLabelingJob`
+- `sagemaker:ListTags`
+- `sagemaker:StopLabelingJob`

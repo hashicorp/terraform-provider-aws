@@ -354,3 +354,23 @@ Using `terraform import`, import SageMaker AI Domains using the `id`. For exampl
 ```console
 % terraform import aws_sagemaker_domain.test_domain d-8jgsjtilstu8
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeDomain`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateDomain`
+- `sagemaker:DeleteDomain`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeDomain`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateDomain`

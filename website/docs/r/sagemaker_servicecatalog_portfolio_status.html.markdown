@@ -69,3 +69,17 @@ Using `terraform import`, import models using the `id`. For example:
 ```console
 % terraform import aws_sagemaker_servicecatalog_portfolio_status.example us-east-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:GetSagemakerServicecatalogPortfolioStatus`
+
+### Write (`apply`)
+
+- `sagemaker:DisableSagemakerServicecatalogPortfolio`
+- `sagemaker:EnableSagemakerServicecatalogPortfolio`
+- `sagemaker:GetSagemakerServicecatalogPortfolioStatus`

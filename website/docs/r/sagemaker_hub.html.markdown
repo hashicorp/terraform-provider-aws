@@ -61,3 +61,22 @@ Using `terraform import`, import SageMaker AI Hubs using the `name`. For example
 ```console
 % terraform import aws_sagemaker_hub.test_hub my-code-repo
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeHub`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:CreateHub`
+- `sagemaker:DeleteHub`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeHub`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateHub`

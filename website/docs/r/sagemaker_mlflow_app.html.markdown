@@ -88,3 +88,23 @@ Using `terraform import`, import SageMaker AI MLflow Apps using the `arn`. For e
 ```console
 % terraform import aws_sagemaker_mlflow_app.example arn:aws:sagemaker:us-east-1:123456789012:mlflow-app/app-ABCD1234
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeMlflowApp`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateMlflowApp`
+- `sagemaker:DeleteMlflowApp`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeMlflowApp`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateMlflowApp`
