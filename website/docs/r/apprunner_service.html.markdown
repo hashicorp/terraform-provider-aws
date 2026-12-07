@@ -296,3 +296,26 @@ Using `terraform import`, import App Runner Services using the `arn`. For exampl
 ```console
 % terraform import aws_apprunner_service.example arn:aws:apprunner:us-east-1:1234567890:service/example/0a03292a89764e5882c41d8f991c82fe
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apprunner:DescribeCustomDomains`
+- `apprunner:DescribeService`
+- `apprunner:ListTagsForResource`
+
+### Write (`apply`)
+
+- `apprunner:CreateService`
+- `apprunner:DeleteService`
+- `apprunner:DescribeCustomDomains`
+- `apprunner:DescribeService`
+- `apprunner:DisassociateCustomDomain`
+- `apprunner:ListTagsForResource`
+- `apprunner:TagResource`
+- `apprunner:UntagResource`
+- `apprunner:UpdateService`
+- `iam:PassRole`

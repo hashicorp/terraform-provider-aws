@@ -56,3 +56,16 @@ Using `terraform import`, import App Runner default auto scaling configurations 
 ```console
 % terraform import aws_apprunner_default_auto_scaling_configuration_version.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apprunner:ListAutoScalingConfigurations`
+
+### Write (`apply`)
+
+- `apprunner:ListAutoScalingConfigurations`
+- `apprunner:UpdateDefaultAutoScalingConfiguration`

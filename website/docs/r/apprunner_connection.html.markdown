@@ -58,3 +58,21 @@ Using `terraform import`, import App Runner Connections using the `connection_na
 ```console
 % terraform import aws_apprunner_connection.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apprunner:ListConnections`
+- `apprunner:ListTagsForResource`
+
+### Write (`apply`)
+
+- `apprunner:CreateConnection`
+- `apprunner:DeleteConnection`
+- `apprunner:ListConnections`
+- `apprunner:ListTagsForResource`
+- `apprunner:TagResource`
+- `apprunner:UntagResource`
