@@ -73,3 +73,17 @@ Using `terraform import`, import Inspector Enabler using using `account_ids` and
 ```console
 % terraform import aws_inspector2_enabler.example 123456789012:234567890123-EC2:ECR
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `inspector2:BatchGetAccountStatus`
+
+### Write (`apply`)
+
+- `inspector2:BatchGetAccountStatus`
+- `inspector2:Disable`
+- `inspector2:Enable`

@@ -58,3 +58,16 @@ This resource exports the following attributes in addition to the arguments abov
 * `create` - (Default `5m`)
 * `update` - (Default `5m`)
 * `delete` - (Default `5m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `inspector2:DescribeOrganizationConfiguration`
+
+### Write (`apply`)
+
+- `inspector2:DescribeOrganizationConfiguration`
+- `inspector2:UpdateOrganizationConfiguration`
