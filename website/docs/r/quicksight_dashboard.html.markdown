@@ -233,3 +233,31 @@ Using `terraform import`, import a QuickSight Dashboard using the AWS account ID
 ```console
 % terraform import aws_quicksight_dashboard.example 123456789012,example-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeDashboard`
+- `quicksight:DescribeDashboardPermissions`
+- `quicksight:ListTagsForResource`
+
+### Write (`apply`)
+
+- `quicksight:CreateDashboard`
+- `quicksight:CreateFolderMembership`
+- `quicksight:DeleteDashboard`
+- `quicksight:DescribeDashboard`
+- `quicksight:DescribeDashboardPermissions`
+- `quicksight:DescribeTemplate`
+- `quicksight:DescribeTheme`
+- `quicksight:ListTagsForResource`
+- `quicksight:PassDataSet`
+- `quicksight:PassTopic`
+- `quicksight:TagResource`
+- `quicksight:UntagResource`
+- `quicksight:UpdateDashboard`
+- `quicksight:UpdateDashboardPermissions`
+- `quicksight:UpdateDashboardPublishedVersion`

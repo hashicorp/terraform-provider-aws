@@ -75,3 +75,19 @@ This resource exports the following attributes in addition to the arguments abov
 ## Import
 
 You cannot import this resource.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeUser`
+
+### Write (`apply`)
+
+- `quicksight:DeleteUser`
+- `quicksight:DescribeUser`
+- `quicksight:RegisterUser`
+- `quicksight:TagResource`
+- `quicksight:UpdateUser`

@@ -52,3 +52,18 @@ Using `terraform import`, import QuickSight user custom permissions using a comm
 ```console
 % terraform import aws_quicksight_user_custom_permission.example 012345678901,default,user1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeUser`
+
+### Write (`apply`)
+
+- `quicksight:DeleteUserCustomPermission`
+- `quicksight:DescribeUser`
+- `quicksight:UpdateUser`
+- `quicksight:UpdateUserCustomPermission`

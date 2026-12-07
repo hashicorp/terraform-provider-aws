@@ -58,3 +58,18 @@ Using `terraform import`, import QuickSight Template Alias using the AWS account
 ```console
 % terraform import aws_quicksight_template_alias.example 123456789012,example-id,example-alias
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeTemplateAlias`
+
+### Write (`apply`)
+
+- `quicksight:CreateTemplateAlias`
+- `quicksight:DeleteTemplateAlias`
+- `quicksight:DescribeTemplateAlias`
+- `quicksight:UpdateTemplateAlias`

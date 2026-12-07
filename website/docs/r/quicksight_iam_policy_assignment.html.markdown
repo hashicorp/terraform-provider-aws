@@ -68,3 +68,18 @@ Using `terraform import`, import QuickSight IAM Policy Assignment using the AWS 
 ```console
 % terraform import aws_quicksight_iam_policy_assignment.example 123456789012,default,example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeIAMPolicyAssignment`
+
+### Write (`apply`)
+
+- `quicksight:CreateIAMPolicyAssignment`
+- `quicksight:DeleteIAMPolicyAssignment`
+- `quicksight:DescribeIAMPolicyAssignment`
+- `quicksight:UpdateIAMPolicyAssignment`

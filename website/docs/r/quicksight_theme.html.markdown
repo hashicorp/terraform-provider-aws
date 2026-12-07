@@ -169,3 +169,25 @@ Using `terraform import`, import a QuickSight Theme using the AWS account ID and
 ```console
 % terraform import aws_quicksight_theme.example 123456789012,example-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeTheme`
+- `quicksight:DescribeThemePermissions`
+- `quicksight:ListTagsForResource`
+
+### Write (`apply`)
+
+- `quicksight:CreateTheme`
+- `quicksight:DeleteTheme`
+- `quicksight:DescribeTheme`
+- `quicksight:DescribeThemePermissions`
+- `quicksight:ListTagsForResource`
+- `quicksight:TagResource`
+- `quicksight:UntagResource`
+- `quicksight:UpdateTheme`
+- `quicksight:UpdateThemePermissions`

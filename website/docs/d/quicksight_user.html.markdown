@@ -45,3 +45,11 @@ This data source exports the following attributes in addition to the arguments a
 * `identity_type` - Type of identity authentication used by the user.
 * `principal_id` - Principal ID of the user.
 * `user_role` - Amazon QuickSight role for the user. Valid values are `READER` (read-only access to dashboards), `AUTHOR` (can create data sources, datasets, analyses, and dashboards), and `ADMIN` (an author who can also manage Amazon QuickSight settings).
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `quicksight:DescribeUser`
