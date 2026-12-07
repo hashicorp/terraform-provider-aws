@@ -1,5 +1,5 @@
 kind: feature
-time: 2026-11-23T22:35:25.690016+00:00
+time: 2026-12-07T22:46:40.465912+00:00
 custom:
     Name: aws_opensearch_domain_replication
     NewType: New Resource
