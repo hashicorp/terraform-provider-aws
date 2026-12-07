@@ -52,3 +52,17 @@ Using `terraform import`, import User Notifications Notification Hub using the `
 ```console
 % terraform import aws_notifications_notification_hub.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `notifications:ListNotificationHubs`
+
+### Write (`apply`)
+
+- `notifications:DeregisterNotificationHub`
+- `notifications:ListNotificationHubs`
+- `notifications:RegisterNotificationHub`
