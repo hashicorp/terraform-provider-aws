@@ -860,7 +860,8 @@ func flattenAdvancedEventSelector(configured []types.AdvancedEventSelector) []ma
 func flattenAdvancedEventSelectorFieldSelector(configured []types.AdvancedFieldSelector) []map[string]any {
 	fieldSelectors := make([]map[string]any, 0, len(configured))
 
-	for _, raw := range configured {
+	for i := range configured {
+		raw := &configured[i]
 		item := make(map[string]any)
 		item[names.AttrField] = aws.ToString(raw.Field)
 		if raw.Equals != nil {
