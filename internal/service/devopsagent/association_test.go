@@ -52,11 +52,12 @@ resource "aws_devopsagent_association" "test" {
 				),
 			},
 			{
-				ResourceName:            resourceName,
-				ImportState:             true,
-				ImportStateIdFunc:       testAccAssociationImportStateID(resourceName),
-				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"status"},
+				ResourceName:                         resourceName,
+				ImportState:                          true,
+				ImportStateIdFunc:                    testAccAssociationImportStateID(resourceName),
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: "association_id",
+				ImportStateVerifyIgnore:              []string{"status"},
 			},
 		},
 	})
