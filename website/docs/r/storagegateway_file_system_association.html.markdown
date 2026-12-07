@@ -129,3 +129,22 @@ Using `terraform import`, import `aws_storagegateway_file_system_association` us
 ```console
 % terraform import aws_storagegateway_file_system_association.example arn:aws:storagegateway:us-east-1:123456789012:fs-association/fsa-0DA347732FDB40125
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `storagegateway:DescribeFileSystemAssociations`
+- `storagegateway:ListTagsForResource`
+
+### Write (`apply`)
+
+- `storagegateway:AddTagsToResource`
+- `storagegateway:AssociateFileSystem`
+- `storagegateway:DescribeFileSystemAssociations`
+- `storagegateway:DisassociateFileSystem`
+- `storagegateway:ListTagsForResource`
+- `storagegateway:RemoveTagsFromResource`
+- `storagegateway:UpdateFileSystemAssociation`

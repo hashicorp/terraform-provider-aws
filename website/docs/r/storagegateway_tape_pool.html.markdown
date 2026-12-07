@@ -53,3 +53,21 @@ Using `terraform import`, import `aws_storagegateway_tape_pool` using the volume
 ```console
 % terraform import aws_storagegateway_tape_pool.example arn:aws:storagegateway:us-east-1:123456789012:tapepool/pool-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `storagegateway:ListTagsForResource`
+- `storagegateway:ListTapePools`
+
+### Write (`apply`)
+
+- `storagegateway:AddTagsToResource`
+- `storagegateway:CreateTapePool`
+- `storagegateway:DeleteTapePool`
+- `storagegateway:ListTagsForResource`
+- `storagegateway:ListTapePools`
+- `storagegateway:RemoveTagsFromResource`
