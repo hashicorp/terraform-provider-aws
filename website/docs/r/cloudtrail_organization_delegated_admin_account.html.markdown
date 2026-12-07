@@ -61,3 +61,17 @@ Using `terraform import`, import delegated administrators using the delegate acc
 ```console
 % terraform import aws_cloudtrail_organization_delegated_admin_account.example 12345678901
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `organizations:ListDelegatedAdministrators`
+
+### Write (`apply`)
+
+- `cloudtrail:DeregisterOrganizationDelegatedAdmin`
+- `cloudtrail:RegisterOrganizationDelegatedAdmin`
+- `organizations:ListDelegatedAdministrators`

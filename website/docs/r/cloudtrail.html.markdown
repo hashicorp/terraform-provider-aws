@@ -416,3 +416,33 @@ Using `terraform import`, import Cloudtrails using the `arn`. For example:
 ```console
 % terraform import aws_cloudtrail.sample arn:aws:cloudtrail:us-east-1:123456789012:trail/my-sample-trail
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudtrail:DescribeTrails`
+- `cloudtrail:GetEventSelectors`
+- `cloudtrail:GetInsightSelectors`
+- `cloudtrail:GetTrailStatus`
+- `cloudtrail:ListTags`
+
+### Write (`apply`)
+
+- `cloudtrail:AddTags`
+- `cloudtrail:CreateTrail`
+- `cloudtrail:DeleteTrail`
+- `cloudtrail:DescribeTrails`
+- `cloudtrail:GetEventSelectors`
+- `cloudtrail:GetInsightSelectors`
+- `cloudtrail:GetTrailStatus`
+- `cloudtrail:ListTags`
+- `cloudtrail:PutEventSelectors`
+- `cloudtrail:PutInsightSelectors`
+- `cloudtrail:RemoveTags`
+- `cloudtrail:StartLogging`
+- `cloudtrail:StopLogging`
+- `cloudtrail:UpdateTrail`
+- `iam:PassRole`
