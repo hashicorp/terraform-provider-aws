@@ -100,3 +100,17 @@ Using `terraform import`, import CodeBuild Resource Policy using the CodeBuild R
 ```console
 % terraform import aws_codebuild_resource_policy.example arn:aws:codebuild:us-west-2:123456789:report-group/report-group-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codebuild:GetResourcePolicy`
+
+### Write (`apply`)
+
+- `codebuild:DeleteResourcePolicy`
+- `codebuild:GetResourcePolicy`
+- `codebuild:PutResourcePolicy`

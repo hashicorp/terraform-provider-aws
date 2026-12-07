@@ -637,3 +637,21 @@ Using `terraform import`, import CodeBuild Project using the `name`. For example
 ```console
 % terraform import aws_codebuild_project.name project-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codebuild:BatchGetProjects`
+
+### Write (`apply`)
+
+- `codebuild:BatchGetProjects`
+- `codebuild:CreateProject`
+- `codebuild:DeleteProject`
+- `codebuild:UpdateProject`
+- `codebuild:UpdateProjectVisibility`
+- `iam:PassRole`
+- `secretsmanager:DescribeSecret`
