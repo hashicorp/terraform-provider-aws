@@ -205,11 +205,6 @@ func TestAccCloudFormationStack_deleteFailsWithTerminationProtection(t *testing.
 		}
 	}
 
-		if _, err := conn.UpdateTerminationProtection(ctx, &input); err != nil {
-			t.Fatalf("setting termination protection to %t on CloudFormation Stack (%s): %s", enabled, rName, err)
-		}
-	}
-
 	// If a step fails before protection is turned off, the stack would be left
 	// behind with termination protection enabled.
 	t.Cleanup(func() {
