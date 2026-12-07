@@ -184,3 +184,22 @@ Using `terraform import`, import a CloudWatch Omni Space using the `space_id`. F
 ```console
 % terraform import aws_cloudwatchomni_space.example 12345678-1234-1234-1234-123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:GetSpace`
+- `cloudwatch:ListSpaces`
+
+### Write (`apply`)
+
+- `cloudwatch:CreateSpace`
+- `cloudwatch:DeleteSpace`
+- `cloudwatch:GetSpace`
+- `cloudwatch:ListSpaces`
+- `cloudwatch:TagResource`
+- `cloudwatch:UpdateSpace`
+- `iam:PassRole`

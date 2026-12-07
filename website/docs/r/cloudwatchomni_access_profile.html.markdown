@@ -106,3 +106,23 @@ Using `terraform import`, import CloudWatch Omni access profiles using `space_id
 ```console
 % terraform import aws_cloudwatchomni_access_profile.example a1b2c3d4-5678-90ab-cdef-EXAMPLE11111,a1b2c3d4-5678-90ab-cdef-EXAMPLE22222
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:GetAccessProfile`
+- `cloudwatch:GetSpace`
+- `cloudwatch:ListSpaces`
+
+### Write (`apply`)
+
+- `cloudwatch:CreateAccessProfile`
+- `cloudwatch:DeleteAccessProfile`
+- `cloudwatch:GetAccessProfile`
+- `cloudwatch:GetSpace`
+- `cloudwatch:ListSpaces`
+- `cloudwatch:TagResource`
+- `cloudwatch:UpdateAccessProfile`

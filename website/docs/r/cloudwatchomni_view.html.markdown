@@ -104,3 +104,26 @@ Using `terraform import`, import CloudWatch Omni views using the `name`. For exa
 ```console
 % terraform import aws_cloudwatchomni_view.example view.app_errors
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:GetView`
+- `cloudwatch:ListTagsForResource`
+- `oam:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudwatch:CreateView`
+- `cloudwatch:DeleteView`
+- `cloudwatch:GetView`
+- `cloudwatch:ListTagsForResource`
+- `cloudwatch:TagResource`
+- `cloudwatch:UntagResource`
+- `cloudwatch:UpdateView`
+- `oam:ListTagsForResource`
+- `oam:TagResource`
+- `oam:UntagResource`

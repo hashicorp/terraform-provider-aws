@@ -118,3 +118,19 @@ Using `terraform import`, import a CloudWatch Omni Domain by domain ID. For exam
 ```console
 % terraform import aws_cloudwatchomni_domain.example d-0123456789abcdefghijklmno
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:GetDomain`
+
+### Write (`apply`)
+
+- `cloudwatch:CreateDomain`
+- `cloudwatch:DeleteDomain`
+- `cloudwatch:GetDomain`
+- `cloudwatch:TagResource`
+- `cloudwatch:UpdateDomain`
