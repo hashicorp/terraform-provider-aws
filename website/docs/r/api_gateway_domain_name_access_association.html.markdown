@@ -75,3 +75,20 @@ Using `terraform import`, import API Gateway domain name access associations as 
 ```console
 % terraform import aws_api_gateway_domain_name_access_association.example arn:aws:apigateway:us-west-2:123456789012:/domainnameaccessassociations/domainname/12qmzgp2.9m7ilski.test+hykg7a12e7/vpcesource/vpce-05de3f8f82740a748
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:CreateAccessAssociation`
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:POST`
+- `apigateway:PUT`

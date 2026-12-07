@@ -247,3 +247,23 @@ For a private custom domain name:
 ```console
 % terraform import aws_api_gateway_domain_name.example dev.api.internal.example.com/abcde12345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:AddCertificateToDomain`
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:POST`
+- `apigateway:PUT`
+- `apigateway:RemoveCertificateFromDomain`
+- `apigateway:UpdateDomainNameManagementPolicy`
+- `apigateway:UpdateDomainNamePolicy`

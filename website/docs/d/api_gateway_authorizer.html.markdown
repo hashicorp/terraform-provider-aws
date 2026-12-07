@@ -40,3 +40,11 @@ This data source exports the following attributes in addition to the arguments a
 * `name` - Name of the authorizer.
 * `provider_arns` - List of the Amazon Cognito user pool ARNs.
 * `type` - Type of the authorizer.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `apigateway:GET`

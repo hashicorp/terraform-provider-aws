@@ -76,3 +76,17 @@ Using `terraform import`, import `aws_api_gateway_rest_api_policy` using the RES
 ```console
 % terraform import aws_api_gateway_rest_api_policy.example 12345abcde
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:UpdateRestApiPolicy`
