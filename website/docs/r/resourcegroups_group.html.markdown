@@ -90,3 +90,28 @@ Using `terraform import`, import resource groups using the `name`. For example:
 ```console
 % terraform import aws_resourcegroups_group.foo resource-group-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `resource-groups:GetGroup`
+- `resource-groups:GetGroupConfiguration`
+- `resource-groups:GetGroupQuery`
+- `resource-groups:GetTags`
+
+### Write (`apply`)
+
+- `resource-groups:CreateGroup`
+- `resource-groups:DeleteGroup`
+- `resource-groups:GetGroup`
+- `resource-groups:GetGroupConfiguration`
+- `resource-groups:GetGroupQuery`
+- `resource-groups:GetTags`
+- `resource-groups:PutGroupConfiguration`
+- `resource-groups:Tag`
+- `resource-groups:Untag`
+- `resource-groups:UpdateGroup`
+- `resource-groups:UpdateGroupQuery`
