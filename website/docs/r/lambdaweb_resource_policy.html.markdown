@@ -91,3 +91,21 @@ Using `terraform import`, import a Lambda Web resource policy using the function
 ```console
 % terraform import aws_lambdaweb_resource_policy.example arn:aws:lambda:us-east-1:123456789012:web-function/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetPolicy`
+- `lambda:GetResourcePolicy`
+
+### Write (`apply`)
+
+- `lambda:AddPermission`
+- `lambda:DeleteResourcePolicy`
+- `lambda:GetPolicy`
+- `lambda:GetResourcePolicy`
+- `lambda:PutResourcePolicy`
+- `lambda:RemovePermission`
