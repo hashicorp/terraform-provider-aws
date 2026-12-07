@@ -41,3 +41,11 @@ This data source exports the following attributes in addition to the arguments a
 * `last_modified_time` - The time the event bus was last modified.
 * `name` - The name of the event bus.
 * `policy` - The permissions policy of the event bus, describing which other AWS accounts can write events to this event bus.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `events:ListEventBuses`

@@ -40,3 +40,11 @@ This data source exports the following attributes in addition to the arguments a
 * `log_config` - Block for logging configuration settings for the event bus.
     * `include_detail` - Whether EventBridge include detailed event information in the records it generates.
     * `level` - Level of logging detail to include.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `events:DescribeEventBus`

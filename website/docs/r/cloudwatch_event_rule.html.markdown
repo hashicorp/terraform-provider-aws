@@ -125,3 +125,22 @@ Using `terraform import`, import EventBridge Rules using the `event_bus_name/rul
 ```console
 % terraform import aws_cloudwatch_event_rule.example example-event-bus/capture-console-sign-in
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `events:DescribeRule`
+- `events:ListTagsForResource`
+
+### Write (`apply`)
+
+- `events:DeleteRule`
+- `events:DescribeRule`
+- `events:ListTagsForResource`
+- `events:PutRule`
+- `events:TagResource`
+- `events:UntagResource`
+- `iam:PassRole`

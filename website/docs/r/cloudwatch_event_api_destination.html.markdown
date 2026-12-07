@@ -85,3 +85,18 @@ Using `terraform import`, import API Destinations using `name`. For example:
 ```console
 % terraform import aws_cloudwatch_event_api_destination.example example-destination
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `events:DescribeApiDestination`
+
+### Write (`apply`)
+
+- `events:CreateApiDestination`
+- `events:DeleteApiDestination`
+- `events:DescribeApiDestination`
+- `events:UpdateApiDestination`
