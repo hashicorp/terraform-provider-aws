@@ -174,3 +174,21 @@ Using `terraform import`, import cloud autonomous vm cluster `id`. For example:
 ```console
 % terraform import aws_odb_cloud_autonomous_vm_cluster.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `odb:GetCloudAutonomousVmCluster`
+- `odb:ListTagsForResource`
+
+### Write (`apply`)
+
+- `odb:CreateCloudAutonomousVmCluster`
+- `odb:DeleteCloudAutonomousVmCluster`
+- `odb:GetCloudAutonomousVmCluster`
+- `odb:ListTagsForResource`
+- `odb:TagResource`
+- `odb:UntagResource`

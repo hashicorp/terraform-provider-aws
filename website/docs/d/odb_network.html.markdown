@@ -117,3 +117,12 @@ This data source exports the following attributes in addition to the arguments a
 
 * `domain_name` - Domain name for which the DNS queries are forwarded.
 * `oci_dns_listener_ip` - IP address of the OCI DNS listener.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `odb:GetOdbNetwork`
+- `odb:ListTagsForResource`

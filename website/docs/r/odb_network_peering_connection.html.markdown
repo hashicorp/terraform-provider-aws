@@ -80,3 +80,22 @@ Using `terraform import`, import odb network peering using the `id`. For example
 ```console
 % terraform import aws_odb_network_peering_connection.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `odb:GetOdbPeeringConnection`
+- `odb:ListTagsForResource`
+
+### Write (`apply`)
+
+- `odb:CreateOdbPeeringConnection`
+- `odb:DeleteOdbPeeringConnection`
+- `odb:GetOdbPeeringConnection`
+- `odb:ListTagsForResource`
+- `odb:TagResource`
+- `odb:UntagResource`
+- `odb:UpdateOdbPeeringConnection`

@@ -42,3 +42,11 @@ This data source exports the following attributes in addition to the arguments a
 * `oci_url` - URL for accessing the OCI console page for this Autonomous VM cluster.
 * `ocid` - Oracle Cloud Identifier (OCID) of the Autonomous VM cluster.
 * `odb_network_id` - Unique identifier of the ODB network associated with this Autonomous VM cluster.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `odb:ListCloudAutonomousVmClusters`

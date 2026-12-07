@@ -39,3 +39,11 @@ This data source exports the following attributes in addition to the arguments a
 * `oci_network_anchor_id` - Unique identifier of the OCI network anchor for the ODB network.
 * `oci_vcn_id` - Unique identifier  Oracle Cloud ID (OCID) of the OCI VCN for the ODB network.
 * `oci_vcn_url` - URL of the OCI VCN for the ODB network.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `odb:ListOdbNetworks`

@@ -42,3 +42,11 @@ This data source exports the following attributes in addition to the arguments a
 * `oci_url` - HTTPS link to the VM cluster in OCI.
 * `ocid` - OCID of the VM cluster.
 * `odb_network_id` - ID of the ODB network.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `odb:ListCloudVmClusters`

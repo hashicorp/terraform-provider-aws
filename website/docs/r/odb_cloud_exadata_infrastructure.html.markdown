@@ -157,3 +157,22 @@ Using `terraform import`, import Exadata Infrastructure using the `id`. For exam
 ```console
 % terraform import aws_odb_cloud_exadata_infrastructure.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `odb:GetCloudExadataInfrastructure`
+- `odb:ListTagsForResource`
+
+### Write (`apply`)
+
+- `odb:CreateCloudExadataInfrastructure`
+- `odb:DeleteCloudExadataInfrastructure`
+- `odb:GetCloudExadataInfrastructure`
+- `odb:ListTagsForResource`
+- `odb:TagResource`
+- `odb:UntagResource`
+- `odb:UpdateCloudExadataInfrastructure`
