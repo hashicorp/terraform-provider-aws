@@ -92,3 +92,22 @@ Using `terraform import`, import AppSync Channel Namespace using the `api_id` an
 ```console
 % terraform import aws_appsync_channel_namespace.example example-api-id,example-channel-namespace
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appsync:GetChannelNamespace`
+- `appsync:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appsync:CreateChannelNamespace`
+- `appsync:DeleteChannelNamespace`
+- `appsync:GetChannelNamespace`
+- `appsync:ListTagsForResource`
+- `appsync:TagResource`
+- `appsync:UntagResource`
+- `appsync:UpdateChannelNamespace`
