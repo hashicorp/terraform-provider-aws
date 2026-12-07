@@ -95,3 +95,18 @@ Using `terraform import`, import `aws_networkmanager_prefix_list_association` us
 ```console
 % terraform import aws_networkmanager_prefix_list_association.example core-network-0fab1c1e1e1e1e1e1,arn:aws:ec2:us-west-2:123456789012:prefix-list/pl-0123456789abcdef0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:ListCoreNetworkPrefixListAssociations`
+
+### Write (`apply`)
+
+- `networkmanager:CreateCoreNetworkPrefixListAssociation`
+- `networkmanager:DeleteCoreNetworkPrefixListAssociation`
+- `networkmanager:GetCoreNetwork`
+- `networkmanager:ListCoreNetworkPrefixListAssociations`

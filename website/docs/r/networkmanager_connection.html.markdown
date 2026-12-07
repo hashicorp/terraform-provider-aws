@@ -68,3 +68,22 @@ Using `terraform import`, import `aws_networkmanager_connection` using the conne
 ```console
 % terraform import aws_networkmanager_connection.example arn:aws:networkmanager::123456789012:device/global-network-0d47f6t230mz46dy4/connection-07f6fd08867abc123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetConnections`
+- `networkmanager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkmanager:CreateConnection`
+- `networkmanager:DeleteConnection`
+- `networkmanager:GetConnections`
+- `networkmanager:ListTagsForResource`
+- `networkmanager:TagResource`
+- `networkmanager:UntagResource`
+- `networkmanager:UpdateConnection`

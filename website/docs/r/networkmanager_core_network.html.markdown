@@ -437,3 +437,25 @@ Using `terraform import`, import `aws_networkmanager_core_network` using the cor
 ```console
 % terraform import aws_networkmanager_core_network.example core-network-0d47f6t230mz46dy4
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetCoreNetwork`
+- `networkmanager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkmanager:CreateCoreNetwork`
+- `networkmanager:DeleteCoreNetwork`
+- `networkmanager:ExecuteCoreNetworkChangeSet`
+- `networkmanager:GetCoreNetwork`
+- `networkmanager:GetCoreNetworkPolicy`
+- `networkmanager:ListTagsForResource`
+- `networkmanager:PutCoreNetworkPolicy`
+- `networkmanager:TagResource`
+- `networkmanager:UntagResource`
+- `networkmanager:UpdateCoreNetwork`

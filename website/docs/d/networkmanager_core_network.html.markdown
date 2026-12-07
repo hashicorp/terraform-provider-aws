@@ -70,3 +70,12 @@ The `segments` configuration block exports the following attributes:
 * `edge_locations` -  AWS regions where the edges are located.
 * `name` - Name of the core network segment.
 * `shared_segments` - Shared segments of the core network.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `networkmanager:GetCoreNetwork`
+- `networkmanager:ListTagsForResource`

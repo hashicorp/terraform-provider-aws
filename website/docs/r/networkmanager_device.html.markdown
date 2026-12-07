@@ -81,3 +81,22 @@ Using `terraform import`, import `aws_networkmanager_device` using the device AR
 ```console
 % terraform import aws_networkmanager_device.example arn:aws:networkmanager::123456789012:device/global-network-0d47f6t230mz46dy4/device-07f6fd08867abc123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetDevices`
+- `networkmanager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkmanager:CreateDevice`
+- `networkmanager:DeleteDevice`
+- `networkmanager:GetDevices`
+- `networkmanager:ListTagsForResource`
+- `networkmanager:TagResource`
+- `networkmanager:UntagResource`
+- `networkmanager:UpdateDevice`

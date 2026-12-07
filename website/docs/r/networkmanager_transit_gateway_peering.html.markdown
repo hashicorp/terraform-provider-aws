@@ -72,3 +72,21 @@ Using `terraform import`, import `aws_networkmanager_transit_gateway_peering` us
 ```console
 % terraform import aws_networkmanager_transit_gateway_peering.example peering-444555aaabbb11223
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetTransitGatewayPeering`
+- `networkmanager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkmanager:CreateTransitGatewayPeering`
+- `networkmanager:DeletePeering`
+- `networkmanager:GetTransitGatewayPeering`
+- `networkmanager:ListTagsForResource`
+- `networkmanager:TagResource`
+- `networkmanager:UntagResource`
