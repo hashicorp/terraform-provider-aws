@@ -154,3 +154,19 @@ Using `terraform import`, import ARC Zonal Shift Zonal Autoshift Configuration u
 ```console
 % terraform import aws_arczonalshift_zonal_autoshift_configuration.example arn:aws:elasticloadbalancing:us-west-2:123456789012:loadbalancer/app/example/50dc6c495c0c9188
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `arc-zonal-shift:GetManagedResource`
+
+### Write (`apply`)
+
+- `arc-zonal-shift:CreatePracticeRunConfiguration`
+- `arc-zonal-shift:DeletePracticeRunConfiguration`
+- `arc-zonal-shift:GetManagedResource`
+- `arc-zonal-shift:UpdatePracticeRunConfiguration`
+- `arc-zonal-shift:UpdateZonalAutoshiftConfiguration`
