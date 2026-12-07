@@ -254,3 +254,23 @@ Using `terraform import`, import an Agent Registry Registry by registry ID. For 
 ```console
 % terraform import aws_agentregistry_registry.example registry-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `agent-registry:GetRegistry`
+- `agent-registry:ListTagsForResource`
+
+### Write (`apply`)
+
+- `agent-registry:CreateRegistry`
+- `agent-registry:DeleteRegistry`
+- `agent-registry:GetRegistry`
+- `agent-registry:ListTagsForResource`
+- `agent-registry:PutRecordVisibilityConfiguration`
+- `agent-registry:TagResource`
+- `agent-registry:UntagResource`
+- `agent-registry:UpdateRegistry`
