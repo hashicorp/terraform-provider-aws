@@ -55,3 +55,22 @@ This resource exports the following attributes in addition to the arguments abov
 * `create` - (Default `2h`)
 * `update` - (Default `2h`)
 * `delete` - (Default `2h`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudformation:DescribeType`
+- `cloudformation:GetResource`
+- `iam:PassRole`
+
+### Write (`apply`)
+
+- `cloudformation:CreateResource`
+- `cloudformation:DeleteResource`
+- `cloudformation:DescribeType`
+- `cloudformation:GetResource`
+- `cloudformation:UpdateResource`
+- `iam:PassRole`
