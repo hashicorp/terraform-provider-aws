@@ -40,7 +40,7 @@ const (
 // @FrameworkResource("aws_eventbridgev2_resource_policy", name="Resource Policy")
 // @ArnIdentity("resource_arn")
 // @Testing(existsType="github.com/aws/aws-sdk-go-v2/service/eventbridgev2;eventbridgev2.GetResourcePolicyOutput")
-// @Testing(preCheck="testAccPreCheck")
+// @Testing(preCheck="testAccEventBusPreCheck")
 // @Testing(hasNoPreExistingResource=true)
 // @Testing(importIgnore="policy")
 func newResourcePolicyResource(_ context.Context) (resource.ResourceWithConfigure, error) {
