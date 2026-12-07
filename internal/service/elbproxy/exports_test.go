@@ -4,8 +4,11 @@
 package elbproxy
 
 var (
-	ResourceProxy = newProxyResource
+	ResourceProxy            = newProxyResource
+	ResourceProxyCertificate = newProxyCertificateResource
 
-	FindProxyByARN = findProxyByARN
-	ResNameProxy   = resNameProxy
+	FindCertificateAssociationByTwoPartKey = findCertificateAssociationByTwoPartKey
+	FindProxyByARN                         = findProxyByARN
+	ResNameProxy                           = resNameProxy
+	ResNameProxyCertificate                = resNameProxyCertificate
 )
