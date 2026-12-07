@@ -36,6 +36,20 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 				WrappedImport: true,
 			},
 		},
+		{
+			Factory:  newProxyCertificateResource,
+			TypeName: "aws_elbproxy_proxy_certificate",
+			Name:     "Proxy Certificate",
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalParameterizedIdentity([]inttypes.IdentityAttribute{
+				inttypes.StringIdentityAttribute("proxy_arn", true),
+				inttypes.StringIdentityAttribute(names.AttrCertificateARN, true),
+			}),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+				ImportID:      proxyCertificateImportID{},
+			},
+		},
 	}
 }
 

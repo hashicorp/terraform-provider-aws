@@ -165,7 +165,7 @@ The following arguments are required:
 
 The following arguments are optional:
 
-* `certificate_arns` - (Optional) Set of ARNs of ACM certificates to associate with the proxy. Certificates are associated before the configuration is applied and disassociated after it, so the configuration can reference them by ARN. If omitted, this resource does not manage certificate associations.
+* `certificate_arns` - (Optional) Set of ARNs of ACM certificates to associate with the proxy. Certificates are associated before the configuration is applied and disassociated after it, so the configuration can reference them by ARN. If omitted, this resource does not manage certificate associations; use [`aws_elbproxy_proxy_certificate`](elbproxy_proxy_certificate.html) instead. Don't use both for the same proxy.
 * `customer_kms_key_arn` - (Optional) ARN of the symmetric AWS KMS customer managed key used to encrypt the proxy configuration. Removing it reverts the proxy to an AWS owned key. Multi-Region keys are not supported.
 * `ddos_protection_syn_cookie_mode` - (Optional) SYN cookie mode for DDoS protection. Valid values: `continuous`, `off`, `reactive`. Defaults to `reactive`.
 * `deletion_protection_enabled` - (Optional) Whether to enable deletion protection. While enabled, the proxy can't be destroyed. Defaults to `false`.
