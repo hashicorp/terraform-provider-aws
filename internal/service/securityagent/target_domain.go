@@ -56,11 +56,25 @@ func (r *targetDomainResource) Schema(ctx context.Context, request resource.Sche
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
+			// The DNS TXT record to create when verification_method is DNS_TXT. Null otherwise.
+			"dns_txt_record_name": schema.StringAttribute{
+				Computed: true,
+			},
+			"dns_txt_token": schema.StringAttribute{
+				Computed: true,
+			},
 			names.AttrDomainName: schema.StringAttribute{
 				Required: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
+			},
+			// The route to serve when verification_method is HTTP_ROUTE. Null otherwise.
+			"http_route_path": schema.StringAttribute{
+				Computed: true,
+			},
+			"http_route_token": schema.StringAttribute{
+				Computed: true,
 			},
 			names.AttrTags:    tftags.TagsAttribute(),
 			names.AttrTagsAll: tftags.TagsAttributeComputedOnly(),
@@ -69,11 +83,6 @@ func (r *targetDomainResource) Schema(ctx context.Context, request resource.Sche
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
-			},
-			"verification_details": schema.ListAttribute{
-				CustomType:  fwtypes.NewListNestedObjectTypeOf[verificationDetailsModel](ctx),
-				Computed:    true,
-				ElementType: fwtypes.NewObjectTypeOf[verificationDetailsModel](ctx),
 			},
 			"verification_method": schema.StringAttribute{
 				CustomType: fwtypes.StringEnumType[awstypes.DomainVerificationMethod](),
@@ -125,13 +134,7 @@ func (r *targetDomainResource) Create(ctx context.Context, request resource.Crea
 	data.TargetDomainID = types.StringValue(id)
 
 	// The domain is created in a PENDING state; ownership verification is a separate, user-driven step.
-	got, err := findTargetDomainByID(ctx, conn, id)
-	if err != nil {
-		smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, id)
-		return
-	}
-
-	smerr.AddEnrich(ctx, &response.Diagnostics, r.flatten(ctx, got, &data))
+	smerr.AddEnrich(ctx, &response.Diagnostics, r.flatten(ctx, output, output.VerificationDetails, &data))
 	if response.Diagnostics.HasError() {
 		return
 	}
@@ -159,7 +162,7 @@ func (r *targetDomainResource) Read(ctx context.Context, request resource.ReadRe
 		return
 	}
 
-	smerr.AddEnrich(ctx, &response.Diagnostics, r.flatten(ctx, output, &data))
+	smerr.AddEnrich(ctx, &response.Diagnostics, r.flatten(ctx, output, output.VerificationDetails, &data))
 	if response.Diagnostics.HasError() {
 		return
 	}
@@ -195,7 +198,7 @@ func (r *targetDomainResource) Update(ctx context.Context, request resource.Upda
 		return
 	}
 
-	smerr.AddEnrich(ctx, &response.Diagnostics, r.flatten(ctx, got, &new))
+	smerr.AddEnrich(ctx, &response.Diagnostics, r.flatten(ctx, got, got.VerificationDetails, &new))
 	if response.Diagnostics.HasError() {
 		return
 	}
@@ -254,45 +257,45 @@ func findTargetDomainByID(ctx context.Context, conn *securityagent.Client, id st
 
 type targetDomainResourceModel struct {
 	framework.WithRegionModel
-	ARN                      types.String                                              `tfsdk:"arn"`
-	CreatedAt                timetypes.RFC3339                                         `tfsdk:"created_at"`
-	DomainName               types.String                                              `tfsdk:"domain_name"`
-	Tags                     tftags.Map                                                `tfsdk:"tags"`
-	TagsAll                  tftags.Map                                                `tfsdk:"tags_all"`
-	TargetDomainID           types.String                                              `tfsdk:"target_domain_id"`
-	VerificationDetails      fwtypes.ListNestedObjectValueOf[verificationDetailsModel] `tfsdk:"verification_details"`
-	VerificationMethod       fwtypes.StringEnum[awstypes.DomainVerificationMethod]     `tfsdk:"verification_method"`
-	VerificationStatus       fwtypes.StringEnum[awstypes.TargetDomainStatus]           `tfsdk:"verification_status"`
-	VerificationStatusReason types.String                                              `tfsdk:"verification_status_reason"`
-	VerifiedAt               timetypes.RFC3339                                         `tfsdk:"verified_at"`
+	ARN                      types.String                                          `tfsdk:"arn"`
+	CreatedAt                timetypes.RFC3339                                     `tfsdk:"created_at"`
+	DNSTXTRecordName         types.String                                          `tfsdk:"dns_txt_record_name"`
+	DNSTXTToken              types.String                                          `tfsdk:"dns_txt_token"`
+	DomainName               types.String                                          `tfsdk:"domain_name"`
+	HTTPRoutePath            types.String                                          `tfsdk:"http_route_path"`
+	HTTPRouteToken           types.String                                          `tfsdk:"http_route_token"`
+	Tags                     tftags.Map                                            `tfsdk:"tags"`
+	TagsAll                  tftags.Map                                            `tfsdk:"tags_all"`
+	TargetDomainID           types.String                                          `tfsdk:"target_domain_id"`
+	VerificationMethod       fwtypes.StringEnum[awstypes.DomainVerificationMethod] `tfsdk:"verification_method"`
+	VerificationStatus       fwtypes.StringEnum[awstypes.TargetDomainStatus]       `tfsdk:"verification_status"`
+	VerificationStatusReason types.String                                          `tfsdk:"verification_status_reason"`
+	VerifiedAt               timetypes.RFC3339                                     `tfsdk:"verified_at"`
 }
 
-type verificationDetailsModel struct {
-	DNSTXT    fwtypes.ListNestedObjectValueOf[dnsTXTVerificationModel]    `tfsdk:"dns_txt"`
-	HTTPRoute fwtypes.ListNestedObjectValueOf[httpRouteVerificationModel] `tfsdk:"http_route"`
-}
-
-type dnsTXTVerificationModel struct {
-	DNSRecordName types.String `tfsdk:"dns_record_name"`
-	DNSRecordType types.String `tfsdk:"dns_record_type"`
-	Token         types.String `tfsdk:"token"`
-}
-
-type httpRouteVerificationModel struct {
-	RoutePath types.String `tfsdk:"route_path"`
-	Token     types.String `tfsdk:"token"`
-}
-
-func (r *targetDomainResource) flatten(ctx context.Context, output *awstypes.TargetDomain, data *targetDomainResourceModel) diag.Diagnostics {
+// flatten maps the output of a create, update or get call onto data. details is that output's VerificationDetails.
+func (r *targetDomainResource) flatten(ctx context.Context, output any, details *awstypes.VerificationDetails, data *targetDomainResourceModel) diag.Diagnostics {
 	diags := fwflex.Flatten(ctx, output, data)
 	if diags.HasError() {
 		return diags
 	}
-	// The API does not return an ARN, and returns the verification method only within the verification details.
+	// The API does not return an ARN.
 	// ARN format from the Service Authorization Reference: arn:${Partition}:securityagent:${Region}:${Account}:target-domain/${TargetDomainId}.
 	data.ARN = types.StringValue(r.Meta().RegionalARN(ctx, names.SecurityAgent, "target-domain/"+data.TargetDomainID.ValueString()))
-	if output.VerificationDetails != nil {
-		data.VerificationMethod = fwtypes.StringEnumValue(output.VerificationDetails.Method)
+
+	// Only the details for the chosen verification method are returned. The method itself is only inside the details.
+	data.DNSTXTRecordName, data.DNSTXTToken = types.StringNull(), types.StringNull()
+	data.HTTPRoutePath, data.HTTPRouteToken = types.StringNull(), types.StringNull()
+	if details != nil {
+		data.VerificationMethod = fwtypes.StringEnumValue(details.Method)
+		if v := details.DnsTxt; v != nil {
+			data.DNSTXTRecordName = fwflex.StringToFramework(ctx, v.DnsRecordName)
+			data.DNSTXTToken = fwflex.StringToFramework(ctx, v.Token)
+		}
+		if v := details.HttpRoute; v != nil {
+			data.HTTPRoutePath = fwflex.StringToFramework(ctx, v.RoutePath)
+			data.HTTPRouteToken = fwflex.StringToFramework(ctx, v.Token)
+		}
 	}
 
 	return diags

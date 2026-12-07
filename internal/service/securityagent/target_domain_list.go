@@ -64,7 +64,7 @@ func (l *targetDomainListResource) List(ctx context.Context, request list.ListRe
 			l.SetResult(ctx, l.Meta(), request.IncludeResource, &data, &result, func() {
 				data.TargetDomainID = types.StringValue(id)
 				if request.IncludeResource {
-					smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, output, &data), smerr.ID, id)
+					smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, output, output.VerificationDetails, &data), smerr.ID, id)
 					if result.Diagnostics.HasError() {
 						return
 					}
