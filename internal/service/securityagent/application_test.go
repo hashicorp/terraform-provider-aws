@@ -24,13 +24,13 @@ func testAccApplication_basic(t *testing.T) {
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
 	acctest.Test(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { testAccPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckApplicationDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccApplicationConfig_basic(rName),
+				Config: testAccConfigApplication_basic(rName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckApplicationExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttrSet(resourceName, names.AttrApplicationID),
@@ -59,13 +59,13 @@ func testAccApplication_disappears(t *testing.T) {
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
 	acctest.Test(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { testAccPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckApplicationDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccApplicationConfig_basic(rName),
+				Config: testAccConfigApplication_basic(rName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckApplicationExists(ctx, t, resourceName),
 					acctest.CheckFrameworkResourceDisappears(ctx, t, tfsecurityagent.ResourceApplication, resourceName),
@@ -81,22 +81,23 @@ func testAccApplication_disappears(t *testing.T) {
 	})
 }
 
-func testAccApplication_roleARN(t *testing.T) {
+func testAccApplication_update(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_securityagent_application.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
 	acctest.Test(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { testAccPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckApplicationDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccApplicationConfig_roleARN(rName, "test1"),
+				Config: testAccConfigApplication_update(rName, "test1", false),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckApplicationExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttrPair(resourceName, names.AttrRoleARN, "aws_iam_role.test1", names.AttrARN),
+					resource.TestCheckNoResourceAttr(resourceName, "default_kms_key_id"),
 				),
 			},
 			{
@@ -107,7 +108,7 @@ func testAccApplication_roleARN(t *testing.T) {
 				ImportStateVerifyIdentifierAttribute: names.AttrApplicationID,
 			},
 			{
-				Config: testAccApplicationConfig_roleARN(rName, "test2"),
+				Config: testAccConfigApplication_update(rName, "test2", false),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -118,25 +119,16 @@ func testAccApplication_roleARN(t *testing.T) {
 					resource.TestCheckResourceAttrPair(resourceName, names.AttrRoleARN, "aws_iam_role.test2", names.AttrARN),
 				),
 			},
-		},
-	})
-}
-
-func testAccApplication_defaultKMSKeyID(t *testing.T) {
-	ctx := acctest.Context(t)
-	resourceName := "aws_securityagent_application.test"
-	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
-
-	acctest.Test(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
-		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckApplicationDestroy(ctx, t),
-		Steps: []resource.TestStep{
 			{
-				Config: testAccApplicationConfig_defaultKMSKeyID(rName),
+				Config: testAccConfigApplication_update(rName, "test2", true),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckApplicationExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttrPair(resourceName, names.AttrRoleARN, "aws_iam_role.test2", names.AttrARN),
 					resource.TestCheckResourceAttrPair(resourceName, "default_kms_key_id", "aws_kms_key.test", names.AttrARN),
 				),
 			},
@@ -148,7 +140,7 @@ func testAccApplication_defaultKMSKeyID(t *testing.T) {
 				ImportStateVerifyIdentifierAttribute: names.AttrApplicationID,
 			},
 			{
-				Config: testAccApplicationConfig_basic(rName),
+				Config: testAccConfigApplication_update(rName, "test2", false),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -170,7 +162,7 @@ func testAccApplication_idcConfiguration(t *testing.T) {
 
 	acctest.Test(ctx, t, resource.TestCase{
 		PreCheck: func() {
-			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
 			acctest.PreCheckSSOAdminInstances(ctx, t)
 		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
@@ -178,7 +170,7 @@ func testAccApplication_idcConfiguration(t *testing.T) {
 		CheckDestroy:             testAccCheckApplicationDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccApplicationConfig_idcConfiguration(rName),
+				Config: testAccConfigApplication_idcConfiguration(rName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckApplicationExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "idc_configuration.#", "1"),
@@ -194,7 +186,7 @@ func testAccApplication_idcConfiguration(t *testing.T) {
 				ImportStateVerifyIdentifierAttribute: names.AttrApplicationID,
 			},
 			{
-				Config: testAccApplicationConfig_basic(rName),
+				Config: testAccConfigApplication_basic(rName),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionDestroyBeforeCreate),
@@ -248,11 +240,13 @@ func testAccCheckApplicationExists(ctx context.Context, t *testing.T, n string) 
 	}
 }
 
-func testAccApplicationConfig_base(rName string, roleNames ...string) string {
+func testAccConfigApplication_base(rName string, roleNames ...string) string {
 	config := `
 data "aws_caller_identity" "current" {}
 
 data "aws_partition" "current" {}
+
+data "aws_region" "current" {}
 
 data "aws_iam_policy_document" "assume_role" {
   statement {
@@ -267,6 +261,15 @@ data "aws_iam_policy_document" "assume_role" {
       test     = "StringEquals"
       variable = "aws:SourceAccount"
       values   = [data.aws_caller_identity.current.account_id]
+    }
+
+    condition {
+      test     = "ArnLike"
+      variable = "aws:SourceArn"
+      values = [
+        "arn:${data.aws_partition.current.partition}:securityagent:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:application/*",
+        "arn:${data.aws_partition.current.partition}:securityagent:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:agent-space/*",
+      ]
     }
   }
 }
@@ -283,39 +286,78 @@ resource "aws_iam_role" %[2]q {
 	return config
 }
 
-func testAccApplicationConfig_basic(rName string) string {
-	return acctest.ConfigCompose(testAccApplicationConfig_base(rName, "test"), `
+func testAccConfigApplication_basic(rName string) string {
+	return acctest.ConfigCompose(testAccConfigApplication_base(rName, "test"), `
 resource "aws_securityagent_application" "test" {
   role_arn = aws_iam_role.test.arn
 }
 `)
 }
 
-func testAccApplicationConfig_roleARN(rName, roleName string) string {
-	return acctest.ConfigCompose(testAccApplicationConfig_base(rName, "test1", "test2"), fmt.Sprintf(`
-resource "aws_securityagent_application" "test" {
-  role_arn = aws_iam_role.%[1]s.arn
-}
-`, roleName))
-}
-
-func testAccApplicationConfig_defaultKMSKeyID(rName string) string {
-	return acctest.ConfigCompose(testAccApplicationConfig_base(rName, "test"), fmt.Sprintf(`
+func testAccConfigApplication_update(rName, roleName string, withKMSKey bool) string {
+	kmsKey := ""
+	kmsKeyARN := "null"
+	if withKMSKey {
+		kmsKey = fmt.Sprintf(`
 resource "aws_kms_key" "test" {
   description             = %[1]q
   deletion_window_in_days = 7
 }
+`, rName)
+		kmsKeyARN = "aws_kms_key.test.arn"
+	}
 
+	return acctest.ConfigCompose(testAccConfigApplication_base(rName, "test1", "test2"), kmsKey, fmt.Sprintf(`
 resource "aws_securityagent_application" "test" {
-  role_arn           = aws_iam_role.test.arn
-  default_kms_key_id = aws_kms_key.test.arn
+  role_arn           = aws_iam_role.%[1]s.arn
+  default_kms_key_id = %[2]s
 }
-`, rName))
+`, roleName, kmsKeyARN))
 }
 
-func testAccApplicationConfig_idcConfiguration(rName string) string {
-	return acctest.ConfigCompose(testAccApplicationConfig_base(rName, "test"), `
+func testAccConfigApplication_idcConfiguration(rName string) string {
+	return acctest.ConfigCompose(testAccConfigApplication_base(rName), fmt.Sprintf(`
 data "aws_ssoadmin_instances" "test" {}
+
+data "aws_iam_policy_document" "assume_role_idc" {
+  source_policy_documents = [data.aws_iam_policy_document.assume_role.json]
+
+  statement {
+    sid     = "AllowServiceSetContext"
+    actions = ["sts:SetContext"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["securityagent.${data.aws_partition.current.dns_suffix}"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
+
+    condition {
+      test     = "ForAllValues:ArnEquals"
+      variable = "sts:RequestContextProviders"
+      values   = ["arn:${data.aws_partition.current.partition}:iam::aws:contextProvider/IdentityCenter"]
+    }
+
+    condition {
+      test     = "ArnLike"
+      variable = "aws:SourceArn"
+      values = [
+        "arn:${data.aws_partition.current.partition}:securityagent:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:application/*",
+        "arn:${data.aws_partition.current.partition}:securityagent:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:agent-space/*",
+      ]
+    }
+  }
+}
+
+resource "aws_iam_role" "test" {
+  name               = %[1]q
+  assume_role_policy = data.aws_iam_policy_document.assume_role_idc.json
+}
 
 resource "aws_securityagent_application" "test" {
   role_arn = aws_iam_role.test.arn
@@ -324,5 +366,5 @@ resource "aws_securityagent_application" "test" {
     idc_instance_arn = tolist(data.aws_ssoadmin_instances.test.arns)[0]
   }
 }
-`)
+`, rName))
 }

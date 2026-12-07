@@ -26,13 +26,13 @@ func TestAccSecurityAgentTargetDomain_basic(t *testing.T) {
 	domainName := acctest.RandomDomainName(t)
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { testAccPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccTargetDomainConfig_basic(domainName, "DNS_TXT"),
+				Config: testAccConfigTargetDomain_basic(domainName, "DNS_TXT"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckTargetDomainExists(ctx, t, resourceName),
 					acctest.MatchResourceAttrRegionalARN(ctx, resourceName, names.AttrARN, "securityagent", regexache.MustCompile(`target-domain/.+`)),
@@ -65,13 +65,13 @@ func TestAccSecurityAgentTargetDomain_disappears(t *testing.T) {
 	domainName := acctest.RandomDomainName(t)
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { testAccPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccTargetDomainConfig_basic(domainName, "DNS_TXT"),
+				Config: testAccConfigTargetDomain_basic(domainName, "DNS_TXT"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckTargetDomainExists(ctx, t, resourceName),
 					acctest.CheckFrameworkResourceDisappears(ctx, t, tfsecurityagent.ResourceTargetDomain, resourceName),
@@ -94,20 +94,20 @@ func TestAccSecurityAgentTargetDomain_domainName(t *testing.T) {
 	domainName2 := acctest.RandomDomainName(t)
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { testAccPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccTargetDomainConfig_basic(domainName1, "DNS_TXT"),
+				Config: testAccConfigTargetDomain_basic(domainName1, "DNS_TXT"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckTargetDomainExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, names.AttrDomainName, domainName1),
 				),
 			},
 			{
-				Config: testAccTargetDomainConfig_basic(domainName2, "DNS_TXT"),
+				Config: testAccConfigTargetDomain_basic(domainName2, "DNS_TXT"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionDestroyBeforeCreate),
@@ -128,13 +128,13 @@ func TestAccSecurityAgentTargetDomain_verificationMethod(t *testing.T) {
 	domainName := acctest.RandomDomainName(t)
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { testAccPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckTargetDomainDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccTargetDomainConfig_basic(domainName, "HTTP_ROUTE"),
+				Config: testAccConfigTargetDomain_basic(domainName, "HTTP_ROUTE"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckTargetDomainExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "verification_method", "HTTP_ROUTE"),
@@ -152,7 +152,7 @@ func TestAccSecurityAgentTargetDomain_verificationMethod(t *testing.T) {
 				ImportStateVerifyIdentifierAttribute: "target_domain_id",
 			},
 			{
-				Config: testAccTargetDomainConfig_basic(domainName, "DNS_TXT"),
+				Config: testAccConfigTargetDomain_basic(domainName, "DNS_TXT"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -168,7 +168,7 @@ func TestAccSecurityAgentTargetDomain_verificationMethod(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccTargetDomainConfig_basic(domainName, "PRIVATE_VPC"),
+				Config: testAccConfigTargetDomain_basic(domainName, "PRIVATE_VPC"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -226,7 +226,7 @@ func testAccCheckTargetDomainExists(ctx context.Context, t *testing.T, n string)
 	}
 }
 
-func testAccTargetDomainConfig_basic(domainName, method string) string {
+func testAccConfigTargetDomain_basic(domainName, method string) string {
 	return fmt.Sprintf(`
 resource "aws_securityagent_target_domain" "test" {
   domain_name         = %[1]q

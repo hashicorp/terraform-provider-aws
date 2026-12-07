@@ -37,7 +37,7 @@ func testAccAgentSpace_list(t *testing.T) {
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
 		PreCheck: func() {
-			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
 		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy:             testAccCheckAgentSpaceDestroy(ctx, t),
@@ -94,7 +94,7 @@ func testAccAgentSpace_listIncludeResource(t *testing.T) {
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
 		PreCheck: func() {
-			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
 		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy:             testAccCheckAgentSpaceDestroy(ctx, t),
@@ -166,7 +166,7 @@ func testAccAgentSpace_listRegionOverride(t *testing.T) {
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
 		PreCheck: func() {
-			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
 			acctest.PreCheckMultipleRegion(t, 2)
 		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),

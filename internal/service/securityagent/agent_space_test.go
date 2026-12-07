@@ -20,7 +20,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAgentSpaceAllTargetDomainsRemoved(t *testing.T) {
+func TestAllTargetDomainsRemoved(t *testing.T) {
 	t.Parallel()
 
 	one := types.SetValueMust(types.StringType, []attr.Value{types.StringValue("td-1")})
@@ -57,13 +57,13 @@ func testAccAgentSpace_basic(t *testing.T) {
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
 	acctest.Test(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { testAccPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentSpaceDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccAgentSpaceConfig_basic(rName),
+				Config: testAccConfigAgentSpace_basic(rName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckAgentSpaceExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttrSet(resourceName, "agent_space_id"),
@@ -94,13 +94,13 @@ func testAccAgentSpace_disappears(t *testing.T) {
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
 	acctest.Test(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { testAccPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentSpaceDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccAgentSpaceConfig_basic(rName),
+				Config: testAccConfigAgentSpace_basic(rName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckAgentSpaceExists(ctx, t, resourceName),
 					acctest.CheckFrameworkResourceDisappears(ctx, t, tfsecurityagent.ResourceAgentSpace, resourceName),
@@ -116,27 +116,27 @@ func testAccAgentSpace_disappears(t *testing.T) {
 	})
 }
 
-func testAccAgentSpace_name(t *testing.T) {
+func testAccAgentSpace_update(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_securityagent_agent_space.test"
 	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
 	acctest.Test(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { testAccPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentSpaceDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccAgentSpaceConfig_basic(rName1),
+				Config: testAccConfigAgentSpace_basic(rName1),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckAgentSpaceExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName1),
 				),
 			},
 			{
-				Config: testAccAgentSpaceConfig_basic(rName2),
+				Config: testAccConfigAgentSpace_basic(rName2),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -148,31 +148,15 @@ func testAccAgentSpace_name(t *testing.T) {
 				),
 			},
 			{
-				ResourceName:                         resourceName,
-				ImportState:                          true,
-				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, "agent_space_id"),
-				ImportStateVerify:                    true,
-				ImportStateVerifyIdentifierAttribute: "agent_space_id",
-			},
-		},
-	})
-}
-
-func testAccAgentSpace_description(t *testing.T) {
-	ctx := acctest.Context(t)
-	resourceName := "aws_securityagent_agent_space.test"
-	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
-
-	acctest.Test(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
-		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckAgentSpaceDestroy(ctx, t),
-		Steps: []resource.TestStep{
-			{
-				Config: testAccAgentSpaceConfig_description(rName, "initial description"),
+				Config: testAccConfigAgentSpace_description(rName2, "initial description"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckAgentSpaceExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName2),
 					resource.TestCheckResourceAttr(resourceName, names.AttrDescription, "initial description"),
 				),
 			},
@@ -184,7 +168,7 @@ func testAccAgentSpace_description(t *testing.T) {
 				ImportStateVerifyIdentifierAttribute: "agent_space_id",
 			},
 			{
-				Config: testAccAgentSpaceConfig_description(rName, "updated description"),
+				Config: testAccConfigAgentSpace_description(rName2, "updated description"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -196,7 +180,7 @@ func testAccAgentSpace_description(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccAgentSpaceConfig_basic(rName),
+				Config: testAccConfigAgentSpace_basic(rName2),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -217,13 +201,13 @@ func testAccAgentSpace_kmsKeyID(t *testing.T) {
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
 	acctest.Test(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { testAccPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentSpaceDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccAgentSpaceConfig_kmsKeyID(rName, "test1"),
+				Config: testAccConfigAgentSpace_kmsKeyID(rName, "test1"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckAgentSpaceExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttrPair(resourceName, names.AttrKMSKeyID, "aws_kms_key.test1", names.AttrARN),
@@ -237,7 +221,7 @@ func testAccAgentSpace_kmsKeyID(t *testing.T) {
 				ImportStateVerifyIdentifierAttribute: "agent_space_id",
 			},
 			{
-				Config: testAccAgentSpaceConfig_kmsKeyID(rName, "test2"),
+				Config: testAccConfigAgentSpace_kmsKeyID(rName, "test2"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionDestroyBeforeCreate),
@@ -258,13 +242,13 @@ func testAccAgentSpace_awsResources(t *testing.T) {
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
 	acctest.Test(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { testAccPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentSpaceDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccAgentSpaceConfig_awsResources(rName, true),
+				Config: testAccConfigAgentSpace_awsResources(rName, true),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckAgentSpaceExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "aws_resources.#", "1"),
@@ -287,7 +271,7 @@ func testAccAgentSpace_awsResources(t *testing.T) {
 				ImportStateVerifyIdentifierAttribute: "agent_space_id",
 			},
 			{
-				Config: testAccAgentSpaceConfig_awsResources(rName, false),
+				Config: testAccConfigAgentSpace_awsResources(rName, false),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -301,7 +285,7 @@ func testAccAgentSpace_awsResources(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccAgentSpaceConfig_basic(rName),
+				Config: testAccConfigAgentSpace_basic(rName),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -322,13 +306,13 @@ func testAccAgentSpace_codeReviewSettings(t *testing.T) {
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
 	acctest.Test(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { testAccPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentSpaceDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccAgentSpaceConfig_codeReviewSettings(rName, true, false),
+				Config: testAccConfigAgentSpace_codeReviewSettings(rName, true, false),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckAgentSpaceExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "code_review_settings.#", "1"),
@@ -344,7 +328,7 @@ func testAccAgentSpace_codeReviewSettings(t *testing.T) {
 				ImportStateVerifyIdentifierAttribute: "agent_space_id",
 			},
 			{
-				Config: testAccAgentSpaceConfig_codeReviewSettings(rName, false, true),
+				Config: testAccConfigAgentSpace_codeReviewSettings(rName, false, true),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -357,7 +341,7 @@ func testAccAgentSpace_codeReviewSettings(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccAgentSpaceConfig_codeReviewSettings(rName, false, false),
+				Config: testAccConfigAgentSpace_codeReviewSettings(rName, false, false),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -371,7 +355,7 @@ func testAccAgentSpace_codeReviewSettings(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccAgentSpaceConfig_basic(rName),
+				Config: testAccConfigAgentSpace_basic(rName),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -394,13 +378,13 @@ func testAccAgentSpace_targetDomainIDs(t *testing.T) {
 	domainName2 := acctest.RandomDomainName(t)
 
 	acctest.Test(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { testAccPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckAgentSpaceDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccAgentSpaceConfig_targetDomainIDs(rName, domainName1, domainName2, "test1"),
+				Config: testAccConfigAgentSpace_targetDomainIDs(rName, domainName1, domainName2, "test1"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckAgentSpaceExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "target_domain_ids.#", "1"),
@@ -415,7 +399,7 @@ func testAccAgentSpace_targetDomainIDs(t *testing.T) {
 				ImportStateVerifyIdentifierAttribute: "agent_space_id",
 			},
 			{
-				Config: testAccAgentSpaceConfig_targetDomainIDs(rName, domainName1, domainName2, "test1", "test2"),
+				Config: testAccConfigAgentSpace_targetDomainIDs(rName, domainName1, domainName2, "test1", "test2"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -429,7 +413,7 @@ func testAccAgentSpace_targetDomainIDs(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccAgentSpaceConfig_targetDomainIDs(rName, domainName1, domainName2, "test2"),
+				Config: testAccConfigAgentSpace_targetDomainIDs(rName, domainName1, domainName2, "test2"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -442,7 +426,7 @@ func testAccAgentSpace_targetDomainIDs(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccAgentSpaceConfig_targetDomainIDs(rName, domainName1, domainName2),
+				Config: testAccConfigAgentSpace_targetDomainIDs(rName, domainName1, domainName2),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionDestroyBeforeCreate),
@@ -496,7 +480,7 @@ func testAccCheckAgentSpaceExists(ctx context.Context, t *testing.T, n string) r
 	}
 }
 
-func testAccAgentSpaceConfig_basic(rName string) string {
+func testAccConfigAgentSpace_basic(rName string) string {
 	return fmt.Sprintf(`
 resource "aws_securityagent_agent_space" "test" {
   name = %[1]q
@@ -505,7 +489,7 @@ resource "aws_securityagent_agent_space" "test" {
 }
 
 // The target domains always exist; domainRefs picks which ones the agent space uses.
-func testAccAgentSpaceConfig_targetDomainIDs(rName, domainName1, domainName2 string, domainRefs ...string) string {
+func testAccConfigAgentSpace_targetDomainIDs(rName, domainName1, domainName2 string, domainRefs ...string) string {
 	ids := "null"
 	if len(domainRefs) > 0 {
 		ids = "["
@@ -536,7 +520,7 @@ resource "aws_securityagent_agent_space" "test" {
 `, rName, domainName1, domainName2, ids)
 }
 
-func testAccAgentSpaceConfig_description(rName, description string) string {
+func testAccConfigAgentSpace_description(rName, description string) string {
 	return fmt.Sprintf(`
 resource "aws_securityagent_agent_space" "test" {
   name        = %[1]q
@@ -545,7 +529,7 @@ resource "aws_securityagent_agent_space" "test" {
 `, rName, description)
 }
 
-func testAccAgentSpaceConfig_codeReviewSettings(rName string, controlsScanning, generalPurposeScanning bool) string {
+func testAccConfigAgentSpace_codeReviewSettings(rName string, controlsScanning, generalPurposeScanning bool) string {
 	return fmt.Sprintf(`
 resource "aws_securityagent_agent_space" "test" {
   name = %[1]q
@@ -559,7 +543,7 @@ resource "aws_securityagent_agent_space" "test" {
 }
 
 // Two keys are created so that the key used by the agent space can be swapped.
-func testAccAgentSpaceConfig_kmsKeyID(rName, keyName string) string {
+func testAccConfigAgentSpace_kmsKeyID(rName, keyName string) string {
 	return fmt.Sprintf(`
 data "aws_caller_identity" "current" {}
 
@@ -661,6 +645,7 @@ data "aws_iam_policy_document" "kms" {
     }
   }
 
+  # This statement has no conditions in the AWS documented key policy for customer managed keys.
   statement {
     sid       = "AllowAsynchronousDataAccessForCodeRemediation"
     actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
@@ -692,7 +677,7 @@ resource "aws_securityagent_agent_space" "test" {
 `, rName, keyName)
 }
 
-func testAccAgentSpaceConfig_awsResources(rName string, withIAMRole bool) string {
+func testAccConfigAgentSpace_awsResources(rName string, withIAMRole bool) string {
 	iamRoles := "null"
 	if withIAMRole {
 		iamRoles = "[aws_iam_role.test.arn]"
@@ -702,6 +687,8 @@ func testAccAgentSpaceConfig_awsResources(rName string, withIAMRole bool) string
 data "aws_caller_identity" "current" {}
 
 data "aws_partition" "current" {}
+
+data "aws_region" "current" {}
 
 data "aws_iam_policy_document" "assume_role" {
   statement {
@@ -716,6 +703,12 @@ data "aws_iam_policy_document" "assume_role" {
       test     = "StringEquals"
       variable = "aws:SourceAccount"
       values   = [data.aws_caller_identity.current.account_id]
+    }
+
+    condition {
+      test     = "ArnLike"
+      variable = "aws:SourceArn"
+      values   = ["arn:${data.aws_partition.current.partition}:securityagent:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:agent-space/*"]
     }
   }
 }

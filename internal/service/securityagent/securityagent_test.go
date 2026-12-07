@@ -4,8 +4,10 @@
 package securityagent_test
 
 import (
+	"context"
 	"testing"
 
+	"github.com/aws/aws-sdk-go-v2/service/securityagent"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 )
 
@@ -19,30 +21,46 @@ func TestAccSecurityAgent_serial(t *testing.T) {
 			"awsResources":        testAccAgentSpace_awsResources,
 			acctest.CtBasic:       testAccAgentSpace_basic,
 			"codeReviewSettings":  testAccAgentSpace_codeReviewSettings,
-			"description":         testAccAgentSpace_description,
 			acctest.CtDisappears:  testAccAgentSpace_disappears,
 			"identity":            testAccSecurityAgentAgentSpace_identitySerial,
 			"kmsKeyID":            testAccAgentSpace_kmsKeyID,
 			"list":                testAccAgentSpace_list,
 			"listIncludeResource": testAccAgentSpace_listIncludeResource,
 			"listRegionOverride":  testAccAgentSpace_listRegionOverride,
-			"name":                testAccAgentSpace_name,
 			"tags":                testAccSecurityAgentAgentSpace_tagsSerial,
 			"targetDomainIDs":     testAccAgentSpace_targetDomainIDs,
+			"update":              testAccAgentSpace_update,
 		},
 		"Application": {
 			acctest.CtBasic:       testAccApplication_basic,
 			acctest.CtDisappears:  testAccApplication_disappears,
 			"idcConfiguration":    testAccApplication_idcConfiguration,
-			"defaultKMSKeyID":     testAccApplication_defaultKMSKeyID,
 			"identity":            testAccSecurityAgentApplication_identitySerial,
 			"list":                testAccApplication_list,
 			"listIncludeResource": testAccApplication_listIncludeResource,
 			"listRegionOverride":  testAccApplication_listRegionOverride,
-			"roleARN":             testAccApplication_roleARN,
 			"tags":                testAccSecurityAgentApplication_tagsSerial,
+			"update":              testAccApplication_update,
 		},
 	}
 
 	acctest.RunSerialTests2Levels(t, testCases, 0)
+}
+
+func testAccPreCheck(ctx context.Context, t *testing.T) {
+	acctest.PreCheck(ctx, t)
+
+	conn := acctest.ProviderMeta(ctx, t).SecurityAgentClient(ctx)
+
+	input := securityagent.ListAgentSpacesInput{}
+
+	_, err := conn.ListAgentSpaces(ctx, &input)
+
+	if acctest.PreCheckSkipError(err) {
+		t.Skipf("skipping acceptance testing: %s", err)
+	}
+
+	if err != nil {
+		t.Fatalf("unexpected PreCheck error: %s", err)
+	}
 }

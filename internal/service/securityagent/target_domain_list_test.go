@@ -38,7 +38,7 @@ func TestAccSecurityAgentTargetDomain_List_basic(t *testing.T) {
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
 		PreCheck: func() {
-			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
 		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy:             testAccCheckTargetDomainDestroy(ctx, t),
@@ -95,7 +95,7 @@ func TestAccSecurityAgentTargetDomain_List_includeResource(t *testing.T) {
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
 		PreCheck: func() {
-			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
 		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
 		CheckDestroy:             testAccCheckTargetDomainDestroy(ctx, t),
@@ -170,7 +170,7 @@ func TestAccSecurityAgentTargetDomain_List_regionOverride(t *testing.T) {
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
 		PreCheck: func() {
-			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
 			acctest.PreCheckMultipleRegion(t, 2)
 		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.SecurityAgentServiceID),
