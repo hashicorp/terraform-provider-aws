@@ -93,3 +93,21 @@ Using `terraform import`, import resource share accepters using the resource sha
 ```console
 % terraform import aws_ram_resource_share_accepter.example arn:aws:ram:us-east-1:123456789012:resource-share/c4b56393-e8d9-89d9-6dc9-883752de4767
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ram:GetResourceShareInvitations`
+- `ram:GetResourceShares`
+- `ram:ListResources`
+
+### Write (`apply`)
+
+- `ram:AcceptResourceShareInvitation`
+- `ram:DisassociateResourceShare`
+- `ram:GetResourceShareInvitations`
+- `ram:GetResourceShares`
+- `ram:ListResources`
