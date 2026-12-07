@@ -67,3 +67,21 @@ Using `terraform import`, import Route 53 Profiles Profile using the `id`. For e
 ```console
 % terraform import aws_route53profiles_profile.example rp-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53profiles:GetProfile`
+- `route53profiles:ListTagsForResource`
+
+### Write (`apply`)
+
+- `route53profiles:CreateProfile`
+- `route53profiles:DeleteProfile`
+- `route53profiles:GetProfile`
+- `route53profiles:ListTagsForResource`
+- `route53profiles:TagResource`
+- `route53profiles:UntagResource`

@@ -46,3 +46,13 @@ This data source exports the following attributes in addition to the arguments a
 * `status` - Status of the Profile.
 * `status_message` - Status message of the Profile.
 * `tags` - Map of tags assigned to the Profile.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `route53profiles:GetProfile`
+- `route53profiles:ListProfiles`
+- `route53profiles:ListTagsForResource`

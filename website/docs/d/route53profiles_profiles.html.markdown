@@ -33,3 +33,11 @@ This data source exports the following attributes in addition to the arguments a
     * `id` - ID of the Profile.
     * `name` - Name of the Profile.
     * `share_status` - Share status of the Profile. Valid values [AWS docs](https://docs.aws.amazon.com/Route53/latest/APIReference/API_route53profiles_Profile.html)
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `route53profiles:ListProfiles`

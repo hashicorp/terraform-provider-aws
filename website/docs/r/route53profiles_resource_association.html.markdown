@@ -82,3 +82,17 @@ Using `terraform import`, import Route 53 Profiles Resource Association using th
 ```console
 % terraform import aws_route53profiles_resource_association.example rpa-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53profiles:GetProfileResourceAssociation`
+
+### Write (`apply`)
+
+- `route53profiles:AssociateResourceToProfile`
+- `route53profiles:DisassociateResourceFromProfile`
+- `route53profiles:GetProfileResourceAssociation`
