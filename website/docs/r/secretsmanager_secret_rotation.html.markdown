@@ -173,3 +173,18 @@ Using `terraform import`, import `aws_secretsmanager_secret_rotation` using the 
 ```console
 % terraform import aws_secretsmanager_secret_rotation.example arn:aws:secretsmanager:us-east-1:123456789012:secret:example-123456
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `secretsmanager:DescribeSecret`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `secretsmanager:CancelRotateSecret`
+- `secretsmanager:DescribeSecret`
+- `secretsmanager:RotateSecret`
