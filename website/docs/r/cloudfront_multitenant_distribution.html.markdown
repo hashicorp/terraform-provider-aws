@@ -303,3 +303,24 @@ Using `terraform import`, import CloudFront Multi-tenant Distributions using the
 ```console
 % terraform import aws_cloudfront_multitenant_distribution.distribution E74FTE3AEXAMPLE
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetDistribution`
+- `cloudfront:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudfront:CreateConnectionGroup`
+- `cloudfront:CreateDistribution`
+- `cloudfront:DeleteDistribution`
+- `cloudfront:GetDistribution`
+- `cloudfront:GetVpcOrigin`
+- `cloudfront:ListTagsForResource`
+- `cloudfront:TagResource`
+- `cloudfront:UntagResource`
+- `cloudfront:UpdateDistribution`

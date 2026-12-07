@@ -61,3 +61,17 @@ Using `terraform import`, import CloudFront monitoring subscription using the ID
 ```console
 % terraform import aws_cloudfront_monitoring_subscription.example E3QYSUHO4VYRGB
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetMonitoringSubscription`
+
+### Write (`apply`)
+
+- `cloudfront:CreateMonitoringSubscription`
+- `cloudfront:DeleteMonitoringSubscription`
+- `cloudfront:GetMonitoringSubscription`

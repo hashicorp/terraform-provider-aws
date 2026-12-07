@@ -75,3 +75,18 @@ Using `terraform import`, import CloudFront Field Level Encryption Profile using
 ```console
 % terraform import aws_cloudfront_field_level_encryption_profile.profile K3D5EWEUDCCXON
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetFieldLevelEncryptionProfile`
+
+### Write (`apply`)
+
+- `cloudfront:CreateFieldLevelEncryptionProfile`
+- `cloudfront:DeleteFieldLevelEncryptionProfile`
+- `cloudfront:GetFieldLevelEncryptionProfile`
+- `cloudfront:UpdateFieldLevelEncryptionProfile`

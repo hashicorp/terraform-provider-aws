@@ -69,3 +69,25 @@ Using `terraform import`, import CloudFront Functions using the `name`. For exam
 ```console
 % terraform import aws_cloudfront_function.test my_test_function
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:DescribeFunction`
+- `cloudfront:GetFunction`
+- `cloudfront:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudfront:CreateFunction`
+- `cloudfront:DeleteFunction`
+- `cloudfront:DescribeFunction`
+- `cloudfront:GetFunction`
+- `cloudfront:ListTagsForResource`
+- `cloudfront:PublishFunction`
+- `cloudfront:TagResource`
+- `cloudfront:UntagResource`
+- `cloudfront:UpdateFunction`

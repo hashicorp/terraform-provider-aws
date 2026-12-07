@@ -94,3 +94,18 @@ Using `terraform import`, import CloudFront Field Level Encryption Config using 
 ```console
 % terraform import aws_cloudfront_field_level_encryption_config.config E74FTE3AEXAMPLE
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetFieldLevelEncryptionConfig`
+
+### Write (`apply`)
+
+- `cloudfront:CreateFieldLevelEncryptionConfig`
+- `cloudfront:DeleteFieldLevelEncryptionConfig`
+- `cloudfront:GetFieldLevelEncryptionConfig`
+- `cloudfront:UpdateFieldLevelEncryptionConfig`

@@ -732,3 +732,26 @@ Using `terraform import`, import CloudFront Distributions using the `id`. For ex
 ```console
 % terraform import aws_cloudfront_distribution.distribution E74FTE3EXAMPLE
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetDistribution`
+- `cloudfront:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudfront:CreateConnectionGroup`
+- `cloudfront:CreateDistribution`
+- `cloudfront:DeleteDistribution`
+- `cloudfront:GetContinuousDeploymentPolicy`
+- `cloudfront:GetDistribution`
+- `cloudfront:GetVpcOrigin`
+- `cloudfront:ListTagsForResource`
+- `cloudfront:TagResource`
+- `cloudfront:UntagResource`
+- `cloudfront:UpdateContinuousDeploymentPolicy`
+- `cloudfront:UpdateDistribution`

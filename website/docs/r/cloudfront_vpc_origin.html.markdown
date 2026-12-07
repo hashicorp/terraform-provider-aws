@@ -86,3 +86,22 @@ Using `terraform import`, import CloudFront VPC origins using the `id`. For exam
 ```console
 % terraform import aws_cloudfront_vpc_origin vo_JQEa410sssUFoY6wMkx69j
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetVpcOrigin`
+- `cloudfront:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudfront:CreateVpcOrigin`
+- `cloudfront:DeleteVpcOrigin`
+- `cloudfront:GetVpcOrigin`
+- `cloudfront:ListTagsForResource`
+- `cloudfront:TagResource`
+- `cloudfront:UntagResource`
+- `cloudfront:UpdateVpcOrigin`
