@@ -69,3 +69,17 @@ Using `terraform import`, import `aws_lightsail_lb_certificate_attachment` using
 ```console
 % terraform import aws_lightsail_lb_certificate_attachment.example example-load-balancer,example-certificate
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetLoadBalancerTlsCertificates`
+
+### Write (`apply`)
+
+- `lightsail:AttachLoadBalancerTlsCertificate`
+- `lightsail:GetLoadBalancerTlsCertificates`
+- `lightsail:GetOperation`

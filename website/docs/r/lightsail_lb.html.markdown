@@ -68,3 +68,21 @@ Using `terraform import`, import `aws_lightsail_lb` using the name attribute. Fo
 ```console
 % terraform import aws_lightsail_lb.example example-load-balancer
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetLoadBalancer`
+
+### Write (`apply`)
+
+- `lightsail:CreateLoadBalancer`
+- `lightsail:DeleteLoadBalancer`
+- `lightsail:GetLoadBalancer`
+- `lightsail:GetOperation`
+- `lightsail:TagResource`
+- `lightsail:UntagResource`
+- `lightsail:UpdateLoadBalancerAttribute`

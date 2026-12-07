@@ -61,3 +61,17 @@ Using `terraform import`, import `aws_lightsail_bucket_resource_access` using th
 ```console
 % terraform import aws_lightsail_bucket_resource_access.example example-bucket,example-instance
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetBuckets`
+
+### Write (`apply`)
+
+- `lightsail:GetBuckets`
+- `lightsail:GetOperation`
+- `lightsail:SetResourceAccessForBucket`

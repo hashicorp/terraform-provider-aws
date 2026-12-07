@@ -63,3 +63,20 @@ Using `terraform import`, import `aws_lightsail_certificate` using the certifica
 ```console
 % terraform import aws_lightsail_certificate.example example-certificate
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetCertificates`
+
+### Write (`apply`)
+
+- `lightsail:CreateCertificate`
+- `lightsail:DeleteCertificate`
+- `lightsail:GetCertificates`
+- `lightsail:GetOperation`
+- `lightsail:TagResource`
+- `lightsail:UntagResource`
