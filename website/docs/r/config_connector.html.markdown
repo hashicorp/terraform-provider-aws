@@ -100,3 +100,21 @@ Using `terraform import`, import Config connectors using the `arn`. For example:
 ```console
 % terraform import aws_config_connector.example arn:aws:config:us-east-1:123456789012:connector/00000000-0000-0000-0000-000000000000
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `config:GetConnector`
+- `config:ListTagsForResource`
+
+### Write (`apply`)
+
+- `config:DeleteConnector`
+- `config:GetConnector`
+- `config:ListTagsForResource`
+- `config:PutConnector`
+- `config:TagResource`
+- `config:UntagResource`

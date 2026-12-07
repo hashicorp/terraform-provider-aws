@@ -159,3 +159,21 @@ Using `terraform import`, import Config Organization Conformance Packs using the
 ```console
 % terraform import aws_config_organization_conformance_pack.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `config:DescribeOrganizationConformancePacks`
+
+### Write (`apply`)
+
+- `config:DeleteOrganizationConformancePack`
+- `config:DescribeOrganizationConformancePackStatuses`
+- `config:DescribeOrganizationConformancePacks`
+- `config:GetOrganizationConformancePackDetailedStatus`
+- `config:PutOrganizationConformancePack`
+- `config:TagResource`
+- `iam:PassRole`
