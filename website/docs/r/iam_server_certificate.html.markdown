@@ -142,3 +142,22 @@ Using `terraform import`, import IAM Server Certificates using the `name`. For e
 ```console
 % terraform import aws_iam_server_certificate.certificate example.com-certificate-until-2018
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetServerCertificate`
+- `iam:ListServerCertificateTags`
+
+### Write (`apply`)
+
+- `iam:DeleteServerCertificate`
+- `iam:GetServerCertificate`
+- `iam:ListServerCertificateTags`
+- `iam:TagServerCertificate`
+- `iam:UntagServerCertificate`
+- `iam:UpdateServerCertificate`
+- `iam:UploadServerCertificate`

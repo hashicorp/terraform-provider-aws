@@ -85,3 +85,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `arns` - Set of ARNs of the matched IAM roles.
 * `names` - Set of Names of the matched IAM roles.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `iam:ListRoles`

@@ -79,3 +79,18 @@ Using `terraform import`, import IAM Groups using the `name`. For example:
 ```console
 % terraform import aws_iam_group.developers developers
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetGroup`
+
+### Write (`apply`)
+
+- `iam:CreateGroup`
+- `iam:DeleteGroup`
+- `iam:GetGroup`
+- `iam:UpdateGroup`

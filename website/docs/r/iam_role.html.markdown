@@ -262,3 +262,38 @@ Using `terraform import`, import IAM Roles using the `name`. For example:
 ```console
 % terraform import aws_iam_role.example developer_name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetRole`
+- `iam:GetRolePolicy`
+- `iam:ListAttachedRolePolicies`
+- `iam:ListRolePolicies`
+- `iam:ListRoleTags`
+
+### Write (`apply`)
+
+- `iam:AttachRolePolicy`
+- `iam:CreateRole`
+- `iam:DeleteRole`
+- `iam:DeleteRolePermissionsBoundary`
+- `iam:DeleteRolePolicy`
+- `iam:DetachRolePolicy`
+- `iam:GetRole`
+- `iam:GetRolePolicy`
+- `iam:ListAttachedRolePolicies`
+- `iam:ListInstanceProfilesForRole`
+- `iam:ListRolePolicies`
+- `iam:ListRoleTags`
+- `iam:PutRolePermissionsBoundary`
+- `iam:PutRolePolicy`
+- `iam:RemoveRoleFromInstanceProfile`
+- `iam:TagRole`
+- `iam:UntagRole`
+- `iam:UpdateAssumeRolePolicy`
+- `iam:UpdateRole`
+- `iam:UpdateRoleDescription`

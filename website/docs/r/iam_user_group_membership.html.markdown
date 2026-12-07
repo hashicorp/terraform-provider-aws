@@ -80,3 +80,17 @@ Using `terraform import`, import IAM user group membership using the user name a
 ```console
 % terraform import aws_iam_user_group_membership.example1 user1/group1/group2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:ListGroupsForUser`
+
+### Write (`apply`)
+
+- `iam:AddUserToGroup`
+- `iam:ListGroupsForUser`
+- `iam:RemoveUserFromGroup`

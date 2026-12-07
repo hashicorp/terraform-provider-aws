@@ -63,3 +63,17 @@ Using `terraform import`, import IAM Account Password Policy using the word `iam
 ```console
 % terraform import aws_iam_account_password_policy.strict iam-account-password-policy
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetAccountPasswordPolicy`
+
+### Write (`apply`)
+
+- `iam:DeleteAccountPasswordPolicy`
+- `iam:GetAccountPasswordPolicy`
+- `iam:UpdateAccountPasswordPolicy`

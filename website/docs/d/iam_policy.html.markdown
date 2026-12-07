@@ -52,3 +52,13 @@ This data source exports the following attributes in addition to the arguments a
 * `policy` - Policy document of the policy.
 * `policy_id` - Policy's ID.
 * `tags` - Key-value mapping of tags for the IAM Policy.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `iam:GetPolicy`
+- `iam:GetPolicyVersion`
+- `iam:ListPolicies`

@@ -64,3 +64,22 @@ Using `terraform import`, import IAM Virtual MFA Devices using the `arn`. For ex
 ```console
 % terraform import aws_iam_virtual_mfa_device.example arn:aws:iam::123456789012:mfa/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:ListMFADeviceTags`
+- `iam:ListVirtualMFADevices`
+
+### Write (`apply`)
+
+- `iam:CreateVirtualMFADevice`
+- `iam:DeactivateMFADevice`
+- `iam:DeleteVirtualMFADevice`
+- `iam:ListMFADeviceTags`
+- `iam:ListVirtualMFADevices`
+- `iam:TagMFADevice`
+- `iam:UntagMFADevice`

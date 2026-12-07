@@ -36,3 +36,11 @@ The elements of the `access_keys` are exported with the following attributes:
 * `access_key_id` - Access key ID.
 * `create_date` - Date and time in [RFC3339 format](https://tools.ietf.org/html/rfc3339#section-5.8) that the access key was created.
 * `status` - Access key status. Possible values are `Active` and `Inactive`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `iam:ListAccessKeys`

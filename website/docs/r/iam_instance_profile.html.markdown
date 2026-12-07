@@ -101,3 +101,27 @@ Using `terraform import`, import Instance Profiles using the `name`. For example
 ```console
 % terraform import aws_iam_instance_profile.example app-instance-profile-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetInstanceProfile`
+- `iam:GetRole`
+- `iam:ListInstanceProfileTags`
+- `iam:RemoveRoleFromInstanceProfile`
+
+### Write (`apply`)
+
+- `iam:AddRoleToInstanceProfile`
+- `iam:CreateInstanceProfile`
+- `iam:DeleteInstanceProfile`
+- `iam:GetInstanceProfile`
+- `iam:GetRole`
+- `iam:ListInstanceProfileTags`
+- `iam:PassRole`
+- `iam:RemoveRoleFromInstanceProfile`
+- `iam:TagInstanceProfile`
+- `iam:UntagInstanceProfile`

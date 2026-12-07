@@ -77,3 +77,17 @@ Using `terraform import`, import IAM Group Policies using the `group_name:group_
 ```console
 % terraform import aws_iam_group_policy.mypolicy group_of_mypolicy_name:mypolicy_name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetGroupPolicy`
+
+### Write (`apply`)
+
+- `iam:DeleteGroupPolicy`
+- `iam:GetGroupPolicy`
+- `iam:PutGroupPolicy`

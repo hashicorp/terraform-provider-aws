@@ -116,3 +116,17 @@ Using `terraform import`, import IAM Role Policies using the `role_name:role_pol
 ```console
 % terraform import aws_iam_role_policy.example role_of_mypolicy_name:mypolicy_name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetRolePolicy`
+
+### Write (`apply`)
+
+- `iam:DeleteRolePolicy`
+- `iam:GetRolePolicy`
+- `iam:PutRolePolicy`

@@ -42,3 +42,11 @@ This data source exports the following attributes in addition to the arguments a
 * `path` - Path to the IAM user.
 * `user_id` - Stable and unique string identifying the IAM user.
 * `user_name` - Name of the IAM user.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `iam:GetGroup`

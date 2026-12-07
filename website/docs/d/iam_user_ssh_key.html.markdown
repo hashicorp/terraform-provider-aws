@@ -35,3 +35,11 @@ This data source exports the following attributes in addition to the arguments a
 * `fingerprint` - MD5 message digest of the SSH public key.
 * `public_key` - SSH public key.
 * `status` - Status of the SSH public key. Active means that the key can be used for authentication with an CodeCommit repository. Inactive means that the key cannot be used.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `iam:GetSSHPublicKey`

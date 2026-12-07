@@ -57,3 +57,18 @@ Using `terraform import`, import SSH public keys using the `username`, `ssh_publ
 ```console
 % terraform import aws_iam_user_ssh_key.user user:APKAJNCNNJICVN7CFKCA:SSH
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetSSHPublicKey`
+
+### Write (`apply`)
+
+- `iam:DeleteSSHPublicKey`
+- `iam:GetSSHPublicKey`
+- `iam:UpdateSSHPublicKey`
+- `iam:UploadSSHPublicKey`

@@ -83,3 +83,17 @@ resource "aws_iam_user_login_profile" "example" {
   }
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetLoginProfile`
+
+### Write (`apply`)
+
+- `iam:CreateLoginProfile`
+- `iam:DeleteLoginProfile`
+- `iam:GetLoginProfile`
