@@ -94,3 +94,22 @@ Using `terraform import`, import `aws_datasync_location_fsx_ontap_file_system` u
 ```console
 % terraform import aws_datasync_location_fsx_ontap_file_system.example arn:aws:datasync:us-west-2:123456789012:location/loc-12345678901234567#arn:aws:fsx:us-west-2:123456789012:storage-virtual-machine/svm-12345678abcdef123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datasync:DescribeLocationFsxOntap`
+- `datasync:ListTagsForResource`
+
+### Write (`apply`)
+
+- `datasync:CreateLocationFsxOntap`
+- `datasync:DeleteLocation`
+- `datasync:DescribeLocationFsxOntap`
+- `datasync:ListTagsForResource`
+- `datasync:TagResource`
+- `datasync:UntagResource`
+- `iam:PassRole`
