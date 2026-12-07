@@ -59,3 +59,17 @@ Using `terraform import`, import EC2 EBS Fast Snapshot Restore using the `availa
 ```console
 % terraform import aws_ebs_fast_snapshot_restore.example us-west-2a,snap-abcdef123456
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeFastSnapshotRestores`
+
+### Write (`apply`)
+
+- `ec2:DescribeFastSnapshotRestores`
+- `ec2:DisableFastSnapshotRestores`
+- `ec2:EnableFastSnapshotRestores`

@@ -104,3 +104,22 @@ Using `terraform import`, import an EBS Volume Copy using the volume ID. For exa
 ```console
 % terraform import aws_ebs_volume_copy.example vol-049df61146c4d7901
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeVolumes`
+
+### Write (`apply`)
+
+- `ec2:CopyVolumes`
+- `ec2:CreateTags`
+- `ec2:DeleteTags`
+- `ec2:DeleteVolume`
+- `ec2:DescribeTags`
+- `ec2:DescribeVolumes`
+- `ec2:ModifyVolume`

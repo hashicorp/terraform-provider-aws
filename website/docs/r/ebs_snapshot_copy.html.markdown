@@ -74,3 +74,24 @@ This resource exports the following attributes in addition to the arguments abov
 
 - `create` - (Default `10m`)
 - `delete` - (Default `10m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeSnapshots`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CopySnapshot`
+- `ec2:CreateTags`
+- `ec2:DeleteSnapshot`
+- `ec2:DeleteTags`
+- `ec2:DescribeSnapshotTierStatus`
+- `ec2:DescribeSnapshots`
+- `ec2:DescribeTags`
+- `ec2:ModifySnapshotTier`
+- `ec2:RestoreSnapshotTier`

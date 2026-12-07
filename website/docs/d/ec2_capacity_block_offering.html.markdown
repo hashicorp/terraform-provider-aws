@@ -42,3 +42,11 @@ This resource exports the following attributes in addition to the arguments abov
 * `capacity_block_offering_id` - The Capacity Block Reservation ID.
 * `upfront_fee` - The total price to be paid up front.
 * `tenancy` - Indicates the tenancy of the Capacity Reservation. Specify either `default` or `dedicated`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribeCapacityBlockOfferings`

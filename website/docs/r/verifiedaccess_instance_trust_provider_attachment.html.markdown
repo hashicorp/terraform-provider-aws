@@ -61,3 +61,17 @@ Using `terraform import`, import Verified Access Instance Trust Provider Attachm
 ```console
 % terraform import aws_verifiedaccess_instance_trust_provider_attachment.example vai-1234567890abcdef0/vatp-8012925589
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVerifiedAccessInstances`
+
+### Write (`apply`)
+
+- `ec2:AttachVerifiedAccessTrustProvider`
+- `ec2:DescribeVerifiedAccessInstances`
+- `ec2:DetachVerifiedAccessTrustProvider`

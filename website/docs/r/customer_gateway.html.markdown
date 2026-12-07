@@ -64,3 +64,21 @@ Using `terraform import`, import Customer Gateways using the `id`. For example:
 ```console
 % terraform import aws_customer_gateway.main cgw-b4dc3961
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeCustomerGateways`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateCustomerGateway`
+- `ec2:CreateTags`
+- `ec2:DeleteCustomerGateway`
+- `ec2:DeleteTags`
+- `ec2:DescribeCustomerGateways`
+- `ec2:DescribeTags`

@@ -174,3 +174,23 @@ Using `terraform import`, import Network Insights Access Scopes using the `id`. 
 ```console
 % terraform import aws_ec2_network_insights_access_scope.example nis-0a1b2c3d4e5f6g7h8
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkInsightsAccessScopes`
+- `ec2:DescribeTags`
+- `ec2:GetNetworkInsightsAccessScopeContent`
+
+### Write (`apply`)
+
+- `ec2:CreateNetworkInsightsAccessScope`
+- `ec2:CreateTags`
+- `ec2:DeleteNetworkInsightsAccessScope`
+- `ec2:DeleteTags`
+- `ec2:DescribeNetworkInsightsAccessScopes`
+- `ec2:DescribeTags`
+- `ec2:GetNetworkInsightsAccessScopeContent`

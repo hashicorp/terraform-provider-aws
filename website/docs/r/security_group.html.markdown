@@ -352,3 +352,29 @@ Using `terraform import`, import Security Groups using the security group `id`. 
 ```console
 % terraform import aws_security_group.example sg-903004f8
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeSecurityGroups`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:AuthorizeSecurityGroupEgress`
+- `ec2:AuthorizeSecurityGroupIngress`
+- `ec2:CreateSecurityGroup`
+- `ec2:CreateTags`
+- `ec2:DeleteNetworkInterface`
+- `ec2:DeleteSecurityGroup`
+- `ec2:DeleteTags`
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DescribeSecurityGroupRules`
+- `ec2:DescribeSecurityGroups`
+- `ec2:DescribeTags`
+- `ec2:DetachNetworkInterface`
+- `ec2:RevokeSecurityGroupEgress`
+- `ec2:RevokeSecurityGroupIngress`

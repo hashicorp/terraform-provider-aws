@@ -70,3 +70,22 @@ Using `terraform import`, import hosts using the host `id`. For example:
 ```console
 % terraform import aws_ec2_host.example h-0385a99d0e4b20cbb
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeHosts`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:AllocateHosts`
+- `ec2:CreateTags`
+- `ec2:DeleteTags`
+- `ec2:DescribeHosts`
+- `ec2:DescribeTags`
+- `ec2:ModifyHosts`
+- `ec2:ReleaseHosts`

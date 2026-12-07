@@ -431,3 +431,27 @@ Using `terraform import`, import Spot Fleet Requests using `id`. For example:
 ```console
 % terraform import aws_spot_fleet_request.fleet sfr-005e9ec8-5546-4c31-b317-31a62325411e
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeImages`
+- `ec2:DescribeSpotFleetRequests`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CancelSpotFleetRequests`
+- `ec2:CreateTags`
+- `ec2:DeleteTags`
+- `ec2:DescribeImages`
+- `ec2:DescribeSpotFleetInstances`
+- `ec2:DescribeSpotFleetRequestHistory`
+- `ec2:DescribeSpotFleetRequests`
+- `ec2:DescribeTags`
+- `ec2:ModifySpotFleetRequest`
+- `ec2:RequestSpotFleet`
+- `iam:PassRole`

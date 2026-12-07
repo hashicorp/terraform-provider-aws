@@ -534,3 +534,65 @@ Using `terraform import`, import instances using the `id`. For example:
 ```console
 % terraform import aws_instance.web i-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeInstanceAttribute`
+- `ec2:DescribeInstanceCreditSpecifications`
+- `ec2:DescribeInstanceTypes`
+- `ec2:DescribeInstances`
+- `ec2:DescribeLaunchTemplateVersions`
+- `ec2:DescribeLaunchTemplates`
+- `ec2:DescribeSpotInstanceRequests`
+- `ec2:DescribeTags`
+- `ec2:DescribeVolumes`
+- `ec2:DescribeVpcs`
+- `ec2:GetPasswordData`
+
+### Write (`apply`)
+
+- `ec2:AssignIpv6Addresses`
+- `ec2:AssignPrivateIpAddresses`
+- `ec2:AssociateIamInstanceProfile`
+- `ec2:CancelSpotInstanceRequests`
+- `ec2:CreateTags`
+- `ec2:DeleteTags`
+- `ec2:DescribeIamInstanceProfileAssociations`
+- `ec2:DescribeImages`
+- `ec2:DescribeInstanceAttribute`
+- `ec2:DescribeInstanceCreditSpecifications`
+- `ec2:DescribeInstanceTypes`
+- `ec2:DescribeInstances`
+- `ec2:DescribeLaunchTemplateVersions`
+- `ec2:DescribeLaunchTemplates`
+- `ec2:DescribeSpotInstanceRequests`
+- `ec2:DescribeTags`
+- `ec2:DescribeVolumes`
+- `ec2:DescribeVolumesModifications`
+- `ec2:DescribeVpcs`
+- `ec2:DisassociateIamInstanceProfile`
+- `ec2:GetPasswordData`
+- `ec2:ModifyInstanceAttribute`
+- `ec2:ModifyInstanceCapacityReservationAttributes`
+- `ec2:ModifyInstanceCpuOptions`
+- `ec2:ModifyInstanceCreditSpecification`
+- `ec2:ModifyInstanceMaintenanceOptions`
+- `ec2:ModifyInstanceMetadataOptions`
+- `ec2:ModifyInstancePlacement`
+- `ec2:ModifyNetworkInterfaceAttribute`
+- `ec2:ModifyPrivateDnsNameOptions`
+- `ec2:ModifyVolume`
+- `ec2:MonitorInstances`
+- `ec2:ReplaceIamInstanceProfileAssociation`
+- `ec2:RunInstances`
+- `ec2:StartInstances`
+- `ec2:StopInstances`
+- `ec2:TerminateInstances`
+- `ec2:UnassignIpv6Addresses`
+- `ec2:UnassignPrivateIpAddresses`
+- `ec2:UnmonitorInstances`
+- `iam:PassRole`

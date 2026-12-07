@@ -464,3 +464,28 @@ Using `terraform import`, import Launch Templates using the `id`. For example:
 ```console
 % terraform import aws_launch_template.web lt-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeInstanceTypes`
+- `ec2:DescribeLaunchTemplateVersions`
+- `ec2:DescribeLaunchTemplates`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateLaunchTemplate`
+- `ec2:CreateLaunchTemplateVersion`
+- `ec2:CreateTags`
+- `ec2:DeleteLaunchTemplate`
+- `ec2:DeleteTags`
+- `ec2:DescribeInstanceTypes`
+- `ec2:DescribeLaunchTemplateVersions`
+- `ec2:DescribeLaunchTemplates`
+- `ec2:DescribeTags`
+- `ec2:ModifyLaunchTemplate`
+- `iam:PassRole`

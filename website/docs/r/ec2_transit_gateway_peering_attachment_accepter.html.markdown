@@ -119,3 +119,23 @@ Using `terraform import`, import `aws_ec2_transit_gateway_peering_attachment_acc
 ```console
 % terraform import aws_ec2_transit_gateway_peering_attachment_accepter.example tgw-attach-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayPeeringAttachments`
+- `ec2:DescribeTransitGateways`
+
+### Write (`apply`)
+
+- `ec2:AcceptTransitGatewayPeeringAttachment`
+- `ec2:CreateTags`
+- `ec2:DeleteTags`
+- `ec2:DeleteTransitGatewayPeeringAttachment`
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayPeeringAttachments`
+- `ec2:DescribeTransitGateways`

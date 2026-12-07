@@ -70,3 +70,21 @@ Using `terraform import`, import VPC Route Server Endpoint using the `route_serv
 ```console
 % terraform import aws_vpc_route_server_endpoint.example rse-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeRouteServerEndpoints`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateRouteServerEndpoint`
+- `ec2:CreateTags`
+- `ec2:DeleteRouteServerEndpoint`
+- `ec2:DeleteTags`
+- `ec2:DescribeRouteServerEndpoints`
+- `ec2:DescribeTags`

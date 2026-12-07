@@ -58,3 +58,17 @@ Using `terraform import`, import VPC Endpoint Security Group Associations using 
 ```console
 % terraform import aws_vpc_endpoint_security_group_association.example vpce-aaaaaaaa/sg-bbbbbbbbbbbbbbbbb
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVpcEndpoints`
+
+### Write (`apply`)
+
+- `ec2:DescribeSecurityGroups`
+- `ec2:DescribeVpcEndpoints`
+- `ec2:ModifyVpcEndpoint`

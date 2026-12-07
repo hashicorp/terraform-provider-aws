@@ -53,3 +53,11 @@ This data source exports the following attributes in addition to the arguments a
 * `tags` - Key-value tags for the attachment.
 * `transit_gateway_id` - ID of the transit gateway.
 * `transit_gateway_owner_id` - The ID of the AWS account that owns the transit gateway.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribeTransitGatewayAttachments`

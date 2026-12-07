@@ -99,3 +99,13 @@ The `ipv6_cidr_block_associations` block exports the following attributes:
 [Configuration options](https://developer.hashicorp.com/terraform/language/resources/syntax#operation-timeouts):
 
 - `read` - (Default `20m`)
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribeRouteTables`
+- `ec2:DescribeVpcAttribute`
+- `ec2:DescribeVpcs`

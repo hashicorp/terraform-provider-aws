@@ -69,3 +69,17 @@ Using `terraform import`, import `aws_ec2_tag` using the EC2 resource identifier
 ```console
 % terraform import aws_ec2_tag.example tgw-attach-1234567890abcdef,Name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:DeleteTags`
+- `ec2:DescribeTags`

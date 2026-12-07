@@ -101,3 +101,12 @@ Associations are also exported with the following attributes:
 [Configuration options](https://developer.hashicorp.com/terraform/language/resources/syntax#operation-timeouts):
 
 - `read` - (Default `20m`)
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DescribeRouteTables`

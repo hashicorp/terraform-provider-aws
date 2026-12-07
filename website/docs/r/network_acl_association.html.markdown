@@ -53,3 +53,16 @@ Using `terraform import`, import Network ACL associations using the `id`. For ex
 ```console
 % terraform import aws_network_acl_association.main aclassoc-02baf37f20966b3e6
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkAcls`
+
+### Write (`apply`)
+
+- `ec2:DescribeNetworkAcls`
+- `ec2:ReplaceNetworkAclAssociation`

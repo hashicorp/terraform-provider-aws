@@ -127,3 +127,24 @@ Using `terraform import`, import Network ACLs using the `id`. For example:
 ```console
 % terraform import aws_network_acl.main acl-7aaabd18
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkAcls`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateNetworkAcl`
+- `ec2:CreateNetworkAclEntry`
+- `ec2:CreateTags`
+- `ec2:DeleteNetworkAcl`
+- `ec2:DeleteNetworkAclEntry`
+- `ec2:DeleteTags`
+- `ec2:DescribeNetworkAcls`
+- `ec2:DescribeTags`
+- `ec2:ReplaceNetworkAclAssociation`

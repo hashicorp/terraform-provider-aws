@@ -63,3 +63,12 @@ This resource exports the following attributes in addition to the arguments abov
 
 * `cidr` - Previewed CIDR from the pool.
 * `id` - ID of the preview.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Write (`apply`)
+
+- `ec2:AllocateIpamPoolCidr`
+- `ec2:CreateTags`

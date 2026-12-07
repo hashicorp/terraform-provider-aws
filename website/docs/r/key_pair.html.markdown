@@ -92,3 +92,21 @@ Using `terraform import`, import Key Pairs using the `key_name`. For example:
 ```
 
 ~> **NOTE:** The AWS API does not include the public key in the response, so `terraform apply` will attempt to replace the key pair. There is currently no supported workaround for this limitation.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeKeyPairs`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:DeleteKeyPair`
+- `ec2:DeleteTags`
+- `ec2:DescribeKeyPairs`
+- `ec2:DescribeTags`
+- `ec2:ImportKeyPair`

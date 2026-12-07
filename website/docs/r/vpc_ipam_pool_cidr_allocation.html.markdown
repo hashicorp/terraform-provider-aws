@@ -118,3 +118,21 @@ Using `terraform import`, import IPAM allocations using the allocation `id` and 
 ```console
 % terraform import aws_vpc_ipam_pool_cidr_allocation.example ipam-pool-alloc-0dc6d196509c049ba8b549ff99f639736_ipam-pool-07cfb559e0921fcbe
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:GetIpamPoolAllocations`
+
+### Write (`apply`)
+
+- `ec2:AllocateIpamPoolCidr`
+- `ec2:CreateTags`
+- `ec2:DeleteTags`
+- `ec2:DescribeTags`
+- `ec2:GetIpamPoolAllocations`
+- `ec2:ReleaseIpamPoolAllocation`

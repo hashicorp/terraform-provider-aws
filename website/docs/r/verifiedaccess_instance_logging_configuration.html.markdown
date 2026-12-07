@@ -162,3 +162,16 @@ Using `terraform import`, import Verified Access Logging Configuration using the
 ```console
 % terraform import aws_verifiedaccess_instance_logging_configuration.example vai-1234567890abcdef0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVerifiedAccessInstanceLoggingConfigurations`
+
+### Write (`apply`)
+
+- `ec2:DescribeVerifiedAccessInstanceLoggingConfigurations`
+- `ec2:ModifyVerifiedAccessInstanceLoggingConfiguration`

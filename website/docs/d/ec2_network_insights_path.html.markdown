@@ -53,3 +53,11 @@ This data source exports the following attributes in addition to the arguments a
 * `source_arn` - ARN of the source.
 * `source_ip` - IP address of the AWS resource that is the source of the path.
 * `tags` - Map of tags assigned to the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkInsightsPaths`

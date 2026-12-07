@@ -78,3 +78,17 @@ Using the endpoint ID, target network CIDR, and group name:
 ```console
 % terraform import aws_ec2_client_vpn_authorization_rule.example cvpn-endpoint-0ac3a1abbccddd666,10.1.0.0/24,team-a
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeClientVpnAuthorizationRules`
+
+### Write (`apply`)
+
+- `ec2:AuthorizeClientVpnIngress`
+- `ec2:DescribeClientVpnAuthorizationRules`
+- `ec2:RevokeClientVpnIngress`

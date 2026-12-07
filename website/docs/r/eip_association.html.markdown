@@ -78,3 +78,17 @@ Using `terraform import`, import EIP Associations using their association IDs. F
 ```console
 % terraform import aws_eip_association.test eipassoc-ab12c345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeAddresses`
+
+### Write (`apply`)
+
+- `ec2:AssociateAddress`
+- `ec2:DescribeAddresses`
+- `ec2:DisassociateAddress`

@@ -65,3 +65,25 @@ This resource exports the following attributes in addition to the arguments abov
 * `owner` - AWS account number owning this resource.
 * `verifiedaccess_group_arn` - ARN of this verified access group.
 * `verifiedaccess_group_id` - ID of this verified access group.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeVerifiedAccessGroups`
+- `ec2:GetVerifiedAccessGroupPolicy`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateVerifiedAccessGroup`
+- `ec2:DeleteTags`
+- `ec2:DeleteVerifiedAccessGroup`
+- `ec2:DescribeTags`
+- `ec2:DescribeVerifiedAccessGroups`
+- `ec2:GetVerifiedAccessGroupPolicy`
+- `ec2:ModifyVerifiedAccessGroup`
+- `ec2:ModifyVerifiedAccessGroupPolicy`

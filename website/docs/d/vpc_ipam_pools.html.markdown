@@ -72,3 +72,11 @@ The following attributes are available on each pool entry found.
 * `source_ipam_pool_id` - ID of the source IPAM pool.
 * `state` - State of the IPAM pool.
 * `tags` - Map of tags to assigned to the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribeIpamPools`

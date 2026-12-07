@@ -42,3 +42,16 @@ This resource supports the following arguments:
 This resource exports the following attributes in addition to the arguments above:
 
 * `id` - ID of the association.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVpcEndpointServicePermissions`
+
+### Write (`apply`)
+
+- `ec2:DescribeVpcEndpointServicePermissions`
+- `ec2:ModifyVpcEndpointServicePermissions`

@@ -73,3 +73,21 @@ Using `terraform import`, import IPAMs using the IPAM resource discovery associa
 ```console
 % terraform import aws_vpc_ipam_resource_discovery_association.example ipam-res-disco-assoc-0178368ad2146a492
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeIpamResourceDiscoveryAssociations`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:AssociateIpamResourceDiscovery`
+- `ec2:CreateTags`
+- `ec2:DeleteTags`
+- `ec2:DescribeIpamResourceDiscoveryAssociations`
+- `ec2:DescribeTags`
+- `ec2:DisassociateIpamResourceDiscovery`

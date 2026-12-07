@@ -64,3 +64,16 @@ Using `terraform import`, import VPC Endpoint Subnet Associations using `vpc_end
 ```console
 % terraform import aws_vpc_endpoint_subnet_association.example vpce-aaaaaaaa/subnet-bbbbbbbbbbbbbbbbb
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVpcEndpoints`
+
+### Write (`apply`)
+
+- `ec2:DescribeVpcEndpoints`
+- `ec2:ModifyVpcEndpoint`

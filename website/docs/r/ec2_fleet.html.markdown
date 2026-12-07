@@ -241,3 +241,22 @@ Using `terraform import`, import `aws_ec2_fleet` using the Fleet identifier. For
 ```console
 % terraform import aws_ec2_fleet.example fleet-b9b55d27-c5fc-41ac-a6f3-48fcc91f080c
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeFleets`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateFleet`
+- `ec2:CreateTags`
+- `ec2:DeleteFleets`
+- `ec2:DeleteTags`
+- `ec2:DescribeFleets`
+- `ec2:DescribeTags`
+- `ec2:ModifyFleet`

@@ -88,3 +88,18 @@ Using `terraform import`, import `aws_ec2_instance_state` using the `instance_id
 ```console
 % terraform import aws_ec2_instance_state.test i-02cae6557dfcf2f96
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeInstanceStatus`
+
+### Write (`apply`)
+
+- `ec2:DescribeInstanceStatus`
+- `ec2:DescribeInstances`
+- `ec2:StartInstances`
+- `ec2:StopInstances`

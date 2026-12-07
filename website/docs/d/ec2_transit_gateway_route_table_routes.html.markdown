@@ -197,3 +197,11 @@ This data source exports the following attributes in addition to the arguments a
 * `state` - The current state of the route, can be `active`, `deleted`, `pending`, `blackhole`, `deleting`.
 * `transit_gateway_route_table_announcement_id` - The ID of the transit gateway route table announcement, most of the time it is an empty string.
 * `type` - The type of the route, can be `propagated` or `static`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:SearchTransitGatewayRoutes`

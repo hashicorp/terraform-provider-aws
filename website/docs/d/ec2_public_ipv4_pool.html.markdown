@@ -41,3 +41,11 @@ This data source exports the following attributes in addition to the arguments a
 * `tags` - Any tags for the address pool.
 * `total_address_count` - Total number of addresses in the pool.
 * `total_available_address_count` - Total number of available addresses in the pool.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribePublicIpv4Pools`

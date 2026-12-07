@@ -156,3 +156,20 @@ Using `terraform import`, import VPC Encryption Control using the `id`. For exam
 ```console
 % terraform import aws_vpc_encryption_control.example vpcec-12345678901234567
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateVpcEncryptionControl`
+- `ec2:DeleteTags`
+- `ec2:DeleteVpcEncryptionControl`
+- `ec2:DescribeTags`
+- `ec2:ModifyVpcEncryptionControl`

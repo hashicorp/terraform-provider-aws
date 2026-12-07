@@ -51,3 +51,16 @@ Using `terraform import`, import EC2 Availability Zone Groups using the group na
 ```console
 % terraform import aws_ec2_availability_zone_group.example us-west-2-lax-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeAvailabilityZones`
+
+### Write (`apply`)
+
+- `ec2:DescribeAvailabilityZones`
+- `ec2:ModifyAvailabilityZoneGroup`
