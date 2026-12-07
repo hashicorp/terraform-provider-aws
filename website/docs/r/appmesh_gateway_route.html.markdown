@@ -279,3 +279,22 @@ Using `terraform import`, import App Mesh gateway routes using `mesh_name` and `
 ```console
 % terraform import aws_appmesh_gateway_route.example mesh/gw1/example-gateway-route
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appmesh:DescribeGatewayRoute`
+- `appmesh:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appmesh:CreateGatewayRoute`
+- `appmesh:DeleteGatewayRoute`
+- `appmesh:DescribeGatewayRoute`
+- `appmesh:ListTagsForResource`
+- `appmesh:TagResource`
+- `appmesh:UntagResource`
+- `appmesh:UpdateGatewayRoute`

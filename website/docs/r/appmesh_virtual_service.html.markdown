@@ -101,3 +101,22 @@ Using `terraform import`, import App Mesh virtual services using `mesh_name` tog
 ```console
 % terraform import aws_appmesh_virtual_service.servicea simpleapp/servicea.simpleapp.local
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appmesh:DescribeVirtualService`
+- `appmesh:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appmesh:CreateVirtualService`
+- `appmesh:DeleteVirtualService`
+- `appmesh:DescribeVirtualService`
+- `appmesh:ListTagsForResource`
+- `appmesh:TagResource`
+- `appmesh:UntagResource`
+- `appmesh:UpdateVirtualService`

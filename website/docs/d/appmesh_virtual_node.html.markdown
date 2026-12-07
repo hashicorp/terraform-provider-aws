@@ -388,3 +388,12 @@ This data source exports the following attributes in addition to the arguments a
 * `hostname` - DNS host name for your virtual node.
 * `ip_preference` - Preferred IP version that this virtual node uses.
 * `response_type` - DNS response type for the virtual node.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `appmesh:DescribeVirtualNode`
+- `appmesh:ListTagsForResource`

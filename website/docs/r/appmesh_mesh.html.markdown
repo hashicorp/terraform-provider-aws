@@ -84,3 +84,22 @@ Using `terraform import`, import App Mesh service meshes using the `name`. For e
 ```console
 % terraform import aws_appmesh_mesh.simple simpleapp
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appmesh:DescribeMesh`
+- `appmesh:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appmesh:CreateMesh`
+- `appmesh:DeleteMesh`
+- `appmesh:DescribeMesh`
+- `appmesh:ListTagsForResource`
+- `appmesh:TagResource`
+- `appmesh:UntagResource`
+- `appmesh:UpdateMesh`
