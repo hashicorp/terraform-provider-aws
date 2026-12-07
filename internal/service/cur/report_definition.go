@@ -360,11 +360,11 @@ func findReportDefinition(ctx context.Context, conn *cur.Client, input *cur.Desc
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findReportDefinitions(ctx context.Context, conn *cur.Client, input *cur.DescribeReportDefinitionsInput, filter tfslices.Predicate[*types.ReportDefinition]) ([]types.ReportDefinition, error) {
-	var output []types.ReportDefinition
+func findReportDefinitions(ctx context.Context, conn *cur.Client, input *cur.DescribeReportDefinitionsInput, filter tfslices.Predicate[*types.ReportDefinition]) ([]*types.ReportDefinition, error) {
+	var output []*types.ReportDefinition
 
 	pages := cur.NewDescribeReportDefinitionsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -374,8 +374,9 @@ func findReportDefinitions(ctx context.Context, conn *cur.Client, input *cur.Des
 			return nil, err
 		}
 
-		for _, v := range page.ReportDefinitions {
-			if filter(&v) {
+		for i := range page.ReportDefinitions {
+			v := &page.ReportDefinitions[i]
+			if filter(v) {
 				output = append(output, v)
 			}
 		}
