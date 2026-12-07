@@ -226,7 +226,7 @@ In Terraform v1.12.0 and later, the [`import` block](https://developer.hashicorp
 import {
   to = aws_elbproxy_proxy.example
   identity = {
-    "arn" = "arn:aws:elasticloadbalancing:us-east-1:123456789012:proxy/example/0123456789abcdef"
+    "arn" = "arn:aws:elasticloadbalancing:us-east-1:123456789012:proxy/example:0123456789abcdef"
   }
 }
 
@@ -246,12 +246,12 @@ In Terraform v1.5.0 and later, use an [`import` block](https://developer.hashico
 ```terraform
 import {
   to = aws_elbproxy_proxy.example
-  id = "arn:aws:elasticloadbalancing:us-east-1:123456789012:proxy/example/0123456789abcdef"
+  id = "arn:aws:elasticloadbalancing:us-east-1:123456789012:proxy/example:0123456789abcdef"
 }
 ```
 
 Using `terraform import`, import ELB for Envoy proxies using the `arn`. For example:
 
 ```console
-% terraform import aws_elbproxy_proxy.example arn:aws:elasticloadbalancing:us-east-1:123456789012:proxy/example/0123456789abcdef
+% terraform import aws_elbproxy_proxy.example arn:aws:elasticloadbalancing:us-east-1:123456789012:proxy/example:0123456789abcdef
 ```
