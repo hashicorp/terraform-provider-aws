@@ -121,3 +121,18 @@ Using `terraform import`, import Security Hub finding aggregators using `arn`. F
 ```console
 % terraform import aws_securityhub_finding_aggregator.example arn:aws:securityhub:eu-west-1:123456789012:finding-aggregator/abcd1234-abcd-1234-1234-abcdef123456
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:GetFindingAggregator`
+
+### Write (`apply`)
+
+- `securityhub:CreateFindingAggregator`
+- `securityhub:DeleteFindingAggregator`
+- `securityhub:GetFindingAggregator`
+- `securityhub:UpdateFindingAggregator`

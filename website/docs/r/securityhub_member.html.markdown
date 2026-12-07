@@ -82,3 +82,19 @@ Using `terraform import`, import Security Hub members using `account_id`. For ex
 ```console
 % terraform import aws_securityhub_member.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:GetMembers`
+
+### Write (`apply`)
+
+- `securityhub:CreateMembers`
+- `securityhub:DeleteMembers`
+- `securityhub:DisassociateMembers`
+- `securityhub:GetMembers`
+- `securityhub:InviteMembers`

@@ -93,3 +93,22 @@ Using `terraform import`, import Security Hub V2 aggregators using `arn`. For ex
 ```console
 % terraform import aws_securityhub_aggregator_v2.example arn:aws:securityhub:us-east-1:123456789012:aggregator/v2/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:GetAggregatorV2`
+- `securityhub:ListTagsForResource`
+
+### Write (`apply`)
+
+- `securityhub:CreateAggregatorV2`
+- `securityhub:DeleteAggregatorV2`
+- `securityhub:GetAggregatorV2`
+- `securityhub:ListTagsForResource`
+- `securityhub:TagResource`
+- `securityhub:UntagResource`
+- `securityhub:UpdateAggregatorV2`

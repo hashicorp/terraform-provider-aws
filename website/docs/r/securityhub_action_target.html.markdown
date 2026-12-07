@@ -75,3 +75,18 @@ Using `terraform import`, import Security Hub custom actions using `arn`. For ex
 ```console
 % terraform import aws_securityhub_action_target.example arn:aws:securityhub:eu-west-1:123456789012:action/custom/a
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:DescribeActionTargets`
+
+### Write (`apply`)
+
+- `securityhub:CreateActionTarget`
+- `securityhub:DeleteActionTarget`
+- `securityhub:DescribeActionTargets`
+- `securityhub:UpdateActionTarget`

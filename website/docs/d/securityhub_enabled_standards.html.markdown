@@ -43,3 +43,11 @@ Each standard has the following attributes:
 ### `standards_status_reason` Block
 
 * `status_reason_code` - Reason code that represents the reason for the current status of a standard subscription. Valid values: `NO_AVAILABLE_CONFIGURATION_RECORDER`, `MAXIMUM_NUMBER_OF_CONFIG_RULES_EXCEEDED`, `INTERNAL_ERROR`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `securityhub:GetEnabledStandards`

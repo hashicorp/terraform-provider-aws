@@ -85,3 +85,17 @@ Using `terraform import`, import Security Hub V2 features using `feature_name`. 
 ```console
 % terraform import aws_securityhub_feature_v2.example NETWORK_SCANNING
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:DescribeSecurityHubV2`
+
+### Write (`apply`)
+
+- `securityhub:DescribeSecurityHubV2`
+- `securityhub:DisableSecurityHubFeatureV2`
+- `securityhub:EnableSecurityHubFeatureV2`
