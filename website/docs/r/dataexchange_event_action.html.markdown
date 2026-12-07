@@ -105,3 +105,19 @@ Using `terraform import`, import Data Exchange Event Action using the ID. For ex
 ```console
 % terraform import aws_dataexchange_event_action.example example-event-action-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dataexchange:GetEventAction`
+
+### Write (`apply`)
+
+- `dataexchange:CreateEventAction`
+- `dataexchange:DeleteEventAction`
+- `dataexchange:GetEventAction`
+- `dataexchange:TagResource`
+- `dataexchange:UpdateEventAction`
