@@ -247,3 +247,24 @@ Using `terraform import`, import SSM Patch Baselines using their baseline ID. Fo
 ```console
 % terraform import aws_ssm_patch_baseline.example pb-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm:GetPatchBaseline`
+- `ssm:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ssm:AddTagsToResource`
+- `ssm:CreatePatchBaseline`
+- `ssm:DeletePatchBaseline`
+- `ssm:DescribePatchBaselines`
+- `ssm:GetPatchBaseline`
+- `ssm:ListTagsForResource`
+- `ssm:RegisterDefaultPatchBaseline`
+- `ssm:RemoveTagsFromResource`
+- `ssm:UpdatePatchBaseline`

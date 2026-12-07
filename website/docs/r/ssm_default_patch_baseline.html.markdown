@@ -105,3 +105,19 @@ Using the operating system value:
 ```console
 % terraform import aws_ssm_default_patch_baseline.example CENTOS
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm:GetDefaultPatchBaseline`
+- `ssm:GetPatchBaseline`
+
+### Write (`apply`)
+
+- `ssm:DescribePatchBaselines`
+- `ssm:GetDefaultPatchBaseline`
+- `ssm:GetPatchBaseline`
+- `ssm:RegisterDefaultPatchBaseline`

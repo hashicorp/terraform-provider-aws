@@ -71,3 +71,18 @@ Using `terraform import`, import AWS SSM Service Setting using the `setting_id`.
 ```console
 % terraform import aws_ssm_service_setting.example arn:aws:ssm:us-east-1:123456789012:servicesetting/ssm/parameter-store/high-throughput-enabled
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm:GetServiceSetting`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `ssm:GetServiceSetting`
+- `ssm:ResetServiceSetting`
+- `ssm:UpdateServiceSetting`
