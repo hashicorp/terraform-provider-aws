@@ -1,7 +1,0 @@
-```release-note:new-data-source
-aws_eventbridgev2_event_bus
-```
-
-```release-note:new-data-source
-aws_eventbridgev2_event_buses
-```
