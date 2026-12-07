@@ -104,3 +104,21 @@ Using `terraform import`, import Identity Provider Configurations using the `clu
 ```console
 % terraform import aws_eks_identity_provider_config.example example-cluster:example-config
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `eks:DescribeIdentityProviderConfig`
+- `eks:ListTagsForResource`
+
+### Write (`apply`)
+
+- `eks:AssociateIdentityProviderConfig`
+- `eks:DescribeIdentityProviderConfig`
+- `eks:DisassociateIdentityProviderConfig`
+- `eks:ListTagsForResource`
+- `eks:TagResource`
+- `eks:UntagResource`

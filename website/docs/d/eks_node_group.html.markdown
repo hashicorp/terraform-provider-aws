@@ -68,3 +68,11 @@ This data source exports the following attributes in addition to the arguments a
     * `min_size` - Minimum number of instances maintained in the warm pool.
     * `pool_state` - Instance state that warm pool instances are transitioned to.
     * `reuse_on_scale_in` - Whether instances in the Auto Scaling group are returned to the warm pool on scale in.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `eks:DescribeNodegroup`

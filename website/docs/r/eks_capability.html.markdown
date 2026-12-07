@@ -190,3 +190,24 @@ Using `terraform import`, import Capabilities using `cluster_name` and `capabili
 ```console
 % terraform import aws_eks_capability.example example-cluster,example-capability
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `eks:DescribeCapability`
+- `eks:ListTagsForResource`
+
+### Write (`apply`)
+
+- `eks:CreateCapability`
+- `eks:DeleteCapability`
+- `eks:DescribeCapability`
+- `eks:DescribeUpdate`
+- `eks:ListTagsForResource`
+- `eks:TagResource`
+- `eks:UntagResource`
+- `eks:UpdateCapability`
+- `iam:PassRole`

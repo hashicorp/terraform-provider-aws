@@ -224,3 +224,26 @@ Using `terraform import`, import Add-Ons using `cluster_name` and `addon_name` s
 ```console
 % terraform import aws_eks_addon.example example-cluster:example-addon
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `eks:DescribeAddon`
+- `eks:DescribePodIdentityAssociation`
+- `eks:ListTagsForResource`
+
+### Write (`apply`)
+
+- `eks:CreateAddon`
+- `eks:DeleteAddon`
+- `eks:DescribeAddon`
+- `eks:DescribePodIdentityAssociation`
+- `eks:DescribeUpdate`
+- `eks:ListTagsForResource`
+- `eks:TagResource`
+- `eks:UntagResource`
+- `eks:UpdateAddon`
+- `iam:PassRole`

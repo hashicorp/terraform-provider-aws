@@ -43,3 +43,11 @@ This data source exports the following attributes in addition to the arguments a
 * `access_policies` - List of available access policies.
     * `arn` - ARN of the access policy.
     * `name` - Name of the access policy.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `eks:ListAccessPolicies`

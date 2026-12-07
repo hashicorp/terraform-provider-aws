@@ -148,3 +148,24 @@ Using `terraform import`, import Pod Identity Associations using `cluster_name` 
 ```console
 % terraform import aws_eks_pod_identity_association.example example-cluster,a-yrpsdroc4ei7k6xps
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `eks:DescribePodIdentityAssociation`
+- `eks:ListTagsForResource`
+
+### Write (`apply`)
+
+- `eks:CreatePodIdentityAssociation`
+- `eks:DeletePodIdentityAssociation`
+- `eks:DescribePodIdentityAssociation`
+- `eks:ListTagsForResource`
+- `eks:TagResource`
+- `eks:UntagResource`
+- `eks:UpdatePodIdentityAssociation`
+- `iam:PassRole`
+- `iam:PassWorkloadIdentityTemplate`
