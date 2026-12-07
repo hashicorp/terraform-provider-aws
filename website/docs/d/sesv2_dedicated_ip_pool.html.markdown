@@ -41,3 +41,13 @@ This data source exports the following attributes in addition to the arguments a
 * `ip` - IPv4 address.
 * `warmup_percentage` - How complete the dedicated IP warm-up process is. When this value equals `1`, the address has completed the warm-up process and is ready for use.
 * `warmup_status` - Warm-up status of a dedicated IP address. Valid values: `IN_PROGRESS`, `DONE`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ses:GetDedicatedIpPool`
+- `ses:GetDedicatedIps`
+- `ses:ListTagsForResource`

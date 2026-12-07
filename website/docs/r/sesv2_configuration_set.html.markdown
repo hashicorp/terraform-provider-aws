@@ -131,3 +131,27 @@ Using `terraform import`, import SESv2 (Simple Email V2) Configuration Set using
 ```console
 % terraform import aws_sesv2_configuration_set.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetConfigurationSet`
+- `ses:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ses:CreateConfigurationSet`
+- `ses:DeleteConfigurationSet`
+- `ses:GetConfigurationSet`
+- `ses:ListTagsForResource`
+- `ses:PutConfigurationSetDeliveryOptions`
+- `ses:PutConfigurationSetReputationOptions`
+- `ses:PutConfigurationSetSendingOptions`
+- `ses:PutConfigurationSetSuppressionOptions`
+- `ses:PutConfigurationSetTrackingOptions`
+- `ses:PutConfigurationSetVdmOptions`
+- `ses:TagResource`
+- `ses:UntagResource`
