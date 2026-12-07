@@ -150,3 +150,17 @@ Using `terraform import`, import Neptune Analytics Private Graph Endpoint using 
 ```console
 % terraform import aws_neptunegraph_private_graph_endpoint.example g-12a3bcdef4_vpc-111122223333aabbc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `neptune-graph:GetPrivateGraphEndpoint`
+
+### Write (`apply`)
+
+- `neptune-graph:CreatePrivateGraphEndpoint`
+- `neptune-graph:DeletePrivateGraphEndpoint`
+- `neptune-graph:GetPrivateGraphEndpoint`
