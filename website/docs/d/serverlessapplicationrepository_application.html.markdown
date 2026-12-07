@@ -42,3 +42,11 @@ This data source exports the following attributes in addition to the arguments a
 * `required_capabilities` - A list of capabilities describing the permissions needed to deploy the application.
 * `source_code_url` - URL pointing to the source code of the application version.
 * `template_url` - URL pointing to the Cloud Formation template for the application version.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `serverlessrepo:GetApplication`
