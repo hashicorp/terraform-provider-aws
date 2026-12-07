@@ -57,3 +57,22 @@ Using `terraform import`, import Media Package Channels using the channel ID. Fo
 ```console
 % terraform import aws_media_package_channel.kittens kittens-channel
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mediapackage:DescribeChannel`
+- `mediapackage:ListTagsForResource`
+
+### Write (`apply`)
+
+- `mediapackage:CreateChannel`
+- `mediapackage:DeleteChannel`
+- `mediapackage:DescribeChannel`
+- `mediapackage:ListTagsForResource`
+- `mediapackage:TagResource`
+- `mediapackage:UntagResource`
+- `mediapackage:UpdateChannel`
