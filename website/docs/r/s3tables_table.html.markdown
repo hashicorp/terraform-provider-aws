@@ -196,3 +196,29 @@ Using `terraform import`, import S3 Tables Table using the `table_bucket_arn`, t
 ```console
 % terraform import aws_s3tables_table.example 'arn:aws:s3tables:us-west-2:123456789012:bucket/example-bucket;example-namespace;example-table'
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3tables:GetTable`
+- `s3tables:GetTableEncryption`
+- `s3tables:GetTableMaintenanceConfiguration`
+- `s3tables:ListTagsForResource`
+
+### Write (`apply`)
+
+- `s3tables:CreateTable`
+- `s3tables:DeleteTable`
+- `s3tables:GetTable`
+- `s3tables:GetTableEncryption`
+- `s3tables:GetTableMaintenanceConfiguration`
+- `s3tables:ListTagsForResource`
+- `s3tables:PutTableEncryption`
+- `s3tables:PutTableMaintenanceConfiguration`
+- `s3tables:PutTableStorageClass`
+- `s3tables:RenameTable`
+- `s3tables:TagResource`
+- `s3tables:UntagResource`

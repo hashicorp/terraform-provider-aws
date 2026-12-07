@@ -91,3 +91,18 @@ Using `terraform import`, import S3 Tables Table Replication using the `table_ar
 ```console
 % terraform import aws_s3tables_table_replication.example 'arn:aws:s3tables:us-west-2:123456789012:table/example-table'
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3tables:GetTableReplication`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `s3tables:DeleteTableReplication`
+- `s3tables:GetTableReplication`
+- `s3tables:PutTableReplication`
