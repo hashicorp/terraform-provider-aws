@@ -53,3 +53,25 @@ Using `terraform import`, import configuration sets using the `name`. For exampl
 ```console
 % terraform import aws_pinpointsmsvoicev2_configuration_set.example example-configuration-set
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sms-voice:DescribeConfigurationSets`
+- `sms-voice:ListTagsForResource`
+
+### Write (`apply`)
+
+- `sms-voice:CreateConfigurationSet`
+- `sms-voice:DeleteConfigurationSet`
+- `sms-voice:DeleteDefaultMessageType`
+- `sms-voice:DeleteDefaultSenderId`
+- `sms-voice:DescribeConfigurationSets`
+- `sms-voice:ListTagsForResource`
+- `sms-voice:SetDefaultMessageType`
+- `sms-voice:SetDefaultSenderId`
+- `sms-voice:TagResource`
+- `sms-voice:UntagResource`

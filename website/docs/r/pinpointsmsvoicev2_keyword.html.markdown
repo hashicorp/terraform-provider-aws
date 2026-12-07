@@ -135,3 +135,17 @@ Using `terraform import`, import a keyword using the `origination_identity_arn` 
 ```console
 % terraform import aws_pinpointsmsvoicev2_keyword.example "arn:aws:sms-voice:us-east-1:123456789012:phone-number/phone-abcdef0123456789abcdef0123456789,EXAMPLE"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sms-voice:DescribeKeywords`
+
+### Write (`apply`)
+
+- `sms-voice:DeleteKeyword`
+- `sms-voice:DescribeKeywords`
+- `sms-voice:PutKeyword`
