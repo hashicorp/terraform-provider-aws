@@ -42,3 +42,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `ids` - Set of cognito user pool IDs.
 * `arns` - Set of cognito user pool ARNs.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `cognito-idp:ListUserPools`

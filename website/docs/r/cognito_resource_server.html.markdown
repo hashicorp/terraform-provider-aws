@@ -85,3 +85,18 @@ Using `terraform import`, import `aws_cognito_resource_server` using their User 
 ```console
 % terraform import aws_cognito_resource_server.example "us-west-2_abc123|https://example.com"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cognito-idp:DescribeResourceServer`
+
+### Write (`apply`)
+
+- `cognito-idp:CreateResourceServer`
+- `cognito-idp:DeleteResourceServer`
+- `cognito-idp:DescribeResourceServer`
+- `cognito-idp:UpdateResourceServer`

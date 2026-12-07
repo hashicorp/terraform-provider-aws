@@ -108,3 +108,22 @@ Using `terraform import`, import Cognito User using the `user_pool_id`/`name` at
 ```console
 % terraform import aws_cognito_user.user us-east-1_vG78M4goG/user
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cognito-idp:AdminGetUser`
+
+### Write (`apply`)
+
+- `cognito-idp:AdminCreateUser`
+- `cognito-idp:AdminDeleteUser`
+- `cognito-idp:AdminDeleteUserAttributes`
+- `cognito-idp:AdminDisableUser`
+- `cognito-idp:AdminEnableUser`
+- `cognito-idp:AdminGetUser`
+- `cognito-idp:AdminSetUserPassword`
+- `cognito-idp:AdminUpdateUserAttributes`

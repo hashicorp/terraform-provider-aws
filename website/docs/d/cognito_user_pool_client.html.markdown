@@ -74,3 +74,11 @@ Valid values for the following arguments are: `seconds`, `minutes`, `hours` or `
 * `access_token` - (Optional) Time unit in for the value in `access_token_validity`, defaults to `hours`.
 * `id_token` - (Optional) Time unit in for the value in `id_token_validity`, defaults to `hours`.
 * `refresh_token` - (Optional) Time unit in for the value in `refresh_token_validity`, defaults to `days`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `cognito-idp:DescribeUserPoolClient`

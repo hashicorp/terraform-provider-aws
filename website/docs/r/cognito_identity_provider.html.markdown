@@ -69,3 +69,18 @@ Using `terraform import`, import `aws_cognito_identity_provider` resources using
 ```console
 % terraform import aws_cognito_identity_provider.example us-west-2_abc123:CorpAD
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cognito-idp:DescribeIdentityProvider`
+
+### Write (`apply`)
+
+- `cognito-idp:CreateIdentityProvider`
+- `cognito-idp:DeleteIdentityProvider`
+- `cognito-idp:DescribeIdentityProvider`
+- `cognito-idp:UpdateIdentityProvider`

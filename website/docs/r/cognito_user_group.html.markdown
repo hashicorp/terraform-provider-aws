@@ -87,3 +87,19 @@ Using `terraform import`, import Cognito User Groups using the `user_pool_id`/`n
 ```console
 % terraform import aws_cognito_user_group.group us-east-1_vG78M4goG/user-group
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cognito-idp:GetGroup`
+
+### Write (`apply`)
+
+- `cognito-idp:CreateGroup`
+- `cognito-idp:DeleteGroup`
+- `cognito-idp:GetGroup`
+- `cognito-idp:UpdateGroup`
+- `iam:PassRole`
