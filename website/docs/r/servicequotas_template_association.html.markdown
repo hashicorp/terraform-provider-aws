@@ -49,3 +49,17 @@ Using `terraform import`, import Service Quotas Template Association using the `
 ```console
 % terraform import aws_servicequotas_template_association.example 123456789012 
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicequotas:GetAssociationForServiceQuotaTemplate`
+
+### Write (`apply`)
+
+- `servicequotas:AssociateServiceQuotaTemplate`
+- `servicequotas:DisassociateServiceQuotaTemplate`
+- `servicequotas:GetAssociationForServiceQuotaTemplate`
