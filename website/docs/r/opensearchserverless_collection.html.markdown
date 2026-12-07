@@ -154,3 +154,27 @@ Using `terraform import`, import OpenSearchServerless Collection using the `id`.
 ```console
 % terraform import aws_opensearchserverless_collection.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aoss:BatchGetCollection`
+- `aoss:ListTagsForResource`
+- `osm:ListTagsForResource`
+
+### Write (`apply`)
+
+- `aoss:AddCollectionToCollectionGroup`
+- `aoss:BatchGetCollection`
+- `aoss:CreateCollection`
+- `aoss:DeleteCollection`
+- `aoss:ListTagsForResource`
+- `aoss:TagResource`
+- `aoss:UntagResource`
+- `aoss:UpdateCollection`
+- `osm:ListTagsForResource`
+- `osm:TagResource`
+- `osm:UntagResource`

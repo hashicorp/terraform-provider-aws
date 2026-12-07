@@ -34,3 +34,12 @@ This data source exports the following attributes in addition to the arguments a
 * `security_group_ids` - IDs of the security groups that define the ports, protocols, and sources for inbound traffic that you are authorizing into your endpoint.
 * `subnet_ids` - IDs of the subnets from which you access OpenSearch Serverless.
 * `vpc_id` - ID of the VPC from which you access OpenSearch Serverless.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `aoss:BatchGetVpcEndpoint`
+- `ec2:DescribeVpcEndpoints`

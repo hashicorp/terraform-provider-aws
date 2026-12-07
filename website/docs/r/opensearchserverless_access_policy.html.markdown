@@ -192,3 +192,18 @@ Using `terraform import`, import OpenSearchServerless Access Policy using the `n
 ```console
 % terraform import aws_opensearchserverless_access_policy.example example/data
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aoss:GetAccessPolicy`
+
+### Write (`apply`)
+
+- `aoss:CreateAccessPolicy`
+- `aoss:DeleteAccessPolicy`
+- `aoss:GetAccessPolicy`
+- `aoss:UpdateAccessPolicy`

@@ -36,3 +36,11 @@ This data source exports the following attributes in addition to the arguments a
 * `last_modified_date` - Date the security policy was last modified.
 * `policy` - JSON policy document without any whitespaces.
 * `policy_version` - Version of the policy.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `aoss:GetSecurityPolicy`

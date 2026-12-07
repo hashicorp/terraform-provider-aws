@@ -299,3 +299,18 @@ Using `terraform import`, import OpenSearchServerless Security Policy using the 
 ```console
 % terraform import aws_opensearchserverless_security_policy.example example/encryption
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aoss:GetSecurityPolicy`
+
+### Write (`apply`)
+
+- `aoss:CreateSecurityPolicy`
+- `aoss:DeleteSecurityPolicy`
+- `aoss:GetSecurityPolicy`
+- `aoss:UpdateSecurityPolicy`

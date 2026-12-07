@@ -91,3 +91,20 @@ Using `terraform import`, import OpenSearchServerless VPC Endpoint using the `id
 ```console
 % terraform import aws_opensearchserverless_vpc_endpoint.example vpce-8012925589
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aoss:BatchGetVpcEndpoint`
+- `ec2:DescribeVpcEndpoints`
+
+### Write (`apply`)
+
+- `aoss:BatchGetVpcEndpoint`
+- `aoss:CreateVpcEndpoint`
+- `aoss:DeleteVpcEndpoint`
+- `aoss:UpdateVpcEndpoint`
+- `ec2:DescribeVpcEndpoints`

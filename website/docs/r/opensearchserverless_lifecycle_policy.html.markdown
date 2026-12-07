@@ -98,3 +98,18 @@ Using `terraform import`, import OpenSearch Serverless Lifecycle Policy using th
 ```console
 % terraform import aws_opensearchserverless_lifecycle_policy.example example/retention
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aoss:BatchGetLifecyclePolicy`
+
+### Write (`apply`)
+
+- `aoss:BatchGetLifecyclePolicy`
+- `aoss:CreateLifecyclePolicy`
+- `aoss:DeleteLifecyclePolicy`
+- `aoss:UpdateLifecyclePolicy`
