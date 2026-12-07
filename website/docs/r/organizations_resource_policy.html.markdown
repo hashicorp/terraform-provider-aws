@@ -105,3 +105,21 @@ Using `terraform import`, import `aws_organizations_resource_policy` using the r
 ```console
 % terraform import aws_organizations_resource_policy.example rp-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `organizations:DescribeResourcePolicy`
+- `organizations:ListTagsForResource`
+
+### Write (`apply`)
+
+- `organizations:DeleteResourcePolicy`
+- `organizations:DescribeResourcePolicy`
+- `organizations:ListTagsForResource`
+- `organizations:PutResourcePolicy`
+- `organizations:TagResource`
+- `organizations:UntagResource`

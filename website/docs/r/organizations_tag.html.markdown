@@ -65,3 +65,17 @@ Using `terraform import`, import `aws_organizations_tag` using the Organizations
 ```console
 % terraform import aws_organizations_tag.example ou-1234567,ExampleKey
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `organizations:ListTagsForResource`
+
+### Write (`apply`)
+
+- `organizations:ListTagsForResource`
+- `organizations:TagResource`
+- `organizations:UntagResource`

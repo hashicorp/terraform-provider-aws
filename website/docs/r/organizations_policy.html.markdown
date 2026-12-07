@@ -87,3 +87,22 @@ Using `terraform import`, import `aws_organizations_policy` using the policy ID.
 ```console
 % terraform import aws_organizations_policy.example p-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `organizations:DescribePolicy`
+- `organizations:ListTagsForResource`
+
+### Write (`apply`)
+
+- `organizations:CreatePolicy`
+- `organizations:DeletePolicy`
+- `organizations:DescribePolicy`
+- `organizations:ListTagsForResource`
+- `organizations:TagResource`
+- `organizations:UntagResource`
+- `organizations:UpdatePolicy`
