@@ -8,6 +8,7 @@ package permissions
 import (
 	"cmp"
 	"fmt"
+	"log/slog"
 	"maps"
 	"slices"
 	"strings"
@@ -23,34 +24,33 @@ type PermissionStats struct {
 	SDKCalls int // SDK calls processed, counting each occurrence
 	Resolved int // SDK calls mapped to IAM permissions
 
-	Unresolved map[model.UnresolvedReason]int
 	// UnresolvedByPackage counts unresolved SDK calls by AWS SDK for Go v2
-	// package, e.g. "qldb".
-	UnresolvedByPackage map[string]int
+	// package, e.g. "qldb", and reason.
+	UnresolvedByPackage map[string]map[model.UnresolvedReason]int
 }
 
 // GeneratePermissionsMap adds to m the IAM permissions its SDK calls require,
 // using the service references in serviceDataDir, and writes m to outPath.
-func GeneratePermissionsMap(serviceDataDir string, m *model.Map, outPath string) error {
+func GeneratePermissionsMap(serviceDataDir string, m *model.Map, outPath string, logger *slog.Logger) error {
 	start := time.Now()
 	refs, err := serviceref.LoadServiceRefs(serviceDataDir)
 	if err != nil {
 		return err
 	}
 	index := NewOperationIndex(refs)
-	fmt.Printf("#### Indexed %d service references from %s (%s)\n", len(refs), serviceDataDir, since(start))
+	logger.Debug("Indexed service references", "count", len(refs), "path", serviceDataDir, "duration", since(start))
 
 	start = time.Now()
 	stats := AddPermissions(m, index)
-	fmt.Printf("#### Added IAM permissions (%s)\n", since(start))
+	logger.Debug("Added IAM permissions", "duration", since(start))
 
 	start = time.Now()
 	if err := m.Write(outPath); err != nil {
 		return err
 	}
-	fmt.Printf("#### Wrote %s (%s)\n", outPath, since(start))
+	logger.Debug("Wrote permissions map", "path", outPath, "duration", since(start))
 
-	printPermissionStats(stats)
+	logPermissionStats(logger, stats)
 
 	return nil
 }
@@ -59,8 +59,7 @@ func GeneratePermissionsMap(serviceDataDir string, m *model.Map, outPath string)
 // every function reference in m.
 func AddPermissions(m *model.Map, index *OperationIndex) PermissionStats {
 	stats := PermissionStats{
-		Unresolved:          make(map[model.UnresolvedReason]int),
-		UnresolvedByPackage: make(map[string]int),
+		UnresolvedByPackage: make(map[string]map[model.UnresolvedReason]int),
 	}
 
 	for f := range m.FuncRefs() {
@@ -81,9 +80,15 @@ func addPermissions(f *model.FuncRef, index *OperationIndex, stats *PermissionSt
 		callPerms, reason := index.Resolve(call)
 		if reason != "" {
 			f.UnresolvedSDKCalls = append(f.UnresolvedSDKCalls, model.UnresolvedSDKCall{SDKCall: call, Reason: reason})
-			stats.Unresolved[reason]++
 			goSDKPackage, _, _ := strings.Cut(call, ".")
-			stats.UnresolvedByPackage[goSDKPackage]++
+			if stats.UnresolvedByPackage[goSDKPackage] == nil {
+				stats.UnresolvedByPackage[goSDKPackage] = map[model.UnresolvedReason]int{
+					reasonNoIAMActions:           0,
+					reasonOperationNotFound:      0,
+					reasonServiceHasNoOperations: 0,
+				}
+			}
+			stats.UnresolvedByPackage[goSDKPackage][reason]++
 			continue
 		}
 
@@ -95,24 +100,28 @@ func addPermissions(f *model.FuncRef, index *OperationIndex, stats *PermissionSt
 	f.IAMPermissions = slices.Compact(perms)
 }
 
-func printPermissionStats(stats PermissionStats) {
+func logPermissionStats(logger *slog.Logger, stats PermissionStats) {
 	unresolved := stats.SDKCalls - stats.Resolved
-	fmt.Printf("#### Function references: %d, SDK calls: %d, Resolved: %d (%s), Unresolved: %d\n",
-		stats.FuncRefs, stats.SDKCalls, stats.Resolved, percent(stats.Resolved, stats.SDKCalls), unresolved)
+	logger.Debug("Permission statistics", "function_references", stats.FuncRefs, "sdk_calls", stats.SDKCalls,
+		"resolved", stats.Resolved, "resolved_percent", percent(stats.Resolved, stats.SDKCalls), "unresolved", unresolved)
 
-	for _, reason := range slices.Sorted(maps.Keys(stats.Unresolved)) {
-		fmt.Printf("  %-27s %d\n", reason, stats.Unresolved[reason])
+	total := func(pkg string) int {
+		var count int
+		for _, n := range stats.UnresolvedByPackage[pkg] {
+			count += n
+		}
+		return count
 	}
-
-	const top = 10
 	packages := slices.SortedFunc(maps.Keys(stats.UnresolvedByPackage), func(a, b string) int {
-		return cmp.Or(cmp.Compare(stats.UnresolvedByPackage[b], stats.UnresolvedByPackage[a]), cmp.Compare(a, b))
+		return cmp.Or(cmp.Compare(total(b), total(a)), cmp.Compare(a, b))
 	})
-	if len(packages) > 0 {
-		fmt.Printf("#### Unresolved SDK calls by package (top %d of %d)\n", min(top, len(packages)), len(packages))
-	}
-	for _, pkg := range packages[:min(top, len(packages))] {
-		fmt.Printf("  %-27s %d\n", pkg, stats.UnresolvedByPackage[pkg])
+	for _, pkg := range packages {
+		counts := stats.UnresolvedByPackage[pkg]
+		attrs := make([]any, 0, len(counts)*2)
+		for _, reason := range slices.Sorted(maps.Keys(counts)) {
+			attrs = append(attrs, string(reason), counts[reason])
+		}
+		logger.Debug("Unresolved SDK calls in "+pkg, attrs...)
 	}
 }
 

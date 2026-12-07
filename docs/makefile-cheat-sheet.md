@@ -62,7 +62,7 @@ Variables are often defined before the `make` call on the same line, such as `MY
 * `CURDIR` - (Default: Value of `$PWD`) Root path to use for `/.ci/scripts/`.
 * `GO_VER` - (Default: Value in `.go-version` file) Version of Go to use. To use the default version on your system, use `GO_VER=go`.
 * `GOVULNCHECK_ARGS` - (Default: ``) govulncheck arguments.
-* `INJECTR_ARGS` - (Default: _None_) Arguments passed to `injectr`, such as `-all -dry-run`. Use `-all`, `-service`, or `-file` to select docs for insertion.
+* `INJECTR_ARGS` - (Default: _None_) Arguments passed to `injectr`, such as `-all -dry-run -verbose`. Use `-all`, `-service`, or `-file` to select docs for insertion.
 * `K` - (Default: _None_) Name of the service package you want to use, such as `ec2`, `iam`, or `lambda`, limiting Go processing to that package and dependencies. Equivalent to `PKG` variable. Assigns values to `PKG_NAME`, `SVC_DIR`, and `TEST` overridding any values set.
 * `P` - (Default: `20`) Number of concurrent acceptance tests to run. Assigns a value to `ACCTEST_PARALLELISM` overridding any value set.
 * `PKG` - (Default: _None_) Name of the service package you want to use, such as `ec2`, `iam`, or `lambda`, limiting Go processing to that package and dependencies. Equivalent to `K` variable. Assigns values to `PKG_NAME`, `SVC_DIR`, and `TEST` overridding any values set. When neither `PKG` nor `K` is set, `PKG` is auto-detected from `T` (see the `T` variable).

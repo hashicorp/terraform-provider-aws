@@ -5,7 +5,9 @@ package main
 
 import (
 	"flag"
-	"log"
+	"io"
+	"log/slog"
+	"os"
 	"strings"
 
 	"github.com/hashicorp/terraform-provider-aws/tools/injectr/docs"
@@ -15,12 +17,12 @@ import (
 )
 
 func main() {
-	log.SetFlags(0)
 	root := flag.String("root", ".", "path to the root of the terraform-provider-aws repository")
 	serviceRefDir := flag.String("serviceref-dir", "tools/injectr/service-data", "directory to write service reference files to")
 	serviceRefIndexFile := flag.String("serviceref-index-file", "tools/injectr/service-urls-cache.json", "file to write the service name to URL index to")
 	permissionsFile := flag.String("permissions-file", "permissions_map.json", "file to write the permissions map to")
 	skipSync := flag.Bool("skip-sync", false, "use the existing service reference files without checking for updates")
+	verbose := flag.Bool("verbose", false, "show warnings, progress, statistics, and individual documentation changes")
 
 	var insert docs.InsertOptions
 	flag.Var((*stringList)(&insert.Files), "file", "comma-separated documentation files, relative to -root, to add IAM permissions to")
@@ -29,27 +31,51 @@ func main() {
 	flag.BoolVar(&insert.DryRun, "dry-run", false, "report documentation changes without writing them")
 	flag.Parse()
 	insert.Root = *root
+	logger := newLogger(os.Stderr, *verbose)
+	slog.SetDefault(logger)
 
-	m, err := sdkmap.Generate(*root)
+	m, err := sdkmap.Generate(*root, logger)
 	if err != nil {
-		log.Fatal(err)
+		logAndExit(err)
 	}
 
 	if !*skipSync {
-		if err := serviceref.SyncServiceRefs(*serviceRefDir, *serviceRefIndexFile); err != nil {
-			log.Fatal(err)
+		if err := serviceref.SyncServiceRefs(*serviceRefDir, *serviceRefIndexFile, logger); err != nil {
+			logAndExit(err)
 		}
 	}
 
-	if err := permissions.GeneratePermissionsMap(*serviceRefDir, m, *permissionsFile); err != nil {
-		log.Fatal(err)
+	if err := permissions.GeneratePermissionsMap(*serviceRefDir, m, *permissionsFile, logger); err != nil {
+		logAndExit(err)
 	}
 
-	if insert.Enabled() {
-		if err := docs.InsertIAMPermissions(m, insert); err != nil {
-			log.Fatal(err)
+	if insert.Enabled() || insert.DryRun {
+		if err := docs.InsertIAMPermissions(m, insert, logger, os.Stdout); err != nil {
+			logAndExit(err)
 		}
 	}
+}
+
+func logAndExit(err error) {
+	slog.Error(err.Error())
+	os.Exit(1)
+}
+
+func newLogger(out io.Writer, verbose bool) *slog.Logger {
+	level := slog.LevelError
+	if verbose {
+		level = slog.LevelDebug
+	}
+	handler := slog.NewTextHandler(out, &slog.HandlerOptions{
+		Level: level,
+		ReplaceAttr: func(_ []string, attr slog.Attr) slog.Attr {
+			if attr.Key == slog.TimeKey {
+				return slog.Attr{}
+			}
+			return attr
+		},
+	})
+	return slog.New(handler)
 }
 
 // stringList is a flag holding a comma-separated list, e.g. "s3,sqs".

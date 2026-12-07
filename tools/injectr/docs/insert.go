@@ -8,7 +8,9 @@ package docs
 import (
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
+	"log/slog"
 	"maps"
 	"os"
 	"path/filepath"
@@ -51,8 +53,9 @@ const (
 )
 
 // InsertIAMPermissions adds an IAM Permissions section, built from the
-// permissions map m, to the documentation selected by opts.
-func InsertIAMPermissions(m *model.Map, opts InsertOptions) error {
+// permissions map m, to the documentation selected by opts. In a dry run, it
+// writes a summary to out instead of changing documentation files.
+func InsertIAMPermissions(m *model.Map, opts InsertOptions, logger *slog.Logger, out io.Writer) error {
 	docs, err := selectDocs(allDocs(m), opts)
 	if err != nil {
 		return err
@@ -66,7 +69,7 @@ func InsertIAMPermissions(m *model.Map, opts InsertOptions) error {
 		}
 		counts[result]++
 		if result == docInserted || result == docUpdated || result == docRemoved {
-			fmt.Printf("%s %s\n", result, d.path)
+			logger.Debug("Documentation change", "result", result, "path", d.path)
 		}
 	}
 
@@ -74,11 +77,16 @@ func InsertIAMPermissions(m *model.Map, opts InsertOptions) error {
 	for _, result := range slices.Sorted(maps.Keys(counts)) {
 		summary = append(summary, fmt.Sprintf("%s: %d", result, counts[result]))
 	}
-	dryRun := ""
-	if opts.DryRun {
-		dryRun = " (dry run)"
+	if len(summary) == 0 {
+		summary = append(summary, "no documentation selected")
 	}
-	fmt.Printf("#### Docs%s: %s\n", dryRun, strings.Join(summary, ", "))
+	if opts.DryRun {
+		if _, err := fmt.Fprintf(out, "Docs (dry run): %s\n", strings.Join(summary, ", ")); err != nil {
+			return fmt.Errorf("writing dry-run summary: %w", err)
+		}
+	} else {
+		logger.Debug("Docs: " + strings.Join(summary, ", "))
+	}
 
 	return nil
 }
