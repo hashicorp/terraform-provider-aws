@@ -67,3 +67,23 @@ Using `terraform import`, import Athena Capacity Reservation using the `name`. F
 ```console
 % terraform import aws_athena_capacity_reservation.example example-reservation
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `athena:GetCapacityReservation`
+- `athena:ListTagsForResource`
+
+### Write (`apply`)
+
+- `athena:CancelCapacityReservation`
+- `athena:CreateCapacityReservation`
+- `athena:DeleteCapacityReservation`
+- `athena:GetCapacityReservation`
+- `athena:ListTagsForResource`
+- `athena:TagResource`
+- `athena:UntagResource`
+- `athena:UpdateCapacityReservation`

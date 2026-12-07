@@ -74,3 +74,18 @@ Using `terraform import`, import Athena Prepared Statement using the `WORKGROUP-
 ```console
 % terraform import aws_athena_prepared_statement.example 12345abcde/example 
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `athena:GetPreparedStatement`
+
+### Write (`apply`)
+
+- `athena:CreatePreparedStatement`
+- `athena:DeletePreparedStatement`
+- `athena:GetPreparedStatement`
+- `athena:UpdatePreparedStatement`
