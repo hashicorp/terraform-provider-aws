@@ -572,28 +572,36 @@ func flattenProxy(ctx context.Context, out *elbproxy.GetProxyOutput, data *proxy
 		data.Status = fwtypes.StringEnumValue(out.Status.Code)
 	}
 
-	if v := out.NetworkConfiguration; v != nil && v.IpConfiguration != nil && v.IpConfiguration.IpAddressingConfiguration != nil && v.VpcConfiguration != nil {
-		networkConfiguration := networkConfigurationModel{
-			IPv4Addressability: fwtypes.StringEnumValue(v.IpConfiguration.IpAddressingConfiguration.Ipv4Addressability),
-			IPv6Addressability: fwtypes.StringEnumValue(v.IpConfiguration.IpAddressingConfiguration.Ipv6Addressability),
-			VPCID:              fwflex.StringToFramework(ctx, v.VpcConfiguration.VpcId),
-		}
-
-		// The service returns the subnet of each Availability Zone rather than the configured subnet list.
-		var subnetIDs, securityGroupIDs []string
-		for _, az := range v.VpcConfiguration.AvailabilityZones {
-			subnetIDs = append(subnetIDs, aws.ToString(az.SubnetId))
-		}
-		for _, sg := range v.VpcConfiguration.SecurityGroups {
-			securityGroupIDs = append(securityGroupIDs, aws.ToString(sg.SecurityGroupId))
-		}
-		networkConfiguration.SecurityGroupIDs = fwflex.FlattenFrameworkStringValueSetOfString(ctx, securityGroupIDs)
-		networkConfiguration.SubnetIDs = fwflex.FlattenFrameworkStringValueSetOfString(ctx, subnetIDs)
-
-		data.NetworkConfiguration = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &networkConfiguration)
+	if networkConfiguration := flattenProxyNetworkConfiguration(ctx, out.NetworkConfiguration); networkConfiguration != nil {
+		data.NetworkConfiguration = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, networkConfiguration)
 	}
 
 	return diags
+}
+
+func flattenProxyNetworkConfiguration(ctx context.Context, v *awstypes.ProxyNetworkConfiguration) *networkConfigurationModel { // nosemgrep:ci.semgrep.framework.manual-flattener-functions
+	if v == nil || v.IpConfiguration == nil || v.IpConfiguration.IpAddressingConfiguration == nil || v.VpcConfiguration == nil {
+		return nil
+	}
+
+	networkConfiguration := networkConfigurationModel{
+		IPv4Addressability: fwtypes.StringEnumValue(v.IpConfiguration.IpAddressingConfiguration.Ipv4Addressability),
+		IPv6Addressability: fwtypes.StringEnumValue(v.IpConfiguration.IpAddressingConfiguration.Ipv6Addressability),
+		VPCID:              fwflex.StringToFramework(ctx, v.VpcConfiguration.VpcId),
+	}
+
+	// The service returns the subnet of each Availability Zone rather than the configured subnet list.
+	var subnetIDs, securityGroupIDs []string
+	for _, az := range v.VpcConfiguration.AvailabilityZones {
+		subnetIDs = append(subnetIDs, aws.ToString(az.SubnetId))
+	}
+	for _, sg := range v.VpcConfiguration.SecurityGroups {
+		securityGroupIDs = append(securityGroupIDs, aws.ToString(sg.SecurityGroupId))
+	}
+	networkConfiguration.SecurityGroupIDs = fwflex.FlattenFrameworkStringValueSetOfString(ctx, securityGroupIDs)
+	networkConfiguration.SubnetIDs = fwflex.FlattenFrameworkStringValueSetOfString(ctx, subnetIDs)
+
+	return &networkConfiguration
 }
 
 func expandProxyConfiguration(ctx context.Context, v fwtypes.ListNestedObjectValueOf[configurationModel]) (*awstypes.ProxyConfiguration, error) { // nosemgrep:ci.semgrep.framework.manual-expander-functions
