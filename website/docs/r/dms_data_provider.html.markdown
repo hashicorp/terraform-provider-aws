@@ -256,3 +256,23 @@ Using `terraform import`, import a DMS data provider using its full ARN. For exa
 ```console
 % terraform import aws_dms_data_provider.example arn:aws:dms:us-east-1:123456789012:data-provider:EXAMPLEABCDEFGHIJKLMNOPQRS
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dms:ListDataProviders`
+- `dms:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dms:AddTagsToResource`
+- `dms:CreateDataProvider`
+- `dms:DeleteDataProvider`
+- `dms:ListDataProviders`
+- `dms:ListTagsForResource`
+- `dms:RemoveTagsFromResource`
+- `dms:UpdateDataProvider`
+- `iam:PassRole`

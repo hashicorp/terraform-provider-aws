@@ -44,3 +44,12 @@ This data source exports the following attributes in addition to the arguments a
 * `replication_instance_public_ips` - A list of the public IP addresses of the replication instance.
 * `replication_subnet_group_id` - A subnet group to associate with the replication instance.
 * `vpc_security_group_ids` - A set of VPC security group IDs that are used with the replication instance.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `dms:DescribeReplicationInstances`
+- `dms:ListTagsForResource`

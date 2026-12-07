@@ -157,3 +157,23 @@ Using `terraform import`, import a DMS migration project using its full ARN. For
 ```console
 % terraform import aws_dms_migration_project.example arn:aws:dms:us-east-1:123456789012:migration-project:EXAMPLEABCDEFGHIJKLMNOPQRS
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dms:ListMigrationProjects`
+- `dms:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dms:AddTagsToResource`
+- `dms:CreateMigrationProject`
+- `dms:DeleteMigrationProject`
+- `dms:ListMigrationProjects`
+- `dms:ListTagsForResource`
+- `dms:RemoveTagsFromResource`
+- `dms:UpdateMigrationProject`
+- `iam:PassRole`
