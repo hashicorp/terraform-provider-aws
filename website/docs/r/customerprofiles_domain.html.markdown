@@ -203,3 +203,22 @@ Using `terraform import`, import Amazon Customer Profiles Domain using the resou
 ```console
 % terraform import aws_customerprofiles_domain.example e6f777be-22d0-4b40-b307-5d2720ef16b2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `profile:GetDomain`
+- `profile:ListTagsForResource`
+
+### Write (`apply`)
+
+- `profile:CreateDomain`
+- `profile:DeleteDomain`
+- `profile:GetDomain`
+- `profile:ListTagsForResource`
+- `profile:TagResource`
+- `profile:UntagResource`
+- `profile:UpdateDomain`
