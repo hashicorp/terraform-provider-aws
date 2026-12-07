@@ -229,3 +229,22 @@ Using `terraform import`, import CodeGuru Profiler Profiling Group using the `ar
 ```console
 % terraform import aws_ssmcontacts_rotation.example arn:aws:ssm-contacts:us-east-1:012345678910:rotation/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm-contacts:GetRotation`
+- `ssm-contacts:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ssm-contacts:CreateRotation`
+- `ssm-contacts:DeleteRotation`
+- `ssm-contacts:GetRotation`
+- `ssm-contacts:ListTagsForResource`
+- `ssm-contacts:TagResource`
+- `ssm-contacts:UntagResource`
+- `ssm-contacts:UpdateRotation`
