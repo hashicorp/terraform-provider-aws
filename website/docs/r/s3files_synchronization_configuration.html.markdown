@@ -97,3 +97,17 @@ Using `terraform import`, import S3 Files Synchronization using `file_system_id`
 ```console
 % terraform import aws_s3files_synchronization_configuration.example fs-1234567890abcdef0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3files:GetSynchronizationConfiguration`
+
+### Write (`apply`)
+
+- `s3files:GetFileSystem`
+- `s3files:GetSynchronizationConfiguration`
+- `s3files:PutSynchronizationConfiguration`

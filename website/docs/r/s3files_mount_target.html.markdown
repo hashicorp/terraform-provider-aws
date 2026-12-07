@@ -96,3 +96,18 @@ Using `terraform import`, import S3 Files Mount Target using `id`. For example:
 ```console
 % terraform import aws_s3files_mount_target.example fsmt-1234567890abcdef0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3files:GetMountTarget`
+
+### Write (`apply`)
+
+- `s3files:CreateMountTarget`
+- `s3files:DeleteMountTarget`
+- `s3files:GetMountTarget`
+- `s3files:UpdateMountTarget`

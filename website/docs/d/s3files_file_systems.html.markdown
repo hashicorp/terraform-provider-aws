@@ -41,3 +41,11 @@ This data source exports the following attributes in addition to the arguments a
 * `status` - File system status.
 * `status_message` - Status message.
 * `tags` - Map of tags assigned to the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `s3files:ListFileSystems`
