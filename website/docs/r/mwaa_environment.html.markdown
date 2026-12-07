@@ -228,3 +228,21 @@ Using `terraform import`, import MWAA Environment using `Name`. For example:
 ```console
 % terraform import aws_mwaa_environment.example MyAirflowEnvironment
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `airflow:GetEnvironment`
+
+### Write (`apply`)
+
+- `airflow:CreateEnvironment`
+- `airflow:DeleteEnvironment`
+- `airflow:GetEnvironment`
+- `airflow:TagResource`
+- `airflow:UntagResource`
+- `airflow:UpdateEnvironment`
+- `iam:PassRole`
