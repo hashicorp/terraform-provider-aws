@@ -1989,7 +1989,7 @@ func flattenStageDeclarations(d *schema.ResourceData, apiObjects []types.StageDe
 	return tfList
 }
 
-func flattenActionDeclaration(d *schema.ResourceData, i, j int, apiObject types.ActionDeclaration) map[string]any {
+func flattenActionDeclaration(d *schema.ResourceData, i, j int, apiObject *types.ActionDeclaration) map[string]any {
 	var actionProvider string
 	tfMap := map[string]any{}
 
@@ -2081,8 +2081,8 @@ func flattenActionDeclarations(d *schema.ResourceData, i int, apiObjects []types
 
 	var tfList []any
 
-	for j, apiObject := range apiObjects {
-		tfList = append(tfList, flattenActionDeclaration(d, i, j, apiObject))
+	for j := range apiObjects {
+		tfList = append(tfList, flattenActionDeclaration(d, i, j, &apiObjects[j]))
 	}
 
 	return tfList
