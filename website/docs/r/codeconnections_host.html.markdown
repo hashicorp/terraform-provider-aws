@@ -94,3 +94,31 @@ Using `terraform import`, import CodeConnections Host using the ARN. For example
 ```console
 % terraform import aws_codeconnections_host.example-host arn:aws:codeconnections:us-west-1:0123456789:host/79d4d357-a2ee-41e4-b350-2fe39ae59448
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codeconnections:GetHost`
+- `codeconnections:ListTagsForResource`
+- `codestar-connections:GetHost`
+- `codestar-connections:ListTagsForResource`
+
+### Write (`apply`)
+
+- `codeconnections:CreateHost`
+- `codeconnections:DeleteHost`
+- `codeconnections:GetHost`
+- `codeconnections:ListTagsForResource`
+- `codeconnections:TagResource`
+- `codeconnections:UntagResource`
+- `codeconnections:UpdateHost`
+- `codestar-connections:CreateHost`
+- `codestar-connections:DeleteHost`
+- `codestar-connections:GetHost`
+- `codestar-connections:ListTagsForResource`
+- `codestar-connections:TagResource`
+- `codestar-connections:UntagResource`
+- `codestar-connections:UpdateHost`
