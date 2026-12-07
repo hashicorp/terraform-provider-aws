@@ -10,7 +10,7 @@ description: |-
 
 Manages an AWS Security Agent Target Domain. A target domain is a web domain registered for penetration testing. The domain must be verified before it can be used in a penetration test.
 
-This resource does not verify the domain. It exports the verification details so that you can create the DNS record or serve the HTTP route that proves ownership. Verification is then performed by AWS Security Agent, for example from the console or with the `VerifyTargetDomain` API.
+This resource does not verify the domain. It exports the verification challenge so that you can create the DNS record or serve the HTTP route that proves ownership. Verification is then performed by AWS Security Agent, for example from the console or with the `VerifyTargetDomain` API.
 
 ## Example Usage
 
@@ -37,24 +37,21 @@ resource "aws_route53_zone" "example" {
 
 resource "aws_route53_record" "verification" {
   zone_id = aws_route53_zone.example.zone_id
-  name    = aws_securityagent_target_domain.example.verification_details[0].dns_txt[0].dns_record_name
-  type    = aws_securityagent_target_domain.example.verification_details[0].dns_txt[0].dns_record_type
+  name    = aws_securityagent_target_domain.example.dns_txt_record_name
+  type    = "TXT"
   ttl     = 300
-  records = [aws_securityagent_target_domain.example.verification_details[0].dns_txt[0].token]
+  records = [aws_securityagent_target_domain.example.dns_txt_token]
 }
 ```
 
 ## Argument Reference
 
-The following arguments are required:
+This resource supports the following arguments:
 
-* `domain_name` - (Required) Domain name to register as a target domain. Forces new resource.
-* `verification_method` - (Required) Method used to verify ownership of the domain. Valid values are `DNS_TXT`, `HTTP_ROUTE`, and `PRIVATE_VPC`. `PRIVATE_VPC` returns no verification details.
-
-The following arguments are optional:
-
+* `domain_name` - (Required, Forces new resource) Domain name to register as a target domain.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `tags` - (Optional) Map of tags assigned to the resource. If configured with a provider [`default_tags` configuration block](/docs/providers/aws/index.html#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
+* `verification_method` - (Required) Method used to verify ownership of the domain. Valid values are `DNS_TXT`, `HTTP_ROUTE`, and `PRIVATE_VPC`. `PRIVATE_VPC` returns no verification details.
 
 ## Attribute Reference
 
@@ -62,28 +59,15 @@ This resource exports the following attributes in addition to the arguments abov
 
 * `arn` - ARN of the target domain.
 * `created_at` - Date and time the target domain was created, in RFC 3339 format.
+* `dns_txt_record_name` - Name of the DNS TXT record to create. The record type is always `TXT`. Populated when `verification_method` is `DNS_TXT`, otherwise null.
+* `dns_txt_token` - Verification token to use as the value of the DNS TXT record. Populated when `verification_method` is `DNS_TXT`, otherwise null. The token is a public ownership challenge, not a secret.
+* `http_route_path` - Path at which the verification token must be served. Populated when `verification_method` is `HTTP_ROUTE`, otherwise null.
+* `http_route_token` - Verification token to serve at `http_route_path`. Populated when `verification_method` is `HTTP_ROUTE`, otherwise null. The token is a public ownership challenge, not a secret.
 * `tags_all` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
 * `target_domain_id` - Unique identifier of the target domain.
-* `verification_details` - Details needed to verify ownership of the domain. See [`verification_details`](#verification_details) below.
 * `verification_status` - Current verification status of the target domain. Valid values are `PENDING`, `VERIFIED`, `FAILED`, and `UNREACHABLE`.
 * `verification_status_reason` - Reason for the current verification status.
 * `verified_at` - Date and time the target domain was verified, in RFC 3339 format.
-
-### `verification_details`
-
-* `dns_txt` - DNS TXT verification details. Populated when `verification_method` is `DNS_TXT`. See [`dns_txt`](#dns_txt) below.
-* `http_route` - HTTP route verification details. Populated when `verification_method` is `HTTP_ROUTE`. See [`http_route`](#http_route) below.
-
-### `dns_txt`
-
-* `dns_record_name` - Name of the DNS record to create.
-* `dns_record_type` - Type of the DNS record to create. Currently only `TXT` is supported.
-* `token` - Verification token to use as the value of the DNS record.
-
-### `http_route`
-
-* `route_path` - Path at which the verification token must be served.
-* `token` - Verification token to serve at `route_path`.
 
 ## Import
 
