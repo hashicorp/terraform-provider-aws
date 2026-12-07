@@ -65,3 +65,16 @@ Using `terraform import`, import the Primary Contact using the `account_id`. For
 ```console
 % terraform import aws_account_primary_contact.test 1234567890
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `account:GetContactInformation`
+
+### Write (`apply`)
+
+- `account:GetContactInformation`
+- `account:PutContactInformation`
