@@ -12,7 +12,6 @@ import (
 	"slices"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/redshiftserverless"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/redshiftserverless/types"
@@ -25,6 +24,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -185,7 +185,7 @@ func resourceWorkgroup() *schema.Resource {
 					Computed: true,
 					ValidateFunc: validation.All(
 						validation.StringLenBetween(1, 256),
-						validation.StringMatch(regexache.MustCompile(`^[a-zA-Z0-9_]+$`), "must be alphanumeric or underscore"),
+						lazyvalidation.StringMatch(`^[a-zA-Z0-9_]+$`, "must be alphanumeric or underscore"),
 					),
 				},
 				"workgroup_id": {
@@ -198,7 +198,7 @@ func resourceWorkgroup() *schema.Resource {
 					ForceNew: true,
 				},
 				names.AttrTags:    tftags.TagsSchema(),
-				names.AttrTagsAll: tftags.TagsSchemaComputed(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
 			}
 		},
 	}
@@ -324,6 +324,13 @@ func resourceWorkgroupRead(ctx context.Context, d *schema.ResourceData, meta any
 func resourceWorkgroupUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).RedshiftServerlessClient(ctx)
+
+	if d.HasChange("price_performance_target") && d.Get("base_capacity").(int) == 0 {
+		pricePerformanceTarget := expandPerformanceTarget(d.Get("price_performance_target").([]any))
+		if pricePerformanceTarget != nil && pricePerformanceTarget.Status == awstypes.PerformanceTargetStatusDisabled {
+			return sdkdiag.AppendErrorf(diags, "base_capacity must be set when disabling price_performance_target")
+		}
+	}
 
 	updateOps := prepareCapacityUpdates(d)
 
@@ -825,8 +832,10 @@ func flattenConfigParametersForState(isImport bool, apiObjects []awstypes.Config
 
 	var tfList []any
 
+	configuredKeys := configuredConfigParameterKeysFromSet(d.Get("config_parameter"))
+
 	// TODO: Quick and dirty, needs better logic
-	if isImport {
+	if isImport || len(configuredKeys) == 0 {
 		for _, apiObject := range apiObjects {
 			if apiObject.ParameterKey == nil {
 				continue
@@ -838,7 +847,6 @@ func flattenConfigParametersForState(isImport bool, apiObjects []awstypes.Config
 		return tfList
 	}
 
-	configuredKeys := configuredConfigParameterKeysFromSet(d.Get("config_parameter"))
 	for _, apiObject := range apiObjects {
 		if apiObject.ParameterKey == nil {
 			continue
