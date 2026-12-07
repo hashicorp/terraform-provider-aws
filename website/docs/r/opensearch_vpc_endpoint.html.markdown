@@ -75,3 +75,18 @@ Using `terraform import`, import OpenSearch VPC endpoints using the `id`. For ex
 ```console
 % terraform import aws_opensearch_vpc_endpoint.example endpoint-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `es:DescribeVpcEndpoints`
+
+### Write (`apply`)
+
+- `es:CreateVpcEndpoint`
+- `es:DeleteVpcEndpoint`
+- `es:DescribeVpcEndpoints`
+- `es:UpdateVpcEndpoint`

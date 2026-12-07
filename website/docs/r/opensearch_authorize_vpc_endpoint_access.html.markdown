@@ -58,3 +58,17 @@ Using `terraform import`, import OpenSearch Authorize VPC Endpoint Access using 
 ```console
 % terraform import aws_opensearch_authorize_vpc_endpoint_access.example authorize_vpc_endpoint_access-id-12345678,123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `es:ListVpcEndpointAccess`
+
+### Write (`apply`)
+
+- `es:AuthorizeVpcEndpointAccess`
+- `es:ListVpcEndpointAccess`
+- `es:RevokeVpcEndpointAccess`

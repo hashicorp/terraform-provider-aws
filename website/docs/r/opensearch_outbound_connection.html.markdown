@@ -101,3 +101,25 @@ Using `terraform import`, import AWS Opensearch Outbound Connections using the O
 ```console
 % terraform import aws_opensearch_outbound_connection.foo connection-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `es:DescribeOutboundConnections`
+- `es:DescribeOutboundCrossClusterSearchConnections`
+
+### Write (`apply`)
+
+- `es:AcceptInboundConnection`
+- `es:AcceptInboundCrossClusterSearchConnection`
+- `es:CreateOutboundConnection`
+- `es:CreateOutboundCrossClusterSearchConnection`
+- `es:DeleteOutboundConnection`
+- `es:DeleteOutboundCrossClusterSearchConnection`
+- `es:DescribeInboundConnections`
+- `es:DescribeInboundCrossClusterSearchConnections`
+- `es:DescribeOutboundConnections`
+- `es:DescribeOutboundCrossClusterSearchConnections`
