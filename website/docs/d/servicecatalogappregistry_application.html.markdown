@@ -36,3 +36,12 @@ This data source exports the following attributes in addition to the arguments a
 * `description` - Description of the application.
 * `name` - Name of the application.
 * `tags` - A map of tags assigned to the Application. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `servicecatalog:GetApplication`
+- `servicecatalog:ListTagsForResource`
