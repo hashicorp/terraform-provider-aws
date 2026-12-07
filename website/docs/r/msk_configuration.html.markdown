@@ -57,3 +57,20 @@ Using `terraform import`, import MSK configurations using the configuration ARN.
 ```console
 % terraform import aws_msk_configuration.example arn:aws:kafka:us-west-2:123456789012:configuration/example/279c0212-d057-4dba-9aa9-1c4e5a25bfc7-3
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kafka:DescribeConfiguration`
+- `kafka:DescribeConfigurationRevision`
+
+### Write (`apply`)
+
+- `kafka:CreateConfiguration`
+- `kafka:DeleteConfiguration`
+- `kafka:DescribeConfiguration`
+- `kafka:DescribeConfigurationRevision`
+- `kafka:UpdateConfiguration`

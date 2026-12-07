@@ -94,3 +94,12 @@ This data source exports the following attributes in addition to the arguments a
 
 * `enabled` - Whether provisioned throughput is enabled.
 * `volume_throughput` - Throughput value of the EBS volumes for the data drive on each kafka broker node in MiB per second.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kafka:GetBootstrapBrokers`
+- `kafka:ListClusters`
