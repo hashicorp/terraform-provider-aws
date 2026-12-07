@@ -56,3 +56,16 @@ Using `terraform import`, import  Route 53 Resolver DNSSEC configs using the Rou
 ```console
 % terraform import aws_route53_resolver_dnssec_config.example rdsc-be1866ecc1683e95
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53resolver:ListResolverDnssecConfigs`
+
+### Write (`apply`)
+
+- `route53resolver:ListResolverDnssecConfigs`
+- `route53resolver:UpdateResolverDnssecConfig`

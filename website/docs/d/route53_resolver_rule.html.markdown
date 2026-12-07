@@ -50,3 +50,13 @@ Values are `NOT_SHARED`, `SHARED_BY_ME` or `SHARED_WITH_ME`
 * `ipv6` - IPv6 address that you want to forward DNS queries to.
 * `port` - Port at the IP address that you want to forward DNS queries to.
 * `protocol` - Protocol for the target IP address. Valid values are `Do53` (DNS over port 53), `DoH` (DNS over HTTPS), and `DoH-FIPS` (DNS over HTTPS with FIPS).
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `route53resolver:GetResolverRule`
+- `route53resolver:ListResolverRules`
+- `route53resolver:ListTagsForResource`

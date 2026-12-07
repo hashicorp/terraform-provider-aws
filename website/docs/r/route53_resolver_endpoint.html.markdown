@@ -98,3 +98,26 @@ Using `terraform import`, import  Route 53 Resolver endpoints using the Route 53
 ```console
 % terraform import aws_route53_resolver_endpoint.foo rslvr-in-abcdef01234567890
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53resolver:GetResolverEndpoint`
+- `route53resolver:ListResolverEndpointIpAddresses`
+- `route53resolver:ListTagsForResource`
+
+### Write (`apply`)
+
+- `route53resolver:AssociateResolverEndpointIpAddress`
+- `route53resolver:CreateResolverEndpoint`
+- `route53resolver:DeleteResolverEndpoint`
+- `route53resolver:DisassociateResolverEndpointIpAddress`
+- `route53resolver:GetResolverEndpoint`
+- `route53resolver:ListResolverEndpointIpAddresses`
+- `route53resolver:ListTagsForResource`
+- `route53resolver:TagResource`
+- `route53resolver:UntagResource`
+- `route53resolver:UpdateResolverEndpoint`
