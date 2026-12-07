@@ -110,3 +110,21 @@ Using `terraform import`, import Direct Connect hosted private virtual interface
 ```console
 % terraform import aws_dx_hosted_private_virtual_interface_accepter.test dxvif-33cc44dd
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `directconnect:DescribeTags`
+- `directconnect:DescribeVirtualInterfaces`
+
+### Write (`apply`)
+
+- `directconnect:ConfirmPrivateVirtualInterface`
+- `directconnect:DescribeTags`
+- `directconnect:DescribeVirtualInterfaces`
+- `directconnect:TagResource`
+- `directconnect:UntagResource`
+- `directconnect:UpdateVirtualInterfaceAttributes`

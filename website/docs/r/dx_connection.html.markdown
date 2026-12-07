@@ -117,3 +117,22 @@ Using `terraform import`, import Direct Connect connections using the connection
 ```console
 % terraform import aws_dx_connection.test_connection dxcon-ffre0ec3
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `directconnect:DescribeConnections`
+- `directconnect:DescribeTags`
+
+### Write (`apply`)
+
+- `directconnect:CreateConnection`
+- `directconnect:DeleteConnection`
+- `directconnect:DescribeConnections`
+- `directconnect:DescribeTags`
+- `directconnect:TagResource`
+- `directconnect:UntagResource`
+- `directconnect:UpdateConnection`

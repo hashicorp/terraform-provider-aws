@@ -107,3 +107,17 @@ This resource exports the following attributes in addition to the arguments abov
 * `id` - ID of the MAC Security (MACSec) secret key resource.
 * `start_on` - The date in UTC format that the MAC Security (MACsec) secret key takes effect.
 * `state` -  The state of the MAC Security (MACsec) secret key. The possible values are: associating, associated, disassociating, disassociated. See [MacSecKey](https://docs.aws.amazon.com/directconnect/latest/APIReference/API_MacSecKey.html#DX-Type-MacSecKey-state) for descriptions of each state.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `directconnect:DescribeConnections`
+
+### Write (`apply`)
+
+- `directconnect:AssociateMacSecKey`
+- `directconnect:DescribeConnections`
+- `directconnect:DisassociateMacSecKey`

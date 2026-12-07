@@ -78,3 +78,19 @@ Using a proposal ID, Direct Connect Gateway ID and associated gateway ID separat
 
 The latter case is useful when a previous proposal has been accepted and deleted by AWS.
 The `aws_dx_gateway_association_proposal` resource will then represent a pseudo-proposal for the same Direct Connect Gateway and associated gateway. If no previous proposal is available, use a tool like [`uuidgen`](http://manpages.ubuntu.com/manpages/bionic/man1/uuidgen.1.html) to generate a new random pseudo-proposal ID.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `directconnect:DescribeDirectConnectGatewayAssociationProposals`
+- `directconnect:DescribeDirectConnectGatewayAssociations`
+
+### Write (`apply`)
+
+- `directconnect:CreateDirectConnectGatewayAssociationProposal`
+- `directconnect:DeleteDirectConnectGatewayAssociationProposal`
+- `directconnect:DescribeDirectConnectGatewayAssociationProposals`
+- `directconnect:DescribeDirectConnectGatewayAssociations`

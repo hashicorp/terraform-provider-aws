@@ -36,3 +36,11 @@ This data source exports the following attributes in addition to the arguments a
 * `available_port_speeds` - The available port speeds for the location.
 * `available_providers` - Names of the service providers for the location.
 * `location_name` - Name of the location. This includes the name of the colocation partner and the physical site of the building.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `directconnect:DescribeLocations`

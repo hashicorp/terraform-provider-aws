@@ -48,3 +48,18 @@ This resource exports the following attributes in addition to the arguments abov
 * `provider_name` - The name of the service provider associated with the connection.
 * `region` - (**Deprecated**) The AWS Region where the connection is located. Use `connection_region` instead.
 * `state` - The state of the connection. Possible values include: ordering, requested, pending, available, down, deleting, deleted, rejected, unknown. See [AllocateHostedConnection](https://docs.aws.amazon.com/directconnect/latest/APIReference/API_AllocateHostedConnection.html) for a description of each connection state.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `directconnect:DescribeHostedConnections`
+
+### Write (`apply`)
+
+- `directconnect:AllocateHostedConnection`
+- `directconnect:DeleteConnection`
+- `directconnect:DescribeHostedConnections`
+- `directconnect:TagResource`
