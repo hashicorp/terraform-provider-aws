@@ -31,3 +31,11 @@ This data source does not support any arguments.
 This data source exports the following attributes in addition to the arguments above:
 
 * `ids` - A list of all the Route53 Hosted Zone IDs found.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `route53:ListHostedZones`

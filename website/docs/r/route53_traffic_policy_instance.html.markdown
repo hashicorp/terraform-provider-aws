@@ -55,3 +55,18 @@ Using `terraform import`, import Route53 traffic policy instance using its ID. F
 ```console
 % terraform import aws_route53_traffic_policy_instance.test df579d9a-6396-410e-ac22-e7ad60cf9e7e
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53:GetTrafficPolicyInstance`
+
+### Write (`apply`)
+
+- `route53:CreateTrafficPolicyInstance`
+- `route53:DeleteTrafficPolicyInstance`
+- `route53:GetTrafficPolicyInstance`
+- `route53:UpdateTrafficPolicyInstance`

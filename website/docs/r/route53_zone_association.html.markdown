@@ -138,3 +138,18 @@ The VPC is _not_ in the same region where you have configured the Terraform AWS 
 ```console
 % terraform import aws_route53_zone_association.example Z123456ABCDEFG:vpc-12345678:us-east-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53:ListHostedZonesByVPC`
+
+### Write (`apply`)
+
+- `route53:AssociateVPCWithHostedZone`
+- `route53:DisassociateVPCFromHostedZone`
+- `route53:GetChange`
+- `route53:ListHostedZonesByVPC`
