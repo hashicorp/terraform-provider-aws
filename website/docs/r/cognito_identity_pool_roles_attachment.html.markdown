@@ -139,3 +139,17 @@ Using `terraform import`, import Cognito Identity Pool Roles Attachment using th
 ```console
 % terraform import aws_cognito_identity_pool_roles_attachment.example us-west-2:b64805ad-cb56-40ba-9ffc-f5d8207e6d42
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cognito-identity:GetIdentityPoolRoles`
+
+### Write (`apply`)
+
+- `cognito-identity:GetIdentityPoolRoles`
+- `cognito-identity:SetIdentityPoolRoles`
+- `iam:PassRole`

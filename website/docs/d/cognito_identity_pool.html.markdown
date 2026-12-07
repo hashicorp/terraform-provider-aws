@@ -41,3 +41,13 @@ This data source exports the following attributes in addition to the arguments a
 * `saml_provider_arns` - Array of ARNs of the SAML provider for your identity.
 * `supported_login_providers` - Key-Value pairs mapping provider names to provider app IDs.
 * `tags` - A map of tags to assigned to the Identity Pool.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `cognito-identity:DescribeIdentityPool`
+- `cognito-identity:ListIdentityPools`
+- `cognito-identity:ListTagsForResource`
