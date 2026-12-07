@@ -86,3 +86,24 @@ Using `terraform import`, import Backup vault using the `name`. For example:
 ```console
 % terraform import aws_backup_vault.test-vault TestVault
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `backup:DescribeBackupVault`
+- `backup:ListTags`
+
+### Write (`apply`)
+
+- `backup:CreateBackupVault`
+- `backup:DeleteBackupVault`
+- `backup:DeleteRecoveryPoint`
+- `backup:DescribeBackupVault`
+- `backup:DescribeRecoveryPoint`
+- `backup:ListRecoveryPointsByBackupVault`
+- `backup:ListTags`
+- `backup:TagResource`
+- `backup:UntagResource`

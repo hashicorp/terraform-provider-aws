@@ -60,3 +60,12 @@ This data source exports the following attributes in addition to the arguments a
 * `compliance_resource_ids` - ID of the only AWS resource that you want your control scope to contain.
 * `compliance_resource_types` - Whether the control scope includes one or more types of resources, such as EFS or RDS.
 * `tags` - Tag key-value pair applied to those AWS resources that you want to trigger an evaluation for a rule. A maximum of one key-value pair can be provided.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `backup:DescribeFramework`
+- `backup:ListTags`

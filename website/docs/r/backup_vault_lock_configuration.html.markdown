@@ -53,3 +53,17 @@ Using `terraform import`, import Backup vault lock configuration using the `name
 ```console
 % terraform import aws_backup_vault_lock_configuration.test TestVault
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `backup:DescribeBackupVault`
+
+### Write (`apply`)
+
+- `backup:DeleteBackupVaultLockConfiguration`
+- `backup:DescribeBackupVault`
+- `backup:PutBackupVaultLockConfiguration`

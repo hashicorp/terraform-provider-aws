@@ -234,3 +234,18 @@ Using `terraform import`, import Backup selection using the `plan_id` and `id` s
 ```console
 % terraform import aws_backup_selection.example abcd1234|efgh5678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `backup:GetBackupSelection`
+
+### Write (`apply`)
+
+- `backup:CreateBackupSelection`
+- `backup:DeleteBackupSelection`
+- `backup:GetBackupSelection`
+- `iam:PassRole`
