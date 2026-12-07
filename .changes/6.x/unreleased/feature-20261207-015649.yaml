@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-07T01:56:49.849969+01:00
+custom:
+    Name: aws_elbproxy_proxy
+    NewType: New List Resource
+    PullRequest: ""
