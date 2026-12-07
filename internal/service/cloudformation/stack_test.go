@@ -205,6 +205,29 @@ func TestAccCloudFormationStack_deleteFailsWithTerminationProtection(t *testing.
 		}
 	}
 
+		if _, err := conn.UpdateTerminationProtection(ctx, &input); err != nil {
+			t.Fatalf("setting termination protection to %t on CloudFormation Stack (%s): %s", enabled, rName, err)
+		}
+	}
+
+	// If a step fails before protection is turned off, the stack would be left
+	// behind with termination protection enabled.
+	t.Cleanup(func() {
+		if stack.StackId == nil {
+			return
+		}
+
+		ctx := context.WithoutCancel(ctx)
+		conn := acctest.ProviderMeta(ctx, t).CloudFormationClient(ctx)
+		_, _ = conn.UpdateTerminationProtection(ctx, &cloudformation.UpdateTerminationProtectionInput{
+			EnableTerminationProtection: aws.Bool(false),
+			StackName:                   stack.StackId,
+		})
+		_, _ = conn.DeleteStack(ctx, &cloudformation.DeleteStackInput{
+			StackName: stack.StackId,
+		})
+	})
+
 	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.CloudFormationServiceID),
