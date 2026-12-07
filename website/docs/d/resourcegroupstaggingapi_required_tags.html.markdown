@@ -35,3 +35,11 @@ This data source exports the following attributes in addition to the arguments a
 * `cloud_formation_resource_types` - CloudFormation resource types assigned the required tag keys.
 * `reporting_tag_keys` - Tag keys marked as required in the `report_required_tag_for` block of the effective tag policy.
 * `resource_type` - Resource type for the required tag keys.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `tag:ListRequiredTags`

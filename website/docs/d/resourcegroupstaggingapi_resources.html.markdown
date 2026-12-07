@@ -69,3 +69,11 @@ This data source exports the following attributes in addition to the arguments a
         * `non_compliant_keys ` - Set of non-compliant tag keys.
     * `resource_arn` - ARN of the resource.
     * `tags` - Map of tags assigned to the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `tag:GetResources`
