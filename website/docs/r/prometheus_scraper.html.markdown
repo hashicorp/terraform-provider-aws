@@ -436,3 +436,23 @@ For example:
 ```console
 % terraform import aws_prometheus_scraper.example s-b6f487db-4761-4930-9215-e9d588a7efe2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aps:DescribeScraper`
+- `aps:ListTagsForResource`
+
+### Write (`apply`)
+
+- `aps:CreateScraper`
+- `aps:DeleteScraper`
+- `aps:DescribeScraper`
+- `aps:ListTagsForResource`
+- `aps:TagResource`
+- `aps:UntagResource`
+- `aps:UpdateScraper`
+- `iam:PassRole`

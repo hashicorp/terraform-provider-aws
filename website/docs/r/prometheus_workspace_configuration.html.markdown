@@ -128,3 +128,16 @@ Using `terraform import`, import AMP (Managed Prometheus) Workspace Configuratio
 ```console
 % terraform import aws_prometheus_workspace_configuration.example ws-12345678-abcd-1234-abcd-123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aps:DescribeWorkspaceConfiguration`
+
+### Write (`apply`)
+
+- `aps:DescribeWorkspaceConfiguration`
+- `aps:UpdateWorkspaceConfiguration`
