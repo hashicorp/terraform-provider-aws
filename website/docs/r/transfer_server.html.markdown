@@ -226,3 +226,31 @@ Using `terraform import`, import Transfer Servers using the server `id`. For exa
 ```
 
 Certain resource arguments, such as `host_key`, cannot be read via the API and imported into Terraform. Terraform will display a difference for these arguments the first run after import if declared in the Terraform configuration for an imported resource.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVpcEndpoints`
+- `transfer:DescribeServer`
+- `transfer:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ec2:DescribeVpcEndpoints`
+- `ec2:ModifyVpcEndpoint`
+- `iam:PassRole`
+- `transfer:CreateServer`
+- `transfer:DeleteServer`
+- `transfer:DeleteUser`
+- `transfer:DescribeServer`
+- `transfer:DescribeUser`
+- `transfer:ListTagsForResource`
+- `transfer:ListUsers`
+- `transfer:StartServer`
+- `transfer:StopServer`
+- `transfer:TagResource`
+- `transfer:UntagResource`
+- `transfer:UpdateServer`

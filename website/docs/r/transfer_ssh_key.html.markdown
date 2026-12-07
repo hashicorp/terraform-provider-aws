@@ -107,3 +107,17 @@ Using `terraform import`, import Transfer SSH Public Key using the `server_id` a
 ```console
 % terraform import aws_transfer_ssh_key.bar s-12345678/test-username/key-12345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `transfer:DescribeUser`
+
+### Write (`apply`)
+
+- `transfer:DeleteSshPublicKey`
+- `transfer:DescribeUser`
+- `transfer:ImportSshPublicKey`

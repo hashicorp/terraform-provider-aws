@@ -132,3 +132,23 @@ Using `terraform import`, import Transfer AS2 Connector using the `connector_id`
 ```console
 % terraform import aws_transfer_connector.example c-4221a88afd5f4362a
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `transfer:DescribeConnector`
+- `transfer:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `transfer:CreateConnector`
+- `transfer:DeleteConnector`
+- `transfer:DescribeConnector`
+- `transfer:ListTagsForResource`
+- `transfer:TagResource`
+- `transfer:UntagResource`
+- `transfer:UpdateConnector`

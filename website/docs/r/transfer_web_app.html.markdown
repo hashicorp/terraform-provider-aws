@@ -167,3 +167,25 @@ Using `terraform import`, import Transfer Family Web App using the `web_app_id`.
 ```console
 % terraform import aws_transfer_web_app.example web_app-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVpcEndpoints`
+- `transfer:DescribeWebApp`
+- `transfer:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ec2:DescribeVpcEndpoints`
+- `iam:PassRole`
+- `transfer:CreateWebApp`
+- `transfer:DeleteWebApp`
+- `transfer:DescribeWebApp`
+- `transfer:ListTagsForResource`
+- `transfer:TagResource`
+- `transfer:UntagResource`
+- `transfer:UpdateWebApp`
