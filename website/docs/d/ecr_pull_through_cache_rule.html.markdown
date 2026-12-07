@@ -35,3 +35,11 @@ This data source exports the following attributes in addition to the arguments a
 - `registry_id` - The registry ID where the repository was created.
 - `upstream_registry_url` - The registry URL of the upstream registry to use as the source.
 - `upstream_repository_prefix` - The upstream repository prefix associated with the pull through cache rule.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ecr:DescribePullThroughCacheRules`

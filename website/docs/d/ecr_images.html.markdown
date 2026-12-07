@@ -41,3 +41,11 @@ This data source exports the following attributes in addition to the arguments a
 * `image_ids` - List of image objects containing image digest and tags. Each object has the following attributes:
     * `image_digest` - The sha256 digest of the image manifest.
     * `image_tag` - The tag associated with the image.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ecr:ListImages`
