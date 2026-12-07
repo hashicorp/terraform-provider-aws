@@ -88,6 +88,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/service/elasticbeanstalk"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/elasticsearch"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/elb"
+	"github.com/hashicorp/terraform-provider-aws/internal/service/elbproxy"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/elbv2"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/emr"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/emrcontainers"
@@ -297,6 +298,7 @@ func registerSweepers() {
 	elasticbeanstalk.RegisterSweepers()
 	elasticsearch.RegisterSweepers()
 	elb.RegisterSweepers()
+	elbproxy.RegisterSweepers()
 	elbv2.RegisterSweepers()
 	emr.RegisterSweepers()
 	emrcontainers.RegisterSweepers()
