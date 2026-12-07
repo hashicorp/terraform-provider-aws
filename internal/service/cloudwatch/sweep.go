@@ -62,7 +62,8 @@ func sweepCompositeAlarms(region string) error {
 			return smarterr.NewError(err)
 		}
 
-		for _, v := range page.CompositeAlarms {
+		for i := range page.CompositeAlarms {
+			v := &page.CompositeAlarms[i]
 			r := resourceCompositeAlarm()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.AlarmName))
@@ -133,10 +134,7 @@ func sweepMetricAlarms(region string) error {
 	}
 	sweepResources := make([]sweep.Sweepable, 0)
 
-	pages := cloudwatch.NewDescribeAlarmsPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listMetricAlarms(ctx, conn, input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] SkippingCloudWatch Metric Alarm sweep for %s: %s", region, err)
 			return nil
@@ -146,13 +144,11 @@ func sweepMetricAlarms(region string) error {
 			return smarterr.NewError(err)
 		}
 
-		for _, v := range page.MetricAlarms {
-			r := resourceMetricAlarm()
-			d := r.Data(nil)
-			d.SetId(aws.ToString(v.AlarmName))
+		r := resourceMetricAlarm()
+		d := r.Data(nil)
+		d.SetId(aws.ToString(v.AlarmName))
 
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
-		}
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	err = sweep.SweepOrchestrator(ctx, sweepResources)
