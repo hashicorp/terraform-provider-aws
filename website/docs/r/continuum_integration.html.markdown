@@ -170,3 +170,20 @@ Using `terraform import`, import `aws_continuum_integration` using the ID. For e
 ```console
 % terraform import aws_continuum_integration.example 01a17e22728b7d25b3a2294e0ca5c35e
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `continuum:GetIntegration`
+
+### Write (`apply`)
+
+- `continuum:CreateIntegration`
+- `continuum:DeleteIntegration`
+- `continuum:GetIntegration`
+- `continuum:TagResource`
+- `continuum:UpdateIntegration`
+- `iam:PassRole`
