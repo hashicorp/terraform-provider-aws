@@ -64,3 +64,18 @@ Using `terraform import`, import `aws_docdb_cluster_snapshot` using the cluster 
 ```console
 % terraform import aws_docdb_cluster_snapshot.example my-cluster-snapshot
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusterSnapshots`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateDBClusterSnapshot`
+- `rds:DeleteDBClusterSnapshot`
+- `rds:DescribeDBClusterSnapshots`

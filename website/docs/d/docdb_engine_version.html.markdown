@@ -37,3 +37,11 @@ This data source exports the following attributes in addition to the arguments a
 * `supports_log_exports_to_cloudwatch` - Indicates whether the engine version supports exporting the log types specified by `exportable_log_types` to CloudWatch Logs.
 * `valid_upgrade_targets` - A set of engine versions that this database engine version can be upgraded to.
 * `version_description` - Description of the database engine version.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeDBEngineVersions`

@@ -59,3 +59,22 @@ Using `terraform import`, import DocumentDB Subnet groups using the `name`. For 
 ```console
 % terraform import aws_docdb_subnet_group.default production-subnet-group
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBSubnetGroups`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateDBSubnetGroup`
+- `rds:DeleteDBSubnetGroup`
+- `rds:DescribeDBSubnetGroups`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBSubnetGroup`
+- `rds:RemoveTagsFromResource`

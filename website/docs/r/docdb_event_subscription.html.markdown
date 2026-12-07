@@ -82,3 +82,24 @@ Using `terraform import`, import DocumentDB Event Subscriptions using the `name`
 ```console
 % terraform import aws_docdb_event_subscription.example event-sub
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeEventSubscriptions`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddSourceIdentifierToSubscription`
+- `rds:AddTagsToResource`
+- `rds:CreateEventSubscription`
+- `rds:DeleteEventSubscription`
+- `rds:DescribeEventSubscriptions`
+- `rds:ListTagsForResource`
+- `rds:ModifyEventSubscription`
+- `rds:RemoveSourceIdentifierFromSubscription`
+- `rds:RemoveTagsFromResource`
