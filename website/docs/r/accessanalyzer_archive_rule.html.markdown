@@ -77,3 +77,18 @@ Using `terraform import`, import AccessAnalyzer ArchiveRule using the `analyzer_
 ```console
 % terraform import aws_accessanalyzer_archive_rule.example example-analyzer/example-rule
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `access-analyzer:GetArchiveRule`
+
+### Write (`apply`)
+
+- `access-analyzer:CreateArchiveRule`
+- `access-analyzer:DeleteArchiveRule`
+- `access-analyzer:GetArchiveRule`
+- `access-analyzer:UpdateArchiveRule`
