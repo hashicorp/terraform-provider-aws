@@ -87,3 +87,17 @@ This resource supports the following arguments:
 This resource exports the following attributes in addition to the arguments above:
 
 * `arn` - ARN of the scheduled action.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `application-autoscaling:DescribeScheduledActions`
+
+### Write (`apply`)
+
+- `application-autoscaling:DeleteScheduledAction`
+- `application-autoscaling:DescribeScheduledActions`
+- `application-autoscaling:PutScheduledAction`
