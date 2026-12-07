@@ -1322,3 +1322,23 @@ Using `terraform import`, import WAFv2 Web ACLs using `ID/Name/Scope`. For examp
 ```console
 % terraform import aws_wafv2_web_acl.example a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc/example/REGIONAL
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `wafv2:GetWebACL`
+- `wafv2:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `wafv2:CreateWebACL`
+- `wafv2:DeleteWebACL`
+- `wafv2:GetWebACL`
+- `wafv2:ListTagsForResource`
+- `wafv2:TagResource`
+- `wafv2:UntagResource`
+- `wafv2:UpdateWebACL`

@@ -34,3 +34,11 @@ This data source exports the following attributes in addition to the arguments a
 * `arn` - ARN of the entity.
 * `description` - Description of the rule group that helps with identification.
 * `id` - Unique identifier of the rule group.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `wafv2:ListRuleGroups`
