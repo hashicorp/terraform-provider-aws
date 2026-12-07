@@ -62,3 +62,17 @@ Using `terraform import`, import `aws_detective_member` using the ARN of the gra
 ```console
 % terraform import aws_detective_member.example arn:aws:detective:us-east-1:123456789101:graph:231684d34gh74g4bae1dbc7bd807d02d/123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `detective:ListMembers`
+
+### Write (`apply`)
+
+- `detective:CreateMembers`
+- `detective:DeleteMembers`
+- `detective:ListMembers`

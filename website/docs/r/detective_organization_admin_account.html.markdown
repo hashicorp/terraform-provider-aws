@@ -56,3 +56,20 @@ Using `terraform import`, import `aws_detective_organization_admin_account` usin
 ```console
 % terraform import aws_detective_organization_admin_account.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `detective:ListOrganizationAdminAccount`
+
+### Write (`apply`)
+
+- `detective:DisableOrganizationAdminAccount`
+- `detective:EnableOrganizationAdminAccount`
+- `detective:ListOrganizationAdminAccount`
+- `iam:CreateServiceLinkedRole`
+- `organizations:EnableAWSServiceAccess`
+- `organizations:RegisterDelegatedAdministrator`
