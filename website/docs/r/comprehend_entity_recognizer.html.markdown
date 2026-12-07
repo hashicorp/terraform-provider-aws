@@ -194,3 +194,28 @@ Using `terraform import`, import Comprehend Entity Recognizer using the ARN. For
 ```console
 % terraform import aws_comprehend_entity_recognizer.example arn:aws:comprehend:us-west-2:123456789012:entity-recognizer/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `comprehend:DescribeEntityRecognizer`
+- `comprehend:ListTagsForResource`
+
+### Write (`apply`)
+
+- `comprehend:CreateEntityRecognizer`
+- `comprehend:DeleteEntityRecognizer`
+- `comprehend:DescribeEntityRecognizer`
+- `comprehend:ListEntityRecognizers`
+- `comprehend:ListTagsForResource`
+- `comprehend:StopTrainingEntityRecognizer`
+- `comprehend:TagResource`
+- `comprehend:UntagResource`
+- `ec2:CreateTags`
+- `ec2:DeleteNetworkInterface`
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DetachNetworkInterface`
+- `iam:PassRole`
