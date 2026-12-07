@@ -126,3 +126,22 @@ Using `terraform import`, import an SES Mail Manager Relay using its identifier.
 ```console
 % terraform import aws_mailmanager_relay.example relay-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetRelay`
+- `ses:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ses:CreateRelay`
+- `ses:DeleteRelay`
+- `ses:GetRelay`
+- `ses:ListTagsForResource`
+- `ses:TagResource`
+- `ses:UntagResource`
+- `ses:UpdateRelay`
