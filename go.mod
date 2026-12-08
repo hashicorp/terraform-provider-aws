@@ -20,7 +20,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/account v1.42.15
 	github.com/aws/aws-sdk-go-v2/service/accountaccess v1.6.16
 	github.com/aws/aws-sdk-go-v2/service/acm v1.53.2
-	github.com/aws/aws-sdk-go-v2/service/acmpca v1.58.0
+	github.com/aws/aws-sdk-go-v2/service/acmpca v1.58.1
 	github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol v1.12.0
 	github.com/aws/aws-sdk-go-v2/service/amp v1.55.8
 	github.com/aws/aws-sdk-go-v2/service/amplify v1.49.10
