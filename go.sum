@@ -241,8 +241,8 @@ github.com/aws/aws-sdk-go-v2/service/ec2 v1.352.1 h1:2LqKHEEOb6Pch+OU7WqAMHw4Pzl
 github.com/aws/aws-sdk-go-v2/service/ec2 v1.352.1/go.mod h1:3xbRIBGZ3YlC119xPhTAVlwJYjnk4soJbEXWAXkWZvQ=
 github.com/aws/aws-sdk-go-v2/service/ecr v1.70.2 h1:I9qAmn4sGZ2MnWsPPETjJO9vSlHo+ee1j/z9gVXz5zU=
 github.com/aws/aws-sdk-go-v2/service/ecr v1.70.2/go.mod h1:9bAXbM222Usx1Dtjbx2Zht4UB9SwH11vPt1sK5ZJ14w=
-github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.48.1 h1:+6RWhw4O4K/lc5nM+I2r/6sr3Hd9ICTSv0s6ODfAQRA=
-github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.48.1/go.mod h1:1MGGLIAKZ+trNhXCvvWeF9/weQM/r+CKv65HzXyZssY=
+github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.48.2 h1:zXqdkzYs4f2LcVtieTbEAepKuvT8LyhSxGN8XOk2mhU=
+github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.48.2/go.mod h1:9SMjoMpO8u4maauEQWGdB1IDRUMaricl3Q+Liqp67Co=
 github.com/aws/aws-sdk-go-v2/service/ecs v1.106.3 h1:R59Acpk4hghRLi6eOx1IYiNYBM+JcwFZ6zFG+x2HqbE=
 github.com/aws/aws-sdk-go-v2/service/ecs v1.106.3/go.mod h1:KITKukkDG+rBj9Y+c4YXkvwUBiNM6wjYBJzCXNm+1Og=
 github.com/aws/aws-sdk-go-v2/service/efs v1.53.0 h1:67mwPXjMHOlhoxleLWNSoGN7lLg7cJmZJUhJI/2wR/4=
