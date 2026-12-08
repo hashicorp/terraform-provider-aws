@@ -1,39 +1,28 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package permissions
+package injectr
 
 import (
 	"bytes"
-	"flag"
-	"io"
-	"log/slog"
 	"maps"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/hashicorp/terraform-provider-aws/tools/injectr/model"
-	"github.com/hashicorp/terraform-provider-aws/tools/injectr/serviceref"
 )
 
-var update = flag.Bool("update", false, "update testdata/permissions_map.json")
-var testLogger = slog.New(slog.NewTextHandler(io.Discard, nil))
-
 const (
-	testServiceDataDir     = "../serviceref/testdata/service-data"
-	testSDKMapFile         = "testdata/sdkmap_input.json"
-	testPermissionsMapFile = "testdata/permissions_map.json"
-	realServiceDataDir     = "../service-data"
-	realPermissionsMapFile = "../../../permissions_map.json"
+	testServiceDataDir     = "testdata/serviceref/service-data"
+	testSDKMapFile         = "testdata/permissions/sdkmap_input.json"
+	testPermissionsMapFile = "testdata/permissions/permissions_map.json"
 )
 
 // TestGeneratePermissionsMap compares the output for the test fixtures to
-// testdata/permissions_map.json. Run with -update to regenerate it, then
-// review the diff. It runs twice, to check a rerun doesn't accumulate
+// testdata/permissions/permissions_map.json. Run with -update to regenerate
+// it, then review the diff. It runs twice, to check a rerun doesn't accumulate
 // unresolved calls.
-func TestGeneratePermissionsMap(t *testing.T) {
-	m, err := model.Load(testSDKMapFile)
+func TestGeneratePermissionsMap(t *testing.T) { //nolint:paralleltest // -update rewrites testPermissionsMapFile, which parallel tests read
+	m, err := LoadPermissionsMap(testSDKMapFile)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,11 +57,11 @@ func TestGeneratePermissionsMap(t *testing.T) {
 func TestAddPermissionsStats(t *testing.T) {
 	t.Parallel()
 
-	refs, err := serviceref.LoadServiceRefs(testServiceDataDir)
+	refs, err := LoadServiceRefs(testServiceDataDir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	m, err := model.Load(testSDKMapFile)
+	m, err := LoadPermissionsMap(testSDKMapFile)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -88,7 +77,7 @@ func TestAddPermissionsStats(t *testing.T) {
 	if got, want := stats.Resolved, 32; got != want {
 		t.Errorf("Resolved = %d, want %d", got, want)
 	}
-	wantUnresolved := map[string]map[model.UnresolvedReason]int{
+	wantUnresolved := map[string]map[UnresolvedReason]int{
 		"s3":        {reasonNoIAMActions: 1, reasonOperationNotFound: 1, reasonServiceHasNoOperations: 0},
 		"evidently": {reasonNoIAMActions: 0, reasonOperationNotFound: 0, reasonServiceHasNoOperations: 1},
 		"qldb":      {reasonNoIAMActions: 0, reasonOperationNotFound: 0, reasonServiceHasNoOperations: 1},
@@ -105,14 +94,14 @@ func TestAddPermissionsStats(t *testing.T) {
 }
 
 func BenchmarkAddPermissions(b *testing.B) {
-	skipWithoutRealData(b)
+	skipWithoutRealData(b, realServiceDataDir, realPermissionsMapFile)
 
-	refs, err := serviceref.LoadServiceRefs(realServiceDataDir)
+	refs, err := LoadServiceRefs(realServiceDataDir)
 	if err != nil {
 		b.Fatal(err)
 	}
 	index := NewOperationIndex(refs)
-	m, err := model.Load(realPermissionsMapFile)
+	m, err := LoadPermissionsMap(realPermissionsMapFile)
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -125,9 +114,9 @@ func BenchmarkAddPermissions(b *testing.B) {
 // BenchmarkGeneratePermissionsMap measures a full run on the real data,
 // excluding the network sync.
 func BenchmarkGeneratePermissionsMap(b *testing.B) {
-	skipWithoutRealData(b)
+	skipWithoutRealData(b, realServiceDataDir, realPermissionsMapFile)
 
-	m, err := model.Load(realPermissionsMapFile)
+	m, err := LoadPermissionsMap(realPermissionsMapFile)
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -141,14 +130,34 @@ func BenchmarkGeneratePermissionsMap(b *testing.B) {
 	}
 }
 
-// skipWithoutRealData skips tb unless the tool has been run, so that the real
-// service-data and permissions_map.json exist.
-func skipWithoutRealData(tb testing.TB) {
-	tb.Helper()
+// TestBoto3ClientAliasesExist catches aliases made stale by service reference
+// data changes.
+func TestBoto3ClientAliasesExist(t *testing.T) {
+	t.Parallel()
+	skipWithoutRealData(t, realServiceDataDir, realPermissionsMapFile)
 
-	for _, path := range []string{realServiceDataDir, realPermissionsMapFile} {
-		if _, err := os.Stat(path); err != nil {
-			tb.Skipf("%s not found; run the tool first", path)
+	refs, err := LoadServiceRefs(realServiceDataDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	idx := NewOperationIndex(refs)
+
+	for goSDKPackage, alias := range boto3ClientAliases {
+		if _, ok := idx.clients[normalizeClient(alias)]; !ok {
+			t.Errorf("alias %s -> %s: no operations for client %q", goSDKPackage, alias, alias)
 		}
+	}
+}
+
+func BenchmarkNewOperationIndex(b *testing.B) {
+	skipWithoutRealData(b, realServiceDataDir, realPermissionsMapFile)
+
+	refs, err := LoadServiceRefs(realServiceDataDir)
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	for b.Loop() {
+		NewOperationIndex(refs)
 	}
 }
