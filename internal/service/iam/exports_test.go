@@ -79,4 +79,6 @@ var (
 
 type (
 	IAMPolicyStatementConditionSet = iamPolicyStatementConditionSet
+	IAMPolicyStatementPrincipal    = iamPolicyStatementPrincipal
+	IAMPolicyStatementPrincipalSet = iamPolicyStatementPrincipalSet
 )
