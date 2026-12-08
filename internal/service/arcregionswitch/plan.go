@@ -2879,7 +2879,8 @@ func (m ssmSendCommandConfigModel) Expand(ctx context.Context) (any, fwdiag.Diag
 			return nil, diags
 		}
 		result.RegionDocuments = make(map[string]awstypes.SsmDocumentConfig, len(docModels))
-		for _, dm := range docModels {
+		for i := range docModels {
+			dm := &docModels[i]
 			var doc awstypes.SsmDocumentConfig
 			doc.DocumentArn = dm.DocumentARN.ValueStringPointer()
 			diags.Append(flex.Expand(ctx, dm.DocumentVersion, &doc.DocumentVersion)...)
