@@ -208,7 +208,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/opensearch v1.89.2
 	github.com/aws/aws-sdk-go-v2/service/opensearchserverless v1.41.11
 	github.com/aws/aws-sdk-go-v2/service/organizations v1.64.1
-	github.com/aws/aws-sdk-go-v2/service/osis v1.30.8
+	github.com/aws/aws-sdk-go-v2/service/osis v1.30.9
 	github.com/aws/aws-sdk-go-v2/service/outposts v1.74.16
 	github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.39.15
 	github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.24.8
