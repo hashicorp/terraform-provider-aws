@@ -577,8 +577,8 @@ github.com/aws/aws-sdk-go-v2/service/ssoadmin v1.53.4 h1:3MPiyXtk9gASBqvwsjf4Hjb
 github.com/aws/aws-sdk-go-v2/service/ssoadmin v1.53.4/go.mod h1:9HrfVwv85j/eZfr+glQhg6GZECn7qzBX305SuBERfm4=
 github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.9 h1:KhSkxXwwBsCdCk5GLOJbbCAYrYQFlu9LQvqbBC96hSQ=
 github.com/aws/aws-sdk-go-v2/service/ssooidc v1.44.9/go.mod h1:H7XpUqEFHODiav2t7BDGFtoeuPmJzKR7Ee7DtfRt6+s=
-github.com/aws/aws-sdk-go-v2/service/storagegateway v1.52.15 h1:TlFwYNs2ym7zftdtRmE2Fyu5s1GSZQE/CI7lN/omMVg=
-github.com/aws/aws-sdk-go-v2/service/storagegateway v1.52.15/go.mod h1:cftbXU8YmD+AVdlnTDzggHpZ31M7Sc3k75mbZN2QmwI=
+github.com/aws/aws-sdk-go-v2/service/storagegateway v1.53.1 h1:Tzo1AfRY3iBpJpOUHcx4iPSCI6w4dSEH456vTmIRC00=
+github.com/aws/aws-sdk-go-v2/service/storagegateway v1.53.1/go.mod h1:dOMQ26dnJY79PFDwxQBoxToM0Bjq6ipUYax6ETvDaBI=
 github.com/aws/aws-sdk-go-v2/service/sts v1.55.1 h1:CY15knZsIIT6xy1EcZhfr94gGvZkLHQqL34Amq7oR4g=
 github.com/aws/aws-sdk-go-v2/service/sts v1.55.1/go.mod h1:4ahSZmLh0i3JnZlNIe8n6JyJTul+3aHLvXvi8MHspVQ=
 github.com/aws/aws-sdk-go-v2/service/swf v1.44.3 h1:/irhsNr9jllXDJaKd3B1fpeg+GWu9ghlDBy2GHrxMvA=
