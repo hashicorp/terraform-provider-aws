@@ -91,8 +91,8 @@ github.com/aws/aws-sdk-go-v2/service/arczonalshift v1.34.13 h1:Tda11RkkmeEkod/qZ
 github.com/aws/aws-sdk-go-v2/service/arczonalshift v1.34.13/go.mod h1:2JugTjGVVR2xeLJ7EHtYwJFA3vq/p77vQY83S18TXQk=
 github.com/aws/aws-sdk-go-v2/service/athena v1.69.1 h1:kI00hL0i0CMHseu05qnnKqyNihfIXFiSEVasGSstAOs=
 github.com/aws/aws-sdk-go-v2/service/athena v1.69.1/go.mod h1:3sEr7dDWbepyTi6xFO8e148PJ8530hUxICR9kix6wbA=
-github.com/aws/aws-sdk-go-v2/service/auditmanager v1.55.15 h1:FJxYWyt+7MeS+dGUPYBoN39anMiQQ8+6qQ0BPkzS1hc=
-github.com/aws/aws-sdk-go-v2/service/auditmanager v1.55.15/go.mod h1:2Ofg64Z3al8Qs6ZbYWNjjbeig+qPOtJM/dlfK6cE504=
+github.com/aws/aws-sdk-go-v2/service/auditmanager v1.55.16 h1:oXYJ3PwpxrAZZ5gldxDbqn0VSass05rOnaVk3NV/OQo=
+github.com/aws/aws-sdk-go-v2/service/auditmanager v1.55.16/go.mod h1:2k+A2O/KUfJlGAcBEnhn/6vV/jOuOLNAnwqSzj2yK+4=
 github.com/aws/aws-sdk-go-v2/service/autoscaling v1.82.3 h1:HDCOjlmx8aPWWesBUG7oSZ/YZD3w2R7feBHI8QERa1Q=
 github.com/aws/aws-sdk-go-v2/service/autoscaling v1.82.3/go.mod h1:g8gvH+fy3Ytj40VvP3hnoLJsGbLZ5LiD8acbdsUHFkQ=
 github.com/aws/aws-sdk-go-v2/service/autoscalingplans v1.39.15 h1:nvqFAYFrf7X55IXsvQr8d0ZdEmc83hVmCaW294I35bw=
