@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"iter"
 	"log"
 	"strings"
 	"time"
@@ -855,5 +856,24 @@ func documentClassifierLabelSeparators() []string {
 		"/",
 		" ",
 		"\t",
+	}
+}
+
+func listDocumentClassifiers(ctx context.Context, conn *comprehend.Client, input *comprehend.ListDocumentClassifiersInput) iter.Seq2[*types.DocumentClassifierProperties, error] {
+	return func(yield func(*types.DocumentClassifierProperties, error) bool) {
+		pages := comprehend.NewListDocumentClassifiersPaginator(conn, input)
+		for pages.HasMorePages() {
+			page, err := pages.NextPage(ctx)
+			if err != nil {
+				yield(nil, fmt.Errorf("listing Comprehend Document Classifiers: %w", err))
+				return
+			}
+
+			for i := range page.DocumentClassifierPropertiesList {
+				if !yield(&page.DocumentClassifierPropertiesList[i], nil) {
+					return
+				}
+			}
+		}
 	}
 }

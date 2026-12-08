@@ -16,7 +16,35 @@ import (
 )
 
 func RegisterSweepers() {
+	awsv2.Register("aws_comprehend_document_classifier", sweepDocumentClassifiers)
 	awsv2.Register("aws_comprehend_entity_recognizer", sweepEntityRecognizers)
+}
+
+func sweepDocumentClassifiers(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	var input comprehend.ListDocumentClassifiersInput
+	conn := client.ComprehendClient(ctx)
+	var sweepResources []sweep.Sweepable
+
+	for v, err := range listDocumentClassifiers(ctx, conn, &input) {
+		if err != nil {
+			// The Comprehend API returns NotAuthorizedException in unsupported regions.
+			if tfawserr.ErrCodeEquals(err, "NotAuthorizedException") {
+				tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+					"skip_reason": "Unsupported region",
+					"error":       err,
+				})
+				return sweepResources, nil
+			}
+			return nil, err
+		}
+
+		r := resourceDocumentClassifier()
+		d := r.Data(nil)
+		d.SetId(aws.ToString(v.DocumentClassifierArn))
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
+	}
+
+	return sweepResources, nil
 }
 
 func sweepEntityRecognizers(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
