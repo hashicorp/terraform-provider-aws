@@ -535,8 +535,8 @@ github.com/aws/aws-sdk-go-v2/service/securityir v1.20.9 h1:c6kdzGRRTOKzCMPPkCzua
 github.com/aws/aws-sdk-go-v2/service/securityir v1.20.9/go.mod h1:xw6GJB4/gHotY/8Uj4hSxRZnQ+USj3yaDlZLagiOsHU=
 github.com/aws/aws-sdk-go-v2/service/securitylake v1.34.16 h1:aYe3po2lxsaexdo6GtvsHV6kf4hQs2KAapBn/JubITo=
 github.com/aws/aws-sdk-go-v2/service/securitylake v1.34.16/go.mod h1:19SC57M0ImEcuu9rdKkHTSogw+BRqM/SZGOYEDvXFgo=
-github.com/aws/aws-sdk-go-v2/service/serverlessapplicationrepository v1.39.15 h1:tBLn5CnR/pKIWHpMT51iRDsTbjmoweEqIl6Vv8DaotQ=
-github.com/aws/aws-sdk-go-v2/service/serverlessapplicationrepository v1.39.15/go.mod h1:z0WPPp2+7SGvHGrbuMUCLmkHlruqxY5GNLr6v5krVe4=
+github.com/aws/aws-sdk-go-v2/service/serverlessapplicationrepository v1.39.16 h1:bj0r31CmgxQEORf22dSh2os23HSaeOD8JmTEURmYzds=
+github.com/aws/aws-sdk-go-v2/service/serverlessapplicationrepository v1.39.16/go.mod h1:h41X3q9sSXxkQSB5emXbBWoI6A+tzWboYwsS+A9m/AM=
 github.com/aws/aws-sdk-go-v2/service/servicecatalog v1.50.3 h1:sDWIJr5yculcdHs0NGeexHdlfomoEHVBsoFI0ZupQTs=
 github.com/aws/aws-sdk-go-v2/service/servicecatalog v1.50.3/go.mod h1:q+fkaBAaphYtY8ieege/dPAGpDKSV1SYT3zCPe7e9eI=
 github.com/aws/aws-sdk-go-v2/service/servicecatalogappregistry v1.44.15 h1:y/CW2oyrBOclPWFg0gMJ62Vcy6Tl06iJLRJQ08U6ulA=
