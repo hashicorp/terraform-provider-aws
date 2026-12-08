@@ -593,8 +593,8 @@ github.com/aws/aws-sdk-go-v2/service/timestreamquery v1.46.10 h1:a6BY5Znm8hH3T47
 github.com/aws/aws-sdk-go-v2/service/timestreamquery v1.46.10/go.mod h1:VPF0X8W66V00a5Zu6wJxdNzL6llxq172afO9K1YeESg=
 github.com/aws/aws-sdk-go-v2/service/timestreamwrite v1.45.10 h1:jfTVdGriKwiJSyNtO7WcPWQtfPq/2jdCBdeW0c65umI=
 github.com/aws/aws-sdk-go-v2/service/timestreamwrite v1.45.10/go.mod h1:5wRs0osAKCddSXhMXOQG69BmBk2Ml+jasf8X3zBHntQ=
-github.com/aws/aws-sdk-go-v2/service/transcribe v1.68.3 h1:rh4t53oqi56lq2caGwxqeLp9fBlZfmvZ5uvb0Wg2n/4=
-github.com/aws/aws-sdk-go-v2/service/transcribe v1.68.3/go.mod h1:7gW/3vTX2JLSjdGt+0+z+MzE8kFt7gtCRp+w2kyO3vE=
+github.com/aws/aws-sdk-go-v2/service/transcribe v1.68.4 h1:Cipm2P6vqHenH1GrjxG7GTN+xTdzRYrnKQbnMdZO2rc=
+github.com/aws/aws-sdk-go-v2/service/transcribe v1.68.4/go.mod h1:kSCHsj+9TsXGOWKieb01skLOvUsKIjc+h01alE93o5I=
 github.com/aws/aws-sdk-go-v2/service/transfer v1.86.11 h1:5+XxwBY0CDxyFtULTcFUY+KLaJ6VJx6qQ/BnhEMj9SE=
 github.com/aws/aws-sdk-go-v2/service/transfer v1.86.11/go.mod h1:cVpuzP7kEj7jW0XiEqgxpiw8q+q/BN5I7DB9JT3Zxnk=
 github.com/aws/aws-sdk-go-v2/service/uxc v1.9.8 h1:rZMRerkvUYDdMgQC+dUOn1G/Rfyfjke7GHABUDx7MSI=

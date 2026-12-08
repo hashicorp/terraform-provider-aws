@@ -284,7 +284,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb v1.33.8
 	github.com/aws/aws-sdk-go-v2/service/timestreamquery v1.46.10
 	github.com/aws/aws-sdk-go-v2/service/timestreamwrite v1.45.10
-	github.com/aws/aws-sdk-go-v2/service/transcribe v1.68.3
+	github.com/aws/aws-sdk-go-v2/service/transcribe v1.68.4
 	github.com/aws/aws-sdk-go-v2/service/transfer v1.86.11
 	github.com/aws/aws-sdk-go-v2/service/uxc v1.9.8
 	github.com/aws/aws-sdk-go-v2/service/verifiedpermissions v1.44.4
