@@ -497,8 +497,8 @@ github.com/aws/aws-sdk-go-v2/service/route53 v1.73.4 h1:EEA9OHa3+6tF5JUzviTXiahV
 github.com/aws/aws-sdk-go-v2/service/route53 v1.73.4/go.mod h1:bn9rCWIZxFinB7XLjPr2GF7ITYdi+inaqIITjIly1eM=
 github.com/aws/aws-sdk-go-v2/service/route53domains v1.47.4 h1:NusrNmVUIOioLyZz+AGBg78sCG6+3avAgRz9mmZgsxk=
 github.com/aws/aws-sdk-go-v2/service/route53domains v1.47.4/go.mod h1:FACORUERzuQ9LczydfvuaSjXXzogHelhpm8qP6RKYAQ=
-github.com/aws/aws-sdk-go-v2/service/route53profiles v1.19.3 h1:3//DF9kk94mLS+E2IYpo+M7wU5o7Z1P3ajbnFyv+7KQ=
-github.com/aws/aws-sdk-go-v2/service/route53profiles v1.19.3/go.mod h1:iTw0OmOZRHgMKZuOsVXP1sh067qKuwnGm1GxP6Nwsrw=
+github.com/aws/aws-sdk-go-v2/service/route53profiles v1.19.4 h1:kDbd4M84m0XE6fsS0wnQoL6QQN+I1KoNoFkCK96lqRQ=
+github.com/aws/aws-sdk-go-v2/service/route53profiles v1.19.4/go.mod h1:m4RecQCp29Cx9lmB4OWpmaEv+jSQcC/zt9D8COta+qQ=
 github.com/aws/aws-sdk-go-v2/service/route53recoverycontrolconfig v1.41.8 h1:M7k2QtKdgrHQdRRyTIbJTjmwe4pUdbDGSsPLez/JnBc=
 github.com/aws/aws-sdk-go-v2/service/route53recoverycontrolconfig v1.41.8/go.mod h1:XXbmdSigJ18VAHrN599bxS+rX6dbmsXUZVUCDio24CA=
 github.com/aws/aws-sdk-go-v2/service/route53recoveryreadiness v1.35.8 h1:I7NGYENFzB9aj+A3MxUBp/vGMZHfHc9glI6D8M9HR4g=
