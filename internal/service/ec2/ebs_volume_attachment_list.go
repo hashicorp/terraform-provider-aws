@@ -111,11 +111,11 @@ type listEBSVolumeAttachmentModel struct {
 	InstanceID types.String `tfsdk:"instance_id"`
 }
 
-func listEBSVolumeAttachments(ctx context.Context, conn *ec2.Client, instanceID string) iter.Seq2[awstypes.VolumeAttachment, error] {
-	return func(yield func(awstypes.VolumeAttachment, error) bool) {
+func listEBSVolumeAttachments(ctx context.Context, conn *ec2.Client, instanceID string) iter.Seq2[*awstypes.VolumeAttachment, error] {
+	return func(yield func(*awstypes.VolumeAttachment, error) bool) {
 		attachments, err := findVolumeAttachments(ctx, conn, instanceID)
 		if err != nil {
-			yield(awstypes.VolumeAttachment{}, fmt.Errorf("listing EC2 EBS Volume Attachment resources for instance (%s): %w", instanceID, err))
+			yield(nil, fmt.Errorf("listing EC2 EBS Volume Attachment resources for instance (%s): %w", instanceID, err))
 			return
 		}
 

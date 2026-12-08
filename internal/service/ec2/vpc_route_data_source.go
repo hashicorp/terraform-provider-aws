@@ -130,9 +130,10 @@ func dataSourceRouteRead(ctx context.Context, d *schema.ResourceData, meta any) 
 		return sdkdiag.AppendErrorf(diags, "reading Route Table (%s): %s", routeTableID, err)
 	}
 
-	routes := []awstypes.Route{}
+	routes := []*awstypes.Route{}
 
-	for _, r := range routeTable.Routes {
+	for i := range routeTable.Routes {
+		r := &routeTable.Routes[i]
 		if r.Origin == awstypes.RouteOriginEnableVgwRoutePropagation {
 			continue
 		}

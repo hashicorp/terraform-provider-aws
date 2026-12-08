@@ -494,7 +494,8 @@ func sweepCapacityReservations(ctx context.Context, client *conns.AWSClient) ([]
 			return nil, err
 		}
 
-		for _, v := range page.CapacityReservations {
+		for i := range page.CapacityReservations {
+			v := &page.CapacityReservations[i]
 			id := aws.ToString(v.CapacityReservationId)
 
 			if state := v.State; state == awstypes.CapacityReservationStateCancelled || state == awstypes.CapacityReservationStateExpired {
@@ -577,7 +578,8 @@ func sweepClientVPNEndpoints(region string) error {
 			return fmt.Errorf("error listing EC2 Client VPN Endpoints (%s): %w", region, err)
 		}
 
-		for _, v := range page.ClientVpnEndpoints {
+		for i := range page.ClientVpnEndpoints {
+			v := &page.ClientVpnEndpoints[i]
 			r := resourceClientVPNEndpoint()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.ClientVpnEndpointId))
@@ -619,7 +621,8 @@ func sweepClientVPNNetworkAssociations(region string) error {
 			sweeperErrs = multierror.Append(sweeperErrs, fmt.Errorf("error listing EC2 Client VPN Endpoints (%s): %w", region, err))
 		}
 
-		for _, v := range page.ClientVpnEndpoints {
+		for i := range page.ClientVpnEndpoints {
+			v := &page.ClientVpnEndpoints[i]
 			input := ec2.DescribeClientVpnTargetNetworksInput{
 				ClientVpnEndpointId: v.ClientVpnEndpointId,
 			}
@@ -680,7 +683,8 @@ func sweepFleets(region string) error {
 			sweeperErrs = multierror.Append(sweeperErrs, fmt.Errorf("retrieving EC2 Fleets: %w", err))
 		}
 
-		for _, fleet := range page.Fleets {
+		for i := range page.Fleets {
+			fleet := &page.Fleets[i]
 			if fleet.FleetState == awstypes.FleetStateCodeDeleted || fleet.FleetState == awstypes.FleetStateCodeDeletedTerminatingInstances {
 				continue
 			}
@@ -713,10 +717,7 @@ func sweepEBSVolumes(region string) error {
 	input := ec2.DescribeVolumesInput{}
 	var sweepResources []sweep.Sweepable
 
-	pages := ec2.NewDescribeVolumesPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listEBSVolumes(ctx, conn, &input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping EC2 EBS Volume sweep for %s: %s", region, err)
 			return nil
@@ -726,20 +727,18 @@ func sweepEBSVolumes(region string) error {
 			return fmt.Errorf("error listing EC2 EBS Volumes (%s): %w", region, err)
 		}
 
-		for _, v := range page.Volumes {
-			id := aws.ToString(v.VolumeId)
+		id := aws.ToString(v.VolumeId)
 
-			if v.State != awstypes.VolumeStateAvailable {
-				log.Printf("[INFO] Skipping EC2 EBS Volume (%s): %s", v.State, id)
-				continue
-			}
-
-			r := resourceEBSVolume()
-			d := r.Data(nil)
-			d.SetId(id)
-
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
+		if v.State != awstypes.VolumeStateAvailable {
+			log.Printf("[INFO] Skipping EC2 EBS Volume (%s): %s", v.State, id)
+			continue
 		}
+
+		r := resourceEBSVolume()
+		d := r.Data(nil)
+		d.SetId(id)
+
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	err = sweep.SweepOrchestrator(ctx, sweepResources)
@@ -776,7 +775,8 @@ func sweepEBSSnapshots(region string) error {
 			return fmt.Errorf("error listing EBS Snapshots (%s): %w", region, err)
 		}
 
-		for _, v := range page.Snapshots {
+		for i := range page.Snapshots {
+			v := &page.Snapshots[i]
 			r := resourceEBSSnapshot()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.SnapshotId))
@@ -857,7 +857,8 @@ func sweepEIPs(region string) error {
 		return err
 	}
 
-	for _, v := range output.Addresses {
+	for i := range output.Addresses {
+		v := &output.Addresses[i]
 		publicIP := aws.ToString(v.PublicIp)
 
 		if v.AssociationId != nil {
@@ -936,10 +937,7 @@ func sweepFlowLogs(region string) error {
 	input := ec2.DescribeFlowLogsInput{}
 	var sweepResources []sweep.Sweepable
 
-	pages := ec2.NewDescribeFlowLogsPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for flowLog, err := range listFlowLogsPages(ctx, conn, &input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping Flow Log sweep for %s: %s", region, err)
 			return nil
@@ -949,13 +947,11 @@ func sweepFlowLogs(region string) error {
 			return fmt.Errorf("error listing Flow Logs (%s): %w", region, err)
 		}
 
-		for _, flowLog := range page.FlowLogs {
-			r := resourceFlowLog()
-			d := r.Data(nil)
-			d.SetId(aws.ToString(flowLog.FlowLogId))
+		r := resourceFlowLog()
+		d := r.Data(nil)
+		d.SetId(aws.ToString(flowLog.FlowLogId))
 
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
-		}
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	err = sweep.SweepOrchestrator(ctx, sweepResources)
@@ -990,7 +986,8 @@ func sweepHosts(region string) error {
 			return fmt.Errorf("error listing EC2 Hosts (%s): %w", region, err)
 		}
 
-		for _, host := range page.Hosts {
+		for i := range page.Hosts {
+			host := &page.Hosts[i]
 			r := resourceHost()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(host.HostId))
@@ -1018,10 +1015,7 @@ func sweepInstances(region string) error {
 	input := ec2.DescribeInstancesInput{}
 	var sweepResources []sweep.Sweepable
 
-	pages := ec2.NewDescribeInstancesPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listInstances(ctx, conn, &input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping EC2 Instance sweep for %s: %s", region, err)
 			return nil
@@ -1031,23 +1025,19 @@ func sweepInstances(region string) error {
 			return fmt.Errorf("error listing EC2 Instances (%s): %w", region, err)
 		}
 
-		for _, v := range page.Reservations {
-			for _, v := range v.Instances {
-				id := aws.ToString(v.InstanceId)
+		id := aws.ToString(v.InstanceId)
 
-				if v.State != nil && v.State.Name == awstypes.InstanceStateNameTerminated {
-					log.Printf("[INFO] Skipping terminated EC2 Instance: %s", id)
-					continue
-				}
-
-				r := resourceInstance()
-				d := r.Data(nil)
-				d.SetId(id)
-				d.Set(names.AttrForceDestroy, true)
-
-				sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
-			}
+		if v.State != nil && v.State.Name == awstypes.InstanceStateNameTerminated {
+			log.Printf("[INFO] Skipping terminated EC2 Instance: %s", id)
+			continue
 		}
+
+		r := resourceInstance()
+		d := r.Data(nil)
+		d.SetId(id)
+		d.Set(names.AttrForceDestroy, true)
+
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	err = sweep.SweepOrchestrator(ctx, sweepResources)
@@ -1228,10 +1218,7 @@ func sweepNATGateways(region string) error {
 	conn := client.EC2Client(ctx)
 	var sweepResources []sweep.Sweepable
 
-	pages := ec2.NewDescribeNatGatewaysPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listNATGateways(ctx, conn, &input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping EC2 NAT Gateway sweep for %s: %s", region, err)
 			return nil
@@ -1241,13 +1228,11 @@ func sweepNATGateways(region string) error {
 			return fmt.Errorf("error listing EC2 NAT Gateways (%s): %w", region, err)
 		}
 
-		for _, v := range page.NatGateways {
-			r := resourceNATGateway()
-			d := r.Data(nil)
-			d.SetId(aws.ToString(v.NatGatewayId))
+		r := resourceNATGateway()
+		d := r.Data(nil)
+		d.SetId(aws.ToString(v.NatGatewayId))
 
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
-		}
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	err = sweep.SweepOrchestrator(ctx, sweepResources)
@@ -1322,12 +1307,7 @@ func sweepNetworkInterfaces(region string) error {
 	input := ec2.DescribeNetworkInterfacesInput{}
 	var sweepResources []sweep.Sweepable
 
-	pages := ec2.NewDescribeNetworkInterfacesPaginator(conn, &input, func(o *ec2.DescribeNetworkInterfacesPaginatorOptions) {
-		o.Limit = 1000
-	})
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listNetworkInterfaces(ctx, conn, &input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping EC2 Network Interface sweep for %s: %s", region, err)
 			return nil
@@ -1337,20 +1317,18 @@ func sweepNetworkInterfaces(region string) error {
 			return fmt.Errorf("error listing EC2 Network Interfaces (%s): %w", region, err)
 		}
 
-		for _, v := range page.NetworkInterfaces {
-			id := aws.ToString(v.NetworkInterfaceId)
+		id := aws.ToString(v.NetworkInterfaceId)
 
-			if v.Status != awstypes.NetworkInterfaceStatusAvailable {
-				log.Printf("[INFO] Skipping EC2 Network Interface (%s): %s", v.Status, id)
-				continue
-			}
-
-			r := resourceNetworkInterface()
-			d := r.Data(nil)
-			d.SetId(id)
-
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
+		if v.Status != awstypes.NetworkInterfaceStatusAvailable {
+			log.Printf("[INFO] Skipping EC2 Network Interface (%s): %s", v.Status, id)
+			continue
 		}
+
+		r := resourceNetworkInterface()
+		d := r.Data(nil)
+		d.SetId(id)
+
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	err = sweep.SweepOrchestrator(ctx, sweepResources)
@@ -1384,7 +1362,8 @@ func sweepManagedPrefixLists(region string) error {
 			return fmt.Errorf("error listing EC2 Managed Prefix Lists (%s): %w", region, err)
 		}
 
-		for _, v := range page.PrefixLists {
+		for i := range page.PrefixLists {
+			v := &page.PrefixLists[i]
 			if aws.ToString(v.OwnerId) == "AWS" {
 				log.Printf("[DEBUG] Skipping AWS-managed prefix list: %s", aws.ToString(v.PrefixListName))
 				continue
@@ -1430,7 +1409,8 @@ func sweepNetworkInsightsPaths(region string) error {
 			errs = multierror.Append(errs, fmt.Errorf("error listing Network Insights Paths for %s: %w", region, err))
 		}
 
-		for _, v := range page.NetworkInsightsPaths {
+		for i := range page.NetworkInsightsPaths {
+			v := &page.NetworkInsightsPaths[i]
 			r := resourceNetworkInsightsPath()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.NetworkInsightsPathId))
@@ -1469,7 +1449,8 @@ func sweepPlacementGroups(region string) error {
 		return fmt.Errorf("error listing EC2 Placement Groups (%s): %w", region, err)
 	}
 
-	for _, v := range output.PlacementGroups {
+	for i := range output.PlacementGroups {
+		v := &output.PlacementGroups[i]
 		r := resourcePlacementGroup()
 		d := r.Data(nil)
 		d.SetId(aws.ToString(v.GroupName))
@@ -1498,10 +1479,7 @@ func sweepRouteTables(region string) error {
 	var sweeperErrs *multierror.Error
 	input := ec2.DescribeRouteTablesInput{}
 
-	pages := ec2.NewDescribeRouteTablesPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for routeTable, err := range listRouteTables(ctx, conn, &input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping EC2 Route Table sweep for %s: %s", region, err)
 			return sweeperErrs.ErrorOrNil()
@@ -1509,80 +1487,80 @@ func sweepRouteTables(region string) error {
 
 		if err != nil {
 			sweeperErrs = multierror.Append(sweeperErrs, fmt.Errorf("error listing EC2 Route Tables: %w", err))
+			return sweeperErrs.ErrorOrNil()
 		}
 
-		for _, routeTable := range page.RouteTables {
-			id := aws.ToString(routeTable.RouteTableId)
-			isMainRouteTableAssociation := false
+		id := aws.ToString(routeTable.RouteTableId)
+		isMainRouteTableAssociation := false
 
-			for _, routeTableAssociation := range routeTable.Associations {
-				if aws.ToBool(routeTableAssociation.Main) {
-					isMainRouteTableAssociation = true
-					break
+		for _, routeTableAssociation := range routeTable.Associations {
+			if aws.ToBool(routeTableAssociation.Main) {
+				isMainRouteTableAssociation = true
+				break
+			}
+
+			associationID := aws.ToString(routeTableAssociation.RouteTableAssociationId)
+
+			input := ec2.DisassociateRouteTableInput{
+				AssociationId: routeTableAssociation.RouteTableAssociationId,
+			}
+
+			log.Printf("[DEBUG] Deleting EC2 Route Table Association: %s", associationID)
+			_, err := conn.DisassociateRouteTable(ctx, &input)
+
+			if err != nil {
+				sweeperErr := fmt.Errorf("error deleting EC2 Route Table (%s) Association (%s): %w", id, associationID, err)
+				log.Printf("[ERROR] %s", sweeperErr)
+				sweeperErrs = multierror.Append(sweeperErrs, sweeperErr)
+				continue
+			}
+		}
+
+		if isMainRouteTableAssociation {
+			for i := range routeTable.Routes {
+				route := &routeTable.Routes[i]
+				if gatewayID := aws.ToString(route.GatewayId); gatewayID == gatewayIDLocal || gatewayID == gatewayIDVPCLattice {
+					continue
 				}
 
-				associationID := aws.ToString(routeTableAssociation.RouteTableAssociationId)
-
-				input := ec2.DisassociateRouteTableInput{
-					AssociationId: routeTableAssociation.RouteTableAssociationId,
+				// Prevent deleting default VPC route for Internet Gateway
+				// which some testing is still reliant on operating correctly
+				if strings.HasPrefix(aws.ToString(route.GatewayId), "igw-") && aws.ToString(route.DestinationCidrBlock) == "0.0.0.0/0" {
+					continue
 				}
 
-				log.Printf("[DEBUG] Deleting EC2 Route Table Association: %s", associationID)
-				_, err := conn.DisassociateRouteTable(ctx, &input)
+				input := ec2.DeleteRouteInput{
+					DestinationCidrBlock:     route.DestinationCidrBlock,
+					DestinationIpv6CidrBlock: route.DestinationIpv6CidrBlock,
+					RouteTableId:             routeTable.RouteTableId,
+				}
+
+				log.Printf("[DEBUG] Deleting EC2 Route Table (%s) Route", id)
+				_, err := conn.DeleteRoute(ctx, &input)
 
 				if err != nil {
-					sweeperErr := fmt.Errorf("error deleting EC2 Route Table (%s) Association (%s): %w", id, associationID, err)
+					sweeperErr := fmt.Errorf("error deleting EC2 Route Table (%s) Route: %w", id, err)
 					log.Printf("[ERROR] %s", sweeperErr)
 					sweeperErrs = multierror.Append(sweeperErrs, sweeperErr)
 					continue
 				}
 			}
 
-			if isMainRouteTableAssociation {
-				for _, route := range routeTable.Routes {
-					if gatewayID := aws.ToString(route.GatewayId); gatewayID == gatewayIDLocal || gatewayID == gatewayIDVPCLattice {
-						continue
-					}
+			continue
+		}
 
-					// Prevent deleting default VPC route for Internet Gateway
-					// which some testing is still reliant on operating correctly
-					if strings.HasPrefix(aws.ToString(route.GatewayId), "igw-") && aws.ToString(route.DestinationCidrBlock) == "0.0.0.0/0" {
-						continue
-					}
+		input := ec2.DeleteRouteTableInput{
+			RouteTableId: routeTable.RouteTableId,
+		}
 
-					input := ec2.DeleteRouteInput{
-						DestinationCidrBlock:     route.DestinationCidrBlock,
-						DestinationIpv6CidrBlock: route.DestinationIpv6CidrBlock,
-						RouteTableId:             routeTable.RouteTableId,
-					}
+		log.Printf("[DEBUG] Deleting EC2 Route Table: %s", id)
+		_, err := conn.DeleteRouteTable(ctx, &input)
 
-					log.Printf("[DEBUG] Deleting EC2 Route Table (%s) Route", id)
-					_, err := conn.DeleteRoute(ctx, &input)
-
-					if err != nil {
-						sweeperErr := fmt.Errorf("error deleting EC2 Route Table (%s) Route: %w", id, err)
-						log.Printf("[ERROR] %s", sweeperErr)
-						sweeperErrs = multierror.Append(sweeperErrs, sweeperErr)
-						continue
-					}
-				}
-
-				continue
-			}
-
-			input := ec2.DeleteRouteTableInput{
-				RouteTableId: routeTable.RouteTableId,
-			}
-
-			log.Printf("[DEBUG] Deleting EC2 Route Table: %s", id)
-			_, err := conn.DeleteRouteTable(ctx, &input)
-
-			if err != nil {
-				sweeperErr := fmt.Errorf("error deleting EC2 Route Table (%s): %w", id, err)
-				log.Printf("[ERROR] %s", sweeperErr)
-				sweeperErrs = multierror.Append(sweeperErrs, sweeperErr)
-				continue
-			}
+		if err != nil {
+			sweeperErr := fmt.Errorf("error deleting EC2 Route Table (%s): %w", id, err)
+			log.Printf("[ERROR] %s", sweeperErr)
+			sweeperErrs = multierror.Append(sweeperErrs, sweeperErr)
+			continue
 		}
 	}
 
@@ -1601,10 +1579,7 @@ func sweepSecurityGroups(region string) error {
 	input := ec2.DescribeSecurityGroupsInput{}
 
 	// Delete all non-default EC2 Security Group Rules to prevent DependencyViolation errors
-	pages := ec2.NewDescribeSecurityGroupsPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for sg, err := range listSecurityGroups(ctx, conn, &input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping EC2 Security Group sweep for %s: %s", region, err)
 			return nil
@@ -1614,40 +1589,35 @@ func sweepSecurityGroups(region string) error {
 			return fmt.Errorf("Error retrieving EC2 Security Groups: %w", err)
 		}
 
-		for _, sg := range page.SecurityGroups {
-			if aws.ToString(sg.GroupName) == "default" {
-				log.Printf("[DEBUG] Skipping default EC2 Security Group: %s", aws.ToString(sg.GroupId))
-				continue
+		if aws.ToString(sg.GroupName) == "default" {
+			log.Printf("[DEBUG] Skipping default EC2 Security Group: %s", aws.ToString(sg.GroupId))
+			continue
+		}
+
+		if sg.IpPermissions != nil {
+			input := ec2.RevokeSecurityGroupIngressInput{
+				GroupId:       sg.GroupId,
+				IpPermissions: sg.IpPermissions,
 			}
 
-			if sg.IpPermissions != nil {
-				input := ec2.RevokeSecurityGroupIngressInput{
-					GroupId:       sg.GroupId,
-					IpPermissions: sg.IpPermissions,
-				}
+			if _, err = conn.RevokeSecurityGroupIngress(ctx, &input); err != nil {
+				log.Printf("[ERROR] Error revoking ingress rule for Security Group (%s): %s", aws.ToString(sg.GroupId), err)
+			}
+		}
 
-				if _, err = conn.RevokeSecurityGroupIngress(ctx, &input); err != nil {
-					log.Printf("[ERROR] Error revoking ingress rule for Security Group (%s): %s", aws.ToString(sg.GroupId), err)
-				}
+		if sg.IpPermissionsEgress != nil {
+			input := ec2.RevokeSecurityGroupEgressInput{
+				GroupId:       sg.GroupId,
+				IpPermissions: sg.IpPermissionsEgress,
 			}
 
-			if sg.IpPermissionsEgress != nil {
-				input := ec2.RevokeSecurityGroupEgressInput{
-					GroupId:       sg.GroupId,
-					IpPermissions: sg.IpPermissionsEgress,
-				}
-
-				if _, err = conn.RevokeSecurityGroupEgress(ctx, &input); err != nil {
-					log.Printf("[ERROR] Error revoking egress rule for Security Group (%s): %s", aws.ToString(sg.GroupId), err)
-				}
+			if _, err = conn.RevokeSecurityGroupEgress(ctx, &input); err != nil {
+				log.Printf("[ERROR] Error revoking egress rule for Security Group (%s): %s", aws.ToString(sg.GroupId), err)
 			}
 		}
 	}
 
-	pages = ec2.NewDescribeSecurityGroupsPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for sg, err := range listSecurityGroups(ctx, conn, &input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping EC2 Security Group sweep for %s: %s", region, err)
 			return nil
@@ -1657,32 +1627,30 @@ func sweepSecurityGroups(region string) error {
 			return fmt.Errorf("Error retrieving EC2 Security Groups: %w", err)
 		}
 
-		for _, sg := range page.SecurityGroups {
-			if aws.ToString(sg.GroupName) == "default" {
-				log.Printf("[DEBUG] Skipping default EC2 Security Group: %s", aws.ToString(sg.GroupId))
-				continue
+		if aws.ToString(sg.GroupName) == "default" {
+			log.Printf("[DEBUG] Skipping default EC2 Security Group: %s", aws.ToString(sg.GroupId))
+			continue
+		}
+
+		input := ec2.DeleteSecurityGroupInput{
+			GroupId: sg.GroupId,
+		}
+
+		// Handle EC2 eventual consistency
+		err := tfresource.Retry(ctx, 1*time.Minute, func(ctx context.Context) *tfresource.RetryError {
+			_, err := conn.DeleteSecurityGroup(ctx, &input)
+
+			if tfawserr.ErrCodeEquals(err, "DependencyViolation") {
+				return tfresource.RetryableError(err)
 			}
-
-			input := ec2.DeleteSecurityGroupInput{
-				GroupId: sg.GroupId,
-			}
-
-			// Handle EC2 eventual consistency
-			err := tfresource.Retry(ctx, 1*time.Minute, func(ctx context.Context) *tfresource.RetryError {
-				_, err := conn.DeleteSecurityGroup(ctx, &input)
-
-				if tfawserr.ErrCodeEquals(err, "DependencyViolation") {
-					return tfresource.RetryableError(err)
-				}
-				if err != nil {
-					return tfresource.NonRetryableError(err)
-				}
-				return nil
-			})
-
 			if err != nil {
-				log.Printf("[ERROR] Error deleting Security Group (%s): %s", aws.ToString(sg.GroupId), err)
+				return tfresource.NonRetryableError(err)
 			}
+			return nil
+		})
+
+		if err != nil {
+			log.Printf("[ERROR] Error deleting Security Group (%s): %s", aws.ToString(sg.GroupId), err)
 		}
 	}
 
@@ -1768,7 +1736,8 @@ func sweepSpotInstanceRequests(region string) error {
 			return nil
 		}
 
-		for _, v := range page.SpotInstanceRequests {
+		for i := range page.SpotInstanceRequests {
+			v := &page.SpotInstanceRequests[i]
 			r := resourceSpotInstanceRequest()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.SpotInstanceRequestId))
@@ -1808,27 +1777,23 @@ func sweepSubnets(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepab
 			},
 		},
 	}
-	pages := ec2.NewDescribeSubnetsPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
+	for v, err := range listSubnets(ctx, conn, &input) {
 		if err != nil {
 			return nil, err
 		}
 
-		for _, v := range page.Subnets {
-			subnetID := aws.ToString(v.SubnetId)
+		subnetID := aws.ToString(v.SubnetId)
 
-			if endpointIDs, blocked := blockedSubnets[subnetID]; blocked {
-				logSweepBlockedByRequesterManagedVPCEndpoint("EC2 Subnet", subnetID, endpointIDs)
-				continue
-			}
-
-			d := r.Data(nil)
-			d.SetId(subnetID)
-			d.Set(names.AttrVPCID, v.VpcId)
-
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
+		if endpointIDs, blocked := blockedSubnets[subnetID]; blocked {
+			logSweepBlockedByRequesterManagedVPCEndpoint("EC2 Subnet", subnetID, endpointIDs)
+			continue
 		}
+
+		d := r.Data(nil)
+		d.SetId(subnetID)
+		d.Set(names.AttrVPCID, v.VpcId)
+
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	return sweepResources, nil
@@ -1867,7 +1832,8 @@ func findResourcesBlockedByRequesterManagedVPCEndpoints(ctx context.Context, con
 
 	subnetIDs = make(map[string][]string)
 	vpcIDs = make(map[string][]string)
-	for _, ep := range endpoints {
+	for i := range endpoints {
+		ep := endpoints[i]
 		if !aws.ToBool(ep.RequesterManaged) {
 			continue
 		}
@@ -2372,10 +2338,7 @@ func sweepVPCEndpoints(region string) error {
 	input := ec2.DescribeVpcEndpointsInput{}
 	var sweepResources []sweep.Sweepable
 
-	pages := ec2.NewDescribeVpcEndpointsPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listVPCEndpoints(ctx, conn, &input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping EC2 VPC Endpoint sweep for %s: %s", region, err)
 			return nil
@@ -2385,25 +2348,23 @@ func sweepVPCEndpoints(region string) error {
 			return fmt.Errorf("error listing EC2 VPC Endpoints (%s): %w", region, err)
 		}
 
-		for _, v := range page.VpcEndpoints {
-			id := aws.ToString(v.VpcEndpointId)
+		id := aws.ToString(v.VpcEndpointId)
 
-			if state := string(v.State); strings.EqualFold(state, vpcEndpointStateDeleted) {
-				log.Printf("[INFO] Skipping EC2 VPC Endpoint %s: State=%s", id, state)
-				continue
-			}
-
-			if requesterManaged := aws.ToBool(v.RequesterManaged); requesterManaged {
-				log.Printf("[INFO] Skipping EC2 VPC Endpoint %s: RequesterManaged=%t", id, requesterManaged)
-				continue
-			}
-
-			r := resourceVPCEndpoint()
-			d := r.Data(nil)
-			d.SetId(id)
-
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
+		if state := string(v.State); strings.EqualFold(state, vpcEndpointStateDeleted) {
+			log.Printf("[INFO] Skipping EC2 VPC Endpoint %s: State=%s", id, state)
+			continue
 		}
+
+		if requesterManaged := aws.ToBool(v.RequesterManaged); requesterManaged {
+			log.Printf("[INFO] Skipping EC2 VPC Endpoint %s: RequesterManaged=%t", id, requesterManaged)
+			continue
+		}
+
+		r := resourceVPCEndpoint()
+		d := r.Data(nil)
+		d.SetId(id)
+
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	err = sweep.SweepOrchestrator(ctx, sweepResources)
@@ -2440,7 +2401,8 @@ func sweepVPCEndpointConnectionAccepters(region string) error {
 			return fmt.Errorf("error listing EC2 VPC Endpoint Connections (%s): %w", region, err)
 		}
 
-		for _, v := range page.VpcEndpointConnections {
+		for i := range page.VpcEndpointConnections {
+			v := &page.VpcEndpointConnections[i]
 			id := vpcEndpointConnectionAccepterCreateResourceID(aws.ToString(v.ServiceId), aws.ToString(v.VpcEndpointId))
 
 			r := resourceVPCEndpointConnectionAccepter()
@@ -2485,7 +2447,8 @@ func sweepVPCEndpointServices(region string) error {
 			return fmt.Errorf("error listing EC2 VPC Endpoint Services (%s): %w", region, err)
 		}
 
-		for _, v := range page.ServiceConfigurations {
+		for i := range page.ServiceConfigurations {
+			v := &page.ServiceConfigurations[i]
 			id := aws.ToString(v.ServiceId)
 
 			if v.ServiceState == awstypes.ServiceStateDeleted {
@@ -2592,7 +2555,8 @@ func sweepVPCs(region string) error {
 			return fmt.Errorf("error listing EC2 VPCs (%s): %w", region, err)
 		}
 
-		for _, v := range page.Vpcs {
+		for i := range page.Vpcs {
+			v := &page.Vpcs[i]
 			vpcID := aws.ToString(v.VpcId)
 
 			if endpointIDs, blocked := blockedVPCs[vpcID]; blocked {
@@ -2640,7 +2604,8 @@ func sweepVPNConnections(region string) error {
 		return fmt.Errorf("error listing EC2 VPN Connections (%s): %w", region, err)
 	}
 
-	for _, v := range output.VpnConnections {
+	for i := range output.VpnConnections {
+		v := &output.VpnConnections[i]
 		if v.State == awstypes.VpnStateDeleted {
 			continue
 		}
@@ -2766,7 +2731,8 @@ func sweepIPAMs(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable
 			return nil, err
 		}
 
-		for _, v := range page.Ipams {
+		for i := range page.Ipams {
+			v := &page.Ipams[i]
 			id := aws.ToString(v.IpamId)
 
 			// Skip free tier IPAMs with CIDRs in public scope, as it will take up to 48 hours for the CIDR to become available for future allocations.
@@ -2807,7 +2773,8 @@ func sweepIPAMPools(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweep
 			return nil, err
 		}
 
-		for _, v := range page.IpamPools {
+		for i := range page.IpamPools {
+			v := &page.IpamPools[i]
 			id := aws.ToString(v.IpamPoolId)
 
 			r := resourceIPAMPool()
@@ -2833,7 +2800,8 @@ func sweepIPAMPoolCIDRs(ctx context.Context, client *conns.AWSClient) ([]sweep.S
 			return nil, err
 		}
 
-		for _, pool := range poolPage.IpamPools {
+		for i := range poolPage.IpamPools {
+			pool := &poolPage.IpamPools[i]
 			poolID := aws.ToString(pool.IpamPoolId)
 			poolCIDRsInput := ec2.GetIpamPoolCidrsInput{
 				IpamPoolId: pool.IpamPoolId,
@@ -2872,7 +2840,8 @@ func sweepIPAMResourceDiscoveries(ctx context.Context, client *conns.AWSClient) 
 			return nil, err
 		}
 
-		for _, v := range page.IpamResourceDiscoveries {
+		for i := range page.IpamResourceDiscoveries {
+			v := &page.IpamResourceDiscoveries[i]
 			// do not attempt to delete default resource created by each ipam
 			if !aws.ToBool(v.IsDefault) {
 				r := resourceIPAMResourceDiscovery()
@@ -2914,7 +2883,8 @@ func sweepAMIs(region string) error {
 			return fmt.Errorf("error listing AMIs (%s): %w", region, err)
 		}
 
-		for _, v := range page.Images {
+		for i := range page.Images {
+			v := &page.Images[i]
 			r := resourceAMI()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.ImageId))
@@ -2999,7 +2969,8 @@ func sweepInstanceConnectEndpoints(region string) error {
 			return fmt.Errorf("error listing EC2 Instance Connect Endpoints (%s): %w", region, err)
 		}
 
-		for _, v := range page.InstanceConnectEndpoints {
+		for i := range page.InstanceConnectEndpoints {
+			v := &page.InstanceConnectEndpoints[i]
 			if v.State == awstypes.Ec2InstanceConnectEndpointStateDeleteComplete {
 				continue
 			}
@@ -3044,7 +3015,8 @@ func sweepVerifiedAccessEndpoints(region string) error {
 			return fmt.Errorf("error listing Verified Access Endpoints (%s): %w", region, err)
 		}
 
-		for _, v := range page.VerifiedAccessEndpoints {
+		for i := range page.VerifiedAccessEndpoints {
+			v := &page.VerifiedAccessEndpoints[i]
 			r := resourceVerifiedAccessEndpoint()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.VerifiedAccessEndpointId))
@@ -3173,7 +3145,8 @@ func sweepVerifiedAccessTrustProviders(region string) error {
 			return fmt.Errorf("error listing Verified Access Trust Providers (%s): %w", region, err)
 		}
 
-		for _, v := range page.VerifiedAccessTrustProviders {
+		for i := range page.VerifiedAccessTrustProviders {
+			v := &page.VerifiedAccessTrustProviders[i]
 			r := resourceVerifiedAccessTrustProvider()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.VerifiedAccessTrustProviderId))
@@ -3349,7 +3322,8 @@ func sweepRouteServerPeers(ctx context.Context, client *conns.AWSClient) ([]swee
 			return nil, err
 		}
 
-		for _, v := range page.RouteServerPeers {
+		for i := range page.RouteServerPeers {
+			v := &page.RouteServerPeers[i]
 			sweepResources = append(sweepResources, framework.NewSweepResource(newVPCRouteServerPeerResource, client,
 				framework.NewAttribute("route_server_peer_id", aws.ToString(v.RouteServerPeerId))))
 		}
@@ -3458,19 +3432,15 @@ func sweepSecondarySubnets(ctx context.Context, client *conns.AWSClient) ([]swee
 	conn := client.EC2Client(ctx)
 	var sweepResources []sweep.Sweepable
 
-	pages := ec2.NewDescribeSecondarySubnetsPaginator(conn, &ec2.DescribeSecondarySubnetsInput{})
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
+	for v, err := range listSecondarySubnets(ctx, conn, &ec2.DescribeSecondarySubnetsInput{}) {
 		if err != nil {
 			return nil, fmt.Errorf("error listing EC2 Secondary Subnets: %w", err)
 		}
 
-		for _, v := range page.SecondarySubnets {
-			id := aws.ToString(v.SecondarySubnetId)
+		id := aws.ToString(v.SecondarySubnetId)
 
-			sweepResources = append(sweepResources, framework.NewSweepResource(newSecondarySubnetResource, client,
-				framework.NewAttribute(names.AttrID, id)))
-		}
+		sweepResources = append(sweepResources, framework.NewSweepResource(newSecondarySubnetResource, client,
+			framework.NewAttribute(names.AttrID, id)))
 	}
 
 	return sweepResources, nil

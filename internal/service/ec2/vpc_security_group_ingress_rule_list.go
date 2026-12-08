@@ -110,7 +110,7 @@ func (l *listResourceSecurityGroupIngressRule) List(ctx context.Context, request
 			var data securityGroupRuleResourceModel
 			l.SetResult(ctx, awsClient, request.IncludeResource, &data, &result, func() {
 				data.ID = fwflex.StringToFramework(ctx, rule.SecurityGroupRuleId)
-				l.flatten(ctx, &data, &rule)
+				l.flatten(ctx, &data, rule)
 
 				if v, ok := keyValueTags(ctx, rule.Tags)["Name"]; ok {
 					result.DisplayName = fmt.Sprintf("%s (%s)", v.ValueString(), ruleID)
@@ -131,17 +131,18 @@ func (l *listResourceSecurityGroupIngressRule) List(ctx context.Context, request
 	}
 }
 
-func listSecurityGroupIngressRules(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecurityGroupRulesInput) iter.Seq2[awstypes.SecurityGroupRule, error] {
-	return func(yield func(awstypes.SecurityGroupRule, error) bool) {
+func listSecurityGroupIngressRules(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecurityGroupRulesInput) iter.Seq2[*awstypes.SecurityGroupRule, error] {
+	return func(yield func(*awstypes.SecurityGroupRule, error) bool) {
 		pages := ec2.NewDescribeSecurityGroupRulesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.SecurityGroupRule{}, fmt.Errorf("listing VPC Security Group Ingress Rules: %w", err))
+				yield(nil, fmt.Errorf("listing VPC Security Group Ingress Rules: %w", err))
 				return
 			}
 
-			for _, rule := range page.SecurityGroupRules {
+			for i := range page.SecurityGroupRules {
+				rule := &page.SecurityGroupRules[i]
 				if aws.ToBool(rule.IsEgress) {
 					continue
 				}

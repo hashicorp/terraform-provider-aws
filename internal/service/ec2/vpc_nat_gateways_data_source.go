@@ -83,8 +83,8 @@ func dataSourceNATGatewaysRead(ctx context.Context, d *schema.ResourceData, meta
 
 	var natGatewayIDs []string
 
-	for _, v := range output {
-		natGatewayIDs = append(natGatewayIDs, aws.ToString(v.NatGatewayId))
+	for i := range output {
+		natGatewayIDs = append(natGatewayIDs, aws.ToString(output[i].NatGatewayId))
 	}
 
 	d.SetId(meta.(*conns.AWSClient).Region(ctx))

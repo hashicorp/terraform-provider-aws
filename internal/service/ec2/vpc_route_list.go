@@ -81,7 +81,8 @@ func (l *routeListResource) List(ctx context.Context, request list.ListRequest, 
 
 		routeTable := output.RouteTables[0]
 
-		for _, route := range routeTable.Routes {
+		for i := range routeTable.Routes {
+			route := &routeTable.Routes[i]
 			var destination string
 			var destinationKey string
 
@@ -107,7 +108,7 @@ func (l *routeListResource) List(ctx context.Context, request list.ListRequest, 
 			rd.Set("route_table_id", routeTableID)
 			rd.Set(destinationKey, destination)
 
-			diags := resourceRouteFlatten(rd, &route)
+			diags := resourceRouteFlatten(rd, route)
 			if diags.HasError() {
 				tflog.Error(ctx, "Reading route", map[string]any{
 					"diags": sdkdiag.DiagnosticsString(diags),

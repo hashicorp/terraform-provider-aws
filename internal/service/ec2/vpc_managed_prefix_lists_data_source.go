@@ -65,8 +65,8 @@ func dataSourceManagedPrefixListsRead(ctx context.Context, d *schema.ResourceDat
 
 	var prefixListIDs []string
 
-	for _, v := range prefixLists {
-		prefixListIDs = append(prefixListIDs, aws.ToString(v.PrefixListId))
+	for i := range prefixLists {
+		prefixListIDs = append(prefixListIDs, aws.ToString(prefixLists[i].PrefixListId))
 	}
 
 	d.SetId(meta.(*conns.AWSClient).Region(ctx))

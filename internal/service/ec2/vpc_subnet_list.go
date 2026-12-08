@@ -157,7 +157,7 @@ func (l *subnetListResource) List(ctx context.Context, request list.ListRequest,
 			rd.SetId(aws.ToString(subnet.SubnetId))
 
 			tflog.Info(ctx, "Reading resource")
-			resourceSubnetFlatten(ctx, &subnet, rd)
+			resourceSubnetFlatten(ctx, subnet, rd)
 
 			if v, ok := tags["Name"]; ok {
 				result.DisplayName = fmt.Sprintf("%s (%s)", v.ValueString(), aws.ToString(subnet.SubnetId))
@@ -178,18 +178,18 @@ func (l *subnetListResource) List(ctx context.Context, request list.ListRequest,
 	}
 }
 
-func listSubnets(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSubnetsInput) iter.Seq2[awstypes.Subnet, error] {
-	return func(yield func(awstypes.Subnet, error) bool) {
+func listSubnets(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSubnetsInput) iter.Seq2[*awstypes.Subnet, error] {
+	return func(yield func(*awstypes.Subnet, error) bool) {
 		pages := ec2.NewDescribeSubnetsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.Subnet{}, fmt.Errorf("listing EC2 Subnets: %w", err))
+				yield(nil, fmt.Errorf("listing EC2 Subnets: %w", err))
 				return
 			}
 
-			for _, subnet := range page.Subnets {
-				if !yield(subnet, nil) {
+			for i := range page.Subnets {
+				if !yield(&page.Subnets[i], nil) {
 					return
 				}
 			}

@@ -218,7 +218,8 @@ func findSecurityGroupRuleIDsBySecurityGroupID(ctx context.Context, conn *ec2.Cl
 	}
 
 	var ingressRuleIDs, egressRuleIDs []string
-	for _, rule := range rules {
+	for i := range rules {
+		rule := rules[i]
 		if rule.SecurityGroupRuleId != nil {
 			if aws.ToBool(rule.IsEgress) {
 				egressRuleIDs = append(egressRuleIDs, aws.ToString(rule.SecurityGroupRuleId))

@@ -495,7 +495,7 @@ func forceRevokeSecurityGroupRules(ctx context.Context, conn *ec2.Client, id str
 // other groups. If searchAll = true, this could take a while as it looks through every
 // security group accessible from the account. This should only be used for troublesome
 // DependencyViolations.
-func rulesInSGsTouchingThis(ctx context.Context, conn *ec2.Client, id string, searchAll bool) ([]awstypes.SecurityGroupRule, error) {
+func rulesInSGsTouchingThis(ctx context.Context, conn *ec2.Client, id string, searchAll bool) ([]*awstypes.SecurityGroupRule, error) {
 	var input *ec2.DescribeSecurityGroupRulesInput
 
 	if searchAll {
@@ -516,7 +516,7 @@ func rulesInSGsTouchingThis(ctx context.Context, conn *ec2.Client, id string, se
 		}
 	}
 
-	rules := []awstypes.SecurityGroupRule{}
+	rules := []*awstypes.SecurityGroupRule{}
 
 	pages := ec2.NewDescribeSecurityGroupRulesPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -526,7 +526,8 @@ func rulesInSGsTouchingThis(ctx context.Context, conn *ec2.Client, id string, se
 			return nil, fmt.Errorf("reading Security Group rules: %w", err)
 		}
 
-		for _, rule := range page.SecurityGroupRules {
+		for i := range page.SecurityGroupRules {
+			rule := &page.SecurityGroupRules[i]
 			if rule.GroupId == nil {
 				continue
 			}
@@ -559,8 +560,8 @@ func relatedSGs(ctx context.Context, conn *ec2.Client, id string) ([]string, err
 	}
 
 	if len(sg.IpPermissions) > 0 {
-		for _, v := range sg.IpPermissions {
-			for _, v := range v.UserIdGroupPairs {
+		for i := range sg.IpPermissions {
+			for _, v := range sg.IpPermissions[i].UserIdGroupPairs {
 				if v.GroupId != nil && aws.ToString(v.GroupId) != id {
 					relatedSGs = append(relatedSGs, aws.ToString(v.GroupId))
 				}
@@ -569,8 +570,8 @@ func relatedSGs(ctx context.Context, conn *ec2.Client, id string) ([]string, err
 	}
 
 	if len(sg.IpPermissionsEgress) > 0 {
-		for _, v := range sg.IpPermissionsEgress {
-			for _, v := range v.UserIdGroupPairs {
+		for i := range sg.IpPermissionsEgress {
+			for _, v := range sg.IpPermissionsEgress[i].UserIdGroupPairs {
 				if v.GroupId != nil && aws.ToString(v.GroupId) != id {
 					relatedSGs = append(relatedSGs, aws.ToString(v.GroupId))
 				}
@@ -649,7 +650,8 @@ func securityGroupRuleHash(v any) int {
 
 func securityGroupIPPermGather(groupId string, permissions []awstypes.IpPermission, ownerId *string) []map[string]any {
 	ruleMap := make(map[string]map[string]any)
-	for _, perm := range permissions {
+	for i := range permissions {
+		perm := &permissions[i]
 		if len(perm.IpRanges) > 0 {
 			for _, ip := range perm.IpRanges {
 				desc := aws.ToString(ip.Description)
@@ -1516,7 +1518,7 @@ var securityGroupProtocolIntegers = map[string]int{
 	"all":    -1,
 }
 
-func initSecurityGroupRule(ruleMap map[string]map[string]any, perm awstypes.IpPermission, desc string) map[string]any {
+func initSecurityGroupRule(ruleMap map[string]map[string]any, perm *awstypes.IpPermission, desc string) map[string]any {
 	var fromPort, toPort int32
 	if v := perm.FromPort; v != nil {
 		fromPort = aws.ToInt32(v)

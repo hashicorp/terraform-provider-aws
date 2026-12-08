@@ -3009,7 +3009,7 @@ func flattenLaunchTemplateInstanceMetadataOptions(apiObject *awstypes.LaunchTemp
 	return tfMap
 }
 
-func flattenLaunchTemplateInstanceNetworkInterfaceSpecification(apiObject awstypes.LaunchTemplateInstanceNetworkInterfaceSpecification) map[string]any {
+func flattenLaunchTemplateInstanceNetworkInterfaceSpecification(apiObject *awstypes.LaunchTemplateInstanceNetworkInterfaceSpecification) map[string]any {
 	tfMap := map[string]any{}
 
 	if v := apiObject.AssociateCarrierIpAddress; v != nil {
@@ -3122,8 +3122,8 @@ func flattenLaunchTemplateInstanceNetworkInterfaceSpecifications(apiObjects []aw
 
 	var tfList []any
 
-	for _, apiObject := range apiObjects {
-		tfList = append(tfList, flattenLaunchTemplateInstanceNetworkInterfaceSpecification(apiObject))
+	for i := range apiObjects {
+		tfList = append(tfList, flattenLaunchTemplateInstanceNetworkInterfaceSpecification(&apiObjects[i]))
 	}
 
 	return tfList

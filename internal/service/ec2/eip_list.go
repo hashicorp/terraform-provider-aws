@@ -58,7 +58,7 @@ func (l *eipListResource) List(ctx context.Context, request list.ListRequest, st
 			rd.SetId(id)
 
 			if request.IncludeResource {
-				resourceEIPFlatten(ctx, l.Meta(), &item, rd)
+				resourceEIPFlatten(ctx, l.Meta(), item, rd)
 			}
 
 			result.DisplayName = id
@@ -76,16 +76,16 @@ func (l *eipListResource) List(ctx context.Context, request list.ListRequest, st
 	}
 }
 
-func listEIPs(ctx context.Context, conn *ec2.Client, input *ec2.DescribeAddressesInput) iter.Seq2[awstypes.Address, error] {
-	return func(yield func(awstypes.Address, error) bool) {
+func listEIPs(ctx context.Context, conn *ec2.Client, input *ec2.DescribeAddressesInput) iter.Seq2[*awstypes.Address, error] {
+	return func(yield func(*awstypes.Address, error) bool) {
 		items, err := findEIPs(ctx, conn, input)
 		if err != nil {
-			yield(awstypes.Address{}, fmt.Errorf("listing EC2 EIPs: %w", err))
+			yield(nil, fmt.Errorf("listing EC2 EIPs: %w", err))
 			return
 		}
 
-		for _, item := range items {
-			if !yield(item, nil) {
+		for i := range items {
+			if !yield(items[i], nil) {
 				return
 			}
 		}
