@@ -40,6 +40,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/internal/verify"
 	"github.com/hashicorp/terraform-provider-aws/names"
+	"golang.org/x/time/rate"
 )
 
 const (
@@ -373,10 +374,7 @@ func resourceDocumentClassifierDelete(ctx context.Context, d *schema.ResourceDat
 
 	log.Printf("[INFO] Stopping Comprehend Document Classifier (%s)", d.Id())
 
-	input := comprehend.StopTrainingDocumentClassifierInput{
-		DocumentClassifierArn: aws.String(d.Id()),
-	}
-	_, err := conn.StopTrainingDocumentClassifier(ctx, &input)
+	err := stopTrainingDocumentClassifier(ctx, conn, d.Id(), d.Timeout(schema.TimeoutDelete))
 	if err != nil {
 		if errs.IsA[*types.ResourceNotFoundException](err) {
 			return diags
@@ -408,10 +406,7 @@ func resourceDocumentClassifierDelete(ctx context.Context, d *schema.ResourceDat
 	var g tfsync.Group
 	for _, v := range versions {
 		g.Go(ctx, func(ctx context.Context) error {
-			input := comprehend.DeleteDocumentClassifierInput{
-				DocumentClassifierArn: v.DocumentClassifierArn,
-			}
-			_, err = conn.DeleteDocumentClassifier(ctx, &input)
+			err := deleteDocumentClassifier(ctx, conn, aws.ToString(v.DocumentClassifierArn), d.Timeout(schema.TimeoutDelete))
 			if err != nil {
 				if !errs.IsA[*types.ResourceNotFoundException](err) {
 					return fmt.Errorf("deleting version (%s): %w", aws.ToString(v.VersionName), err)
@@ -437,14 +432,14 @@ func resourceDocumentClassifierDelete(ctx context.Context, d *schema.ResourceDat
 					networkInterfaceID := aws.ToString(v.NetworkInterfaceId)
 
 					if v.Attachment != nil {
-						err = tfec2.DetachNetworkInterface(ctx, ec2Conn, networkInterfaceID, aws.ToString(v.Attachment.AttachmentId), d.Timeout(schema.TimeoutDelete))
+						err := tfec2.DetachNetworkInterface(ctx, ec2Conn, networkInterfaceID, aws.ToString(v.Attachment.AttachmentId), d.Timeout(schema.TimeoutDelete))
 
 						if err != nil {
 							return fmt.Errorf("detaching ENI (%s): %w", networkInterfaceID, err)
 						}
 					}
 
-					err = tfec2.DeleteNetworkInterface(ctx, ec2Conn, networkInterfaceID)
+					err := tfec2.DeleteNetworkInterface(ctx, ec2Conn, networkInterfaceID)
 					if err != nil {
 						return fmt.Errorf("deleting ENI (%s): %w", networkInterfaceID, err)
 					}
@@ -876,4 +871,30 @@ func listDocumentClassifiers(ctx context.Context, conn *comprehend.Client, input
 			}
 		}
 	}
+}
+
+var stopTrainingDocumentClassifierRateLimiters tfsync.Map[string, *rate.Limiter]
+
+func stopTrainingDocumentClassifier(ctx context.Context, conn *comprehend.Client, id string, timeout time.Duration) error {
+	limiter, _ := stopTrainingDocumentClassifierRateLimiters.LoadOrStore(conn.Options().Region, rate.NewLimiter(rate.Every(time.Second), 1))
+	input := comprehend.StopTrainingDocumentClassifierInput{
+		DocumentClassifierArn: aws.String(id),
+	}
+	return retryRateLimitedOperation(ctx, conn, timeout, limiter, func(ctx context.Context, optFn func(*comprehend.Options)) error {
+		_, err := conn.StopTrainingDocumentClassifier(ctx, &input, optFn)
+		return err
+	})
+}
+
+var deleteDocumentClassifierRateLimiters tfsync.Map[string, *rate.Limiter]
+
+func deleteDocumentClassifier(ctx context.Context, conn *comprehend.Client, id string, timeout time.Duration) error {
+	limiter, _ := deleteDocumentClassifierRateLimiters.LoadOrStore(conn.Options().Region, rate.NewLimiter(rate.Every(time.Second), 1))
+	input := comprehend.DeleteDocumentClassifierInput{
+		DocumentClassifierArn: aws.String(id),
+	}
+	return retryRateLimitedOperation(ctx, conn, timeout, limiter, func(ctx context.Context, optFn func(*comprehend.Options)) error {
+		_, err := conn.DeleteDocumentClassifier(ctx, &input, optFn)
+		return err
+	})
 }
