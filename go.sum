@@ -113,8 +113,8 @@ github.com/aws/aws-sdk-go-v2/service/bedrockdataautomation v1.25.10 h1:7DioT5g/h
 github.com/aws/aws-sdk-go-v2/service/bedrockdataautomation v1.25.10/go.mod h1:aSS4wth/slRHN3SsoxORBF9IaHq2Fh7FAYXxGB5hs5Y=
 github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.64.4 h1:sj9ZWqwnjUZJsd3pMw4GiI/HW1Sj9NQ01ymRhgWlqtE=
 github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.64.4/go.mod h1:hXwfheG7PoG2R1AEHXR5pser5gflS4inHRKoHKzPp9Y=
-github.com/aws/aws-sdk-go-v2/service/billing v1.24.3 h1:76PTcvP46v+KnvRG/hW7cN+UBqhhOdqMG7kvdHmaKq0=
-github.com/aws/aws-sdk-go-v2/service/billing v1.24.3/go.mod h1:E/SYxwD9qmn7ZIkqU/yi+IPtmYpPWHkiu2RsCLvBJAg=
+github.com/aws/aws-sdk-go-v2/service/billing v1.24.4 h1:w9meGfiy+fOBNvNtCY2Og32GutV8RG8rLKZMNXuBZR0=
+github.com/aws/aws-sdk-go-v2/service/billing v1.24.4/go.mod h1:6SuxfE75BeLQbEmbMbTn63tQAsBtfsL2hduKdhto3dU=
 github.com/aws/aws-sdk-go-v2/service/budgets v1.54.0 h1:Cmg3KKbj1sfFE/Qi+1BIqh3ma796F8kHNsXLarQo3a0=
 github.com/aws/aws-sdk-go-v2/service/budgets v1.54.0/go.mod h1:kwaOkG7jI9FsbwU8sv6I5yC0N3nGZclORWd7JaSbxsM=
 github.com/aws/aws-sdk-go-v2/service/chatbot v1.24.9 h1:WM0iy2mvl9XUuz7GR8OTxzOTFE9t/arPLs5GMd5ptHo=
