@@ -16,6 +16,17 @@ func TestAccRoute53GlobalResolver_serial(t *testing.T) {
 	t.Parallel()
 
 	testCases := map[string]map[string]func(t *testing.T){
+		"AccessSource": {
+			acctest.CtBasic:      testAccAccessSource_basic,
+			acctest.CtDisappears: testAccAccessSource_disappears,
+			"validation":         testAccAccessSource_validation,
+			"update":             testAccAccessSource_update,
+			"dnsViewForceNew":    testAccAccessSource_dnsViewForceNew,
+			"ipv6":               testAccAccessSource_ipv6,
+			"coreNetworkSegment": testAccAccessSource_coreNetworkSegment,
+			"Identity":           testAccRoute53GlobalResolverAccessSource_identitySerial,
+			"Tags":               testAccRoute53GlobalResolverAccessSource_tagsSerial,
+		},
 		"CoreNetworkEndpoint": {
 			acctest.CtBasic:      testAccCoreNetworkEndpoint_basic,
 			acctest.CtDisappears: testAccCoreNetworkEndpoint_disappears,

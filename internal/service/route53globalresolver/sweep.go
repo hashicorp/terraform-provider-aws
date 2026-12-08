@@ -17,9 +17,32 @@ import (
 )
 
 func RegisterSweepers() {
-	awsv2.Register("aws_route53globalresolver_core_network_endpoint", sweepCoreNetworkEndpoints, "aws_route53globalresolver_dns_view")
-	awsv2.Register("aws_route53globalresolver_dns_view", sweepDNSViews)
+	awsv2.Register("aws_route53globalresolver_access_source", sweepAccessSources)
+	awsv2.Register("aws_route53globalresolver_core_network_endpoint", sweepCoreNetworkEndpoints, "aws_route53globalresolver_access_source", "aws_route53globalresolver_dns_view")
+	awsv2.Register("aws_route53globalresolver_dns_view", sweepDNSViews, "aws_route53globalresolver_access_source")
 	awsv2.Register("aws_route53globalresolver_global_resolver", sweepGlobalResolvers, "aws_route53globalresolver_core_network_endpoint", "aws_route53globalresolver_dns_view")
+}
+
+func sweepAccessSources(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.Route53GlobalResolverClient(ctx)
+	var input route53globalresolver.ListAccessSourcesInput
+	var sweepResources []sweep.Sweepable
+
+	pages := route53globalresolver.NewListAccessSourcesPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if err != nil {
+			return nil, smarterr.NewError(err)
+		}
+
+		for _, v := range page.AccessSources {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newAccessSourceResource, client,
+				framework.NewAttribute(names.AttrID, aws.ToString(v.Id)),
+			))
+		}
+	}
+
+	return sweepResources, nil
 }
 
 func sweepCoreNetworkEndpoints(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
