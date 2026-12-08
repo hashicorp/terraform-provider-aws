@@ -419,8 +419,8 @@ github.com/aws/aws-sdk-go-v2/service/networkmanager v1.55.1 h1:LPFrHxbRsmAHUgDTv
 github.com/aws/aws-sdk-go-v2/service/networkmanager v1.55.1/go.mod h1:x2CPO8m2DtGeOXEDq0vV5ORSRoLH4QV5tFoIgELKdy0=
 github.com/aws/aws-sdk-go-v2/service/networkmonitor v1.22.9 h1:pZTtcCk4EIV4WEkNReHsOMCdWodC/5jHgDq0bm8XBBg=
 github.com/aws/aws-sdk-go-v2/service/networkmonitor v1.22.9/go.mod h1:3L7kCmSZJ/nfQ7rtrZXU5lWz9xiOgjc3kHqTcTigFu0=
-github.com/aws/aws-sdk-go-v2/service/networksecuritymanager v1.1.3 h1:RMsRIN+hwf17yGuhgnTT8KhE7YY1qWsEFNe/SZazdEQ=
-github.com/aws/aws-sdk-go-v2/service/networksecuritymanager v1.1.3/go.mod h1:highjT4KmBnS4OrrZM5YtR7TKGIKlN2rhUGF42VwbAw=
+github.com/aws/aws-sdk-go-v2/service/networksecuritymanager v1.1.4 h1:2yDLXI8K2zcy26YdhwniAdrIvLQFCYqQoptbignWIHA=
+github.com/aws/aws-sdk-go-v2/service/networksecuritymanager v1.1.4/go.mod h1:u/7D1fSONq9tkvYeEr7FxMPEHZ7ZhILZrdxkOLwwpIc=
 github.com/aws/aws-sdk-go-v2/service/notifications v1.17.15 h1:PFFiLFJnlk4T/gG3zwA/XBjpuqlF1hM8COgtdXlAPzA=
 github.com/aws/aws-sdk-go-v2/service/notifications v1.17.15/go.mod h1:FQIWQsM6Xg3OrawAGQsZWuagraka1K3hJRC+nkO/ZmY=
 github.com/aws/aws-sdk-go-v2/service/notificationscontacts v1.14.15 h1:dx2a9cLG872KPjofCealVLIuTa+o7DWPTwbBHxxpb5w=
