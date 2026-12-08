@@ -133,7 +133,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/evidently v1.30.0
 	github.com/aws/aws-sdk-go-v2/service/evs v1.26.0
 	github.com/aws/aws-sdk-go-v2/service/finspace v1.42.0
-	github.com/aws/aws-sdk-go-v2/service/firehose v1.52.15
+	github.com/aws/aws-sdk-go-v2/service/firehose v1.52.16
 	github.com/aws/aws-sdk-go-v2/service/fis v1.46.15
 	github.com/aws/aws-sdk-go-v2/service/fms v1.54.12
 	github.com/aws/aws-sdk-go-v2/service/fsx v1.76.3
