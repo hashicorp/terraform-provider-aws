@@ -210,7 +210,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/organizations v1.64.1
 	github.com/aws/aws-sdk-go-v2/service/osis v1.30.9
 	github.com/aws/aws-sdk-go-v2/service/outposts v1.74.17
-	github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.39.15
+	github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.39.16
 	github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.24.8
 	github.com/aws/aws-sdk-go-v2/service/pcs v1.35.3
 	github.com/aws/aws-sdk-go-v2/service/pinpoint v1.48.15
