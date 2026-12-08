@@ -16,9 +16,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/sdkv2/types/nullable"
-	tfslices "github.com/hashicorp/terraform-provider-aws/internal/slices"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -161,28 +161,7 @@ func dataSourceRestAPIRead(ctx context.Context, d *schema.ResourceData, meta any
 	return diags
 }
 
-func findRestAPI(ctx context.Context, conn *apigateway.Client, input *apigateway.GetRestApisInput, filter tfslices.Predicate[*types.RestApi]) (*types.RestApi, error) {
-	output, err := findRestAPIs(ctx, conn, input, filter)
-
-	if err != nil {
-		return nil, err
-	}
-
-	return tfresource.AssertSingleValueResult(output)
-}
-
-func findRestAPIs(ctx context.Context, conn *apigateway.Client, input *apigateway.GetRestApisInput, filter tfslices.Predicate[*types.RestApi]) ([]types.RestApi, error) {
-	var output []types.RestApi
-
-	for v, err := range listRestAPIs(ctx, conn, input) {
-		if err != nil {
-			return nil, err
-		}
-
-		if filter(v) {
-			output = append(output, *v)
-		}
-	}
-
-	return output, nil
+func findRestAPI(ctx context.Context, conn *apigateway.Client, input *apigateway.GetRestApisInput, filter tfiter.Predicate[*types.RestApi]) (*types.RestApi, error) {
+	seq := tfiter.FilterWithError(listRestAPIs(ctx, conn, input), filter)
+	return tfresource.AssertSinglePointerResultIterErr(seq)
 }
