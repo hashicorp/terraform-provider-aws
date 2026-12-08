@@ -1,0 +1,77 @@
+{
+  "AdAvailOffset": 0,
+  "Inputs": [
+    {
+      "AudioSelectors": {
+        "Audio Selector 1": {
+          "DefaultSelection": "DEFAULT",
+          "Tracks": [1]
+        },
+        "Audio Selector 2": {
+          "SelectorType": "TRACK",
+          "Tracks": [2]
+        }
+      },
+      "AudioSelectorGroups": {
+        "Audio Selector Group 1": {
+          "AudioSelectorNames": ["Audio Selector 1", "Audio Selector 2"]
+        }
+      },
+      "InputClippings": [
+        {
+          "StartTimecode": "00:00:05:00",
+          "EndTimecode": "00:01:00:00"
+        }
+      ],
+      "TimecodeSource": "EMBEDDED"
+    }
+  ],
+  "OutputGroups": [
+    {
+      "CustomName": "mp4",
+      "Name": "File Group",
+      "OutputGroupSettings": {
+        "Type": "FILE_GROUP_SETTINGS",
+        "FileGroupSettings": {
+          "Destination": "s3://example-bucket/output/"
+        }
+      },
+      "Outputs": [
+        {
+          "Extension": "mp4",
+          "ContainerSettings": {
+            "Container": "MP4",
+            "Mp4Settings": {
+              "MoovPlacement": "PROGRESSIVE_DOWNLOAD"
+            }
+          },
+          "VideoDescription": {
+            "CodecSettings": {
+              "Codec": "H_264",
+              "H264Settings": {
+                "RateControlMode": "CBR",
+                "Bitrate": 5000000,
+                "FramerateControl": "SPECIFIED",
+                "FramerateNumerator": 30000,
+                "FramerateDenominator": 1001
+              }
+            }
+          },
+          "AudioDescriptions": [
+            {
+              "AudioSourceName": "Audio Selector 1",
+              "CodecSettings": {
+                "Codec": "AAC",
+                "AacSettings": {
+                  "Bitrate": 128000,
+                  "CodingMode": "CODING_MODE_2_0",
+                  "SampleRate": 48000
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

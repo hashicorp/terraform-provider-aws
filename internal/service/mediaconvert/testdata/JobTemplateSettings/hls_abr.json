@@ -1,0 +1,131 @@
+{
+  "TimecodeConfig": {
+    "Source": "ZEROBASED"
+  },
+  "Inputs": [
+    {
+      "AudioSelectors": {
+        "Audio Selector 1": {
+          "DefaultSelection": "DEFAULT"
+        }
+      },
+      "VideoSelector": {},
+      "TimecodeSource": "ZEROBASED"
+    }
+  ],
+  "OutputGroups": [
+    {
+      "Name": "Apple HLS",
+      "OutputGroupSettings": {
+        "Type": "HLS_GROUP_SETTINGS",
+        "HlsGroupSettings": {
+          "SegmentLength": 6,
+          "MinSegmentLength": 0,
+          "MinFinalSegmentLength": 1.5,
+          "SegmentControl": "SEGMENTED_FILES",
+          "ManifestDurationFormat": "INTEGER",
+          "AdditionalManifests": [
+            {
+              "ManifestNameModifier": "-hd",
+              "SelectedOutputs": ["_1080p", "_720p", "_audio"]
+            }
+          ],
+          "DestinationSettings": {
+            "S3Settings": {
+              "Encryption": {
+                "EncryptionType": "SERVER_SIDE_ENCRYPTION_S3"
+              }
+            }
+          }
+        }
+      },
+      "Outputs": [
+        {
+          "NameModifier": "_1080p",
+          "ContainerSettings": {
+            "Container": "M3U8",
+            "M3u8Settings": {
+              "AudioPids": [482, 483],
+              "PmtPid": 480,
+              "VideoPid": 481
+            }
+          },
+          "VideoDescription": {
+            "Width": 1920,
+            "Height": 1080,
+            "ScalingBehavior": "DEFAULT",
+            "AntiAlias": "ENABLED",
+            "CodecSettings": {
+              "Codec": "H_264",
+              "H264Settings": {
+                "RateControlMode": "QVBR",
+                "MaxBitrate": 6000000,
+                "QvbrSettings": {
+                  "QvbrQualityLevel": 8,
+                  "QvbrQualityLevelFineTune": 0.33
+                },
+                "GopSize": 2.0,
+                "GopSizeUnits": "SECONDS",
+                "SceneChangeDetect": "TRANSITION_DETECTION",
+                "QualityTuningLevel": "MULTI_PASS_HQ"
+              }
+            }
+          },
+          "OutputSettings": {
+            "HlsSettings": {
+              "AudioGroupId": "program_audio"
+            }
+          }
+        },
+        {
+          "NameModifier": "_720p",
+          "ContainerSettings": {
+            "Container": "M3U8",
+            "M3u8Settings": {}
+          },
+          "VideoDescription": {
+            "Width": 1280,
+            "Height": 720,
+            "CodecSettings": {
+              "Codec": "H_264",
+              "H264Settings": {
+                "RateControlMode": "QVBR",
+                "MaxBitrate": 3000000,
+                "QvbrSettings": {
+                  "QvbrQualityLevel": 7
+                },
+                "SceneChangeDetect": "TRANSITION_DETECTION"
+              }
+            }
+          }
+        },
+        {
+          "NameModifier": "_audio",
+          "ContainerSettings": {
+            "Container": "M3U8"
+          },
+          "AudioDescriptions": [
+            {
+              "AudioSourceName": "Audio Selector 1",
+              "CodecSettings": {
+                "Codec": "AAC",
+                "AacSettings": {
+                  "Bitrate": 96000,
+                  "CodingMode": "CODING_MODE_2_0",
+                  "SampleRate": 48000
+                }
+              }
+            }
+          ],
+          "OutputSettings": {
+            "HlsSettings": {
+              "AudioGroupId": "program_audio",
+              "AudioTrackType": "ALTERNATE_AUDIO_AUTO_SELECT_DEFAULT",
+              "AudioOnlyContainer": "AUTOMATIC"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
