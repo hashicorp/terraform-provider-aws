@@ -88,7 +88,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/connect v1.221.1
 	github.com/aws/aws-sdk-go-v2/service/connectcases v1.54.4
 	github.com/aws/aws-sdk-go-v2/service/continuum v1.1.0
-	github.com/aws/aws-sdk-go-v2/service/controltower v1.39.3
+	github.com/aws/aws-sdk-go-v2/service/controltower v1.39.4
 	github.com/aws/aws-sdk-go-v2/service/costandusagereportservice v1.43.15
 	github.com/aws/aws-sdk-go-v2/service/costexplorer v1.76.0
 	github.com/aws/aws-sdk-go-v2/service/costoptimizationhub v1.35.12
