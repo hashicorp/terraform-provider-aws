@@ -77,7 +77,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/codedeploy v1.47.4
 	github.com/aws/aws-sdk-go-v2/service/codeguruprofiler v1.38.16
 	github.com/aws/aws-sdk-go-v2/service/codegurureviewer v1.43.16
-	github.com/aws/aws-sdk-go-v2/service/codepipeline v1.57.3
+	github.com/aws/aws-sdk-go-v2/service/codepipeline v1.57.4
 	github.com/aws/aws-sdk-go-v2/service/codestarconnections v1.44.16
 	github.com/aws/aws-sdk-go-v2/service/codestarnotifications v1.42.9
 	github.com/aws/aws-sdk-go-v2/service/cognitoidentity v1.42.15
