@@ -182,7 +182,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/mailmanager v1.27.16
 	github.com/aws/aws-sdk-go-v2/service/mediaconnect v1.64.4
 	github.com/aws/aws-sdk-go-v2/service/mediaconvert v1.109.4
-	github.com/aws/aws-sdk-go-v2/service/medialive v1.118.0
+	github.com/aws/aws-sdk-go-v2/service/medialive v1.119.0
 	github.com/aws/aws-sdk-go-v2/service/mediapackage v1.48.15
 	github.com/aws/aws-sdk-go-v2/service/mediapackagev2 v1.53.3
 	github.com/aws/aws-sdk-go-v2/service/mediapackagevod v1.48.15
