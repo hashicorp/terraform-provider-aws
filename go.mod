@@ -53,7 +53,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.64.4
 	github.com/aws/aws-sdk-go-v2/service/billing v1.24.4
 	github.com/aws/aws-sdk-go-v2/service/budgets v1.54.1
-	github.com/aws/aws-sdk-go-v2/service/chatbot v1.24.9
+	github.com/aws/aws-sdk-go-v2/service/chatbot v1.24.10
 	github.com/aws/aws-sdk-go-v2/service/chime v1.50.15
 	github.com/aws/aws-sdk-go-v2/service/chimesdkmediapipelines v1.35.15
 	github.com/aws/aws-sdk-go-v2/service/chimesdkvoice v1.38.15
