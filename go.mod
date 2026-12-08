@@ -160,7 +160,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/kafka v1.66.4
 	github.com/aws/aws-sdk-go-v2/service/kafkaconnect v1.42.9
 	github.com/aws/aws-sdk-go-v2/service/kendra v1.69.16
-	github.com/aws/aws-sdk-go-v2/service/keyspaces v1.37.12
+	github.com/aws/aws-sdk-go-v2/service/keyspaces v1.37.13
 	github.com/aws/aws-sdk-go-v2/service/kinesis v1.58.3
 	github.com/aws/aws-sdk-go-v2/service/kinesisanalytics v1.39.15
 	github.com/aws/aws-sdk-go-v2/service/kinesisanalyticsv2 v1.48.3
