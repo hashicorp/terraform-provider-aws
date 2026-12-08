@@ -233,7 +233,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/resiliencehub v1.44.16
 	github.com/aws/aws-sdk-go-v2/service/resiliencehubv2 v1.15.0
 	github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.33.17
-	github.com/aws/aws-sdk-go-v2/service/resourcegroups v1.42.15
+	github.com/aws/aws-sdk-go-v2/service/resourcegroups v1.42.16
 	github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.42.3
 	github.com/aws/aws-sdk-go-v2/service/rolesanywhere v1.35.3
 	github.com/aws/aws-sdk-go-v2/service/route53 v1.73.3
