@@ -263,8 +263,8 @@ github.com/aws/aws-sdk-go-v2/service/elastictranscoder v1.33.0 h1:ZD8Iw3WQlZYoCJ
 github.com/aws/aws-sdk-go-v2/service/elastictranscoder v1.33.0/go.mod h1:1TkRQZaHJfi2GSj/kQNuxQVUyKLAErm+QXF6Dvz7iOs=
 github.com/aws/aws-sdk-go-v2/service/emr v1.72.2 h1:rdcLfhFeev/qjUPDD3c9zR8GA+bDwesAE/w3Vjq/zow=
 github.com/aws/aws-sdk-go-v2/service/emr v1.72.2/go.mod h1:7bNAz/2y4Ozoa7Hku+Xgju0hcBsJsz2ULVaqNfUBFt4=
-github.com/aws/aws-sdk-go-v2/service/emrcontainers v1.54.1 h1:x3Wn7OG/i4dcIJqCeGW/iAuW3Zk1+2N6esBk+ukqklU=
-github.com/aws/aws-sdk-go-v2/service/emrcontainers v1.54.1/go.mod h1:fcmIDXYwr50xa1draMBqzEmjcDqpPYQZHxOAVn6xIUQ=
+github.com/aws/aws-sdk-go-v2/service/emrcontainers v1.54.2 h1:3a2xz1lPg5uxxjw9kBhGGt8lSWsO12W5NhYDeCnMQwQ=
+github.com/aws/aws-sdk-go-v2/service/emrcontainers v1.54.2/go.mod h1:a+cjfUKZfjmg7nU7v6eRhpa+SkugO6QvHxs0Eakjeuc=
 github.com/aws/aws-sdk-go-v2/service/emrserverless v1.53.3 h1:CBshdQsc0wroVCc7Wqb79YkyM1Qm96kwqzQaOTzqPJg=
 github.com/aws/aws-sdk-go-v2/service/emrserverless v1.53.3/go.mod h1:9VWsuzCD5jJeLBH+NpwnDFOYFfbVfB4NONqRGNbDmZM=
 github.com/aws/aws-sdk-go-v2/service/eventbridge v1.55.14 h1:bcDpBJmyhx1ifXrokQfGtG55BFC9NYxi9v0hykkvjek=
