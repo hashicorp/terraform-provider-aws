@@ -212,7 +212,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/outposts v1.74.17
 	github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.39.16
 	github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.24.9
-	github.com/aws/aws-sdk-go-v2/service/pcs v1.35.3
+	github.com/aws/aws-sdk-go-v2/service/pcs v1.36.1
 	github.com/aws/aws-sdk-go-v2/service/pinpoint v1.48.15
 	github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.42.11
 	github.com/aws/aws-sdk-go-v2/service/pipes v1.32.15
