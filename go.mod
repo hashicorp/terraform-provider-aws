@@ -290,7 +290,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/verifiedpermissions v1.44.5
 	github.com/aws/aws-sdk-go-v2/service/vpclattice v1.34.4
 	github.com/aws/aws-sdk-go-v2/service/waf v1.40.10
-	github.com/aws/aws-sdk-go-v2/service/wafregional v1.40.9
+	github.com/aws/aws-sdk-go-v2/service/wafregional v1.40.10
 	github.com/aws/aws-sdk-go-v2/service/wafv2 v1.89.0
 	github.com/aws/aws-sdk-go-v2/service/wellarchitected v1.51.3
 	github.com/aws/aws-sdk-go-v2/service/workmail v1.45.15
