@@ -397,8 +397,8 @@ github.com/aws/aws-sdk-go-v2/service/mediastore v1.38.16 h1:UrDQXWuM1ZnjWC3e4nZf
 github.com/aws/aws-sdk-go-v2/service/mediastore v1.38.16/go.mod h1:QqHrgK3IE4sqezb7Hmknc9a1SEjpB6218vZmDIRh9Qg=
 github.com/aws/aws-sdk-go-v2/service/memorydb v1.43.4 h1:1A8psFqPZILkmYGQrimmPJ6iTgEWs7w1p9w+QB6RqRw=
 github.com/aws/aws-sdk-go-v2/service/memorydb v1.43.4/go.mod h1:BC4pzIiyV3X0JhhsiZW7okFF8K3WtWb2BBx+ZBFrPnE=
-github.com/aws/aws-sdk-go-v2/service/mgn v1.59.0 h1:TBMq1AbbP1k4gKjfzMsII/DL2hEdvKe0tp57NW8pVCM=
-github.com/aws/aws-sdk-go-v2/service/mgn v1.59.0/go.mod h1:QFTKQjRbajLR1DzMSU15uZ6K82da0gf9ZSOdpwxLknw=
+github.com/aws/aws-sdk-go-v2/service/mgn v1.59.1 h1:57hOEA63xNNvRbn6gXkgSsO6sSQnVz0bPk2+emacBtY=
+github.com/aws/aws-sdk-go-v2/service/mgn v1.59.1/go.mod h1:KnXyTH5e1ng5bYNa5CRjhztAxlXeUXQN69Hv6otFrsQ=
 github.com/aws/aws-sdk-go-v2/service/mpa v1.16.8 h1:lXnWkUWURio4x4BVFl82Jlh1Rg72ZzEpuAX5SJ3c+JY=
 github.com/aws/aws-sdk-go-v2/service/mpa v1.16.8/go.mod h1:W157NTH9veFmRmALBajSWsy4PMR6zfGOHazHkbdOW8U=
 github.com/aws/aws-sdk-go-v2/service/mq v1.45.15 h1:vsQrqf3U8KYALm3qnqZ++5/28VjCE1BhlBt6y44owWE=
