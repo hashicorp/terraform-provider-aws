@@ -7,6 +7,7 @@ package servicequotas
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"strconv"
@@ -196,7 +197,8 @@ func resourceServiceQuota() *schema.Resource {
 func resourceServiceQuotaCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ServiceQuotasClient(ctx)
-	if d.Get("wait_for_fulfillment").(bool) {
+	wait := d.Get("wait_for_fulfillment").(bool)
+	if wait {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithTimeout(ctx, d.Timeout(schema.TimeoutCreate))
 		defer cancel()
@@ -225,21 +227,25 @@ func resourceServiceQuotaCreate(ctx context.Context, d *schema.ResourceData, met
 	id := serviceQuotaCreateResourceID(serviceCode, quotaCode)
 	value := d.Get(names.AttrValue).(float64)
 
-	if value < quotaValue && !d.Get("wait_for_fulfillment").(bool) {
+	if value < quotaValue && !wait {
 		return sdkdiag.AppendErrorf(diags, "requesting Service Quotas Service Quota (%s) with value less than current", id)
 	}
 
 	if value > quotaValue {
-		if err := increaseServiceQuota(ctx, conn, d, serviceCode, quotaCode, value, d.Timeout(schema.TimeoutCreate)); err != nil {
+		serviceQuota, err = increaseServiceQuota(ctx, conn, d, serviceCode, quotaCode, value, d.Timeout(schema.TimeoutCreate))
+		if err != nil {
 			return sdkdiag.AppendErrorf(diags, "requesting Service Quotas Service Quota (%s) increase: %s", id, err)
 		}
-	} else if d.Get("wait_for_fulfillment").(bool) {
+	} else if wait {
 		d.Set("request_id", "")
 		d.Set("request_status", "")
 	}
 
 	d.SetId(id)
 
+	if wait {
+		return sdkdiag.AppendFromErr(diags, setServiceQuotaState(d, defaultQuota, serviceQuota))
+	}
 	return append(diags, resourceServiceQuotaRead(ctx, d, meta)...)
 }
 
@@ -265,18 +271,6 @@ func resourceServiceQuotaRead(ctx context.Context, d *schema.ResourceData, meta 
 		return sdkdiag.AppendErrorf(diags, "reading Service Quotas default Service Quota (%s/%s): %s", serviceCode, quotaCode, err)
 	}
 
-	d.Set("adjustable", defaultQuota.Adjustable)
-	d.Set(names.AttrARN, defaultQuota.QuotaArn)
-	d.Set(names.AttrDefaultValue, defaultQuota.Value)
-	d.Set("quota_code", defaultQuota.QuotaCode)
-	d.Set("quota_name", defaultQuota.QuotaName)
-	d.Set("service_code", defaultQuota.ServiceCode)
-	d.Set(names.AttrServiceName, defaultQuota.ServiceName)
-	if err := d.Set("usage_metric", flattenMetricInfo(defaultQuota.UsageMetric)); err != nil {
-		return sdkdiag.AppendErrorf(diags, "setting usage_metric: %s", err)
-	}
-	d.Set(names.AttrValue, defaultQuota.Value)
-
 	serviceQuota, err := findServiceQuotaByServiceCodeAndQuotaCode(ctx, conn, serviceCode, quotaCode)
 
 	switch {
@@ -287,9 +281,9 @@ func resourceServiceQuotaRead(ctx context.Context, d *schema.ResourceData, meta 
 		})
 	case err != nil:
 		return sdkdiag.AppendErrorf(diags, "reading Service Quotas Service Quota (%s/%s): %s", serviceCode, quotaCode, err)
-	default:
-		d.Set(names.AttrARN, serviceQuota.QuotaArn)
-		d.Set(names.AttrValue, serviceQuota.Value)
+	}
+	if err := setServiceQuotaState(d, defaultQuota, serviceQuota); err != nil {
+		return sdkdiag.AppendFromErr(diags, err)
 	}
 
 	if requestID := d.Get("request_id").(string); requestID != "" {
@@ -311,10 +305,29 @@ func resourceServiceQuotaRead(ctx context.Context, d *schema.ResourceData, meta 
 	return diags
 }
 
+func setServiceQuotaState(d *schema.ResourceData, defaultQuota, serviceQuota *awstypes.ServiceQuota) error {
+	d.Set("adjustable", defaultQuota.Adjustable)
+	d.Set(names.AttrDefaultValue, defaultQuota.Value)
+	d.Set("quota_code", defaultQuota.QuotaCode)
+	d.Set("quota_name", defaultQuota.QuotaName)
+	d.Set("service_code", defaultQuota.ServiceCode)
+	d.Set(names.AttrServiceName, defaultQuota.ServiceName)
+	if err := d.Set("usage_metric", flattenMetricInfo(defaultQuota.UsageMetric)); err != nil {
+		return smarterr.Errorf("setting usage_metric: %w", err)
+	}
+
+	if serviceQuota == nil {
+		serviceQuota = defaultQuota
+	}
+	d.Set(names.AttrARN, serviceQuota.QuotaArn)
+	return smarterr.NewError(d.Set(names.AttrValue, serviceQuota.Value))
+}
+
 func resourceServiceQuotaUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ServiceQuotasClient(ctx)
-	if d.Get("wait_for_fulfillment").(bool) {
+	wait := d.Get("wait_for_fulfillment").(bool)
+	if wait {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithTimeout(ctx, d.Timeout(schema.TimeoutUpdate))
 		defer cancel()
@@ -344,7 +357,7 @@ func resourceServiceQuotaUpdate(ctx context.Context, d *schema.ResourceData, met
 
 	requestedValue := d.Get(names.AttrValue).(float64)
 
-	if requestedValue < quotaValue && !d.Get("wait_for_fulfillment").(bool) {
+	if requestedValue < quotaValue && !wait {
 		return sdkdiag.AppendErrorf(diags, "updating Service Quotas Service Quota (%s) with value (%f) less than current (%f)", d.Id(), requestedValue, quotaValue)
 	}
 
@@ -355,21 +368,26 @@ func resourceServiceQuotaUpdate(ctx context.Context, d *schema.ResourceData, met
 			"current_value":   quotaValue,
 			"requested_value": requestedValue,
 		})
-		if d.Get("wait_for_fulfillment").(bool) {
+		if wait {
 			d.Set("request_id", "")
 			d.Set("request_status", "")
+			return sdkdiag.AppendFromErr(diags, setServiceQuotaState(d, defaultQuota, serviceQuota))
 		}
 
 		return append(diags, resourceServiceQuotaRead(ctx, d, meta)...)
 	}
 
-	if err := increaseServiceQuota(ctx, conn, d, serviceCode, quotaCode, requestedValue, d.Timeout(schema.TimeoutUpdate)); err != nil {
-		if !d.Get("wait_for_fulfillment").(bool) && errs.IsAErrorMessageContains[*awstypes.ResourceAlreadyExistsException](err, "Only one open service quota increase request is allowed per quota") {
+	serviceQuota, err = increaseServiceQuota(ctx, conn, d, serviceCode, quotaCode, requestedValue, d.Timeout(schema.TimeoutUpdate))
+	if err != nil {
+		if !wait && errs.IsAErrorMessageContains[*awstypes.ResourceAlreadyExistsException](err, "Only one open service quota increase request is allowed per quota") {
 			return sdkdiag.AppendWarningf(diags, "resource service quota %s already exists", d.Id())
 		}
 		return sdkdiag.AppendErrorf(diags, "requesting Service Quotas Service Quota (%s) increase: %s", d.Id(), err)
 	}
 
+	if wait {
+		return sdkdiag.AppendFromErr(diags, setServiceQuotaState(d, defaultQuota, serviceQuota))
+	}
 	return append(diags, resourceServiceQuotaRead(ctx, d, meta)...)
 }
 
@@ -397,7 +415,7 @@ func refreshServiceQuotaRequest(d *schema.ResourceData, request *awstypes.Reques
 	}
 }
 
-func increaseServiceQuota(ctx context.Context, conn serviceQuotaIncreaseClient, d *schema.ResourceData, serviceCode, quotaCode string, value float64, timeout time.Duration) error {
+func increaseServiceQuota(ctx context.Context, conn serviceQuotaIncreaseClient, d *schema.ResourceData, serviceCode, quotaCode string, value float64, timeout time.Duration) (*awstypes.ServiceQuota, error) {
 	wait := d.Get("wait_for_fulfillment").(bool)
 	var request *awstypes.RequestedServiceQuotaChange
 	if wait {
@@ -405,13 +423,13 @@ func increaseServiceQuota(ctx context.Context, conn serviceQuotaIncreaseClient, 
 			var err error
 			request, err = findRequestedServiceQuotaChangeByID(ctx, conn, requestID)
 			if err != nil && !retry.NotFound(err) {
-				return smarterr.NewError(err)
+				return nil, smarterr.NewError(err)
 			}
 			if request != nil {
 				switch request.Status {
 				case awstypes.RequestStatusDenied, awstypes.RequestStatusNotApproved, awstypes.RequestStatusInvalidRequest:
 					request = nil
-				case awstypes.RequestStatusApproved, awstypes.RequestStatusCaseClosed:
+				case awstypes.RequestStatusApproved:
 					if request.DesiredValue != nil && aws.ToFloat64(request.DesiredValue) < value {
 						request = nil
 					}
@@ -424,9 +442,24 @@ func increaseServiceQuota(ctx context.Context, conn serviceQuotaIncreaseClient, 
 		}
 		if request == nil {
 			var err error
-			request, err = findServiceQuotaRequestByQuota(ctx, conn, serviceCode, quotaCode, value)
+			request, err = findServiceQuotaRequestByQuota(ctx, conn, serviceCode, quotaCode, value, true)
 			if err != nil && !retry.NotFound(err) {
-				return smarterr.NewError(err)
+				return nil, smarterr.NewError(err)
+			}
+		}
+		if request != nil && request.Status == awstypes.RequestStatusCaseClosed {
+			quota, err := trackServiceQuotaRequest(ctx, conn, d, serviceCode, quotaCode, value, timeout, request)
+			if !errors.Is(err, errServiceQuotaCaseClosed) {
+				return quota, err
+			}
+
+			// The propagation window expired on a prior request. Look for any open
+			// request before submitting a replacement.
+			d.Set("request_id", "")
+			d.Set("request_status", "")
+			request, err = findServiceQuotaRequestByQuota(ctx, conn, serviceCode, quotaCode, value, false)
+			if err != nil && !retry.NotFound(err) {
+				return nil, smarterr.NewError(err)
 			}
 		}
 	}
@@ -439,23 +472,32 @@ func increaseServiceQuota(ctx context.Context, conn serviceQuotaIncreaseClient, 
 		}
 		output, err := conn.RequestServiceQuotaIncrease(ctx, &input)
 		if wait && errs.IsAErrorMessageContains[*awstypes.ResourceAlreadyExistsException](err, "Only one open service quota increase request is allowed per quota") {
-			request, err = findServiceQuotaRequestByQuota(ctx, conn, serviceCode, quotaCode, value)
+			var lookupErr error
+			request, lookupErr = findServiceQuotaRequestByQuota(ctx, conn, serviceCode, quotaCode, value, false)
+			if !retry.NotFound(lookupErr) {
+				err = lookupErr
+			}
 		} else if err == nil && output != nil {
 			request = output.RequestedQuota
 		}
 		if err != nil {
-			return smarterr.NewError(err)
+			return nil, smarterr.NewError(err)
 		}
 	}
+	return trackServiceQuotaRequest(ctx, conn, d, serviceCode, quotaCode, value, timeout, request)
+}
+
+func trackServiceQuotaRequest(ctx context.Context, conn serviceQuotaWaitClient, d *schema.ResourceData, serviceCode, quotaCode string, value float64, timeout time.Duration, request *awstypes.RequestedServiceQuotaChange) (*awstypes.ServiceQuota, error) {
 	if request == nil || aws.ToString(request.Id) == "" {
-		return smarterr.Errorf("response did not include a request ID")
+		return nil, smarterr.Errorf("response did not include a request ID")
 	}
+	wait := d.Get("wait_for_fulfillment").(bool)
 	if wait {
 		if code := aws.ToString(request.ServiceCode); code != "" && code != serviceCode {
-			return smarterr.Errorf("request (%s) belongs to another service", aws.ToString(request.Id))
+			return nil, smarterr.Errorf("request (%s) belongs to another service", aws.ToString(request.Id))
 		}
 		if code := aws.ToString(request.QuotaCode); code != "" && code != quotaCode {
-			return smarterr.Errorf("request (%s) belongs to another quota", aws.ToString(request.Id))
+			return nil, smarterr.Errorf("request (%s) belongs to another quota", aws.ToString(request.Id))
 		}
 	}
 
@@ -463,17 +505,18 @@ func increaseServiceQuota(ctx context.Context, conn serviceQuotaIncreaseClient, 
 	d.Set("request_id", request.Id)
 	d.Set("request_status", request.Status)
 	if !wait {
-		return nil
+		return nil, nil
 	}
-	if request.DesiredValue == nil || aws.ToFloat64(request.DesiredValue) < value {
-		return smarterr.Errorf("existing request (%s) does not request the configured quota value (%f)", aws.ToString(request.Id), value)
+	if request.Status != awstypes.RequestStatusCaseClosed && (request.DesiredValue == nil || aws.ToFloat64(request.DesiredValue) < value) {
+		return nil, smarterr.Errorf("existing request (%s) does not request the configured quota value (%f)", aws.ToString(request.Id), value)
 	}
-	if err := waitServiceQuotaFulfilled(ctx, conn, serviceCode, quotaCode, aws.ToString(request.Id), value, timeout); err != nil {
-		return smarterr.Errorf("waiting for request (%s) to be fulfilled: %w", aws.ToString(request.Id), err)
+	quota, err := waitServiceQuotaFulfilled(ctx, conn, serviceCode, quotaCode, aws.ToString(request.Id), value, timeout)
+	if err != nil {
+		return nil, smarterr.Errorf("waiting for request (%s) to be fulfilled: %w", aws.ToString(request.Id), err)
 	}
 	d.Set("request_id", "")
 	d.Set("request_status", "")
-	return nil
+	return quota, nil
 }
 
 const serviceQuotaResourceIDSeparator = "/"
@@ -578,7 +621,7 @@ func findRequestedServiceQuotaChange(ctx context.Context, conn serviceQuotaReque
 	return output.RequestedQuota, nil
 }
 
-func findServiceQuotaRequestByQuota(ctx context.Context, conn serviceQuotaRequestHistoryReader, serviceCode, quotaCode string, value float64) (*awstypes.RequestedServiceQuotaChange, error) {
+func findServiceQuotaRequestByQuota(ctx context.Context, conn serviceQuotaRequestHistoryReader, serviceCode, quotaCode string, value float64, includeFinished bool) (*awstypes.RequestedServiceQuotaChange, error) {
 	input := servicequotas.ListRequestedServiceQuotaChangeHistoryByQuotaInput{
 		QuotaCode:   aws.String(quotaCode),
 		ServiceCode: aws.String(serviceCode),
@@ -609,7 +652,12 @@ func findServiceQuotaRequestByQuota(ctx context.Context, conn serviceQuotaReques
 			case awstypes.RequestStatusCaseOpened, awstypes.RequestStatusPending:
 				return request, nil
 			case awstypes.RequestStatusApproved, awstypes.RequestStatusCaseClosed:
-				if aws.ToFloat64(request.DesiredValue) >= value && (latest == nil || aws.ToTime(request.Created).After(aws.ToTime(latest.Created))) {
+				if !includeFinished || (request.Status == awstypes.RequestStatusApproved && aws.ToFloat64(request.DesiredValue) < value) {
+					continue
+				}
+				created := aws.ToTime(request.Created)
+				if latest == nil || created.After(aws.ToTime(latest.Created)) ||
+					(request.Status == awstypes.RequestStatusCaseClosed && created.Equal(aws.ToTime(latest.Created))) {
 					latest = request
 				}
 			}
@@ -660,9 +708,15 @@ func flattenMetricInfo(apiObject *awstypes.MetricInfo) []any {
 	return tfList
 }
 
+const serviceQuotaCaseClosedGracePeriod = 15 * time.Minute
+
+var errServiceQuotaCaseClosed = errors.New("service quota increase case closed before the applied quota reached the configured value")
+
 func statusServiceQuotaFulfillment(conn serviceQuotaWaitClient, serviceCode, quotaCode, requestID string, value float64) retry.StateRefreshFunc {
+	readQuota := statusServiceQuotaValue(conn, serviceCode, quotaCode, value)
+	var closedAt time.Time
 	return func(ctx context.Context) (any, string, error) {
-		quota, state, err := statusServiceQuotaValue(conn, serviceCode, quotaCode, value)(ctx)
+		quota, state, err := readQuota(ctx)
 		if err != nil || state == "updated" {
 			return quota, state, smarterr.NewError(err)
 		}
@@ -683,7 +737,17 @@ func statusServiceQuotaFulfillment(conn serviceQuotaWaitClient, serviceCode, quo
 			return output, "", smarterr.Errorf("service quota increase request was not approved")
 		case awstypes.RequestStatusInvalidRequest:
 			return output, "", smarterr.Errorf("service quota increase request was invalid")
-		case awstypes.RequestStatusPending, awstypes.RequestStatusCaseOpened, awstypes.RequestStatusApproved, awstypes.RequestStatusCaseClosed:
+		case awstypes.RequestStatusCaseClosed:
+			if closedAt.IsZero() {
+				closedAt = time.Now()
+				if updated := aws.ToTime(output.LastUpdated); !updated.IsZero() && updated.Before(closedAt) {
+					closedAt = updated
+				}
+			}
+			if time.Since(closedAt) >= serviceQuotaCaseClosedGracePeriod {
+				return output, "", smarterr.Errorf("%w (%g) after the %s propagation window", errServiceQuotaCaseClosed, value, serviceQuotaCaseClosedGracePeriod)
+			}
+		case awstypes.RequestStatusPending, awstypes.RequestStatusCaseOpened, awstypes.RequestStatusApproved:
 		default:
 			return output, "", smarterr.Errorf("unexpected quota request status (%s)", output.Status)
 		}
@@ -692,7 +756,7 @@ func statusServiceQuotaFulfillment(conn serviceQuotaWaitClient, serviceCode, quo
 	}
 }
 
-func waitServiceQuotaFulfilled(ctx context.Context, conn serviceQuotaWaitClient, serviceCode, quotaCode, requestID string, requestedValue float64, timeout time.Duration) error {
+func waitServiceQuotaFulfilled(ctx context.Context, conn serviceQuotaWaitClient, serviceCode, quotaCode, requestID string, requestedValue float64, timeout time.Duration) (*awstypes.ServiceQuota, error) {
 	waitCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
@@ -704,8 +768,15 @@ func waitServiceQuotaFulfilled(ctx context.Context, conn serviceQuotaWaitClient,
 		MinTimeout: 10 * time.Second,
 	}
 
-	_, err := stateConf.WaitForStateContext(waitCtx)
-	return smarterr.NewError(err)
+	output, err := stateConf.WaitForStateContext(waitCtx)
+	if err != nil {
+		return nil, smarterr.NewError(err)
+	}
+	quota, ok := output.(*awstypes.ServiceQuota)
+	if !ok || quota == nil || quota.Value == nil || aws.ToFloat64(quota.Value) < requestedValue {
+		return nil, smarterr.Errorf("wait completed without an applied service quota meeting the configured value")
+	}
+	return quota, nil
 }
 
 func statusServiceQuotaValue(conn serviceQuotaReader, serviceCode, quotaCode string, targetValue float64) retry.StateRefreshFunc {

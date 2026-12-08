@@ -21,20 +21,21 @@ import (
 type serviceQuotaWaitContextKey string
 
 type fakeServiceQuotaWaitClient struct {
-	requestedQuota *awstypes.RequestedServiceQuotaChange
-	quota          *awstypes.ServiceQuota
-	quotaErr       error
-	requestErr     error
-	submitErr      error
-	submittedQuota *awstypes.RequestedServiceQuotaChange
-	historyPages   []*servicequotas.ListRequestedServiceQuotaChangeHistoryByQuotaOutput
-	historyTokens  []string
-	requestMarkers []any
-	quotaMarkers   []any
-	quotaDeadlines []time.Time
-	requestIDs     []string
-	submissions    int
-	blockQuota     bool
+	requestedQuota       *awstypes.RequestedServiceQuotaChange
+	quota                *awstypes.ServiceQuota
+	quotaAfterSubmission *awstypes.ServiceQuota
+	quotaErr             error
+	requestErr           error
+	submitErr            error
+	submittedQuota       *awstypes.RequestedServiceQuotaChange
+	historyPages         []*servicequotas.ListRequestedServiceQuotaChangeHistoryByQuotaOutput
+	historyTokens        []string
+	requestMarkers       []any
+	quotaMarkers         []any
+	quotaDeadlines       []time.Time
+	requestIDs           []string
+	submissions          int
+	blockQuota           bool
 }
 
 func (f *fakeServiceQuotaWaitClient) GetRequestedServiceQuotaChange(ctx context.Context, input *servicequotas.GetRequestedServiceQuotaChangeInput, _ ...func(*servicequotas.Options)) (*servicequotas.GetRequestedServiceQuotaChangeOutput, error) {
@@ -90,6 +91,9 @@ func (f *fakeServiceQuotaWaitClient) RequestServiceQuotaIncrease(ctx context.Con
 		}
 	}
 	f.requestedQuota = request
+	if f.quotaAfterSubmission != nil {
+		f.quota = f.quotaAfterSubmission
+	}
 	return &servicequotas.RequestServiceQuotaIncreaseOutput{RequestedQuota: request}, nil
 }
 
@@ -100,6 +104,8 @@ func TestStatusServiceQuotaFulfillment(t *testing.T) {
 		name       string
 		status     awstypes.RequestStatus
 		applied    float64
+		updatedAt  *time.Time
+		laterValue *float64
 		requestErr error
 		quotaErr   error
 		wantState  string
@@ -109,7 +115,8 @@ func TestStatusServiceQuotaFulfillment(t *testing.T) {
 		{name: "caseOpened", status: awstypes.RequestStatusCaseOpened, applied: 10, wantState: "pending"},
 		{name: "approvedNotApplied", status: awstypes.RequestStatusApproved, applied: 10, wantState: "pending"},
 		{name: "partiallyApplied", status: awstypes.RequestStatusApproved, applied: 80, wantState: "pending"},
-		{name: "closedNotApplied", status: awstypes.RequestStatusCaseClosed, applied: 10, wantState: "pending"},
+		{name: "closedNotApplied", status: awstypes.RequestStatusCaseClosed, applied: 10, updatedAt: aws.Time(time.Now().Add(-16 * time.Minute)), wantError: "case closed before the applied quota reached"},
+		{name: "closedWhilePropagating", status: awstypes.RequestStatusCaseClosed, applied: 10, updatedAt: aws.Time(time.Now().Add(-14 * time.Minute)), laterValue: aws.Float64(125), wantState: "pending"},
 		{name: "closedApplied", status: awstypes.RequestStatusCaseClosed, applied: 100, wantState: "updated"},
 		{name: "pendingAlreadyApplied", status: awstypes.RequestStatusPending, applied: 100, wantState: "updated"},
 		{name: "largerRequest", status: awstypes.RequestStatusApproved, applied: 150, wantState: "updated"},
@@ -127,12 +134,13 @@ func TestStatusServiceQuotaFulfillment(t *testing.T) {
 			t.Parallel()
 
 			client := &fakeServiceQuotaWaitClient{
-				requestedQuota: &awstypes.RequestedServiceQuotaChange{Status: tc.status, DesiredValue: aws.Float64(200)},
+				requestedQuota: &awstypes.RequestedServiceQuotaChange{Status: tc.status, DesiredValue: aws.Float64(200), LastUpdated: tc.updatedAt},
 				quota:          &awstypes.ServiceQuota{Value: aws.Float64(tc.applied)},
 				quotaErr:       tc.quotaErr, requestErr: tc.requestErr,
 			}
 			ctx := context.WithValue(context.Background(), serviceQuotaWaitContextKey("refresh"), "marker")
-			_, state, err := statusServiceQuotaFulfillment(client, "service", "quota", "request-id", 100)(ctx)
+			refresh := statusServiceQuotaFulfillment(client, "service", "quota", "request-id", 100)
+			_, state, err := refresh(ctx)
 			if tc.wantError != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.wantError) {
 					t.Fatalf("expected error containing %q, got %v", tc.wantError, err)
@@ -148,6 +156,13 @@ func TestStatusServiceQuotaFulfillment(t *testing.T) {
 			}
 			if len(client.requestMarkers) > 0 && client.requestMarkers[0] != "marker" {
 				t.Fatal("request finder did not receive the refresh context")
+			}
+			if tc.laterValue != nil {
+				client.quota.Value = tc.laterValue
+				quota, state, err := refresh(ctx)
+				if err != nil || state != "updated" || quota != client.quota {
+					t.Fatalf("expected the applied quota after propagation, got %v, %q, %v", quota, state, err)
+				}
 			}
 		})
 	}
@@ -204,7 +219,7 @@ func TestRefreshServiceQuotaRequest(t *testing.T) {
 	}
 }
 
-func TestIncreaseServiceQuotaTimeoutRecovery(t *testing.T) {
+func TestIncreaseServiceQuotaRecovery(t *testing.T) {
 	t.Parallel()
 
 	for _, status := range []awstypes.RequestStatus{awstypes.RequestStatusPending, awstypes.RequestStatusApproved, awstypes.RequestStatusCaseClosed} {
@@ -216,12 +231,20 @@ func TestIncreaseServiceQuotaTimeoutRecovery(t *testing.T) {
 				"wait_for_fulfillment": true,
 			})
 			client := &fakeServiceQuotaWaitClient{blockQuota: true}
-			err := increaseServiceQuota(context.Background(), client, d, "service", "quota", 100, 25*time.Millisecond)
+			if status == awstypes.RequestStatusCaseClosed {
+				client.blockQuota = false
+				client.quota = &awstypes.ServiceQuota{Value: aws.Float64(10)}
+				client.submittedQuota = &awstypes.RequestedServiceQuotaChange{
+					Id: aws.String("request-id"), DesiredValue: aws.Float64(100), Status: status,
+					LastUpdated: aws.Time(time.Now().Add(-time.Minute)),
+				}
+			}
+			_, err := increaseServiceQuota(context.Background(), client, d, "service", "quota", 100, 25*time.Millisecond)
 			if err == nil {
-				t.Fatal("expected fulfillment timeout")
+				t.Fatal("expected fulfillment to reach the operation timeout")
 			}
 			if d.Id() != "service/quota" || d.Get("request_id") != "request-id" {
-				t.Fatalf("timeout lost resource or request ID: %q, %v", d.Id(), d.Get("request_id"))
+				t.Fatalf("failed apply lost resource or request ID: %q, %v", d.Id(), d.Get("request_id"))
 			}
 			client.requestedQuota.Status = status
 			if err := d.Set(names.AttrValue, 10.0); err != nil {
@@ -233,12 +256,40 @@ func TestIncreaseServiceQuotaTimeoutRecovery(t *testing.T) {
 				t.Fatal("refresh masked the unfulfilled quota or lost the request")
 			}
 			client.blockQuota = false
-			client.quota = &awstypes.ServiceQuota{Value: aws.Float64(100)}
-			if err := increaseServiceQuota(context.Background(), client, d, "service", "quota", 100, time.Second); err != nil {
+			client.quota = &awstypes.ServiceQuota{Value: aws.Float64(125)}
+			client.submittedQuota = nil
+			wantSubmissions := 1
+			if status == awstypes.RequestStatusCaseClosed {
+				client.quota = &awstypes.ServiceQuota{Value: aws.Float64(10)}
+				if err := d.Set("request_id", ""); err != nil {
+					t.Fatal(err)
+				}
+				client.historyTokens = nil
+				client.historyPages = []*servicequotas.ListRequestedServiceQuotaChangeHistoryByQuotaOutput{
+					{RequestedQuotas: []awstypes.RequestedServiceQuotaChange{*client.requestedQuota}},
+				}
+				retryCtx, cancel := context.WithTimeout(context.Background(), 25*time.Millisecond)
+				_, err := increaseServiceQuota(retryCtx, client, d, "service", "quota", 100, time.Second)
+				cancel()
+				if !errors.Is(err, context.DeadlineExceeded) || client.submissions != 1 || d.Get("request_id") != "request-id" {
+					t.Fatalf("expected retry to keep the recently closed request, got %v, %d submissions, and request %q", err, client.submissions, d.Get("request_id"))
+				}
+				client.requestedQuota.LastUpdated = aws.Time(time.Now().Add(-16 * time.Minute))
+				client.quotaAfterSubmission = &awstypes.ServiceQuota{Value: aws.Float64(125)}
+				wantSubmissions = 2
+			}
+			quota, err := increaseServiceQuota(context.Background(), client, d, "service", "quota", 100, time.Second)
+			if err != nil {
 				t.Fatal(err)
 			}
-			if client.submissions != 1 || d.Get("request_id") != "" {
-				t.Fatal("resume submitted a duplicate request or retained a fulfilled request")
+			if client.submissions != wantSubmissions || d.Get("request_id") != "" {
+				t.Fatalf("expected %d submissions and no retained request, got %d and %q", wantSubmissions, client.submissions, d.Get("request_id"))
+			}
+			if err := setServiceQuotaState(d, &awstypes.ServiceQuota{Value: aws.Float64(10)}, quota); err != nil {
+				t.Fatal(err)
+			}
+			if got := d.Get(names.AttrValue).(float64); got != 125 {
+				t.Fatalf("expected the verified applied value of 125, got %g", got)
 			}
 		})
 	}
@@ -297,7 +348,7 @@ func TestIncreaseServiceQuotaAdoption(t *testing.T) {
 				client.historyPages = []*servicequotas.ListRequestedServiceQuotaChangeHistoryByQuotaOutput{{}, page}
 				client.submitErr = &awstypes.ResourceAlreadyExistsException{Message: aws.String("Only one open service quota increase request is allowed per quota")}
 			}
-			err := increaseServiceQuota(context.Background(), client, d, "service", "quota", 100, time.Second)
+			_, err := increaseServiceQuota(context.Background(), client, d, "service", "quota", 100, time.Second)
 			if tc.wantError != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.wantError) {
 					t.Fatalf("expected error containing %q, got %v", tc.wantError, err)
@@ -319,7 +370,7 @@ func TestIncreaseServiceQuotaWithoutWaiting(t *testing.T) {
 		"service_code": "service", "quota_code": "quota", names.AttrValue: 100.0,
 	})
 	client := &fakeServiceQuotaWaitClient{}
-	if err := increaseServiceQuota(context.Background(), client, d, "service", "quota", 100, time.Second); err != nil {
+	if _, err := increaseServiceQuota(context.Background(), client, d, "service", "quota", 100, time.Second); err != nil {
 		t.Fatal(err)
 	}
 	if client.submissions != 1 || len(client.historyTokens) != 0 || len(client.quotaMarkers) != 0 {
@@ -349,7 +400,7 @@ func TestIncreaseServiceQuotaMalformedResponse(t *testing.T) {
 					Id: aws.String("accepted"), DesiredValue: tc.value, Status: awstypes.RequestStatusPending,
 				},
 			}
-			if err := increaseServiceQuota(context.Background(), client, d, "service", "quota", 100, time.Second); err == nil {
+			if _, err := increaseServiceQuota(context.Background(), client, d, "service", "quota", 100, time.Second); err == nil {
 				t.Fatal("expected malformed response error")
 			}
 			if d.Id() != "service/quota" || d.Get("request_id") != "accepted" {
@@ -357,7 +408,7 @@ func TestIncreaseServiceQuotaMalformedResponse(t *testing.T) {
 			}
 			client.requestedQuota.Status = awstypes.RequestStatusApproved
 			if tc.value == nil {
-				if err := increaseServiceQuota(context.Background(), client, d, "service", "quota", 100, time.Second); err == nil || client.submissions != 1 {
+				if _, err := increaseServiceQuota(context.Background(), client, d, "service", "quota", 100, time.Second); err == nil || client.submissions != 1 {
 					t.Fatal("retry must retain a known request with missing metadata, not submit another")
 				}
 			}
@@ -418,7 +469,7 @@ func TestWaitServiceQuotaFulfilledDeadline(t *testing.T) {
 			}
 			client := &fakeServiceQuotaWaitClient{blockQuota: true}
 			start := time.Now()
-			if err := waitServiceQuotaFulfilled(ctx, client, "service", "quota", "request-id", 100, tc.waitTimeout); err == nil {
+			if _, err := waitServiceQuotaFulfilled(ctx, client, "service", "quota", "request-id", 100, tc.waitTimeout); err == nil {
 				t.Fatal("expected timeout")
 			}
 			if len(client.quotaDeadlines) != 1 || client.quotaDeadlines[0].After(parentDeadline) || client.quotaDeadlines[0].After(start.Add(tc.waitTimeout+100*time.Millisecond)) {
@@ -434,7 +485,7 @@ func TestWaitServiceQuotaFulfilledCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	client := &fakeServiceQuotaWaitClient{}
-	err := waitServiceQuotaFulfilled(ctx, client, "service", "quota", "request-id", 100, time.Second)
+	_, err := waitServiceQuotaFulfilled(ctx, client, "service", "quota", "request-id", 100, time.Second)
 	if !errors.Is(err, context.Canceled) || len(client.quotaMarkers) != 0 {
 		t.Fatalf("expected cancellation without API calls, got %v", err)
 	}
@@ -458,6 +509,10 @@ func TestFindServiceQuotaRequestByQuota(t *testing.T) {
 			{RequestedQuotas: []awstypes.RequestedServiceQuotaChange{{Id: aws.String("old"), Status: awstypes.RequestStatusApproved, DesiredValue: aws.Float64(100), Created: aws.Time(time.Unix(1, 0))}}, NextToken: aws.String("next")},
 			{RequestedQuotas: []awstypes.RequestedServiceQuotaChange{{Id: aws.String("new"), Status: awstypes.RequestStatusApproved, DesiredValue: aws.Float64(100), Created: aws.Time(time.Unix(2, 0))}}},
 		}, wantID: "new"},
+		{name: "newerClosedPreventsReuseOfOlderApproval", pages: []*servicequotas.ListRequestedServiceQuotaChangeHistoryByQuotaOutput{
+			{RequestedQuotas: []awstypes.RequestedServiceQuotaChange{{Id: aws.String("old"), Status: awstypes.RequestStatusApproved, DesiredValue: aws.Float64(100), Created: aws.Time(time.Unix(1, 0))}}, NextToken: aws.String("next")},
+			{RequestedQuotas: []awstypes.RequestedServiceQuotaChange{{Id: aws.String("closed"), Status: awstypes.RequestStatusCaseClosed, Created: aws.Time(time.Unix(2, 0))}}},
+		}, wantID: "closed"},
 		{name: "openBeforeHistorical", pages: []*servicequotas.ListRequestedServiceQuotaChangeHistoryByQuotaOutput{
 			{RequestedQuotas: []awstypes.RequestedServiceQuotaChange{{Id: aws.String("approved"), Status: awstypes.RequestStatusApproved, DesiredValue: aws.Float64(100)}}, NextToken: aws.String("next")},
 			{RequestedQuotas: []awstypes.RequestedServiceQuotaChange{{Id: aws.String("open"), Status: awstypes.RequestStatusCaseOpened}}},
@@ -473,7 +528,7 @@ func TestFindServiceQuotaRequestByQuota(t *testing.T) {
 			t.Parallel()
 
 			client := &fakeServiceQuotaWaitClient{historyPages: tc.pages}
-			request, err := findServiceQuotaRequestByQuota(context.Background(), client, "service", "quota", 100)
+			request, err := findServiceQuotaRequestByQuota(context.Background(), client, "service", "quota", 100, true)
 			if tc.wantError == "notFound" {
 				if !retry.NotFound(err) {
 					t.Fatalf("expected not-found error, got %v", err)
@@ -498,7 +553,7 @@ func TestFindServiceQuotaRequestByQuotaCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	client := &fakeServiceQuotaWaitClient{}
-	_, err := findServiceQuotaRequestByQuota(ctx, client, "service", "quota", 100)
+	_, err := findServiceQuotaRequestByQuota(ctx, client, "service", "quota", 100, true)
 	if !errors.Is(err, context.Canceled) || len(client.historyTokens) != 0 {
 		t.Fatalf("expected cancellation without API calls, got %v", err)
 	}

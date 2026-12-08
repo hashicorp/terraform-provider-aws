@@ -63,9 +63,9 @@ This resource supports the following arguments:
 
 With waiting enabled, `value` is a minimum target. Creation and updates succeed when the applied quota already meets or exceeds this target. Higher applied values remain in state without causing recurring plan differences. With waiting disabled, configuring a value below the current quota remains unsupported.
 
-With `wait_for_fulfillment = true`, creation and updates reuse suitable pending or open requests. An open request for less than the configured target causes an error instead of submitting a duplicate request. When no open request is found, history recovery selects the newest eligible `APPROVED` or `CASE_CLOSED` request whose `DesiredValue` is at least the configured `value`. `DesiredValue` is request metadata and does not confirm the applied quota value.
+With `wait_for_fulfillment = true`, creation and updates reuse suitable pending or open requests. An open request for less than the configured target causes an error. When no open request is found, Terraform can resume waiting on an approved request whose requested value meets the target or on a recently closed case. A later apply can replace a closed request once its propagation window expires and the applied quota is still below the target. Before submitting a replacement, Terraform checks for another open request.
 
-If the applied value is below the configured target, `DENIED`, `NOT_APPROVED`, and `INVALID_REQUEST` statuses cause the operation to fail. For `PENDING`, `CASE_OPENED`, `APPROVED`, and `CASE_CLOSED`, polling continues until the applied value meets the target or the timeout expires. `CASE_CLOSED` does not establish approval or denial, and recovering a closed request from history does not establish fulfillment. Unknown request statuses cause an error.
+If the applied value is below the configured target, `DENIED`, `NOT_APPROVED`, and `INVALID_REQUEST` statuses cause the operation to fail. For a closed case, Terraform allows a 15-minute propagation window based on AWS's last-updated timestamp when available. If the request being polled closes and the applied quota remains below target after the window, the apply fails with a closed-case error. Successful polling stores the observed applied value in state. Unknown request statuses cause an error.
 
 ## Attribute Reference
 
@@ -91,7 +91,7 @@ In addition to all arguments above, the following attributes are exported:
 
 ## Timeouts
 
-~> **Note:** With `wait_for_fulfillment = true`, the configured `create` or `update` timeout is shared across request discovery, submission, and applied-value polling. If waiting times out after a request is identified, Terraform retains the request association so a subsequent apply resumes waiting for that request. Quota fulfillment may take longer than the default timeout; configure a longer timeout if needed.
+~> **Note:** With `wait_for_fulfillment = true`, the configured `create` or `update` timeout is shared across request discovery, submission, and applied-value polling. If the timeout interrupts a closed case's propagation window, the next apply checks the applied quota and uses the saved request ID or quota request history to resume waiting. If AWS omits the request's last-updated timestamp, the wait measures the window from when it observes the case closure. Quota fulfillment may take longer than the default timeout. Configure a longer timeout if needed.
 
 [Configuration options](https://developer.hashicorp.com/terraform/language/resources/syntax#operation-timeouts):
 
