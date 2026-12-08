@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package model
+package injectr
 
 import (
 	"bytes"
@@ -10,20 +10,15 @@ import (
 	"testing"
 )
 
-const (
-	permissionsTestdata    = "../permissions/testdata"
-	realPermissionsMapFile = "../../../permissions_map.json"
-)
-
-// sdkmapGoldenDirs holds the golden files of each sdkmap fixture root.
+// sdkmapGoldenDirs holds the golden files of each MapSDKCalls fixture root.
 var sdkmapGoldenDirs = []string{
-	"../sdkmap/testdata/golden",
-	"../sdkmap/testdata/invariants/golden",
+	filepath.Join(mocksRoot, "golden"),
+	filepath.Join(invariantsRoot, "golden"),
 }
 
-// mapFiles returns sdkmap's golden test outputs and the permissions test
-// fixtures, plus the real permissions_map.json if it exists.
-func mapFiles(t *testing.T) []string {
+// permissionsMapFiles returns the MapSDKCalls golden test outputs and the
+// permissions test fixtures, plus the real permissions_map.json if it exists.
+func permissionsMapFiles(t *testing.T) []string {
 	t.Helper()
 
 	var paths []string
@@ -33,14 +28,11 @@ func mapFiles(t *testing.T) []string {
 			t.Fatal(err)
 		}
 		if len(golden) == 0 {
-			t.Fatalf("no sdkmap golden files in %s", dir)
+			t.Fatalf("no MapSDKCalls golden files in %s", dir)
 		}
 		paths = append(paths, golden...)
 	}
-	paths = append(paths,
-		filepath.Join(permissionsTestdata, "sdkmap_input.json"),
-		filepath.Join(permissionsTestdata, "permissions_map.json"),
-	)
+	paths = append(paths, testSDKMapFile, testPermissionsMapFile)
 	if _, err := os.Stat(realPermissionsMapFile); err == nil {
 		paths = append(paths, realPermissionsMapFile)
 	}
@@ -48,12 +40,12 @@ func mapFiles(t *testing.T) []string {
 	return paths
 }
 
-// TestMapRoundTrip checks that a file read and written back without changes
+// TestPermissionsMapRoundTrip checks that a file read and written back without changes
 // is identical.
-func TestMapRoundTrip(t *testing.T) {
+func TestPermissionsMapRoundTrip(t *testing.T) {
 	t.Parallel()
 
-	for _, path := range mapFiles(t) {
+	for _, path := range permissionsMapFiles(t) {
 		t.Run(filepath.Base(path), func(t *testing.T) {
 			t.Parallel()
 
@@ -62,7 +54,7 @@ func TestMapRoundTrip(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			m, err := Load(path)
+			m, err := LoadPermissionsMap(path)
 			if err != nil {
 				t.Fatal(err)
 			}

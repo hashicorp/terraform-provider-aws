@@ -1,10 +1,11 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-// Package model defines permissions_map.json: each resource and data source,
-// the AWS SDK calls its functions make (found by package sdkmap), and the IAM
-// permissions they require (added by package permissions).
-package model
+// Package injectr maps each resource and data source to the AWS SDK calls its
+// functions make (see MapSDKCalls) and the IAM permissions they require (see
+// GeneratePermissionsMap), and adds those permissions to its documentation
+// (see InsertIAMPermissions).
+package injectr
 
 import (
 	"encoding/json"
@@ -12,8 +13,6 @@ import (
 	"iter"
 	"os"
 	"slices"
-
-	"github.com/hashicorp/terraform-provider-aws/tools/injectr/internal/atomicfile"
 )
 
 // PluginType is the Terraform plugin library a resource is implemented with.
@@ -24,8 +23,9 @@ const (
 	PluginTypeFramework PluginType = "Framework"
 )
 
-// Map is every resource and data source found.
-type Map struct {
+// PermissionsMap is every resource and data source found. It is written as
+// permissions_map.json.
+type PermissionsMap struct {
 	Resources   []Resource   `json:"resources"`
 	DataSources []DataSource `json:"dataSources"`
 }
@@ -141,14 +141,14 @@ type ResourceTags struct {
 	Update *FuncRef `json:"update,omitempty"`
 }
 
-// Load parses a file written by Write.
-func Load(path string) (*Map, error) {
+// LoadPermissionsMap parses a file written by PermissionsMap.Write.
+func LoadPermissionsMap(path string) (*PermissionsMap, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
 
-	var m Map
+	var m PermissionsMap
 	if err := json.Unmarshal(b, &m); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
@@ -157,17 +157,17 @@ func Load(path string) (*Map, error) {
 }
 
 // Write atomically writes m to path.
-func (m *Map) Write(path string) error {
+func (m *PermissionsMap) Write(path string) error {
 	b, err := m.Encode()
 	if err != nil {
 		return err
 	}
 
-	return atomicfile.Write(path, b)
+	return writeFileAtomic(path, b)
 }
 
 // Encode returns m as indented JSON.
-func (m *Map) Encode() ([]byte, error) {
+func (m *PermissionsMap) Encode() ([]byte, error) {
 	b, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {
 		return nil, err
@@ -177,7 +177,7 @@ func (m *Map) Encode() ([]byte, error) {
 
 // FuncRefs yields every function reference in m, including the functions
 // nested in a CustomizeDiff.
-func (m *Map) FuncRefs() iter.Seq[*FuncRef] {
+func (m *PermissionsMap) FuncRefs() iter.Seq[*FuncRef] {
 	return func(yield func(*FuncRef) bool) {
 		var walk func(refs []*FuncRef) bool
 		walk = func(refs []*FuncRef) bool {
