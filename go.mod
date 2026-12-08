@@ -247,7 +247,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/s3control v1.82.2
 	github.com/aws/aws-sdk-go-v2/service/s3files v1.11.2
 	github.com/aws/aws-sdk-go-v2/service/s3outposts v1.43.9
-	github.com/aws/aws-sdk-go-v2/service/s3tables v1.28.1
+	github.com/aws/aws-sdk-go-v2/service/s3tables v1.29.0
 	github.com/aws/aws-sdk-go-v2/service/s3vectors v1.18.3
 	github.com/aws/aws-sdk-go-v2/service/sagemaker v1.294.1
 	github.com/aws/aws-sdk-go-v2/service/savingsplans v1.41.8
