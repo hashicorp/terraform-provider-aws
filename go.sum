@@ -297,8 +297,8 @@ github.com/aws/aws-sdk-go-v2/service/grafana v1.45.11 h1:Pzxp9GIYeKtqNbMdcR5oN1K
 github.com/aws/aws-sdk-go-v2/service/grafana v1.45.11/go.mod h1:+m6oP7jiCGKDo82c7G3NI160Um9HbYERTNqhBIQgNG8=
 github.com/aws/aws-sdk-go-v2/service/greengrass v1.41.16 h1:yMi8Vu+eoVSSfnitPWsthEFcAjqjB5O5cF/AVBSeaJw=
 github.com/aws/aws-sdk-go-v2/service/greengrass v1.41.16/go.mod h1:TnWJsB0wUpt17gTZLRIcUvwZcDGcpEBtwGp7nJI/knY=
-github.com/aws/aws-sdk-go-v2/service/groundstation v1.51.15 h1:SKIq4RtIisR9bkpaToioZ/OPpXwDvRqK2BX5rBrZFjI=
-github.com/aws/aws-sdk-go-v2/service/groundstation v1.51.15/go.mod h1:oGQH1WX0cntxBgTOxLhaKhCr5oV0UsMxacyWNHJam8E=
+github.com/aws/aws-sdk-go-v2/service/groundstation v1.52.1 h1:YLrNZCwBDQV38t7WdTITeDw7uXVV9t6J8WbL44huTdI=
+github.com/aws/aws-sdk-go-v2/service/groundstation v1.52.1/go.mod h1:VuP7cauhDNUyf5EDRN+6Na8lNF5xxkUczNNHv1xzQxg=
 github.com/aws/aws-sdk-go-v2/service/guardduty v1.102.3 h1:NO90g1IV4XOsttehNqOL9WSCKimRDAQBKDkLNSPWFxY=
 github.com/aws/aws-sdk-go-v2/service/guardduty v1.102.3/go.mod h1:g0vfKij86ridLLM0SN4heqmbp3KgvIX+44y4x6+p1hU=
 github.com/aws/aws-sdk-go-v2/service/healthlake v1.54.10 h1:C1yCXdLnVZiRMfNm0Sm5ZU8gt/0ol9w1jEJmxPUe5Uo=
