@@ -95,7 +95,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/customerprofiles v1.77.1
 	github.com/aws/aws-sdk-go-v2/service/databasemigrationservice v1.75.13
 	github.com/aws/aws-sdk-go-v2/service/databrew v1.50.10
-	github.com/aws/aws-sdk-go-v2/service/dataexchange v1.50.15
+	github.com/aws/aws-sdk-go-v2/service/dataexchange v1.50.16
 	github.com/aws/aws-sdk-go-v2/service/datapipeline v1.42.12
 	github.com/aws/aws-sdk-go-v2/service/datasync v1.70.3
 	github.com/aws/aws-sdk-go-v2/service/datazone v1.85.3
