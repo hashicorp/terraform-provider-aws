@@ -19,8 +19,9 @@ import (
 func RegisterSweepers() {
 	awsv2.Register("aws_route53globalresolver_access_source", sweepAccessSources)
 	awsv2.Register("aws_route53globalresolver_core_network_endpoint", sweepCoreNetworkEndpoints, "aws_route53globalresolver_access_source", "aws_route53globalresolver_dns_view")
-	awsv2.Register("aws_route53globalresolver_dns_view", sweepDNSViews, "aws_route53globalresolver_access_source")
+	awsv2.Register("aws_route53globalresolver_dns_view", sweepDNSViews, "aws_route53globalresolver_access_source", "aws_route53globalresolver_hosted_zone_association")
 	awsv2.Register("aws_route53globalresolver_global_resolver", sweepGlobalResolvers, "aws_route53globalresolver_core_network_endpoint", "aws_route53globalresolver_dns_view")
+	awsv2.Register("aws_route53globalresolver_hosted_zone_association", sweepHostedZoneAssociations)
 }
 
 func sweepAccessSources(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
@@ -119,6 +120,30 @@ func sweepGlobalResolvers(ctx context.Context, client *conns.AWSClient) ([]sweep
 		for _, v := range page.GlobalResolvers {
 			sweepResources = append(sweepResources, framework.NewSweepResource(newGlobalResolverResource, client,
 				framework.NewAttribute(names.AttrID, aws.ToString(v.Id)),
+			))
+		}
+	}
+
+	return sweepResources, nil
+}
+
+func sweepHostedZoneAssociations(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.Route53GlobalResolverClient(ctx)
+	var input route53globalresolver.ListHostedZoneAssociationsInput
+	var sweepResources []sweep.Sweepable
+
+	pages := route53globalresolver.NewListHostedZoneAssociationsPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if err != nil {
+			return nil, smarterr.NewError(err)
+		}
+
+		for _, v := range page.HostedZoneAssociations {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newHostedZoneAssociationResource, client,
+				framework.NewAttribute(names.AttrID, aws.ToString(v.Id)),
+				framework.NewAttribute(names.AttrHostedZoneID, aws.ToString(v.HostedZoneId)),
+				framework.NewAttribute(names.AttrResourceARN, aws.ToString(v.ResourceArn)),
 			))
 		}
 	}
