@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-07T13:19:17.126476-06:00
+custom:
+    Body: Support in-place updates to `autonomous_data_storage_size_in_tbs`, `cpu_core_count_per_node`, and `total_container_databases`
+    Impact: resource/aws_odb_cloud_autonomous_vm_cluster

@@ -5,8 +5,12 @@ package odb_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
+	"os"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -671,4 +675,141 @@ resource "aws_odb_cloud_autonomous_vm_cluster" "test" {
 `, exaInfraRes, odbNetRes, avmcDisplayName)
 
 	return noTag, withTag
+}
+
+// This test creates a dedicated cluster on existing infrastructure. Its supplied
+// capacities must support scaling in both directions without allocated ACDs.
+func TestAccODBCloudAutonomousVmCluster_scalingLive(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+	for _, name := range []string{
+		"TF_ACC_ODB_EXA_INFRA_ID", "TF_ACC_ODB_NETWORK_ID", "TF_ACC_ODB_AVMC_DB_SERVER_IDS",
+		"TF_ACC_ODB_AVMC_CPU_BASE", "TF_ACC_ODB_AVMC_CPU_SCALED",
+		"TF_ACC_ODB_AVMC_STORAGE_TBS_BASE", "TF_ACC_ODB_AVMC_STORAGE_TBS_SCALED",
+		"TF_ACC_ODB_AVMC_CONTAINERS_BASE", "TF_ACC_ODB_AVMC_CONTAINERS_SCALED",
+	} {
+		acctest.SkipIfEnvVarNotSet(t, name)
+	}
+	integerCapacity := func(name string) int32 {
+		value, err := strconv.ParseInt(os.Getenv(name), 10, 32)
+		if err != nil || value <= 0 {
+			t.Fatalf("%s must contain a positive 32-bit integer", name)
+		}
+		return int32(value)
+	}
+	storageCapacity := func(name string) float64 {
+		value, err := strconv.ParseFloat(os.Getenv(name), 64)
+		if err != nil || value <= 0 || math.IsInf(value, 0) || math.IsNaN(value) {
+			t.Fatalf("%s must contain a finite positive number", name)
+		}
+		return value
+	}
+	cpuBase, cpuScaled := integerCapacity("TF_ACC_ODB_AVMC_CPU_BASE"), integerCapacity("TF_ACC_ODB_AVMC_CPU_SCALED")
+	storageBase, storageScaled := storageCapacity("TF_ACC_ODB_AVMC_STORAGE_TBS_BASE"), storageCapacity("TF_ACC_ODB_AVMC_STORAGE_TBS_SCALED")
+	containersBase, containersScaled := integerCapacity("TF_ACC_ODB_AVMC_CONTAINERS_BASE"), integerCapacity("TF_ACC_ODB_AVMC_CONTAINERS_SCALED")
+	if cpuScaled <= cpuBase || storageScaled <= storageBase || containersScaled <= containersBase {
+		t.Fatal("each scaled capacity must exceed its baseline capacity")
+	}
+	var servers []string
+	seen := make(map[string]bool)
+	for id := range strings.SplitSeq(os.Getenv("TF_ACC_ODB_AVMC_DB_SERVER_IDS"), ",") {
+		id = strings.TrimSpace(id)
+		if id == "" || seen[id] {
+			t.Fatal("TF_ACC_ODB_AVMC_DB_SERVER_IDS must contain unique, nonempty server IDs")
+		}
+		seen[id] = true
+		servers = append(servers, id)
+	}
+	if len(servers) < 2 {
+		t.Fatal("TF_ACC_ODB_AVMC_DB_SERVER_IDS must contain at least two server IDs")
+	}
+	serverJSON, err := json.Marshal(servers)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_odb_cloud_autonomous_vm_cluster.test"
+	var originalID string
+	var cluster odbtypes.CloudAutonomousVmCluster
+	var steps []resource.TestStep
+	for index, capacity := range []struct {
+		cpu        int32
+		storage    float64
+		containers int32
+	}{
+		{cpuBase, storageBase, containersBase},
+		{cpuScaled, storageBase, containersBase},
+		{cpuBase, storageBase, containersBase},
+		{cpuBase, storageScaled, containersBase},
+		{cpuBase, storageBase, containersBase},
+		{cpuBase, storageBase, containersScaled},
+		{cpuBase, storageBase, containersBase},
+		{cpuScaled, storageScaled, containersScaled},
+		{cpuBase, storageBase, containersBase},
+	} {
+		action := plancheck.ResourceActionUpdate
+		if index == 0 {
+			action = plancheck.ResourceActionCreate
+		}
+		steps = append(steps, resource.TestStep{
+			Config: fmt.Sprintf(`
+resource "aws_odb_cloud_autonomous_vm_cluster" "test" {
+  cloud_exadata_infrastructure_id       = %[1]q
+  odb_network_id                        = %[2]q
+  db_servers                            = %[3]s
+  display_name                          = %[4]q
+  cpu_core_count_per_node               = %[5]d
+  autonomous_data_storage_size_in_tbs   = %[6]g
+  total_container_databases             = %[7]d
+  memory_per_oracle_compute_unit_in_gbs = 2
+  license_model                         = "LICENSE_INCLUDED"
+  scan_listener_port_non_tls            = 1521
+  scan_listener_port_tls                = 2484
+
+  maintenance_window {
+    preference = "NO_PREFERENCE"
+  }
+}
+`, os.Getenv("TF_ACC_ODB_EXA_INFRA_ID"), os.Getenv("TF_ACC_ODB_NETWORK_ID"), serverJSON, rName, capacity.cpu, capacity.storage, capacity.containers),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(resourceName, action)},
+				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+			},
+			Check: resource.ComposeAggregateTestCheckFunc(
+				autonomousVMClusterResourceTestEntity.checkCloudAutonomousVmClusterExists(ctx, t, resourceName, &cluster),
+				func(_ *terraform.State) error {
+					id := aws.ToString(cluster.CloudAutonomousVmClusterId)
+					if originalID == "" {
+						originalID = id
+					}
+					if id == "" || id != originalID {
+						return fmt.Errorf("AVMC scaling replaced the resource: ID %q, original %q", id, originalID)
+					}
+					if cluster.Status != odbtypes.ResourceStatusAvailable {
+						return fmt.Errorf("AVMC status = %s, want AVAILABLE", cluster.Status)
+					}
+					if aws.ToInt32(cluster.CpuCoreCountPerNode) != capacity.cpu || aws.ToFloat64(cluster.AutonomousDataStorageSizeInTBs) != capacity.storage || aws.ToInt32(cluster.TotalContainerDatabases) != capacity.containers {
+						return fmt.Errorf("AVMC scaling readback did not match configured capacities")
+					}
+					return nil
+				},
+				resource.TestCheckResourceAttr(resourceName, "cpu_core_count_per_node", strconv.FormatInt(int64(capacity.cpu), 10)),
+				resource.TestCheckResourceAttr(resourceName, "autonomous_data_storage_size_in_tbs", strconv.FormatFloat(capacity.storage, 'f', -1, 64)),
+				resource.TestCheckResourceAttr(resourceName, "total_container_databases", strconv.FormatInt(int64(capacity.containers), 10)),
+			),
+		})
+	}
+	steps = append(steps, resource.TestStep{ResourceName: resourceName, ImportState: true, ImportStateVerify: true})
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			autonomousVMClusterResourceTestEntity.testAccPreCheck(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ODBServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             autonomousVMClusterResourceTestEntity.testAccCheckCloudAutonomousVmClusterDestroy(ctx, t),
+		Steps:                    steps,
+	})
 }

@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-07T13:19:18.260356-06:00
+custom:
+    Body: Support in-place updates to `cpu_core_count`, `data_storage_size_in_tbs`, `db_node_storage_size_in_gbs`, `db_servers`, and `memory_size_in_gbs`
+    Impact: resource/aws_odb_cloud_vm_cluster

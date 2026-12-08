@@ -12,6 +12,10 @@ Terraform resource managing cloud autonomous vm cluster in AWS for Oracle Databa
 
 You can find out more about Oracle Database@AWS from [User Guide](https://docs.aws.amazon.com/odb/latest/UserGuide/what-is-odb.html).
 
+Changes to `autonomous_data_storage_size_in_tbs`, `cpu_core_count_per_node`, and `total_container_databases` update the existing Autonomous VM cluster in place while preserving its ID.
+
+Requested allocations must satisfy the AWS service's capacity and scaling constraints. See [UpdateCloudAutonomousVmCluster](https://docs.aws.amazon.com/odb/latest/APIReference/API_UpdateCloudAutonomousVmCluster.html). Terraform waits for scaling to finish within the configured `update` timeout and refreshes the cluster's capacity attributes. The read-only `exadata_storage_in_tbs_lowest_scaled_value` and `max_acds_lowest_scaled_value` attributes report the cluster's storage and container-database scale-down limits.
+
 ## Example Usage
 
 ### Basic Usage
@@ -70,15 +74,15 @@ resource "aws_odb_cloud_autonomous_vm_cluster" "avmc_with_all_params" {
 
 The following arguments are required:
 
-* `autonomous_data_storage_size_in_tbs` - (Required) Data storage size allocated for Autonomous Databases in the Autonomous VM cluster, in TB. Changing this will force terraform to create new resource.
-* `cpu_core_count_per_node` - (Required) Number of CPU cores enabled per node in the Autonomous VM cluster. Changing this will force terraform to create new resource.
+* `autonomous_data_storage_size_in_tbs` - (Required) Data storage size allocated for Autonomous Databases in the Autonomous VM cluster, in TB. Supports in-place scaling.
+* `cpu_core_count_per_node` - (Required) Number of CPU cores enabled per node in the Autonomous VM cluster. Supports in-place scaling.
 * `db_servers` - (Required) Database servers in the Autonomous VM cluster. Changing this will force terraform to create new resource.
 * `display_name` - (Required) Display name of the Autonomous VM cluster. Changing this will force terraform to create new resource.
 * `maintenance_window` - (Required) Maintenance window of the Autonomous VM cluster. Changing this will force terraform to create new resource.
 * `memory_per_oracle_compute_unit_in_gbs` - (Required) Amount of memory allocated per Oracle Compute Unit, in GB. Changing this will force terraform to create new resource.
 * `scan_listener_port_non_tls` - (Required) SCAN listener port for non-TLS (TCP) protocol. The default is 1521. Changing this will force terraform to create new resource.
 * `scan_listener_port_tls` - (Required) SCAN listener port for TLS (TCP) protocol. The default is 2484. Changing this will force terraform to create new resource.
-* `total_container_databases` - (Required) Total number of Autonomous Container Databases that can be created with the allocated local storage. Changing this will force terraform to create new resource.
+* `total_container_databases` - (Required) Total number of Autonomous Container Databases that can be created with the allocated local storage. Supports in-place scaling.
 
 The following arguments are optional:
 
