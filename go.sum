@@ -359,8 +359,8 @@ github.com/aws/aws-sdk-go-v2/service/lambda v1.119.0 h1:RzI2lvtX5j9h/xjLwr9O1HaV
 github.com/aws/aws-sdk-go-v2/service/lambda v1.119.0/go.mod h1:Vd2EjO+SDnlvrhTmWoC9kCT0gHrpQPbIl2uoY2SrKJk=
 github.com/aws/aws-sdk-go-v2/service/lambdacore v1.14.4 h1:8QBG+yewp0RbmIWnHwtnHJGrCVrfcLYD39WdZDP3Xcg=
 github.com/aws/aws-sdk-go-v2/service/lambdacore v1.14.4/go.mod h1:fFaKbN7v/O4Jvj9DhZzQ2G1qIHuo/tJs+gQxP6XJ4Qg=
-github.com/aws/aws-sdk-go-v2/service/lambdamicrovms v1.13.3 h1:6zzDkijyUY49eA09RcevXuQEhL7erF0sIrAmvrwTGGk=
-github.com/aws/aws-sdk-go-v2/service/lambdamicrovms v1.13.3/go.mod h1:M7T7DdEnyM7rduoBHc33eUWqLKlQpTPYND45CZDteHc=
+github.com/aws/aws-sdk-go-v2/service/lambdamicrovms v1.13.4 h1:Q/4mJtwWxuoFYphyu7PirKSRQ+HG+x2DqTjL2d8wdrU=
+github.com/aws/aws-sdk-go-v2/service/lambdamicrovms v1.13.4/go.mod h1:C0z7akZN3zmz0J2N2YS5F1GSa/QrnLSULUouOdRJRjU=
 github.com/aws/aws-sdk-go-v2/service/lambdaweb v1.2.12 h1:WS9WUXTZTTv5DTBfRJtFBWqxha9UV5OF0TuE99CGJ00=
 github.com/aws/aws-sdk-go-v2/service/lambdaweb v1.2.12/go.mod h1:h327lDeBuNK9++minc9l5+2DKpXHlzA4qqk6g4jBAKk=
 github.com/aws/aws-sdk-go-v2/service/launchwizard v1.24.8 h1:fTgDzC9JzWCTYLRNw9MYSfttEEATJLyO0Nx7oB4kqiU=
