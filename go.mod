@@ -42,7 +42,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/athena v1.69.1
 	github.com/aws/aws-sdk-go-v2/service/auditmanager v1.55.16
 	github.com/aws/aws-sdk-go-v2/service/autoscaling v1.82.4
-	github.com/aws/aws-sdk-go-v2/service/autoscalingplans v1.39.15
+	github.com/aws/aws-sdk-go-v2/service/autoscalingplans v1.39.16
 	github.com/aws/aws-sdk-go-v2/service/backup v1.72.1
 	github.com/aws/aws-sdk-go-v2/service/batch v1.79.4
 	github.com/aws/aws-sdk-go-v2/service/bcmdataexports v1.25.15
