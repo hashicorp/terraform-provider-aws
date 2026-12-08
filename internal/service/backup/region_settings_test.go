@@ -63,6 +63,7 @@ func testAccRegionSettings_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "resource_type_management_preference.%", "2"),
 					resource.TestCheckResourceAttrSet(resourceName, "resource_type_management_preference.DynamoDB"),
 					resource.TestCheckResourceAttrSet(resourceName, "resource_type_management_preference.EFS"),
+					resource.TestCheckResourceAttrSet(resourceName, "resource_type_opt_in_incremental.DynamoDB"),
 				),
 			},
 			{
@@ -91,7 +92,13 @@ func testAccRegionSettings_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "resource_type_management_preference.%", "2"),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_management_preference.DynamoDB", acctest.CtTrue),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_management_preference.EFS", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_incremental.DynamoDB", acctest.CtTrue),
 				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccRegionSettingsConfig_3(),
@@ -114,6 +121,7 @@ func testAccRegionSettings_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "resource_type_management_preference.%", "2"),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_management_preference.DynamoDB", acctest.CtFalse),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_management_preference.EFS", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_incremental.DynamoDB", acctest.CtFalse),
 				),
 			},
 		},
@@ -193,6 +201,10 @@ resource "aws_backup_region_settings" "test" {
     "DynamoDB" = true
     "EFS"      = true
   }
+
+  resource_type_opt_in_incremental = {
+    "DynamoDB" = true
+  }
 }
 `
 }
@@ -225,6 +237,10 @@ resource "aws_backup_region_settings" "test" {
   resource_type_management_preference = {
     "DynamoDB" = false
     "EFS"      = true
+  }
+
+  resource_type_opt_in_incremental = {
+    "DynamoDB" = false
   }
 }
 `
