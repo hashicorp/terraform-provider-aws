@@ -57,6 +57,14 @@ func TestAccRoute53GlobalResolver_serial(t *testing.T) {
 			"Identity":                               testAccRoute53GlobalResolverGlobalResolver_identitySerial,
 			"Tags":                                   testAccRoute53GlobalResolverGlobalResolver_tagsSerial,
 		},
+		"HostedZoneAssociation": {
+			acctest.CtBasic:      testAccHostedZoneAssociation_basic,
+			acctest.CtDisappears: testAccHostedZoneAssociation_disappears,
+			acctest.CtName:       testAccHostedZoneAssociation_name,
+			"validation":         testAccHostedZoneAssociation_validation,
+			"dnsViewForceNew":    testAccHostedZoneAssociation_dnsViewForceNew,
+			"Identity":           testAccRoute53GlobalResolverHostedZoneAssociation_identitySerial,
+		},
 	}
 
 	acctest.RunSerialTests2Levels(t, testCases, 0)
