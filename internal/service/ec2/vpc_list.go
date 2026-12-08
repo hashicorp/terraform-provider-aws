@@ -191,7 +191,8 @@ func (l *vpcListResource) List(ctx context.Context, request list.ListRequest, st
 				}
 			}
 
-			for _, vpc := range page.Vpcs {
+			for i := range page.Vpcs {
+				vpc := &page.Vpcs[i]
 				ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrID), aws.ToString(vpc.VpcId))
 
 				result := request.NewListResult(ctx)
@@ -204,7 +205,7 @@ func (l *vpcListResource) List(ctx context.Context, request list.ListRequest, st
 
 				if request.IncludeResource {
 					tflog.Info(ctx, "Reading resource")
-					err := resourceVPCFlatten(ctx, awsClient, &vpc, rd)
+					err := resourceVPCFlatten(ctx, awsClient, vpc, rd)
 					if retry.NotFound(err) {
 						tflog.Warn(ctx, "Resource disappeared during listing, skipping")
 						continue

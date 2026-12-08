@@ -555,10 +555,10 @@ func testAccEmptyDefaultVPC(ctx context.Context, t *testing.T, vpcID string) err
 		return err
 	}
 
-	for _, v := range subnets {
+	for i := range subnets {
 		r := tfec2.ResourceSubnet()
 		d := r.Data(nil)
-		d.SetId(aws.ToString(v.SubnetId))
+		d.SetId(aws.ToString(subnets[i].SubnetId))
 
 		err := acctest.DeleteResource(ctx, r, d, acctest.Provider.Meta())
 

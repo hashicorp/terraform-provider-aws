@@ -78,7 +78,8 @@ func dataSourceEIPsRead(ctx context.Context, d *schema.ResourceData, meta any) d
 	var allocationIDs []string
 	var publicIPs []string
 
-	for _, v := range output {
+	for i := range output {
+		v := output[i]
 		publicIPs = append(publicIPs, aws.ToString(v.PublicIp))
 
 		if v.Domain == awstypes.DomainTypeVpc {

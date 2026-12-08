@@ -109,7 +109,7 @@ func (l *listResourceSecurityGroup) List(ctx context.Context, request list.ListR
 			rd := l.ResourceData()
 			rd.SetId(groupID)
 
-			diags := resourceSecurityGroupFlatten(ctx, awsClient, rd, &item)
+			diags := resourceSecurityGroupFlatten(ctx, awsClient, rd, item)
 			if diags.HasError() {
 				tflog.Error(ctx, "Reading resource", map[string]any{
 					"diags": sdkdiag.DiagnosticsString(diags),
@@ -139,18 +139,18 @@ func (l *listResourceSecurityGroup) List(ctx context.Context, request list.ListR
 	}
 }
 
-func listSecurityGroups(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecurityGroupsInput) iter.Seq2[awstypes.SecurityGroup, error] {
-	return func(yield func(awstypes.SecurityGroup, error) bool) {
+func listSecurityGroups(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecurityGroupsInput) iter.Seq2[*awstypes.SecurityGroup, error] {
+	return func(yield func(*awstypes.SecurityGroup, error) bool) {
 		pages := ec2.NewDescribeSecurityGroupsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.SecurityGroup{}, fmt.Errorf("listing EC2 Security Groups: %w", err))
+				yield(nil, fmt.Errorf("listing EC2 Security Groups: %w", err))
 				return
 			}
 
-			for _, item := range page.SecurityGroups {
-				if !yield(item, nil) {
+			for i := range page.SecurityGroups {
+				if !yield(&page.SecurityGroups[i], nil) {
 					return
 				}
 			}

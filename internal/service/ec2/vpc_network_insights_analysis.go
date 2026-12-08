@@ -1535,8 +1535,8 @@ func flattenAdditionalDetails(apiObjects []awstypes.AdditionalDetail) []any {
 
 	var tfList []any
 
-	for _, apiObject := range apiObjects {
-		tfList = append(tfList, flattenAdditionalDetail(&apiObject))
+	for i := range apiObjects {
+		tfList = append(tfList, flattenAdditionalDetail(&apiObjects[i]))
 	}
 
 	return tfList
@@ -2011,8 +2011,8 @@ func flattenExplanations(apiObjects []awstypes.Explanation) []any {
 
 	var tfList []any
 
-	for _, apiObject := range apiObjects {
-		tfList = append(tfList, flattenExplanation(&apiObject))
+	for i := range apiObjects {
+		tfList = append(tfList, flattenExplanation(&apiObjects[i]))
 	}
 
 	return tfList
@@ -2091,8 +2091,8 @@ func flattenPathComponents(apiObjects []awstypes.PathComponent) []any {
 
 	var tfList []any
 
-	for _, apiObject := range apiObjects {
-		tfList = append(tfList, flattenPathComponent(&apiObject))
+	for i := range apiObjects {
+		tfList = append(tfList, flattenPathComponent(&apiObjects[i]))
 	}
 
 	return tfList

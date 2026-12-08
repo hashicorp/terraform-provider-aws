@@ -189,8 +189,8 @@ func resourceVPCDHCPOptionsDelete(ctx context.Context, d *schema.ResourceData, m
 		return sdkdiag.AppendErrorf(diags, "reading EC2 DHCP Options Set (%s) associated VPCs: %s", d.Id(), err)
 	}
 
-	for _, v := range vpcs {
-		vpcID := aws.ToString(v.VpcId)
+	for i := range vpcs {
+		vpcID := aws.ToString(vpcs[i].VpcId)
 
 		log.Printf("[INFO] Disassociating EC2 DHCP Options Set (%s) from VPC (%s)", d.Id(), vpcID)
 		input := ec2.AssociateDhcpOptionsInput{

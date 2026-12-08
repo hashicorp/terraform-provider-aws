@@ -1855,7 +1855,8 @@ func expandSpotCapacityRebalance(l []any) *awstypes.SpotCapacityRebalance {
 
 func launchSpecsToSet(ctx context.Context, conn *ec2.Client, launchSpecs []awstypes.SpotFleetLaunchSpecification) (*schema.Set, error) {
 	specSet := &schema.Set{F: hashLaunchSpecification}
-	for _, spec := range launchSpecs {
+	for i := range launchSpecs {
+		spec := &launchSpecs[i]
 		rootDeviceName, err := findRootDeviceName(ctx, conn, aws.ToString(spec.ImageId))
 		if err != nil {
 			return nil, err
@@ -1866,7 +1867,7 @@ func launchSpecsToSet(ctx context.Context, conn *ec2.Client, launchSpecs []awsty
 	return specSet, nil
 }
 
-func launchSpecToMap(ctx context.Context, l awstypes.SpotFleetLaunchSpecification, rootDevName *string) map[string]any {
+func launchSpecToMap(ctx context.Context, l *awstypes.SpotFleetLaunchSpecification, rootDevName *string) map[string]any {
 	m := make(map[string]any)
 
 	m["root_block_device"] = rootBlockDeviceToSet(l.BlockDeviceMappings, rootDevName)

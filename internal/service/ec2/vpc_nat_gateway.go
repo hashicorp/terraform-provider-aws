@@ -893,7 +893,8 @@ func makeAZIDtoNameMap(ctx context.Context, conn *ec2.Client) (map[string]string
 	}
 
 	azIDtoNameMap := make(map[string]string)
-	for _, az := range output.AvailabilityZones {
+	for i := range output.AvailabilityZones {
+		az := &output.AvailabilityZones[i]
 		azIDtoNameMap[aws.ToString(az.ZoneId)] = aws.ToString(az.ZoneName)
 	}
 

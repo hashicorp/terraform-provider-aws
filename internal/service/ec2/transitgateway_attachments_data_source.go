@@ -66,8 +66,8 @@ func dataSourceTransitGatewayAttachmentsRead(ctx context.Context, d *schema.Reso
 
 	var attachmentIDs []string
 
-	for _, v := range transitGatewayAttachments {
-		attachmentIDs = append(attachmentIDs, aws.ToString(v.TransitGatewayAttachmentId))
+	for i := range transitGatewayAttachments {
+		attachmentIDs = append(attachmentIDs, aws.ToString(transitGatewayAttachments[i].TransitGatewayAttachmentId))
 	}
 
 	d.SetId(meta.(*conns.AWSClient).Region(ctx))

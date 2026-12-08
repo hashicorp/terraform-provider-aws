@@ -54,7 +54,7 @@ func (l *flowLogListResource) List(ctx context.Context, request list.ListRequest
 			rd.SetId(flowLogID)
 
 			if request.IncludeResource {
-				if err := resourceFlowLogFlatten(ctx, l.Meta(), &item, rd); err != nil {
+				if err := resourceFlowLogFlatten(ctx, l.Meta(), item, rd); err != nil {
 					tflog.Error(ctx, "Reading Flow Log", map[string]any{
 						"error": err.Error(),
 					})
@@ -77,18 +77,18 @@ func (l *flowLogListResource) List(ctx context.Context, request list.ListRequest
 	}
 }
 
-func listFlowLogsPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeFlowLogsInput) iter.Seq2[awstypes.FlowLog, error] {
-	return func(yield func(awstypes.FlowLog, error) bool) {
+func listFlowLogsPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeFlowLogsInput) iter.Seq2[*awstypes.FlowLog, error] {
+	return func(yield func(*awstypes.FlowLog, error) bool) {
 		pages := ec2.NewDescribeFlowLogsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.FlowLog{}, fmt.Errorf("listing Flow Logs: %w", err))
+				yield(nil, fmt.Errorf("listing Flow Logs: %w", err))
 				return
 			}
 
-			for _, item := range page.FlowLogs {
-				if !yield(item, nil) {
+			for i := range page.FlowLogs {
+				if !yield(&page.FlowLogs[i], nil) {
 					return
 				}
 			}

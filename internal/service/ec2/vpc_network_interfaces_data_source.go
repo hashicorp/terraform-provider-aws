@@ -68,8 +68,8 @@ func dataSourceNetworkInterfacesRead(ctx context.Context, d *schema.ResourceData
 		return sdkdiag.AppendErrorf(diags, "reading EC2 Network Interfaces: %s", err)
 	}
 
-	for _, v := range output {
-		networkInterfaceIDs = append(networkInterfaceIDs, aws.ToString(v.NetworkInterfaceId))
+	for i := range output {
+		networkInterfaceIDs = append(networkInterfaceIDs, aws.ToString(output[i].NetworkInterfaceId))
 	}
 
 	d.SetId(meta.(*conns.AWSClient).Region(ctx))

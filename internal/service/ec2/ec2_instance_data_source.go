@@ -511,7 +511,8 @@ func instanceDescriptionAttributes(ctx context.Context, d *schema.ResourceData, 
 
 	// iterate through network interfaces, and set subnet, network_interface, public_addr
 	if len(instance.NetworkInterfaces) > 0 {
-		for _, ni := range instance.NetworkInterfaces {
+		for i := range instance.NetworkInterfaces {
+			ni := &instance.NetworkInterfaces[i]
 			if aws.ToInt32(ni.Attachment.DeviceIndex) == 0 {
 				d.Set(names.AttrSubnetID, ni.SubnetId)
 				d.Set(names.AttrNetworkInterfaceID, ni.NetworkInterfaceId)

@@ -167,7 +167,8 @@ func resourceDefaultRouteTableCreate(ctx context.Context, d *schema.ResourceData
 	}
 
 	// Delete all existing routes.
-	for _, v := range routeTable.Routes {
+	for i := range routeTable.Routes {
+		v := &routeTable.Routes[i]
 		if gatewayID := aws.ToString(v.GatewayId); gatewayID == gatewayIDLocal || gatewayID == gatewayIDVPCLattice {
 			continue
 		}

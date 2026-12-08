@@ -122,7 +122,8 @@ func dataSourceAvailabilityZonesRead(ctx context.Context, d *schema.ResourceData
 	groupNames := schema.NewSet(schema.HashString, nil)
 	nms := []string{}
 	zoneIds := []string{}
-	for _, v := range resp.AvailabilityZones {
+	for i := range resp.AvailabilityZones {
+		v := &resp.AvailabilityZones[i]
 		groupName := aws.ToString(v.GroupName)
 		name := aws.ToString(v.ZoneName)
 		zoneID := aws.ToString(v.ZoneId)

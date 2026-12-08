@@ -60,8 +60,8 @@ func testAccPreCheckDefaultSubnetNotFound(ctx context.Context, t *testing.T) {
 		t.Fatalf("error listing default subnets: %s", err)
 	}
 
-	for _, v := range subnets {
-		subnetID := aws.ToString(v.SubnetId)
+	for i := range subnets {
+		subnetID := aws.ToString(subnets[i].SubnetId)
 
 		t.Logf("Deleting existing default subnet: %s", subnetID)
 
@@ -405,8 +405,8 @@ func testAccCreateMissingDefaultSubnets(ctx context.Context, t *testing.T) error
 		return err
 	}
 
-	for _, v := range output.AvailabilityZones {
-		availabilityZone := aws.ToString(v.ZoneName)
+	for i := range output.AvailabilityZones {
+		availabilityZone := aws.ToString(output.AvailabilityZones[i].ZoneName)
 
 		input := ec2.CreateDefaultSubnetInput{
 			AvailabilityZone: aws.String(availabilityZone),
