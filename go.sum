@@ -505,8 +505,8 @@ github.com/aws/aws-sdk-go-v2/service/route53recoveryreadiness v1.35.9 h1:+qjXI+8
 github.com/aws/aws-sdk-go-v2/service/route53recoveryreadiness v1.35.9/go.mod h1:+UIhz4lXgOaHrXqcsPpq4mXXAtXXaAANhmL/qZ0AGGg=
 github.com/aws/aws-sdk-go-v2/service/route53resolver v1.55.4 h1:zqQOptz/AbQWowoAmB9DeORKtZY0utmyJ/D9xHJHVdw=
 github.com/aws/aws-sdk-go-v2/service/route53resolver v1.55.4/go.mod h1:9vgyH1sTZJie42f//ZO1cLSdOC3mzFX/c0mRPGVLLW0=
-github.com/aws/aws-sdk-go-v2/service/rum v1.40.3 h1:bnfU8s5jOpSDgre76w0x5RRB1F5a+7wc5t3rQKAERKw=
-github.com/aws/aws-sdk-go-v2/service/rum v1.40.3/go.mod h1:HGCbN03/UHW4MRHG/Us4CxuLjEwB8iC5eCjpeyuB/rI=
+github.com/aws/aws-sdk-go-v2/service/rum v1.40.4 h1:lGLhK3ftyvkgHoIy6Zs2dzwzznGEToqgb0BQUmfPo2Y=
+github.com/aws/aws-sdk-go-v2/service/rum v1.40.4/go.mod h1:imu1CtxMjEwdKpHm7Ln1E3F22B81eZaF8IVD2Zh39Cw=
 github.com/aws/aws-sdk-go-v2/service/s3 v1.117.2 h1:rfANZzZpYD9N7+ypL0trRx/tJ2ub15Xum4C+iK1/V84=
 github.com/aws/aws-sdk-go-v2/service/s3 v1.117.2/go.mod h1:qoe00IK5vVqQ3IwUN/99OS93RSzSRsD2WfT5jU7Q47I=
 github.com/aws/aws-sdk-go-v2/service/s3control v1.82.1 h1:g4xyuOlrVfYC5BcjMduJ6yjIASmpbbV4g+WCLGBaAYQ=
