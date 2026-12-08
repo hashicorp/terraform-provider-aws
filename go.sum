@@ -455,8 +455,8 @@ github.com/aws/aws-sdk-go-v2/service/pipes v1.32.16 h1:LtJy3fjoGSlOay6YyxxY7eFom
 github.com/aws/aws-sdk-go-v2/service/pipes v1.32.16/go.mod h1:xyuz2KqtBUtO6yjo4hBDwpceixyuGJzzlAHsSFPKvao=
 github.com/aws/aws-sdk-go-v2/service/polly v1.69.4 h1:P+3hrp38dPmrJv6ACbSgcXa9hmX2weDb+wPvHk5ky58=
 github.com/aws/aws-sdk-go-v2/service/polly v1.69.4/go.mod h1:c70f7J28+ChNh+bAy5B2+ZjcBi+ZW3pbkbRJURYFwyo=
-github.com/aws/aws-sdk-go-v2/service/pricing v1.51.9 h1:KOUF0NTfsBURJW01MBUsg6smDxhkbqvjiwmlPOP3TIo=
-github.com/aws/aws-sdk-go-v2/service/pricing v1.51.9/go.mod h1:RXXOB0eqtPdoI6XSXnrIcjcrJxPO/zXo5VHZDwkomwM=
+github.com/aws/aws-sdk-go-v2/service/pricing v1.51.10 h1:dTdW2tXDa8K761/DUv3JKKKVVRYM/dstf6EP/mcQdmI=
+github.com/aws/aws-sdk-go-v2/service/pricing v1.51.10/go.mod h1:dHdL7im0s44k9UwIbhawtDOgA5ylsaJcf7YQOVJFbCk=
 github.com/aws/aws-sdk-go-v2/service/pricingplanmanager v1.5.15 h1:RxfUr1Rzvdo/xrggAZ3KQxT0yTsRlYKuhpB5R/+6fJg=
 github.com/aws/aws-sdk-go-v2/service/pricingplanmanager v1.5.15/go.mod h1:vdP2DkLIiBfoHXTGU0hIQsp4rln2O0dQqCtIiphCmlw=
 github.com/aws/aws-sdk-go-v2/service/qbusiness v1.43.8 h1:mhkugwWGo+t57+byqu9yWpTP4VAWaL6dDdV3Lezh2Rw=
