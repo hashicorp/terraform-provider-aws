@@ -9,6 +9,7 @@ CloudFront KeyValueStore
 Cost Optimization Hub
 Cost and Usage Report
 Global Accelerator
+Health
 IAM (Identity & Access Management)
 Invoicing
 Network Manager

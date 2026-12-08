@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-04T23:38:48.566959-08:00
+custom:
+    Body: Add support for configuring the AWS Health service endpoint
+    Impact: provider
+    PullRequest: "51603"
