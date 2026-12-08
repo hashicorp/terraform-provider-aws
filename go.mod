@@ -263,7 +263,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/servicediscovery v1.50.4
 	github.com/aws/aws-sdk-go-v2/service/servicequotas v1.43.16
 	github.com/aws/aws-sdk-go-v2/service/ses v1.43.4
-	github.com/aws/aws-sdk-go-v2/service/sesv2 v1.80.3
+	github.com/aws/aws-sdk-go-v2/service/sesv2 v1.80.4
 	github.com/aws/aws-sdk-go-v2/service/sfn v1.53.3
 	github.com/aws/aws-sdk-go-v2/service/shield v1.44.3
 	github.com/aws/aws-sdk-go-v2/service/signer v1.41.15
