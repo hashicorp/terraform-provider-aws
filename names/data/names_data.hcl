@@ -2676,6 +2676,31 @@ service "continuum" {
   brand                    = "AWS"
 }
 
+service "context" {
+  sdk {
+    id            = "Context"
+    arn_namespace = "context"
+  }
+
+  names {
+    provider_name_upper = "Context"
+    human_friendly      = "Context"
+  }
+
+  endpoint_info {
+    endpoint_api_call = "ListAgentContexts"
+  }
+
+  resource_prefix {
+    correct = "aws_context_"
+  }
+
+  provider_package_correct = "context"
+  doc_prefix               = ["context_"]
+  brand                    = "AWS"
+  not_implemented          = true
+}
+
 service "controltower" {
   sdk {
     id            = "ControlTower"
