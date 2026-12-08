@@ -35,7 +35,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/service/bcmdataexports"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/bedrock"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagent"
-	"github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcore"
+	"github.com/hashicorp/terraform-provider-aws/internal/service/bedrockagentcorecontrol"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/bedrockdataautomation"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/billing"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/budgets"
@@ -243,7 +243,7 @@ func registerSweepers() {
 	bcmdataexports.RegisterSweepers()
 	bedrock.RegisterSweepers()
 	bedrockagent.RegisterSweepers()
-	bedrockagentcore.RegisterSweepers()
+	bedrockagentcorecontrol.RegisterSweepers()
 	bedrockdataautomation.RegisterSweepers()
 	billing.RegisterSweepers()
 	budgets.RegisterSweepers()

@@ -39,6 +39,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/bcmdataexports"
 	"github.com/aws/aws-sdk-go-v2/service/bedrock"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockagent"
+	"github.com/aws/aws-sdk-go-v2/service/bedrockagentcore"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockdataautomation"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockruntime"
@@ -420,8 +421,12 @@ func (c *AWSClient) BedrockAgentClient(ctx context.Context) *bedrockagent.Client
 	return errs.Must(c.client[*bedrockagent.Client](ctx, names.BedrockAgent, make(map[string]any)))
 }
 
-func (c *AWSClient) BedrockAgentCoreClient(ctx context.Context) *bedrockagentcorecontrol.Client {
-	return errs.Must(c.client[*bedrockagentcorecontrol.Client](ctx, names.BedrockAgentCore, make(map[string]any)))
+func (c *AWSClient) BedrockAgentCoreClient(ctx context.Context) *bedrockagentcore.Client {
+	return errs.Must(c.client[*bedrockagentcore.Client](ctx, names.BedrockAgentCore, make(map[string]any)))
+}
+
+func (c *AWSClient) BedrockAgentCoreControlClient(ctx context.Context) *bedrockagentcorecontrol.Client {
+	return errs.Must(c.client[*bedrockagentcorecontrol.Client](ctx, names.BedrockAgentCoreControl, make(map[string]any)))
 }
 
 func (c *AWSClient) BedrockDataAutomationClient(ctx context.Context) *bedrockdataautomation.Client {

@@ -21,7 +21,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awsmiddleware "github.com/aws/aws-sdk-go-v2/aws/middleware"
-	"github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol"
+	"github.com/aws/aws-sdk-go-v2/service/bedrockagentcore"
 	"github.com/aws/smithy-go/middleware"
 	smithyhttp "github.com/aws/smithy-go/transport/http"
 	"github.com/google/go-cmp/cmp"
@@ -75,9 +75,9 @@ const (
 
 const (
 	packageName = "bedrockagentcore"
-	awsEnvVar   = "AWS_ENDPOINT_URL_BEDROCK_AGENTCORE_CONTROL"
+	awsEnvVar   = "AWS_ENDPOINT_URL_BEDROCK_AGENTCORE"
 	baseEnvVar  = "AWS_ENDPOINT_URL"
-	configParam = "bedrock_agentcore_control"
+	configParam = "bedrock_agentcore"
 )
 
 const (
@@ -246,9 +246,9 @@ func TestEndpointConfiguration(t *testing.T) { //nolint:paralleltest // uses t.S
 }
 
 func defaultEndpoint(ctx context.Context, region string) (url.URL, error) {
-	r := bedrockagentcorecontrol.NewDefaultEndpointResolverV2()
+	r := bedrockagentcore.NewDefaultEndpointResolverV2()
 
-	ep, err := r.ResolveEndpoint(ctx, bedrockagentcorecontrol.EndpointParameters{
+	ep, err := r.ResolveEndpoint(ctx, bedrockagentcore.EndpointParameters{
 		Region: aws.String(region),
 	})
 	if err != nil {
@@ -263,9 +263,9 @@ func defaultEndpoint(ctx context.Context, region string) (url.URL, error) {
 }
 
 func defaultFIPSEndpoint(ctx context.Context, region string) (url.URL, error) {
-	r := bedrockagentcorecontrol.NewDefaultEndpointResolverV2()
+	r := bedrockagentcore.NewDefaultEndpointResolverV2()
 
-	ep, err := r.ResolveEndpoint(ctx, bedrockagentcorecontrol.EndpointParameters{
+	ep, err := r.ResolveEndpoint(ctx, bedrockagentcore.EndpointParameters{
 		Region:  aws.String(region),
 		UseFIPS: aws.Bool(true),
 	})
@@ -287,9 +287,11 @@ func callService(ctx context.Context, t *testing.T, meta *conns.AWSClient) apiCa
 
 	var result apiCallParams
 
-	input := bedrockagentcorecontrol.ListAgentRuntimesInput{}
-	_, err := client.ListAgentRuntimes(ctx, &input,
-		func(opts *bedrockagentcorecontrol.Options) {
+	input := bedrockagentcore.ListActorsInput{
+		MemoryId: aws.String("testmemory-12345"),
+	}
+	_, err := client.ListActors(ctx, &input,
+		func(opts *bedrockagentcore.Options) {
 			opts.APIOptions = append(opts.APIOptions,
 				addRetrieveEndpointURLMiddleware(t, &result.endpoint),
 				addRetrieveRegionMiddleware(&result.region),

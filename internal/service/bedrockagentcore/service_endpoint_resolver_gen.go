@@ -14,24 +14,24 @@ import (
 
 	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol"
+	"github.com/aws/aws-sdk-go-v2/service/bedrockagentcore"
 	smithyendpoints "github.com/aws/smithy-go/endpoints"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
 
-var _ bedrockagentcorecontrol.EndpointResolverV2 = resolverV2{}
+var _ bedrockagentcore.EndpointResolverV2 = resolverV2{}
 
 type resolverV2 struct {
-	defaultResolver bedrockagentcorecontrol.EndpointResolverV2
+	defaultResolver bedrockagentcore.EndpointResolverV2
 }
 
 func newEndpointResolverV2() resolverV2 {
 	return resolverV2{
-		defaultResolver: bedrockagentcorecontrol.NewDefaultEndpointResolverV2(),
+		defaultResolver: bedrockagentcore.NewDefaultEndpointResolverV2(),
 	}
 }
 
-func (r resolverV2) ResolveEndpoint(ctx context.Context, params bedrockagentcorecontrol.EndpointParameters) (endpoint smithyendpoints.Endpoint, err error) {
+func (r resolverV2) ResolveEndpoint(ctx context.Context, params bedrockagentcore.EndpointParameters) (endpoint smithyendpoints.Endpoint, err error) {
 	params = params.WithDefaults()
 	useFIPS := aws.ToBool(params.UseFIPS)
 
@@ -73,7 +73,7 @@ func (r resolverV2) ResolveEndpoint(ctx context.Context, params bedrockagentcore
 				})
 				params.UseFIPS = aws.Bool(false)
 			} else {
-				err = fmt.Errorf("looking up bedrockagentcorecontrol endpoint %q: %w", hostname, err)
+				err = fmt.Errorf("looking up bedrockagentcore endpoint %q: %w", hostname, err)
 				return
 			}
 		} else {
@@ -84,8 +84,8 @@ func (r resolverV2) ResolveEndpoint(ctx context.Context, params bedrockagentcore
 	return r.defaultResolver.ResolveEndpoint(ctx, params)
 }
 
-func withBaseEndpoint(endpoint string) func(*bedrockagentcorecontrol.Options) {
-	return func(o *bedrockagentcorecontrol.Options) {
+func withBaseEndpoint(endpoint string) func(*bedrockagentcore.Options) {
+	return func(o *bedrockagentcore.Options) {
 		if endpoint != "" {
 			o.BaseEndpoint = aws.String(endpoint)
 		}
