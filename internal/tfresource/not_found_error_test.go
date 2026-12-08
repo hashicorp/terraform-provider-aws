@@ -367,6 +367,18 @@ func TestAssertSingleValueResultMap(t *testing.T) {
 func TestAssertSingleValueResultIterErr(t *testing.T) {
 	t.Parallel()
 
+	testError := errors.New("test error")
+	errorAfter := func(values ...int) iter.Seq2[int, error] {
+		return func(yield func(int, error) bool) {
+			for _, value := range values {
+				if !yield(value, nil) {
+					return
+				}
+			}
+			yield(0, testError)
+		}
+	}
+
 	testCases := map[string]struct {
 		input         iter.Seq2[int, error]
 		expectedValue int
@@ -380,13 +392,28 @@ func TestAssertSingleValueResultIterErr(t *testing.T) {
 			input:         valuesWithErrors([]int{42}),
 			expectedValue: 42,
 		},
+		"single zero value": {
+			input: valuesWithErrors([]int{0}),
+		},
 		"multiple elements": {
 			input:         valuesWithErrors([]int{42, 43}),
 			expectedError: NewTooManyResultsError(2, nil),
 		},
+		"three elements": {
+			input:         valuesWithErrors([]int{42, 43, 44}),
+			expectedError: NewTooManyResultsError(3, nil),
+		},
 		"with error": {
-			input:         valueError(errors.New("test error")),
-			expectedError: errors.New("test error"),
+			input:         valueError(testError),
+			expectedError: testError,
+		},
+		"error after one value": {
+			input:         errorAfter(42),
+			expectedError: testError,
+		},
+		"error after multiple values": {
+			input:         errorAfter(42, 43),
+			expectedError: testError,
 		},
 	}
 
@@ -397,24 +424,235 @@ func TestAssertSingleValueResultIterErr(t *testing.T) {
 			result, err := AssertSingleValueResultIterErr(testCase.input)
 
 			if testCase.expectedError != nil {
-				if err == nil {
-					t.Errorf("expected error: %v, got nil", testCase.expectedError)
-				} else if err.Error() != testCase.expectedError.Error() {
+				if !errors.Is(err, testCase.expectedError) || err.Error() != testCase.expectedError.Error() {
 					t.Errorf("expected error: %v, got %v", testCase.expectedError, err)
 				}
-			} else if err != nil {
+				if result != nil {
+					t.Errorf("expected nil result, got %d", *result)
+				}
+				return
+			}
+			if err != nil {
 				t.Errorf("unexpected error: %v", err)
 			}
 
 			if result == nil {
-				if testCase.expectedError == nil {
-					t.Errorf("expected %d, got nil", testCase.expectedValue)
-				}
-				return
+				t.Errorf("expected %d, got nil", testCase.expectedValue)
 			} else if *result != testCase.expectedValue {
 				t.Errorf("expected %d, got %d", testCase.expectedValue, *result)
 			}
 		})
+	}
+}
+
+func TestAssertSingleValueResultIterErrStopsOnError(t *testing.T) {
+	t.Parallel()
+
+	testError := errors.New("test error")
+	visited := 0
+	stopped := false
+	seq := func(yield func(int, error) bool) {
+		defer func() { stopped = true }()
+		visited++
+		if !yield(42, nil) {
+			return
+		}
+		visited++
+		if !yield(0, testError) {
+			return
+		}
+		visited++
+	}
+	result, err := AssertSingleValueResultIterErr(seq)
+	if result != nil || !errors.Is(err, testError) {
+		t.Errorf("expected nil and %v, got %v and %v", testError, result, err)
+	}
+	if visited != 2 || !stopped {
+		t.Errorf("expected iterator to stop after error; visited %d, stopped %t", visited, stopped)
+	}
+}
+
+func TestAssertSinglePointerResultIterErr(t *testing.T) {
+	t.Parallel()
+
+	value, other, third := 42, 43, 44
+	testError := errors.New("test error")
+	type entry struct {
+		value *int
+		err   error
+	}
+	testCases := map[string]struct {
+		entries       []entry
+		expectedValue *int
+		expectedError error
+		expectedCount int
+	}{
+		"empty iterator": {
+			expectedError: ErrEmptyResult,
+		},
+		"single value": {
+			entries: []entry{
+				{
+					value: &value,
+				},
+			},
+			expectedValue: &value,
+		},
+		"single nil pointer": {
+			entries:       []entry{{}},
+			expectedError: ErrEmptyResult,
+		},
+		"multiple values": {
+			entries: []entry{
+				{
+					value: &value,
+				},
+				{
+					value: &other,
+				},
+				{
+					value: &third,
+				},
+			},
+			expectedError: ErrTooManyResults,
+			expectedCount: 3,
+		},
+		"nil and value": {
+			entries: []entry{
+				{},
+				{
+					value: &value,
+				},
+			},
+			expectedError: ErrTooManyResults,
+			expectedCount: 2,
+		},
+		"first error": {
+			entries: []entry{
+				{
+					err: testError,
+				},
+			},
+			expectedError: testError,
+		},
+		"error after value": {
+			entries: []entry{
+				{
+					value: &value,
+				},
+				{
+					err: testError,
+				},
+			},
+			expectedError: testError,
+		},
+		"error after multiple values": {
+			entries: []entry{
+				{
+					value: &value,
+				},
+				{
+					value: &other,
+				},
+				{
+					err: testError,
+				},
+			},
+			expectedError: testError,
+		},
+		"error after nil": {
+			entries: []entry{
+				{},
+				{
+					err: testError,
+				},
+			},
+			expectedError: testError,
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			seq := func(yield func(*int, error) bool) {
+				for _, entry := range testCase.entries {
+					if !yield(entry.value, entry.err) {
+						return
+					}
+				}
+			}
+			result, err := AssertSinglePointerResultIterErr(seq)
+			if !errors.Is(err, testCase.expectedError) {
+				t.Errorf("expected error %v, got %v", testCase.expectedError, err)
+			}
+			if result != testCase.expectedValue {
+				t.Errorf("expected pointer %p, got %p", testCase.expectedValue, result)
+			}
+			if testCase.expectedCount > 0 {
+				var tooMany *TooManyResultsError
+				if !errors.As(err, &tooMany) || tooMany.Count != testCase.expectedCount {
+					t.Errorf("expected %d results, got %v", testCase.expectedCount, err)
+				}
+			}
+		})
+	}
+}
+
+func TestAssertSinglePointerResultIterErrDrainsIterator(t *testing.T) {
+	t.Parallel()
+
+	value := 42
+	visited := 0
+	stopped := false
+	seq := func(yield func(*int, error) bool) {
+		defer func() { stopped = true }()
+		for range 3 {
+			visited++
+			if !yield(&value, nil) {
+				return
+			}
+		}
+	}
+	result, err := AssertSinglePointerResultIterErr(seq)
+	if result != nil || !errors.Is(err, ErrTooManyResults) {
+		t.Errorf("expected nil and %v, got %v and %v", ErrTooManyResults, result, err)
+	}
+	var tooMany *TooManyResultsError
+	if !errors.As(err, &tooMany) || tooMany.Count != 3 {
+		t.Errorf("expected 3 results, got %v", err)
+	}
+	if visited != 3 || !stopped {
+		t.Errorf("expected iterator to be drained; visited %d, stopped %t", visited, stopped)
+	}
+}
+
+func TestAssertSinglePointerResultIterErrFilteredError(t *testing.T) {
+	t.Parallel()
+
+	value := 42
+	testError := errors.New("test error")
+	visited := 0
+	seq := func(yield func(*int, error) bool) {
+		visited++
+		if !yield(&value, nil) {
+			return
+		}
+		visited++
+		if !yield(nil, testError) {
+			return
+		}
+		visited++
+	}
+	filtered := tfiter.FilterWithError(seq, func(value *int) bool {
+		return *value == 42
+	})
+	result, err := AssertSinglePointerResultIterErr(filtered)
+	if result != nil || !errors.Is(err, testError) {
+		t.Errorf("expected nil and %v, got %v and %v", testError, result, err)
+	}
+	if visited != 2 {
+		t.Errorf("expected iteration to stop after error, visited %d entries", visited)
 	}
 }
 
