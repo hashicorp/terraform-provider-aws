@@ -56,6 +56,8 @@ func TestNetworkDataSourceSharedTags(t *testing.T) {
 
 	const networkID = "odbnet-testnetwork"
 	const denied = "AccessDeniedException"
+	const validation = "ValidationException"
+	const invalidARN = "The provided resource ARN is invalid."
 	for _, tc := range []struct {
 		name           string
 		owner          bool
@@ -64,17 +66,23 @@ func TestNetworkDataSourceSharedTags(t *testing.T) {
 		unknownAccount bool
 		emptyTags      bool
 		tagError       string
+		tagMessage     string
 		wantWarning    bool
 	}{
 		{name: "owner tags", owner: true},
 		{name: "owner empty tags", owner: true, emptyTags: true},
-		{name: "owner denial", owner: true, useARN: true, tagError: denied},
+		{name: "owner denial", owner: true, useARN: true, tagError: denied, tagMessage: "access denied"},
+		{name: "owner invalid ARN", owner: true, useARN: true, tagError: validation, tagMessage: invalidARN},
 		{name: "shared tags"},
 		{name: "shared empty tags", emptyTags: true},
 		{name: "shared GetOdbNetwork denied", useARN: true, getDenied: true},
-		{name: "shared denial", useARN: true, tagError: denied, wantWarning: true},
-		{name: "shared unrelated failure", tagError: "ResourceNotFoundException"},
-		{name: "unknown account", unknownAccount: true, tagError: denied},
+		{name: "shared denial", useARN: true, tagError: denied, tagMessage: "access denied", wantWarning: true},
+		{name: "shared invalid ARN", useARN: true, tagError: validation, tagMessage: invalidARN, wantWarning: true},
+		{name: "shared unrelated validation", useARN: true, tagError: validation, tagMessage: "The resource type is invalid."},
+		{name: "shared similar validation", useARN: true, tagError: validation, tagMessage: invalidARN + " Check the partition."},
+		{name: "shared unrelated failure", tagError: "ResourceNotFoundException", tagMessage: "network not found"},
+		{name: "unknown account", unknownAccount: true, tagError: denied, tagMessage: "access denied"},
+		{name: "unknown account invalid ARN", unknownAccount: true, useARN: true, tagError: validation, tagMessage: invalidARN},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -132,7 +140,7 @@ func TestNetworkDataSourceSharedTags(t *testing.T) {
 						if tc.tagError == denied {
 							status = http.StatusForbidden
 						}
-						writeResponse(status, fmt.Sprintf(`{"__type":%q,"message":"test failure"}`, tc.tagError))
+						writeResponse(status, fmt.Sprintf(`{"__type":%q,"message":%q}`, tc.tagError, tc.tagMessage))
 						return
 					}
 					if tc.emptyTags {
@@ -194,8 +202,10 @@ func TestNetworkDataSourceSharedTags(t *testing.T) {
 				t.Errorf("GetOdbNetwork calls = %d, want 1; ListTagsForResource calls = %d, want %d", gets.Load(), lists.Load(), wantLists)
 			}
 			wantError := tc.tagError
+			wantMessage := tc.tagMessage
 			if tc.getDenied {
 				wantError = denied
+				wantMessage = "network lookup denied"
 			}
 			if wantError != "" {
 				severity := tfprotov5.DiagnosticSeverityError
@@ -206,12 +216,13 @@ func TestNetworkDataSourceSharedTags(t *testing.T) {
 					t.Fatalf("diagnostics = %v, want one %v diagnostic", result.Diagnostics, severity)
 				}
 				if !tc.wantWarning {
-					if !strings.Contains(result.Diagnostics[0].Detail, wantError) {
-						t.Fatalf("diagnostic = %s, want %s", result.Diagnostics[0].Detail, wantError)
+					wantDetail := wantError + ": " + wantMessage
+					if detail := result.Diagnostics[0].Detail; !strings.Contains(detail, wantDetail) {
+						t.Fatalf("diagnostic = %s, want %s", detail, wantDetail)
 					}
 					return
 				}
-				if d := result.Diagnostics[0]; d.Summary != "Shared ODB network tags unavailable" || !strings.Contains(d.Detail, networkARN) {
+				if d := result.Diagnostics[0]; d.Summary != "Shared ODB network tags unavailable" || !strings.Contains(d.Detail, networkARN) || !strings.Contains(d.Detail, "odb:ListTagsForResource") {
 					t.Fatalf("unexpected tag warning: %s: %s", d.Summary, d.Detail)
 				}
 			} else if len(result.Diagnostics) > 0 {
