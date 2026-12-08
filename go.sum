@@ -101,8 +101,8 @@ github.com/aws/aws-sdk-go-v2/service/backup v1.72.2 h1:o7JLzIA/MPGr3IOM1dGLHsIpl
 github.com/aws/aws-sdk-go-v2/service/backup v1.72.2/go.mod h1:EmMYSbnqBh2EjTkpX2b20Cmy5lCM1NUGYyRMhTifJus=
 github.com/aws/aws-sdk-go-v2/service/batch v1.79.5 h1:uTLBnzB8oXE1+5vVXhFeHn8DxLBp8UpXK/dBlQg2Mas=
 github.com/aws/aws-sdk-go-v2/service/batch v1.79.5/go.mod h1:MSy648HVCeqJvxy3QZrXRrloInpnsdtJfujt8vvGD6w=
-github.com/aws/aws-sdk-go-v2/service/bcmdataexports v1.25.15 h1:nIEZoNS3a37cYjUzS1Rlo9kUl39O0EZeNVeDj30OiKs=
-github.com/aws/aws-sdk-go-v2/service/bcmdataexports v1.25.15/go.mod h1:AM8CjOop6EUPL2VXtsEujK7E4hNr0nHzjcQKgVKFGx8=
+github.com/aws/aws-sdk-go-v2/service/bcmdataexports v1.25.16 h1:d2mIeYS6nVNTlNQYeTLObo1jCcPuo4BlWk2DLmg2qpw=
+github.com/aws/aws-sdk-go-v2/service/bcmdataexports v1.25.16/go.mod h1:9aIdsosXG7oP0sbpMEza6NEpLNMvTXCSCSHU79Lc2k8=
 github.com/aws/aws-sdk-go-v2/service/bedrock v1.75.3 h1:0iQqNUftX+TwQmeC7nIQpPdlSQBbyP0ZunK1WEc2+34=
 github.com/aws/aws-sdk-go-v2/service/bedrock v1.75.3/go.mod h1:7TsTMHPKH46ak+zrfY0RIs1PI1VrZrOujjlRh6zb2oA=
 github.com/aws/aws-sdk-go-v2/service/bedrockagent v1.71.0 h1:p4DNd23Vwa2x0ttT8dT9k0s2JLJckpRzRKlOuENyJYs=

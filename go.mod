@@ -45,7 +45,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/autoscalingplans v1.39.16
 	github.com/aws/aws-sdk-go-v2/service/backup v1.72.2
 	github.com/aws/aws-sdk-go-v2/service/batch v1.79.5
-	github.com/aws/aws-sdk-go-v2/service/bcmdataexports v1.25.15
+	github.com/aws/aws-sdk-go-v2/service/bcmdataexports v1.25.16
 	github.com/aws/aws-sdk-go-v2/service/bedrock v1.75.3
 	github.com/aws/aws-sdk-go-v2/service/bedrockagent v1.71.0
 	github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol v1.86.0
