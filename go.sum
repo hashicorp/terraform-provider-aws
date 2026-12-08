@@ -195,8 +195,8 @@ github.com/aws/aws-sdk-go-v2/service/costexplorer v1.76.1 h1:NXIPhanCHbg3W9ldaQT
 github.com/aws/aws-sdk-go-v2/service/costexplorer v1.76.1/go.mod h1:gIt53I1qDvJlI34H3975xOUibVAr4IEcAxzz5oAWyqg=
 github.com/aws/aws-sdk-go-v2/service/costoptimizationhub v1.35.13 h1:HGVMrHBCmkur4u3u/hpW+iXeBAuaEPVQMBAt9myxuNY=
 github.com/aws/aws-sdk-go-v2/service/costoptimizationhub v1.35.13/go.mod h1:g02rD1cs+FR+WYVbBtYfdrdTtcH7isqGPSllBWkY4QQ=
-github.com/aws/aws-sdk-go-v2/service/customerprofiles v1.77.0 h1:Cdyqhse6goJBpC5IHTSAjR40s73ma50v6eXwVRP0J8o=
-github.com/aws/aws-sdk-go-v2/service/customerprofiles v1.77.0/go.mod h1:Swy8OKnqxkvUgZEoZrMIk18wAYJWrv0HLIzf7JgipRc=
+github.com/aws/aws-sdk-go-v2/service/customerprofiles v1.77.1 h1:T00h+T9AIG1jkXy+FPLlIQcvj5leYZFS+LDFc4zO5OY=
+github.com/aws/aws-sdk-go-v2/service/customerprofiles v1.77.1/go.mod h1:srie/ZWkQSmdd8CMuSwdMRP1G51ydnxwt1t6wFL0csU=
 github.com/aws/aws-sdk-go-v2/service/databasemigrationservice v1.75.12 h1:lJrnVh2hfM4N4SM/9B17AB5RKHDkIr2Ugz66nVV1qFs=
 github.com/aws/aws-sdk-go-v2/service/databasemigrationservice v1.75.12/go.mod h1:FFkXAt+XPJGTO87NjIXgtIGE/QUryaPtvZE71DCeZ14=
 github.com/aws/aws-sdk-go-v2/service/databrew v1.50.9 h1:DRDYzfSQIpgjO0IAM8sOu9+sEcLSfihfuqQ/1RdZIaA=
