@@ -292,7 +292,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/waf v1.40.10
 	github.com/aws/aws-sdk-go-v2/service/wafregional v1.40.10
 	github.com/aws/aws-sdk-go-v2/service/wafv2 v1.89.1
-	github.com/aws/aws-sdk-go-v2/service/wellarchitected v1.51.3
+	github.com/aws/aws-sdk-go-v2/service/wellarchitected v1.51.4
 	github.com/aws/aws-sdk-go-v2/service/workmail v1.45.15
 	github.com/aws/aws-sdk-go-v2/service/workspaces v1.87.1
 	github.com/aws/aws-sdk-go-v2/service/workspacesweb v1.48.8
