@@ -273,6 +273,7 @@ func RegisterSweepers() {
 		"aws_sagemaker_notebook_instance",
 		"aws_spot_fleet_request",
 		"aws_spot_instance_request",
+		"aws_timestreaminfluxdb_db_cluster",
 		"aws_vpc_endpoint",
 	)
 
