@@ -413,8 +413,8 @@ github.com/aws/aws-sdk-go-v2/service/neptunegraph v1.32.2 h1:QqBFfuazgb5dMCaXqIG
 github.com/aws/aws-sdk-go-v2/service/neptunegraph v1.32.2/go.mod h1:FT5c7C0VBjhw9AOPaayA6D7VVfiampMoombu4MBMUCA=
 github.com/aws/aws-sdk-go-v2/service/networkfirewall v1.82.4 h1:KQ5rptpIFv1BFinN5c6IbSaAF662g5Jeqo3Lf3/4iqM=
 github.com/aws/aws-sdk-go-v2/service/networkfirewall v1.82.4/go.mod h1:FR2yEvqTpKu/q1LHn4cfp64N0B8Y3J2zQrr/A886YOw=
-github.com/aws/aws-sdk-go-v2/service/networkflowmonitor v1.21.3 h1:wH25aNc1bCAThyUFqOtbVJNW+/SzGs7N1lXIH9/1+OU=
-github.com/aws/aws-sdk-go-v2/service/networkflowmonitor v1.21.3/go.mod h1:vvzMOP6kRaNI51f3K5LrLSoJi+RQMtjIbHAvXrBHlb4=
+github.com/aws/aws-sdk-go-v2/service/networkflowmonitor v1.21.4 h1:9iMbwhcAVyraBSFpPS2illqq0lpqFj7KXv4x3YDwBc4=
+github.com/aws/aws-sdk-go-v2/service/networkflowmonitor v1.21.4/go.mod h1:AqlCqn05srLaMovpJuGZM+tU5zeaQNmS/A6pSxMXuzc=
 github.com/aws/aws-sdk-go-v2/service/networkmanager v1.55.0 h1:waXVyD8qlRQreypECCpwN7daxY7yoNz3TbiuEM9s8NE=
 github.com/aws/aws-sdk-go-v2/service/networkmanager v1.55.0/go.mod h1:ydVi/OpJGpvJrKQWOpe+BkxoCL6ewP8n7wgJGgIa+0M=
 github.com/aws/aws-sdk-go-v2/service/networkmonitor v1.22.8 h1:g7xZYDc9/gs2uPMSwsGIABLwxzsCP57S2Xzmpj6NOKE=

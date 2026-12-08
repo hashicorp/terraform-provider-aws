@@ -196,7 +196,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/neptune v1.55.4
 	github.com/aws/aws-sdk-go-v2/service/neptunegraph v1.32.2
 	github.com/aws/aws-sdk-go-v2/service/networkfirewall v1.82.4
-	github.com/aws/aws-sdk-go-v2/service/networkflowmonitor v1.21.3
+	github.com/aws/aws-sdk-go-v2/service/networkflowmonitor v1.21.4
 	github.com/aws/aws-sdk-go-v2/service/networkmanager v1.55.0
 	github.com/aws/aws-sdk-go-v2/service/networkmonitor v1.22.8
 	github.com/aws/aws-sdk-go-v2/service/networksecuritymanager v1.1.3
