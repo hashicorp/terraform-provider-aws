@@ -85,8 +85,8 @@ github.com/aws/aws-sdk-go-v2/service/appstream v1.76.4 h1:UEOO2SOTY/BSK0dg3Uy0KX
 github.com/aws/aws-sdk-go-v2/service/appstream v1.76.4/go.mod h1:v07pksSmaRKpEhswGtjUK6xw6b6sFJE3RKIpzHRzNlo=
 github.com/aws/aws-sdk-go-v2/service/appsync v1.62.16 h1:ZyerWj0E+5PUFntddg3AhIyePB31WKM3ch/UblTgSqI=
 github.com/aws/aws-sdk-go-v2/service/appsync v1.62.16/go.mod h1:0FbnmSJUowx8evIwL2wHS+l6zBLtuFmPOZu/rdmvcTs=
-github.com/aws/aws-sdk-go-v2/service/arcregionswitch v1.23.3 h1:ZLugB+JHbs3GFeMymQK1haRdHnPAA123OXjpazVD41s=
-github.com/aws/aws-sdk-go-v2/service/arcregionswitch v1.23.3/go.mod h1:fS+F3i4RkY80txOQBxKMrL6pCR7FlmtLsMKTFVPQbrI=
+github.com/aws/aws-sdk-go-v2/service/arcregionswitch v1.23.4 h1:moz3pIf9BzplafBOYfiMApmnNnHMG5+ZVa3bO04hwDs=
+github.com/aws/aws-sdk-go-v2/service/arcregionswitch v1.23.4/go.mod h1:ktdsnj1IdSxfMUpRo+Z7T7vNYgqh3RSOWfhsZy8WKg0=
 github.com/aws/aws-sdk-go-v2/service/arczonalshift v1.34.12 h1:I4/QViZTxv42AYuRtiTaXwYJqXR06G8xP8UGZ6+K8MA=
 github.com/aws/aws-sdk-go-v2/service/arczonalshift v1.34.12/go.mod h1:mYPV1iDSxEFwtmSojvWYet1zAlCeXJE8vMXKVKckbFM=
 github.com/aws/aws-sdk-go-v2/service/athena v1.69.0 h1:OrMFgWmn/FXrPvzUrUFKZFUEbpXoXivkkDcOa/l3hNw=
