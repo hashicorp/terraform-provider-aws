@@ -127,7 +127,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/elastictranscoder v1.33.0
 	github.com/aws/aws-sdk-go-v2/service/emr v1.72.2
 	github.com/aws/aws-sdk-go-v2/service/emrcontainers v1.54.2
-	github.com/aws/aws-sdk-go-v2/service/emrserverless v1.53.3
+	github.com/aws/aws-sdk-go-v2/service/emrserverless v1.53.4
 	github.com/aws/aws-sdk-go-v2/service/eventbridge v1.55.14
 	github.com/aws/aws-sdk-go-v2/service/eventbridgev2 v1.1.3
 	github.com/aws/aws-sdk-go-v2/service/evidently v1.30.0
