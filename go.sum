@@ -333,8 +333,8 @@ github.com/aws/aws-sdk-go-v2/service/iot v1.84.16 h1:6O1+k3lXM0NDEwpxjiJSVVykHTv
 github.com/aws/aws-sdk-go-v2/service/iot v1.84.16/go.mod h1:Qd1yvMl7oTpmsa0MNp5bovTBCSqMftS8Iy+1VTG2TDU=
 github.com/aws/aws-sdk-go-v2/service/ivs v1.63.9 h1:5vSf3OBgOwS36GoZmEAwzKEW1xqHnp/iOZsdBLC2NZ4=
 github.com/aws/aws-sdk-go-v2/service/ivs v1.63.9/go.mod h1:4spXD2PI3uBx3LuircKFOZH0Cta/w4rT1RHMgtDad9M=
-github.com/aws/aws-sdk-go-v2/service/ivschat v1.31.9 h1:Lk2LDFsqE+kcy32Q/me+Qf6+Bx02XyE6LYF+n6/W5us=
-github.com/aws/aws-sdk-go-v2/service/ivschat v1.31.9/go.mod h1:xwokA4SCfhjdduQKLSFqzRK4R0l+pKi8fXwWIH+vz+g=
+github.com/aws/aws-sdk-go-v2/service/ivschat v1.31.10 h1:8qOiSgnQtECyloLnKqXCeVJRcWqyxVhnLImkBDQ2p+Q=
+github.com/aws/aws-sdk-go-v2/service/ivschat v1.31.10/go.mod h1:BycDjx85/AG8BIV/pdyDBP6pugMEfgP5mS3lzYFv6dw=
 github.com/aws/aws-sdk-go-v2/service/kafka v1.66.3 h1:9t0PhvdGA3l8LqmLF4dVqC4ENGHFs0VEcKIFXEqAPiw=
 github.com/aws/aws-sdk-go-v2/service/kafka v1.66.3/go.mod h1:13UxvRtr9IirV5+fFu3WHRv1FQfRbpOlm8XrbsLs/x8=
 github.com/aws/aws-sdk-go-v2/service/kafkaconnect v1.42.8 h1:W2MapLy/lXUW3W9zGSGsqUxAVAfRPex4kEzkagiAyiU=
