@@ -581,8 +581,8 @@ github.com/aws/aws-sdk-go-v2/service/storagegateway v1.53.1 h1:Tzo1AfRY3iBpJpOUH
 github.com/aws/aws-sdk-go-v2/service/storagegateway v1.53.1/go.mod h1:dOMQ26dnJY79PFDwxQBoxToM0Bjq6ipUYax6ETvDaBI=
 github.com/aws/aws-sdk-go-v2/service/sts v1.55.1 h1:CY15knZsIIT6xy1EcZhfr94gGvZkLHQqL34Amq7oR4g=
 github.com/aws/aws-sdk-go-v2/service/sts v1.55.1/go.mod h1:4ahSZmLh0i3JnZlNIe8n6JyJTul+3aHLvXvi8MHspVQ=
-github.com/aws/aws-sdk-go-v2/service/swf v1.44.3 h1:/irhsNr9jllXDJaKd3B1fpeg+GWu9ghlDBy2GHrxMvA=
-github.com/aws/aws-sdk-go-v2/service/swf v1.44.3/go.mod h1:i59OnR0gPHB/Pwas/Q0ruU7LdaXrLWls38QRL2euprs=
+github.com/aws/aws-sdk-go-v2/service/swf v1.44.4 h1:4WRi6KPZkP3uhz74mPwCVnFzNRCWMR+dEOhA71etkd8=
+github.com/aws/aws-sdk-go-v2/service/swf v1.44.4/go.mod h1:QCaAU6fOFuOZ58qyjUMc1LGH+Vcuizu1dRqyn4f2pB4=
 github.com/aws/aws-sdk-go-v2/service/synthetics v1.53.8 h1:CLek/IqeduLlqsj8ya7M3BVzfHJtYkkggOvekqWGs7I=
 github.com/aws/aws-sdk-go-v2/service/synthetics v1.53.8/go.mod h1:4QDoWyFSRObmoDoKkxGEg+/uNtCif2lMxrYnT+q44aw=
 github.com/aws/aws-sdk-go-v2/service/taxsettings v1.30.3 h1:MWxV348aYofAr2yxEuGoqUXJP6Io8XYIHm4FDy0STpM=
