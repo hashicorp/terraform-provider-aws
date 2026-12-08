@@ -7,6 +7,7 @@ import (
 	"archive/zip"
 	"context"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"testing"
@@ -19,6 +20,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/signer"
 	signertypes "github.com/aws/aws-sdk-go-v2/service/signer/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
+	terraformsdk "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -49,6 +51,120 @@ func testAccErrorCheckSkip(t *testing.T) resource.ErrorCheckFunc {
 		"InvalidParameterValueException: Unsupported source arn",
 		"InvalidParameterValueException: CompatibleArchitectures are not",
 	)
+}
+
+// https://github.com/hashicorp/terraform-provider-aws/issues/29085.
+func TestFunctionComputedAttributesDiff(t *testing.T) {
+	t.Parallel()
+
+	// Legacy SDK representation of an unknown value (hcl2shim.UnknownVariableValue).
+	const unknown = "74D93920-ED26-11E3-AC10-0800200C9A66"
+
+	testCases := map[string]struct {
+		config           map[string]any
+		wantLastModified bool
+		wantVersion      bool
+	}{
+		"source_code_hash omitted": {},
+		"source_code_hash unchanged": {
+			config: map[string]any{"source_code_hash": "abc"},
+		},
+		"source_code_hash empty": {
+			config: map[string]any{"source_code_hash": ""},
+		},
+		"source_code_hash changed": {
+			config:           map[string]any{"source_code_hash": "xyz"},
+			wantLastModified: true,
+			wantVersion:      true,
+		},
+		"source_code_hash unknown": {
+			config:           map[string]any{"source_code_hash": unknown},
+			wantLastModified: true,
+			wantVersion:      true,
+		},
+		"code_sha256 empty": {
+			config: map[string]any{"code_sha256": ""},
+		},
+		"code_sha256 changed": {
+			config:           map[string]any{"code_sha256": "xyz"},
+			wantLastModified: true,
+			wantVersion:      true,
+		},
+		"s3_key changed": {
+			config:           map[string]any{"s3_key": "k2"},
+			wantLastModified: true,
+			wantVersion:      true,
+		},
+		"description changed": {
+			config:      map[string]any{names.AttrDescription: "d"},
+			wantVersion: true,
+		},
+	}
+
+	for name, test := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			ctx := t.Context()
+
+			raw := map[string]any{
+				"function_name":    "f",
+				"handler":          "h",
+				"publish":          true,
+				names.AttrRole:     "arn:aws:iam::123456789012:role/r",
+				"runtime":          "python3.12",
+				names.AttrS3Bucket: "b",
+				"s3_key":           "k",
+			}
+			maps.Copy(raw, test.config)
+
+			state := &terraformsdk.InstanceState{
+				ID: "f",
+				Attributes: map[string]string{
+					"code_sha256":                    "abc",
+					"function_name":                  "f",
+					"handler":                        "h",
+					names.AttrID:                     "f",
+					"last_modified":                  "2024-01-01T00:00:00.000+0000",
+					"memory_size":                    "128",
+					"package_type":                   "Zip",
+					"publish":                        acctest.CtTrue,
+					"qualified_arn":                  "arn:aws:lambda:us-west-2:123456789012:function:f:1",
+					"qualified_invoke_arn":           "arn:aws:apigateway:us-west-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-west-2:123456789012:function:f:1/invocations",
+					"reserved_concurrent_executions": "-1",
+					names.AttrRole:                   "arn:aws:iam::123456789012:role/r",
+					"runtime":                        "python3.12",
+					names.AttrS3Bucket:               "b",
+					"s3_key":                         "k",
+					names.AttrSkipDestroy:            acctest.CtFalse,
+					"source_code_hash":               "abc",
+					names.AttrTimeout:                "3",
+					names.AttrVersion:                "1",
+				},
+			}
+
+			diff, err := tflambda.ResourceFunction().SimpleDiff(ctx, state, terraformsdk.NewResourceConfigRaw(raw), nil)
+			if err != nil {
+				t.Fatalf("unexpected error: %s", err)
+			}
+
+			computed := func(key string) bool {
+				if diff == nil {
+					return false
+				}
+				attr, ok := diff.Attributes[key]
+				return ok && attr.NewComputed
+			}
+
+			if got := computed("last_modified"); got != test.wantLastModified {
+				t.Errorf("last_modified computed: expected %t, got %t", test.wantLastModified, got)
+			}
+			for _, key := range []string{names.AttrVersion, "qualified_arn", "qualified_invoke_arn"} {
+				if got := computed(key); got != test.wantVersion {
+					t.Errorf("%s computed: expected %t, got %t", key, test.wantVersion, got)
+				}
+			}
+		})
+	}
 }
 
 func TestAccLambdaFunction_basic(t *testing.T) {
