@@ -158,8 +158,10 @@ func AssertSinglePointerResult[T any](a []*T, fs ...foundFunc[T]) (*T, error) {
 	return v, nil
 }
 
-// AssertSingleValueResultIterErr returns either a pointer to the single value in the iterator or the error value from the iterator.
-// If there are not exactly one value, returns a `NotFound` error.
+// AssertSingleValueResultIterErr returns a pointer to the single value in the iterator.
+// It consumes the iterator until it is exhausted or yields an error, returning the first iterator error.
+// If the iterator yields zero or multiple values without an error, it returns a NotFound error;
+// the multiple-result error includes the total number of values.
 func AssertSingleValueResultIterErr[T any](i iter.Seq2[T, error]) (*T, error) {
 	next, stop := iter.Pull2(i)
 	defer stop()
@@ -181,6 +183,47 @@ func AssertSingleValueResultIterErr[T any](i iter.Seq2[T, error]) (*T, error) {
 	if err != nil {
 		return nil, err
 	}
+	n := 2
+	for {
+		_, err, ok = next()
+		if !ok {
+			break
+		}
+		if err != nil {
+			return nil, err
+		}
+		n++
+	}
+	return nil, NewTooManyResultsError(n, nil)
+}
+
+// AssertSinglePointerResultIterErr returns the single non-nil pointer in the iterator.
+// It consumes the iterator until it is exhausted or yields an error, returning the first iterator error.
+// If the iterator yields zero values, multiple values, or a single nil pointer without an error,
+// it returns a NotFound error; the multiple-result error includes the total number of values.
+func AssertSinglePointerResultIterErr[T any](i iter.Seq2[*T, error]) (*T, error) {
+	next, stop := iter.Pull2(i)
+	defer stop()
+
+	v, err, ok := next()
+	if !ok {
+		return nil, NewEmptyResultError()
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	_, err, ok = next()
+	if !ok {
+		if v == nil {
+			return nil, NewEmptyResultError()
+		}
+		return v, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+
 	n := 2
 	for {
 		_, err, ok = next()
