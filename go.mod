@@ -145,7 +145,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/greengrass v1.41.16
 	github.com/aws/aws-sdk-go-v2/service/groundstation v1.52.1
 	github.com/aws/aws-sdk-go-v2/service/guardduty v1.102.4
-	github.com/aws/aws-sdk-go-v2/service/healthlake v1.54.10
+	github.com/aws/aws-sdk-go-v2/service/healthlake v1.54.11
 	github.com/aws/aws-sdk-go-v2/service/iam v1.69.0
 	github.com/aws/aws-sdk-go-v2/service/identitystore v1.50.4
 	github.com/aws/aws-sdk-go-v2/service/imagebuilder v1.70.3
