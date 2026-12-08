@@ -31,6 +31,7 @@ Backup
 Batch
 Bedrock
 Bedrock AgentCore
+Bedrock AgentCore
 Bedrock Agents
 Bedrock Data Automation
 Bedrock Runtime

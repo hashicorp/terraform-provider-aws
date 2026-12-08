@@ -44,6 +44,7 @@ variable "service_labels" {
     "bedrock",
     "bedrockagent",
     "bedrockagentcore",
+    "bedrockagentcorecontrol",
     "bedrockdataautomation",
     "bedrockruntime",
     "billing",

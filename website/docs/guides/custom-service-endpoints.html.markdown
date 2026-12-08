@@ -117,7 +117,8 @@ provider "aws" {
 |BCM Data Exports|`bcmdataexports`|`AWS_ENDPOINT_URL_BCM_DATA_EXPORTS`|`bcm_data_exports`|
 |Bedrock|`bedrock`|`AWS_ENDPOINT_URL_BEDROCK`|`bedrock`|
 |Bedrock Agents|`bedrockagent`|`AWS_ENDPOINT_URL_BEDROCK_AGENT`|`bedrock_agent`|
-|Bedrock AgentCore|`bedrockagentcore`|`AWS_ENDPOINT_URL_BEDROCK_AGENTCORE_CONTROL`|`bedrock_agentcore_control`|
+|Bedrock AgentCore|`bedrockagentcore`|`AWS_ENDPOINT_URL_BEDROCK_AGENTCORE`|`bedrock_agentcore`|
+|Bedrock AgentCore|`bedrockagentcorecontrol`|`AWS_ENDPOINT_URL_BEDROCK_AGENTCORE_CONTROL`|`bedrock_agentcore_control`|
 |Bedrock Data Automation|`bedrockdataautomation`|`AWS_ENDPOINT_URL_BEDROCK_DATA_AUTOMATION`|`bedrock_data_automation`|
 |Bedrock Runtime|`bedrockruntime`|`AWS_ENDPOINT_URL_BEDROCK_RUNTIME`|`bedrock_runtime`|
 |Billing|`billing`|`AWS_ENDPOINT_URL_BILLING`|`billing`|
