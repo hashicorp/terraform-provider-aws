@@ -200,7 +200,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/networkmanager v1.55.1
 	github.com/aws/aws-sdk-go-v2/service/networkmonitor v1.22.9
 	github.com/aws/aws-sdk-go-v2/service/networksecuritymanager v1.1.4
-	github.com/aws/aws-sdk-go-v2/service/notifications v1.17.15
+	github.com/aws/aws-sdk-go-v2/service/notifications v1.17.16
 	github.com/aws/aws-sdk-go-v2/service/notificationscontacts v1.14.15
 	github.com/aws/aws-sdk-go-v2/service/oam v1.32.8
 	github.com/aws/aws-sdk-go-v2/service/observabilityadmin v1.35.3
