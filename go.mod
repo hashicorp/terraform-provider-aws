@@ -31,7 +31,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/appflow v1.61.16
 	github.com/aws/aws-sdk-go-v2/service/appintegrations v1.53.6
 	github.com/aws/aws-sdk-go-v2/service/applicationautoscaling v1.51.16
-	github.com/aws/aws-sdk-go-v2/service/applicationinsights v1.44.15
+	github.com/aws/aws-sdk-go-v2/service/applicationinsights v1.44.16
 	github.com/aws/aws-sdk-go-v2/service/applicationsignals v1.34.12
 	github.com/aws/aws-sdk-go-v2/service/appmesh v1.44.15
 	github.com/aws/aws-sdk-go-v2/service/apprunner v1.48.15
