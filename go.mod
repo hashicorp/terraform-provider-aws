@@ -218,7 +218,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/pipes v1.33.0
 	github.com/aws/aws-sdk-go-v2/service/polly v1.70.0
 	github.com/aws/aws-sdk-go-v2/service/pricing v1.52.0
-	github.com/aws/aws-sdk-go-v2/service/pricingplanmanager v1.5.16
+	github.com/aws/aws-sdk-go-v2/service/pricingplanmanager v1.6.0
 	github.com/aws/aws-sdk-go-v2/service/qbusiness v1.43.9
 	github.com/aws/aws-sdk-go-v2/service/qldb v1.32.2
 	github.com/aws/aws-sdk-go-v2/service/quicksight v1.142.1
