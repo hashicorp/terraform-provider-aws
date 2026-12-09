@@ -525,8 +525,8 @@ github.com/aws/aws-sdk-go-v2/service/savingsplans v1.42.0 h1:l1cucO1QRZBs8lhulGy
 github.com/aws/aws-sdk-go-v2/service/savingsplans v1.42.0/go.mod h1:upmlIzl3+9IXnieX4zrIKIozYUXqYTFSWC6urPIrjww=
 github.com/aws/aws-sdk-go-v2/service/scheduler v1.28.0 h1:j1Pt1L/g14I36X+XFyWram+joMqo+WvHSEypE1OYgew=
 github.com/aws/aws-sdk-go-v2/service/scheduler v1.28.0/go.mod h1:tJPPL/1Wtd3KYJkANgrB/p2+k2KUfHKbk0wCJBYHiJk=
-github.com/aws/aws-sdk-go-v2/service/schemas v1.43.16 h1:wGEhtREO4FTReTTP3a6W8+hiLR5HpVLAq9UDvaXdzMA=
-github.com/aws/aws-sdk-go-v2/service/schemas v1.43.16/go.mod h1:X8Wul5NljtlY3nxJksoIkWC2Vomb/kGZg3AHNAlwgJ8=
+github.com/aws/aws-sdk-go-v2/service/schemas v1.44.0 h1:HmW3kfsZw8+dhjql/33KaLhSf2PPowraoEvWYqYqHEU=
+github.com/aws/aws-sdk-go-v2/service/schemas v1.44.0/go.mod h1:X8Wul5NljtlY3nxJksoIkWC2Vomb/kGZg3AHNAlwgJ8=
 github.com/aws/aws-sdk-go-v2/service/secretsmanager v1.51.4 h1:nmi8yT9D+TC/NbPQvGcgjja+UNFO3tQTwO5ee62cj7U=
 github.com/aws/aws-sdk-go-v2/service/secretsmanager v1.51.4/go.mod h1:h85/Bk3/kjRYSb3jW5hWqgwX8UMveAEyMA+cXf1CREQ=
 github.com/aws/aws-sdk-go-v2/service/securityhub v1.88.4 h1:f6NQV4bt/pBbyackmPS/xg8+0hsBGYtTjF9RD0+IoSw=
