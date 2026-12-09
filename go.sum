@@ -429,8 +429,8 @@ github.com/aws/aws-sdk-go-v2/service/oam v1.33.0 h1:R+9BslttnqxZzGtBMhBtbiT+gt9A
 github.com/aws/aws-sdk-go-v2/service/oam v1.33.0/go.mod h1:ylHa67JtPX3uSVlRLHGq+lO3sL75QqtdaVofA8a0wME=
 github.com/aws/aws-sdk-go-v2/service/observabilityadmin v1.36.0 h1:TyKn2bzwguQ3rlIk25BcbCoXGJD0UaTpJH6VUaPA3BA=
 github.com/aws/aws-sdk-go-v2/service/observabilityadmin v1.36.0/go.mod h1:8WFIvArIREU4o/hJKodjdPWCPw2xMBpeaEkPAS11wB8=
-github.com/aws/aws-sdk-go-v2/service/odb v1.29.4 h1:UoJ+eF+su1wG1BLFZT3rXXTYeDX3E0gKoRailcHDpGI=
-github.com/aws/aws-sdk-go-v2/service/odb v1.29.4/go.mod h1:QCFDdC946ES6qDeuAqhkiM3Q6o4mzNdLEUCWEuiEeKM=
+github.com/aws/aws-sdk-go-v2/service/odb v1.30.0 h1:g/GndErN+PEuSxrkMeHMRG58YT+AeDXExiv/ujvCSdM=
+github.com/aws/aws-sdk-go-v2/service/odb v1.30.0/go.mod h1:QCFDdC946ES6qDeuAqhkiM3Q6o4mzNdLEUCWEuiEeKM=
 github.com/aws/aws-sdk-go-v2/service/opensearch v1.89.2 h1:MQoScTHSSyKnTtXDd5mkYSC+nbK6zi5QYFXeSJ28n5k=
 github.com/aws/aws-sdk-go-v2/service/opensearch v1.89.2/go.mod h1:g94FGcvI8lLju99zMntEVYm9M6QQN8C5zyUy1NboYvA=
 github.com/aws/aws-sdk-go-v2/service/opensearchserverless v1.41.11 h1:HU5+YNpp77JiAmNQQ/wEVv3+K74hkyapMNY8XHxN0p4=
