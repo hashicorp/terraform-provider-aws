@@ -100,7 +100,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/datasync v1.71.0
 	github.com/aws/aws-sdk-go-v2/service/datazone v1.86.0
 	github.com/aws/aws-sdk-go-v2/service/dax v1.39.0
-	github.com/aws/aws-sdk-go-v2/service/detective v1.47.16
+	github.com/aws/aws-sdk-go-v2/service/detective v1.48.0
 	github.com/aws/aws-sdk-go-v2/service/devicefarm v1.54.4
 	github.com/aws/aws-sdk-go-v2/service/devopsagent v1.26.1
 	github.com/aws/aws-sdk-go-v2/service/devopsguru v1.50.10
