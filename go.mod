@@ -29,7 +29,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/appconfig v1.55.0
 	github.com/aws/aws-sdk-go-v2/service/appfabric v1.30.0
 	github.com/aws/aws-sdk-go-v2/service/appflow v1.62.0
-	github.com/aws/aws-sdk-go-v2/service/appintegrations v1.53.6
+	github.com/aws/aws-sdk-go-v2/service/appintegrations v1.54.0
 	github.com/aws/aws-sdk-go-v2/service/applicationautoscaling v1.51.16
 	github.com/aws/aws-sdk-go-v2/service/applicationinsights v1.44.16
 	github.com/aws/aws-sdk-go-v2/service/applicationsignals v1.34.13
