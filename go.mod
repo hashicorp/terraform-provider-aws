@@ -104,7 +104,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/devicefarm v1.55.0
 	github.com/aws/aws-sdk-go-v2/service/devopsagent v1.27.0
 	github.com/aws/aws-sdk-go-v2/service/devopsguru v1.51.0
-	github.com/aws/aws-sdk-go-v2/service/directconnect v1.56.4
+	github.com/aws/aws-sdk-go-v2/service/directconnect v1.57.0
 	github.com/aws/aws-sdk-go-v2/service/directoryservice v1.48.4
 	github.com/aws/aws-sdk-go-v2/service/directoryservicedata v1.17.10
 	github.com/aws/aws-sdk-go-v2/service/dlm v1.46.1
