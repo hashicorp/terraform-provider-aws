@@ -66,7 +66,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/cloudhsmv2 v1.46.0
 	github.com/aws/aws-sdk-go-v2/service/cloudsearch v1.42.0
 	github.com/aws/aws-sdk-go-v2/service/cloudtrail v1.66.0
-	github.com/aws/aws-sdk-go-v2/service/cloudwatch v1.77.2
+	github.com/aws/aws-sdk-go-v2/service/cloudwatch v1.78.0
 	github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs v1.92.6
 	github.com/aws/aws-sdk-go-v2/service/cloudwatchomni v1.6.2
 	github.com/aws/aws-sdk-go-v2/service/codeartifact v1.48.10
