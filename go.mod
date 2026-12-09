@@ -131,7 +131,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/eventbridge v1.56.0
 	github.com/aws/aws-sdk-go-v2/service/eventbridgev2 v1.2.0
 	github.com/aws/aws-sdk-go-v2/service/evidently v1.30.0
-	github.com/aws/aws-sdk-go-v2/service/evs v1.26.0
+	github.com/aws/aws-sdk-go-v2/service/evs v1.27.0
 	github.com/aws/aws-sdk-go-v2/service/finspace v1.42.0
 	github.com/aws/aws-sdk-go-v2/service/firehose v1.52.16
 	github.com/aws/aws-sdk-go-v2/service/fis v1.46.16
