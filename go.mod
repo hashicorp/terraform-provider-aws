@@ -137,7 +137,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/fis v1.47.0
 	github.com/aws/aws-sdk-go-v2/service/fms v1.55.0
 	github.com/aws/aws-sdk-go-v2/service/fsx v1.77.0
-	github.com/aws/aws-sdk-go-v2/service/gamelift v1.69.4
+	github.com/aws/aws-sdk-go-v2/service/gamelift v1.70.0
 	github.com/aws/aws-sdk-go-v2/service/glacier v1.41.16
 	github.com/aws/aws-sdk-go-v2/service/globalaccelerator v1.45.16
 	github.com/aws/aws-sdk-go-v2/service/glue v1.178.2
