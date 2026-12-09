@@ -168,7 +168,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/kms v1.64.0
 	github.com/aws/aws-sdk-go-v2/service/lakeformation v1.61.0
 	github.com/aws/aws-sdk-go-v2/service/lambda v1.120.0
-	github.com/aws/aws-sdk-go-v2/service/lambdacore v1.14.4
+	github.com/aws/aws-sdk-go-v2/service/lambdacore v1.15.0
 	github.com/aws/aws-sdk-go-v2/service/lambdamicrovms v1.13.4
 	github.com/aws/aws-sdk-go-v2/service/lambdaweb v1.2.13
 	github.com/aws/aws-sdk-go-v2/service/launchwizard v1.24.9
