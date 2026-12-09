@@ -97,7 +97,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/databrew v1.51.0
 	github.com/aws/aws-sdk-go-v2/service/dataexchange v1.51.0
 	github.com/aws/aws-sdk-go-v2/service/datapipeline v1.43.0
-	github.com/aws/aws-sdk-go-v2/service/datasync v1.70.4
+	github.com/aws/aws-sdk-go-v2/service/datasync v1.71.0
 	github.com/aws/aws-sdk-go-v2/service/datazone v1.85.4
 	github.com/aws/aws-sdk-go-v2/service/dax v1.38.19
 	github.com/aws/aws-sdk-go-v2/service/detective v1.47.16
