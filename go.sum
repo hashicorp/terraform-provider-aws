@@ -183,8 +183,8 @@ github.com/aws/aws-sdk-go-v2/service/configservice v1.77.0 h1:NwBOLybCcnLGkT9Og9
 github.com/aws/aws-sdk-go-v2/service/configservice v1.77.0/go.mod h1:DQQ05Gd08Jh4HG/n6JQnxhnPFcmKNMz+KYfw6qo0K1I=
 github.com/aws/aws-sdk-go-v2/service/connect v1.222.0 h1:y9llB8wK9R2Z96rcxjX/bR/PlNC3IaBpOI+DDjFWsqc=
 github.com/aws/aws-sdk-go-v2/service/connect v1.222.0/go.mod h1:pTQEtN9cwiK3cPGlhvAI2hD1TMa9O/R4+rhGh2bWb10=
-github.com/aws/aws-sdk-go-v2/service/connectcases v1.54.4 h1:17OHtd0qME2AEGNkrdpu470QhpwM6nKkGxgLlLiLbsU=
-github.com/aws/aws-sdk-go-v2/service/connectcases v1.54.4/go.mod h1:gLajc40kFqgUpevPFk/LHX4mzgyHquHbo79cXgOJumM=
+github.com/aws/aws-sdk-go-v2/service/connectcases v1.55.0 h1:cI8Jrkdi+YvOh0JoWSFbD3q6JS7391A9nvHixGwICMo=
+github.com/aws/aws-sdk-go-v2/service/connectcases v1.55.0/go.mod h1:gLajc40kFqgUpevPFk/LHX4mzgyHquHbo79cXgOJumM=
 github.com/aws/aws-sdk-go-v2/service/continuum v1.1.0 h1:Oae1/voJCwXz5V8/F8VRopa02lkyKYYUkrigtA6f2Kw=
 github.com/aws/aws-sdk-go-v2/service/continuum v1.1.0/go.mod h1:aCjfKYHgx6QJPnjBdSqMfoW8+ZFHTBlwQ6tkaudp0Nw=
 github.com/aws/aws-sdk-go-v2/service/controltower v1.39.4 h1:HjNGX4s98vc+6A6VXNIj9waGuCQwuCMWergqO9p3onw=
