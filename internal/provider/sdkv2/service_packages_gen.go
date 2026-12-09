@@ -117,6 +117,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/service/elasticsearch"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/elastictranscoder"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/elb"
+	"github.com/hashicorp/terraform-provider-aws/internal/service/elbproxy"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/elbv2"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/emr"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/emrcontainers"
@@ -403,6 +404,7 @@ func servicePackages(ctx context.Context) []conns.ServicePackage {
 		elasticsearch.ServicePackage(ctx),
 		elastictranscoder.ServicePackage(ctx),
 		elb.ServicePackage(ctx),
+		elbproxy.ServicePackage(ctx),
 		elbv2.ServicePackage(ctx),
 		emr.ServicePackage(ctx),
 		emrcontainers.ServicePackage(ctx),
