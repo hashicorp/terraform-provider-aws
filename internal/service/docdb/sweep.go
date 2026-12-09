@@ -42,7 +42,8 @@ func sweepClusters(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepa
 			return nil, err
 		}
 
-		for _, v := range page.DBClusters {
+		for i := range page.DBClusters {
+			v := &page.DBClusters[i]
 			if engine := aws.ToString(v.Engine); engine != engineDocDB {
 				continue
 			}
@@ -82,7 +83,8 @@ func sweepClusterSnapshots(ctx context.Context, client *conns.AWSClient) ([]swee
 			return nil, err
 		}
 
-		for _, v := range page.DBClusterSnapshots {
+		for i := range page.DBClusterSnapshots {
+			v := &page.DBClusterSnapshots[i]
 			if engine := aws.ToString(v.Engine); engine != engineDocDB {
 				continue
 			}
@@ -118,7 +120,8 @@ func sweepClusterInstances(ctx context.Context, client *conns.AWSClient) ([]swee
 			return nil, err
 		}
 
-		for _, v := range page.DBInstances {
+		for i := range page.DBInstances {
+			v := &page.DBInstances[i]
 			if engine := aws.ToString(v.Engine); engine != engineDocDB {
 				continue
 			}
@@ -147,7 +150,8 @@ func sweepGlobalClusters(ctx context.Context, client *conns.AWSClient) ([]sweep.
 			return nil, err
 		}
 
-		for _, v := range page.GlobalClusters {
+		for i := range page.GlobalClusters {
+			v := &page.GlobalClusters[i]
 			if engine := aws.ToString(v.Engine); engine != engineDocDB {
 				continue
 			}
