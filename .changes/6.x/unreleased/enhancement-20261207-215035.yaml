@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-07T21:50:35.273747-05:00
+custom:
+    Body: Add the `context_provider` block for AWS Trusted Identity Propagation
+    Impact: resource/aws_iam_openid_connect_provider

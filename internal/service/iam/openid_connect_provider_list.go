@@ -63,7 +63,10 @@ func (l *openIDConnectProviderListResource) List(ctx context.Context, request li
 					return
 				}
 
-				resourceOpenIDConnectProviderFlatten(ctx, provider, rd)
+				if err := resourceOpenIDConnectProviderFlatten(ctx, provider, rd); err != nil {
+					yield(fwdiag.NewListResultErrorDiagnostic(err))
+					return
+				}
 			}
 
 			displayName, err := urlFromOpenIDConnectProviderARN(arn)
