@@ -27,7 +27,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/apigateway v1.54.0
 	github.com/aws/aws-sdk-go-v2/service/apigatewayv2 v1.47.0
 	github.com/aws/aws-sdk-go-v2/service/appconfig v1.55.0
-	github.com/aws/aws-sdk-go-v2/service/appfabric v1.29.1
+	github.com/aws/aws-sdk-go-v2/service/appfabric v1.30.0
 	github.com/aws/aws-sdk-go-v2/service/appflow v1.61.16
 	github.com/aws/aws-sdk-go-v2/service/appintegrations v1.53.6
 	github.com/aws/aws-sdk-go-v2/service/applicationautoscaling v1.51.16
