@@ -67,6 +67,7 @@ rules:
       - pattern-not-regex: 'aws\.amazon\.com'
       - pattern-not-regex: 'graph\.facebook\.com'
       - pattern-not-regex: 'people\.googleapis\.com'
+      - pattern-not-regex: 'type\.googleapis\.com/envoy\.' # Envoy protobuf type URLs
       - pattern-not-regex: 'www\.googleapis\.com'
       - pattern-not-regex: 'accounts\.google\.com'
       - pattern-not-regex: '[-a-z0-9]+\.apps\.googleusercontent\.com'
@@ -101,6 +102,7 @@ rules:
       - pattern-not-regex: 'aws\.amazon\.com'
       - pattern-not-regex: 'graph\.facebook\.com'
       - pattern-not-regex: 'people\.googleapis\.com'
+      - pattern-not-regex: 'type\.googleapis\.com/envoy\.' # Envoy protobuf type URLs
       - pattern-not-regex: 'www\.googleapis\.com'
       - pattern-not-regex: 'accounts\.google\.com'
       - pattern-not-regex: '[-a-z0-9]+\.apps\.googleusercontent\.com'
