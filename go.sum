@@ -363,8 +363,8 @@ github.com/aws/aws-sdk-go-v2/service/lambdamicrovms v1.14.0 h1:FuRgvFSw8Wew0emB3
 github.com/aws/aws-sdk-go-v2/service/lambdamicrovms v1.14.0/go.mod h1:C0z7akZN3zmz0J2N2YS5F1GSa/QrnLSULUouOdRJRjU=
 github.com/aws/aws-sdk-go-v2/service/lambdaweb v1.3.0 h1:zOvvCxafCqvQZMik6Zp+6ARMEMZsx8unq47el5cHpgU=
 github.com/aws/aws-sdk-go-v2/service/lambdaweb v1.3.0/go.mod h1:hUW9ZIt4lHsk91p4UXnVKtH5PZqGDcB2yMu1cRuLxNM=
-github.com/aws/aws-sdk-go-v2/service/launchwizard v1.24.9 h1:Cs8hf0YJET/HpbdjoUF8l1VctvwBrlANsxCUmgJ/1nk=
-github.com/aws/aws-sdk-go-v2/service/launchwizard v1.24.9/go.mod h1:SqQA168CX4A06sfO/RH76FYUgV0LzBAg77a9O6CqCp4=
+github.com/aws/aws-sdk-go-v2/service/launchwizard v1.25.0 h1:oRtRyKCLQ2HqYTaZnMe9ZKOJ0JgrggHFxCTPkvuqjgQ=
+github.com/aws/aws-sdk-go-v2/service/launchwizard v1.25.0/go.mod h1:SqQA168CX4A06sfO/RH76FYUgV0LzBAg77a9O6CqCp4=
 github.com/aws/aws-sdk-go-v2/service/lexmodelbuildingservice v1.44.9 h1:XboF1S7P2SzVVjPthuY47eewPGkFdukKh5OG/8DIB/4=
 github.com/aws/aws-sdk-go-v2/service/lexmodelbuildingservice v1.44.9/go.mod h1:Gdft4FaTE8THfhwBX2LxA4E5Wac4EBplLoRqz0MZQ/k=
 github.com/aws/aws-sdk-go-v2/service/lexmodelsv2 v1.72.11 h1:Zt4xXOQ/SCcl5KH+0NXk6R2YjtP65/wM55iwaiszIf8=
