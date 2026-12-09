@@ -954,11 +954,18 @@ service/elb:
           - any-glob-to-any-file:
               - 'internal/service/elb/**/*'
               - 'website/**/app_cookie_stickiness_policy*'
-              - 'website/**/elb*'
+              - 'website/**/elb\.*'
+              - 'website/**/elb_*'
               - 'website/**/lb_cookie_stickiness_policy*'
               - 'website/**/lb_ssl_negotiation_policy*'
               - 'website/**/load_balancer*'
               - 'website/**/proxy_protocol_policy*'
+service/elbproxy:
+  - any:
+      - changed-files:
+          - any-glob-to-any-file:
+              - 'internal/service/elbproxy/**/*'
+              - 'website/**/elbproxy_*'
 service/elbv2:
   - any:
       - changed-files:
