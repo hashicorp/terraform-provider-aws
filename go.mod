@@ -24,7 +24,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol v1.13.0
 	github.com/aws/aws-sdk-go-v2/service/amp v1.56.0
 	github.com/aws/aws-sdk-go-v2/service/amplify v1.50.0
-	github.com/aws/aws-sdk-go-v2/service/apigateway v1.53.4
+	github.com/aws/aws-sdk-go-v2/service/apigateway v1.54.0
 	github.com/aws/aws-sdk-go-v2/service/apigatewayv2 v1.46.13
 	github.com/aws/aws-sdk-go-v2/service/appconfig v1.54.16
 	github.com/aws/aws-sdk-go-v2/service/appfabric v1.29.1
