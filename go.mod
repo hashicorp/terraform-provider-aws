@@ -47,7 +47,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/batch v1.80.0
 	github.com/aws/aws-sdk-go-v2/service/bcmdataexports v1.26.0
 	github.com/aws/aws-sdk-go-v2/service/bedrock v1.76.0
-	github.com/aws/aws-sdk-go-v2/service/bedrockagent v1.71.1
+	github.com/aws/aws-sdk-go-v2/service/bedrockagent v1.72.0
 	github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol v1.86.1
 	github.com/aws/aws-sdk-go-v2/service/bedrockdataautomation v1.25.10
 	github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.64.4
