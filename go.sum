@@ -439,8 +439,8 @@ github.com/aws/aws-sdk-go-v2/service/organizations v1.65.0 h1:NKN9oyCeIPSP89F6Cy
 github.com/aws/aws-sdk-go-v2/service/organizations v1.65.0/go.mod h1:Y6blJDE2I8sNVVwUuEszBHqTMFgMVYjvvX0e2eNS66o=
 github.com/aws/aws-sdk-go-v2/service/osis v1.31.0 h1:E/AF8Q+Ptnf95Gy9kvz5puXW28MJ2nL6VTyzzc2+a+0=
 github.com/aws/aws-sdk-go-v2/service/osis v1.31.0/go.mod h1:hpvZYeCfOud2p62OSb4DtQtXER8+DfLbVHqJ7cEnskc=
-github.com/aws/aws-sdk-go-v2/service/outposts v1.74.17 h1:Di/+UZQpgOXq0N3yGC/XBaEp/rrfcKwSVM6u/tz5kx4=
-github.com/aws/aws-sdk-go-v2/service/outposts v1.74.17/go.mod h1:rt8FQyx+ieS+wKZe98KkCc5iLp9pqVGC7txIDgrW/ag=
+github.com/aws/aws-sdk-go-v2/service/outposts v1.75.0 h1:mHuy1W3/6QKm/+x0uw2RD9VdJHRuD1JIWs1M7AS+0aQ=
+github.com/aws/aws-sdk-go-v2/service/outposts v1.75.0/go.mod h1:rt8FQyx+ieS+wKZe98KkCc5iLp9pqVGC7txIDgrW/ag=
 github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.39.16 h1:UgOh9uX5V4E6CI2VhLZ2Q5KfIq6m6F8Eic+edO8yybM=
 github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.39.16/go.mod h1:yzO9NTgkvnL3aj9eO1gz+OyzaIMAlsPRbqXFKJFmhkI=
 github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.24.9 h1:Vel5Uxy1+wncVaKLROf0om5WIlM/qkvWxJB+bUsquN8=
