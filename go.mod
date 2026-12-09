@@ -40,7 +40,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/arcregionswitch v1.24.0
 	github.com/aws/aws-sdk-go-v2/service/arczonalshift v1.35.0
 	github.com/aws/aws-sdk-go-v2/service/athena v1.70.0
-	github.com/aws/aws-sdk-go-v2/service/auditmanager v1.55.16
+	github.com/aws/aws-sdk-go-v2/service/auditmanager v1.56.0
 	github.com/aws/aws-sdk-go-v2/service/autoscaling v1.82.4
 	github.com/aws/aws-sdk-go-v2/service/autoscalingplans v1.39.16
 	github.com/aws/aws-sdk-go-v2/service/backup v1.72.2
