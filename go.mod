@@ -215,7 +215,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/pcs v1.37.0
 	github.com/aws/aws-sdk-go-v2/service/pinpoint v1.49.0
 	github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.43.0
-	github.com/aws/aws-sdk-go-v2/service/pipes v1.32.16
+	github.com/aws/aws-sdk-go-v2/service/pipes v1.33.0
 	github.com/aws/aws-sdk-go-v2/service/polly v1.69.4
 	github.com/aws/aws-sdk-go-v2/service/pricing v1.51.10
 	github.com/aws/aws-sdk-go-v2/service/pricingplanmanager v1.5.16
