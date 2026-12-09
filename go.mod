@@ -32,7 +32,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/appintegrations v1.54.0
 	github.com/aws/aws-sdk-go-v2/service/applicationautoscaling v1.52.0
 	github.com/aws/aws-sdk-go-v2/service/applicationinsights v1.45.0
-	github.com/aws/aws-sdk-go-v2/service/applicationsignals v1.34.13
+	github.com/aws/aws-sdk-go-v2/service/applicationsignals v1.35.0
 	github.com/aws/aws-sdk-go-v2/service/appmesh v1.44.16
 	github.com/aws/aws-sdk-go-v2/service/apprunner v1.48.16
 	github.com/aws/aws-sdk-go-v2/service/appstream v1.76.4
