@@ -64,7 +64,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/cloudfront v1.79.0
 	github.com/aws/aws-sdk-go-v2/service/cloudfrontkeyvaluestore v1.24.0
 	github.com/aws/aws-sdk-go-v2/service/cloudhsmv2 v1.46.0
-	github.com/aws/aws-sdk-go-v2/service/cloudsearch v1.41.4
+	github.com/aws/aws-sdk-go-v2/service/cloudsearch v1.42.0
 	github.com/aws/aws-sdk-go-v2/service/cloudtrail v1.65.16
 	github.com/aws/aws-sdk-go-v2/service/cloudwatch v1.77.2
 	github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs v1.92.6
