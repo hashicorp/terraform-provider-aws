@@ -15,7 +15,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/config v1.33.29
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.10
 	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.13
-	github.com/aws/aws-sdk-go-v2/feature/s3/manager v1.23.36
+	github.com/aws/aws-sdk-go-v2/feature/s3/manager v1.23.37
 	github.com/aws/aws-sdk-go-v2/service/accessanalyzer v1.57.16
 	github.com/aws/aws-sdk-go-v2/service/account v1.42.15
 	github.com/aws/aws-sdk-go-v2/service/accountaccess v1.6.16
@@ -243,7 +243,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/route53recoveryreadiness v1.35.9
 	github.com/aws/aws-sdk-go-v2/service/route53resolver v1.55.4
 	github.com/aws/aws-sdk-go-v2/service/rum v1.40.4
-	github.com/aws/aws-sdk-go-v2/service/s3 v1.117.2
+	github.com/aws/aws-sdk-go-v2/service/s3 v1.118.0
 	github.com/aws/aws-sdk-go-v2/service/s3control v1.82.2
 	github.com/aws/aws-sdk-go-v2/service/s3files v1.11.2
 	github.com/aws/aws-sdk-go-v2/service/s3outposts v1.43.9
