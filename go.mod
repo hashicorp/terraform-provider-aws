@@ -84,7 +84,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider v1.81.0
 	github.com/aws/aws-sdk-go-v2/service/comprehend v1.51.0
 	github.com/aws/aws-sdk-go-v2/service/computeoptimizer v1.64.0
-	github.com/aws/aws-sdk-go-v2/service/configservice v1.76.4
+	github.com/aws/aws-sdk-go-v2/service/configservice v1.77.0
 	github.com/aws/aws-sdk-go-v2/service/connect v1.221.1
 	github.com/aws/aws-sdk-go-v2/service/connectcases v1.54.4
 	github.com/aws/aws-sdk-go-v2/service/continuum v1.1.0
