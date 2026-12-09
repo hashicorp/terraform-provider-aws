@@ -113,23 +113,23 @@ func resourceInvitationAccepterDelete(ctx context.Context, d *schema.ResourceDat
 func findInvitationByGraphARN(ctx context.Context, conn *detective.Client, graphARN string) (*awstypes.MemberDetail, error) {
 	var input detective.ListInvitationsInput
 
-	return findInvitation(ctx, conn, &input, func(v awstypes.MemberDetail) bool {
+	return findInvitation(ctx, conn, &input, func(v *awstypes.MemberDetail) bool {
 		return aws.ToString(v.GraphArn) == graphARN
 	})
 }
 
-func findInvitation(ctx context.Context, conn *detective.Client, input *detective.ListInvitationsInput, filter tfslices.Predicate[awstypes.MemberDetail]) (*awstypes.MemberDetail, error) {
+func findInvitation(ctx context.Context, conn *detective.Client, input *detective.ListInvitationsInput, filter tfslices.Predicate[*awstypes.MemberDetail]) (*awstypes.MemberDetail, error) {
 	output, err := findInvitations(ctx, conn, input, filter)
 
 	if err != nil {
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findInvitations(ctx context.Context, conn *detective.Client, input *detective.ListInvitationsInput, filter tfslices.Predicate[awstypes.MemberDetail]) ([]awstypes.MemberDetail, error) {
-	var output []awstypes.MemberDetail
+func findInvitations(ctx context.Context, conn *detective.Client, input *detective.ListInvitationsInput, filter tfslices.Predicate[*awstypes.MemberDetail]) ([]*awstypes.MemberDetail, error) {
+	var output []*awstypes.MemberDetail
 
 	pages := detective.NewListInvitationsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -139,7 +139,8 @@ func findInvitations(ctx context.Context, conn *detective.Client, input *detecti
 			return nil, err
 		}
 
-		for _, v := range page.Invitations {
+		for i := range page.Invitations {
+			v := &page.Invitations[i]
 			if filter(v) {
 				output = append(output, v)
 			}
