@@ -54,7 +54,8 @@ func flattenParameterGroupParameters(params []awstypes.Parameter) []map[string]a
 		return nil
 	}
 	results := make([]map[string]any, 0)
-	for _, p := range params {
+	for i := range params {
+		p := &params[i]
 		m := map[string]any{
 			names.AttrName:  aws.ToString(p.ParameterName),
 			names.AttrValue: aws.ToString(p.ParameterValue),
