@@ -345,8 +345,8 @@ github.com/aws/aws-sdk-go-v2/service/keyspaces v1.38.0 h1:kPiYeve6oSLgKrlyGsn2O/
 github.com/aws/aws-sdk-go-v2/service/keyspaces v1.38.0/go.mod h1:pBomUDRRzUprMomYeOil9muk82ntkjFeVlBeE6azuKo=
 github.com/aws/aws-sdk-go-v2/service/kinesis v1.59.0 h1:EcjsFT/fMpKWQ5EXtXkaaOlAhyHpMh4dV/WskWMWBVs=
 github.com/aws/aws-sdk-go-v2/service/kinesis v1.59.0/go.mod h1:1B7ktjOfinSdZJU+OqbMFs6q1rghxYEMvxaS7MWSWJQ=
-github.com/aws/aws-sdk-go-v2/service/kinesisanalytics v1.39.16 h1:fPhRppSYsnh/vwRTko5kKzSbHkUWLEZE+UL/Y+MeuE0=
-github.com/aws/aws-sdk-go-v2/service/kinesisanalytics v1.39.16/go.mod h1:EITGREyX+nsjcnZbkOspOpoSsp8PuZGlR4l3Oh/lzcM=
+github.com/aws/aws-sdk-go-v2/service/kinesisanalytics v1.40.0 h1:sxCP9B5+yZcVCiqM2VSyzlCHHpn/r3Vda+/XWCw+9H4=
+github.com/aws/aws-sdk-go-v2/service/kinesisanalytics v1.40.0/go.mod h1:EITGREyX+nsjcnZbkOspOpoSsp8PuZGlR4l3Oh/lzcM=
 github.com/aws/aws-sdk-go-v2/service/kinesisanalyticsv2 v1.48.4 h1:kAKr1Yztqn5hK+RHxP6I7l9GrXajz5OwA+2JKGJ4mpE=
 github.com/aws/aws-sdk-go-v2/service/kinesisanalyticsv2 v1.48.4/go.mod h1:Jdzy9GrxONPrATyXyxPajJSmpirW/eGiaLyWb+HBavA=
 github.com/aws/aws-sdk-go-v2/service/kinesisvideo v1.43.10 h1:PDvKV0KAMzfRg5JBKqOKa2qjyg3vqUkMr/vFKlNjemI=
