@@ -4,6 +4,7 @@
 package docs
 
 import (
+	"errors"
 	"flag"
 	"io"
 	"io/fs"
@@ -55,7 +56,7 @@ func TestInsertIAMPermissions(t *testing.T) {
 	// Every input and golden directory must have a test case.
 	for _, dir := range []string{inputDir, goldenDir} {
 		entries, err := os.ReadDir(dir)
-		if err != nil && !os.IsNotExist(err) {
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			t.Fatal(err)
 		}
 		for _, e := range entries {
@@ -282,7 +283,7 @@ func readTree(t *testing.T, dir string) map[string]string {
 		files[filepath.ToSlash(rel)] = string(b)
 		return nil
 	})
-	if err != nil && !os.IsNotExist(err) {
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		t.Fatal(err)
 	}
 	return files

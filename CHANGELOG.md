@@ -1,4 +1,27 @@
-## 6.75.0 (Unreleased)
+## 6.76.0 (Unreleased)
+
+NOTES:
+
+* data-source/aws_alb_target_group: Warn when `load_balancing_anomaly_mitigation` is configured. The value has no effect, and a future version of the provider will reject it ([#51594](https://github.com/hashicorp/terraform-provider-aws/issues/51594))
+* data-source/aws_lb_target_group: Warn when `load_balancing_anomaly_mitigation` is configured. The value has no effect, and a future version of the provider will reject it ([#51594](https://github.com/hashicorp/terraform-provider-aws/issues/51594))
+* resource/aws_lexv2models_bot_locale: Warn when `name` is configured. The value has no effect, and a future version of the provider will reject it ([#51594](https://github.com/hashicorp/terraform-provider-aws/issues/51594))
+* resource/aws_lexv2models_bot_version: Warn when `bot_version` is configured. The value has no effect, and a future version of the provider will reject it ([#51594](https://github.com/hashicorp/terraform-provider-aws/issues/51594))
+
+ENHANCEMENTS:
+
+* resource/aws_fsx_ontap_file_system: Support third-generation `SINGLE_AZ_3` and `MULTI_AZ_3` file systems. Remove client-side validation of `throughput_capacity`, `throughput_capacity_per_ha_pair`, and the `disk_iops_configuration.iops` maximum, which are validated by the Amazon FSx API ([#51398](https://github.com/hashicorp/terraform-provider-aws/issues/51398))
+
+BUG FIXES:
+
+* data-source/aws_fsx_ontap_file_system: Correctly set `throughput_capacity` and `throughput_capacity_per_ha_pair` for third-generation `SINGLE_AZ_3` file systems ([#51398](https://github.com/hashicorp/terraform-provider-aws/issues/51398))
+* list-resource/aws_vpc_security_group_egress_rule: Does not silently fail when encountering errors ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+* list-resource/aws_vpc_security_group_egress_rule: Return null for unset `from_port` and `to_port` values ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+* list-resource/aws_vpc_security_group_egress_rule: Use the `Name` tag in result display names ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+* list-resource/aws_vpc_security_group_ingress_rule: Does not silently fail when encountering errors ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+* list-resource/aws_vpc_security_group_ingress_rule: Return null for unset `from_port` and `to_port` values ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+* list-resource/aws_vpc_security_group_ingress_rule: Use the `Name` tag in result display names ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+
+## 6.75.0 (December 3, 2026)
 
 BREAKING CHANGES:
 
@@ -44,6 +67,7 @@ BUG FIXES:
 * resource/aws_cognito_user_pool_domain: Fix `hosted_zone_id` in the AWS European Sovereign Cloud (aws-eusc) partition ([#51288](https://github.com/hashicorp/terraform-provider-aws/issues/51288))
 * resource/aws_efs_access_point: Fix `DescribeTags ... ValidationException: 1 validation error detected: Value '...' at 'fileSystemId' failed to satisfy constraint: Member must satisfy regular expression pattern: ...` errors by listing tags with `ListTagsForResource` instead of the deprecated `DescribeTags` API. Requires the `elasticfilesystem:ListTagsForResource` IAM permission ([#49938](https://github.com/hashicorp/terraform-provider-aws/issues/49938))
 * resource/aws_elasticache_user: Reduce `DescribeUsers` polling in waiters to avoid API throttling and return immediately from Read when the user is not found ([#50715](https://github.com/hashicorp/terraform-provider-aws/issues/50715))
+* resource/aws_redshift_idc_application: Allow multiple `service_integration` blocks ([#51395](https://github.com/hashicorp/terraform-provider-aws/issues/51395))
 * resource/aws_s3_bucket: Fall back to S3 list and update tagging APIs if the corresponding S3 Control APIs fail with `AccessDenied` (e.g. Ceph Object Gateway)
 * resource/aws_s3_bucket_accelerate_configuration: Map `NotImplemented: The information you provided implies functionality that is not implemented` errors to `directory buckets are not supported: ...` ([#51377](https://github.com/hashicorp/terraform-provider-aws/issues/51377))
 * resource/aws_s3_bucket_analytics_configuration: Map `NotImplemented: The information you provided implies functionality that is not implemented` errors to `directory buckets are not supported: ...` ([#51377](https://github.com/hashicorp/terraform-provider-aws/issues/51377))
