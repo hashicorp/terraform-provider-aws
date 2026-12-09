@@ -47,8 +47,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `arn` - ARN of the policy.
 * `attachment_count` - Number of entities (users, groups, and roles) that the policy is attached to.
+* `create_date` - Date and time when the policy was created.
 * `path` - Path to the policy.
 * `description` - Description of the policy.
+* `default_version_id` - Identifier for the version of the policy that is set as the default version.
 * `policy` - Policy document of the policy.
 * `policy_id` - Policy's ID.
 * `tags` - Key-value mapping of tags for the IAM Policy.
+* `update_date` - Date and time when the policy was last updated.
