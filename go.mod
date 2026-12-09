@@ -114,7 +114,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/dsql v1.24.0
 	github.com/aws/aws-sdk-go-v2/service/dynamodb v1.75.0
 	github.com/aws/aws-sdk-go-v2/service/ec2 v1.353.0
-	github.com/aws/aws-sdk-go-v2/service/ecr v1.70.2
+	github.com/aws/aws-sdk-go-v2/service/ecr v1.71.0
 	github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.48.2
 	github.com/aws/aws-sdk-go-v2/service/ecs v1.106.4
 	github.com/aws/aws-sdk-go-v2/service/efs v1.53.1
