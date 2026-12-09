@@ -531,8 +531,8 @@ github.com/aws/aws-sdk-go-v2/service/secretsmanager v1.52.0 h1:Errb9OzAu4hXPqAV1
 github.com/aws/aws-sdk-go-v2/service/secretsmanager v1.52.0/go.mod h1:h85/Bk3/kjRYSb3jW5hWqgwX8UMveAEyMA+cXf1CREQ=
 github.com/aws/aws-sdk-go-v2/service/securityhub v1.89.0 h1:16bqrYeqCxbk47Cm6W7EaK33o30Tl2v38EYl3rhRLLw=
 github.com/aws/aws-sdk-go-v2/service/securityhub v1.89.0/go.mod h1:DAIlM3cb72NZOkNDdNK9AXRg3uib7eQ4zywO9vC9lZk=
-github.com/aws/aws-sdk-go-v2/service/securityir v1.20.9 h1:c6kdzGRRTOKzCMPPkCzua20LXFHPPVn81lahEbMvXWw=
-github.com/aws/aws-sdk-go-v2/service/securityir v1.20.9/go.mod h1:xw6GJB4/gHotY/8Uj4hSxRZnQ+USj3yaDlZLagiOsHU=
+github.com/aws/aws-sdk-go-v2/service/securityir v1.21.0 h1:C5wHZVqQBAUaNj+F80CS7WyB65khNzQaftI4ZxL5zE0=
+github.com/aws/aws-sdk-go-v2/service/securityir v1.21.0/go.mod h1:xw6GJB4/gHotY/8Uj4hSxRZnQ+USj3yaDlZLagiOsHU=
 github.com/aws/aws-sdk-go-v2/service/securitylake v1.34.16 h1:aYe3po2lxsaexdo6GtvsHV6kf4hQs2KAapBn/JubITo=
 github.com/aws/aws-sdk-go-v2/service/securitylake v1.34.16/go.mod h1:19SC57M0ImEcuu9rdKkHTSogw+BRqM/SZGOYEDvXFgo=
 github.com/aws/aws-sdk-go-v2/service/serverlessapplicationrepository v1.39.16 h1:bj0r31CmgxQEORf22dSh2os23HSaeOD8JmTEURmYzds=
