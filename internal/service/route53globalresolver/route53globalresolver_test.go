@@ -27,6 +27,16 @@ func TestAccRoute53GlobalResolver_serial(t *testing.T) {
 			"Identity":           testAccRoute53GlobalResolverAccessSource_identitySerial,
 			"Tags":               testAccRoute53GlobalResolverAccessSource_tagsSerial,
 		},
+		"AccessToken": {
+			acctest.CtBasic:      testAccAccessToken_basic,
+			acctest.CtDisappears: testAccAccessToken_disappears,
+			acctest.CtName:       testAccAccessToken_name,
+			"expiresAt":          testAccAccessToken_expiresAt,
+			"dnsViewForceNew":    testAccAccessToken_dnsViewForceNew,
+			"validation":         testAccAccessToken_validation,
+			"Identity":           testAccRoute53GlobalResolverAccessToken_identitySerial,
+			"Tags":               testAccRoute53GlobalResolverAccessToken_tagsSerial,
+		},
 		"CoreNetworkEndpoint": {
 			acctest.CtBasic:      testAccCoreNetworkEndpoint_basic,
 			acctest.CtDisappears: testAccCoreNetworkEndpoint_disappears,
