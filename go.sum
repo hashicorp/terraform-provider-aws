@@ -161,8 +161,8 @@ github.com/aws/aws-sdk-go-v2/service/codeconnections v1.23.0 h1:E3pdSqBJPqySBpws
 github.com/aws/aws-sdk-go-v2/service/codeconnections v1.23.0/go.mod h1:ftzNrnC9be7Amu1hFNhdCDiDfkGX2hr8ROf9dt1GtzA=
 github.com/aws/aws-sdk-go-v2/service/codedeploy v1.48.0 h1:EIZtsLu/MUCCGRsBhkBADEfJEMQZB0T6rT5oLKcAqDc=
 github.com/aws/aws-sdk-go-v2/service/codedeploy v1.48.0/go.mod h1:3Gu2rNEjya2JJRTrTMGxoL7R2xeeW5TpLqAM0NgpZn4=
-github.com/aws/aws-sdk-go-v2/service/codeguruprofiler v1.38.16 h1:vUfQ9eAUvt10jfOEBcqJNQE3mQsDS5vHnFVr9hdo7TM=
-github.com/aws/aws-sdk-go-v2/service/codeguruprofiler v1.38.16/go.mod h1:jHlPQIIHdIWUmOw74/VoWwPnEqu9FdgH6FQ/SomivrM=
+github.com/aws/aws-sdk-go-v2/service/codeguruprofiler v1.39.0 h1:qsV56ArameIYBIEF0pihI2MHuM+HBn3EEMRpug8MGN0=
+github.com/aws/aws-sdk-go-v2/service/codeguruprofiler v1.39.0/go.mod h1:jHlPQIIHdIWUmOw74/VoWwPnEqu9FdgH6FQ/SomivrM=
 github.com/aws/aws-sdk-go-v2/service/codegurureviewer v1.43.16 h1:M0DR6+wJFpVbTngz5YSwMnoeay74RFHYCxktxxQBv6A=
 github.com/aws/aws-sdk-go-v2/service/codegurureviewer v1.43.16/go.mod h1:/KzjKARVA67flUXZFbFBBiLVpSZuvYlXPlHilIQYkXs=
 github.com/aws/aws-sdk-go-v2/service/codepipeline v1.57.4 h1:bhCm5PPyJ6D/C0/W7MFGcM5f5pPIfI4uRaVF5mbLfR0=
