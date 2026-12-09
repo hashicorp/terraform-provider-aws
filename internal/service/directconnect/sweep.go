@@ -80,10 +80,10 @@ func sweepConnections(region string) error {
 		return fmt.Errorf("error listing Direct Connect Connections (%s): %w", region, err)
 	}
 
-	for _, v := range output.Connections {
+	for i := range output.Connections {
 		r := resourceConnection()
 		d := r.Data(nil)
-		d.SetId(aws.ToString(v.ConnectionId))
+		d.SetId(aws.ToString(output.Connections[i].ConnectionId))
 
 		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
@@ -395,10 +395,10 @@ func sweepLags(region string) error {
 		return fmt.Errorf("error listing Direct Connect LAGs for %s: %w", region, err)
 	}
 
-	for _, v := range output.Lags {
+	for i := range output.Lags {
 		r := resourceLag()
 		d := r.Data(nil)
-		d.SetId(aws.ToString(v.LagId))
+		d.SetId(aws.ToString(output.Lags[i].LagId))
 
 		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
@@ -438,8 +438,8 @@ func sweepMacSecKeys(region string) error {
 		return fmt.Errorf("error listing Direct Connect Connections (%s): %w", region, err)
 	}
 
-	for _, v := range output.Connections {
-		for _, v := range v.MacSecKeys {
+	for i := range output.Connections {
+		for _, v := range output.Connections[i].MacSecKeys {
 			arn := aws.ToString(v.SecretARN)
 
 			input := &secretsmanager.DeleteSecretInput{
