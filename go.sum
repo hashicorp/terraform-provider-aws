@@ -129,8 +129,8 @@ github.com/aws/aws-sdk-go-v2/service/cleanrooms v1.62.0 h1:xB/ND6nO5xP2xXmWsCjfX
 github.com/aws/aws-sdk-go-v2/service/cleanrooms v1.62.0/go.mod h1:slbJjW41Zp8sym1u0b6BFS/dH6h9UadMNoz00flfApM=
 github.com/aws/aws-sdk-go-v2/service/cloud9 v1.43.0 h1:Qndrgvqnnz/UzxkwU9ygj9lpB0O/qpVjZ9X7k/q/h9k=
 github.com/aws/aws-sdk-go-v2/service/cloud9 v1.43.0/go.mod h1:1RLPp07P6Q8BjMoQcjeuQxoSN/ZvZwPuLVAaoeLJ3SM=
-github.com/aws/aws-sdk-go-v2/service/cloudcontrol v1.38.16 h1:8wFOKLzUXCBTpFq8gTIKFJtRSUJFcUJiPHKy5sRVXPc=
-github.com/aws/aws-sdk-go-v2/service/cloudcontrol v1.38.16/go.mod h1:Py7pzPdlvOFyYWajXw2If6U7xrVByUj44GGHyfnsFTw=
+github.com/aws/aws-sdk-go-v2/service/cloudcontrol v1.39.0 h1:VYKzPVQYySAlkId3EfytBuYolvHKZdWtTtBVcDbVct4=
+github.com/aws/aws-sdk-go-v2/service/cloudcontrol v1.39.0/go.mod h1:Py7pzPdlvOFyYWajXw2If6U7xrVByUj44GGHyfnsFTw=
 github.com/aws/aws-sdk-go-v2/service/cloudformation v1.87.2 h1:MhMY3Qpc14i44UG51JJf6LXJP9Ine4WjUPG3WNMdNw8=
 github.com/aws/aws-sdk-go-v2/service/cloudformation v1.87.2/go.mod h1:VoXL15D+wY2rGsOyop/hmdR+bkAj2BWiJh2gVIJkEo0=
 github.com/aws/aws-sdk-go-v2/service/cloudfront v1.78.4 h1:7ndAS5b7wtZvWnhNg1bS0YsrC/0h1QXyPmJbiFi//Gs=
