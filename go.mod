@@ -107,7 +107,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/directconnect v1.57.0
 	github.com/aws/aws-sdk-go-v2/service/directoryservice v1.49.0
 	github.com/aws/aws-sdk-go-v2/service/directoryservicedata v1.18.0
-	github.com/aws/aws-sdk-go-v2/service/dlm v1.46.1
+	github.com/aws/aws-sdk-go-v2/service/dlm v1.47.0
 	github.com/aws/aws-sdk-go-v2/service/docdb v1.59.5
 	github.com/aws/aws-sdk-go-v2/service/docdbelastic v1.30.10
 	github.com/aws/aws-sdk-go-v2/service/drs v1.52.1
