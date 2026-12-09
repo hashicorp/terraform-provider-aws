@@ -6,7 +6,7 @@ linters:
   default: none
   enable:
     # !! only add f-m linters here
-    # - fatcontext
+    - fatcontext
     - gocheckcompilerdirectives
     - goconst
     - gocritic
