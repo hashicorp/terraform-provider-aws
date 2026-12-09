@@ -338,3 +338,7 @@ const (
 	parameterSourceSystem        = "system"
 	parameterSourceUser          = "user"
 )
+
+const (
+	parameterDataTypeBoolean = "boolean"
+)

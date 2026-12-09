@@ -190,6 +190,7 @@ func resourceClusterParameterGroupRead(ctx context.Context, d *schema.ResourceDa
 	}
 
 	parameters = append(parameters, systemParameters...)
+	parameters = keepConfiguredBooleanParameterValues(parameters, configParameters)
 
 	if err := d.Set(names.AttrParameter, flattenParameters(parameters)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting parameter: %s", err)
