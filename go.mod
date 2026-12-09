@@ -190,7 +190,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/memorydb v1.44.0
 	github.com/aws/aws-sdk-go-v2/service/mgn v1.60.0
 	github.com/aws/aws-sdk-go-v2/service/mpa v1.17.0
-	github.com/aws/aws-sdk-go-v2/service/mq v1.45.16
+	github.com/aws/aws-sdk-go-v2/service/mq v1.46.0
 	github.com/aws/aws-sdk-go-v2/service/mwaa v1.50.4
 	github.com/aws/aws-sdk-go-v2/service/mwaaserverless v1.16.2
 	github.com/aws/aws-sdk-go-v2/service/neptune v1.55.4
