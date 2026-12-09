@@ -909,7 +909,10 @@ func resourceService() *schema.Resource {
 											Type:     schema.TypeSet,
 											Required: true,
 											MinItems: 1,
-											Elem:     &schema.Schema{Type: schema.TypeString},
+											Elem: &schema.Schema{
+												Type:         schema.TypeString,
+												ValidateFunc: validation.StringInSlice([]string{"CPUUtilization", "MemoryUtilization"}, false),
+											},
 										},
 										"resolution_seconds": {
 											Type:         schema.TypeInt,
