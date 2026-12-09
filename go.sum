@@ -353,8 +353,8 @@ github.com/aws/aws-sdk-go-v2/service/kinesisvideo v1.44.0 h1:2Bsa6iRtBzPdSrRJHEO
 github.com/aws/aws-sdk-go-v2/service/kinesisvideo v1.44.0/go.mod h1:6uMrYmD7azUpjlkAFpIDLmLfi67ix4VPt7e/HsGg7Q8=
 github.com/aws/aws-sdk-go-v2/service/kms v1.64.0 h1:XFG0DMPIA/jDZ9YGVft+Q8uITzeMb9aOWoYodPkcFU0=
 github.com/aws/aws-sdk-go-v2/service/kms v1.64.0/go.mod h1:RBbhWYIrJtPNFXrmseIWCr2fCMAKb0/xH/tmkcThHGM=
-github.com/aws/aws-sdk-go-v2/service/lakeformation v1.60.1 h1:atnFprAUuE56mbEhKQLPOYB4kDE2QF0XBrk17jArBB0=
-github.com/aws/aws-sdk-go-v2/service/lakeformation v1.60.1/go.mod h1:wez7RTllsIUjcJpiAdsdp0iDCo7+RUZFD4WxBKpbLqg=
+github.com/aws/aws-sdk-go-v2/service/lakeformation v1.61.0 h1:cTQ9Ar1CUL4DhsFZSWE0CBZMo5kGtIT/KyRuPYG2HHY=
+github.com/aws/aws-sdk-go-v2/service/lakeformation v1.61.0/go.mod h1:wez7RTllsIUjcJpiAdsdp0iDCo7+RUZFD4WxBKpbLqg=
 github.com/aws/aws-sdk-go-v2/service/lambda v1.119.0 h1:RzI2lvtX5j9h/xjLwr9O1HaV2Fl+x4rEqCFWjz+czQc=
 github.com/aws/aws-sdk-go-v2/service/lambda v1.119.0/go.mod h1:Vd2EjO+SDnlvrhTmWoC9kCT0gHrpQPbIl2uoY2SrKJk=
 github.com/aws/aws-sdk-go-v2/service/lambdacore v1.14.4 h1:8QBG+yewp0RbmIWnHwtnHJGrCVrfcLYD39WdZDP3Xcg=
