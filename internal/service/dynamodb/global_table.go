@@ -344,8 +344,8 @@ func expandReplica(tfMap map[string]any) *awstypes.Replica {
 func flattenReplicas(apiObjects []awstypes.ReplicaDescription) []any {
 	tfList := []any{}
 
-	for _, apiObject := range apiObjects {
-		tfList = append(tfList, flattenReplica(&apiObject))
+	for i := range apiObjects {
+		tfList = append(tfList, flattenReplica(&apiObjects[i]))
 	}
 
 	return tfList
