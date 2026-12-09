@@ -273,7 +273,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/ssmcontacts v1.42.0
 	github.com/aws/aws-sdk-go-v2/service/ssmincidents v1.49.0
 	github.com/aws/aws-sdk-go-v2/service/ssmquicksetup v1.18.0
-	github.com/aws/aws-sdk-go-v2/service/ssmsap v1.35.16
+	github.com/aws/aws-sdk-go-v2/service/ssmsap v1.36.0
 	github.com/aws/aws-sdk-go-v2/service/sso v1.40.0
 	github.com/aws/aws-sdk-go-v2/service/ssoadmin v1.53.4
 	github.com/aws/aws-sdk-go-v2/service/storagegateway v1.53.1
