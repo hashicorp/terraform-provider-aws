@@ -38,6 +38,17 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 			},
 		},
 		{
+			Factory:  newAccessTokenResource,
+			TypeName: "aws_route53globalresolver_access_token",
+			Name:     "Access Token",
+			Tags:     inttypes.ResourceTagsAttribute(names.AttrARN),
+			Region:   inttypes.ResourceRegionDisabled(),
+			Identity: inttypes.GlobalSingleParameterIdentity(inttypes.StringIdentityAttribute(names.AttrID, true)),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+			},
+		},
+		{
 			Factory:  newCoreNetworkEndpointResource,
 			TypeName: "aws_route53globalresolver_core_network_endpoint",
 			Name:     "Core Network Endpoint",
