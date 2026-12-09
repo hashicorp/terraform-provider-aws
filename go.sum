@@ -201,8 +201,8 @@ github.com/aws/aws-sdk-go-v2/service/databasemigrationservice v1.76.0 h1:xIIogNA
 github.com/aws/aws-sdk-go-v2/service/databasemigrationservice v1.76.0/go.mod h1:q1k93I7yYwjsQdKhKabUNH4g/ZeuFYoylvTkJAv9R0o=
 github.com/aws/aws-sdk-go-v2/service/databrew v1.51.0 h1:Hj6SIkQEe3IWXOidzXQtr9IT1YGpHgTrW27nxHCVokc=
 github.com/aws/aws-sdk-go-v2/service/databrew v1.51.0/go.mod h1:JDNID+8Ug0YkURVyiT6Hc6A1V42+jMy3fDeTQcnVaHo=
-github.com/aws/aws-sdk-go-v2/service/dataexchange v1.50.16 h1:vNPcv9yYEYqL0ggZsXhRh9PtkPcoHSqsK7leB3LWd6A=
-github.com/aws/aws-sdk-go-v2/service/dataexchange v1.50.16/go.mod h1:VBBf8t0wU1Hyq8pl6r018sEILTGQFAmLTaV4mkk9w8g=
+github.com/aws/aws-sdk-go-v2/service/dataexchange v1.51.0 h1:OsndqBKB/wLeEAmUMGpe2yCr/BPGIjL7x4XODvy90vw=
+github.com/aws/aws-sdk-go-v2/service/dataexchange v1.51.0/go.mod h1:VBBf8t0wU1Hyq8pl6r018sEILTGQFAmLTaV4mkk9w8g=
 github.com/aws/aws-sdk-go-v2/service/datapipeline v1.42.13 h1:0eP5P74krndEElI1/TC4CmtmtfUtRClJ55sFtg7bfgg=
 github.com/aws/aws-sdk-go-v2/service/datapipeline v1.42.13/go.mod h1:kGTjWeZKQZRqdtE0jWxVnVcm1u+HizEK4USKML5FWPs=
 github.com/aws/aws-sdk-go-v2/service/datasync v1.70.4 h1:2MmK8QGSutddOmIP9adeTEt1Wz++mAiPD/RZwOXl8g8=
