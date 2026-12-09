@@ -1,6 +1,6 @@
 module github.com/hashicorp/terraform-provider-aws/skaff
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/YakDriver/regexache v0.26.0
