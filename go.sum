@@ -449,8 +449,8 @@ github.com/aws/aws-sdk-go-v2/service/pcs v1.37.0 h1:1mkDDYGYUt64KZ8cpqomjKKyJHbq
 github.com/aws/aws-sdk-go-v2/service/pcs v1.37.0/go.mod h1:bFRHkwjaFSaXTBp42j950LARD0jnoIKKmjhGIodMHbY=
 github.com/aws/aws-sdk-go-v2/service/pinpoint v1.49.0 h1:cFXg0EfStGeNvACkLXh0TRgWwzro0fbehLEfuP1pzlY=
 github.com/aws/aws-sdk-go-v2/service/pinpoint v1.49.0/go.mod h1:rcukvEcQmoKTz8fe5bBHAIFGbm8Pzk7eBJqUkm2+aQY=
-github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.42.12 h1:dWDQKcU4EMGJXTUIj5H8M35hYn0qnCGvPB3cR6Z8JhQ=
-github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.42.12/go.mod h1:1sLzxjiKdeoTnsYEnEYDFTepz8SdH84N/0DtUCq4+6Y=
+github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.43.0 h1:NF+Z7VD/HyNx5W5qiyXef9CZgIwx1mxF6h1IQetQheo=
+github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.43.0/go.mod h1:1sLzxjiKdeoTnsYEnEYDFTepz8SdH84N/0DtUCq4+6Y=
 github.com/aws/aws-sdk-go-v2/service/pipes v1.32.16 h1:LtJy3fjoGSlOay6YyxxY7eFomaA8SwvlL7LKeJAUlzs=
 github.com/aws/aws-sdk-go-v2/service/pipes v1.32.16/go.mod h1:xyuz2KqtBUtO6yjo4hBDwpceixyuGJzzlAHsSFPKvao=
 github.com/aws/aws-sdk-go-v2/service/polly v1.69.4 h1:P+3hrp38dPmrJv6ACbSgcXa9hmX2weDb+wPvHk5ky58=
