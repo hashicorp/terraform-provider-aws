@@ -357,11 +357,11 @@ func findGlobalCluster(ctx context.Context, conn *docdb.Client, input *docdb.Des
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findGlobalClusters(ctx context.Context, conn *docdb.Client, input *docdb.DescribeGlobalClustersInput, filter tfslices.Predicate[*awstypes.GlobalCluster]) ([]awstypes.GlobalCluster, error) {
-	var output []awstypes.GlobalCluster
+func findGlobalClusters(ctx context.Context, conn *docdb.Client, input *docdb.DescribeGlobalClustersInput, filter tfslices.Predicate[*awstypes.GlobalCluster]) ([]*awstypes.GlobalCluster, error) {
+	var output []*awstypes.GlobalCluster
 
 	pages := docdb.NewDescribeGlobalClustersPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -376,8 +376,9 @@ func findGlobalClusters(ctx context.Context, conn *docdb.Client, input *docdb.De
 			return nil, err
 		}
 
-		for _, v := range page.GlobalClusters {
-			if !inttypes.IsZero(&v) && filter(&v) {
+		for i := range page.GlobalClusters {
+			v := &page.GlobalClusters[i]
+			if !inttypes.IsZero(v) && filter(v) {
 				output = append(output, v)
 			}
 		}

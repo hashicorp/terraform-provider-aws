@@ -207,11 +207,11 @@ func findClusterSnapshot(ctx context.Context, conn *docdb.Client, input *docdb.D
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findClusterSnapshots(ctx context.Context, conn *docdb.Client, input *docdb.DescribeDBClusterSnapshotsInput) ([]awstypes.DBClusterSnapshot, error) {
-	var output []awstypes.DBClusterSnapshot
+func findClusterSnapshots(ctx context.Context, conn *docdb.Client, input *docdb.DescribeDBClusterSnapshotsInput) ([]*awstypes.DBClusterSnapshot, error) {
+	var output []*awstypes.DBClusterSnapshot
 
 	pages := docdb.NewDescribeDBClusterSnapshotsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -227,8 +227,9 @@ func findClusterSnapshots(ctx context.Context, conn *docdb.Client, input *docdb.
 			return nil, err
 		}
 
-		for _, v := range page.DBClusterSnapshots {
-			if !inttypes.IsZero(&v) {
+		for i := range page.DBClusterSnapshots {
+			v := &page.DBClusterSnapshots[i]
+			if !inttypes.IsZero(v) {
 				output = append(output, v)
 			}
 		}
