@@ -80,7 +80,8 @@ func statusReplicaUpdate(conn *dynamodb.Client, tableName, region string, optFns
 			return nil, "", err
 		}
 
-		for _, v := range output.Replicas {
+		for i := range output.Replicas {
+			v := &output.Replicas[i]
 			if aws.ToString(v.RegionName) == region {
 				return output, string(v.ReplicaStatus), nil
 			}
@@ -102,7 +103,8 @@ func statusReplicaDelete(conn *dynamodb.Client, tableName, region string, optFns
 			return nil, "", err
 		}
 
-		for _, v := range output.Replicas {
+		for i := range output.Replicas {
+			v := &output.Replicas[i]
 			if aws.ToString(v.RegionName) == region {
 				return output, string(v.ReplicaStatus), nil
 			}

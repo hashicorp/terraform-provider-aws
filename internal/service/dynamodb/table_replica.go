@@ -503,9 +503,9 @@ func tableReplicaParseResourceID(id string) (string, string, error) {
 }
 
 func replicaForRegion(replicas []awstypes.ReplicaDescription, region string) *awstypes.ReplicaDescription {
-	for _, replica := range replicas {
-		if aws.ToString(replica.RegionName) == region {
-			return &replica
+	for i := range replicas {
+		if aws.ToString(replicas[i].RegionName) == region {
+			return &replicas[i]
 		}
 	}
 
