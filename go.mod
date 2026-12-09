@@ -259,7 +259,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/securitylake v1.35.0
 	github.com/aws/aws-sdk-go-v2/service/serverlessapplicationrepository v1.40.0
 	github.com/aws/aws-sdk-go-v2/service/servicecatalog v1.51.0
-	github.com/aws/aws-sdk-go-v2/service/servicecatalogappregistry v1.44.16
+	github.com/aws/aws-sdk-go-v2/service/servicecatalogappregistry v1.45.0
 	github.com/aws/aws-sdk-go-v2/service/servicediscovery v1.50.4
 	github.com/aws/aws-sdk-go-v2/service/servicequotas v1.43.16
 	github.com/aws/aws-sdk-go-v2/service/ses v1.43.4
