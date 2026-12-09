@@ -90,7 +90,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/continuum v1.1.0
 	github.com/aws/aws-sdk-go-v2/service/controltower v1.40.0
 	github.com/aws/aws-sdk-go-v2/service/costandusagereportservice v1.44.0
-	github.com/aws/aws-sdk-go-v2/service/costexplorer v1.76.1
+	github.com/aws/aws-sdk-go-v2/service/costexplorer v1.77.0
 	github.com/aws/aws-sdk-go-v2/service/costoptimizationhub v1.35.13
 	github.com/aws/aws-sdk-go-v2/service/customerprofiles v1.77.1
 	github.com/aws/aws-sdk-go-v2/service/databasemigrationservice v1.75.13
