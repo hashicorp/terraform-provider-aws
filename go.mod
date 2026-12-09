@@ -188,7 +188,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/mediapackagevod v1.49.0
 	github.com/aws/aws-sdk-go-v2/service/mediastore v1.39.0
 	github.com/aws/aws-sdk-go-v2/service/memorydb v1.44.0
-	github.com/aws/aws-sdk-go-v2/service/mgn v1.59.1
+	github.com/aws/aws-sdk-go-v2/service/mgn v1.60.0
 	github.com/aws/aws-sdk-go-v2/service/mpa v1.16.9
 	github.com/aws/aws-sdk-go-v2/service/mq v1.45.16
 	github.com/aws/aws-sdk-go-v2/service/mwaa v1.50.4
