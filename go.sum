@@ -485,8 +485,8 @@ github.com/aws/aws-sdk-go-v2/service/resiliencehub v1.45.0 h1:JpIiZuJWaTEW4IN9h1
 github.com/aws/aws-sdk-go-v2/service/resiliencehub v1.45.0/go.mod h1:shAA6s0qkNizQ0Ewu/rc4ECD4EeYa2F3A9BSuUJf4MA=
 github.com/aws/aws-sdk-go-v2/service/resiliencehubv2 v1.16.0 h1:qRnTITF+/wq+e30ht5V/IWDJ8Y9casE1TG+q2wNRCnc=
 github.com/aws/aws-sdk-go-v2/service/resiliencehubv2 v1.16.0/go.mod h1:8tdoLPKsRyHdKDQcMmlVdlx+J+WfBzeFb+Df9lXaiPQ=
-github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.33.17 h1:qFKinqu55WtFapLYtx93MDrbzC+XxDxBIA6krg6eZDc=
-github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.33.17/go.mod h1:cWsrwBpqxEeBth+5kB5XT3FrDWQIAHyl5t5W9KV/eYY=
+github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.34.0 h1:Dw7tHc3PuvptG8tGPANFa+bQgdWyW6/tCgKkOOM3w8E=
+github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.34.0/go.mod h1:cWsrwBpqxEeBth+5kB5XT3FrDWQIAHyl5t5W9KV/eYY=
 github.com/aws/aws-sdk-go-v2/service/resourcegroups v1.42.16 h1:Wi4lXgDUvTBDrnHG9mvHefAw3cH6Zz6ffDZ8U30Wxc0=
 github.com/aws/aws-sdk-go-v2/service/resourcegroups v1.42.16/go.mod h1:R+PzosmooIlnjI5QElmbKGHev/H9MQwAhNN8cxdqi30=
 github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.42.4 h1:IObVQpnEGzQpe9CypMb7ngKDNNzDlrBcLmFyYVXsI44=
