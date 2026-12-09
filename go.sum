@@ -383,8 +383,8 @@ github.com/aws/aws-sdk-go-v2/service/mailmanager v1.28.0 h1:P4N5YKbOymRMpnSWU2H7
 github.com/aws/aws-sdk-go-v2/service/mailmanager v1.28.0/go.mod h1:GJHaJVBwXxTu4ZzmoUkNXNdygqx9MOwWISWBzBuEzV0=
 github.com/aws/aws-sdk-go-v2/service/mediaconnect v1.65.0 h1:54fDV0lT1C4jHRniTS8IXNiPoUKE9CVMPRyJYMbzqSg=
 github.com/aws/aws-sdk-go-v2/service/mediaconnect v1.65.0/go.mod h1:72pvey8r4FwtZMlEcCQhqhd2AF273YzsY82w/a+h+T0=
-github.com/aws/aws-sdk-go-v2/service/mediaconvert v1.109.4 h1:ypihGy2OfqEXTSjn3dZHPc1UXNChP5xLAnDUWIwVSB4=
-github.com/aws/aws-sdk-go-v2/service/mediaconvert v1.109.4/go.mod h1:uYOqGVZvuiU35nzQXtmvunNeFkP4D+dtwsDkKsBQI2w=
+github.com/aws/aws-sdk-go-v2/service/mediaconvert v1.110.0 h1:V5Y3U/fEGqLwX10JT8im4wBO4FOcVt1o+aQrmEVbN+U=
+github.com/aws/aws-sdk-go-v2/service/mediaconvert v1.110.0/go.mod h1:uYOqGVZvuiU35nzQXtmvunNeFkP4D+dtwsDkKsBQI2w=
 github.com/aws/aws-sdk-go-v2/service/medialive v1.119.0 h1:Jh+LsYHgNDnYxxQbnaZi2nh9LIJEL+UL5LeGD7Bqatc=
 github.com/aws/aws-sdk-go-v2/service/medialive v1.119.0/go.mod h1:ctdoZv5uMn6Js+STh6/29tiKxB+QAO4yaL6TRZxZgQw=
 github.com/aws/aws-sdk-go-v2/service/mediapackage v1.48.16 h1:X0O8IiqUTPtNCMe0pSJGMW2H0JfxlLNTlhd9Bvuwhzo=
