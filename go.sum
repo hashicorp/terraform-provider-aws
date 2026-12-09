@@ -339,8 +339,8 @@ github.com/aws/aws-sdk-go-v2/service/kafka v1.67.0 h1:0d9pgoWk3C4oKAQl0+n/ZR4I+Z
 github.com/aws/aws-sdk-go-v2/service/kafka v1.67.0/go.mod h1:naj3DXX15E+ditzgK+zC7HWk89nGCJoD0lxU+bw8PW4=
 github.com/aws/aws-sdk-go-v2/service/kafkaconnect v1.43.0 h1:x3bH7fzzYChQQNtlbnIagS68VLpfwpw9o2BbdBVhons=
 github.com/aws/aws-sdk-go-v2/service/kafkaconnect v1.43.0/go.mod h1:QAzGrbdEnat5cbDN42KiWirz9MYe9BjTIqJgJPIPiRY=
-github.com/aws/aws-sdk-go-v2/service/kendra v1.69.16 h1:mPEZtrcks4LFZ2z5aiJD6iaZbWJNohG2WjnrZ8IUfoI=
-github.com/aws/aws-sdk-go-v2/service/kendra v1.69.16/go.mod h1:qJLM75uUIxtRhpivNFvO3MJbfHAhOsXDjOxk5iaEKjM=
+github.com/aws/aws-sdk-go-v2/service/kendra v1.70.0 h1:c4NCOq6vTmyHtlZN61zpOZ6mMJNRmuO2/33Y1JQ2pcg=
+github.com/aws/aws-sdk-go-v2/service/kendra v1.70.0/go.mod h1:qJLM75uUIxtRhpivNFvO3MJbfHAhOsXDjOxk5iaEKjM=
 github.com/aws/aws-sdk-go-v2/service/keyspaces v1.37.13 h1:a995cDTGMffx3hoGU4zqGJEuBmPbnXydZFm9eqDcks4=
 github.com/aws/aws-sdk-go-v2/service/keyspaces v1.37.13/go.mod h1:pBomUDRRzUprMomYeOil9muk82ntkjFeVlBeE6azuKo=
 github.com/aws/aws-sdk-go-v2/service/kinesis v1.58.4 h1:NOVUGAJw3h1BIplnyjscVV6Ws7dVpJJ164lKSj9YSG4=
