@@ -79,6 +79,7 @@ The `storage_lens_configuration` block supports the following:
 * `exclude` - (Optional) What is excluded in this configuration. Conflicts with `include`. See [`exclude`](#exclude-block) below for more details.
 * `expanded_prefixes_data_export` - (Optional) Configuration for the S3 Storage Lens expanded prefix metrics report. Unlike the default Storage Lens metrics report, the enhanced prefix metrics report includes all S3 Storage Lens storage and activity data related to the full list of prefixes in your Storage Lens configuration. See [`expanded_prefixes_data_export`](#expanded_prefixes_data_export-block) below for more details.
 * `include` - (Optional) What is included in this configuration. Conflicts with `exclude`. See [`include`](#include-block) below for more details.
+* `int_access_tiers` - (Optional) Intelligent-Tiering access tier metrics for S3 Storage Lens. See [`int_access_tiers`](#int_access_tiers-block) below for more details.
 * `prefix_delimiter` - (Optional) Prefix delimiter used for object keys in this S3 Storage Lens configuration.
 
 ### `account_level` Block
@@ -225,6 +226,12 @@ The `include` block supports the following:
 
 * `buckets` - (Optional) List of S3 bucket ARNs.
 * `regions` - (Optional) List of AWS Regions.
+
+### `int_access_tiers` Block
+
+The `int_access_tiers` block supports the following:
+
+* `enabled` - (Required) Whether Intelligent-Tiering access tier metrics are enabled. Must be `true`. To disable Intelligent-Tiering access tier metrics, remove the `int_access_tiers` block.
 
 ## Attribute Reference
 
