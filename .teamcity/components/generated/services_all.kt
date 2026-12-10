@@ -74,6 +74,7 @@ val services = mapOf(
     "configservice" to ServiceSpec("Config"),
     "connect" to ServiceSpec("Connect"),
     "connectcases" to ServiceSpec("Connect Cases"),
+    "context" to ServiceSpec("Context"),
     "continuum" to ServiceSpec("Continuum"),
     "controltower" to ServiceSpec("Control Tower"),
     "costoptimizationhub" to ServiceSpec("Cost Optimization Hub"),
