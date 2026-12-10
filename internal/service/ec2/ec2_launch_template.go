@@ -3374,7 +3374,7 @@ func flattenLaunchTemplateEnaSrdSpecification(apiObject *awstypes.LaunchTemplate
 	return tfMap
 }
 
-func flattenLaunchTemplateInstanceSecondaryInterfaceSpecification(apiObject awstypes.LaunchTemplateInstanceSecondaryInterfaceSpecification) map[string]any {
+func flattenLaunchTemplateInstanceSecondaryInterfaceSpecification(apiObject *awstypes.LaunchTemplateInstanceSecondaryInterfaceSpecification) map[string]any {
 	tfMap := map[string]any{}
 
 	if v := apiObject.DeleteOnTermination; v != nil {
@@ -3417,8 +3417,8 @@ func flattenLaunchTemplateInstanceSecondaryInterfaceSpecifications(apiObjects []
 
 	var tfList []any
 
-	for _, apiObject := range apiObjects {
-		tfList = append(tfList, flattenLaunchTemplateInstanceSecondaryInterfaceSpecification(apiObject))
+	for i := range apiObjects {
+		tfList = append(tfList, flattenLaunchTemplateInstanceSecondaryInterfaceSpecification(&apiObjects[i]))
 	}
 
 	return tfList

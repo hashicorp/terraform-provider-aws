@@ -4319,7 +4319,8 @@ func flattenSecondaryNetworkInterfaces(apiObjects []awstypes.InstanceSecondaryIn
 	}
 
 	var tfList []any
-	for _, apiObject := range apiObjects {
+	for i := range apiObjects {
+		apiObject := &apiObjects[i]
 		tfMap := map[string]any{}
 
 		// Fields from the request that are preserved
