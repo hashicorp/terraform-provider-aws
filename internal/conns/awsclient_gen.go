@@ -229,6 +229,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/rolesanywhere"
 	"github.com/aws/aws-sdk-go-v2/service/route53"
 	"github.com/aws/aws-sdk-go-v2/service/route53domains"
+	"github.com/aws/aws-sdk-go-v2/service/route53globalresolver"
 	"github.com/aws/aws-sdk-go-v2/service/route53profiles"
 	"github.com/aws/aws-sdk-go-v2/service/route53recoverycontrolconfig"
 	"github.com/aws/aws-sdk-go-v2/service/route53recoveryreadiness"
@@ -1182,6 +1183,10 @@ func (c *AWSClient) Route53Client(ctx context.Context) *route53.Client {
 
 func (c *AWSClient) Route53DomainsClient(ctx context.Context) *route53domains.Client {
 	return errs.Must(c.client[*route53domains.Client](ctx, names.Route53Domains, make(map[string]any)))
+}
+
+func (c *AWSClient) Route53GlobalResolverClient(ctx context.Context) *route53globalresolver.Client {
+	return errs.Must(c.client[*route53globalresolver.Client](ctx, names.Route53GlobalResolver, make(map[string]any)))
 }
 
 func (c *AWSClient) Route53ProfilesClient(ctx context.Context) *route53profiles.Client {
