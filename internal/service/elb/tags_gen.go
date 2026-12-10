@@ -52,8 +52,8 @@ func (p *servicePackage) ListTags(ctx context.Context, meta any, identifier stri
 
 // []*SERVICE.Tag handling
 
-// TagKeys returns elb service tag keys.
-func TagKeys(tags tftags.KeyValueTags) []awstypes.TagKeyOnly {
+// tagKeys returns elb service tag keys.
+func tagKeys(tags tftags.KeyValueTags) []awstypes.TagKeyOnly {
 	result := make([]awstypes.TagKeyOnly, 0, len(tags))
 
 	for k := range tags.Map() {
@@ -127,7 +127,7 @@ func updateTags(ctx context.Context, conn *elasticloadbalancing.Client, identifi
 	if len(removedTags) > 0 {
 		input := elasticloadbalancing.RemoveTagsInput{
 			LoadBalancerNames: []string{identifier},
-			Tags:              TagKeys(removedTags),
+			Tags:              tagKeys(removedTags),
 		}
 		_, err := conn.RemoveTags(ctx, &input, optFns...)
 		if err != nil {
