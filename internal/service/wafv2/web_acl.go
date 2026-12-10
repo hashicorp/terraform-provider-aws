@@ -595,12 +595,12 @@ func findWebACLByThreePartKey(ctx context.Context, conn *wafv2.Client, id, name,
 	return findWebACL(ctx, conn, &input)
 }
 
-// Shield Advanced automatic application layer DDoS mitigation adds this managed rule group rule to a protected
-// web ACL, in addition to the ShieldMitigationRuleGroup_* rule.
+// Shield Advanced automatic application layer DDoS mitigation can add an AWSManagedRulesAntiDDoSRuleSet managed
+// rule group rule to a protected web ACL, in addition to the ShieldMitigationRuleGroup_* rule. Its priority is not
+// fixed, so it is identified by name and statement on a web ACL that has the ShieldMitigationRuleGroup_* rule.
 // See https://github.com/hashicorp/terraform-provider-aws/issues/50754.
 const (
-	shieldAntiDDoSRuleName     = "AWSManagedRulesAntiDDoSRuleSet"
-	shieldAntiDDoSRulePriority = 9999999
+	shieldAntiDDoSRuleName = "AWSManagedRulesAntiDDoSRuleSet"
 
 	shieldMitigationRuleNamePattern = `^ShieldMitigationRuleGroup_\d{12}_[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}_.*`
 )
@@ -611,13 +611,15 @@ const (
 // See https://github.com/hashicorp/terraform-provider-aws/issues/22869
 // See https://docs.aws.amazon.com/waf/latest/developerguide/ddos-automatic-app-layer-response-rg.html
 func filterWebACLRules(rules, configRules []awstypes.Rule) []awstypes.Rule {
-	if len(findShieldRule(rules)) == 0 {
+	shieldRules := findShieldRule(rules)
+	if len(shieldRules) == 0 {
 		return rules
 	}
 
 	var fr []awstypes.Rule
 	for _, r := range rules {
-		if isShieldRule(r) && !containsRuleName(configRules, aws.ToString(r.Name)) {
+		name := aws.ToString(r.Name)
+		if containsRuleName(shieldRules, name) && !containsRuleName(configRules, name) {
 			continue
 		}
 		fr = append(fr, r)
@@ -636,27 +638,32 @@ func appendShieldRules(rules, remoteRules []awstypes.Rule) []awstypes.Rule {
 	return rules
 }
 
+// findShieldRule returns the rules that Shield Advanced automatic application layer DDoS mitigation added to a
+// web ACL: the ShieldMitigationRuleGroup_* rule group reference and, on a web ACL that has it, the
+// AWSManagedRulesAntiDDoSRuleSet managed rule group rule.
 func findShieldRule(rules []awstypes.Rule) []awstypes.Rule {
+	if !slices.ContainsFunc(rules, isShieldMitigationRule) {
+		return nil
+	}
+
 	var sr []awstypes.Rule
 	for _, r := range rules {
-		if isShieldRule(r) {
+		if isShieldMitigationRule(r) || isShieldAntiDDoSRule(r) {
 			sr = append(sr, r)
 		}
 	}
 	return sr
 }
 
-// isShieldRule reports whether r is a rule that Shield Advanced automatic application layer DDoS mitigation adds:
-// the ShieldMitigationRuleGroup_* rule group reference, or the AWSManagedRulesAntiDDoSRuleSet managed rule group
-// rule at the priority Shield uses for it.
-func isShieldRule(r awstypes.Rule) bool {
-	name := aws.ToString(r.Name)
+// isShieldMitigationRule reports whether r is the ShieldMitigationRuleGroup_* rule group reference.
+func isShieldMitigationRule(r awstypes.Rule) bool {
+	return regexache.MustCompile(shieldMitigationRuleNamePattern).MatchString(aws.ToString(r.Name))
+}
 
-	if regexache.MustCompile(shieldMitigationRuleNamePattern).MatchString(name) {
-		return true
-	}
-
-	if name != shieldAntiDDoSRuleName || r.Priority != shieldAntiDDoSRulePriority || r.Statement == nil {
+// isShieldAntiDDoSRule reports whether r has the name and statement of the AWSManagedRulesAntiDDoSRuleSet rule
+// that Shield adds, at any priority.
+func isShieldAntiDDoSRule(r awstypes.Rule) bool {
+	if aws.ToString(r.Name) != shieldAntiDDoSRuleName || r.Statement == nil {
 		return false
 	}
 

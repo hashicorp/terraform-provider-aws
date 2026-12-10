@@ -2968,11 +2968,22 @@ func TestAccWAFV2WebACL_RuleGroupReference_manageShieldMitigationRule(t *testing
 }
 
 // Ensure the AWSManagedRulesAntiDDoSRuleSet rule that Shield Advanced automatic application layer DDoS
-// mitigation adds (priority 9999999) does not cause diff and provider doesn't attempt to remove it.
+// mitigation adds does not cause diff and provider doesn't attempt to remove it, whatever its priority.
 // See https://github.com/hashicorp/terraform-provider-aws/issues/50754
 func TestAccWAFV2WebACL_ManagedRuleGroup_shieldAntiDDoSRule(t *testing.T) {
+	testAccWebACL_ManagedRuleGroup_shieldAntiDDoSRule(t, 9999999)
+}
+
+func TestAccWAFV2WebACL_ManagedRuleGroup_shieldAntiDDoSRuleAfterMitigationRule(t *testing.T) {
+	testAccWebACL_ManagedRuleGroup_shieldAntiDDoSRule(t, 10000001)
+}
+
+func testAccWebACL_ManagedRuleGroup_shieldAntiDDoSRule(t *testing.T, priority int32) {
+	t.Helper()
+
 	ctx := acctest.Context(t)
 	var v awstypes.WebACL
+	var rg awstypes.RuleGroup
 	webACLName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_wafv2_web_acl.test"
 
@@ -2986,13 +2997,14 @@ func TestAccWAFV2WebACL_ManagedRuleGroup_shieldAntiDDoSRule(t *testing.T) {
 				Config: testAccWebACLConfig_ruleGroupForShieldMitigation(webACLName, "desc1"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckWebACLExists(ctx, t, resourceName, &v),
+					testAccCheckRuleGroupExists(ctx, t, "aws_wafv2_rule_group.test", &rg),
 					resource.TestCheckResourceAttr(resourceName, names.AttrDescription, "desc1"),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtRulePound, "0"),
 				),
 			},
 			{
-				// Shield Advanced adds this rule out-of-band when automatic application layer DDoS mitigation
-				// is enabled for a resource associated with the web ACL. Add the same rule here.
+				// Shield Advanced adds these rules out-of-band when automatic application layer DDoS mitigation
+				// is enabled for a resource associated with the web ACL. Add the same rules here.
 				PreConfig: func() {
 					conn := acctest.ProviderMeta(ctx, t).WAFV2Client(ctx)
 
@@ -3007,7 +3019,7 @@ func TestAccWAFV2WebACL_ManagedRuleGroup_shieldAntiDDoSRule(t *testing.T) {
 						Id:               output.WebACL.Id,
 						LockToken:        output.LockToken,
 						Name:             output.WebACL.Name,
-						Rules:            append(output.WebACL.Rules, testAccWebACLShieldAntiDDoSRule()),
+						Rules:            append(output.WebACL.Rules, testAccWebACLShieldMitigationRule(aws.ToString(rg.ARN)), testAccWebACLShieldAntiDDoSRule(priority)),
 						Scope:            awstypes.ScopeRegional,
 						VisibilityConfig: output.WebACL.VisibilityConfig,
 					}
@@ -3019,6 +3031,7 @@ func TestAccWAFV2WebACL_ManagedRuleGroup_shieldAntiDDoSRule(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckWebACLExists(ctx, t, resourceName, &v),
 					testAccCheckWebACLHasRule(&v, "AWSManagedRulesAntiDDoSRuleSet"),
+					testAccCheckWebACLHasRule(&v, testAccWebACLShieldMitigationRuleName),
 					resource.TestCheckResourceAttr(resourceName, names.AttrDescription, "desc1"),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtRulePound, "0"),
 				),
@@ -3028,6 +3041,7 @@ func TestAccWAFV2WebACL_ManagedRuleGroup_shieldAntiDDoSRule(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckWebACLExists(ctx, t, resourceName, &v),
 					testAccCheckWebACLHasRule(&v, "AWSManagedRulesAntiDDoSRuleSet"),
+					testAccCheckWebACLHasRule(&v, testAccWebACLShieldMitigationRuleName),
 					resource.TestCheckResourceAttr(resourceName, names.AttrDescription, "desc2"),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtRulePound, "0"),
 				),
@@ -4186,13 +4200,35 @@ func testAccCheckWebACLHasRule(v *awstypes.WebACL, name string) resource.TestChe
 	}
 }
 
+const testAccWebACLShieldMitigationRuleName = "ShieldMitigationRuleGroup_123456789012_5e665b1c-1641-4b7a-8db1-567871a18b2a_uniqueid"
+
+// testAccWebACLShieldMitigationRule returns a rule like the ShieldMitigationRuleGroup_* rule that Shield Advanced
+// automatic application layer DDoS mitigation adds, referencing the rule group ruleGroupARN.
+func testAccWebACLShieldMitigationRule(ruleGroupARN string) awstypes.Rule {
+	return awstypes.Rule{
+		Name:           aws.String(testAccWebACLShieldMitigationRuleName),
+		OverrideAction: &awstypes.OverrideAction{None: &awstypes.NoneAction{}},
+		Priority:       10000000,
+		Statement: &awstypes.Statement{
+			RuleGroupReferenceStatement: &awstypes.RuleGroupReferenceStatement{
+				ARN: aws.String(ruleGroupARN),
+			},
+		},
+		VisibilityConfig: &awstypes.VisibilityConfig{
+			CloudWatchMetricsEnabled: true,
+			MetricName:               aws.String(testAccWebACLShieldMitigationRuleName),
+			SampledRequestsEnabled:   false,
+		},
+	}
+}
+
 // testAccWebACLShieldAntiDDoSRule returns the rule that Shield Advanced automatic application layer
 // DDoS mitigation adds with an automatic response action of COUNT.
-func testAccWebACLShieldAntiDDoSRule() awstypes.Rule {
+func testAccWebACLShieldAntiDDoSRule(priority int32) awstypes.Rule {
 	return awstypes.Rule{
 		Name:           aws.String("AWSManagedRulesAntiDDoSRuleSet"),
 		OverrideAction: &awstypes.OverrideAction{None: &awstypes.NoneAction{}},
-		Priority:       9999999,
+		Priority:       priority,
 		Statement: &awstypes.Statement{
 			ManagedRuleGroupStatement: &awstypes.ManagedRuleGroupStatement{
 				ManagedRuleGroupConfigs: []awstypes.ManagedRuleGroupConfig{{

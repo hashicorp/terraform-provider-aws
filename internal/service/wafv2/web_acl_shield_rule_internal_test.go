@@ -46,38 +46,56 @@ func testRuleNames(rules []awstypes.Rule) []string {
 	return names
 }
 
-func TestIsShieldRule(t *testing.T) {
+func TestFindShieldRule(t *testing.T) {
 	t.Parallel()
 
+	customer := testShieldRuleGroupReferenceRule("rule-1", 1)
+	mitigation := testShieldRuleGroupReferenceRule(testShieldMitigationRuleName, 10000000)
+	antiDDoS := func(priority int32) awstypes.Rule {
+		return testShieldManagedRuleGroupRule(shieldAntiDDoSRuleName, priority, "AWS", shieldAntiDDoSRuleName)
+	}
+
 	testCases := map[string]struct {
-		rule awstypes.Rule
-		want bool
+		rules []awstypes.Rule
+		want  []string
 	}{
-		"ShieldMitigationRuleGroup": {
-			rule: testShieldRuleGroupReferenceRule(testShieldMitigationRuleName, 10000000),
-			want: true,
+		"no Shield rules": {
+			rules: []awstypes.Rule{customer},
 		},
-		"AntiDDoS rule added by Shield": {
-			rule: testShieldManagedRuleGroupRule(shieldAntiDDoSRuleName, shieldAntiDDoSRulePriority, "AWS", shieldAntiDDoSRuleName),
-			want: true,
+		"ShieldMitigationRuleGroup only": {
+			rules: []awstypes.Rule{customer, mitigation},
+			want:  []string{testShieldMitigationRuleName},
 		},
-		"AntiDDoS rule at another priority": {
-			rule: testShieldManagedRuleGroupRule(shieldAntiDDoSRuleName, 1, "AWS", shieldAntiDDoSRuleName),
+		"AntiDDoS rule before the mitigation rule": {
+			rules: []awstypes.Rule{customer, antiDDoS(9999999), mitigation},
+			want:  []string{shieldAntiDDoSRuleName, testShieldMitigationRuleName},
+		},
+		"AntiDDoS rule after the mitigation rule": {
+			rules: []awstypes.Rule{customer, mitigation, antiDDoS(10000001)},
+			want:  []string{testShieldMitigationRuleName, shieldAntiDDoSRuleName},
+		},
+		"AntiDDoS rule at any other priority": {
+			rules: []awstypes.Rule{mitigation, antiDDoS(156)},
+			want:  []string{testShieldMitigationRuleName, shieldAntiDDoSRuleName},
+		},
+		"AntiDDoS rule without the mitigation rule": {
+			rules: []awstypes.Rule{customer, antiDDoS(9999999)},
 		},
 		"AntiDDoS rule with another name": {
-			rule: testShieldManagedRuleGroupRule("anti-ddos", shieldAntiDDoSRulePriority, "AWS", shieldAntiDDoSRuleName),
+			rules: []awstypes.Rule{mitigation, testShieldManagedRuleGroupRule("anti-ddos", 9999999, "AWS", shieldAntiDDoSRuleName)},
+			want:  []string{testShieldMitigationRuleName},
 		},
 		"other managed rule group with the AntiDDoS rule name": {
-			rule: testShieldManagedRuleGroupRule(shieldAntiDDoSRuleName, shieldAntiDDoSRulePriority, "AWS", "AWSManagedRulesCommonRuleSet"),
+			rules: []awstypes.Rule{mitigation, testShieldManagedRuleGroupRule(shieldAntiDDoSRuleName, 9999999, "AWS", "AWSManagedRulesCommonRuleSet")},
+			want:  []string{testShieldMitigationRuleName},
 		},
 		"other vendor": {
-			rule: testShieldManagedRuleGroupRule(shieldAntiDDoSRuleName, shieldAntiDDoSRulePriority, "Example", shieldAntiDDoSRuleName),
+			rules: []awstypes.Rule{mitigation, testShieldManagedRuleGroupRule(shieldAntiDDoSRuleName, 9999999, "Example", shieldAntiDDoSRuleName)},
+			want:  []string{testShieldMitigationRuleName},
 		},
 		"AntiDDoS rule name without a statement": {
-			rule: awstypes.Rule{Name: aws.String(shieldAntiDDoSRuleName), Priority: shieldAntiDDoSRulePriority},
-		},
-		"customer rule": {
-			rule: testShieldRuleGroupReferenceRule("rule-1", 1),
+			rules: []awstypes.Rule{mitigation, {Name: aws.String(shieldAntiDDoSRuleName), Priority: 9999999}},
+			want:  []string{testShieldMitigationRuleName},
 		},
 	}
 
@@ -85,8 +103,8 @@ func TestIsShieldRule(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			if got := isShieldRule(testCase.rule); got != testCase.want {
-				t.Errorf("isShieldRule() = %t, want %t", got, testCase.want)
+			if got := testRuleNames(findShieldRule(testCase.rules)); !slices.Equal(got, testCase.want) {
+				t.Errorf("findShieldRule() = %v, want %v", got, testCase.want)
 			}
 		})
 	}
@@ -97,7 +115,7 @@ func TestFilterWebACLRules(t *testing.T) {
 
 	customer := testShieldRuleGroupReferenceRule("rule-1", 1)
 	mitigation := testShieldRuleGroupReferenceRule(testShieldMitigationRuleName, 10000000)
-	antiDDoS := testShieldManagedRuleGroupRule(shieldAntiDDoSRuleName, shieldAntiDDoSRulePriority, "AWS", shieldAntiDDoSRuleName)
+	antiDDoS := testShieldManagedRuleGroupRule(shieldAntiDDoSRuleName, 9999999, "AWS", shieldAntiDDoSRuleName)
 
 	testCases := map[string]struct {
 		rules       []awstypes.Rule
@@ -114,20 +132,20 @@ func TestFilterWebACLRules(t *testing.T) {
 			configRules: []awstypes.Rule{customer},
 			want:        []string{"rule-1"},
 		},
-		"only the AntiDDoS rule": {
+		"AntiDDoS rule without the mitigation rule is kept": {
 			rules:       []awstypes.Rule{customer, antiDDoS},
 			configRules: []awstypes.Rule{customer},
-			want:        []string{"rule-1"},
+			want:        []string{"rule-1", shieldAntiDDoSRuleName},
 		},
 		"AntiDDoS rule declared in the configuration is kept": {
 			rules:       []awstypes.Rule{customer, antiDDoS, mitigation},
 			configRules: []awstypes.Rule{customer, antiDDoS},
 			want:        []string{"rule-1", shieldAntiDDoSRuleName},
 		},
-		"customer AntiDDoS rule at another priority is kept": {
-			rules:       []awstypes.Rule{testShieldManagedRuleGroupRule(shieldAntiDDoSRuleName, 5, "AWS", shieldAntiDDoSRuleName)},
-			configRules: nil,
-			want:        []string{shieldAntiDDoSRuleName},
+		"AntiDDoS rule at another priority is removed": {
+			rules:       []awstypes.Rule{customer, mitigation, testShieldManagedRuleGroupRule(shieldAntiDDoSRuleName, 10000001, "AWS", shieldAntiDDoSRuleName)},
+			configRules: []awstypes.Rule{customer},
+			want:        []string{"rule-1"},
 		},
 	}
 
@@ -147,7 +165,7 @@ func TestAppendShieldRules(t *testing.T) {
 
 	customer := testShieldRuleGroupReferenceRule("rule-1", 1)
 	mitigation := testShieldRuleGroupReferenceRule(testShieldMitigationRuleName, 10000000)
-	antiDDoS := testShieldManagedRuleGroupRule(shieldAntiDDoSRuleName, shieldAntiDDoSRulePriority, "AWS", shieldAntiDDoSRuleName)
+	antiDDoS := testShieldManagedRuleGroupRule(shieldAntiDDoSRuleName, 9999999, "AWS", shieldAntiDDoSRuleName)
 
 	testCases := map[string]struct {
 		rules       []awstypes.Rule
@@ -171,8 +189,13 @@ func TestAppendShieldRules(t *testing.T) {
 		},
 		"customer rules removed from the configuration are not added": {
 			rules:       nil,
+			remoteRules: []awstypes.Rule{customer, mitigation, antiDDoS},
+			want:        []string{testShieldMitigationRuleName, shieldAntiDDoSRuleName},
+		},
+		"AntiDDoS rule without the mitigation rule is not added": {
+			rules:       []awstypes.Rule{customer},
 			remoteRules: []awstypes.Rule{customer, antiDDoS},
-			want:        []string{shieldAntiDDoSRuleName},
+			want:        []string{"rule-1"},
 		},
 	}
 
