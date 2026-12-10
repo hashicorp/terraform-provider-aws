@@ -1,0 +1,76 @@
+{
+  "resources": [
+    {
+      "service": "annotations",
+      "resource_type": "aws_annotations_among_others_first",
+      "plugin_type": "SDKv2",
+      "expr": "resourceAmongOthers",
+      "location": "internal/service/annotations/annotations.go:32",
+      "read": {
+        "expr": "resourceRead",
+        "location": "internal/service/annotations/annotations.go:107",
+        "sdk_calls": [
+          "invariants.GetResource"
+        ]
+      }
+    },
+    {
+      "service": "annotations",
+      "resource_type": "aws_annotations_among_others_second",
+      "plugin_type": "SDKv2",
+      "expr": "resourceAmongOthers",
+      "location": "internal/service/annotations/annotations.go:32",
+      "read": {
+        "expr": "resourceRead",
+        "location": "internal/service/annotations/annotations.go:107",
+        "sdk_calls": [
+          "invariants.GetResource"
+        ]
+      }
+    },
+    {
+      "service": "annotations",
+      "resource_type": "aws_annotations_named_first",
+      "plugin_type": "SDKv2",
+      "expr": "resourceNamedFirst",
+      "location": "internal/service/annotations/annotations.go:23",
+      "read": {
+        "expr": "resourceRead",
+        "location": "internal/service/annotations/annotations.go:107",
+        "sdk_calls": [
+          "invariants.GetResource"
+        ]
+      }
+    },
+    {
+      "service": "annotations",
+      "resource_type": "aws_annotations_quoted",
+      "plugin_type": "SDKv2",
+      "expr": "resourceQuoted",
+      "location": "internal/service/annotations/annotations.go:18",
+      "read": {
+        "expr": "resourceRead",
+        "location": "internal/service/annotations/annotations.go:107",
+        "sdk_calls": [
+          "invariants.GetResource"
+        ]
+      }
+    }
+  ],
+  "dataSources": [
+    {
+      "service": "annotations",
+      "data_source_type": "aws_annotations_data_source_annotation",
+      "plugin_type": "SDKv2",
+      "expr": "resourceDataSourceAnnotation",
+      "location": "internal/service/annotations/annotations.go:39",
+      "read": {
+        "expr": "resourceRead",
+        "location": "internal/service/annotations/annotations.go:107",
+        "sdk_calls": [
+          "invariants.GetResource"
+        ]
+      }
+    }
+  ]
+}

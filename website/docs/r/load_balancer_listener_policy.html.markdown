@@ -107,16 +107,14 @@ This example shows how to add a [Predefined Security Policy for ELBs](https://do
 
 This resource supports the following arguments:
 
+* `load_balancer_name` - (Required) Load balancer to attach the policy to.
+* `load_balancer_port` - (Required) Load balancer listener port to apply the policy to.
+* `policy_names` - (Optional) List of Policy Names to apply to the backend server.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `load_balancer_name` - (Required) The load balancer to attach the policy to.
-* `load_balancer_port` - (Required) The load balancer listener port to apply the policy to.
-* `policy_names` - (Required) List of Policy Names to apply to the backend server.
 * `triggers` - (Optional) Map of arbitrary keys and values that, when changed, will trigger an update. To force an update without changing these keys/values, use the [`terraform taint` command](https://www.terraform.io/docs/commands/taint.html).
 
 ## Attribute Reference
 
 This resource exports the following attributes in addition to the arguments above:
 
-* `id` - The ID of the policy.
-* `load_balancer_name` - The load balancer on which the policy is defined.
-* `load_balancer_port` - The load balancer listener port the policies are applied to
+* `id` - ID of the policy.
