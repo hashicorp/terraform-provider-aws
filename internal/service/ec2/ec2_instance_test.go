@@ -5,7 +5,7 @@ package ec2_test
 
 import (
 	"context"
-	"crypto/sha1"
+	"crypto/sha1" //nolint:gosec // AWS EC2 API uses SHA1 for user_data fingerprint (not cryptographic security), must match AWS behavior
 	"encoding/hex"
 	"fmt"
 	"reflect"
@@ -6319,7 +6319,7 @@ func TestAccEC2Instance_UserData_migrate(t *testing.T) {
 	var v awstypes.Instance
 	resourceName := "aws_instance.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
-	hash := sha1.Sum([]byte("hello world"))
+	hash := sha1.Sum([]byte("hello world")) //nolint:gosec // AWS EC2 API uses SHA1 for user_data fingerprint (not cryptographic security), must match AWS behavior
 	expectedUserData := hex.EncodeToString(hash[:])
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
