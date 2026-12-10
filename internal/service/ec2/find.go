@@ -7610,3 +7610,66 @@ func findSecondarySubnetByID(ctx context.Context, conn *ec2.Client, id string) (
 
 	return output, nil
 }
+
+func findVirtualEdgeNetworkGateway(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkGatewaysInput) (*awstypes.VirtualEdgeNetworkGateway, error) {
+	output, err := findVirtualEdgeNetworkGateways(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findVirtualEdgeNetworkGateways(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkGatewaysInput) ([]awstypes.VirtualEdgeNetworkGateway, error) {
+	var output []awstypes.VirtualEdgeNetworkGateway
+
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkGateways(ctx, input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidVirtualEdgeNetworkGatewayIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		output = append(output, page.VirtualEdgeNetworkGateways...)
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return output, nil
+}
+
+func findVirtualEdgeNetworkGatewayByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.VirtualEdgeNetworkGateway, error) {
+	input := ec2.DescribeVirtualEdgeNetworkGatewaysInput{
+		VirtualEdgeNetworkGatewayIds: []string{id},
+	}
+
+	output, err := findVirtualEdgeNetworkGateway(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// Treat "delete-complete" state as NotFound.
+	if state := output.State; state == awstypes.VirtualEdgeNetworkGatewayStateDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	// Eventual consistency check.
+	if aws.ToString(output.VirtualEdgeNetworkGatewayId) != id {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
