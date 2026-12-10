@@ -16,7 +16,6 @@ import (
 	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
-	"github.com/aws/aws-sdk-go-v2/aws/ratelimit"
 	"github.com/aws/aws-sdk-go-v2/service/comprehend"
 	"github.com/aws/aws-sdk-go-v2/service/comprehend/types"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
@@ -37,6 +36,7 @@ import (
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
+	"golang.org/x/time/rate"
 )
 
 const (
@@ -523,24 +523,7 @@ func entityRecognizerPublishVersion(ctx context.Context, conn *comprehend.Client
 		defer modelVPCENILock.Unlock()
 	}
 
-	var out *comprehend.CreateEntityRecognizerOutput
-	err := tfresource.Retry(ctx, timeout, func(ctx context.Context) *tfresource.RetryError {
-		var err error
-		out, err = conn.CreateEntityRecognizer(ctx, in)
-
-		if err != nil {
-			if errs.IsA[*types.TooManyRequestsException](err) {
-				return tfresource.RetryableError(err)
-			} else if errs.IsA[ratelimit.QuotaExceededError](err) { // This is not a typo: the ratelimit.QuotaExceededError is returned as a struct, not a pointer
-				// Unable to get a rate limit token
-				return tfresource.RetryableError(err)
-			} else {
-				return tfresource.NonRetryableError(err)
-			}
-		}
-
-		return nil
-	}, tfresource.WithPollInterval(entityRegcognizerPollInterval))
+	out, err := createEntityRecognizer(ctx, conn, in, timeout)
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "%s Amazon Comprehend Entity Recognizer (%s): %s", action, d.Get(names.AttrName).(string), err)
@@ -982,4 +965,17 @@ func listEntityRecognizers(ctx context.Context, conn *comprehend.Client, input *
 			}
 		}
 	}
+}
+
+var createEntityRecognizerRateLimiters tfsync.Map[string, *rate.Limiter]
+
+func createEntityRecognizer(ctx context.Context, conn *comprehend.Client, input *comprehend.CreateEntityRecognizerInput, timeout time.Duration) (*comprehend.CreateEntityRecognizerOutput, error) {
+	limiter, _ := createEntityRecognizerRateLimiters.LoadOrStore(conn.Options().Region, rate.NewLimiter(rate.Every(time.Second), 1))
+	var output *comprehend.CreateEntityRecognizerOutput
+	err := retryRateLimitedOperation(ctx, conn, timeout, limiter, func(ctx context.Context, optFn func(*comprehend.Options)) error {
+		var err error
+		output, err = conn.CreateEntityRecognizer(ctx, input, optFn)
+		return err
+	})
+	return output, err
 }
