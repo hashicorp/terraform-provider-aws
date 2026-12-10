@@ -44,14 +44,14 @@ resource "aws_cognito_user_pool_client_session_configuration" "example" {
 The following arguments are required:
 
 * `client_id` - (Required) ID of the user pool app client.
-* `sso_session` - (Required) SSO session settings for the app client. See [`sso_session`](#sso_session) below.
+* `sso_session` - (Required) SSO session settings for the app client. See [`sso_session` Block](#sso_session-block) below.
 * `user_pool_id` - (Required) ID of the user pool that contains the app client.
 
 The following arguments are optional:
 
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 
-### `sso_session`
+### `sso_session` Block
 
 * `max_validity_minutes` - (Required) Maximum time, in minutes, that the app client silently reuses an existing SSO session, measured from the user's last fresh authentication. Valid values are between `0` and `129600` (90 days). `0` means the app client never silently reuses the SSO session and always re-authenticates the user; other app clients in the same user pool can still reuse it.
 
