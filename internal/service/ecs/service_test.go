@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"math"
 	"os/exec"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -18,6 +19,9 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/ecs"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/ecs/types"
+	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-testing/compare"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
@@ -27,6 +31,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	tfknownvalue "github.com/hashicorp/terraform-provider-aws/internal/acctest/knownvalue"
+	"github.com/hashicorp/terraform-provider-aws/internal/create"
+	"github.com/hashicorp/terraform-provider-aws/internal/enum"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfecs "github.com/hashicorp/terraform-provider-aws/internal/service/ecs"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
@@ -60,6 +67,283 @@ func TestFlattenServiceVolumeConfigurations(t *testing.T) {
 	}
 	if _, ok := configuration["managed_ebs_volume"]; !ok {
 		t.Error("expected managed EBS volume configuration")
+	}
+}
+
+func TestNewestServiceRevisionGatewayConnectors(t *testing.T) {
+	t.Parallel()
+
+	older := time.Date(2026, time.November, 1, 0, 0, 0, 0, time.UTC)
+	newer := older.Add(time.Hour)
+	revision := func(createdAt time.Time, portNames ...string) awstypes.ServiceRevision {
+		v := awstypes.ServiceRevision{CreatedAt: aws.Time(createdAt)}
+		for _, portName := range portNames {
+			v.GatewayConnectors = append(v.GatewayConnectors, awstypes.GatewayConnector{PortName: aws.String(portName)})
+		}
+		return v
+	}
+
+	testCases := map[string]struct {
+		revisions []awstypes.ServiceRevision
+		want      []string
+	}{
+		"no revisions": {},
+		"one revision": {
+			revisions: []awstypes.ServiceRevision{revision(older, "web")},
+			want:      []string{"web"},
+		},
+		"newest revision first": {
+			revisions: []awstypes.ServiceRevision{revision(newer, "new"), revision(older, "old")},
+			want:      []string{"new"},
+		},
+		"newest revision last": {
+			revisions: []awstypes.ServiceRevision{revision(older, "old"), revision(newer, "new")},
+			want:      []string{"new"},
+		},
+		"newest revision without a connector": {
+			revisions: []awstypes.ServiceRevision{revision(older, "old"), revision(newer)},
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			var got []string
+			for _, v := range tfecs.NewestServiceRevisionGatewayConnectors(testCase.revisions) {
+				got = append(got, aws.ToString(v.PortName))
+			}
+
+			if !slices.Equal(got, testCase.want) {
+				t.Errorf("got port names %v, want %v", got, testCase.want)
+			}
+		})
+	}
+}
+
+func TestExpandGatewayConnectors(t *testing.T) {
+	t.Parallel()
+
+	ignoreUnexported := cmpopts.IgnoreUnexported(
+		awstypes.GatewayConnector{},
+		awstypes.GatewayConnectorDeregistrationDelay{},
+		awstypes.GatewayConnectorFilters{},
+		awstypes.GatewayConnectorHealthCheck{},
+		awstypes.GatewayConnectorHealthCheckMatcher{},
+	)
+
+	testCases := map[string]struct {
+		input []any
+		want  []awstypes.GatewayConnector
+	}{
+		"empty slice removes connector": {
+			input: []any{},
+			want:  []awstypes.GatewayConnector{},
+		},
+		"port name only": {
+			input: []any{
+				map[string]any{
+					"port_name": "web",
+				},
+			},
+			want: []awstypes.GatewayConnector{
+				{
+					PortName: aws.String("web"),
+				},
+			},
+		},
+		"deregistration delay zero": {
+			input: []any{
+				map[string]any{
+					"port_name": "web",
+					"deregistration_delay": []any{
+						map[string]any{
+							"timeout_seconds": 0,
+						},
+					},
+				},
+			},
+			want: []awstypes.GatewayConnector{
+				{
+					PortName: aws.String("web"),
+					DeregistrationDelay: &awstypes.GatewayConnectorDeregistrationDelay{
+						TimeoutSeconds: aws.Int32(0),
+					},
+				},
+			},
+		},
+		"deregistration delay non-zero": {
+			input: []any{
+				map[string]any{
+					"port_name": "web",
+					"deregistration_delay": []any{
+						map[string]any{
+							"timeout_seconds": 60,
+						},
+					},
+				},
+			},
+			want: []awstypes.GatewayConnector{
+				{
+					PortName: aws.String("web"),
+					DeregistrationDelay: &awstypes.GatewayConnectorDeregistrationDelay{
+						TimeoutSeconds: aws.Int32(60),
+					},
+				},
+			},
+		},
+		"full configuration": {
+			input: []any{
+				map[string]any{
+					"port_name": "web",
+					"deregistration_delay": []any{
+						map[string]any{
+							"timeout_seconds": 300,
+						},
+					},
+					"filters": []any{
+						map[string]any{
+							"access_types": schema.NewSet(schema.HashString, []any{string(awstypes.AccessTypePublic)}),
+						},
+					},
+					names.AttrHealthCheck: []any{
+						map[string]any{
+							"healthy_threshold_count":   2,
+							"interval_seconds":          15,
+							names.AttrPath:              "/healthz",
+							names.AttrPort:              80,
+							names.AttrProtocol:          string(awstypes.GatewayConnectorHealthCheckProtocolHttp),
+							"timeout_seconds":           10,
+							"unhealthy_threshold_count": 3,
+							"matcher": []any{
+								map[string]any{
+									"http_code": "200-299",
+								},
+							},
+						},
+					},
+				},
+			},
+			want: []awstypes.GatewayConnector{
+				{
+					PortName: aws.String("web"),
+					DeregistrationDelay: &awstypes.GatewayConnectorDeregistrationDelay{
+						TimeoutSeconds: aws.Int32(300),
+					},
+					Filters: &awstypes.GatewayConnectorFilters{
+						AccessTypes: []awstypes.AccessType{awstypes.AccessTypePublic},
+					},
+					HealthCheck: &awstypes.GatewayConnectorHealthCheck{
+						HealthyThresholdCount:      aws.Int32(2),
+						HealthCheckIntervalSeconds: aws.Int32(15),
+						HealthCheckPath:            aws.String("/healthz"),
+						HealthCheckPort:            aws.Int32(80),
+						HealthCheckProtocol:        awstypes.GatewayConnectorHealthCheckProtocolHttp,
+						HealthCheckTimeoutSeconds:  aws.Int32(10),
+						UnhealthyThresholdCount:    aws.Int32(3),
+						Matcher: &awstypes.GatewayConnectorHealthCheckMatcher{
+							HttpCode: aws.String("200-299"),
+						},
+					},
+				},
+			},
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			got := tfecs.ExpandGatewayConnectors(testCase.input)
+			if got == nil {
+				t.Fatalf("got nil slice, want non-nil")
+			}
+
+			if diff := cmp.Diff(testCase.want, got, ignoreUnexported); diff != "" {
+				t.Errorf("unexpected diff (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
+
+func TestFlattenGatewayConnectors(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]struct {
+		input []awstypes.GatewayConnector
+		want  []any
+	}{
+		"empty": {},
+		"port name only": {
+			input: []awstypes.GatewayConnector{
+				{
+					PortName: aws.String("web"),
+				},
+			},
+			want: []any{
+				map[string]any{
+					"deregistration_delay": []any(nil),
+					"filters":              []any(nil),
+					names.AttrHealthCheck:  []any(nil),
+					"port_name":            "web",
+				},
+			},
+		},
+		"deregistration delay zero": {
+			input: []awstypes.GatewayConnector{
+				{
+					PortName: aws.String("web"),
+					DeregistrationDelay: &awstypes.GatewayConnectorDeregistrationDelay{
+						TimeoutSeconds: aws.Int32(0),
+					},
+				},
+			},
+			want: []any{
+				map[string]any{
+					"deregistration_delay": []any{
+						map[string]any{
+							"timeout_seconds": int32(0),
+						},
+					},
+					"filters":             []any(nil),
+					names.AttrHealthCheck: []any(nil),
+					"port_name":           "web",
+				},
+			},
+		},
+		"deregistration delay non-zero": {
+			input: []awstypes.GatewayConnector{
+				{
+					PortName: aws.String("web"),
+					DeregistrationDelay: &awstypes.GatewayConnectorDeregistrationDelay{
+						TimeoutSeconds: aws.Int32(60),
+					},
+				},
+			},
+			want: []any{
+				map[string]any{
+					"deregistration_delay": []any{
+						map[string]any{
+							"timeout_seconds": int32(60),
+						},
+					},
+					"filters":             []any(nil),
+					names.AttrHealthCheck: []any(nil),
+					"port_name":           "web",
+				},
+			},
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			got := tfecs.FlattenGatewayConnectors(testCase.input)
+			if diff := cmp.Diff(testCase.want, got); diff != "" {
+				t.Errorf("unexpected diff (-want +got):\n%s", diff)
+			}
+		})
 	}
 }
 
@@ -2580,6 +2864,345 @@ func TestAccECSService_ServiceConnect_accessLogConfiguration(t *testing.T) {
 	})
 }
 
+func TestAccECSService_GatewayConnector_basic(t *testing.T) {
+	ctx := acctest.Context(t)
+	var service awstypes.Service
+	var gatewayARN, clusterARN string
+	var ecsConn *ecs.Client
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_ecs_service.test"
+
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	t.Cleanup(func() {
+		if gatewayARN != "" && ecsConn != nil {
+			if err := testAccDisassociateAndDeleteServiceGateway(context.WithoutCancel(ctx), ecsConn, gatewayARN, clusterARN); err != nil {
+				t.Logf("cleaning up ECS Gateway (%s): %s", gatewayARN, err)
+			}
+		}
+	})
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.ECSEndpointID)
+			testAccPreCheckGateways(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ECSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckServiceDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccServiceConfig_gatewayConnectorBase(rName),
+				Check:  testAccCreateServiceGatewayFixture(ctx, t, rName, &gatewayARN, &clusterARN, &ecsConn),
+			},
+			{
+				Config: testAccServiceConfig_gatewayConnectorBasic(rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckServiceExists(ctx, t, resourceName, &service),
+					testAccCheckServiceGatewayConnectorPortNames(ctx, t, &service, "web"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("gateway_connector"), knownvalue.ListSizeExact(1)),
+					statecheck.ExpectKnownValue(resourceName, testAccServiceGatewayConnectorPath("port_name"), knownvalue.StringExact("web")),
+				},
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateId:           fmt.Sprintf("%s/%s", rName, rName),
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"task_definition", "wait_for_steady_state"},
+			},
+			{
+				Config: testAccServiceConfig_gatewayConnectorBase(rName),
+				Check:  testAccDeleteServiceGatewayFixture(ctx, t, &gatewayARN, &clusterARN),
+			},
+		},
+	})
+}
+
+func TestAccECSService_GatewayConnector_update(t *testing.T) {
+	ctx := acctest.Context(t)
+	var service awstypes.Service
+	var gatewayARN, clusterARN string
+	var ecsConn *ecs.Client
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_ecs_service.test"
+
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	t.Cleanup(func() {
+		if gatewayARN != "" && ecsConn != nil {
+			if err := testAccDisassociateAndDeleteServiceGateway(context.WithoutCancel(ctx), ecsConn, gatewayARN, clusterARN); err != nil {
+				t.Logf("cleaning up ECS Gateway (%s): %s", gatewayARN, err)
+			}
+		}
+	})
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.ECSEndpointID)
+			testAccPreCheckGateways(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ECSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckServiceDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccServiceConfig_gatewayConnectorBase(rName),
+				Check:  testAccCreateServiceGatewayFixture(ctx, t, rName, &gatewayARN, &clusterARN, &ecsConn),
+			},
+			{
+				Config: testAccServiceConfig_gatewayConnectorHealthCheck(rName, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckServiceExists(ctx, t, resourceName, &service),
+					testAccCheckServiceGatewayConnectorPortNames(ctx, t, &service, "web"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, testAccServiceGatewayConnectorHealthCheckPath("healthy_threshold_count"), knownvalue.Int64Exact(2)),
+					statecheck.ExpectKnownValue(resourceName, testAccServiceGatewayConnectorHealthCheckPath("interval_seconds"), knownvalue.Int64Exact(15)),
+					statecheck.ExpectKnownValue(resourceName, testAccServiceGatewayConnectorHealthCheckPath("matcher").AtSliceIndex(0).AtMapKey("http_code"), knownvalue.StringExact("200-299")),
+					statecheck.ExpectKnownValue(resourceName, testAccServiceGatewayConnectorHealthCheckPath(names.AttrPath), knownvalue.StringExact("/index.html")),
+					statecheck.ExpectKnownValue(resourceName, testAccServiceGatewayConnectorHealthCheckPath(names.AttrProtocol), tfknownvalue.StringExact(awstypes.GatewayConnectorHealthCheckProtocolHttp)),
+					statecheck.ExpectKnownValue(resourceName, testAccServiceGatewayConnectorHealthCheckPath("timeout_seconds"), knownvalue.Int64Exact(10)),
+					statecheck.ExpectKnownValue(resourceName, testAccServiceGatewayConnectorHealthCheckPath("unhealthy_threshold_count"), knownvalue.Int64Exact(3)),
+				},
+			},
+			{
+				Config: testAccServiceConfig_gatewayConnectorHealthCheck(rName, true),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+			{
+				Config: testAccServiceConfig_gatewayConnectorFilters(rName, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckServiceExists(ctx, t, resourceName, &service),
+					testAccCheckServiceGatewayConnectorPortNames(ctx, t, &service, "web"),
+					testAccCheckServiceGatewayConnectorAccessTypes(ctx, t, &service, awstypes.AccessTypePublic),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, testAccServiceGatewayConnectorPath("filters").AtSliceIndex(0).AtMapKey("access_types"), knownvalue.SetExact([]knownvalue.Check{
+						tfknownvalue.StringExact(awstypes.AccessTypePublic),
+					})),
+					statecheck.ExpectKnownValue(resourceName, testAccServiceGatewayConnectorHealthCheckPath(names.AttrPath), knownvalue.StringExact("/index.html")),
+				},
+			},
+			{
+				Config: testAccServiceConfig_gatewayConnectorFilters(rName, true),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+			{
+				Config: testAccServiceConfig_gatewayConnectorHealthCheck(rName, true),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckServiceExists(ctx, t, resourceName, &service),
+					testAccCheckServiceGatewayConnectorPortNames(ctx, t, &service, "web"),
+					testAccCheckServiceGatewayConnectorAccessTypes(ctx, t, &service),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, testAccServiceGatewayConnectorPath("filters"), knownvalue.ListSizeExact(0)),
+					statecheck.ExpectKnownValue(resourceName, testAccServiceGatewayConnectorHealthCheckPath(names.AttrPath), knownvalue.StringExact("/index.html")),
+				},
+			},
+			{
+				Config: testAccServiceConfig_gatewayConnectorBase(rName),
+				Check:  testAccDeleteServiceGatewayFixture(ctx, t, &gatewayARN, &clusterARN),
+			},
+		},
+	})
+}
+
+func TestAccECSService_GatewayConnector_removal(t *testing.T) {
+	ctx := acctest.Context(t)
+	var service awstypes.Service
+	var gatewayARN, clusterARN string
+	var ecsConn *ecs.Client
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_ecs_service.test"
+
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	t.Cleanup(func() {
+		if gatewayARN != "" && ecsConn != nil {
+			if err := testAccDisassociateAndDeleteServiceGateway(context.WithoutCancel(ctx), ecsConn, gatewayARN, clusterARN); err != nil {
+				t.Logf("cleaning up ECS Gateway (%s): %s", gatewayARN, err)
+			}
+		}
+	})
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.ECSEndpointID)
+			testAccPreCheckGateways(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ECSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckServiceDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccServiceConfig_gatewayConnectorBase(rName),
+				Check:  testAccCreateServiceGatewayFixture(ctx, t, rName, &gatewayARN, &clusterARN, &ecsConn),
+			},
+			{
+				Config: testAccServiceConfig_gatewayConnectorBasic(rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckServiceExists(ctx, t, resourceName, &service),
+					testAccCheckServiceGatewayConnectorPortNames(ctx, t, &service, "web"),
+				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("gateway_connector"), knownvalue.ListSizeExact(1)),
+				},
+			},
+			{
+				Config: testAccServiceConfig_gatewayConnectorRemoved(rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckServiceExists(ctx, t, resourceName, &service),
+					testAccCheckServiceGatewayConnectorPortNames(ctx, t, &service),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("gateway_connector"), knownvalue.ListSizeExact(0)),
+				},
+			},
+			{
+				Config: testAccServiceConfig_gatewayConnectorBase(rName),
+				Check:  testAccDeleteServiceGatewayFixture(ctx, t, &gatewayARN, &clusterARN),
+			},
+		},
+	})
+}
+
+func TestAccECSService_GatewayConnector_deregistrationDelay(t *testing.T) {
+	ctx := acctest.Context(t)
+	var service awstypes.Service
+	var gatewayARN, clusterARN string
+	var ecsConn *ecs.Client
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_ecs_service.test"
+
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	t.Cleanup(func() {
+		if gatewayARN != "" && ecsConn != nil {
+			if err := testAccDisassociateAndDeleteServiceGateway(context.WithoutCancel(ctx), ecsConn, gatewayARN, clusterARN); err != nil {
+				t.Logf("cleaning up ECS Gateway (%s): %s", gatewayARN, err)
+			}
+		}
+	})
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.ECSEndpointID)
+			testAccPreCheckGateways(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ECSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckServiceDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccServiceConfig_gatewayConnectorBase(rName),
+				Check:  testAccCreateServiceGatewayFixture(ctx, t, rName, &gatewayARN, &clusterARN, &ecsConn),
+			},
+			{
+				Config: testAccServiceConfig_gatewayConnectorDeregistrationDelay(rName, 60),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckServiceExists(ctx, t, resourceName, &service),
+					testAccCheckServiceGatewayConnectorPortNames(ctx, t, &service, "web"),
+					testAccCheckServiceGatewayConnectorDeregistrationDelay(ctx, t, &service, aws.Int32(60)),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, testAccServiceGatewayConnectorDeregistrationDelayPath("timeout_seconds"), knownvalue.Int64Exact(60)),
+				},
+			},
+			{
+				Config: testAccServiceConfig_gatewayConnectorDeregistrationDelay(rName, 0),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckServiceExists(ctx, t, resourceName, &service),
+					testAccCheckServiceGatewayConnectorPortNames(ctx, t, &service, "web"),
+					testAccCheckServiceGatewayConnectorDeregistrationDelay(ctx, t, &service, aws.Int32(0)),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, testAccServiceGatewayConnectorDeregistrationDelayPath("timeout_seconds"), knownvalue.Int64Exact(0)),
+				},
+			},
+			{
+				Config: testAccServiceConfig_gatewayConnectorBase(rName),
+				Check:  testAccDeleteServiceGatewayFixture(ctx, t, &gatewayARN, &clusterARN),
+			},
+		},
+	})
+}
+
 func TestAccECSService_Tags_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var service awstypes.Service
@@ -3438,6 +4061,319 @@ func testAccCheckServiceExists(ctx context.Context, t *testing.T, name string, s
 
 		return nil
 	}
+}
+
+func testAccPreCheckGateways(ctx context.Context, t *testing.T) {
+	conn := acctest.ProviderMeta(ctx, t).ECSClient(ctx)
+
+	input := ecs.ListGatewaysInput{}
+	_, err := conn.ListGateways(ctx, &input)
+
+	if acctest.PreCheckSkipError(err) || errs.IsA[*awstypes.UnsupportedFeatureException](err) {
+		t.Skipf("skipping acceptance testing: %s", err)
+	}
+	if err != nil {
+		t.Fatalf("unexpected PreCheck error: %s", err)
+	}
+}
+
+func testAccCreateServiceGatewayFixture(ctx context.Context, t *testing.T, rName string, gatewayARN, clusterARN *string, ecsConn **ecs.Client) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		roleRS, ok := s.RootModule().Resources["aws_iam_role.test"]
+		if !ok {
+			return fmt.Errorf("not found: aws_iam_role.test")
+		}
+		clusterRS, ok := s.RootModule().Resources["aws_ecs_cluster.test"]
+		if !ok {
+			return fmt.Errorf("not found: aws_ecs_cluster.test")
+		}
+
+		var subnetIDs []string
+		for _, name := range []string{"aws_subnet.test.0", "aws_subnet.test.1"} {
+			rs, ok := s.RootModule().Resources[name]
+			if !ok {
+				return fmt.Errorf("not found: %s", name)
+			}
+			subnetIDs = append(subnetIDs, rs.Primary.ID)
+		}
+
+		conn := acctest.ProviderMeta(ctx, t).ECSClient(ctx)
+		*ecsConn = conn
+
+		input := ecs.CreateGatewayInput{
+			ClientToken:        aws.String(create.UniqueId(ctx)),
+			DeletionProtection: aws.Bool(false),
+			Configuration: &awstypes.GatewayConfigurationMemberHostSharedAlb{
+				Value: awstypes.HostSharedAlbConfiguration{
+					NetworkConfiguration: &awstypes.GatewayElbNetworkConfiguration{
+						Subnets: subnetIDs,
+					},
+				},
+			},
+			InfrastructureRoleArn: aws.String(roleRS.Primary.Attributes[names.AttrARN]),
+			Name:                  aws.String(rName),
+		}
+
+		const propagationTimeout = 2 * time.Minute
+		out, err := tfresource.RetryWhen(ctx, propagationTimeout, func(ctx context.Context) (*ecs.CreateGatewayOutput, error) {
+			return conn.CreateGateway(ctx, &input)
+		}, func(err error) (bool, error) {
+			if errs.IsAErrorMessageContains[*awstypes.AccessDeniedException](err, "Could not assume the infrastructure role") ||
+				errs.IsAErrorMessageContains[*awstypes.AccessDeniedException](err, "AWS was not able to validate the provided access credentials") ||
+				errs.IsAErrorMessageContains[*awstypes.InvalidParameterException](err, "could not be assumed") ||
+				errs.IsAErrorMessageContains[*awstypes.ClientException](err, "/ECSGateway is not authorized to perform") {
+				return true, err
+			}
+			return false, err
+		})
+		if err != nil {
+			return fmt.Errorf("creating ECS Gateway (%s): %w", rName, err)
+		}
+
+		gwARN := aws.ToString(out.GatewayArn)
+		clARN := clusterRS.Primary.Attributes[names.AttrARN]
+		*gatewayARN = gwARN
+		*clusterARN = clARN
+
+		stateConf := &retry.StateChangeConf{
+			Pending: enum.Slice(awstypes.GatewayStatusUpdateInProgress),
+			Target:  enum.Slice(awstypes.GatewayStatusActive, awstypes.GatewayStatusUpdateComplete),
+			Refresh: func(ctx context.Context) (any, string, error) {
+				gw, err := conn.DescribeGateway(ctx, &ecs.DescribeGatewayInput{
+					Gateway: aws.String(gwARN),
+				})
+				if errs.IsA[*awstypes.GatewayNotFoundException](err) || errs.IsAErrorMessageContains[*awstypes.ClientException](err, "No gateway found") {
+					return nil, "", nil
+				}
+				if err != nil {
+					return nil, "", err
+				}
+				if gw == nil || gw.Gateway == nil || gw.Gateway.Status == awstypes.GatewayStatusDeleted {
+					return nil, "", nil
+				}
+				return gw.Gateway, string(gw.Gateway.Status), nil
+			},
+			Timeout:                   5 * time.Minute,
+			ContinuousTargetOccurence: 2,
+		}
+		if _, err := stateConf.WaitForStateContext(ctx); err != nil {
+			return fmt.Errorf("waiting for ECS Gateway (%s) create: %w", gwARN, err)
+		}
+
+		if _, err := conn.AssociateGatewayWithCluster(ctx, &ecs.AssociateGatewayWithClusterInput{
+			Cluster: aws.String(clARN),
+			Gateway: aws.String(gwARN),
+		}); err != nil {
+			return fmt.Errorf("associating ECS Gateway (%s) with Cluster (%s): %w", gwARN, clARN, err)
+		}
+
+		if _, err := tfresource.RetryWhenNotFound(ctx, propagationTimeout, func(ctx context.Context) (*awstypes.GatewayClusterAssociationSummary, error) {
+			return testAccFindServiceGatewayClusterAssociation(ctx, conn, gwARN, clARN)
+		}); err != nil {
+			return fmt.Errorf("waiting for ECS Gateway Cluster Association (%s,%s): %w", gwARN, clARN, err)
+		}
+
+		return nil
+	}
+}
+
+func testAccDeleteServiceGatewayFixture(ctx context.Context, t *testing.T, gatewayARN, clusterARN *string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		if *gatewayARN == "" {
+			return nil
+		}
+
+		conn := acctest.ProviderMeta(ctx, t).ECSClient(ctx)
+		if err := testAccDisassociateAndDeleteServiceGateway(ctx, conn, *gatewayARN, *clusterARN); err != nil {
+			return err
+		}
+
+		*gatewayARN = ""
+		return nil
+	}
+}
+
+func testAccFindServiceGatewayClusterAssociation(ctx context.Context, conn *ecs.Client, gatewayARN, clusterARN string) (*awstypes.GatewayClusterAssociationSummary, error) {
+	input := ecs.ListGatewayClusterAssociationsInput{
+		Cluster: aws.String(clusterARN),
+		Gateway: aws.String(gatewayARN),
+	}
+
+	pages := ecs.NewListGatewayClusterAssociationsPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		for _, v := range page.GatewayClusterAssociations {
+			if aws.ToString(v.GatewayArn) == gatewayARN && aws.ToString(v.ClusterArn) == clusterARN && v.Status != awstypes.GatewayClusterAssociationStatusInactive {
+				return &v, nil
+			}
+		}
+	}
+
+	return nil, &retry.NotFoundError{}
+}
+
+func testAccDisassociateAndDeleteServiceGateway(ctx context.Context, conn *ecs.Client, gatewayARN, clusterARN string) error {
+	if clusterARN != "" {
+		association, err := testAccFindServiceGatewayClusterAssociation(ctx, conn, gatewayARN, clusterARN)
+		if err != nil && !retry.NotFound(err) {
+			return fmt.Errorf("reading ECS Gateway Cluster Association (%s,%s): %w", gatewayARN, clusterARN, err)
+		}
+
+		if association != nil {
+			if association.Status == awstypes.GatewayClusterAssociationStatusActive {
+				if _, err := conn.DisassociateGatewayFromCluster(ctx, &ecs.DisassociateGatewayFromClusterInput{
+					Cluster: aws.String(clusterARN),
+					Gateway: aws.String(gatewayARN),
+				}); err != nil {
+					return fmt.Errorf("disassociating ECS Gateway (%s) from Cluster (%s): %w", gatewayARN, clusterARN, err)
+				}
+			}
+
+			stateConf := &retry.StateChangeConf{
+				Pending: enum.Slice(awstypes.GatewayClusterAssociationStatusActive, awstypes.GatewayClusterAssociationStatusDisassociating),
+				Target:  []string{},
+				Refresh: func(ctx context.Context) (any, string, error) {
+					output, err := testAccFindServiceGatewayClusterAssociation(ctx, conn, gatewayARN, clusterARN)
+					if retry.NotFound(err) {
+						return nil, "", nil
+					}
+					if err != nil {
+						return nil, "", err
+					}
+					return output, string(output.Status), nil
+				},
+				Timeout: 20 * time.Minute,
+			}
+			if _, err := stateConf.WaitForStateContext(ctx); err != nil {
+				return fmt.Errorf("waiting for ECS Gateway Cluster Association (%s,%s) delete: %w", gatewayARN, clusterARN, err)
+			}
+		}
+	}
+
+	_, err := conn.DeleteGateway(ctx, &ecs.DeleteGatewayInput{
+		Gateway: aws.String(gatewayARN),
+	})
+	if errs.IsA[*awstypes.GatewayNotFoundException](err) || errs.IsAErrorMessageContains[*awstypes.ClientException](err, "No gateway found") {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("deleting ECS Gateway (%s): %w", gatewayARN, err)
+	}
+
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(
+			awstypes.GatewayStatusActive,
+			awstypes.GatewayStatusUpdateInProgress,
+			awstypes.GatewayStatusUpdateComplete,
+			awstypes.GatewayStatusUpdateFailed,
+		),
+		Target: []string{},
+		Refresh: func(ctx context.Context) (any, string, error) {
+			gw, err := conn.DescribeGateway(ctx, &ecs.DescribeGatewayInput{
+				Gateway: aws.String(gatewayARN),
+			})
+			if errs.IsA[*awstypes.GatewayNotFoundException](err) || errs.IsAErrorMessageContains[*awstypes.ClientException](err, "No gateway found") {
+				return nil, "", nil
+			}
+			if err != nil {
+				return nil, "", err
+			}
+			if gw == nil || gw.Gateway == nil || gw.Gateway.Status == awstypes.GatewayStatusDeleted {
+				return nil, "", nil
+			}
+			return gw.Gateway, string(gw.Gateway.Status), nil
+		},
+		Timeout: 10 * time.Minute,
+	}
+	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
+		return fmt.Errorf("waiting for ECS Gateway (%s) delete: %w", gatewayARN, err)
+	}
+
+	return nil
+}
+
+func testAccCheckServiceGatewayConnectorPortNames(ctx context.Context, t *testing.T, service *awstypes.Service, want ...string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		conn := acctest.ProviderMeta(ctx, t).ECSClient(ctx)
+
+		connectors, err := tfecs.FindServiceGatewayConnectors(ctx, conn, service)
+		if err != nil {
+			return err
+		}
+
+		var got []string
+		for _, v := range connectors {
+			got = append(got, aws.ToString(v.PortName))
+		}
+
+		if !slices.Equal(got, want) {
+			return fmt.Errorf("ECS Service (%s) gateway connector port names: got %v, want %v", aws.ToString(service.ServiceArn), got, want)
+		}
+
+		return nil
+	}
+}
+
+func testAccCheckServiceGatewayConnectorAccessTypes(ctx context.Context, t *testing.T, service *awstypes.Service, want ...awstypes.AccessType) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		conn := acctest.ProviderMeta(ctx, t).ECSClient(ctx)
+
+		connectors, err := tfecs.FindServiceGatewayConnectors(ctx, conn, service)
+		if err != nil {
+			return err
+		}
+
+		var got []awstypes.AccessType
+		for _, v := range connectors {
+			if v.Filters != nil {
+				got = append(got, v.Filters.AccessTypes...)
+			}
+		}
+
+		if !slices.Equal(got, want) {
+			return fmt.Errorf("ECS Service (%s) gateway connector access types: got %v, want %v", aws.ToString(service.ServiceArn), got, want)
+		}
+
+		return nil
+	}
+}
+
+func testAccCheckServiceGatewayConnectorDeregistrationDelay(ctx context.Context, t *testing.T, service *awstypes.Service, want *int32) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		conn := acctest.ProviderMeta(ctx, t).ECSClient(ctx)
+
+		connectors, err := tfecs.FindServiceGatewayConnectors(ctx, conn, service)
+		if err != nil {
+			return err
+		}
+
+		var got *int32
+		if len(connectors) > 0 && connectors[0].DeregistrationDelay != nil {
+			got = connectors[0].DeregistrationDelay.TimeoutSeconds
+		}
+
+		if (got == nil) != (want == nil) || (got != nil && aws.ToInt32(got) != aws.ToInt32(want)) {
+			return fmt.Errorf("ECS Service (%s) gateway connector deregistration delay timeout seconds: got %v, want %v", aws.ToString(service.ServiceArn), got, want)
+		}
+
+		return nil
+	}
+}
+
+func testAccServiceGatewayConnectorPath(key string) tfjsonpath.Path {
+	return tfjsonpath.New("gateway_connector").AtSliceIndex(0).AtMapKey(key)
+}
+
+func testAccServiceGatewayConnectorDeregistrationDelayPath(key string) tfjsonpath.Path {
+	return testAccServiceGatewayConnectorPath("deregistration_delay").AtSliceIndex(0).AtMapKey(key)
+}
+
+func testAccServiceGatewayConnectorHealthCheckPath(key string) tfjsonpath.Path {
+	return testAccServiceGatewayConnectorPath(names.AttrHealthCheck).AtSliceIndex(0).AtMapKey(key)
 }
 
 func testAccCheckServiceDisableServiceConnect(ctx context.Context, t *testing.T, service *awstypes.Service) resource.TestCheckFunc {
@@ -8878,4 +9814,259 @@ resource "aws_ecs_service" "test" {
 
 data "aws_region" "current" {}
 `, rName, format, includeQueryParams))
+}
+
+func testAccServiceConfig_gatewayConnectorBase(rName string) string {
+	return acctest.ConfigCompose(acctest.ConfigVPCWithSubnets(rName, 2), fmt.Sprintf(`
+data "aws_partition" "current" {}
+
+data "aws_iam_policy_document" "test_assume_role_policy" {
+  statement {
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["ecs.${data.aws_partition.current.dns_suffix}"]
+    }
+  }
+}
+
+resource "aws_iam_role" "test" {
+  name               = %[1]q
+  assume_role_policy = data.aws_iam_policy_document.test_assume_role_policy.json
+}
+
+resource "aws_iam_role_policy_attachment" "test" {
+  role       = aws_iam_role.test.name
+  policy_arn = "arn:${data.aws_partition.current.partition}:iam::aws:policy/AmazonECSInfrastructureRoleForGatewayHostSharedALB"
+}
+
+resource "aws_internet_gateway" "test" {
+  vpc_id = aws_vpc.test.id
+
+  tags = {
+    Name = %[1]q
+  }
+}
+
+resource "aws_route_table" "test" {
+  vpc_id = aws_vpc.test.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.test.id
+  }
+
+  tags = {
+    Name = %[1]q
+  }
+}
+
+resource "aws_route_table_association" "test" {
+  count = 2
+
+  subnet_id      = aws_subnet.test[count.index].id
+  route_table_id = aws_route_table.test.id
+}
+
+resource "aws_security_group" "test" {
+  name   = %[1]q
+  vpc_id = aws_vpc.test.id
+
+  ingress {
+    protocol    = "tcp"
+    from_port   = 80
+    to_port     = 80
+    cidr_blocks = [aws_vpc.test.cidr_block]
+  }
+
+  egress {
+    protocol    = "-1"
+    from_port   = 0
+    to_port     = 0
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = %[1]q
+  }
+}
+
+resource "aws_ecs_cluster" "test" {
+  name = %[1]q
+}
+
+resource "aws_ecs_task_definition" "test" {
+  family                   = %[1]q
+  network_mode             = "awsvpc"
+  requires_compatibilities = ["FARGATE"]
+  cpu                      = 256
+  memory                   = 512
+
+  container_definitions = jsonencode([
+    {
+      name      = "web"
+      image     = "public.ecr.aws/nginx/nginx:1.28-alpine3.21-slim"
+      essential = true
+      portMappings = [
+        {
+          name          = "web"
+          containerPort = 80
+          protocol      = "tcp"
+        }
+      ]
+    }
+  ])
+}
+`, rName))
+}
+
+func testAccServiceConfig_gatewayConnectorBasic(rName string) string {
+	return acctest.ConfigCompose(testAccServiceConfig_gatewayConnectorBase(rName), fmt.Sprintf(`
+resource "aws_ecs_service" "test" {
+  name                  = %[1]q
+  cluster               = aws_ecs_cluster.test.arn
+  task_definition       = aws_ecs_task_definition.test.arn
+  desired_count         = 1
+  launch_type           = "FARGATE"
+  wait_for_steady_state = true
+
+  network_configuration {
+    subnets          = aws_subnet.test[*].id
+    security_groups  = [aws_security_group.test.id]
+    assign_public_ip = true
+  }
+
+  gateway_connector {
+    port_name = "web"
+  }
+}
+`, rName))
+}
+
+func testAccServiceConfig_gatewayConnectorHealthCheck(rName string, waitForSteadyState bool) string {
+	return acctest.ConfigCompose(testAccServiceConfig_gatewayConnectorBase(rName), fmt.Sprintf(`
+resource "aws_ecs_service" "test" {
+  name                  = %[1]q
+  cluster               = aws_ecs_cluster.test.arn
+  task_definition       = aws_ecs_task_definition.test.arn
+  desired_count         = 1
+  launch_type           = "FARGATE"
+  wait_for_steady_state = %[2]t
+
+  network_configuration {
+    subnets          = aws_subnet.test[*].id
+    security_groups  = [aws_security_group.test.id]
+    assign_public_ip = true
+  }
+
+  gateway_connector {
+    port_name = "web"
+
+    health_check {
+      healthy_threshold_count   = 2
+      interval_seconds          = 15
+      path                      = "/index.html"
+      protocol                  = "HTTP"
+      timeout_seconds           = 10
+      unhealthy_threshold_count = 3
+
+      matcher {
+        http_code = "200-299"
+      }
+    }
+  }
+}
+`, rName, waitForSteadyState))
+}
+
+func testAccServiceConfig_gatewayConnectorFilters(rName string, waitForSteadyState bool) string {
+	return acctest.ConfigCompose(testAccServiceConfig_gatewayConnectorBase(rName), fmt.Sprintf(`
+resource "aws_ecs_service" "test" {
+  name                  = %[1]q
+  cluster               = aws_ecs_cluster.test.arn
+  task_definition       = aws_ecs_task_definition.test.arn
+  desired_count         = 1
+  launch_type           = "FARGATE"
+  wait_for_steady_state = %[2]t
+
+  network_configuration {
+    subnets          = aws_subnet.test[*].id
+    security_groups  = [aws_security_group.test.id]
+    assign_public_ip = true
+  }
+
+  gateway_connector {
+    port_name = "web"
+
+    filters {
+      access_types = ["PUBLIC"]
+    }
+
+    health_check {
+      healthy_threshold_count   = 2
+      interval_seconds          = 15
+      path                      = "/index.html"
+      protocol                  = "HTTP"
+      timeout_seconds           = 10
+      unhealthy_threshold_count = 3
+
+      matcher {
+        http_code = "200-299"
+      }
+    }
+  }
+}
+`, rName, waitForSteadyState))
+}
+
+func testAccServiceConfig_gatewayConnectorRemoved(rName string) string {
+	return acctest.ConfigCompose(testAccServiceConfig_gatewayConnectorBase(rName), fmt.Sprintf(`
+resource "aws_ecs_service" "test" {
+  name                  = %[1]q
+  cluster               = aws_ecs_cluster.test.arn
+  task_definition       = aws_ecs_task_definition.test.arn
+  desired_count         = 1
+  launch_type           = "FARGATE"
+  wait_for_steady_state = true
+
+  network_configuration {
+    subnets          = aws_subnet.test[*].id
+    security_groups  = [aws_security_group.test.id]
+    assign_public_ip = true
+  }
+}
+`, rName))
+}
+
+func testAccServiceConfig_gatewayConnectorDeregistrationDelay(rName string, timeoutSeconds int) string {
+	return acctest.ConfigCompose(testAccServiceConfig_gatewayConnectorBase(rName), fmt.Sprintf(`
+resource "aws_ecs_service" "test" {
+  name                  = %[1]q
+  cluster               = aws_ecs_cluster.test.arn
+  task_definition       = aws_ecs_task_definition.test.arn
+  desired_count         = 1
+  launch_type           = "FARGATE"
+  wait_for_steady_state = true
+
+  deployment_configuration {
+    strategy             = "BLUE_GREEN"
+    bake_time_in_minutes = 0
+  }
+
+  network_configuration {
+    subnets          = aws_subnet.test[*].id
+    security_groups  = [aws_security_group.test.id]
+    assign_public_ip = true
+  }
+
+  gateway_connector {
+    port_name = "web"
+
+    deregistration_delay {
+      timeout_seconds = %[2]d
+    }
+  }
+}
+`, rName, timeoutSeconds))
 }

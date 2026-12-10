@@ -19,17 +19,21 @@ var (
 
 	ClusterNameFromARN                      = clusterNameFromARN
 	DaemonNameFromARN                       = daemonNameFromARN
+	ExpandGatewayConnectors                 = expandGatewayConnectors
 	FindCapacityProviderByARN               = findCapacityProviderByARN
 	FindClusterByNameOrARN                  = findClusterByNameOrARN
 	FindDaemonByARN                         = findDaemonByARN
 	FindDaemonTaskDefinitionByARN           = findDaemonTaskDefinitionByARN
 	FindEffectiveAccountSettingByName       = findEffectiveAccountSettingByName
 	FindExpressGatewayServiceByARN          = findExpressGatewayServiceByARN
+	FindServiceGatewayConnectors            = findServiceGatewayConnectors
 	FindServiceNoTagsByTwoPartKey           = findServiceNoTagsByTwoPartKey
 	FindTag                                 = findTag
 	FindTaskDefinitionByFamilyOrARN         = findTaskDefinitionByFamilyOrARN
 	FindTaskSetNoTagsByThreePartKey         = findTaskSetNoTagsByThreePartKey
+	FlattenGatewayConnectors                = flattenGatewayConnectors
 	FlattenServiceVolumeConfigurations      = flattenServiceVolumeConfigurations
+	NewestServiceRevisionGatewayConnectors  = newestServiceRevisionGatewayConnectors
 	RoleNameFromARN                         = roleNameFromARN
 	ServiceNameFromARN                      = serviceNameFromARN
 	TaskDefinitionARNStripRevision          = taskDefinitionARNStripRevision
