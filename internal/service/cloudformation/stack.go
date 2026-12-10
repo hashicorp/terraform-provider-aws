@@ -591,11 +591,11 @@ func waitStackDeleted(ctx context.Context, conn *cloudformation.Client, name, re
 	return output, err
 }
 
-func findStackEventsForOperation(ctx context.Context, conn *cloudformation.Client, name, requestToken string, filter tfslices.Predicate[*awstypes.StackEvent]) ([]awstypes.StackEvent, error) {
+func findStackEventsForOperation(ctx context.Context, conn *cloudformation.Client, name, requestToken string, filter tfslices.Predicate[*awstypes.StackEvent]) ([]*awstypes.StackEvent, error) {
 	input := &cloudformation.DescribeStackEventsInput{
 		StackName: aws.String(name),
 	}
-	var output []awstypes.StackEvent
+	var output []*awstypes.StackEvent
 
 	pages := cloudformation.NewDescribeStackEventsPaginator(conn, input, func(o *cloudformation.DescribeStackEventsPaginatorOptions) {
 		o.StopOnDuplicateToken = true
@@ -607,12 +607,13 @@ func findStackEventsForOperation(ctx context.Context, conn *cloudformation.Clien
 			return nil, err
 		}
 
-		for _, v := range page.StackEvents {
+		for i := range page.StackEvents {
+			v := &page.StackEvents[i]
 			if aws.ToString(v.ClientRequestToken) != requestToken {
 				continue
 			}
 
-			if filter(&v) {
+			if filter(v) {
 				output = append(output, v)
 			}
 		}
@@ -621,7 +622,7 @@ func findStackEventsForOperation(ctx context.Context, conn *cloudformation.Clien
 	return output, nil
 }
 
-func getStackDeletionEvents(ctx context.Context, conn *cloudformation.Client, name, requestToken string) []awstypes.StackEvent {
+func getStackDeletionEvents(ctx context.Context, conn *cloudformation.Client, name, requestToken string) []*awstypes.StackEvent {
 	events, err := findStackEventsForOperation(ctx, conn, name, requestToken, tfslices.PredicateOr(isFailedEvent, isStackDeletionEvent))
 
 	if err != nil {
@@ -631,7 +632,7 @@ func getStackDeletionEvents(ctx context.Context, conn *cloudformation.Client, na
 	return events
 }
 
-func getStackRollbackEvents(ctx context.Context, conn *cloudformation.Client, name, requestToken string) []awstypes.StackEvent {
+func getStackRollbackEvents(ctx context.Context, conn *cloudformation.Client, name, requestToken string) []*awstypes.StackEvent {
 	events, err := findStackEventsForOperation(ctx, conn, name, requestToken, tfslices.PredicateOr(isFailedEvent, isRollbackEvent))
 
 	if err != nil {
@@ -641,7 +642,7 @@ func getStackRollbackEvents(ctx context.Context, conn *cloudformation.Client, na
 	return events
 }
 
-func getStackFailureEvents(ctx context.Context, conn *cloudformation.Client, name, requestToken string) []awstypes.StackEvent {
+func getStackFailureEvents(ctx context.Context, conn *cloudformation.Client, name, requestToken string) []*awstypes.StackEvent {
 	events, err := findStackEventsForOperation(ctx, conn, name, requestToken, isFailedEvent)
 
 	if err != nil {
@@ -665,8 +666,8 @@ func isStackDeletionEvent(event *awstypes.StackEvent) bool {
 		event.ResourceStatusReason != nil
 }
 
-func stackEventsError(events []awstypes.StackEvent) error {
-	return errors.Join(tfslices.ApplyToAll(events, func(event awstypes.StackEvent) error { return errors.New(aws.ToString(event.ResourceStatusReason)) })...)
+func stackEventsError(events []*awstypes.StackEvent) error {
+	return errors.Join(tfslices.ApplyToAll(events, func(event *awstypes.StackEvent) error { return errors.New(aws.ToString(event.ResourceStatusReason)) })...)
 }
 
 func stackHasActualChanges(ctx context.Context, d *schema.ResourceDiff, meta any) bool {

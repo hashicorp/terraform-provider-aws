@@ -113,10 +113,7 @@ func sweepConfigRules(region string) error {
 	input := &configservice.DescribeConfigRulesInput{}
 	sweepResources := make([]sweep.Sweepable, 0)
 
-	pages := configservice.NewDescribeConfigRulesPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listConfigRules(ctx, conn, input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping ConfigService Config Rule sweep for %s: %s", region, err)
 			return nil
@@ -126,20 +123,18 @@ func sweepConfigRules(region string) error {
 			return fmt.Errorf("error listing ConfigService Config Rules (%s): %w", region, err)
 		}
 
-		for _, v := range page.ConfigRules {
-			name := aws.ToString(v.ConfigRuleName)
+		name := aws.ToString(v.ConfigRuleName)
 
-			if createdBy := aws.ToString(v.CreatedBy); createdBy != "" {
-				log.Printf("[INFO] Skipping ConfigService Config Rule %s: CreatedBy=%s", name, createdBy)
-				continue
-			}
-
-			r := resourceConfigRule()
-			d := r.Data(nil)
-			d.SetId(name)
-
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
+		if createdBy := aws.ToString(v.CreatedBy); createdBy != "" {
+			log.Printf("[INFO] Skipping ConfigService Config Rule %s: CreatedBy=%s", name, createdBy)
+			continue
 		}
+
+		r := resourceConfigRule()
+		d := r.Data(nil)
+		d.SetId(name)
+
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	err = sweep.SweepOrchestrator(ctx, sweepResources)
@@ -270,10 +265,10 @@ func sweepConformancePacks(region string) error {
 			return fmt.Errorf("error listing ConfigService Conformance Packs (%s): %w", region, err)
 		}
 
-		for _, v := range page.ConformancePackDetails {
+		for i := range page.ConformancePackDetails {
 			r := resourceConformancePack()
 			d := r.Data(nil)
-			d.SetId(aws.ToString(v.ConformancePackName))
+			d.SetId(aws.ToString(page.ConformancePackDetails[i].ConformancePackName))
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
@@ -351,7 +346,8 @@ func sweepRemediationConfigurations(region string) error {
 			break
 		}
 
-		for _, v := range page.ConfigRules {
+		for i := range page.ConfigRules {
+			v := &page.ConfigRules[i]
 			name := aws.ToString(v.ConfigRuleName)
 
 			if createdBy := aws.ToString(v.CreatedBy); createdBy != "" {

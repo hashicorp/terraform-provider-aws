@@ -55,7 +55,7 @@ func (l *listResourceMetricAlarm) List(ctx context.Context, request list.ListReq
 			rd.SetId(name)
 
 			tflog.Info(ctx, "Reading CloudWatch Metric Alarm")
-			if err := resourceMetricAlarmFlatten(ctx, rd, &item); err != nil {
+			if err := resourceMetricAlarmFlatten(ctx, rd, item); err != nil {
 				tflog.Error(ctx, "Reading CloudWatch Metric Alarm", map[string]any{
 					"error": err.Error(),
 				})
@@ -77,18 +77,18 @@ func (l *listResourceMetricAlarm) List(ctx context.Context, request list.ListReq
 	}
 }
 
-func listMetricAlarms(ctx context.Context, conn *cloudwatch.Client, input *cloudwatch.DescribeAlarmsInput) iter.Seq2[awstypes.MetricAlarm, error] {
-	return func(yield func(awstypes.MetricAlarm, error) bool) {
+func listMetricAlarms(ctx context.Context, conn *cloudwatch.Client, input *cloudwatch.DescribeAlarmsInput) iter.Seq2[*awstypes.MetricAlarm, error] {
+	return func(yield func(*awstypes.MetricAlarm, error) bool) {
 		pages := cloudwatch.NewDescribeAlarmsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(inttypes.Zero[awstypes.MetricAlarm](), fmt.Errorf("listing CloudWatch Metric Alarms: %w", err))
+				yield(nil, fmt.Errorf("listing CloudWatch Metric Alarms: %w", err))
 				return
 			}
 
-			for _, item := range page.MetricAlarms {
-				if !yield(item, nil) {
+			for i := range page.MetricAlarms {
+				if !yield(&page.MetricAlarms[i], nil) {
 					return
 				}
 			}
