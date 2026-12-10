@@ -402,10 +402,7 @@ func resourceEntityRecognizerDelete(ctx context.Context, d *schema.ResourceData,
 
 	log.Printf("[INFO] Stopping Comprehend Entity Recognizer (%s)", d.Id())
 
-	input := comprehend.StopTrainingEntityRecognizerInput{
-		EntityRecognizerArn: aws.String(d.Id()),
-	}
-	_, err := conn.StopTrainingEntityRecognizer(ctx, &input)
+	err := stopTrainingEntityRecognizer(ctx, conn, d.Id(), d.Timeout(schema.TimeoutDelete))
 	if err != nil {
 		if errs.IsA[*types.ResourceNotFoundException](err) {
 			return diags
@@ -437,10 +434,7 @@ func resourceEntityRecognizerDelete(ctx context.Context, d *schema.ResourceData,
 	var g tfsync.Group
 	for _, v := range versions {
 		g.Go(ctx, func(ctx context.Context) error {
-			input := comprehend.DeleteEntityRecognizerInput{
-				EntityRecognizerArn: v.EntityRecognizerArn,
-			}
-			_, err = conn.DeleteEntityRecognizer(ctx, &input)
+			err := deleteEntityRecognizer(ctx, conn, aws.ToString(v.EntityRecognizerArn), d.Timeout(schema.TimeoutDelete))
 			if err != nil {
 				if !errs.IsA[*types.ResourceNotFoundException](err) {
 					return fmt.Errorf("deleting version (%s): %w", aws.ToString(v.VersionName), err)
@@ -466,14 +460,14 @@ func resourceEntityRecognizerDelete(ctx context.Context, d *schema.ResourceData,
 					networkInterfaceID := aws.ToString(v.NetworkInterfaceId)
 
 					if v.Attachment != nil {
-						err = tfec2.DetachNetworkInterface(ctx, ec2Conn, networkInterfaceID, aws.ToString(v.Attachment.AttachmentId), d.Timeout(schema.TimeoutDelete))
+						err := tfec2.DetachNetworkInterface(ctx, ec2Conn, networkInterfaceID, aws.ToString(v.Attachment.AttachmentId), d.Timeout(schema.TimeoutDelete))
 
 						if err != nil {
 							return fmt.Errorf("detaching ENI (%s): %w", networkInterfaceID, err)
 						}
 					}
 
-					err = tfec2.DeleteNetworkInterface(ctx, ec2Conn, networkInterfaceID)
+					err := tfec2.DeleteNetworkInterface(ctx, ec2Conn, networkInterfaceID)
 					if err != nil {
 						return fmt.Errorf("deleting ENI (%s): %w", networkInterfaceID, err)
 					}
@@ -978,4 +972,30 @@ func createEntityRecognizer(ctx context.Context, conn *comprehend.Client, input 
 		return err
 	})
 	return output, err
+}
+
+var stopTrainingEntityRecognizerRateLimiters tfsync.Map[string, *rate.Limiter]
+
+func stopTrainingEntityRecognizer(ctx context.Context, conn *comprehend.Client, id string, timeout time.Duration) error {
+	limiter, _ := stopTrainingEntityRecognizerRateLimiters.LoadOrStore(conn.Options().Region, rate.NewLimiter(rate.Every(time.Second), 1))
+	input := comprehend.StopTrainingEntityRecognizerInput{
+		EntityRecognizerArn: aws.String(id),
+	}
+	return retryRateLimitedOperation(ctx, conn, timeout, limiter, func(ctx context.Context, optFn func(*comprehend.Options)) error {
+		_, err := conn.StopTrainingEntityRecognizer(ctx, &input, optFn)
+		return err
+	})
+}
+
+var deleteEntityRecognizerRateLimiters tfsync.Map[string, *rate.Limiter]
+
+func deleteEntityRecognizer(ctx context.Context, conn *comprehend.Client, id string, timeout time.Duration) error {
+	limiter, _ := deleteEntityRecognizerRateLimiters.LoadOrStore(conn.Options().Region, rate.NewLimiter(rate.Every(time.Second), 1))
+	input := comprehend.DeleteEntityRecognizerInput{
+		EntityRecognizerArn: aws.String(id),
+	}
+	return retryRateLimitedOperation(ctx, conn, timeout, limiter, func(ctx context.Context, optFn func(*comprehend.Options)) error {
+		_, err := conn.DeleteEntityRecognizer(ctx, &input, optFn)
+		return err
+	})
 }
