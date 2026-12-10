@@ -79,6 +79,41 @@ func TestAccElastiCacheReplicationGroupDataSource_clusterMode(t *testing.T) {
 					resource.TestCheckResourceAttrPair(dataSourceName, "replicas_per_node_group", resourceName, "replicas_per_node_group"),
 					resource.TestCheckResourceAttrPair(dataSourceName, names.AttrDescription, resourceName, names.AttrDescription),
 					resource.TestCheckResourceAttrPair(dataSourceName, "replication_group_id", resourceName, "replication_group_id"),
+					// A group without durability reports the absent API fields as "disabled".
+					resource.TestCheckResourceAttr(dataSourceName, "durability", string(awstypes.DurabilityDisabled)),
+					resource.TestCheckResourceAttr(dataSourceName, "effective_durability", string(awstypes.EffectiveDurabilityDisabled)),
+				),
+			},
+		},
+	})
+}
+
+func TestAccElastiCacheReplicationGroupDataSource_durability(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_elasticache_replication_group.test"
+	dataSourceName := "data.aws_elasticache_replication_group.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.ElastiCacheEndpointID)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ElastiCacheServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckReplicationGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccReplicationGroupDataSourceConfig_durability(rName, string(awstypes.DurabilitySync)),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttrPair(dataSourceName, "durability", resourceName, "durability"),
+					resource.TestCheckResourceAttrPair(dataSourceName, "effective_durability", resourceName, "effective_durability"),
+					resource.TestCheckResourceAttr(dataSourceName, "durability", string(awstypes.DurabilitySync)),
+					resource.TestCheckResourceAttr(dataSourceName, "effective_durability", string(awstypes.EffectiveDurabilitySync)),
 				),
 			},
 		},
@@ -178,6 +213,17 @@ data "aws_elasticache_replication_group" "test" {
   replication_group_id = aws_elasticache_replication_group.test.replication_group_id
 }
 `, rName)
+}
+
+func testAccReplicationGroupDataSourceConfig_durability(rName, durability string) string {
+	return acctest.ConfigCompose(
+		testAccReplicationGroupConfig_Valkey_durability(rName, durability),
+		`
+data "aws_elasticache_replication_group" "test" {
+  replication_group_id = aws_elasticache_replication_group.test.replication_group_id
+}
+`,
+	)
 }
 
 func testAccReplicationGroupDataSourceConfig_multiAZ(rName string) string {
