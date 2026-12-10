@@ -1720,9 +1720,11 @@ func TestAccECSTaskDefinition_containerDefinitionGPUSharing(t *testing.T) {
 				),
 			},
 			{
-				ResourceName:      resourceName,
-				ImportState:       true,
-				ImportStateVerify: true,
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateIdFunc:       acctest.AttrImportStateIdFunc(resourceName, names.AttrARN),
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{names.AttrSkipDestroy, "track_latest"},
 			},
 			{
 				Config: testAccTaskDefinitionConfig_containerDefinitionGPUSharing(rName, 2048, 25),
