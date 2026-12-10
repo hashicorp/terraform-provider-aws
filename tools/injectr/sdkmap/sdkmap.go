@@ -29,7 +29,7 @@ import (
 	"go/parser"
 	"go/token"
 	"go/types"
-	"log"
+	"log/slog"
 	"maps"
 	"os"
 	"path"
@@ -66,16 +66,22 @@ var (
 
 // Generate returns every resource and data source in the service packages under root, with the AWS
 // SDK calls their functions make.
-func Generate(root string) (*model.Map, error) {
+func Generate(root string, logger *slog.Logger) (*model.Map, error) {
 	start := time.Now()
-	a, err := load(root)
+	a, err := load(root, logger)
 	if err != nil {
 		return nil, err
 	}
 
 	m := a.mapPackages(a.servicePackages())
-	fmt.Printf("#### Found %d resources and %d data sources in %d service packages (%s)\n",
-		len(m.Resources), len(m.DataSources), len(a.services), time.Since(start).Round(time.Millisecond))
+	if a.locationErr != nil {
+		return nil, a.locationErr
+	}
+	logger.Debug("SDK operation mapping summary",
+		"resources", len(m.Resources),
+		"data_sources", len(m.DataSources),
+		"service_packages", len(a.services),
+		"duration", time.Since(start).Round(time.Millisecond))
 
 	return &m, nil
 }
@@ -98,6 +104,9 @@ func (a *analyzer) mapPackages(pkgs []*servicePackage) model.Map {
 
 // analyzer holds the parsed source shared by every resource.
 type analyzer struct {
+	logger *slog.Logger
+	// locationErr records failures to make source paths relative to root.
+	locationErr error
 	// root is the path to the root of the repository, which locations are relative to.
 	root string
 
@@ -144,9 +153,10 @@ type servicePackage struct {
 }
 
 // load parses conns.AWSClient and every service package under root.
-func load(root string) (*analyzer, error) {
+func load(root string, logger *slog.Logger) (*analyzer, error) {
 	a := &analyzer{
 		root:          root,
+		logger:        logger,
 		fset:          token.NewFileSet(),
 		imports:       make(map[*token.File]map[string]string),
 		clientMethods: make(map[string]string),
@@ -377,20 +387,20 @@ func (a *analyzer) findFactories(pkg *servicePackage, annotation string) []model
 				if typ := a.returnedType(pkg, fn); pkg.fieldTypes[typ] != nil {
 					a.addMethodRefs(pkg, &r, typ, annotation)
 				} else {
-					log.Printf("%s: %s does not return a struct type declared in its package", r.Location, r.Expr)
+					a.logger.Warn("Factory does not return a struct type declared in its package", "location", r.Location, "factory", r.Expr)
 				}
 			} else if lit := returnedResource(fn); lit != nil {
 				a.addFuncRefs(pkg, &r, lit, a.factoryVarTypes(pkg, fn))
 			} else {
-				log.Printf("%s: %s does not return a schema.Resource literal", r.Location, r.Expr)
+				a.logger.Warn("Factory does not return a schema.Resource literal", "location", r.Location, "factory", r.Expr)
 			}
 			if !hasSDKCalls(&r) {
-				log.Printf("%s: no AWS SDK calls found for %s", r.Location, r.Expr)
+				a.logger.Warn("No AWS SDK calls found", "location", r.Location, "factory", r.Expr)
 			}
 			if tagged {
 				r.Tags = a.newResourceTags(pkg, tagsResourceType, annotation)
 			}
-			logWarnings(&r)
+			a.logWarnings(&r)
 
 			// A factory function can be registered under several type names.
 			for _, typeName := range typeNames {
@@ -566,10 +576,10 @@ func hasSDKCalls(r *model.Resource) bool {
 }
 
 // logWarnings logs the Warnings of each of a resource's top-level function references.
-func logWarnings(r *model.Resource) {
+func (a *analyzer) logWarnings(r *model.Resource) {
 	for _, ref := range r.FuncRefs() {
 		for _, warning := range ref.Warnings {
-			log.Printf("%s: %s: %s", r.Location, ref.Expr, warning)
+			a.logger.Warn("SDK analysis: "+warning, "location", r.Location, "function", ref.Expr)
 		}
 	}
 }
@@ -656,7 +666,10 @@ func (a *analyzer) location(node ast.Node) string {
 	pos := a.fset.Position(node.Pos())
 	rel, err := filepath.Rel(a.root, pos.Filename)
 	if err != nil {
-		log.Fatal(err)
+		if a.locationErr == nil {
+			a.locationErr = fmt.Errorf("locating %s: %w", pos.Filename, err)
+		}
+		return ""
 	}
 	return fmt.Sprintf("%s:%d", filepath.ToSlash(rel), pos.Line)
 }

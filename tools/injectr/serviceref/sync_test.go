@@ -6,7 +6,9 @@ package serviceref
 import (
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
+	"log/slog"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -18,6 +20,8 @@ import (
 	"testing"
 	"time"
 )
+
+var testLogger = slog.New(slog.NewTextHandler(io.Discard, nil))
 
 // useServer starts an HTTPS test server serving responses, keyed by path, and
 // points httpClient at it for the rest of the test. "HOST" in a response body
@@ -113,7 +117,7 @@ func TestGetServiceRefTraversal(t *testing.T) {
 	root := t.TempDir()
 	dir := filepath.Join(root, "service-data")
 
-	if err := GetServiceRef(ServiceURL{Service: "../escape", URL: "https://example.com/escape.json"}, dir); err == nil {
+	if err := GetServiceRef(ServiceURL{Service: "../escape", URL: "https://example.com/escape.json"}, dir, testLogger); err == nil {
 		t.Fatal("expected error")
 	}
 	if entries, _ := os.ReadDir(root); len(entries) != 0 {
@@ -318,7 +322,7 @@ func TestSyncServiceRefs(t *testing.T) {
 				writeFile(t, indexPath, strings.ReplaceAll(tc.index, "HOST", host))
 			}
 
-			err := syncServiceRefs(srv.URL+"/index", dir, indexPath)
+			err := syncServiceRefs(srv.URL+"/index", dir, indexPath, testLogger)
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("err = %v, wantErr %t", err, tc.wantErr)
 			}
