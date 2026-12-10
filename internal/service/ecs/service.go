@@ -2158,6 +2158,18 @@ func retryServiceCreate(ctx context.Context, conn *ecs.Client, input *ecs.Create
 				return true, err
 			}
 
+			if errs.IsAErrorMessageContains[*awstypes.InvalidParameterException](err, "ECS was unable to assume the configured ECS Infrastructure Role") {
+				return true, err
+			}
+
+			if errs.IsAErrorMessageContains[*awstypes.InvalidParameterException](err, "/ECSTaskVolumesForEBS is not authorized to perform") {
+				return true, err
+			}
+
+			if errs.IsAErrorMessageContains[*awstypes.InvalidParameterException](err, "AWS was not able to validate the provided access credentials") {
+				return true, err
+			}
+
 			return false, err
 		},
 	)
