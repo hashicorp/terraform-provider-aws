@@ -76,10 +76,7 @@ func sweepRestAPIs(region string) error {
 	conn := client.APIGatewayClient(ctx)
 	sweepResources := make([]sweep.Sweepable, 0)
 
-	pages := apigateway.NewGetRestApisPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listRestAPIs(ctx, conn, &input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping API Gateway REST API sweep for %s: %s", region, err)
 			return nil
@@ -89,13 +86,11 @@ func sweepRestAPIs(region string) error {
 			return fmt.Errorf("error listing API Gateway REST APIs (%s): %w", region, err)
 		}
 
-		for _, v := range page.Items {
-			r := resourceRestAPI()
-			d := r.Data(nil)
-			d.SetId(aws.ToString(v.Id))
+		r := resourceRestAPI()
+		d := r.Data(nil)
+		d.SetId(aws.ToString(v.Id))
 
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
-		}
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	err = sweep.SweepOrchestrator(ctx, sweepResources)
@@ -302,7 +297,8 @@ func sweepDomainNames(region string) error {
 			return fmt.Errorf("error listing API Gateway Domain Names (%s): %w", region, err)
 		}
 
-		for _, v := range page.Items {
+		for i := range page.Items {
+			v := &page.Items[i]
 			r := resourceDomainName()
 			d := r.Data(nil)
 			d.SetId(domainNameCreateResourceID(aws.ToString(v.DomainName), aws.ToString(v.DomainNameId)))

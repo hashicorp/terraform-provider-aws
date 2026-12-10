@@ -732,7 +732,8 @@ func expandScalingInstructions(vScalingInstructions *schema.Set) []awstypes.Scal
 func flattenScalingInstructions(scalingInstructions []awstypes.ScalingInstruction) []any {
 	vScalingInstructions := []any{}
 
-	for _, scalingInstruction := range scalingInstructions {
+	for i := range scalingInstructions {
+		scalingInstruction := &scalingInstructions[i]
 		mScalingInstruction := map[string]any{
 			"disable_dynamic_scaling":                  aws.ToBool(scalingInstruction.DisableDynamicScaling),
 			names.AttrMaxCapacity:                      int(aws.ToInt32(scalingInstruction.MaxCapacity)),
