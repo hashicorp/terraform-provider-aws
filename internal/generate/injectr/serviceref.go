@@ -1,11 +1,10 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-// Package serviceref downloads and parses the AWS Service Reference: the API
-// operations of each AWS service and the IAM actions each requires.
-package serviceref
+package injectr
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,15 +15,128 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 	"sync"
 	"time"
 
-	"github.com/hashicorp/terraform-provider-aws/tools/injectr/internal/atomicfile"
+	"github.com/YakDriver/regexache"
 )
 
+// ServiceRef is the parsed service reference for a single AWS service. Only
+// the API operations, and the IAM actions each requires, are decoded.
+type ServiceRef struct {
+	Name       string      `json:"Name"` // IAM service prefix, e.g. "s3"
+	Version    string      `json:"Version"`
+	Operations []Operation `json:"Operations"`
+}
+
+// Operation is an API operation, named as in the AWS SDKs (e.g.
+// "PutBucketTagging"), and the IAM actions required to call it.
+type Operation struct {
+	Name              string             `json:"Name"`
+	AuthorizedActions []AuthorizedAction `json:"AuthorizedActions"`
+	SDK               []SDKMethod        `json:"SDK"`
+}
+
+// AuthorizedAction is an IAM action required by an operation. Service may
+// differ from the operation's own service.
+type AuthorizedAction struct {
+	Name    string `json:"Name"`
+	Service string `json:"Service"`
+	// Context holds extra constraints on the action, e.g. the services a role
+	// may be passed to under "iam:PassedToService".
+	Context map[string][]string `json:"Context"`
+}
+
+// IAMAction returns the action in IAM policy form, e.g. "s3:GetObject".
+func (a AuthorizedAction) IAMAction() string {
+	return a.Service + ":" + a.Name
+}
+
+// SDKMethod is an SDK client method implementing an operation, e.g. Boto3's
+// "elbv2" client's "create_load_balancer".
+type SDKMethod struct {
+	Name    string `json:"Name"`
+	Method  string `json:"Method"`
+	Package string `json:"Package"`
+}
+
+// ServiceRefs maps an IAM service prefix (e.g. "s3") to its service reference.
+type ServiceRefs map[string]*ServiceRef
+
+// LoadServiceRef parses a service reference file written by GetServiceRef.
+func LoadServiceRef(path string) (*ServiceRef, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+
+	ref, err := parseServiceRef(b)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+
+	return ref, nil
+}
+
+// parseServiceRef decodes a service reference, which must name its service.
+func parseServiceRef(b []byte) (*ServiceRef, error) {
+	var ref ServiceRef
+	if err := json.Unmarshal(b, &ref); err != nil {
+		return nil, err
+	}
+	if ref.Name == "" {
+		return nil, errors.New("missing service name")
+	}
+
+	return &ref, nil
+}
+
+// LoadServiceRefs parses every <service>.json file in dir concurrently. Files
+// that fail to parse are skipped and reported in the returned error.
+func LoadServiceRefs(dir string) (ServiceRefs, error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
+	}
+
+	var (
+		wg   sync.WaitGroup
+		mu   sync.Mutex
+		refs = make(ServiceRefs, len(entries))
+		errs []error
+	)
+	for _, e := range entries {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") {
+			continue
+		}
+		wg.Go(func() {
+			ref, err := LoadServiceRef(filepath.Join(dir, e.Name()))
+
+			mu.Lock()
+			defer mu.Unlock()
+			if err != nil {
+				errs = append(errs, err)
+				return
+			}
+			if _, ok := refs[ref.Name]; ok {
+				errs = append(errs, fmt.Errorf("%s: duplicate service %q", e.Name(), ref.Name))
+				return
+			}
+			refs[ref.Name] = ref
+		})
+	}
+	wg.Wait()
+
+	// Files finish in any order; sort so the reported errors are stable.
+	slices.SortFunc(errs, func(a, b error) int { return cmp.Compare(a.Error(), b.Error()) })
+
+	return refs, errors.Join(errs...)
+}
+
+// serviceRefURL lists the AWS Service Reference files: the API operations of
+// each AWS service and the IAM actions each requires.
 const serviceRefURL = "https://servicereference.us-east-1.amazonaws.com/"
 
 var (
@@ -34,7 +146,7 @@ var (
 
 	// serviceNameRegexp matches service names that are safe to use as file
 	// names: no path separators and no "." or ".." components.
-	serviceNameRegexp = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
+	serviceNameRegexp = regexache.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 )
 
 type ServiceURL struct {
@@ -55,7 +167,7 @@ func syncServiceRefs(indexURL, dir, indexPath string, logger *slog.Logger) error
 	cache := LoadCache(dir, indexPath)
 	logger.Debug("Loaded cached services", "count", len(cache))
 
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o755); err != nil { //nolint:mnd // directory permissions
 		return err
 	}
 
@@ -192,7 +304,7 @@ func WriteServiceIndex(urls []ServiceURL, path string) error {
 		return err
 	}
 
-	return atomicfile.Write(path, b)
+	return writeFileAtomic(path, b)
 }
 
 // LoadServiceIndex reads a file written by WriteServiceIndex. The returned map
@@ -232,7 +344,7 @@ func GetServiceRef(su ServiceURL, dir string, logger *slog.Logger) error {
 	}
 
 	path := filepath.Join(dir, su.Service+".json")
-	if err := atomicfile.Write(path, b); err != nil {
+	if err := writeFileAtomic(path, b); err != nil {
 		return fmt.Errorf("%s: %w", su.Service, err)
 	}
 	logger.Debug("Saved service reference", "path", path)

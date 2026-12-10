@@ -1,12 +1,11 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package docs
+package injectr
 
 import (
 	"bytes"
 	"errors"
-	"flag"
 	"io"
 	"io/fs"
 	"log/slog"
@@ -15,26 +14,19 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
-
-	"github.com/hashicorp/terraform-provider-aws/tools/injectr/model"
 )
 
-var update = flag.Bool("update", false, "update the golden directories in "+goldenDir)
-var testLogger = slog.New(slog.NewTextHandler(io.Discard, nil))
-
 const (
-	testPermissionsMapFile = "../permissions/testdata/permissions_map.json"
-
 	// A repository root per test case, before and after insertion.
-	inputDir  = "testdata/input"
-	goldenDir = "testdata/golden"
+	inputDir  = "testdata/docs/input"
+	goldenDir = "testdata/docs/golden"
 
 	resourceBucket   = "website/docs/r/test_bucket.html.markdown"
 	dataSourceBucket = "website/docs/d/test_bucket.html.markdown"
 	partition        = "website/docs/d/test_partition.html.markdown"
 )
 
-// TestInsertIAMPermissions inserts into a copy of testdata/input/<case> and
+// TestInsertIAMPermissions inserts into a copy of testdata/docs/input/<case> and
 // compares it with testdata/golden/<case>. A missing directory is empty.
 func TestInsertIAMPermissions(t *testing.T) {
 	t.Parallel()
@@ -265,10 +257,10 @@ type errorWriter struct{ err error }
 
 func (w errorWriter) Write([]byte) (int, error) { return 0, w.err }
 
-func loadTestPermissionsMap(t *testing.T) *model.Map {
+func loadTestPermissionsMap(t *testing.T) *PermissionsMap {
 	t.Helper()
 
-	m, err := model.Load(testPermissionsMapFile)
+	m, err := LoadPermissionsMap(testPermissionsMapFile)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -311,15 +303,4 @@ func readTree(t *testing.T, dir string) map[string]string {
 		t.Fatal(err)
 	}
 	return files
-}
-
-func writeFile(t *testing.T, path, content string) {
-	t.Helper()
-
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
-		t.Fatal(err)
-	}
 }

@@ -1,9 +1,9 @@
 <!-- Copyright IBM Corp. 2014, 2026 -->
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 
-# sdkmap invariants fixture
+# MapSDKCalls invariants fixture
 
-A second miniature provider root for `sdkmap` tests. **Its service packages don't represent real provider code.** They hold edge cases absent from `internal/service`, so that `sdkmap`'s edge cases and error paths stay covered by golden files. Cases that occur in the provider belong in the [mock fixture](../README.md).
+A second miniature provider root for `MapSDKCalls` tests. **Its service packages don't represent real provider code.** They hold edge cases absent from `internal/service`, so that `MapSDKCalls`'s edge cases and error paths stay covered by golden files. Cases that occur in the provider belong in the [mock fixture](../README.md).
 
 Like the mocks, these packages need not compile. They are `gofmt`-clean, so annotation variants that `gofmt` rewrites are excluded. All use the `invariants` SDK client.
 
@@ -20,8 +20,8 @@ Like the mocks, these packages need not compile. They are `gofmt`-clean, so anno
 
 ## Golden files
 
-`golden/<package>.json` is each package's expected output. Regenerate from `tools/injectr` and review the diff:
+`golden/<package>.json` is each package's expected output. Regenerate from the repository root and review the diff:
 
 ```bash
-go test ./sdkmap -run TestMapPackages -update
+go test ./internal/generate/injectr -run TestMapPackages -update
 ```

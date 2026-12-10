@@ -1,34 +1,26 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package sdkmap
+package injectr
 
 import (
-	"flag"
-	"io"
-	"log/slog"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/hashicorp/terraform-provider-aws/tools/injectr/model"
 )
 
 // Fixture roots shaped like the provider repository. See their README files.
 const (
-	testdataRoot   = "testdata"
-	invariantsRoot = "testdata/invariants"
+	mocksRoot      = "testdata/sdkmap"
+	invariantsRoot = "testdata/sdkmap/invariants"
 )
-
-var update = flag.Bool("update", false, "update the golden files in each fixture root's golden directory")
-var testLogger = slog.New(slog.NewTextHandler(io.Discard, nil))
 
 func TestLoadInvalidRoot(t *testing.T) {
 	t.Parallel()
 
-	root := filepath.Join(testdataRoot, "nonexistent")
+	root := filepath.Join(mocksRoot, "nonexistent")
 
 	if _, err := load(root, testLogger); err == nil {
 		t.Errorf("load(%q) succeeded, want error", root)
@@ -42,7 +34,7 @@ func TestMapPackages(t *testing.T) {
 	t.Run("mocks", func(t *testing.T) {
 		t.Parallel()
 
-		testMapPackages(t, testdataRoot, map[string]string{
+		testMapPackages(t, mocksRoot, map[string]string{
 			"build constraints":          "mockbuildconstraints",
 			"package exporting a finder": "mockcrossservice",
 			"CRUD":                       "mockcrud",
@@ -126,10 +118,10 @@ func testMapPackages(t *testing.T, root string, testCases map[string]string) {
 			}
 
 			// Order isn't asserted.
-			slices.SortFunc(m.Resources, func(x, y model.Resource) int {
+			slices.SortFunc(m.Resources, func(x, y Resource) int {
 				return strings.Compare(x.ResourceType, y.ResourceType)
 			})
-			slices.SortFunc(m.DataSources, func(x, y model.DataSource) int {
+			slices.SortFunc(m.DataSources, func(x, y DataSource) int {
 				return strings.Compare(x.DataSourceType, y.DataSourceType)
 			})
 			got, err := m.Encode()

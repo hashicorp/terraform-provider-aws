@@ -10,10 +10,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/hashicorp/terraform-provider-aws/tools/injectr/docs"
-	"github.com/hashicorp/terraform-provider-aws/tools/injectr/permissions"
-	"github.com/hashicorp/terraform-provider-aws/tools/injectr/sdkmap"
-	"github.com/hashicorp/terraform-provider-aws/tools/injectr/serviceref"
+	"github.com/hashicorp/terraform-provider-aws/internal/generate/injectr"
 )
 
 func main() {
@@ -24,33 +21,34 @@ func main() {
 	skipSync := flag.Bool("skip-sync", false, "use the existing service reference files without checking for updates")
 	verbose := flag.Bool("verbose", false, "show warnings, progress, statistics, and individual documentation changes")
 
-	var insert docs.InsertOptions
+	var insert injectr.InsertOptions
 	flag.Var((*stringList)(&insert.Files), "file", "comma-separated documentation files, relative to -root, to add IAM permissions to")
 	flag.Var((*stringList)(&insert.Services), "service", "comma-separated service packages to add IAM permissions to, e.g. s3,sqs")
 	flag.BoolVar(&insert.All, "all", false, "add IAM permissions to the documentation of every resource and data source")
 	flag.BoolVar(&insert.DryRun, "dry-run", false, "report documentation changes without writing them")
 	flag.Parse()
 	insert.Root = *root
+
 	logger := newLogger(os.Stderr, *verbose)
 	slog.SetDefault(logger)
 
-	m, err := sdkmap.Generate(*root, logger)
+	m, err := injectr.MapSDKCalls(*root, logger)
 	if err != nil {
 		logAndExit(err)
 	}
 
 	if !*skipSync {
-		if err := serviceref.SyncServiceRefs(*serviceRefDir, *serviceRefIndexFile, logger); err != nil {
+		if err := injectr.SyncServiceRefs(*serviceRefDir, *serviceRefIndexFile, logger); err != nil {
 			logAndExit(err)
 		}
 	}
 
-	if err := permissions.GeneratePermissionsMap(*serviceRefDir, m, *permissionsFile, logger); err != nil {
+	if err := injectr.GeneratePermissionsMap(*serviceRefDir, m, *permissionsFile, logger); err != nil {
 		logAndExit(err)
 	}
 
 	if insert.Enabled() || insert.DryRun {
-		if err := docs.InsertIAMPermissions(m, insert, logger, os.Stdout); err != nil {
+		if err := injectr.InsertIAMPermissions(m, insert, logger, os.Stdout); err != nil {
 			logAndExit(err)
 		}
 	}
