@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-02T00:00:00.000000-00:00
+custom:
+  Body: 'Fix `InvalidParameterException: Volume configuration provided but no matching configuredAtLaunch volume found in task definition` errors when updating the task definition of a service whose previous task definition included a volume configuration not managed by the resource, such as an S3 Files volume'
+  Impact: resource/aws_ecs_service
+  PullRequest: "51536"
