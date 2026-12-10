@@ -7,24 +7,28 @@ package odb
 
 import (
 	"context"
+	"errors"
+	"fmt"
 
+	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/odb"
 	odbtypes "github.com/aws/aws-sdk-go-v2/service/odb/types"
+	"github.com/aws/smithy-go"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/create"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
+	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 // @FrameworkDataSource("aws_odb_network", name="Network")
-// @Tags(identifierAttribute="arn")
-// @Testing(tagsTest=false)
 func newDataSourceNetwork(context.Context) (datasource.DataSourceWithConfigure, error) {
 	return &dataSourceNetwork{}, nil
 }
@@ -161,7 +165,45 @@ func (d *dataSourceNetwork) Read(ctx context.Context, req datasource.ReadRequest
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	// Transparent tagging always writes a map. An unavailable shared-network tag set
+	// must remain distinguishable from a successful lookup with no visible tags.
+	data.Tags = tftags.FlattenStringValueMap(ctx, nil)
+	if networkARN := data.OdbNetworkArn.ValueString(); networkARN != "" {
+		tags, err := listTags(ctx, conn, networkARN)
+		shared := isSharedNetworkARN(networkARN, d.Meta().AccountID(ctx))
+		switch {
+		case err == nil:
+			visible := tags.IgnoreSystem(names.ODB).IgnoreConfig(d.Meta().IgnoreTagsConfig(ctx))
+			data.Tags = tftags.FlattenStringValueMap(ctx, visible.Map())
+		case shared && sharedNetworkTagsUnavailable(err):
+			data.Tags = tftags.NewMapValueNull()
+			resp.Diagnostics.AddWarning("Shared ODB network tags unavailable", fmt.Sprintf("AWS could not read tags for %s using odb:ListTagsForResource. The tags attribute is null.", networkARN))
+		case !shared && errs.IsUnsupportedOperationInPartitionError(d.Meta().Partition(ctx), err):
+			// Preserve the existing empty map for partitions without tagging support.
+		default:
+			resp.Diagnostics.AddError(fmt.Sprintf("listing tags for Oracle Database@AWS Network (%s)", networkARN), err.Error())
+			return
+		}
+	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+}
+
+func isSharedNetworkARN(networkARN, callerAccountID string) bool {
+	owner, err := arn.Parse(networkARN)
+	return err == nil && owner.Service == names.ODB && inttypes.IsAWSAccountID(owner.AccountID) &&
+		inttypes.IsAWSAccountID(callerAccountID) && owner.AccountID != callerAccountID
+}
+
+func sharedNetworkTagsUnavailable(err error) bool {
+	apiErr, ok := errors.AsType[smithy.APIError](err)
+	if !ok {
+		return false
+	}
+
+	// ListTagsForResource can reject the owner's ARN even when GetOdbNetwork
+	// returned that ARN to the consumer.
+	return apiErr.ErrorCode() == "AccessDeniedException" ||
+		(apiErr.ErrorCode() == "ValidationException" && apiErr.ErrorMessage() == "The provided resource ARN is invalid.")
 }
 
 type odbNetworkDataSourceModel struct {
