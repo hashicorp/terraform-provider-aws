@@ -32,22 +32,22 @@ resource "aws_licensemanager_grant" "test" {
 
 This resource supports the following arguments:
 
+* `allowed_operations` - (Required) List of the allowed operations for the grant. This is a subset of the allowed operations on the license.
+* `license_arn` - (Required) ARN of the license to grant.
+* `name` - (Required) Name of the grant.
+* `principal` - (Required) Target account for the grant in the form of the ARN for an account principal of the root user.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `name` - (Required) The Name of the grant.
-* `allowed_operations` - (Required) A list of the allowed operations for the grant. This is a subset of the allowed operations on the license.
-* `license_arn` - (Required) The ARN of the license to grant.
-* `principal` - (Required) The target account for the grant in the form of the ARN for an account principal of the root user.
-* `home_region` - (Required) The home region for the license.
 
 ## Attribute Reference
 
 This resource exports the following attributes in addition to the arguments above:
 
-* `id` - The grant ARN (Same as `arn`).
-* `arn` - The grant ARN.
-* `parent_arn` - The parent ARN.
-* `status` - The grant status.
-* `version` - The grant version.
+* `arn` - Grant ARN.
+* `home_region` - Home region for the license.
+* `id` - Grant ARN (Same as `arn`).
+* `parent_arn` - Parent ARN.
+* `status` - Grant status.
+* `version` - Grant version.
 
 ## Import
 

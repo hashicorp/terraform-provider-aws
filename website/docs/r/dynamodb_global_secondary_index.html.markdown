@@ -212,7 +212,7 @@ The following arguments are optional:
 ### `projection`
 
 * `non_key_attributes` - (Optional) Specifies which additional attributes to include in the index.
-  Only valid when `projection_type` is `INCLUDE`.`
+  Only valid when `projection_type` is `INCLUDE`.
 * `projection_type` - (Required) The set of attributes represented in the index.
   One of `ALL`, `INCLUDE`, or `KEYS_ONLY`.
 

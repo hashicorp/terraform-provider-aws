@@ -7,7 +7,7 @@ package lambda
 
 import (
 	"context"
-	"crypto/md5" // nosemgrep: go/sast/internal/crypto/md5 -- MD5 used for non-cryptographic resource ID generation only
+	"crypto/md5" //nolint:gosec // MD5 used for identifier, not cryptographic security
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -238,7 +238,7 @@ func invoke(ctx context.Context, conn *lambda.Client, d *schema.ResourceData, ac
 		return sdkdiag.AppendErrorf(diags, "invoking Lambda Function (%s): %s", functionName, string(output.Payload))
 	}
 
-	resultHash := fmt.Sprintf("%x", md5.Sum(payload)) // nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-md5 -- MD5 used for non-cryptographic resource ID generation only
+	resultHash := fmt.Sprintf("%x", md5.Sum(payload)) //nolint:gosec // MD5 used for identifier, not cryptographic security
 	id, err := flex.FlattenResourceId([]string{functionName, qualifier, resultHash}, invocationResourceIDPartCount, false)
 	if err != nil {
 		return sdkdiag.AppendFromErr(diags, err)
