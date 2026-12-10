@@ -23,6 +23,7 @@ resource "aws_cloudwatch_dashboard" "test" {
 }
 EOF
 }
+
 variable "rName" {
   description = "Name for resource"
   type        = string
