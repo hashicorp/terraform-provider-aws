@@ -4230,23 +4230,23 @@ func listIPAMPolicies(ctx context.Context, conn *ec2.Client, input *ec2.Describe
 
 func listIPAMPolicyPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpamPoliciesInput, optFns ...func(*ec2.Options)) iter.Seq2[[]awstypes.IpamPolicy, error] {
 	return func(yield func([]awstypes.IpamPolicy, error) bool) {
-		// DescribeIpamPolicies has no SDK paginator.
-		for {
-			page, err := conn.DescribeIpamPolicies(ctx, input, optFns...)
-			if err != nil {
-				yield(nil, fmt.Errorf("listing IPAM Policies: %w", err))
-				return
+		var stopped bool
+		err := describeIPamPoliciesPages(ctx, conn, input, func(page *ec2.DescribeIpamPoliciesOutput, lastPage bool) bool {
+			if page == nil {
+				return !lastPage
 			}
 
 			if !yield(page.IpamPolicies, nil) {
-				return
+				stopped = true
+				return false
 			}
 
-			if aws.ToString(page.NextToken) == "" {
-				return
-			}
+			return !lastPage
+		}, optFns...)
 
-			input.NextToken = page.NextToken
+		if !stopped && err != nil {
+			yield(nil, fmt.Errorf("listing IPAM Policies: %w", err))
+			return
 		}
 	}
 }
