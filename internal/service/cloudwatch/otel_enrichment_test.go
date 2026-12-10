@@ -23,11 +23,12 @@ import (
 func TestAccCloudWatchOTelEnrichment_serial(t *testing.T) {
 	t.Parallel()
 	testCases := map[string]func(t *testing.T){
-		acctest.CtBasic:      testAccOTelEnrichment_basic,
-		acctest.CtDisappears: testAccOTelEnrichment_disappears,
-		"filters":            testAccOTelEnrichment_filters,
-		"filtersUpdate":      testAccOTelEnrichment_filtersUpdate,
-		"Identity":           testAccCloudWatchOTelEnrichment_identitySerial,
+		acctest.CtBasic:       testAccOTelEnrichment_basic,
+		acctest.CtDisappears:  testAccOTelEnrichment_disappears,
+		"enableTagEnrichment": testAccOTelEnrichment_enableTagEnrichment,
+		"filters":             testAccOTelEnrichment_filters,
+		"filtersUpdate":       testAccOTelEnrichment_filtersUpdate,
+		"Identity":            testAccCloudWatchOTelEnrichment_identitySerial,
 	}
 	acctest.RunSerialTests1Level(t, testCases, 0)
 }
@@ -50,6 +51,7 @@ func testAccOTelEnrichment_basic(t *testing.T) {
 				Config: testAccOtelEnrichmentConfig_basic(),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckOTelEnrichmentExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "enable_tag_enrichment", acctest.CtTrue),
 				),
 			},
 		},
@@ -189,6 +191,57 @@ func testAccOTelEnrichment_filtersUpdate(t *testing.T) {
 	})
 }
 
+func testAccOTelEnrichment_enableTagEnrichment(t *testing.T) {
+	ctx := acctest.Context(t)
+	resourceName := "aws_cloudwatch_otel_enrichment.test"
+
+	acctest.Test(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.CloudWatchEndpointID)
+			testAccPreCheckOTelEnrichment(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.CloudWatchServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckOTelEnrichmentDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			// Start with resource tag labels disabled.
+			{
+				Config: testAccOtelEnrichmentConfig_enableTagEnrichment(false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckOTelEnrichmentExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "enable_tag_enrichment", acctest.CtFalse),
+				),
+			},
+			// Enable resource tag labels in place; this must not restart enrichment.
+			{
+				Config: testAccOtelEnrichmentConfig_enableTagEnrichment(true),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckOTelEnrichmentExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "enable_tag_enrichment", acctest.CtTrue),
+				),
+			},
+			// Disable again while filters are set; filters must be preserved.
+			{
+				Config: testAccOtelEnrichmentConfig_enableTagEnrichmentFilters(false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckOTelEnrichmentExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "enable_tag_enrichment", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "include_filter.#", "1"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "include_filter.*", map[string]string{
+						names.AttrNamespace: "AWS/EC2",
+					}),
+				),
+			},
+		},
+	})
+}
+
 func testAccCheckOTelEnrichmentDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		conn := acctest.ProviderMeta(ctx, t).CloudWatchClient(ctx)
@@ -305,4 +358,34 @@ resource "aws_cloudwatch_otel_enrichment" "test" {
   depends_on = [aws_observabilityadmin_telemetry_enrichment.test]
 }
 `
+}
+
+func testAccOtelEnrichmentConfig_enableTagEnrichment(enabled bool) string {
+	return fmt.Sprintf(`
+resource "aws_observabilityadmin_telemetry_enrichment" "test" {
+}
+
+resource "aws_cloudwatch_otel_enrichment" "test" {
+  enable_tag_enrichment = %[1]t
+
+  depends_on = [aws_observabilityadmin_telemetry_enrichment.test]
+}
+`, enabled)
+}
+
+func testAccOtelEnrichmentConfig_enableTagEnrichmentFilters(enabled bool) string {
+	return fmt.Sprintf(`
+resource "aws_observabilityadmin_telemetry_enrichment" "test" {
+}
+
+resource "aws_cloudwatch_otel_enrichment" "test" {
+  enable_tag_enrichment = %[1]t
+
+  include_filter {
+    namespace = "AWS/EC2"
+  }
+
+  depends_on = [aws_observabilityadmin_telemetry_enrichment.test]
+}
+`, enabled)
 }
