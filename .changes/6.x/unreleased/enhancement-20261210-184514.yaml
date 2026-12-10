@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-10T18:45:14.656910288Z
+custom:
+    Body: Add `ecs_settings` attribute
+    Impact: data-source/aws_batch_compute_environment
+    PullRequest: "50245"
