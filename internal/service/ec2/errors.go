@@ -6,6 +6,7 @@ package ec2
 import (
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/ec2/types"
@@ -96,6 +97,9 @@ const (
 	errCodeInvalidRouteServerPeerIdNotFound                           = "InvalidRouteServerPeerId.NotFound"
 	errCodeInvalidRouteTableIDNotFound                                = "InvalidRouteTableID.NotFound"
 	errCodeInvalidRouteTableIdNotFound                                = "InvalidRouteTableId.NotFound"
+	errCodeInvalidSecondaryNetworkACLIdNotFound                       = "InvalidSecondaryNetworkAclId.NotFound"
+	errCodeInvalidSecondaryNetworkACLAssociationIdNotFound            = "InvalidSecondaryNetworkAclAssociationId.NotFound"
+	errCodeInvalidVirtualEdgeNetworkGatewayIdNotFound                 = "InvalidVirtualEdgeNetworkGatewayId.NotFound"
 	errCodeInvalidSecondaryNetworkIdNotFound                          = "InvalidSecondaryNetworkId.NotFound"
 	errCodeInvalidSecondarySubnetIdNotFound                           = "InvalidSecondarySubnetId.NotFound"
 	errCodeInvalidSecurityGroupIDNotFound                             = "InvalidSecurityGroupID.NotFound"
@@ -261,4 +265,10 @@ func networkACLEntryAlreadyExistsError(naclID string, egress bool, ruleNumber in
 
 func routeAlreadyExistsError(routeTableID, destination string) error {
 	return errs.APIError(errCodeRouteAlreadyExists, fmt.Sprintf("Route in Route Table (%s) with destination (%s) already exists", routeTableID, destination))
+}
+
+// isNotModifiableStateError reports whether err says the resource is not in a state that can be modified,
+// which the service returns when deleting a resource that is already being deleted.
+func isNotModifiableStateError(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "is not in a modifiable state")
 }
