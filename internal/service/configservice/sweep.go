@@ -265,10 +265,10 @@ func sweepConformancePacks(region string) error {
 			return fmt.Errorf("error listing ConfigService Conformance Packs (%s): %w", region, err)
 		}
 
-		for _, v := range page.ConformancePackDetails {
+		for i := range page.ConformancePackDetails {
 			r := resourceConformancePack()
 			d := r.Data(nil)
-			d.SetId(aws.ToString(v.ConformancePackName))
+			d.SetId(aws.ToString(page.ConformancePackDetails[i].ConformancePackName))
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
