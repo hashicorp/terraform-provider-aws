@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-10T16:10:14.456299+01:00
+custom:
+    Body: Add `data_rules` argument
+    Impact: resource/aws_rds_integration
