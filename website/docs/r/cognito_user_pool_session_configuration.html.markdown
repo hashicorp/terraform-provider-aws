@@ -36,7 +36,7 @@ resource "aws_cognito_user_pool_session_configuration" "example" {
 
 The following arguments are required:
 
-* `token_session` - (Required) Pool-wide token session settings. See [`token_session`](#token_session) below.
+* `token_session` - (Required) Pool-wide token session settings. See [`token_session` Block](#token_session-block) below.
 * `user_pool_id` - (Required) ID of the user pool.
 * `user_session_tracking` - (Required) Whether Cognito tracks sessions for users in the user pool. Valid values are `ENABLED` and `DISABLED`. While tracking is `DISABLED`, app client session configurations are kept but have no effect.
 
@@ -44,7 +44,7 @@ The following arguments are optional:
 
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 
-### `token_session`
+### `token_session` Block
 
 * `max_per_user` - (Required) Maximum number of active token sessions that a user can have across the user pool. Valid values are between `1` and `100`. When a user reaches this limit, their next successful sign-in evicts their least recently used token session. Lowering the value doesn't evict existing sessions until the user's next sign-in.
 
