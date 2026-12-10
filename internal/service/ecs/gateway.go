@@ -231,10 +231,6 @@ func (r *gatewayResource) Schema(ctx context.Context, request resource.SchemaReq
 											Attributes: map[string]schema.Attribute{
 												"inbound_security_group": schema.StringAttribute{
 													Optional: true,
-													Computed: true,
-													PlanModifiers: []planmodifier.String{
-														stringplanmodifier.UseStateForUnknown(),
-													},
 												},
 												names.AttrIPAddressType: schema.StringAttribute{
 													CustomType: fwtypes.StringEnumType[awstypes.GatewayElbIpAddressType](),

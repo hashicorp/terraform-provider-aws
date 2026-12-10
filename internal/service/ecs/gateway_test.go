@@ -197,6 +197,19 @@ func TestAccECSGateway_update(t *testing.T) {
 					},
 				},
 			},
+			{
+				Config: testAccGatewayConfig_basic(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckGatewayExists(ctx, t, resourceName),
+					resource.TestCheckNoResourceAttr(resourceName, "configuration.0.host_shared_alb.0.network_configuration.0.inbound_security_group"),
+					resource.TestCheckResourceAttr(resourceName, "configuration.0.host_shared_alb.0.test_traffic_rules.#", "0"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+			},
 		},
 	})
 }

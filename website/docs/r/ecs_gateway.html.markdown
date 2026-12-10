@@ -114,8 +114,8 @@ The following arguments are optional:
 * `http_desync` - (Optional) HTTP desync mitigation mode. Valid values: `monitor`, `defensive`, `strictest`.
 * `max_alb_count` - (Optional) Maximum number of Application Load Balancers the gateway can use.
 * `network_configuration` - (Required) Network configuration. See [`network_configuration`](#network_configuration-block) below.
-* `port` - (Optional, Forces new resource if configured) Listener port.
-* `protocol` - (Optional, Forces new resource if configured) Listener protocol. Valid values: `HTTP`.
+* `port` - (Optional, Forces new resource if configured) Listener port. The only supported value is `443`.
+* `protocol` - (Optional, Forces new resource if configured) Listener protocol. The only supported value is `HTTPS`.
 * `scheme` - (Optional, Forces new resource if configured) Load balancer scheme. Valid values: `internet-facing`, `internal`.
 * `test_traffic_rules` - (Optional) Rules that route test traffic during blue/green deployments. See [`test_traffic_rules`](#test_traffic_rules-block) below.
 * `web_acl_arn` - (Optional) ARN of an AWS WAF web ACL to associate with the gateway.
@@ -129,8 +129,8 @@ The following arguments are optional:
 
 ### `network_configuration` Block
 
-* `inbound_security_group` - (Optional) ID of the security group that controls inbound traffic to the gateway.
-* `ip_address_type` - (Optional, Forces new resource if configured) IP address type. Valid values: `ipv4`, `dualstack`.
+* `inbound_security_group` - (Optional) ID of the security group that controls inbound traffic to the gateway. If not configured, Amazon ECS creates a security group and manages its inbound rules. Removing the argument returns inbound rule management to Amazon ECS.
+* `ip_address_type` - (Optional, Forces new resource if configured) IP address type. Valid values: `ipv4`, `dualstack`, `dualstack-without-public-ipv4`.
 * `subnets` - (Required, Forces new resource) IDs of the subnets for the gateway. At least two subnets in different Availability Zones are required.
 
 ### `test_traffic_rules` Block
