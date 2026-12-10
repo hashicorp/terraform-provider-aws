@@ -586,7 +586,8 @@ func expandScanSettings(tfList []any) []awstypes.ScanSetting {
 func flattenBackupRules(ctx context.Context, apiObjects []awstypes.BackupRule) []any { // nosemgrep:ci.backup-in-func-name
 	tfList := []any{}
 
-	for _, apiObject := range apiObjects {
+	for i := range apiObjects {
+		apiObject := &apiObjects[i]
 		tfMap := map[string]any{
 			"completion_window":            aws.ToInt64(apiObject.CompletionWindowMinutes),
 			"enable_continuous_backup":     aws.ToBool(apiObject.EnableContinuousBackup),
