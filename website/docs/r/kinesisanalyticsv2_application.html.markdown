@@ -277,6 +277,7 @@ The `application_configuration` configuration block supports the following argum
 * `application_code_configuration` - (Required) Code location and type parameters for the application. See [`application_code_configuration` Block](#application_code_configuration-block) below.
 * `application_encryption_configuration` - (Optional) Encryption configuration for the application. Use this to encrypt data at rest in the application. See [`application_encryption_configuration` Block](#application_encryption_configuration-block) below.
 * `application_snapshot_configuration` - (Optional) Snapshot configuration for a Flink-based application. See [`application_snapshot_configuration` Block](#application_snapshot_configuration-block) below.
+* `application_system_rollback_configuration` - (Optional) System rollback configuration for a Flink-based application. See [`application_system_rollback_configuration` Block](#application_system_rollback_configuration-block) below.
 * `environment_properties` - (Optional) Execution properties for a Flink-based application. See [`environment_properties` Block](#environment_properties-block) below.
 * `flink_application_configuration` - (Optional) Configuration of a Flink-based application. See [`flink_application_configuration` Block](#flink_application_configuration-block) below.
 * `run_configuration` - (Optional) Starting properties for a Flink-based application. See [`run_configuration` Block](#run_configuration-block) below.
@@ -317,6 +318,12 @@ The `application_encryption_configuration` configuration block supports the foll
 The `application_snapshot_configuration` configuration block supports the following arguments:
 
 * `snapshots_enabled` - (Required) Whether snapshots are enabled for a Flink-based application.
+
+### `application_system_rollback_configuration` Block
+
+The `application_system_rollback_configuration` configuration block supports the following arguments:
+
+* `rollback_enabled` - (Required) Whether system rollbacks are enabled for a Flink-based application. When enabled, the service automatically reverts the application to its previous running version if an update fails.
 
 ### `environment_properties` Block
 
