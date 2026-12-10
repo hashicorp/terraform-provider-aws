@@ -66,18 +66,18 @@ func (r *secondaryNetworkListResource) List(ctx context.Context, request list.Li
 	}
 }
 
-func listSecondaryNetworks(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondaryNetworksInput) iter.Seq2[awstypes.SecondaryNetwork, error] {
-	return func(yield func(awstypes.SecondaryNetwork, error) bool) {
+func listSecondaryNetworks(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondaryNetworksInput) iter.Seq2[*awstypes.SecondaryNetwork, error] {
+	return func(yield func(*awstypes.SecondaryNetwork, error) bool) {
 		pages := ec2.NewDescribeSecondaryNetworksPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.SecondaryNetwork{}, fmt.Errorf("listing EC2 Secondary Network resources: %w", err))
+				yield(nil, fmt.Errorf("listing EC2 Secondary Network resources: %w", err))
 				return
 			}
 
-			for _, item := range page.SecondaryNetworks {
-				if !yield(item, nil) {
+			for i := range page.SecondaryNetworks {
+				if !yield(&page.SecondaryNetworks[i], nil) {
 					return
 				}
 			}

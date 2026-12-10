@@ -3410,19 +3410,15 @@ func sweepSecondaryNetworks(ctx context.Context, client *conns.AWSClient) ([]swe
 	conn := client.EC2Client(ctx)
 	var sweepResources []sweep.Sweepable
 
-	pages := ec2.NewDescribeSecondaryNetworksPaginator(conn, &ec2.DescribeSecondaryNetworksInput{})
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
+	for v, err := range listSecondaryNetworks(ctx, conn, &ec2.DescribeSecondaryNetworksInput{}) {
 		if err != nil {
 			return nil, fmt.Errorf("error listing EC2 Secondary Networks: %w", err)
 		}
 
-		for _, v := range page.SecondaryNetworks {
-			id := aws.ToString(v.SecondaryNetworkId)
+		id := aws.ToString(v.SecondaryNetworkId)
 
-			sweepResources = append(sweepResources, framework.NewSweepResource(newSecondaryNetworkResource, client,
-				framework.NewAttribute(names.AttrID, id)))
-		}
+		sweepResources = append(sweepResources, framework.NewSweepResource(newSecondaryNetworkResource, client,
+			framework.NewAttribute(names.AttrID, id)))
 	}
 
 	return sweepResources, nil
