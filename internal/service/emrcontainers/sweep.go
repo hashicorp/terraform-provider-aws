@@ -50,7 +50,8 @@ func sweepVirtualClusters(region string) error {
 			return fmt.Errorf("error listing EMR Containers Virtual Clusters (%s): %w", region, err)
 		}
 
-		for _, v := range page.VirtualClusters {
+		for i := range page.VirtualClusters {
+			v := &page.VirtualClusters[i]
 			if v.State == awstypes.VirtualClusterStateTerminated {
 				continue
 			}
