@@ -1,0 +1,17 @@
+// Copyright IBM Corp. 2014, 2026
+// SPDX-License-Identifier: MPL-2.0
+
+package route53globalresolver
+
+// Exports for use in tests only.
+var (
+	ResourceAccessSource        = newAccessSourceResource
+	ResourceCoreNetworkEndpoint = newCoreNetworkEndpointResource
+	ResourceDNSView             = newDNSViewResource
+	ResourceGlobalResolver      = newGlobalResolverResource
+
+	FindAccessSourceByID        = findAccessSourceByID
+	FindCoreNetworkEndpointByID = findCoreNetworkEndpointByID
+	FindDNSViewByID             = findDNSViewByID
+	FindGlobalResolverByID      = findGlobalResolverByID
+)
