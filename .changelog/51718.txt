@@ -1,0 +1,3 @@
+```release-note:bug
+resource/aws_s3_bucket: Fix `InvalidLocationConstraint` errors when creating buckets in `us-east-1` on S3-compatible APIs (e.g. Wasabi) by no longer sending an empty `CreateBucketConfiguration` request body, and by retrying without the body when the API rejects it
+```

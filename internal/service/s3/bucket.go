@@ -806,21 +806,24 @@ func resourceBucketCreate(ctx context.Context, d *schema.ResourceData, meta any)
 	}
 
 	// Tag on create requires the s3:TagResource IAM permission
+	// Only send a CreateBucketConfiguration body for tags when there are tags.
+	// An empty <CreateBucketConfiguration/> body (no LocationConstraint, no Tags),
+	// as would otherwise be sent in us-east-1, is rejected by some S3-compatible APIs.
 	tagOnCreate := true
-	if input.CreateBucketConfiguration == nil {
-		input.CreateBucketConfiguration = &types.CreateBucketConfiguration{
-			Tags: getTagsIn(ctx),
+	if tags := getTagsIn(ctx); len(tags) > 0 {
+		if input.CreateBucketConfiguration == nil {
+			input.CreateBucketConfiguration = &types.CreateBucketConfiguration{}
 		}
-	} else {
-		input.CreateBucketConfiguration.Tags = getTagsIn(ctx)
+		input.CreateBucketConfiguration.Tags = tags
 	}
 
 	_, err := tfresource.RetryWhenAWSErrCodeEquals(ctx, d.Timeout(schema.TimeoutCreate), func(ctx context.Context) (any, error) {
 		return conn.CreateBucket(ctx, input)
 	}, errCodeOperationAborted)
 
-	if errs.Contains(err, "is not authorized to perform: s3:TagResource") ||
-		tfawserr.ErrCodeEquals(err, errCodeUnsupportedArgument, errCodeMalformedXML) {
+	if input.CreateBucketConfiguration != nil && len(input.CreateBucketConfiguration.Tags) > 0 &&
+		(errs.Contains(err, "is not authorized to perform: s3:TagResource") ||
+			tfawserr.ErrCodeEquals(err, errCodeUnsupportedArgument, errCodeMalformedXML)) {
 		// Remove tags and try again.
 		input.CreateBucketConfiguration.Tags = nil
 		tagOnCreate = false
@@ -833,8 +836,14 @@ func resourceBucketCreate(ctx context.Context, d *schema.ResourceData, meta any)
 	// If still MalformedXML after removing tags, the S3-compatible API does not
 	// support the CreateBucketConfiguration body at all. Remove it entirely and retry.
 	// Reference: https://github.com/hashicorp/terraform-provider-aws/issues/47061.
-	if tfawserr.ErrCodeEquals(err, errCodeMalformedXML) {
+	// Likewise, if no LocationConstraint was sent (us-east-1) and the API still
+	// rejects the body with InvalidLocationConstraint (e.g. Wasabi), the API requires
+	// no CreateBucketConfiguration body at all in that region.
+	if input.CreateBucketConfiguration != nil &&
+		(tfawserr.ErrCodeEquals(err, errCodeMalformedXML) ||
+			(input.CreateBucketConfiguration.LocationConstraint == "" && tfawserr.ErrCodeEquals(err, errCodeInvalidLocationConstraint))) {
 		input.CreateBucketConfiguration = nil
+		tagOnCreate = false
 
 		_, err = tfresource.RetryWhenAWSErrCodeEquals(ctx, d.Timeout(schema.TimeoutCreate), func(ctx context.Context) (any, error) {
 			return conn.CreateBucket(ctx, input)

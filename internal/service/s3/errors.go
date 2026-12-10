@@ -18,6 +18,7 @@ const (
 	errCodeIllegalLocationConstraintException   = "IllegalLocationConstraintException"
 	errCodeInvalidArgument                      = "InvalidArgument"
 	errCodeInvalidBucketState                   = "InvalidBucketState"
+	errCodeInvalidLocationConstraint            = "InvalidLocationConstraint"
 	errCodeInvalidRequest                       = "InvalidRequest"
 	errCodeMalformedPolicy                      = "MalformedPolicy"
 	errCodeMalformedXML                         = "MalformedXML"
