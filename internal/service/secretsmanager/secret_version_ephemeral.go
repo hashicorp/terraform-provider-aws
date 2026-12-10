@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -77,7 +78,12 @@ func (e *secretVersionEphemeralResource) Open(ctx context.Context, request ephem
 		return
 	}
 
-	output, err := findSecretVersion(ctx, conn, &input)
+	// Secrets Manager is eventually consistent, so a version written earlier in the
+	// same apply may briefly return NotFound. Retry within the propagation timeout,
+	// as the aws_secretsmanager_secret_version data source does.
+	output, err := tfresource.RetryWhenNotFound(ctx, propagationTimeout, func(ctx context.Context) (*secretsmanager.GetSecretValueOutput, error) {
+		return findSecretVersion(ctx, conn, &input)
+	})
 	if err != nil {
 		response.Diagnostics.AddError(
 			create.ProblemStandardMessage(names.SecretsManager, create.ErrActionReading, DSNameSecretVersions, data.ARN.String(), err),
