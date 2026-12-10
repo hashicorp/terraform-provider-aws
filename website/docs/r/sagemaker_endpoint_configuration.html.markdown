@@ -38,6 +38,7 @@ resource "aws_sagemaker_endpoint_configuration" "example" {
 This resource supports the following arguments:
 
 * `async_inference_config` - (Optional) How an endpoint performs asynchronous inference.
+* `cross_region_traffic_config` - (Optional) Cap on the requests per second that the endpoint accepts from inference routers in other AWS Regions. If omitted, these requests are not limited. Conflicts with `async_inference_config`, and cannot be used with serverless production variants. [See below](#cross_region_traffic_config).
 * `data_capture_config` - (Optional) Parameters to capture input/output of SageMaker AI models endpoints. Fields are documented below.
 * `execution_role_arn` - (Optional) ARN of an IAM role that SageMaker AI can assume to perform actions on your behalf. Required when `model_name` is not specified in `production_variants` to support Inference Components.
 * `kms_key_arn` - (Optional) ARN of a AWS KMS key that SageMaker AI uses to encrypt data on the storage volume attached to the ML compute instance that hosts the endpoint.
@@ -92,6 +93,13 @@ This resource supports the following arguments:
 * `max_instance_count` - (Optional) Maximum number of instances that the endpoint can provision when it scales up to accommodate an increase in traffic.
 * `min_instance_count` - (Optional) Minimum number of instances that the endpoint must retain when it scales down to accommodate a decrease in traffic.
 * `status` - (Optional) Whether managed instance scaling is enabled. Valid values are `ENABLED` and `DISABLED`.
+
+### cross_region_traffic_config
+
+The cap is `max_cross_region_percent_per_endpoint` percent of `max_invocations_per_second_per_instance` times the number of `InService` instances behind the endpoint, rounded up. Requests sent to the endpoint directly do not count against it. Requests over the cap fail with a `ThrottlingException`.
+
+* `max_cross_region_percent_per_endpoint` - (Required) Percentage of the endpoint's capacity that requests from inference routers in other AWS Regions can use. Valid values between `1` and `100`.
+* `max_invocations_per_second_per_instance` - (Required) Number of invocations per second that one `InService` instance is expected to serve. One value applies to every production variant, whatever its instance type. Valid values between `1` and `10000`.
 
 ### data_capture_config
 
