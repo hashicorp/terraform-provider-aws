@@ -795,9 +795,24 @@ func dataSourceLaunchTemplate() *schema.Resource {
 								Type:     schema.TypeInt,
 								Computed: true,
 							},
+							"ena_queue_count": {
+								Type:     schema.TypeInt,
+								Computed: true,
+							},
 							"interface_type": {
 								Type:     schema.TypeString,
 								Computed: true,
+							},
+							"ipv6_address_count": {
+								Type:     schema.TypeInt,
+								Computed: true,
+							},
+							"ipv6_addresses": {
+								Type:     schema.TypeSet,
+								Computed: true,
+								Elem: &schema.Schema{
+									Type: schema.TypeString,
+								},
 							},
 							"network_card_index": {
 								Type:     schema.TypeInt,
@@ -815,6 +830,10 @@ func dataSourceLaunchTemplate() *schema.Resource {
 								},
 							},
 							"secondary_subnet_id": {
+								Type:     schema.TypeString,
+								Computed: true,
+							},
+							"vlan_mode": {
 								Type:     schema.TypeString,
 								Computed: true,
 							},
