@@ -238,6 +238,56 @@ func TestAccRDSIntegration_update(t *testing.T) {
 	})
 }
 
+func TestAccRDSIntegration_dataRules(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_rds_integration.test"
+	dataRules := `[{"Database":"*","Schema":"*","Table":"*","Properties":{"TargetPrefix":"tfacctest"}}]`
+	dataRulesUpdated := `[{"Database":"*","Schema":"*","Table":"*","Properties":{"TargetPrefix":"tfacctest"}},{"Database":"*","Schema":"*","Table":"*","Properties":{"ExcludeColumns":["ssn"]}}]`
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.RDSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckIntegrationDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccIntegrationConfig_dataRules(rName, dataRules),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckIntegrationExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "integration_name", rName),
+					acctest.CheckResourceAttrEquivalentJSON(resourceName, "data_rules", dataRules),
+					resource.TestCheckResourceAttrPair(resourceName, "source_arn", "aws_rds_cluster.test", names.AttrARN),
+					resource.TestCheckResourceAttrPair(resourceName, names.AttrTargetARN, "aws_s3tables_table_bucket.test", names.AttrARN),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+				// AWS returns the keys of each rule in a different order.
+				ImportStateVerifyIgnore: []string{"data_rules"},
+			},
+			{
+				Config: testAccIntegrationConfig_dataRules(rName, dataRulesUpdated),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckIntegrationExists(ctx, t, resourceName),
+					acctest.CheckResourceAttrEquivalentJSON(resourceName, "data_rules", dataRulesUpdated),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+		},
+	})
+}
+
 func testAccCheckIntegrationDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		conn := acctest.ProviderMeta(ctx, t).RDSClient(ctx)
@@ -594,4 +644,131 @@ resource "aws_redshiftdata_statement" "test" {
   sql            = "CREATE DATABASE mydb FROM INTEGRATION '${aws_rds_integration.test.integration_identifier}';"
 }
 `, integrationName, dataFilter))
+}
+
+func testAccIntegrationConfig_dataRules(rName, dataRules string) string {
+	return acctest.ConfigCompose(acctest.ConfigVPCWithSubnets(rName, 3), fmt.Sprintf(`
+data "aws_caller_identity" "current" {}
+
+resource "aws_db_subnet_group" "test" {
+  name       = %[1]q
+  subnet_ids = aws_subnet.test[*].id
+
+  tags = {
+    Name = %[1]q
+  }
+}
+
+data "aws_rds_engine_version" "test" {
+  engine = "aurora-postgresql"
+  latest = true
+}
+
+resource "aws_rds_cluster_parameter_group" "test" {
+  name   = %[1]q
+  family = data.aws_rds_engine_version.test.parameter_group_family
+
+  parameter {
+    name         = "rds.logical_replication"
+    value        = "1"
+    apply_method = "pending-reboot"
+  }
+
+  parameter {
+    name         = "aurora.enhanced_logical_replication"
+    value        = "1"
+    apply_method = "pending-reboot"
+  }
+
+  parameter {
+    name         = "aurora.logical_replication_backup"
+    value        = "0"
+    apply_method = "pending-reboot"
+  }
+
+  parameter {
+    name         = "aurora.logical_replication_globaldb"
+    value        = "0"
+    apply_method = "pending-reboot"
+  }
+}
+
+resource "aws_rds_cluster" "test" {
+  cluster_identifier  = %[1]q
+  engine              = data.aws_rds_engine_version.test.engine
+  engine_version      = data.aws_rds_engine_version.test.version_actual
+  database_name       = "test"
+  master_username     = "tfacctest"
+  master_password     = "avoid-plaintext-passwords"
+  skip_final_snapshot = true
+
+  db_subnet_group_name            = aws_db_subnet_group.test.name
+  db_cluster_parameter_group_name = aws_rds_cluster_parameter_group.test.name
+}
+
+data "aws_rds_orderable_db_instance" "test" {
+  engine                     = data.aws_rds_engine_version.test.engine
+  engine_version             = data.aws_rds_engine_version.test.version_actual
+  preferred_instance_classes = [%[3]s]
+  supports_clusters          = true
+  supports_global_databases  = true
+}
+
+resource "aws_rds_cluster_instance" "test" {
+  identifier         = %[1]q
+  cluster_identifier = aws_rds_cluster.test.cluster_identifier
+  engine             = aws_rds_cluster.test.engine
+  engine_version     = aws_rds_cluster.test.engine_version
+  instance_class     = data.aws_rds_orderable_db_instance.test.instance_class
+}
+
+resource "aws_s3tables_table_bucket" "test" {
+  name          = %[1]q
+  force_destroy = true
+}
+
+data "aws_iam_policy_document" "test" {
+  statement {
+    actions = ["s3tables:*"]
+    resources = [
+      aws_s3tables_table_bucket.test.arn,
+      "${aws_s3tables_table_bucket.test.arn}/table/*",
+    ]
+
+    principals {
+      type        = "Service"
+      identifiers = ["export.rds.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
+
+    condition {
+      test     = "ArnEquals"
+      variable = "aws:SourceArn"
+      values   = [aws_rds_cluster.test.arn]
+    }
+  }
+}
+
+resource "aws_s3tables_table_bucket_policy" "test" {
+  resource_policy  = data.aws_iam_policy_document.test.json
+  table_bucket_arn = aws_s3tables_table_bucket.test.arn
+}
+
+resource "aws_rds_integration" "test" {
+  integration_name = %[1]q
+  source_arn       = aws_rds_cluster.test.arn
+  target_arn       = aws_s3tables_table_bucket.test.arn
+  data_rules       = %[2]q
+
+  depends_on = [
+    aws_rds_cluster_instance.test,
+    aws_s3tables_table_bucket_policy.test,
+  ]
+}
+`, rName, dataRules, mainInstanceClasses))
 }
