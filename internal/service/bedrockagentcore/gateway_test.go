@@ -914,7 +914,7 @@ func TestAccBedrockAgentCoreGateway_domainOverride(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config:      testAccGatewayConfig_domainOverrideDefaultOnly(rName, "not_a_domain"),
-				ExpectError: regexache.MustCompile(`must be a fully qualified domain name`),
+				ExpectError: regexache.MustCompile(`must be a fully qualified domain\s+name`),
 			},
 			{
 				Config: testAccGatewayConfig_domainOverride(rName, domain1, domain2, domain3),
