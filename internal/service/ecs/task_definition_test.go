@@ -1296,11 +1296,11 @@ func TestAccECSTaskDefinition_trustedExecutionConfiguration(t *testing.T) {
 				ImportStateVerifyIgnore: []string{names.AttrSkipDestroy, "track_latest"},
 			},
 			{
+				// ECS doesn't return the default SHARED mode, so no block is stored in state.
 				Config: testAccTaskDefinitionConfig_trustedExecutionConfiguration(rName, string(awstypes.IsolationModeShared)),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckTaskDefinitionExists(ctx, t, resourceName, &def),
-					resource.TestCheckResourceAttr(resourceName, "trusted_execution_configuration.#", "1"),
-					resource.TestCheckResourceAttr(resourceName, "trusted_execution_configuration.0.isolation_mode", string(awstypes.IsolationModeShared)),
+					resource.TestCheckResourceAttr(resourceName, "trusted_execution_configuration.#", "0"),
 				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{

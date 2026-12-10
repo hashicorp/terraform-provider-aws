@@ -327,7 +327,7 @@ For more information, see [Mounting S3 file systems on Amazon ECS](https://docs.
 ### `trusted_execution_configuration` Block
 
 * `attestation_policy` - (Optional) Base64-encoded attestation policy envelope for the task. It specifies which containers are allowed to run and the runtime configuration that is cryptographically attested. Required when `isolation_mode` is `CONFIDENTIAL_SANDBOX`.
-* `isolation_mode` - (Required) Isolation mode for tasks that use this task definition. Valid values are `SHARED` (default API behavior, the task shares the instance with other tasks), `ISOLATED_SANDBOX` (the task runs in its own Nitro Sandbox) and `CONFIDENTIAL_SANDBOX` (a Nitro Sandbox with cryptographic attestation). `ISOLATED_SANDBOX` and `CONFIDENTIAL_SANDBOX` need a capacity provider with `nitro_enclaves_enabled` set to `true`. A `SHARED` block without `attestation_policy` is treated the same as no block, so adding or removing it does not replace the task definition.
+* `isolation_mode` - (Required) Isolation mode for tasks that use this task definition. Valid values are `SHARED` (default API behavior, the task shares the instance with other tasks), `ISOLATED_SANDBOX` (the task runs in its own Nitro Sandbox) and `CONFIDENTIAL_SANDBOX` (a Nitro Sandbox with cryptographic attestation). `ISOLATED_SANDBOX` and `CONFIDENTIAL_SANDBOX` need a capacity provider with `nitro_enclaves_enabled` set to `true`. A `SHARED` block without `attestation_policy` is treated the same as no block, so adding or removing it does not replace the task definition. ECS does not return the default `SHARED` mode, so such a block is not stored in state.
 
 ## Attribute Reference
 
