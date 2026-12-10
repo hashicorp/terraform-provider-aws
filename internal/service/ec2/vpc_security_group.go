@@ -442,7 +442,8 @@ func forceRevokeSecurityGroupRules(ctx context.Context, conn *ec2.Client, id str
 		return fmt.Errorf("describing security group rules: %w", err)
 	}
 
-	for _, rule := range rules {
+	for i := range rules {
+		rule := &rules[i]
 		var err error
 
 		if rule.IsEgress == nil || !aws.ToBool(rule.IsEgress) {
@@ -495,7 +496,7 @@ func forceRevokeSecurityGroupRules(ctx context.Context, conn *ec2.Client, id str
 // other groups. If searchAll = true, this could take a while as it looks through every
 // security group accessible from the account. This should only be used for troublesome
 // DependencyViolations.
-func rulesInSGsTouchingThis(ctx context.Context, conn *ec2.Client, id string, searchAll bool) ([]*awstypes.SecurityGroupRule, error) {
+func rulesInSGsTouchingThis(ctx context.Context, conn *ec2.Client, id string, searchAll bool) ([]awstypes.SecurityGroupRule, error) {
 	var input *ec2.DescribeSecurityGroupRulesInput
 
 	if searchAll {
@@ -516,7 +517,7 @@ func rulesInSGsTouchingThis(ctx context.Context, conn *ec2.Client, id string, se
 		}
 	}
 
-	rules := []*awstypes.SecurityGroupRule{}
+	rules := []awstypes.SecurityGroupRule{}
 
 	pages := ec2.NewDescribeSecurityGroupRulesPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -533,12 +534,12 @@ func rulesInSGsTouchingThis(ctx context.Context, conn *ec2.Client, id string, se
 			}
 
 			if aws.ToString(rule.GroupId) == id {
-				rules = append(rules, rule)
+				rules = append(rules, *rule)
 				continue
 			}
 
 			if rule.ReferencedGroupInfo != nil && rule.ReferencedGroupInfo.GroupId != nil && aws.ToString(rule.ReferencedGroupInfo.GroupId) == id {
-				rules = append(rules, rule)
+				rules = append(rules, *rule)
 				continue
 			}
 		}
