@@ -211,6 +211,34 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 			},
 		},
 		{
+			Factory:  newSecondaryNetworkACLResource,
+			TypeName: "aws_ec2_secondary_network_acl",
+			Name:     "SecondaryNetworkACL",
+			Tags:     inttypes.ResourceTagsAttribute(names.AttrID),
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalSingleParameterIdentity(inttypes.StringIdentityAttribute(names.AttrID, true)),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+			},
+		},
+		{
+			Factory:  newSecondaryNetworkACLAssociationResource,
+			TypeName: "aws_ec2_secondary_network_acl_association",
+			Name:     "SecondaryNetworkACLAssociation",
+			Tags:     inttypes.ResourceTagsAttribute(names.AttrID),
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalSingleParameterIdentity(inttypes.StringIdentityAttribute(names.AttrID, true)),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+			},
+		},
+		{
+			Factory:  newSecondaryNetworkACLEntryResource,
+			TypeName: "aws_ec2_secondary_network_acl_entry",
+			Name:     "Secondary Network ACL Entry",
+			Region:   inttypes.ResourceRegionDefault(),
+		},
+		{
 			Factory:  newSecondarySubnetResource,
 			TypeName: "aws_ec2_secondary_subnet",
 			Name:     "SecondarySubnet",
@@ -262,6 +290,17 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 			Import: inttypes.FrameworkImport{
 				WrappedImport: true,
 				ImportID:      transitGatewayPolicyTableEntryImportID{},
+			},
+		},
+		{
+			Factory:  newVirtualEdgeNetworkGatewayResource,
+			TypeName: "aws_ec2_virtual_edge_network_gateway",
+			Name:     "VirtualEdgeNetworkGateway",
+			Tags:     inttypes.ResourceTagsAttribute(names.AttrID),
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalSingleParameterIdentity(inttypes.StringIdentityAttribute(names.AttrID, true)),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
 			},
 		},
 		{
