@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-10T12:04:15.086167+01:00
+custom:
+    Name: aws_vpc_ipam_policy
+    NewType: New Resource
+    PullRequest: ""

@@ -416,7 +416,8 @@ func RegisterSweepers() {
 		},
 	})
 
-	awsv2.Register("aws_vpc_ipam", sweepIPAMs, "aws_vpc_ipam_pool")
+	awsv2.Register("aws_vpc_ipam", sweepIPAMs, "aws_vpc_ipam_policy", "aws_vpc_ipam_pool")
+	awsv2.Register("aws_vpc_ipam_policy", sweepIPAMPolicies)
 	awsv2.Register("aws_vpc_ipam_pool", sweepIPAMPools, "aws_vpc_ipam_pool_cidr")
 	awsv2.Register("aws_vpc_ipam_pool_cidr", sweepIPAMPoolCIDRs)
 
@@ -2790,6 +2791,27 @@ func sweepIPAMs(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
+	}
+
+	return sweepResources, nil
+}
+
+func sweepIPAMPolicies(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.EC2Client(ctx)
+	var input ec2.DescribeIpamPoliciesInput
+	var sweepResources []sweep.Sweepable
+
+	for v, err := range listIPAMPolicies(ctx, conn, &input) {
+		if err != nil {
+			return nil, err
+		}
+
+		if state := v.State; state == awstypes.IpamPolicyStateDeleteInProgress || state == awstypes.IpamPolicyStateDeleteComplete {
+			continue
+		}
+
+		sweepResources = append(sweepResources, framework.NewSweepResource(newIPAMPolicyResource, client,
+			framework.NewAttribute(names.AttrID, aws.ToString(v.IpamPolicyId))))
 	}
 
 	return sweepResources, nil

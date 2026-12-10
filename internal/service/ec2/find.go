@@ -4208,6 +4208,84 @@ func findIPAMByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.I
 	return output, nil
 }
 
+func findIPAMPolicies(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpamPoliciesInput) ([]awstypes.IpamPolicy, error) {
+	output, err := tfslices.CollectAndConcatWithError(listIPAMPolicyPages(ctx, conn, input))
+
+	if tfawserr.ErrCodeEquals(err, errCodeInvalidIPAMPolicyIdNotFound) {
+		return nil, &retry.NotFoundError{
+			LastError: err,
+		}
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return output, nil
+}
+
+func listIPAMPolicies(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpamPoliciesInput, optFns ...func(*ec2.Options)) iter.Seq2[awstypes.IpamPolicy, error] {
+	return tfiter.ConcatValuesWithError(listIPAMPolicyPages(ctx, conn, input, optFns...))
+}
+
+func listIPAMPolicyPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpamPoliciesInput, optFns ...func(*ec2.Options)) iter.Seq2[[]awstypes.IpamPolicy, error] {
+	return func(yield func([]awstypes.IpamPolicy, error) bool) {
+		// DescribeIpamPolicies has no SDK paginator.
+		for {
+			page, err := conn.DescribeIpamPolicies(ctx, input, optFns...)
+			if err != nil {
+				yield(nil, fmt.Errorf("listing IPAM Policies: %w", err))
+				return
+			}
+
+			if !yield(page.IpamPolicies, nil) {
+				return
+			}
+
+			if aws.ToString(page.NextToken) == "" {
+				return
+			}
+
+			input.NextToken = page.NextToken
+		}
+	}
+}
+
+func findIPAMPolicy(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpamPoliciesInput) (*awstypes.IpamPolicy, error) {
+	output, err := findIPAMPolicies(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findIPAMPolicyByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.IpamPolicy, error) {
+	input := ec2.DescribeIpamPoliciesInput{
+		IpamPolicyIds: []string{id},
+	}
+
+	output, err := findIPAMPolicy(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	if state := output.State; state == awstypes.IpamPolicyStateDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	// Eventual consistency check.
+	if aws.ToString(output.IpamPolicyId) != id {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
+
 func findIPAMPool(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpamPoolsInput) (*awstypes.IpamPool, error) {
 	output, err := findIPAMPools(ctx, conn, input)
 
