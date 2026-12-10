@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/YakDriver/regexache"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/cloudformation"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/cloudformation/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -180,6 +182,80 @@ func TestAccCloudFormationStack_disappears(t *testing.T) {
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
 					},
 				},
+			},
+		},
+	})
+}
+
+func TestAccCloudFormationStack_deleteFailsWithTerminationProtection(t *testing.T) {
+	ctx := acctest.Context(t)
+	var stack awstypes.Stack
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_cloudformation_stack.test"
+
+	setTerminationProtection := func(enabled bool) {
+		conn := acctest.ProviderMeta(ctx, t).CloudFormationClient(ctx)
+		input := cloudformation.UpdateTerminationProtectionInput{
+			EnableTerminationProtection: aws.Bool(enabled),
+			StackName:                   stack.StackId,
+		}
+
+		if _, err := conn.UpdateTerminationProtection(ctx, &input); err != nil {
+			t.Fatalf("setting termination protection to %t on CloudFormation Stack (%s): %s", enabled, rName, err)
+		}
+	}
+
+	// If a step fails before protection is turned off, the stack would be left
+	// behind with termination protection enabled.
+	t.Cleanup(func() {
+		if stack.StackId == nil {
+			return
+		}
+
+		ctx := context.WithoutCancel(ctx)
+		conn := acctest.ProviderMeta(ctx, t).CloudFormationClient(ctx)
+		_, _ = conn.UpdateTerminationProtection(ctx, &cloudformation.UpdateTerminationProtectionInput{
+			EnableTerminationProtection: aws.Bool(false),
+			StackName:                   stack.StackId,
+		})
+		_, _ = conn.DeleteStack(ctx, &cloudformation.DeleteStackInput{
+			StackName: stack.StackId,
+		})
+	})
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.CloudFormationServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckStackDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccStackConfig_waitConditionHandle(rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckStackExists(ctx, t, resourceName, &stack),
+				),
+			},
+			{
+				PreConfig:   func() { setTerminationProtection(true) },
+				Config:      testAccStackConfig_waitConditionHandle(rName),
+				Destroy:     true,
+				ExpectError: regexache.MustCompile(`TerminationProtection is enabled`),
+			},
+			{
+				Config: testAccStackConfig_waitConditionHandle(rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckStackExists(ctx, t, resourceName, &stack),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+			},
+			{
+				PreConfig: func() { setTerminationProtection(false) },
+				Config:    testAccStackConfig_waitConditionHandle(rName),
+				Destroy:   true,
 			},
 		},
 	})
@@ -656,6 +732,24 @@ resource "aws_cloudformation_stack" "test" {
     "VpcID" : {
       "Description": "The VPC ID",
       "Value" : { "Ref" : "MyVPC" }
+    }
+  }
+}
+STACK
+}
+`, rName)
+}
+
+func testAccStackConfig_waitConditionHandle(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_cloudformation_stack" "test" {
+  name = %[1]q
+
+  template_body = <<STACK
+{
+  "Resources" : {
+    "WaitHandle" : {
+      "Type" : "AWS::CloudFormation::WaitConditionHandle"
     }
   }
 }
