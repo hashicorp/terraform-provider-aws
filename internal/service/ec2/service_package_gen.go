@@ -330,6 +330,21 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 			},
 		},
 		{
+			Factory:  newIPAMPolicyAllocationRulesResource,
+			TypeName: "aws_vpc_ipam_policy_allocation_rules",
+			Name:     "IPAM Policy Allocation Rules",
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalParameterizedIdentity([]inttypes.IdentityAttribute{
+				inttypes.StringIdentityAttribute("ipam_policy_id", true),
+				inttypes.StringIdentityAttribute("locale", true),
+				inttypes.StringIdentityAttribute(names.AttrResourceType, true),
+			}),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+				ImportID:      ipamPolicyAllocationRulesImportID{},
+			},
+		},
+		{
 			Factory:  newVPCRouteServerResource,
 			TypeName: "aws_vpc_route_server",
 			Name:     "VPC Route Server",

@@ -4286,6 +4286,72 @@ func findIPAMPolicyByID(ctx context.Context, conn *ec2.Client, id string) (*awst
 	return output, nil
 }
 
+func findIPAMPolicyAllocationRules(ctx context.Context, conn *ec2.Client, input *ec2.GetIpamPolicyAllocationRulesInput) ([]awstypes.IpamPolicyDocument, error) {
+	var output []awstypes.IpamPolicyDocument
+
+	err := getIPamPolicyAllocationRulesPages(ctx, conn, input, func(page *ec2.GetIpamPolicyAllocationRulesOutput, lastPage bool) bool {
+		if page == nil {
+			return !lastPage
+		}
+
+		output = append(output, page.IpamPolicyDocuments...)
+
+		return !lastPage
+	})
+
+	if tfawserr.ErrCodeEquals(err, errCodeInvalidIPAMPolicyIdNotFound) {
+		return nil, &retry.NotFoundError{
+			LastError: err,
+		}
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return output, nil
+}
+
+func findIPAMPolicyAllocationRulesByThreePartKey(ctx context.Context, conn *ec2.Client, policyID, locale, resourceType string) (*awstypes.IpamPolicyDocument, error) {
+	input := ec2.GetIpamPolicyAllocationRulesInput{
+		IpamPolicyId: aws.String(policyID),
+		Locale:       aws.String(locale),
+		ResourceType: awstypes.IpamPolicyResourceType(resourceType),
+	}
+
+	output, err := findIPAMPolicyAllocationRules(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return selectIPAMPolicyAllocationRules(output, locale, resourceType)
+}
+
+// selectIPAMPolicyAllocationRules returns the document for the given locale and resource type.
+// A filtered request for a pair with no rules returns a placeholder document with no locale,
+// no resource type and a single empty rule, so empty rules are dropped and a document
+// without rules is treated as not found.
+func selectIPAMPolicyAllocationRules(documents []awstypes.IpamPolicyDocument, locale, resourceType string) (*awstypes.IpamPolicyDocument, error) {
+	for _, document := range documents {
+		if aws.ToString(document.Locale) != locale || string(document.ResourceType) != resourceType {
+			continue
+		}
+
+		document.AllocationRules = tfslices.Filter(document.AllocationRules, func(v awstypes.IpamPolicyAllocationRule) bool {
+			return aws.ToString(v.SourceIpamPoolId) != ""
+		})
+
+		if len(document.AllocationRules) == 0 {
+			break
+		}
+
+		return &document, nil
+	}
+
+	return nil, &retry.NotFoundError{}
+}
+
 func findIPAMPool(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpamPoolsInput) (*awstypes.IpamPool, error) {
 	output, err := findIPAMPools(ctx, conn, input)
 

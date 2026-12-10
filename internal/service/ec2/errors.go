@@ -51,6 +51,7 @@ const (
 	errCodeInvalidGroupNotFound                                       = "InvalidGroup.NotFound"
 	errCodeInvalidHostIDNotFound                                      = "InvalidHostID.NotFound"
 	errCodeInvalidIPAMIdNotFound                                      = "InvalidIpamId.NotFound"
+	errCodeInvalidIPAMPolicyAllocationRulesNotFound                   = "InvalidIpamPolicyAllocationRules.NotFound"
 	errCodeInvalidIPAMPolicyIdNotFound                                = "InvalidIpamPolicyId.NotFound"
 	errCodeInvalidIPAMPoolAllocationIdNotFound                        = "InvalidIpamPoolAllocationId.NotFound"
 	errCodeInvalidIPAMPoolIdNotFound                                  = "InvalidIpamPoolId.NotFound"
