@@ -1,4 +1,27 @@
-## 6.75.0 (Unreleased)
+## 6.76.0 (Unreleased)
+
+NOTES:
+
+* data-source/aws_alb_target_group: Warn when `load_balancing_anomaly_mitigation` is configured. The value has no effect, and a future version of the provider will reject it ([#51594](https://github.com/hashicorp/terraform-provider-aws/issues/51594))
+* data-source/aws_lb_target_group: Warn when `load_balancing_anomaly_mitigation` is configured. The value has no effect, and a future version of the provider will reject it ([#51594](https://github.com/hashicorp/terraform-provider-aws/issues/51594))
+* resource/aws_lexv2models_bot_locale: Warn when `name` is configured. The value has no effect, and a future version of the provider will reject it ([#51594](https://github.com/hashicorp/terraform-provider-aws/issues/51594))
+* resource/aws_lexv2models_bot_version: Warn when `bot_version` is configured. The value has no effect, and a future version of the provider will reject it ([#51594](https://github.com/hashicorp/terraform-provider-aws/issues/51594))
+
+ENHANCEMENTS:
+
+* resource/aws_fsx_ontap_file_system: Support third-generation `SINGLE_AZ_3` and `MULTI_AZ_3` file systems. Remove client-side validation of `throughput_capacity`, `throughput_capacity_per_ha_pair`, and the `disk_iops_configuration.iops` maximum, which are validated by the Amazon FSx API ([#51398](https://github.com/hashicorp/terraform-provider-aws/issues/51398))
+
+BUG FIXES:
+
+* data-source/aws_fsx_ontap_file_system: Correctly set `throughput_capacity` and `throughput_capacity_per_ha_pair` for third-generation `SINGLE_AZ_3` file systems ([#51398](https://github.com/hashicorp/terraform-provider-aws/issues/51398))
+* list-resource/aws_vpc_security_group_egress_rule: Does not silently fail when encountering errors ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+* list-resource/aws_vpc_security_group_egress_rule: Return null for unset `from_port` and `to_port` values ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+* list-resource/aws_vpc_security_group_egress_rule: Use the `Name` tag in result display names ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+* list-resource/aws_vpc_security_group_ingress_rule: Does not silently fail when encountering errors ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+* list-resource/aws_vpc_security_group_ingress_rule: Return null for unset `from_port` and `to_port` values ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+* list-resource/aws_vpc_security_group_ingress_rule: Use the `Name` tag in result display names ([#51573](https://github.com/hashicorp/terraform-provider-aws/issues/51573))
+
+## 6.75.0 (December 3, 2026)
 
 BREAKING CHANGES:
 
@@ -6,17 +29,32 @@ BREAKING CHANGES:
 
 FEATURES:
 
+* **New Data Source:** `aws_timestreaminfluxdb_db_backups` ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
+* **New List Resource:** `aws_continuum_collector` ([#50951](https://github.com/hashicorp/terraform-provider-aws/issues/50951))
 * **New List Resource:** `aws_continuum_integration` ([#50950](https://github.com/hashicorp/terraform-provider-aws/issues/50950))
 * **New List Resource:** `aws_ebs_encryption_by_default` ([#50866](https://github.com/hashicorp/terraform-provider-aws/issues/50866))
 * **New List Resource:** `aws_eventbridgev2_event_bus` ([#50438](https://github.com/hashicorp/terraform-provider-aws/issues/50438))
+* **New List Resource:** `aws_timestreaminfluxdb_db_backup` ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
+* **New Resource:** `aws_continuum_collector` ([#50951](https://github.com/hashicorp/terraform-provider-aws/issues/50951))
 * **New Resource:** `aws_continuum_integration` ([#50950](https://github.com/hashicorp/terraform-provider-aws/issues/50950))
 * **New Resource:** `aws_eventbridgev2_event_bus` ([#50438](https://github.com/hashicorp/terraform-provider-aws/issues/50438))
+* **New Resource:** `aws_timestreaminfluxdb_db_backup` ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
 
 ENHANCEMENTS:
 
 * data-source/aws_efs_file_system: List tags with `ListTagsForResource` instead of the deprecated `DescribeTags` API. Requires the `elasticfilesystem:ListTagsForResource` IAM permission ([#49938](https://github.com/hashicorp/terraform-provider-aws/issues/49938))
+* resource/aws_arcregionswitch_plan: Add `payload` argument to the `workflow.step.custom_action_lambda_config.lambda` and `workflow.step.parallel_config.step.custom_action_lambda_config.lambda` blocks ([#50568](https://github.com/hashicorp/terraform-provider-aws/issues/50568))
+* resource/aws_arcregionswitch_plan: Add `service_quota_checks_enabled` argument ([#50568](https://github.com/hashicorp/terraform-provider-aws/issues/50568))
+* resource/aws_arcregionswitch_plan: Add `wait_elb_target_group_healthy` argument to the `workflow.step.ec2_asg_capacity_increase_config` and `workflow.step.ecs_capacity_increase_config` blocks ([#50568](https://github.com/hashicorp/terraform-provider-aws/issues/50568))
 * resource/aws_ebs_encryption_by_default: Add resource identity support ([#50866](https://github.com/hashicorp/terraform-provider-aws/issues/50866))
 * resource/aws_efs_file_system: List tags with `ListTagsForResource` instead of the deprecated `DescribeTags` API. Requires the `elasticfilesystem:ListTagsForResource` IAM permission ([#49938](https://github.com/hashicorp/terraform-provider-aws/issues/49938))
+* resource/aws_lambda_function: Increase maximum `timeout` to `5400` seconds (90 minutes) ([#51180](https://github.com/hashicorp/terraform-provider-aws/issues/51180))
+* resource/aws_timestreaminfluxdb_db_cluster: Add `db_backup_configuration` and `restore` configuration blocks ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
+* resource/aws_timestreaminfluxdb_db_cluster: Add `restored_from_db_backup_id` attribute ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
+* resource/aws_timestreaminfluxdb_db_cluster: Change `db_instance_type`, `vpc_security_group_ids`, and `vpc_subnet_ids` from required to optional. They remain required unless the `restore` block is configured, in which case they and `allocated_storage` come from the backup ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
+* resource/aws_timestreaminfluxdb_db_instance: Add `db_backup_configuration` and `restore` configuration blocks ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
+* resource/aws_timestreaminfluxdb_db_instance: Add `restored_from_db_backup_id` attribute ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
+* resource/aws_timestreaminfluxdb_db_instance: Change `allocated_storage`, `bucket`, `db_instance_type`, `organization`, `password`, `username`, `vpc_security_group_ids`, and `vpc_subnet_ids` from required to optional. They remain required unless the `restore` block is configured, in which case the values come from the backup ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
 
 BUG FIXES:
 
@@ -28,6 +66,8 @@ BUG FIXES:
 * resource/aws_cloudfront_distribution: Fix `hosted_zone_id` in the AWS European Sovereign Cloud (aws-eusc) partition ([#51288](https://github.com/hashicorp/terraform-provider-aws/issues/51288))
 * resource/aws_cognito_user_pool_domain: Fix `hosted_zone_id` in the AWS European Sovereign Cloud (aws-eusc) partition ([#51288](https://github.com/hashicorp/terraform-provider-aws/issues/51288))
 * resource/aws_efs_access_point: Fix `DescribeTags ... ValidationException: 1 validation error detected: Value '...' at 'fileSystemId' failed to satisfy constraint: Member must satisfy regular expression pattern: ...` errors by listing tags with `ListTagsForResource` instead of the deprecated `DescribeTags` API. Requires the `elasticfilesystem:ListTagsForResource` IAM permission ([#49938](https://github.com/hashicorp/terraform-provider-aws/issues/49938))
+* resource/aws_elasticache_user: Reduce `DescribeUsers` polling in waiters to avoid API throttling and return immediately from Read when the user is not found ([#50715](https://github.com/hashicorp/terraform-provider-aws/issues/50715))
+* resource/aws_redshift_idc_application: Allow multiple `service_integration` blocks ([#51395](https://github.com/hashicorp/terraform-provider-aws/issues/51395))
 * resource/aws_s3_bucket: Fall back to S3 list and update tagging APIs if the corresponding S3 Control APIs fail with `AccessDenied` (e.g. Ceph Object Gateway)
 * resource/aws_s3_bucket_accelerate_configuration: Map `NotImplemented: The information you provided implies functionality that is not implemented` errors to `directory buckets are not supported: ...` ([#51377](https://github.com/hashicorp/terraform-provider-aws/issues/51377))
 * resource/aws_s3_bucket_analytics_configuration: Map `NotImplemented: The information you provided implies functionality that is not implemented` errors to `directory buckets are not supported: ...` ([#51377](https://github.com/hashicorp/terraform-provider-aws/issues/51377))
@@ -43,6 +83,7 @@ BUG FIXES:
 * resource/aws_s3_bucket_website_configuration: Map `NotImplemented: The information you provided implies functionality that is not implemented` errors to `directory buckets are not supported: ...` ([#51377](https://github.com/hashicorp/terraform-provider-aws/issues/51377))
 * resource/aws_s3_object: Fix event hold duration validation and expansion errors when `lifecycle { ignore_changes = all }` forwards zeroed state attributes in configuration ([#51355](https://github.com/hashicorp/terraform-provider-aws/issues/51355))
 * resource/aws_s3_object_copy: Fix event hold duration validation and expansion errors when `lifecycle { ignore_changes = all }` forwards zeroed state attributes in configuration ([#51355](https://github.com/hashicorp/terraform-provider-aws/issues/51355))
+* resource/aws_timestreaminfluxdb_db_cluster: Fix `is required for InfluxDB V2 clusters` errors when `allocated_storage`, `bucket`, `organization`, `password`, or `username` are set to values not known until apply ([#50126](https://github.com/hashicorp/terraform-provider-aws/issues/50126))
 
 ## 6.74.0 (November 23, 2026)
 
