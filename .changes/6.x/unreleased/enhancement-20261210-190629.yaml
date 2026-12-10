@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-10T19:06:29.028924832Z
+custom:
+    Body: Add `gateway_connector` configuration block
+    Impact: resource/aws_ecs_service
+    PullRequest: "50896"
