@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-07T18:45:30.491406+11:00
+custom:
+    Name: aws_eventbridgev2_resource_policy
+    NewType: New List Resource
+    PullRequest: "50442"
