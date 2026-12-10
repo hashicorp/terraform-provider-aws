@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-10T11:45:28.000000000Z
+custom:
+    Body: Add `rule.delete_replication` argument
+    Impact: resource/aws_ecr_replication_configuration
+    PullRequest: "51054"
