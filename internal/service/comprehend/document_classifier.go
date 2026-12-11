@@ -17,7 +17,6 @@ import (
 	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
-	"github.com/aws/aws-sdk-go-v2/aws/ratelimit"
 	"github.com/aws/aws-sdk-go-v2/service/comprehend"
 	"github.com/aws/aws-sdk-go-v2/service/comprehend/types"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
@@ -491,24 +490,7 @@ func documentClassifierPublishVersion(ctx context.Context, conn *comprehend.Clie
 		defer modelVPCENILock.Unlock()
 	}
 
-	var out *comprehend.CreateDocumentClassifierOutput
-	err := tfresource.Retry(ctx, timeout, func(ctx context.Context) *tfresource.RetryError {
-		var err error
-		out, err = conn.CreateDocumentClassifier(ctx, in)
-
-		if err != nil {
-			if errs.IsA[*types.TooManyRequestsException](err) {
-				return tfresource.RetryableError(err)
-			} else if errs.IsA[ratelimit.QuotaExceededError](err) { // This is not a typo: the ratelimit.QuotaExceededError is returned as a struct, not a pointer
-				// Unable to get a rate limit token
-				return tfresource.RetryableError(err)
-			} else {
-				return tfresource.NonRetryableError(err)
-			}
-		}
-
-		return nil
-	}, tfresource.WithPollInterval(documentClassifierPollInterval))
+	out, err := createDocumentClassifier(ctx, conn, in, timeout)
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "%s Amazon Comprehend Document Classifier (%s): %s", action, d.Get(names.AttrName).(string), err)
@@ -871,6 +853,19 @@ func listDocumentClassifiers(ctx context.Context, conn *comprehend.Client, input
 			}
 		}
 	}
+}
+
+var createDocumentClassifierRateLimiters tfsync.Map[string, *rate.Limiter]
+
+func createDocumentClassifier(ctx context.Context, conn *comprehend.Client, input *comprehend.CreateDocumentClassifierInput, timeout time.Duration) (*comprehend.CreateDocumentClassifierOutput, error) {
+	limiter, _ := createDocumentClassifierRateLimiters.LoadOrStore(conn.Options().Region, rate.NewLimiter(rate.Every(time.Second), 1))
+	var output *comprehend.CreateDocumentClassifierOutput
+	err := retryRateLimitedOperation(ctx, conn, timeout, limiter, func(ctx context.Context, optFn func(*comprehend.Options)) error {
+		var err error
+		output, err = conn.CreateDocumentClassifier(ctx, input, optFn)
+		return err
+	})
+	return output, err
 }
 
 var stopTrainingDocumentClassifierRateLimiters tfsync.Map[string, *rate.Limiter]
