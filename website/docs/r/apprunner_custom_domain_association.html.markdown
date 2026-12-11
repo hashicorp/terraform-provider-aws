@@ -80,3 +80,17 @@ Using `terraform import`, import App Runner Custom Domain Associations using the
 ```console
 % terraform import aws_apprunner_custom_domain_association.example example.com,arn:aws:apprunner:us-east-1:123456789012:service/example-app/8fe1e10304f84fd2b0df550fe98a71fa
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apprunner:DescribeCustomDomains`
+
+### Write (`apply`)
+
+- `apprunner:AssociateCustomDomain`
+- `apprunner:DescribeCustomDomains`
+- `apprunner:DisassociateCustomDomain`

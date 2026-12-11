@@ -56,3 +56,17 @@ Using `terraform import`. For example:
 ```console
 % terraform import aws_account_region.example ap-southeast-3
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `account:GetRegionOptStatus`
+
+### Write (`apply`)
+
+- `account:DisableRegion`
+- `account:EnableRegion`
+- `account:GetRegionOptStatus`

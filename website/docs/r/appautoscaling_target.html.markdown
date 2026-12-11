@@ -157,3 +157,22 @@ Using `terraform import`, import Application Auto Scaling Target using the `serv
 ```console
 % terraform import aws_appautoscaling_target.test-target service-namespace/resource-id/scalable-dimension
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `application-autoscaling:DescribeScalableTargets`
+- `application-autoscaling:ListTagsForResource`
+
+### Write (`apply`)
+
+- `application-autoscaling:DeregisterScalableTarget`
+- `application-autoscaling:DescribeScalableTargets`
+- `application-autoscaling:ListTagsForResource`
+- `application-autoscaling:RegisterScalableTarget`
+- `application-autoscaling:TagResource`
+- `application-autoscaling:UntagResource`
+- `iam:PassRole`

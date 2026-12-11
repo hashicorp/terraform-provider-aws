@@ -41,3 +41,12 @@ This data source exports the following attributes in addition to the arguments a
 * `name` - Name of the environment.
 * `state` - State of the environment. Possible values are `READY_FOR_DEPLOYMENT`, `DEPLOYING`, `ROLLING_BACK` or `ROLLED_BACK`.
 * `tags` - Map of tags for the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `appconfig:GetEnvironment`
+- `appconfig:ListTagsForResource`

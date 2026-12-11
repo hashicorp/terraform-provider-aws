@@ -43,3 +43,11 @@ This data source exports the following attributes in addition to the arguments a
 * `content_disposition` - Content-disposition header value in the HTTP response.
 * `content_type` - Content-type header value in the HTTP response.
 * `id` - `REST-API-ID:STAGE-NAME`
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `apigateway:GET`

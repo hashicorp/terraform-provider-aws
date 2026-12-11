@@ -271,3 +271,23 @@ Using `terraform import`, import Amplify App using Amplify App ID (appId). For e
 ```
 
 App ID can be obtained from App ARN (e.g., `arn:aws:amplify:us-east-1:12345678:apps/d2ypk4k47z8u6`).
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `amplify:GetApp`
+- `amplify:ListTagsForResource`
+
+### Write (`apply`)
+
+- `amplify:CreateApp`
+- `amplify:DeleteApp`
+- `amplify:GetApp`
+- `amplify:ListTagsForResource`
+- `amplify:TagResource`
+- `amplify:UntagResource`
+- `amplify:UpdateApp`
+- `iam:PassRole`

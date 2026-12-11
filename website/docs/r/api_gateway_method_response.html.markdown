@@ -172,3 +172,18 @@ Using `terraform import`, import `aws_api_gateway_method_response` using `REST-A
 ```console
 % terraform import aws_api_gateway_method_response.example 12345abcde/67890fghij/GET/200
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:PUT`

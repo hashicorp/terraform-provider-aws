@@ -61,3 +61,14 @@ This data source exports the following attributes in addition to the arguments a
 
 * `enabled` - Boolean value that specifies whether a custom OCSP responder is enabled.
 * `ocsp_custom_cname` - A CNAME specifying a customized OCSP domain.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `acm-pca:DescribeCertificateAuthority`
+- `acm-pca:GetCertificateAuthorityCertificate`
+- `acm-pca:GetCertificateAuthorityCsr`
+- `acm-pca:ListTags`

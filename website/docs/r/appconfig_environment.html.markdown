@@ -82,3 +82,23 @@ Using `terraform import`, import AppConfig Environments using the environment ID
 ```console
 % terraform import aws_appconfig_environment.example 71abcde:11xxxxx
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appconfig:GetEnvironment`
+- `appconfig:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appconfig:CreateEnvironment`
+- `appconfig:DeleteEnvironment`
+- `appconfig:GetEnvironment`
+- `appconfig:ListTagsForResource`
+- `appconfig:TagResource`
+- `appconfig:UntagResource`
+- `appconfig:UpdateEnvironment`
+- `iam:PassRole`

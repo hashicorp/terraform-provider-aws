@@ -151,3 +151,17 @@ Using `terraform import`, import AMP Resource Policies using the workspace ID. F
 ```console
 % terraform import aws_prometheus_resource_policy.example ws-12345678-90ab-cdef-1234-567890abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aps:DescribeResourcePolicy`
+
+### Write (`apply`)
+
+- `aps:DeleteResourcePolicy`
+- `aps:DescribeResourcePolicy`
+- `aps:PutResourcePolicy`

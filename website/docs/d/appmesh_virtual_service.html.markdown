@@ -48,3 +48,12 @@ This data source exports the following attributes in addition to the arguments a
 * `resource_owner` - Resource owner's AWS account ID.
 * `spec` - Virtual service specification. See the [`aws_appmesh_virtual_service`](/docs/providers/aws/r/appmesh_virtual_service.html#spec) resource for details.
 * `tags` - Map of tags.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `appmesh:DescribeVirtualService`
+- `appmesh:ListTagsForResource`

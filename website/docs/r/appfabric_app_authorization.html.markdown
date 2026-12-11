@@ -92,3 +92,22 @@ This resource exports the following attributes in addition to the arguments abov
 * `create` - (Default `30m`)
 * `update` - (Default `30m`)
 * `delete` - (Default `30m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appfabric:GetAppAuthorization`
+- `appfabric:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appfabric:CreateAppAuthorization`
+- `appfabric:DeleteAppAuthorization`
+- `appfabric:GetAppAuthorization`
+- `appfabric:ListTagsForResource`
+- `appfabric:TagResource`
+- `appfabric:UntagResource`
+- `appfabric:UpdateAppAuthorization`

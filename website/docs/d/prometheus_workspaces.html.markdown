@@ -41,3 +41,11 @@ This data source exports the following attributes in addition to the arguments a
 * `aliases` - List of aliases of the matched Prometheus workspaces.
 * `arns` - List of ARNs of the matched Prometheus workspaces.
 * `workspace_ids` - List of workspace IDs of the matched Prometheus workspaces.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `aps:ListWorkspaces`

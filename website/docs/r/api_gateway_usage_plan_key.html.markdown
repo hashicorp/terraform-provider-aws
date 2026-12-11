@@ -72,3 +72,17 @@ Using `terraform import`, import AWS API Gateway Usage Plan Key using the `USAGE
 ```console
 % terraform import aws_api_gateway_usage_plan_key.key 12345abcde/zzz
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:POST`

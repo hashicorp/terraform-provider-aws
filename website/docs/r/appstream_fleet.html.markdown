@@ -114,3 +114,25 @@ Using `terraform import`, import `aws_appstream_fleet` using the ID. For example
 ```console
 % terraform import aws_appstream_fleet.example fleetNameExample
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appstream:DescribeFleets`
+- `appstream:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appstream:CreateFleet`
+- `appstream:DeleteFleet`
+- `appstream:DescribeFleets`
+- `appstream:ListTagsForResource`
+- `appstream:StartFleet`
+- `appstream:StopFleet`
+- `appstream:TagResource`
+- `appstream:UntagResource`
+- `appstream:UpdateFleet`
+- `iam:PassRole`

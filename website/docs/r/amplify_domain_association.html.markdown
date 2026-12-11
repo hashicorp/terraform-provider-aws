@@ -99,3 +99,19 @@ Using `terraform import`, import Amplify domain association using `app_id` and `
 ```console
 % terraform import aws_amplify_domain_association.app d2ypk4k47z8u6/example.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `amplify:GetDomainAssociation`
+
+### Write (`apply`)
+
+- `amplify:CreateDomainAssociation`
+- `amplify:DeleteDomainAssociation`
+- `amplify:GetDomainAssociation`
+- `amplify:UpdateDomainAssociation`
+- `iam:PassRole`

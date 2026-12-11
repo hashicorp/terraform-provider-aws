@@ -189,3 +189,18 @@ Using `terraform import`, import `aws_appsync_resolver` using the `api_id`, a hy
 ```console
 % terraform import aws_appsync_resolver.example abcdef123456-exampleType-exampleField
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appsync:GetResolver`
+
+### Write (`apply`)
+
+- `appsync:CreateResolver`
+- `appsync:DeleteResolver`
+- `appsync:GetResolver`
+- `appsync:UpdateResolver`

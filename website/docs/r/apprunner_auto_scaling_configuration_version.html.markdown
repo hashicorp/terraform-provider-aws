@@ -86,3 +86,21 @@ Using `terraform import`, import App Runner AutoScaling Configuration Versions u
 ```console
 % terraform import aws_apprunner_auto_scaling_configuration_version.example "arn:aws:apprunner:us-east-1:1234567890:autoscalingconfiguration/example/1/69bdfe0115224b0db49398b7beb68e0f
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apprunner:DescribeAutoScalingConfiguration`
+- `apprunner:ListTagsForResource`
+
+### Write (`apply`)
+
+- `apprunner:CreateAutoScalingConfiguration`
+- `apprunner:DeleteAutoScalingConfiguration`
+- `apprunner:DescribeAutoScalingConfiguration`
+- `apprunner:ListTagsForResource`
+- `apprunner:TagResource`
+- `apprunner:UntagResource`

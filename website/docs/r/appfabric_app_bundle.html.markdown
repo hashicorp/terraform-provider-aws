@@ -75,3 +75,21 @@ Using `terraform import`, import AppFabric AppBundle using the `arn`. For exampl
 ```console
 % terraform import aws_appfabric_app_bundle.example arn:aws:appfabric:[region]:[account]:appbundle/ee5587b4-5765-4288-a202-xxxxxxxxxx
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appfabric:GetAppBundle`
+- `appfabric:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appfabric:CreateAppBundle`
+- `appfabric:DeleteAppBundle`
+- `appfabric:GetAppBundle`
+- `appfabric:ListTagsForResource`
+- `appfabric:TagResource`
+- `appfabric:UntagResource`

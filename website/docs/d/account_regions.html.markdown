@@ -38,3 +38,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `region_name` - The Region code of a given Region
 * `region_opt_status` - The opt-in status of the region. Possible values are `ENABLED`, `ENABLING`, `DISABLING`, `DISABLED`, and `ENABLED_BY_DEFAULT`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `account:ListRegions`

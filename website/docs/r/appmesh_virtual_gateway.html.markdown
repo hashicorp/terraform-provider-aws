@@ -289,3 +289,22 @@ Using `terraform import`, import App Mesh virtual gateway using `mesh_name` toge
 ```console
 % terraform import aws_appmesh_virtual_gateway.example mesh/gw1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appmesh:DescribeVirtualGateway`
+- `appmesh:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appmesh:CreateVirtualGateway`
+- `appmesh:DeleteVirtualGateway`
+- `appmesh:DescribeVirtualGateway`
+- `appmesh:ListTagsForResource`
+- `appmesh:TagResource`
+- `appmesh:UntagResource`
+- `appmesh:UpdateVirtualGateway`

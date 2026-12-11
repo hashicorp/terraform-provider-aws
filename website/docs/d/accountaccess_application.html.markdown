@@ -61,3 +61,13 @@ The `identity_center` block supports:
 
 * `application_arn` - ARN of the IAM Identity Center application for this account access manager application.
 * `instance_arn` - ARN of the IAM Identity Center instance.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `account-access:GetApplication`
+- `account-access:ListApplications`
+- `account-access:ListTagsForResource`

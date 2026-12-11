@@ -60,3 +60,21 @@ Using `terraform import`, import AppFabric Ingestion using the `app_bundle_ident
 ```console
 % terraform import aws_appfabric_ingestion.example arn:aws:appfabric:[region]:[account]:appbundle/a9b91477-8831-43c0-970c-xxxxxxxxxx,arn:aws:appfabric:[region]:[account]:appbundle/a9b91477-8831-43c0-970c-xxxxxxxxxx/ingestion/32251416-710b-4425-96ca-xxxxxxxxxx
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appfabric:GetIngestion`
+- `appfabric:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appfabric:CreateIngestion`
+- `appfabric:DeleteIngestion`
+- `appfabric:GetIngestion`
+- `appfabric:ListTagsForResource`
+- `appfabric:TagResource`
+- `appfabric:UntagResource`

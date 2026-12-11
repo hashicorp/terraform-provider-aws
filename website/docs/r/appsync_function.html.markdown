@@ -150,3 +150,18 @@ Using `terraform import`, import `aws_appsync_function` using the AppSync API ID
 ```console
 % terraform import aws_appsync_function.example xxxxx-yyyyy
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appsync:GetFunction`
+
+### Write (`apply`)
+
+- `appsync:CreateFunction`
+- `appsync:DeleteFunction`
+- `appsync:GetFunction`
+- `appsync:UpdateFunction`

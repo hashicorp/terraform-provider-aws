@@ -80,3 +80,22 @@ Using `terraform import`, import ApplicationInsights Applications using the `res
 ```console
 % terraform import aws_applicationinsights_application.some some-application
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `applicationinsights:DescribeApplication`
+- `applicationinsights:ListTagsForResource`
+
+### Write (`apply`)
+
+- `applicationinsights:CreateApplication`
+- `applicationinsights:DeleteApplication`
+- `applicationinsights:DescribeApplication`
+- `applicationinsights:ListTagsForResource`
+- `applicationinsights:TagResource`
+- `applicationinsights:UntagResource`
+- `applicationinsights:UpdateApplication`

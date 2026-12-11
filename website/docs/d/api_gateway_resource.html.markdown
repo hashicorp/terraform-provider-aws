@@ -39,3 +39,11 @@ This data source exports the following attributes in addition to the arguments a
 * `id` - Set to the ID of the found Resource.
 * `parent_id` - Set to the ID of the parent Resource.
 * `path_part` - Set to the path relative to the parent Resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `apigateway:GET`

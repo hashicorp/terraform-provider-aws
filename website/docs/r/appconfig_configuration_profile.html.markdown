@@ -77,3 +77,23 @@ Using `terraform import`, import AppConfig Configuration Profiles using the conf
 ```console
 % terraform import aws_appconfig_configuration_profile.example 71abcde:11xxxxx
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appconfig:GetConfigurationProfile`
+- `appconfig:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appconfig:CreateConfigurationProfile`
+- `appconfig:DeleteConfigurationProfile`
+- `appconfig:GetConfigurationProfile`
+- `appconfig:ListTagsForResource`
+- `appconfig:TagResource`
+- `appconfig:UntagResource`
+- `appconfig:UpdateConfigurationProfile`
+- `iam:PassRole`

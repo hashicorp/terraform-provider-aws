@@ -59,3 +59,16 @@ The `tenant` block exports the following attributes:
 [Configuration options](https://developer.hashicorp.com/terraform/language/resources/syntax#operation-timeouts):
 
 * `create` - (Default `30m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appfabric:GetAppAuthorization`
+
+### Write (`apply`)
+
+- `appfabric:ConnectAppAuthorization`
+- `appfabric:GetAppAuthorization`

@@ -38,3 +38,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `body` - ID of the API.
 * `id` - API identifier.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `apigateway:GET`
