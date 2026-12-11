@@ -22,6 +22,10 @@ test/
 tests/
 # *_test.go
 
+# sdkmap test fixtures: mock provider code, including deprecated patterns.
+# Other testdata directories are still scanned.
+/tools/injectr/sdkmap/testdata/
+
 # Semgrep rules folder
 .semgrep
 
