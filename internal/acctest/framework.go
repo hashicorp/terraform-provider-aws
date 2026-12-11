@@ -70,7 +70,7 @@ func deleteFrameworkResource(
 		}
 
 		// Bootstrap context for resource type
-		ctx = NewTestResourceContext(ctx, rs.Type, rs.Primary.Attributes[names.AttrRegion])
+		ctx := NewTestResourceContext(ctx, rs.Type, rs.Primary.Attributes[names.AttrRegion])
 
 		resource, err := factory(ctx)
 		if err != nil {
