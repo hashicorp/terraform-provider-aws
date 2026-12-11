@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-10T22:58:51.959657679Z
+custom:
+    Body: Add `sitelink_enabled` argument
+    Impact: resource/aws_dx_hosted_private_virtual_interface_accepter
+    PullRequest: "49571"
