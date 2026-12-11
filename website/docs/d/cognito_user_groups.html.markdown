@@ -40,3 +40,11 @@ This data source exports the following attributes in addition to the arguments a
 * `group_name` - Name of the user group.
 * `precedence` - Precedence of the user group.
 * `role_arn` - ARN of the IAM role to be associated with the user group.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `cognito-idp:ListGroups`

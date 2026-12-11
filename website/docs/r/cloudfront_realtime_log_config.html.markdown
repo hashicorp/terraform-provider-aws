@@ -184,3 +184,19 @@ Using `terraform import`, import CloudFront real-time log configurations using t
 ```console
 % terraform import aws_cloudfront_realtime_log_config.example arn:aws:cloudfront::111122223333:realtime-log-config/ExampleNameForRealtimeLogConfig
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetRealtimeLogConfig`
+
+### Write (`apply`)
+
+- `cloudfront:CreateRealtimeLogConfig`
+- `cloudfront:DeleteRealtimeLogConfig`
+- `cloudfront:GetRealtimeLogConfig`
+- `cloudfront:UpdateRealtimeLogConfig`
+- `iam:PassRole`

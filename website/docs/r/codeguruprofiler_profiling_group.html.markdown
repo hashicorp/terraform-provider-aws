@@ -65,3 +65,22 @@ Using `terraform import`, import CodeGuru Profiler Profiling Group using the `id
 ```console
 % terraform import aws_codeguruprofiler_profiling_group.example profiling_group-name-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codeguru-profiler:DescribeProfilingGroup`
+- `codeguru-profiler:ListTagsForResource`
+
+### Write (`apply`)
+
+- `codeguru-profiler:CreateProfilingGroup`
+- `codeguru-profiler:DeleteProfilingGroup`
+- `codeguru-profiler:DescribeProfilingGroup`
+- `codeguru-profiler:ListTagsForResource`
+- `codeguru-profiler:TagResource`
+- `codeguru-profiler:UntagResource`
+- `codeguru-profiler:UpdateProfilingGroup`

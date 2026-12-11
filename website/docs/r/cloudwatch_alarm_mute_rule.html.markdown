@@ -164,3 +164,25 @@ Using `terraform import`, import CloudWatch Alarm Mute Rule using the `name`. Fo
 ```console
 % terraform import aws_cloudwatch_alarm_mute_rule.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:GetAlarmMuteRule`
+- `cloudwatch:ListTagsForResource`
+- `oam:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudwatch:DeleteAlarmMuteRule`
+- `cloudwatch:GetAlarmMuteRule`
+- `cloudwatch:ListTagsForResource`
+- `cloudwatch:PutAlarmMuteRule`
+- `cloudwatch:TagResource`
+- `cloudwatch:UntagResource`
+- `oam:ListTagsForResource`
+- `oam:TagResource`
+- `oam:UntagResource`

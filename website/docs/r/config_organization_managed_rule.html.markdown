@@ -102,3 +102,20 @@ Using `terraform import`, import Config Organization Managed Rules using the `na
 ```console
 % terraform import aws_config_organization_managed_rule.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `config:DescribeOrganizationConfigRules`
+
+### Write (`apply`)
+
+- `config:DeleteOrganizationConfigRule`
+- `config:DescribeOrganizationConfigRuleStatuses`
+- `config:DescribeOrganizationConfigRules`
+- `config:GetOrganizationConfigRuleDetailedStatus`
+- `config:PutOrganizationConfigRule`
+- `config:TagResource`

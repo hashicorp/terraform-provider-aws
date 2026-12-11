@@ -69,3 +69,22 @@ Using `terraform import`, import CloudFront Connection Groups using the `id`. Fo
 ```console
 % terraform import aws_cloudfront_connection_group.example CGROUP123EXAMPLE
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetConnectionGroup`
+- `cloudfront:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudfront:CreateConnectionGroup`
+- `cloudfront:DeleteConnectionGroup`
+- `cloudfront:GetConnectionGroup`
+- `cloudfront:ListTagsForResource`
+- `cloudfront:TagResource`
+- `cloudfront:UntagResource`
+- `cloudfront:UpdateConnectionGroup`

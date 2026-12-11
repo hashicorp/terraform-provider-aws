@@ -36,3 +36,11 @@ This data source exports the following attributes in addition to the arguments a
 * `last_modified_date` - Date the approval rule template was most recently changed, in [RFC3339 format](https://tools.ietf.org/html/rfc3339#section-5.8).
 * `last_modified_user` - ARN of the user who made the most recent changes to the approval rule template.
 * `rule_content_sha256` - SHA-256 hash signature for the content of the approval rule template.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `codecommit:GetApprovalRuleTemplate`

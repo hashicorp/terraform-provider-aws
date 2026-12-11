@@ -114,3 +114,20 @@ Using `terraform import`, import Config Organization Custom Rules using the `nam
 ```console
 % terraform import aws_config_organization_custom_rule.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `config:DescribeOrganizationConfigRules`
+
+### Write (`apply`)
+
+- `config:DeleteOrganizationConfigRule`
+- `config:DescribeOrganizationConfigRuleStatuses`
+- `config:DescribeOrganizationConfigRules`
+- `config:GetOrganizationConfigRuleDetailedStatus`
+- `config:PutOrganizationConfigRule`
+- `config:TagResource`

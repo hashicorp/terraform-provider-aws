@@ -80,3 +80,11 @@ The `encryption_config` configuration block supports the following arguments:
 
 * `encryption_type` - The type of encryption. Valid Values: `KMS`.
 * `key_id` - The full ARN of the encryption key. Be sure to provide the full ARN of the encryption key, not just the ID.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `connect:DescribeInstanceStorageConfig`

@@ -39,3 +39,13 @@ This data source exports the following attributes in addition to the arguments a
     `E2QWRUHAPOMQZL`.
 * `enabled` - Whether the distribution tenant is enabled.
 * `connection_group_id` - The CloudFront connection group the tenant is associated with.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `cloudfront:GetDistributionTenant`
+- `cloudfront:GetDistributionTenantByDomain`
+- `cloudfront:ListTagsForResource`

@@ -147,3 +147,20 @@ Using `terraform import`, import Config Conformance Packs using the `name`. For 
 ```console
 % terraform import aws_config_conformance_pack.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `config:DescribeConformancePacks`
+
+### Write (`apply`)
+
+- `config:DeleteConformancePack`
+- `config:DescribeConformancePackStatus`
+- `config:DescribeConformancePacks`
+- `config:PutConformancePack`
+- `config:TagResource`
+- `iam:PassRole`

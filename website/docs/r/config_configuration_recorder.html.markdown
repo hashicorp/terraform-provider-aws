@@ -170,3 +170,19 @@ Using `terraform import`, import Configuration Recorders using the `name`. For e
 ```console
 % terraform import aws_config_configuration_recorder.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `config:DescribeConfigurationRecorders`
+
+### Write (`apply`)
+
+- `config:DeleteConfigurationRecorder`
+- `config:DescribeConfigurationRecorders`
+- `config:PutConfigurationRecorder`
+- `config:TagResource`
+- `iam:PassRole`

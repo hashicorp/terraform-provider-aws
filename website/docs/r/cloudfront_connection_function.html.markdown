@@ -135,3 +135,25 @@ Using `terraform import`, import CloudFront Connection Function using the functi
 ```console
 % terraform import aws_cloudfront_connection_function.example E1PA6795UKMFR9
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:DescribeConnectionFunction`
+- `cloudfront:GetConnectionFunction`
+- `cloudfront:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudfront:CreateConnectionFunction`
+- `cloudfront:DeleteConnectionFunction`
+- `cloudfront:DescribeConnectionFunction`
+- `cloudfront:GetConnectionFunction`
+- `cloudfront:ListTagsForResource`
+- `cloudfront:PublishConnectionFunction`
+- `cloudfront:TagResource`
+- `cloudfront:UntagResource`
+- `cloudfront:UpdateConnectionFunction`

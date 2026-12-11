@@ -117,3 +117,25 @@ Using `terraform import`, import a CloudWatch Omni Organization Access Grant usi
 ```console
 % terraform import aws_cloudwatchomni_organization_access_grant.example 12345678-1234-1234-1234-123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:GetDomainAccessGrantForOrganization`
+- `cloudwatch:ListTagsForResource`
+- `oam:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudwatch:CreateDomainAccessGrantForOrganization`
+- `cloudwatch:DeleteDomainAccessGrantForOrganization`
+- `cloudwatch:GetDomainAccessGrantForOrganization`
+- `cloudwatch:ListTagsForResource`
+- `cloudwatch:TagResource`
+- `cloudwatch:UntagResource`
+- `oam:ListTagsForResource`
+- `oam:TagResource`
+- `oam:UntagResource`

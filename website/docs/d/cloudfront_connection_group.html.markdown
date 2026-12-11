@@ -47,3 +47,13 @@ This data source exports the following attributes in addition to the arguments a
     `E2QWRUHAPOMQZL`.
 
 * `name` - name of the connection group.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `cloudfront:GetConnectionGroup`
+- `cloudfront:GetConnectionGroupByRoutingEndpoint`
+- `cloudfront:ListTagsForResource`

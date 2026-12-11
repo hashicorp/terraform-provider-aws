@@ -71,3 +71,17 @@ Using `terraform import`, import a Cognito Group User using a comma-delimited st
 ```console
 % terraform import aws_cognito_user_in_group.example us-east-1_vG78M4goG,example-group,example-user
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cognito-idp:AdminListGroupsForUser`
+
+### Write (`apply`)
+
+- `cognito-idp:AdminAddUserToGroup`
+- `cognito-idp:AdminListGroupsForUser`
+- `cognito-idp:AdminRemoveUserFromGroup`

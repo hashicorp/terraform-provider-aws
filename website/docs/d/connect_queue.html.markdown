@@ -60,3 +60,12 @@ A `outbound_caller_config` block supports the following arguments:
 * `outbound_caller_id_name` - Specifies the caller ID name.
 * `outbound_caller_id_number_id` - Specifies the caller ID number.
 * `outbound_flow_id` - Outbound whisper flow to be used during an outbound call.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `connect:DescribeQueue`
+- `connect:ListQueues`

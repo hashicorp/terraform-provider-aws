@@ -92,3 +92,18 @@ Using `terraform import`, import Cognito User Pool Domains using the `domain`. F
 ```console
 % terraform import aws_cognito_user_pool_domain.main auth.example.org
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cognito-idp:DescribeUserPoolDomain`
+
+### Write (`apply`)
+
+- `cognito-idp:CreateUserPoolDomain`
+- `cognito-idp:DeleteUserPoolDomain`
+- `cognito-idp:DescribeUserPoolDomain`
+- `cognito-idp:UpdateUserPoolDomain`

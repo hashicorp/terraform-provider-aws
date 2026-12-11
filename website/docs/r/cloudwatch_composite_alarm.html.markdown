@@ -100,3 +100,25 @@ Using `terraform import`, import Composite Alarms using `alarm_name`. For exampl
 ```console
 % terraform import aws_cloudwatch_composite_alarm.example example-alarm
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:DescribeAlarms`
+- `cloudwatch:ListTagsForResource`
+- `oam:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudwatch:DeleteAlarms`
+- `cloudwatch:DescribeAlarms`
+- `cloudwatch:ListTagsForResource`
+- `cloudwatch:PutCompositeAlarm`
+- `cloudwatch:TagResource`
+- `cloudwatch:UntagResource`
+- `oam:ListTagsForResource`
+- `oam:TagResource`
+- `oam:UntagResource`

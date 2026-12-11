@@ -105,3 +105,18 @@ Using `terraform import`, import a CloudWatch resource metrics configuration usi
 ```console
 % terraform import aws_cloudwatch_resource_metrics_configuration.example arn:aws:elasticache:us-west-2:012345678901:replicationgroup:example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:GetResourceMetricsConfiguration`
+
+### Write (`apply`)
+
+- `cloudwatch:CreateResourceMetricsConfiguration`
+- `cloudwatch:DeleteResourceMetricsConfiguration`
+- `cloudwatch:GetResourceMetricsConfiguration`
+- `cloudwatch:UpdateResourceMetricsConfiguration`

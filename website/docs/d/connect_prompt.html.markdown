@@ -35,3 +35,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `arn` - ARN of the Prompt.
 * `prompt_id` - Identifier for the prompt.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `connect:ListPrompts`

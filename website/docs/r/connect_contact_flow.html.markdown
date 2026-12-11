@@ -127,3 +127,21 @@ Using `terraform import`, import Amazon Connect Contact Flows using the `instanc
 ```console
 % terraform import aws_connect_contact_flow.example f1288a1f-6193-445a-b47e-af739b2:c1d4e5f6-1b3c-1b3c-1b3c-c1d4e5f6c1d4e5
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `connect:DescribeContactFlow`
+
+### Write (`apply`)
+
+- `connect:CreateContactFlow`
+- `connect:DeleteContactFlow`
+- `connect:DescribeContactFlow`
+- `connect:TagResource`
+- `connect:UntagResource`
+- `connect:UpdateContactFlowContent`
+- `connect:UpdateContactFlowName`

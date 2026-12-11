@@ -100,3 +100,16 @@ Using `terraform import`, import Cognito User Pool UI Customizations using the `
 ```console
 % terraform import aws_cognito_user_pool_ui_customization.example us-west-2_ZCTarbt5C,12bu4fuk3mlgqa2rtrujgp6egq
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cognito-idp:GetUICustomization`
+
+### Write (`apply`)
+
+- `cognito-idp:GetUICustomization`
+- `cognito-idp:SetUICustomization`

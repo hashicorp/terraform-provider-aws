@@ -84,3 +84,28 @@ Using `terraform import`, import Control Tower Controls using their `organizatio
 ```console
 % terraform import aws_controltower_control.example arn:aws:organizations::123456789101:ou/o-qqaejywet/ou-qg5o-ufbhdtv3,arn:aws:controltower:us-east-1::control/WTDSMKDKDNLE
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `controltower:DescribeGuardrailForTarget`
+- `controltower:GetEnabledControl`
+- `controltower:ListEnabledControls`
+- `controltower:ListGuardrailsForTarget`
+
+### Write (`apply`)
+
+- `controltower:DescribeGuardrailForTarget`
+- `controltower:DisableControl`
+- `controltower:DisableGuardrail`
+- `controltower:EnableControl`
+- `controltower:EnableGuardrail`
+- `controltower:GetControlOperation`
+- `controltower:GetEnabledControl`
+- `controltower:ListEnabledControls`
+- `controltower:ListGuardrailsForTarget`
+- `controltower:TagResource`
+- `controltower:UpdateEnabledControl`

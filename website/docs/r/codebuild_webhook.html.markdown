@@ -143,3 +143,18 @@ Using `terraform import`, import CodeBuild Webhooks using the CodeBuild Project 
 ```console
 % terraform import aws_codebuild_webhook.example MyProjectName
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codebuild:BatchGetProjects`
+
+### Write (`apply`)
+
+- `codebuild:BatchGetProjects`
+- `codebuild:CreateWebhook`
+- `codebuild:DeleteWebhook`
+- `codebuild:UpdateWebhook`

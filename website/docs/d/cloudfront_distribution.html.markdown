@@ -55,3 +55,12 @@ This data source exports the following attributes in addition to the arguments a
      route an [Alias Resource Record Set][7] to. This attribute is simply an
      alias for the zone ID `Z2FDTNDATAQYW2`.
 * `web_acl_id` AWS WAF web ACL associated with this distribution.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `cloudfront:GetDistribution`
+- `cloudfront:ListTagsForResource`

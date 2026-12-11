@@ -111,3 +111,27 @@ Using `terraform import`, import CloudHSM v2 Clusters using the cluster `id`. Fo
 ```console
 % terraform import aws_cloudhsm_v2_cluster.test_cluster cluster-aeb282a201
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudhsm:DescribeClusters`
+- `cloudhsm:ListTags`
+
+### Write (`apply`)
+
+- `cloudhsm:CreateCluster`
+- `cloudhsm:DeleteCluster`
+- `cloudhsm:DescribeClusters`
+- `cloudhsm:ListTags`
+- `cloudhsm:TagResource`
+- `cloudhsm:UntagResource`
+- `ec2:AuthorizeSecurityGroupEgress`
+- `ec2:AuthorizeSecurityGroupIngress`
+- `ec2:CreateSecurityGroup`
+- `ec2:DescribeSecurityGroups`
+- `ec2:DescribeSubnets`
+- `ec2:RevokeSecurityGroupEgress`

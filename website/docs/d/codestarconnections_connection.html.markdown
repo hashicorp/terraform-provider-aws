@@ -48,3 +48,16 @@ This data source exports the following attributes in addition to the arguments a
 * `name` - Name of the CodeStar Connection. The name is unique in the calling AWS account.
 * `provider_type` - Name of the external provider where your third-party code repository is configured. Possible values are `Bitbucket`, `GitHub` and `GitLab`. For connections to GitHub Enterprise Server or GitLab Self-Managed instances, you must create an [aws_codestarconnections_host](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/codestarconnections_host) resource and use `host_arn` instead.
 * `tags` - Map of key-value resource tags to associate with the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `codeconnections:GetConnection`
+- `codeconnections:ListConnections`
+- `codeconnections:ListTagsForResource`
+- `codestar-connections:GetConnection`
+- `codestar-connections:ListConnections`
+- `codestar-connections:ListTagsForResource`

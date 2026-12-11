@@ -104,3 +104,21 @@ This resource exports the following attributes in addition to the arguments abov
 * `create` - (Default `60m`)
 * `update` - (Default `180m`)
 * `delete` - (Default `90m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codeguru-reviewer:DescribeRepositoryAssociation`
+- `codeguru-reviewer:ListTagsForResource`
+
+### Write (`apply`)
+
+- `codeguru-reviewer:AssociateRepository`
+- `codeguru-reviewer:DescribeRepositoryAssociation`
+- `codeguru-reviewer:DisassociateRepository`
+- `codeguru-reviewer:ListTagsForResource`
+- `codeguru-reviewer:TagResource`
+- `codeguru-reviewer:UnTagResource`

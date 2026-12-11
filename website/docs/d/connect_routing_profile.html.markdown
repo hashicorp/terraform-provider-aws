@@ -71,3 +71,13 @@ A `queue_configs` block supports the following attributes:
 * `queue_arn` - ARN for the queue.
 * `queue_id` - Identifier for the queue.
 * `queue_name` - Name for the queue.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `connect:DescribeRoutingProfile`
+- `connect:ListRoutingProfileQueues`
+- `connect:ListRoutingProfiles`

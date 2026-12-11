@@ -106,3 +106,17 @@ Using `terraform import`, import CodeBuild Source Credential using the CodeBuild
 ```console
 % terraform import aws_codebuild_source_credential.example arn:aws:codebuild:us-west-2:123456789:token:github
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codebuild:ListSourceCredentials`
+
+### Write (`apply`)
+
+- `codebuild:DeleteSourceCredentials`
+- `codebuild:ImportSourceCredentials`
+- `codebuild:ListSourceCredentials`
