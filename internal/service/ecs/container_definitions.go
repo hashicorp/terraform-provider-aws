@@ -57,7 +57,8 @@ func (cd containerDefinitions) reduce(isAWSVPC bool) {
 
 	// Deal with special fields which have defaults.
 	// See https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html#container_definitions.
-	for i, def := range cd {
+	for i := range cd {
+		def := &cd[i]
 		if def.Essential == nil {
 			cd[i].Essential = aws.Bool(true)
 		}
@@ -145,20 +146,18 @@ func (cd containerDefinitions) reduce(isAWSVPC bool) {
 }
 
 func (cd containerDefinitions) orderEnvironmentVariables() {
-	for i, def := range cd {
-		slices.SortFunc(def.Environment, func(a, b awstypes.KeyValuePair) int {
+	for i := range cd {
+		slices.SortFunc(cd[i].Environment, func(a, b awstypes.KeyValuePair) int {
 			return cmp.Compare(aws.ToString(a.Name), aws.ToString(b.Name))
 		})
-		cd[i].Environment = def.Environment
 	}
 }
 
 func (cd containerDefinitions) orderSecrets() {
-	for i, def := range cd {
-		slices.SortFunc(def.Secrets, func(a, b awstypes.Secret) int {
+	for i := range cd {
+		slices.SortFunc(cd[i].Secrets, func(a, b awstypes.Secret) int {
 			return cmp.Compare(aws.ToString(a.Name), aws.ToString(b.Name))
 		})
-		cd[i].Secrets = def.Secrets
 	}
 }
 
@@ -170,7 +169,8 @@ func (cd containerDefinitions) orderContainers() {
 
 // compactArrays removes any zero values from the object arrays in the container definitions.
 func (cd containerDefinitions) compactArrays() {
-	for i, def := range cd {
+	for i := range cd {
+		def := &cd[i]
 		cd[i].DependsOn = compactArray(def.DependsOn)
 		cd[i].Environment = compactArray(def.Environment)
 		cd[i].EnvironmentFiles = compactArray(def.EnvironmentFiles)
@@ -199,8 +199,8 @@ func serializeContainerDefinitions(v []awstypes.ContainerDefinition, value smith
 	a := value.Array()
 	defer a.Close()
 
-	for _, container := range v {
-		serializeContainerDefinition(&container, a.Value())
+	for i := range v {
+		serializeContainerDefinition(&v[i], a.Value())
 	}
 
 	return nil
@@ -661,8 +661,9 @@ func expandContainerDefinitions(tfString string) ([]awstypes.ContainerDefinition
 		return nil, err
 	}
 
-	for i, apiObject := range apiObjects {
-		if inttypes.IsZero(&apiObject) {
+	for i := range apiObjects {
+		apiObject := &apiObjects[i]
+		if inttypes.IsZero(apiObject) {
 			return nil, fmt.Errorf("invalid container definition supplied at index (%d)", i)
 		}
 		if !isValidVersionConsistency(apiObject) {
@@ -675,7 +676,7 @@ func expandContainerDefinitions(tfString string) ([]awstypes.ContainerDefinition
 	return apiObjects, nil
 }
 
-func isValidVersionConsistency(cd awstypes.ContainerDefinition) bool {
+func isValidVersionConsistency(cd *awstypes.ContainerDefinition) bool {
 	if cd.VersionConsistency == "" {
 		return true
 	}

@@ -666,7 +666,8 @@ func flattenDeployments(apiObjects []awstypes.Deployment) []map[string]any {
 	}
 
 	var tfList []map[string]any
-	for _, apiObject := range apiObjects {
+	for i := range apiObjects {
+		apiObject := &apiObjects[i]
 		tfMap := map[string]any{
 			"desired_count":   apiObject.DesiredCount,
 			names.AttrID:      aws.ToString(apiObject.Id),
@@ -711,7 +712,8 @@ func flattenTaskSets(apiObjects []awstypes.TaskSet) []map[string]any {
 	}
 
 	var tfList []map[string]any
-	for _, apiObject := range apiObjects {
+	for i := range apiObjects {
+		apiObject := &apiObjects[i]
 		tfMap := map[string]any{
 			names.AttrARN:      aws.ToString(apiObject.TaskSetArn),
 			names.AttrID:       aws.ToString(apiObject.Id),

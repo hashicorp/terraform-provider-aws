@@ -69,7 +69,8 @@ func sweepCapacityProviders(region string) error {
 			return !lastPage
 		}
 
-		for _, v := range page.CapacityProviders {
+		for i := range page.CapacityProviders {
+			v := &page.CapacityProviders[i]
 			arn := aws.ToString(v.CapacityProviderArn)
 
 			if name := aws.ToString(v.Name); name == "FARGATE" || name == "FARGATE_SPOT" {

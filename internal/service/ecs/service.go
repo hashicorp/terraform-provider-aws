@@ -2245,8 +2245,9 @@ func statusServiceWaitForStable(parentCtx context.Context, conn *ecs.Client, ser
 }
 
 func findPrimaryTaskSet(deployments []awstypes.Deployment) *awstypes.Deployment {
-	for _, deployment := range deployments {
-		if aws.ToString(deployment.Status) == taskSetStatusPrimary {
+	for i := range deployments {
+		if aws.ToString(deployments[i].Status) == taskSetStatusPrimary {
+			deployment := deployments[i]
 			return &deployment
 		}
 	}
@@ -3947,7 +3948,8 @@ func resourceServiceFlatten(ctx context.Context, d *schema.ResourceData, service
 		}
 	}
 	d.Set(names.AttrTriggers, d.Get(names.AttrTriggers))
-	for _, deployment := range service.Deployments {
+	for i := range service.Deployments {
+		deployment := &service.Deployments[i]
 		if aws.ToString(deployment.Status) == "PRIMARY" {
 			if v := deployment.ServiceConnectConfiguration; v != nil {
 				if err := d.Set("service_connect_configuration", flattenServiceConnectConfiguration(v)); err != nil {
