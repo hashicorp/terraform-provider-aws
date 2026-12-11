@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/YakDriver/regexache"
+	"github.com/aws/aws-sdk-go-v2/aws"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider/types"
 	"github.com/hashicorp/terraform-plugin-testing/compare"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -432,6 +433,54 @@ func TestAccCognitoIDPUserPoolClient_tokenValidityUnits_explicitDefaults(t *test
 						}),
 					})),
 				},
+			},
+		},
+	})
+}
+
+func TestAccCognitoIDPUserPoolClient_tokenValidityUnits_importedDefaultsThenUpdate(t *testing.T) {
+	ctx := acctest.Context(t)
+	var client awstypes.UserPoolClientType
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rNameUpdated := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_cognito_user_pool_client.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccPreCheckIdentityProvider(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.CognitoIDPServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckUserPoolClientDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				// The live client has explicit default units.
+				Config: testAccUserPoolClientConfig_tokenValidityUnits_explicitDefaults(rName, "days"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckUserPoolClientExists(ctx, t, resourceName, &client),
+				),
+			},
+			{
+				// Drop the client from state and leave it in AWS.
+				Config: testAccUserPoolClientConfig_tokenValidityUnits_removed(rName),
+			},
+			{
+				// Importing records no block, because the live units are the defaults.
+				Config:       testAccUserPoolClientConfig_name(rName, rName),
+				ResourceName: resourceName,
+				ImportState:  true,
+				ImportStateIdFunc: func(*terraform.State) (string, error) {
+					return aws.ToString(client.UserPoolId) + "/" + aws.ToString(client.ClientId), nil
+				},
+				ImportStatePersist: true,
+				ImportStateVerify:  false,
+			},
+			{
+				// An in-place update with no block must keep the block out of state.
+				Config: testAccUserPoolClientConfig_name(rName, rNameUpdated),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckUserPoolClientExists(ctx, t, resourceName, &client),
+					resource.TestCheckResourceAttr(resourceName, names.AttrName, rNameUpdated),
+					resource.TestCheckResourceAttr(resourceName, "token_validity_units.#", "0"),
+				),
 			},
 		},
 	})
@@ -1729,6 +1778,20 @@ resource "aws_cognito_user_pool_client" "test" {
   }
 }
 `, rName, value))
+}
+
+func testAccUserPoolClientConfig_tokenValidityUnits_removed(rName string) string {
+	return acctest.ConfigCompose(
+		testAccUserPoolClientConfig_base(rName),
+		`
+removed {
+  from = aws_cognito_user_pool_client.test
+
+  lifecycle {
+    destroy = false
+  }
+}
+`)
 }
 
 func testAccUserPoolClientConfig_tokenValidityUnitsTokenValidity(rName, units string) string {
