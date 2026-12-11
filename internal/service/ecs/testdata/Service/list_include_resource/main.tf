@@ -9,6 +9,13 @@ resource "aws_ecs_service" "test" {
   task_definition = aws_ecs_task_definition.test.arn
   desired_count   = 1
 
+  monitoring {
+    metric_configuration {
+      metric_names       = ["CPUUtilization"]
+      resolution_seconds = 20
+    }
+  }
+
   tags = var.resource_tags
 }
 
