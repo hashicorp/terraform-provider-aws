@@ -68,7 +68,7 @@ func (l *listResourceLoadBalancer) List(ctx context.Context, request list.ListRe
 					continue
 				}
 
-				if err := resourceLoadBalancerFlatten(ctx, l.Meta(), &item, lbAttrs, rd); err != nil {
+				if err := resourceLoadBalancerFlatten(ctx, l.Meta(), item, lbAttrs, rd); err != nil {
 					tflog.Error(ctx, "Reading ELB Classic Load Balancer", map[string]any{
 						"error": err.Error(),
 					})
@@ -91,18 +91,18 @@ func (l *listResourceLoadBalancer) List(ctx context.Context, request list.ListRe
 	}
 }
 
-func listLoadBalancers(ctx context.Context, conn *elasticloadbalancing.Client, input *elasticloadbalancing.DescribeLoadBalancersInput) iter.Seq2[awstypes.LoadBalancerDescription, error] {
-	return func(yield func(awstypes.LoadBalancerDescription, error) bool) {
+func listLoadBalancers(ctx context.Context, conn *elasticloadbalancing.Client, input *elasticloadbalancing.DescribeLoadBalancersInput) iter.Seq2[*awstypes.LoadBalancerDescription, error] {
+	return func(yield func(*awstypes.LoadBalancerDescription, error) bool) {
 		pages := elasticloadbalancing.NewDescribeLoadBalancersPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.LoadBalancerDescription{}, fmt.Errorf("listing ELB Classic Load Balancer resources: %w", err))
+				yield(nil, fmt.Errorf("listing ELB Classic Load Balancer resources: %w", err))
 				return
 			}
 
-			for _, item := range page.LoadBalancerDescriptions {
-				if !yield(item, nil) {
+			for i := range page.LoadBalancerDescriptions {
+				if !yield(&page.LoadBalancerDescriptions[i], nil) {
 					return
 				}
 			}

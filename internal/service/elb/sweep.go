@@ -31,10 +31,7 @@ func sweepLoadBalancers(region string) error {
 	input := &elasticloadbalancing.DescribeLoadBalancersInput{}
 	sweepResources := make([]sweep.Sweepable, 0)
 
-	pages := elasticloadbalancing.NewDescribeLoadBalancersPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listLoadBalancers(ctx, conn, input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping ELB Classic Load Balancer sweep for %s: %s", region, err)
 			return nil
@@ -44,13 +41,11 @@ func sweepLoadBalancers(region string) error {
 			return fmt.Errorf("error listing ELB Classic Load Balancers (%s): %w", region, err)
 		}
 
-		for _, v := range page.LoadBalancerDescriptions {
-			r := resourceLoadBalancer()
-			d := r.Data(nil)
-			d.SetId(aws.ToString(v.LoadBalancerName))
+		r := resourceLoadBalancer()
+		d := r.Data(nil)
+		d.SetId(aws.ToString(v.LoadBalancerName))
 
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
-		}
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	err = sweep.SweepOrchestrator(ctx, sweepResources)
