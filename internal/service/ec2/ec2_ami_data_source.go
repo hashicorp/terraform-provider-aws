@@ -290,9 +290,7 @@ func dataSourceAMIRead(ctx context.Context, d *schema.ResourceData, meta any) di
 			}
 		}
 	} else {
-		for i := range images {
-			filteredImages = append(filteredImages, images[i])
-		}
+		filteredImages = images
 	}
 
 	if len(filteredImages) < 1 {
