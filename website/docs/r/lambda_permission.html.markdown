@@ -298,3 +298,17 @@ For backwards compatibility, the following legacy `terraform import` commands ar
 % terraform import aws_lambda_permission.example my_test_lambda_function/AllowExecutionFromCloudWatch
 % terraform import aws_lambda_permission.example my_test_lambda_function:qualifier_name/AllowExecutionFromCloudWatch
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetPolicy`
+
+### Write (`apply`)
+
+- `lambda:AddPermission`
+- `lambda:GetPolicy`
+- `lambda:RemovePermission`

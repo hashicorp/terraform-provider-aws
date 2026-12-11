@@ -65,3 +65,19 @@ Using `terraform import`, import `aws_licensemanager_grant` using the grant ARN.
 ```console
 % terraform import aws_licensemanager_grant.test arn:aws:license-manager::123456789011:grant:g-01d313393d9e443d8664cc054db1e089
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `license-manager:GetGrant`
+
+### Write (`apply`)
+
+- `license-manager:CreateGrant`
+- `license-manager:CreateGrantVersion`
+- `license-manager:DeleteGrant`
+- `license-manager:GetGrant`
+- `license-manager:TagResource`

@@ -34,3 +34,12 @@ This data source exports the following attributes in addition to the arguments a
 * `kafka_versions` - List of Apache Kafka versions which can use this configuration.
 * `latest_revision` - Latest revision of the configuration.
 * `server_properties` - Contents of the server.properties file.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kafka:DescribeConfigurationRevision`
+- `kafka:ListConfigurations`

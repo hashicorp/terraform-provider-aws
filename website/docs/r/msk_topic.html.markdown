@@ -104,3 +104,23 @@ Using `terraform import`, import Managed Streaming for Kafka Topic using the `cl
 ```console
 % terraform import aws_msk_topic.example arn:aws:kafka:us-west-2:123456789012:cluster/example/279c0212-d057-4dba-9aa9-1c4e5a25bfc7-3,topicname
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kafka-cluster:Connect`
+- `kafka-cluster:DescribeTopic`
+- `kafka-cluster:DescribeTopicDynamicConfiguration`
+
+### Write (`apply`)
+
+- `kafka-cluster:AlterTopic`
+- `kafka-cluster:AlterTopicDynamicConfiguration`
+- `kafka-cluster:Connect`
+- `kafka-cluster:CreateTopic`
+- `kafka-cluster:DeleteTopic`
+- `kafka-cluster:DescribeTopic`
+- `kafka-cluster:DescribeTopicDynamicConfiguration`

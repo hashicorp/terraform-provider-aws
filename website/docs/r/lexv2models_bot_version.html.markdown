@@ -70,3 +70,19 @@ Using `terraform import`, import Lex V2 Models Bot Version using the `id`. For e
 ```console
 % terraform import aws_lexv2models_bot_version.example id-12345678,1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lex:DescribeBotAlias`
+- `lex:DescribeBotVersion`
+
+### Write (`apply`)
+
+- `lex:CreateBotVersion`
+- `lex:DeleteBotVersion`
+- `lex:DescribeBotAlias`
+- `lex:DescribeBotVersion`

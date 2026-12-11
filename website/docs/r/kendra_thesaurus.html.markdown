@@ -83,3 +83,23 @@ Using `terraform import`, import `aws_kendra_thesaurus` using the unique identif
 ```console
 % terraform import aws_kendra_thesaurus.example thesaurus-123456780/idx-8012925589
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kendra:DescribeThesaurus`
+- `kendra:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `kendra:CreateThesaurus`
+- `kendra:DeleteThesaurus`
+- `kendra:DescribeThesaurus`
+- `kendra:ListTagsForResource`
+- `kendra:TagResource`
+- `kendra:UntagResource`
+- `kendra:UpdateThesaurus`

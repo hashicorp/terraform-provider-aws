@@ -140,3 +140,21 @@ Using `terraform import`, import Lambda policies using the `resource_arn`. For e
 ```console
 % terraform import aws_lambda_resource_policy.example arn:aws:lambda:us-east-1:123456789012:function:example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetPolicy`
+- `lambda:GetResourcePolicy`
+
+### Write (`apply`)
+
+- `lambda:AddPermission`
+- `lambda:DeleteResourcePolicy`
+- `lambda:GetPolicy`
+- `lambda:GetResourcePolicy`
+- `lambda:PutResourcePolicy`
+- `lambda:RemovePermission`

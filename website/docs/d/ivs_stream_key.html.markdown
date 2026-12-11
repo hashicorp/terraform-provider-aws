@@ -34,3 +34,12 @@ This data source exports the following attributes in addition to the arguments a
 * `arn` - ARN of the Stream Key.
 * `tags` - Map of tags assigned to the resource.
 * `value` - Stream Key value.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ivs:GetStreamKey`
+- `ivs:ListStreamKeys`

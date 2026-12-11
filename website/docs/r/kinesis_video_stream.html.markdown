@@ -73,3 +73,22 @@ Using `terraform import`, import Kinesis Streams using the `arn`. For example:
 ```console
 % terraform import aws_kinesis_video_stream.test_stream arn:aws:kinesisvideo:us-west-2:123456789012:stream/terraform-kinesis-test/1554978910975
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kinesisvideo:DescribeStream`
+- `kinesisvideo:ListTagsForStream`
+
+### Write (`apply`)
+
+- `kinesisvideo:CreateStream`
+- `kinesisvideo:DeleteStream`
+- `kinesisvideo:DescribeStream`
+- `kinesisvideo:ListTagsForStream`
+- `kinesisvideo:TagStream`
+- `kinesisvideo:UntagStream`
+- `kinesisvideo:UpdateStream`

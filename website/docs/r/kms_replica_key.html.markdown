@@ -101,3 +101,29 @@ Using `terraform import`, import KMS multi-Region replica keys using the `id`. F
 ```console
 % terraform import aws_kms_replica_key.example 1234abcd-12ab-34cd-56ef-1234567890ab
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kms:DescribeKey`
+- `kms:GetKeyPolicy`
+- `kms:GetKeyRotationStatus`
+- `kms:ListResourceTags`
+
+### Write (`apply`)
+
+- `kms:DescribeKey`
+- `kms:DisableKey`
+- `kms:EnableKey`
+- `kms:GetKeyPolicy`
+- `kms:GetKeyRotationStatus`
+- `kms:ListResourceTags`
+- `kms:PutKeyPolicy`
+- `kms:ReplicateKey`
+- `kms:ScheduleKeyDeletion`
+- `kms:TagResource`
+- `kms:UntagResource`
+- `kms:UpdateKeyDescription`

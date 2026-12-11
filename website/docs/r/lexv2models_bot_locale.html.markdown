@@ -90,3 +90,22 @@ Using `terraform import`, import Lex V2 Models Bot Locale using the `id`. For ex
 ```console
 % terraform import aws_lexv2models_bot_locale.example en_US,abcd-12345678,1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lex:DescribeBotLocale`
+
+### Write (`apply`)
+
+- `lex:CreateBotLocale`
+- `lex:DeleteBotLocale`
+- `lex:DeleteCustomVocabulary`
+- `lex:DeleteIntent`
+- `lex:DeleteSlot`
+- `lex:DeleteSlotType`
+- `lex:DescribeBotLocale`
+- `lex:UpdateBotLocale`

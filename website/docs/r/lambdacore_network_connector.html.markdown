@@ -169,3 +169,20 @@ Using `terraform import`, import Lambda Network Connectors using the `arn`. For 
 ```console
 % terraform import aws_lambdacore_network_connector.example arn:aws:lambda:us-east-1:123456789012:network-connector:example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetNetworkConnector`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `lambda:CreateNetworkConnector`
+- `lambda:DeleteNetworkConnector`
+- `lambda:GetNetworkConnector`
+- `lambda:TagResource`
+- `lambda:UpdateNetworkConnector`

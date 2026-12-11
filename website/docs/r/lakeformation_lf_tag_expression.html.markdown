@@ -68,3 +68,18 @@ Using `terraform import`, import Lake Formation LF Tag Expression using the `nam
 ```console
 % terraform import aws_lakeformation_lf_tag_expression.example example-tag-expression,123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lakeformation:GetLFTagExpression`
+
+### Write (`apply`)
+
+- `lakeformation:CreateLFTagExpression`
+- `lakeformation:DeleteLFTagExpression`
+- `lakeformation:GetLFTagExpression`
+- `lakeformation:UpdateLFTagExpression`

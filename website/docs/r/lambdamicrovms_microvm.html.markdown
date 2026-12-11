@@ -145,3 +145,19 @@ Using `terraform import`, import Lambda MicroVMs MicroVM using the `microvm_id`.
 ```console
 % terraform import aws_lambdamicrovms_microvm.example mvm-01234567-abcd-ef01-2345-6789abcdef01
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetMicrovm`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `lambda:GetMicrovm`
+- `lambda:PassNetworkConnector`
+- `lambda:RunMicrovm`
+- `lambda:TerminateMicrovm`

@@ -643,3 +643,18 @@ Using `terraform import`, import Lex V2 Models Intent using the `intent_id:bot_i
 ```console
 % terraform import aws_lexv2models_intent.example intent-42874:bot-11376:DRAFT:en_US
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lex:DescribeIntent`
+
+### Write (`apply`)
+
+- `lex:CreateIntent`
+- `lex:DeleteIntent`
+- `lex:DescribeIntent`
+- `lex:UpdateIntent`

@@ -37,3 +37,11 @@ This data source exports the following attributes in addition to the arguments a
 * `created_date` - Date that the bot alias was created.
 * `description` - Description of the alias.
 * `last_updated_date` - Date that the bot alias was updated. When you create a resource, the creation date and the last updated date are the same.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `lex:GetBotAlias`

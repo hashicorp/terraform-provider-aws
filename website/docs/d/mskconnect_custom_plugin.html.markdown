@@ -34,3 +34,12 @@ This data source exports the following attributes in addition to the arguments a
 * `latest_revision` - an ID of the latest successfully created revision of the custom plugin.
 * `state` - the state of the custom plugin.
 * `tags` - Map of tags assigned to the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kafkaconnect:ListCustomPlugins`
+- `kafkaconnect:ListTagsForResource`

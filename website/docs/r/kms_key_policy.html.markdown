@@ -69,3 +69,22 @@ Using `terraform import`, import KMS Key Policies using the `key_id`. For exampl
 ```console
 % terraform import aws_kms_key_policy.a 1234abcd-12ab-34cd-56ef-1234567890ab
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kms:DescribeKey`
+- `kms:GetKeyPolicy`
+- `kms:GetKeyRotationStatus`
+- `kms:ListResourceTags`
+
+### Write (`apply`)
+
+- `kms:DescribeKey`
+- `kms:GetKeyPolicy`
+- `kms:GetKeyRotationStatus`
+- `kms:ListResourceTags`
+- `kms:PutKeyPolicy`

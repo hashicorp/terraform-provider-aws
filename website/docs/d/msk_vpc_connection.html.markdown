@@ -34,3 +34,11 @@ This data source exports the following attributes in addition to the arguments a
 * `tags` - Map of key-value pairs assigned to the VPC Connection.
 * `target_cluster_arn` - ARN of the cluster.
 * `vpc_id` - VPC ID of the remote client.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kafka:DescribeVpcConnection`

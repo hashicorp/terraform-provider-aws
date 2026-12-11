@@ -51,3 +51,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `ciphertext_blob` - Base64 encoded ciphertext
 * `id` - Globally unique key ID for the customer master key.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kms:Encrypt`

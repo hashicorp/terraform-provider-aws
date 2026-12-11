@@ -742,3 +742,23 @@ Using `terraform import`, import Amazon Kendra Indexes using its `id`. For examp
 ```console
 % terraform import aws_kendra_index.example 12345678-1234-5678-9123-123456789123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kendra:DescribeIndex`
+- `kendra:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `kendra:CreateIndex`
+- `kendra:DeleteIndex`
+- `kendra:DescribeIndex`
+- `kendra:ListTagsForResource`
+- `kendra:TagResource`
+- `kendra:UntagResource`
+- `kendra:UpdateIndex`

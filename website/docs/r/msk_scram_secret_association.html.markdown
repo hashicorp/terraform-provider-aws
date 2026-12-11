@@ -107,3 +107,17 @@ Using `terraform import`, import MSK SCRAM Secret Associations using the `id`. F
 ```console
 % terraform import aws_msk_scram_secret_association.example arn:aws:kafka:us-west-2:123456789012:cluster/example/279c0212-d057-4dba-9aa9-1c4e5a25bfc7-3
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kafka:ListScramSecrets`
+
+### Write (`apply`)
+
+- `kafka:BatchAssociateScramSecret`
+- `kafka:BatchDisassociateScramSecret`
+- `kafka:ListScramSecrets`

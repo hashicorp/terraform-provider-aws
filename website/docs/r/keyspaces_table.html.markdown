@@ -135,3 +135,25 @@ Using `terraform import`, import a table using the `keyspace_name` and `table_na
 ```console
 % terraform import aws_keyspaces_table.example my_keyspace/my_table
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cassandra:Select`
+
+### Write (`apply`)
+
+- `cassandra:Alter`
+- `cassandra:AlterMultiRegionResource`
+- `cassandra:Create`
+- `cassandra:CreateMultiRegionResource`
+- `cassandra:Drop`
+- `cassandra:DropMultiRegionResource`
+- `cassandra:Select`
+- `cassandra:TagMultiRegionResource`
+- `cassandra:TagResource`
+- `cassandra:UnTagMultiRegionResource`
+- `cassandra:UntagResource`

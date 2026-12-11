@@ -121,3 +121,22 @@ Using `terraform import`, import `aws_kendra_faq` using the unique identifiers o
 ```console
 % terraform import aws_kendra_faq.example faq-123456780/idx-8012925589
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kendra:DescribeFaq`
+- `kendra:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `kendra:CreateFaq`
+- `kendra:DeleteFaq`
+- `kendra:DescribeFaq`
+- `kendra:ListTagsForResource`
+- `kendra:TagResource`
+- `kendra:UntagResource`

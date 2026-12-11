@@ -65,3 +65,25 @@ Using `terraform import`, import a keyspace using the `name`. For example:
 ```console
 % terraform import aws_keyspaces_keyspace.example my_keyspace
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cassandra:Select`
+
+### Write (`apply`)
+
+- `cassandra:Alter`
+- `cassandra:AlterMultiRegionResource`
+- `cassandra:Create`
+- `cassandra:CreateMultiRegionResource`
+- `cassandra:Drop`
+- `cassandra:DropMultiRegionResource`
+- `cassandra:Select`
+- `cassandra:TagMultiRegionResource`
+- `cassandra:TagResource`
+- `cassandra:UnTagMultiRegionResource`
+- `cassandra:UntagResource`

@@ -171,3 +171,20 @@ Using `terraform import`, import Lightsail Container Service using the `name`. F
 ```console
 % terraform import aws_lightsail_container_service.example container-service-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetContainerServices`
+
+### Write (`apply`)
+
+- `lightsail:CreateContainerService`
+- `lightsail:DeleteContainerService`
+- `lightsail:GetContainerServices`
+- `lightsail:TagResource`
+- `lightsail:UntagResource`
+- `lightsail:UpdateContainerService`

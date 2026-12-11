@@ -101,3 +101,11 @@ This data source exports the following attributes in addition to the arguments a
 ### `resources` Block
 
 * `minimum_memory_in_mib` - Minimum amount of memory in MiB allocated to the MicroVM.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `lambda:GetMicrovmImageVersion`

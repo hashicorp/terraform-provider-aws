@@ -137,3 +137,11 @@ This data source exports the following attributes in addition to the arguments a
 * `description` - Description of the alias.
 * `function_version` - Lambda function version which the alias uses.
 * `invoke_arn` - ARN to be used for invoking Lambda Function from API Gateway - to be used in [`aws_api_gateway_integration`](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/api_gateway_integration)'s `uri`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `lambda:GetAlias`

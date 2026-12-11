@@ -94,3 +94,11 @@ The `multi_region_configuration.replica_keys` block contains:
 The `xks_key_configuration` block contains:
 
 * `id` - ID of the external key in the external key manager.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kms:DescribeKey`

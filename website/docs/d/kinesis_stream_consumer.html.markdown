@@ -38,3 +38,12 @@ This data source exports the following attributes in addition to the arguments a
 * `id` - ARN of the stream consumer.
 * `status` - Current status of the stream consumer.
 * `tags` - Map of tags assigned to the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kinesis:ListStreamConsumers`
+- `kinesis:ListTagsForResource`

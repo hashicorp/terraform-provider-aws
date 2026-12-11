@@ -86,3 +86,23 @@ Using `terraform import`, import the `aws_kendra_query_suggestions_block_list` r
 ```console
 % terraform import aws_kendra_query_suggestions_block_list.example blocklist-123456780/idx-8012925589
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kendra:DescribeQuerySuggestionsBlockList`
+- `kendra:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `kendra:CreateQuerySuggestionsBlockList`
+- `kendra:DeleteQuerySuggestionsBlockList`
+- `kendra:DescribeQuerySuggestionsBlockList`
+- `kendra:ListTagsForResource`
+- `kendra:TagResource`
+- `kendra:UntagResource`
+- `kendra:UpdateQuerySuggestionsBlockList`

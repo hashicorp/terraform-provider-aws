@@ -110,3 +110,11 @@ The following arguments are optional:
 This data source exports the following attributes in addition to the arguments above:
 
 * `result` - String result of the Lambda function invocation.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `lambda:InvokeFunction`

@@ -131,3 +131,17 @@ For backwards compatibility, the following legacy `terraform import` command is 
 ```console
 % terraform import aws_lambda_layer_version_permission.example arn:aws:lambda:us-west-2:123456789012:layer:shared_utilities,1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetLayerVersionPolicy`
+
+### Write (`apply`)
+
+- `lambda:AddLayerVersionPermission`
+- `lambda:GetLayerVersionPolicy`
+- `lambda:RemoveLayerVersionPermission`

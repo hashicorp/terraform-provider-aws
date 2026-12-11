@@ -202,3 +202,11 @@ Using `terraform import`, import Lambda Invocation using the `function_name,qual
 
 Because it is not possible to retrieve previous invocations, during the next apply `terraform` will update the resource calling again the function.
 To compute the `result_hash`, it is necessary to hash it with the standard `md5` hash function.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Write (`apply`)
+
+- `lambda:InvokeFunction`

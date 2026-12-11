@@ -91,3 +91,11 @@ This data source exports the following attributes in addition to the arguments a
 * `allow_origins` - List of origins that are allowed to make requests to the function URL.
 * `expose_headers` - List of headers in the response that you want to expose to the origin that called the function URL.
 * `max_age` - Maximum amount of time, in seconds, that web browsers can cache results of a preflight request.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `lambda:GetFunctionUrlConfig`
