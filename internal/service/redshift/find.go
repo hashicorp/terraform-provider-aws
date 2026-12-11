@@ -919,27 +919,34 @@ func findClusterParameters(ctx context.Context, conn *redshift.Client, input *re
 	return output, nil
 }
 
+// findRedshiftIDCApplications retries when the underlying SSO Admin service is throttled.
+// A retry restarts the listing from the first page.
 func findRedshiftIDCApplications(ctx context.Context, conn *redshift.Client, input *redshift.DescribeRedshiftIdcApplicationsInput) ([]awstypes.RedshiftIdcApplication, error) { // nosemgrep:ci.redshift-in-func-name
-	var output []awstypes.RedshiftIdcApplication
+	return tfresource.RetryWhen(ctx, idcApplicationRetryTimeout,
+		func(ctx context.Context) ([]awstypes.RedshiftIdcApplication, error) {
+			var output []awstypes.RedshiftIdcApplication
 
-	pages := redshift.NewDescribeRedshiftIdcApplicationsPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
+			pages := redshift.NewDescribeRedshiftIdcApplicationsPaginator(conn, input)
+			for pages.HasMorePages() {
+				page, err := pages.NextPage(ctx)
 
-		if errs.IsA[*awstypes.RedshiftIdcApplicationNotExistsFault](err) {
-			return nil, &retry.NotFoundError{
-				LastError: err,
+				if errs.IsA[*awstypes.RedshiftIdcApplicationNotExistsFault](err) {
+					return nil, &retry.NotFoundError{
+						LastError: err,
+					}
+				}
+
+				if err != nil {
+					return nil, err
+				}
+
+				output = append(output, page.RedshiftIdcApplications...)
 			}
-		}
 
-		if err != nil {
-			return nil, err
-		}
-
-		output = append(output, page.RedshiftIdcApplications...)
-	}
-
-	return output, nil
+			return output, nil
+		},
+		idcApplicationRetryable,
+	)
 }
 
 func findRedshiftIDCApplication(ctx context.Context, conn *redshift.Client, input *redshift.DescribeRedshiftIdcApplicationsInput) (*awstypes.RedshiftIdcApplication, error) { // nosemgrep:ci.redshift-in-func-name
@@ -958,6 +965,34 @@ func findRedshiftIDCApplicationByARN(ctx context.Context, conn *redshift.Client,
 	}
 
 	return findRedshiftIDCApplication(ctx, conn, &input)
+}
+
+// findRedshiftIDCApplicationByNameAndInstanceARN lists IDC applications until it finds a match
+// because DescribeRedshiftIdcApplications cannot filter by name.
+func findRedshiftIDCApplicationByNameAndInstanceARN(ctx context.Context, conn *redshift.Client, name, idcInstanceARN string) (*awstypes.RedshiftIdcApplication, error) { // nosemgrep:ci.redshift-in-func-name
+	var input redshift.DescribeRedshiftIdcApplicationsInput
+	pages := redshift.NewDescribeRedshiftIdcApplicationsPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+
+		if errs.IsA[*awstypes.RedshiftIdcApplicationNotExistsFault](err) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		for _, v := range page.RedshiftIdcApplications {
+			if aws.ToString(v.RedshiftIdcApplicationName) == name && aws.ToString(v.IdcInstanceArn) == idcInstanceARN {
+				return &v, nil
+			}
+		}
+	}
+
+	return nil, tfresource.NewEmptyResultError()
 }
 
 // findNamespaceRegistrationByID verifies that a namespace or cluster exists.
