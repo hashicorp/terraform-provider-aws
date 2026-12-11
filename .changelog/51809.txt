@@ -1,0 +1,7 @@
+```release-note:new-resource
+aws_cloudwatchomni_slo
+```
+
+```release-note:enhancement
+resource/aws_cloudwatchomni_alert: Add `rule.slo_rule` argument
+```

@@ -10,6 +10,7 @@ var (
 	ResourceAlert                   = newAlertResource
 	ResourceDashboard               = newDashboardResource
 	ResourceDomain                  = newDomainResource
+	ResourceSLO                     = newSLOResource
 	ResourceOrganizationAccessGrant = newOrganizationAccessGrantResource
 	ResourceOrganizationDomain      = newOrganizationDomainResource
 	ResourceSpace                   = newSpaceResource
@@ -18,6 +19,7 @@ var (
 	FindAccessGrantByID             = findAccessGrantByID
 	FindAccessProfileByTwoPartKey   = findAccessProfileByTwoPartKey
 	FindAlertByTwoPartKey           = findAlertByTwoPartKey
+	FindSLOByTwoPartKey             = findSLOByTwoPartKey
 	FindDashboardByTwoPartKey       = findDashboardByTwoPartKey
 	FindDomainByID                  = findDomainByID
 	FindOrganizationAccessGrantByID = findOrganizationAccessGrantByID

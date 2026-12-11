@@ -70,6 +70,7 @@ func testAccAlert_basic(t *testing.T) {
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("profile_id"), knownvalue.NotNull()),
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrRule), knownvalue.ListExact([]knownvalue.Check{
 						knownvalue.ObjectExact(map[string]knownvalue.Check{
+							"slo_rule": knownvalue.ListSizeExact(0),
 							"telemetry_rule": knownvalue.ListExact([]knownvalue.Check{
 								knownvalue.ObjectExact(map[string]knownvalue.Check{
 									names.AttrCondition: knownvalue.ListExact([]knownvalue.Check{
@@ -397,6 +398,184 @@ func testAccAlert_validation(t *testing.T) {
 	})
 }
 
+// testAccAlert_sloRule creates an SLO alert with a burn-rate condition, then switches
+// the condition to an error budget in place.
+func testAccAlert_sloRule(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v1, v2 awstypes.Alert
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_cloudwatchomni_alert.test"
+	sloResourceName := "aws_cloudwatchomni_slo.test"
+
+	acctest.Test(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.CloudWatchOmniServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckAlertDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				ConfigDirectory: config.StaticDirectory("testdata/Alert/slo_rule/"),
+				ConfigVariables: config.Variables{
+					acctest.CtRName: config.StringVariable(rName),
+					"rule_type":     config.StringVariable("slo"),
+					"condition":     config.StringVariable("burn_rate"),
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckAlertExists(ctx, t, resourceName, &v1),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrRule), knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.ObjectExact(map[string]knownvalue.Check{
+							"slo_rule": knownvalue.ListExact([]knownvalue.Check{
+								knownvalue.ObjectExact(map[string]knownvalue.Check{
+									names.AttrCondition: knownvalue.ListExact([]knownvalue.Check{
+										knownvalue.ObjectExact(map[string]knownvalue.Check{
+											"burn_rate": knownvalue.ListExact([]knownvalue.Check{
+												knownvalue.ObjectExact(map[string]knownvalue.Check{
+													"critical_threshold":   knownvalue.Float64Exact(14.4),
+													"short_window_minutes": knownvalue.Int32Exact(5),
+													"warning_threshold":    knownvalue.Float64Exact(6),
+													"window_minutes":       knownvalue.Int32Exact(60),
+												}),
+											}),
+											"error_budget": knownvalue.ListSizeExact(0),
+										}),
+									}),
+									"evaluation": knownvalue.ListExact([]knownvalue.Check{
+										knownvalue.ObjectPartial(map[string]knownvalue.Check{
+											"interval_seconds": knownvalue.Int32Exact(300),
+										}),
+									}),
+									"no_data": knownvalue.ListExact([]knownvalue.Check{
+										knownvalue.ObjectExact(map[string]knownvalue.Check{
+											"treat_as": tfknownvalue.StringExact(awstypes.AlertStateOk),
+										}),
+									}),
+									"slo_id": knownvalue.NotNull(),
+								}),
+							}),
+							"telemetry_rule": knownvalue.ListSizeExact(0),
+						}),
+					})),
+				},
+			},
+			{
+				ConfigDirectory: config.StaticDirectory("testdata/Alert/slo_rule/"),
+				ConfigVariables: config.Variables{
+					acctest.CtRName: config.StringVariable(rName),
+					"rule_type":     config.StringVariable("slo"),
+					"condition":     config.StringVariable("burn_rate"),
+				},
+				ResourceName:                         resourceName,
+				ImportState:                          true,
+				ImportStateVerify:                    true,
+				ImportStateIdFunc:                    acctest.AttrsImportStateIdFunc(resourceName, flex.ResourceIdSeparator, "space_id", "alert_id"),
+				ImportStateVerifyIdentifierAttribute: "alert_id",
+			},
+			{
+				ConfigDirectory: config.StaticDirectory("testdata/Alert/slo_rule/"),
+				ConfigVariables: config.Variables{
+					acctest.CtRName: config.StringVariable(rName),
+					"rule_type":     config.StringVariable("slo"),
+					"condition":     config.StringVariable("error_budget"),
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckAlertExists(ctx, t, resourceName, &v2),
+					testAccCheckAlertNotRecreated(&v1, &v2),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrRule).AtSliceIndex(0).AtMapKey("slo_rule").AtSliceIndex(0).AtMapKey(names.AttrCondition), knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.ObjectExact(map[string]knownvalue.Check{
+							"burn_rate": knownvalue.ListSizeExact(0),
+							"error_budget": knownvalue.ListExact([]knownvalue.Check{
+								knownvalue.ObjectExact(map[string]knownvalue.Check{
+									"critical_threshold": knownvalue.Float64Exact(0.9),
+									"warning_threshold":  knownvalue.Float64Exact(0.5),
+								}),
+							}),
+						}),
+					})),
+					statecheck.CompareValuePairs(resourceName, tfjsonpath.New(names.AttrRule).AtSliceIndex(0).AtMapKey("slo_rule").AtSliceIndex(0).AtMapKey("slo_id"), sloResourceName, tfjsonpath.New("slo_id"), compare.ValuesSame()),
+				},
+			},
+		},
+	})
+}
+
+// testAccAlert_sloRuleSwitch verifies that switching between telemetry_rule and slo_rule,
+// which UpdateAlert rejects, replaces the alert.
+func testAccAlert_sloRuleSwitch(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v awstypes.Alert
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_cloudwatchomni_alert.test"
+
+	acctest.Test(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.CloudWatchOmniServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckAlertDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				ConfigDirectory: config.StaticDirectory("testdata/Alert/slo_rule/"),
+				ConfigVariables: config.Variables{
+					acctest.CtRName: config.StringVariable(rName),
+					"rule_type":     config.StringVariable("telemetry"),
+					"condition":     config.StringVariable("burn_rate"),
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckAlertExists(ctx, t, resourceName, &v),
+				),
+			},
+			{
+				ConfigDirectory: config.StaticDirectory("testdata/Alert/slo_rule/"),
+				ConfigVariables: config.Variables{
+					acctest.CtRName: config.StringVariable(rName),
+					"rule_type":     config.StringVariable("slo"),
+					"condition":     config.StringVariable("burn_rate"),
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckAlertExists(ctx, t, resourceName, &v),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionDestroyBeforeCreate),
+					},
+				},
+			},
+			{
+				ConfigDirectory: config.StaticDirectory("testdata/Alert/slo_rule/"),
+				ConfigVariables: config.Variables{
+					acctest.CtRName: config.StringVariable(rName),
+					"rule_type":     config.StringVariable("telemetry"),
+					"condition":     config.StringVariable("burn_rate"),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionDestroyBeforeCreate),
+					},
+				},
+			},
+		},
+	})
+}
+
 func testAccCheckAlertDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		conn := acctest.ProviderMeta(ctx, t).CloudWatchOmniClient(ctx)
@@ -439,6 +618,16 @@ func testAccCheckAlertExists(ctx context.Context, t *testing.T, n string, v *aws
 		}
 
 		*v = *output
+
+		return nil
+	}
+}
+
+func testAccCheckAlertNotRecreated(before, after *awstypes.Alert) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		if before, after := before.AlertId, after.AlertId; *before != *after {
+			return fmt.Errorf("CloudWatch Omni Alert recreated: %s, %s", *before, *after)
+		}
 
 		return nil
 	}
