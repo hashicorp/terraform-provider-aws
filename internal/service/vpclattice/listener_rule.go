@@ -807,7 +807,9 @@ func expandWeightedTargetGroup(tfMap map[string]any) types.WeightedTargetGroup {
 		apiObject.TargetGroupIdentifier = aws.String(v)
 	}
 
-	if v, ok := tfMap[names.AttrWeight].(int); ok && v != 0 {
+	// weight defaults to 100 in the schema, so 0 here is an explicit value. Send it:
+	// a weight of 0 is needed to keep a target group attached with no traffic.
+	if v, ok := tfMap[names.AttrWeight].(int); ok {
 		apiObject.Weight = aws.Int32(int32(v))
 	}
 

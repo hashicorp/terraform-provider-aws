@@ -120,6 +120,57 @@ resource "aws_ecs_service" "example" {
 }
 ```
 
+### Blue/Green Deployment with VPC Lattice
+
+The production and test listener rules must forward to both target groups, with a weight of `100` on the target group that receives traffic and `0` on the other. ECS changes these weights during deployments, so ignore changes to the rule `action` to avoid drift.
+
+```terraform
+resource "aws_ecs_service" "example" {
+  name    = "example"
+  cluster = aws_ecs_cluster.example.id
+
+  # ... other configurations ...
+
+  deployment_configuration {
+    strategy             = "BLUE_GREEN"
+    bake_time_in_minutes = 5
+  }
+
+  vpc_lattice_configurations {
+    role_arn         = aws_iam_role.ecs_vpc_lattice.arn
+    port_name        = "web"
+    target_group_arn = aws_vpclattice_target_group.blue.arn
+
+    advanced_configuration {
+      alternate_target_group_arn = aws_vpclattice_target_group.green.arn
+      production_listener_rule   = aws_vpclattice_listener_rule.production.arn
+      test_listener_rule         = aws_vpclattice_listener_rule.test.arn
+    }
+  }
+}
+
+resource "aws_vpclattice_listener_rule" "production" {
+  # ... other configurations ...
+
+  action {
+    forward {
+      target_groups {
+        target_group_identifier = aws_vpclattice_target_group.blue.id
+        weight                  = 100
+      }
+      target_groups {
+        target_group_identifier = aws_vpclattice_target_group.green.id
+        weight                  = 0
+      }
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [action]
+  }
+}
+```
+
 ### Linear Deployment Strategy
 
 ```terraform
@@ -286,9 +337,18 @@ The `volume_configuration` configuration block supports the following:
 
 `vpc_lattice_configurations` supports the following:
 
+* `advanced_configuration` - (Optional) Configuration block for blue/green, linear, and canary deployments with VPC Lattice. [See below](#vpc_lattice_configurationsadvanced_configuration-block).
 * `port_name` - (Required) Name of the port for a target group associated with the VPC Lattice configuration.
 * `role_arn` - (Required) ARN of the IAM role to associate with this volume. This is the Amazon ECS infrastructure IAM role that is used to manage your AWS infrastructure.
 * `target_group_arn` - (Required) Full ARN of the target group or groups associated with the VPC Lattice configuration.
+
+### `vpc_lattice_configurations.advanced_configuration` Block
+
+The `advanced_configuration` configuration block in `vpc_lattice_configurations` supports the following. ECS uses the `role_arn` of the enclosing `vpc_lattice_configurations` block to manage the VPC Lattice resources.
+
+* `alternate_target_group_arn` - (Required) ARN of the alternate VPC Lattice target group to use for deployments.
+* `production_listener_rule` - (Required) ARN of the VPC Lattice listener rule or listener that routes production traffic.
+* `test_listener_rule` - (Optional) ARN of the VPC Lattice listener rule or listener that routes test traffic.
 
 ### `managed_ebs_volume` Block
 

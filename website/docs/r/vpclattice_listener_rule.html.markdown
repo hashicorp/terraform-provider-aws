@@ -122,7 +122,7 @@ The `forward` block supports the following:
 The `target_groups` block supports the following:
 
 * `target_group_identifier` - (Required) ID or ARN of the target group.
-* `weight` - (Optional) Weight assigned to the target group, controlling the prioritization and selection of each target group so that requests are distributed based on their weights. Default is `100`.
+* `weight` - (Optional) Weight assigned to the target group, controlling the prioritization and selection of each target group so that requests are distributed based on their weights. Valid values are `0` to `999`. A weight of `0` keeps the target group in the rule without sending it traffic. Default is `100`.
 
 ### `match` Block
 
