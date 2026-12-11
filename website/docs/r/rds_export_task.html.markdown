@@ -182,3 +182,18 @@ Using `terraform import`, import a RDS (Relational Database) Export Task using t
 ```console
 % terraform import aws_rds_export_task.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeExportTasks`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rds:CancelExportTask`
+- `rds:DescribeExportTasks`
+- `rds:StartExportTask`

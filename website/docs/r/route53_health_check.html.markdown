@@ -168,3 +168,21 @@ Using `terraform import`, import Route53 Health Checks using the health check `i
 ```console
 % terraform import aws_route53_health_check.http_check abcdef11-2222-3333-4444-555555fedcba
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53:GetHealthCheck`
+- `route53:ListTagsForResource`
+
+### Write (`apply`)
+
+- `route53:ChangeTagsForResource`
+- `route53:CreateHealthCheck`
+- `route53:DeleteHealthCheck`
+- `route53:GetHealthCheck`
+- `route53:ListTagsForResource`
+- `route53:UpdateHealthCheck`

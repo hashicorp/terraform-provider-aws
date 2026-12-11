@@ -111,3 +111,19 @@ Using `terraform import`, import RDS instance automated backups replication usin
 ```console
 % terraform import aws_db_instance_automated_backups_replication.default arn:aws:rds:us-east-1:123456789012:auto-backup:ab-faaa2mgdj1vmp4xflr7yhsrmtbtob7ltrzzz2my
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBInstanceAutomatedBackups`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:DescribeDBInstanceAutomatedBackups`
+- `rds:DescribeDBInstances`
+- `rds:StartDBInstanceAutomatedBackupsReplication`
+- `rds:StopDBInstanceAutomatedBackupsReplication`

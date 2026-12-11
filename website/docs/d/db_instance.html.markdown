@@ -84,3 +84,11 @@ The `master_user_secret` configuration block supports the following attributes:
 * `kms_key_id` - Amazon Web Services KMS key identifier that is used to encrypt the secret.
 * `secret_arn` - ARN of the secret.
 * `secret_status` - Status of the secret. Valid Values: `creating` | `active` | `rotating` | `impaired`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeDBInstances`

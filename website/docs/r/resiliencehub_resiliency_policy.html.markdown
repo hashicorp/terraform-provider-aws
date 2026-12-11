@@ -142,3 +142,22 @@ Using `terraform import`, import Resilience Hub Resiliency Policy using the `arn
 ```console
 % terraform import aws_resiliencehub_resiliency_policy.example arn:aws:resiliencehub:us-east-1:123456789012:resiliency-policy/8c1cfa29-d1dd-4421-aa68-c9f64cced4c2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `resiliencehub:DescribeResiliencyPolicy`
+- `resiliencehub:ListTagsForResource`
+
+### Write (`apply`)
+
+- `resiliencehub:CreateResiliencyPolicy`
+- `resiliencehub:DeleteResiliencyPolicy`
+- `resiliencehub:DescribeResiliencyPolicy`
+- `resiliencehub:ListTagsForResource`
+- `resiliencehub:TagResource`
+- `resiliencehub:UntagResource`
+- `resiliencehub:UpdateResiliencyPolicy`

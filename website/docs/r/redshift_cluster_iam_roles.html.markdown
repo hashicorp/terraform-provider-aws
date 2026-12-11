@@ -60,3 +60,17 @@ Using `terraform import`, import Redshift Cluster IAM Roless using the `cluster_
 ```console
 % terraform import aws_redshift_cluster_iam_roles.examplegroup1 example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeClusters`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `redshift:DescribeClusters`
+- `redshift:ModifyClusterIamRoles`

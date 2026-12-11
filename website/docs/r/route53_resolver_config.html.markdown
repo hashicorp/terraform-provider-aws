@@ -56,3 +56,16 @@ Using `terraform import`, import Route 53 Resolver configs using the Route 53 Re
 ```console
 % terraform import aws_route53_resolver_config.example rslvr-rc-715aa20c73a23da7
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53resolver:ListResolverConfigs`
+
+### Write (`apply`)
+
+- `route53resolver:ListResolverConfigs`
+- `route53resolver:UpdateResolverConfig`

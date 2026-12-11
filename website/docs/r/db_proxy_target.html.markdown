@@ -124,3 +124,17 @@ Provisioned Clusters:
 ```console
 % terraform import aws_db_proxy_target.example example-proxy/default/TRACKED_CLUSTER/example-cluster
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBProxyTargets`
+
+### Write (`apply`)
+
+- `rds:DeregisterDBProxyTargets`
+- `rds:DescribeDBProxyTargets`
+- `rds:RegisterDBProxyTargets`

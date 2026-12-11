@@ -61,3 +61,18 @@ Using `terraform import`, import Route53 Recovery Control Config Routing Control
 ```console
 % terraform import aws_route53recoverycontrolconfig_routing_control.mycontrol arn:aws:route53-recovery-control::313517334327:controlpanel/abd5fbfc052d4844a082dbf400f61da8/routingcontrol/d5d90e587870494b
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53-recovery-control-config:DescribeRoutingControl`
+
+### Write (`apply`)
+
+- `route53-recovery-control-config:CreateRoutingControl`
+- `route53-recovery-control-config:DeleteRoutingControl`
+- `route53-recovery-control-config:DescribeRoutingControl`
+- `route53-recovery-control-config:UpdateRoutingControl`

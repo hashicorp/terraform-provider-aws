@@ -102,3 +102,24 @@ Using `terraform import`, import `aws_rolesanywhere_trust_anchor` using its `id`
 ```console
 % terraform import aws_rolesanywhere_trust_anchor.example 92b2fbbb-984d-41a3-a765-e3cbdb69ebb1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rolesanywhere:GetTrustAnchor`
+- `rolesanywhere:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rolesanywhere:CreateTrustAnchor`
+- `rolesanywhere:DeleteTrustAnchor`
+- `rolesanywhere:DisableTrustAnchor`
+- `rolesanywhere:EnableTrustAnchor`
+- `rolesanywhere:GetTrustAnchor`
+- `rolesanywhere:ListTagsForResource`
+- `rolesanywhere:TagResource`
+- `rolesanywhere:UntagResource`
+- `rolesanywhere:UpdateTrustAnchor`

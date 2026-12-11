@@ -50,3 +50,21 @@ Using `terraform import`, import Redshift HSM Client Certificates using `hsm_cli
 ```console
 % terraform import aws_redshift_hsm_client_certificate.test example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeHsmClientCertificates`
+- `redshift:DescribeTags`
+
+### Write (`apply`)
+
+- `redshift:CreateHsmClientCertificate`
+- `redshift:CreateTags`
+- `redshift:DeleteHsmClientCertificate`
+- `redshift:DeleteTags`
+- `redshift:DescribeHsmClientCertificates`
+- `redshift:DescribeTags`

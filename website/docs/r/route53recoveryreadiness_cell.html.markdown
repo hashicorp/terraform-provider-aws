@@ -59,3 +59,22 @@ Using `terraform import`, import Route53 Recovery Readiness cells using the cell
 ```console
 % terraform import aws_route53recoveryreadiness_cell.us-west-2-failover-cell us-west-2-failover-cell
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53-recovery-readiness:GetCell`
+- `route53-recovery-readiness:ListTagsForResources`
+
+### Write (`apply`)
+
+- `route53-recovery-readiness:CreateCell`
+- `route53-recovery-readiness:DeleteCell`
+- `route53-recovery-readiness:GetCell`
+- `route53-recovery-readiness:ListTagsForResources`
+- `route53-recovery-readiness:TagResource`
+- `route53-recovery-readiness:UntagResource`
+- `route53-recovery-readiness:UpdateCell`

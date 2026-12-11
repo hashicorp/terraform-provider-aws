@@ -509,3 +509,47 @@ Using `terraform import`, import DB Instances using the `identifier`. For exampl
 ```console
 % terraform import aws_db_instance.default mydb-rds-instance
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBInstances`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rds:AddTagsToResource`
+- `rds:CreateBlueGreenDeployment`
+- `rds:CreateDBCluster`
+- `rds:CreateDBClusterEndpoint`
+- `rds:CreateDBInstance`
+- `rds:CreateDBInstanceReadReplica`
+- `rds:CreateDBSnapshot`
+- `rds:CreateGlobalCluster`
+- `rds:CreateTenantDatabase`
+- `rds:DeleteBlueGreenDeployment`
+- `rds:DeleteDBCluster`
+- `rds:DeleteDBClusterEndpoint`
+- `rds:DeleteDBInstance`
+- `rds:DeleteGlobalCluster`
+- `rds:DeleteTenantDatabase`
+- `rds:DescribeBlueGreenDeployments`
+- `rds:DescribeDBInstances`
+- `rds:DescribeEvents`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBCluster`
+- `rds:ModifyDBInstance`
+- `rds:ModifyGlobalCluster`
+- `rds:PromoteReadReplica`
+- `rds:PromoteReadReplicaDBCluster`
+- `rds:RebootDBInstance`
+- `rds:RemoveFromGlobalCluster`
+- `rds:RemoveTagsFromResource`
+- `rds:RestoreDBInstanceFromDBSnapshot`
+- `rds:RestoreDBInstanceFromS3`
+- `rds:RestoreDBInstanceToPointInTime`
+- `rds:SwitchoverBlueGreenDeployment`

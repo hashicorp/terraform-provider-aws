@@ -61,3 +61,18 @@ Using `terraform import`, import `aws_rds_cluster_role_association` using the DB
 ```console
 % terraform import aws_rds_cluster_role_association.example my-db-cluster,arn:aws:iam::123456789012:role/my-role
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusters`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rds:AddRoleToDBCluster`
+- `rds:DescribeDBClusters`
+- `rds:RemoveRoleFromDBCluster`

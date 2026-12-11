@@ -55,3 +55,17 @@ Using `terraform import`, import Redshift usage limits using the `id`. For examp
 ```console
 % terraform import aws_redshift_partner.example 01234567910:cluster-example-id:example:example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribePartners`
+
+### Write (`apply`)
+
+- `redshift:AddPartner`
+- `redshift:DeletePartner`
+- `redshift:DescribePartners`

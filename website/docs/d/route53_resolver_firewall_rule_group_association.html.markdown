@@ -45,3 +45,11 @@ This data source exports the following attributes in addition to the arguments a
 * `status` - The current status of the association.
 * `status_message` - Additional information about the status of the response, if available.
 * `vpc_id` - The unique identifier of the VPC that is associated with the rule group.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `route53resolver:GetFirewallRuleGroupAssociation`

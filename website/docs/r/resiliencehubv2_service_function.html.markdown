@@ -98,3 +98,18 @@ Using `terraform import`, import Resilience Hub V2 Service Function using the `s
 ```console
 % terraform import aws_resiliencehubv2_service_function.example arn:aws:resiliencehub:us-west-2:123456789012:service/example-service:abc123,12345678-1234-1234-1234-123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `resiliencehub:ListServiceFunctions`
+
+### Write (`apply`)
+
+- `resiliencehub:CreateServiceFunction`
+- `resiliencehub:DeleteServiceFunction`
+- `resiliencehub:ListServiceFunctions`
+- `resiliencehub:UpdateServiceFunction`

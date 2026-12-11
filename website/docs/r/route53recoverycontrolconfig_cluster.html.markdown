@@ -59,3 +59,22 @@ Using `terraform import`, import Route53 Recovery Control Config cluster using t
 ```console
 % terraform import aws_route53recoverycontrolconfig_cluster.mycluster arn:aws:route53-recovery-control::313517334327:cluster/f9ae13be-a11e-4ec7-8522-94a70468e6ea
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53-recovery-control-config:DescribeCluster`
+- `route53-recovery-control-config:ListTagsForResource`
+
+### Write (`apply`)
+
+- `route53-recovery-control-config:CreateCluster`
+- `route53-recovery-control-config:DeleteCluster`
+- `route53-recovery-control-config:DescribeCluster`
+- `route53-recovery-control-config:ListTagsForResource`
+- `route53-recovery-control-config:TagResource`
+- `route53-recovery-control-config:UntagResource`
+- `route53-recovery-control-config:UpdateCluster`

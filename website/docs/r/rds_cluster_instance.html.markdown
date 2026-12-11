@@ -143,3 +143,31 @@ Using `terraform import`, import RDS Cluster Instances using the `identifier`. F
 ```console
 % terraform import aws_rds_cluster_instance.prod_instance_1 aurora-cluster-instance-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusters`
+- `rds:DescribeDBInstances`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rds:AddTagsToResource`
+- `rds:CreateDBInstance`
+- `rds:CreateDBSnapshot`
+- `rds:CreateTenantDatabase`
+- `rds:DeleteDBInstance`
+- `rds:DeleteTenantDatabase`
+- `rds:DescribeDBClusters`
+- `rds:DescribeDBInstances`
+- `rds:DescribeEvents`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBInstance`
+- `rds:PromoteReadReplicaDBCluster`
+- `rds:RebootDBInstance`
+- `rds:RemoveTagsFromResource`

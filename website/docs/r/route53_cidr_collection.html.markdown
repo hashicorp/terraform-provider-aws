@@ -48,3 +48,17 @@ Using `terraform import`, import CIDR collections using their ID. For example:
 ```console
 % terraform import aws_route53_cidr_collection.example 9ac32814-3e67-0932-6048-8d779cc6f511
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53:ListCidrCollections`
+
+### Write (`apply`)
+
+- `route53:CreateCidrCollection`
+- `route53:DeleteCidrCollection`
+- `route53:ListCidrCollections`

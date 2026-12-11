@@ -79,3 +79,14 @@ This data source exports the following attributes in addition to the arguments a
 * `resource_record_set_count` - The number of Record Set in the Hosted Zone.
 * `tags` - A map of tags assigned to the Hosted Zone.
 * `zone_id` - The Hosted Zone identifier.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `route53:GetHostedZone`
+- `route53:ListHostedZones`
+- `route53:ListResourceRecordSets`
+- `route53:ListTagsForResource`

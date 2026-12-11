@@ -52,3 +52,12 @@ This data source exports the following attributes in addition to the arguments a
 * `status` - Current status of the Resolver Endpoint.
 * `target_name_server_metrics_enabled` - Boolean indicating whether target name server metrics are enabled for the outbound Resolver endpoints.
 * `vpc_id` - ID of the Host VPC that the Resolver Endpoint resides in.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `route53resolver:ListResolverEndpointIpAddresses`
+- `route53resolver:ListResolverEndpoints`

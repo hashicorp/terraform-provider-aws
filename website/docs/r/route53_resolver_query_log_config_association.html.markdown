@@ -49,3 +49,17 @@ Using `terraform import`, import  Route 53 Resolver query logging configuration 
 ```console
 % terraform import aws_route53_resolver_query_log_config_association.example rqlca-b320624fef3c4d70
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53resolver:GetResolverQueryLogConfigAssociation`
+
+### Write (`apply`)
+
+- `route53resolver:AssociateResolverQueryLogConfig`
+- `route53resolver:DisassociateResolverQueryLogConfig`
+- `route53resolver:GetResolverQueryLogConfigAssociation`

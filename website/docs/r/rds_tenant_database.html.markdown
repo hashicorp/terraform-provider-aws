@@ -144,3 +144,24 @@ Using `terraform import`, import RDS tenant databases using the `tenant_database
 ```console
 % terraform import aws_rds_tenant_database.example tdb-ABCDEFGHIJKLMNOPQRSTUVWXYZ
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeTenantDatabases`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateDBSnapshot`
+- `rds:CreateTenantDatabase`
+- `rds:DeleteTenantDatabase`
+- `rds:DescribeDBInstances`
+- `rds:DescribeTenantDatabases`
+- `rds:ListTagsForResource`
+- `rds:ModifyTenantDatabase`
+- `rds:RemoveTagsFromResource`

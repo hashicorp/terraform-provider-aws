@@ -162,3 +162,30 @@ Using `terraform import`, import Redshift Clusters using the `cluster_identifier
 ```console
 % terraform import aws_redshift_cluster.myprodcluster tf-redshift-cluster-12345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeClusters`
+- `redshift:DescribeTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `redshift:AssociateDataShareConsumer`
+- `redshift:CreateCluster`
+- `redshift:CreateClusterSnapshot`
+- `redshift:CreateTags`
+- `redshift:DeleteCluster`
+- `redshift:DeleteTags`
+- `redshift:DescribeClusters`
+- `redshift:DescribeTags`
+- `redshift:ModifyAquaConfiguration`
+- `redshift:ModifyCluster`
+- `redshift:ModifyClusterIamRoles`
+- `redshift:RebootCluster`
+- `redshift:RegisterNamespace`
+- `redshift:RestoreFromClusterSnapshot`

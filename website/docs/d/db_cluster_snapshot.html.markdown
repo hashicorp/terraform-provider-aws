@@ -71,3 +71,11 @@ This data source exports the following attributes in addition to the arguments a
 * `status` - Status of this DB Cluster Snapshot.
 * `storage_encrypted` - Whether the DB cluster snapshot is encrypted.
 * `vpc_id` - VPC ID associated with the DB cluster snapshot.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusterSnapshots`

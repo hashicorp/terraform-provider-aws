@@ -36,3 +36,11 @@ This data source exports the following attributes in addition to the arguments a
 * `data_share_arn` - ARN of the data share.
 * `managed_by` - Identifier of a datashare to show its managing entity.
 * `producer_arn` - ARN of the producer.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `redshift:DescribeDataShares`

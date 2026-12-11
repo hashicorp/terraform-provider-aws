@@ -189,3 +189,22 @@ Using `terraform import`, import Redshift Integration using the `arn`. For examp
 ```console
 % terraform import aws_redshift_integration.example arn:aws:redshift:us-west-2:123456789012:integration:abcdefgh-0000-1111-2222-123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeIntegrations`
+- `redshift:DescribeTags`
+
+### Write (`apply`)
+
+- `redshift:CreateIntegration`
+- `redshift:CreateTags`
+- `redshift:DeleteIntegration`
+- `redshift:DeleteTags`
+- `redshift:DescribeIntegrations`
+- `redshift:DescribeTags`
+- `redshift:ModifyIntegration`

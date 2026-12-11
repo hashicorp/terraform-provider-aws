@@ -103,3 +103,17 @@ Using `terraform import`, import Route53 query logging configurations using thei
 ```console
 % terraform import aws_route53_query_log.example_com xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53:GetQueryLoggingConfig`
+
+### Write (`apply`)
+
+- `route53:CreateQueryLoggingConfig`
+- `route53:DeleteQueryLoggingConfig`
+- `route53:GetQueryLoggingConfig`

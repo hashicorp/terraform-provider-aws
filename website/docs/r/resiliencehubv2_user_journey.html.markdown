@@ -113,3 +113,18 @@ Using `terraform import`, import Resilience Hub V2 User Journey using the `syste
 ```console
 % terraform import aws_resiliencehubv2_user_journey.example arn:aws:resiliencehub:us-west-2:123456789012:system/example-system:abc123,12345678-1234-1234-1234-123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `resiliencehub:GetUserJourney`
+
+### Write (`apply`)
+
+- `resiliencehub:CreateUserJourney`
+- `resiliencehub:DeleteUserJourney`
+- `resiliencehub:GetUserJourney`
+- `resiliencehub:UpdateUserJourney`

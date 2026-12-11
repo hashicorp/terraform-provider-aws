@@ -47,3 +47,12 @@ This data source exports the following attributes in addition to the arguments a
 * `resource_id` - AWS Region-unique, immutable identifier for the global database cluster.
 * `storage_encrypted` - Whether the DB cluster is encrypted.
 * `tags` - Map of tags assigned to the Global Cluster.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeGlobalClusters`
+- `rds:ListTagsForResource`

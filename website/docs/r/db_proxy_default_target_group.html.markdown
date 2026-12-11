@@ -106,3 +106,16 @@ Using `terraform import`, import DB proxy default target groups using the `db_pr
 ```console
 % terraform import aws_db_proxy_default_target_group.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBProxyTargetGroups`
+
+### Write (`apply`)
+
+- `rds:DescribeDBProxyTargetGroups`
+- `rds:ModifyDBProxyTargetGroup`

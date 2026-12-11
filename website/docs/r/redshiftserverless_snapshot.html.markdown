@@ -57,3 +57,19 @@ Using `terraform import`, import Redshift Serverless Snapshots using the `snapsh
 ```console
 % terraform import aws_redshiftserverless_snapshot.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift-serverless:GetSnapshot`
+
+### Write (`apply`)
+
+- `redshift-serverless:CreateSnapshot`
+- `redshift-serverless:DeleteSnapshot`
+- `redshift-serverless:GetSnapshot`
+- `redshift-serverless:TagResource`
+- `redshift-serverless:UpdateSnapshot`

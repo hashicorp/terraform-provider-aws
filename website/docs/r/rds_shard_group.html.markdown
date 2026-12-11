@@ -86,3 +86,23 @@ Using `terraform import`, import shard group using the `db_shard_group_identifie
 ```console
 % terraform import aws_rds_shard_group.example example-shard-group
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBShardGroups`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateDBShardGroup`
+- `rds:DeleteDBShardGroup`
+- `rds:DescribeDBClusters`
+- `rds:DescribeDBShardGroups`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBShardGroup`
+- `rds:RemoveTagsFromResource`

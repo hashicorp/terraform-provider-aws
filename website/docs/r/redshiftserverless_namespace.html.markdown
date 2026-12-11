@@ -65,3 +65,23 @@ Using `terraform import`, import Redshift Serverless Namespaces using the `names
 ```console
 % terraform import aws_redshiftserverless_namespace.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift-serverless:GetNamespace`
+- `redshift-serverless:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `redshift-serverless:CreateNamespace`
+- `redshift-serverless:DeleteNamespace`
+- `redshift-serverless:GetNamespace`
+- `redshift-serverless:ListTagsForResource`
+- `redshift-serverless:TagResource`
+- `redshift-serverless:UntagResource`
+- `redshift-serverless:UpdateNamespace`

@@ -55,3 +55,17 @@ Using `terraform import`, import Redshift endpoint authorization using the `id`.
 ```console
 % terraform import aws_redshift_endpoint_authorization.example 01234567910:cluster-example-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeEndpointAuthorization`
+
+### Write (`apply`)
+
+- `redshift:AuthorizeEndpointAccess`
+- `redshift:DescribeEndpointAuthorization`
+- `redshift:RevokeEndpointAccess`

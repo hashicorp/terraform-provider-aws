@@ -59,3 +59,22 @@ Using `terraform import`, import Route53 Recovery Readiness readiness checks usi
 ```console
 % terraform import aws_route53recoveryreadiness_readiness_check.my-cw-alarm-check example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53-recovery-readiness:GetReadinessCheck`
+- `route53-recovery-readiness:ListTagsForResources`
+
+### Write (`apply`)
+
+- `route53-recovery-readiness:CreateReadinessCheck`
+- `route53-recovery-readiness:DeleteReadinessCheck`
+- `route53-recovery-readiness:GetReadinessCheck`
+- `route53-recovery-readiness:ListTagsForResources`
+- `route53-recovery-readiness:TagResource`
+- `route53-recovery-readiness:UntagResource`
+- `route53-recovery-readiness:UpdateReadinessCheck`
