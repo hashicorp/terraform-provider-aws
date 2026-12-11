@@ -170,3 +170,26 @@ Using `terraform import`, import budget actions using `AccountID:ActionID:Budget
 ```console
 % terraform import aws_budgets_budget_action.myBudget 123456789012:some-id:myBudget
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aws-portal:ViewBilling`
+- `budgets:DescribeBudgetAction`
+- `budgets:ListTagsForResource`
+
+### Write (`apply`)
+
+- `aws-portal:ModifyBilling`
+- `aws-portal:ViewBilling`
+- `budgets:CreateBudgetAction`
+- `budgets:DeleteBudgetAction`
+- `budgets:DescribeBudgetAction`
+- `budgets:ListTagsForResource`
+- `budgets:TagResource`
+- `budgets:UntagResource`
+- `budgets:UpdateBudgetAction`
+- `iam:PassRole`

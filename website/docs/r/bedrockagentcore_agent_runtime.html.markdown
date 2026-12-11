@@ -396,3 +396,28 @@ Using `terraform import`, import Bedrock AgentCore Agent Runtime using `agent_ru
 ```console
 % terraform import aws_bedrockagentcore_agent_runtime.example agent-runtime-12345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetAgentRuntime`
+- `bedrock-agentcore:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateAgentRuntime`
+- `bedrock-agentcore:CreateAgentRuntimeEndpoint`
+- `bedrock-agentcore:DeleteAgentRuntime`
+- `bedrock-agentcore:DeleteAgentRuntimeEndpoint`
+- `bedrock-agentcore:DeleteWorkloadIdentity`
+- `bedrock-agentcore:GetAgentRuntime`
+- `bedrock-agentcore:ListTagsForResource`
+- `bedrock-agentcore:PassCapacityProvider`
+- `bedrock-agentcore:TagResource`
+- `bedrock-agentcore:UntagResource`
+- `bedrock-agentcore:UpdateAgentRuntime`
+- `iam:PassRole`
+- `iam:PassWorkloadIdentityTemplate`

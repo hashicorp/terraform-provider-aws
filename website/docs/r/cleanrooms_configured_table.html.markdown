@@ -109,3 +109,24 @@ Using `terraform import`, import `aws_cleanrooms_configured_table` using the `id
 ```console
 % terraform import aws_cleanrooms_configured_table.table 1234abcd-12ab-34cd-56ef-1234567890ab
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cleanrooms:GetConfiguredTable`
+- `cleanrooms:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cleanrooms:CreateConfiguredTable`
+- `cleanrooms:DeleteConfiguredTable`
+- `cleanrooms:GetConfiguredTable`
+- `cleanrooms:ListTagsForResource`
+- `cleanrooms:TagResource`
+- `cleanrooms:UntagResource`
+- `cleanrooms:UpdateConfiguredTable`
+- `cleanrooms:UpdateConfiguredTableAllowedColumns`
+- `cleanrooms:UpdateConfiguredTableReference`

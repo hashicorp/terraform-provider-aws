@@ -103,3 +103,25 @@ Using `terraform import`, import Billing View using the `arn`. For example:
 ```console
 % terraform import aws_billing_view.example arn:aws:billing::123456789012:billing-view/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `billing:GetBillingView`
+- `billing:ListSourceViewsForBillingView`
+- `billing:ListTagsForResource`
+
+### Write (`apply`)
+
+- `billing:CreateBillingView`
+- `billing:DeleteBillingView`
+- `billing:GetBillingView`
+- `billing:ListSourceViewsForBillingView`
+- `billing:ListTagsForResource`
+- `billing:TagResource`
+- `billing:UntagResource`
+- `billing:UpdateBillingView`
+- `billing:UseSourceView`

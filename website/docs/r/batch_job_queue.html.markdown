@@ -145,3 +145,22 @@ Using `terraform import`, import Batch Job Queue using the `arn`. For example:
 ```console
 % terraform import aws_batch_job_queue.test_queue arn:aws:batch:us-east-1:123456789012:job-queue/sample
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `batch:DescribeJobQueues`
+- `batch:ListTagsForResource`
+
+### Write (`apply`)
+
+- `batch:CreateJobQueue`
+- `batch:DeleteJobQueue`
+- `batch:DescribeJobQueues`
+- `batch:ListTagsForResource`
+- `batch:TagResource`
+- `batch:UntagResource`
+- `batch:UpdateJobQueue`

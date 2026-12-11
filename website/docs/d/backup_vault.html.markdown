@@ -33,3 +33,12 @@ This data source exports the following attributes in addition to the arguments a
 * `kms_key_arn` - Server-side encryption key that is used to protect your backups.
 * `recovery_points` - Number of recovery points that are stored in a backup vault.
 * `tags` - Metadata that you can assign to help organize the resources that you create.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `backup:DescribeBackupVault`
+- `backup:ListTags`

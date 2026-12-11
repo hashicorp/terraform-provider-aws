@@ -307,3 +307,28 @@ Using `terraform import`, import Bedrock AgentCore Gateway using the gateway ID.
 ```console
 % terraform import aws_bedrockagentcore_gateway.example GATEWAY1234567890
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetGateway`
+- `bedrock-agentcore:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateGateway`
+- `bedrock-agentcore:DeleteGateway`
+- `bedrock-agentcore:DeleteGatewayTarget`
+- `bedrock-agentcore:GetGateway`
+- `bedrock-agentcore:GetGatewayTarget`
+- `bedrock-agentcore:ListGatewayTargets`
+- `bedrock-agentcore:ListTagsForResource`
+- `bedrock-agentcore:SynchronizeGatewayTargets`
+- `bedrock-agentcore:TagResource`
+- `bedrock-agentcore:UntagResource`
+- `bedrock-agentcore:UpdateGateway`
+- `iam:PassRole`
+- `iam:PassWorkloadIdentityTemplate`

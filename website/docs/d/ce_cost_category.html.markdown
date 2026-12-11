@@ -88,3 +88,12 @@ This data source exports the following attributes in addition to the arguments a
 
 * `type` - Parameter type.
 * `values` - Parameter values.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ce:DescribeCostCategoryDefinition`
+- `ce:ListTagsForResource`

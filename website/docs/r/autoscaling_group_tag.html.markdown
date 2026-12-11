@@ -78,3 +78,17 @@ Using `terraform import`, import `aws_autoscaling_group_tag` using the ASG name 
 ```console
 % terraform import aws_autoscaling_group_tag.example asg-example,k8s.io/cluster-autoscaler/node-template/label/eks.amazonaws.com/capacityType
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `autoscaling:DescribeTags`
+
+### Write (`apply`)
+
+- `autoscaling:CreateOrUpdateTags`
+- `autoscaling:DeleteTags`
+- `autoscaling:DescribeTags`

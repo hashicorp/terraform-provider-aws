@@ -420,3 +420,22 @@ Using `terraform import`, import Bedrock AgentCore OAuth2 Credential Provider us
 ```console
 % terraform import aws_bedrockagentcore_oauth2_credential_provider.example example-oauth2-provider
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetOauth2CredentialProvider`
+- `bedrock-agentcore:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateOauth2CredentialProvider`
+- `bedrock-agentcore:DeleteOauth2CredentialProvider`
+- `bedrock-agentcore:GetOauth2CredentialProvider`
+- `bedrock-agentcore:ListTagsForResource`
+- `bedrock-agentcore:TagResource`
+- `bedrock-agentcore:UntagResource`
+- `bedrock-agentcore:UpdateOauth2CredentialProvider`

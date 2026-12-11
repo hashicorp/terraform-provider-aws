@@ -69,3 +69,17 @@ This resource exports the following attributes in addition to the arguments abov
 * `group_names`
 * `notifications`
 * `topic_arn`
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `autoscaling:DescribeNotificationConfigurations`
+
+### Write (`apply`)
+
+- `autoscaling:DeleteNotificationConfiguration`
+- `autoscaling:DescribeNotificationConfigurations`
+- `autoscaling:PutNotificationConfiguration`

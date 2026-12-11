@@ -115,3 +115,24 @@ Using `terraform import`, import Bedrock Data Automation Library using the `arn`
 ```console
 % terraform import aws_bedrockdataautomation_library.example arn:aws:bedrock:us-west-2:123456789012:data-automation-library/abcd1234efgh
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetDataAutomationLibrary`
+- `bedrock:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:CreateDataAutomationLibrary`
+- `bedrock:DeleteDataAutomationLibrary`
+- `bedrock:GetDataAutomationLibrary`
+- `bedrock:ListTagsForResource`
+- `bedrock:TagResource`
+- `bedrock:UntagResource`
+- `bedrock:UpdateDataAutomationLibrary`

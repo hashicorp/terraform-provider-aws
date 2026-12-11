@@ -39,3 +39,12 @@ This data source exports the following attributes in addition to the arguments a
 * `description` - Description of the framework.
 * `id` - Unique identifier for the framework.
 * `tags` - Map of tags assigned to the framework.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `auditmanager:GetAssessmentFramework`
+- `auditmanager:ListAssessmentFrameworks`

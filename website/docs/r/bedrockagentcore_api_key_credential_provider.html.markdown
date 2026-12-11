@@ -121,3 +121,22 @@ Using `terraform import`, import Bedrock AgentCore API Key Credential Provider u
 ```console
 % terraform import aws_bedrockagentcore_api_key_credential_provider.example example-api-key-provider
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetApiKeyCredentialProvider`
+- `bedrock-agentcore:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateApiKeyCredentialProvider`
+- `bedrock-agentcore:DeleteApiKeyCredentialProvider`
+- `bedrock-agentcore:GetApiKeyCredentialProvider`
+- `bedrock-agentcore:ListTagsForResource`
+- `bedrock-agentcore:TagResource`
+- `bedrock-agentcore:UntagResource`
+- `bedrock-agentcore:UpdateApiKeyCredentialProvider`

@@ -129,3 +129,17 @@ Using `terraform import`, import Chime Voice Connector Streaming using the `voic
 ```console
 % terraform import aws_chime_voice_connector_streaming.default abcdef1ghij2klmno3pqr4
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `chime:GetVoiceConnectorStreamingConfiguration`
+
+### Write (`apply`)
+
+- `chime:DeleteVoiceConnectorStreamingConfiguration`
+- `chime:GetVoiceConnectorStreamingConfiguration`
+- `chime:PutVoiceConnectorStreamingConfiguration`

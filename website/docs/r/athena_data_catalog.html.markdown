@@ -110,3 +110,22 @@ Using `terraform import`, import data catalogs using their `name`. For example:
 ```console
 % terraform import aws_athena_data_catalog.example example-data-catalog
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `athena:GetDataCatalog`
+- `athena:ListTagsForResource`
+
+### Write (`apply`)
+
+- `athena:CreateDataCatalog`
+- `athena:DeleteDataCatalog`
+- `athena:GetDataCatalog`
+- `athena:ListTagsForResource`
+- `athena:TagResource`
+- `athena:UntagResource`
+- `athena:UpdateDataCatalog`

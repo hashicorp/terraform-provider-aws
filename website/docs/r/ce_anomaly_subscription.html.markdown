@@ -290,3 +290,22 @@ Using `terraform import`, import `aws_ce_anomaly_subscription` using the `id`. F
 ```console
 % terraform import aws_ce_anomaly_subscription.example AnomalySubscriptionARN
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ce:GetAnomalySubscriptions`
+- `ce:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ce:CreateAnomalySubscription`
+- `ce:DeleteAnomalySubscription`
+- `ce:GetAnomalySubscriptions`
+- `ce:ListTagsForResource`
+- `ce:TagResource`
+- `ce:UntagResource`
+- `ce:UpdateAnomalySubscription`

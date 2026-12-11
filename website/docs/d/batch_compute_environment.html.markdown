@@ -45,3 +45,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `job_execution_timeout_minutes` - Time, in minutes, that a job can run before the compute environment infrastructure is updated.
 * `terminate_jobs_on_update` - Whether running jobs are terminated when the compute environment infrastructure is updated.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `batch:DescribeComputeEnvironments`

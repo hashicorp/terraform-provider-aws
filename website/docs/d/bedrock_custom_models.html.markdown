@@ -30,3 +30,12 @@ This data source exports the following attributes in addition to the arguments a
     * `creation_time` - Creation time of the model.
     * `model_arn` - ARN of the custom model.
     * `model_name` - Name of the custom model.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:ListCustomModels`

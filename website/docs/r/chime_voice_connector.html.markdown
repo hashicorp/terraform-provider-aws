@@ -57,3 +57,24 @@ Using `terraform import`, import Configuration Recorder using the name. For exam
 ```console
 % terraform import aws_chime_voice_connector.test example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `chime:GetVoiceConnector`
+- `chime:ListTagsForResource`
+
+### Write (`apply`)
+
+- `chime:CreateConnectAnalyticsConnector`
+- `chime:CreateConnectCallTransferConnector`
+- `chime:CreateVoiceConnector`
+- `chime:DeleteVoiceConnector`
+- `chime:GetVoiceConnector`
+- `chime:ListTagsForResource`
+- `chime:TagResource`
+- `chime:UntagResource`
+- `chime:UpdateVoiceConnector`

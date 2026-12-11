@@ -45,3 +45,11 @@ This data source exports the following attributes in addition to the arguments a
 * `status` - Current status of the job queue (for example, `CREATING` or `VALID`).
 * `status_reason` - Short, human-readable string to provide additional details about the current status of the job queue.
 * `tags` - Key-value map of resource tags.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `batch:DescribeJobQueues`

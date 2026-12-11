@@ -82,3 +82,21 @@ Using `terraform import`, import `aws_cloudformation_type` using the type versio
 ```console
 % terraform import aws_cloudformation_type.example arn:aws:cloudformation:us-east-1:123456789012:type/resource/ExampleCompany-ExampleService-ExampleType/1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudformation:DescribeType`
+
+### Write (`apply`)
+
+- `cloudformation:DeregisterType`
+- `cloudformation:DescribeType`
+- `cloudformation:DescribeTypeRegistration`
+- `cloudformation:ListTypeVersions`
+- `cloudformation:RegisterType`
+- `cloudformation:SetTypeDefaultVersion`
+- `iam:PassRole`

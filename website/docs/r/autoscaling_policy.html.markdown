@@ -463,3 +463,17 @@ Using `terraform import`, import AutoScaling Scaling Policies using `autoscaling
 ```console
 % terraform import aws_autoscaling_policy.example example-asg/example-policy
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `autoscaling:DescribePolicies`
+
+### Write (`apply`)
+
+- `autoscaling:DeletePolicy`
+- `autoscaling:DescribePolicies`
+- `autoscaling:PutScalingPolicy`

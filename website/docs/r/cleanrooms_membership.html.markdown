@@ -109,3 +109,23 @@ Using `terraform import`, import `aws_cleanrooms_membership` using the `id`. For
 ```console
 % terraform import aws_cleanrooms_membership.membership 1234abcd-12ab-34cd-56ef-1234567890ab
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cleanrooms:GetMembership`
+- `cleanrooms:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cleanrooms:CreateMembership`
+- `cleanrooms:DeleteMembership`
+- `cleanrooms:GetMembership`
+- `cleanrooms:ListTagsForResource`
+- `cleanrooms:TagResource`
+- `cleanrooms:UntagResource`
+- `cleanrooms:UpdateMembership`
+- `iam:PassRole`

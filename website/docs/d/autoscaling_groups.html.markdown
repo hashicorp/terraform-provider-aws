@@ -61,3 +61,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `arns` - List of the Auto Scaling groups ARNs in the current region.
 * `id` - AWS Region.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `autoscaling:DescribeAutoScalingGroups`

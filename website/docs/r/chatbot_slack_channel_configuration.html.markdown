@@ -78,3 +78,23 @@ Using `terraform import`, import Chatbot Slack Channel Configuration using the `
 ```console
 % terraform import aws_chatbot_slack_channel_configuration.example arn:aws:chatbot::123456789012:chat-configuration/slack-channel/min-slaka-kanal
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `chatbot:DescribeSlackChannelConfigurations`
+- `chatbot:ListTagsForResource`
+
+### Write (`apply`)
+
+- `chatbot:CreateSlackChannelConfiguration`
+- `chatbot:DeleteSlackChannelConfiguration`
+- `chatbot:DescribeSlackChannelConfigurations`
+- `chatbot:ListTagsForResource`
+- `chatbot:TagResource`
+- `chatbot:UntagResource`
+- `chatbot:UpdateSlackChannelConfiguration`
+- `iam:PassRole`

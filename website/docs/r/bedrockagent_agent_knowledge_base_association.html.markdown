@@ -65,3 +65,20 @@ Using `terraform import`, import Agents for Amazon Bedrock Agent Knowledge Base 
 ```console
 % terraform import aws_bedrockagent_agent_knowledge_base_association.example GGRRAED6JP,DRAFT,EMDPPAYPZI
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:GetAgentKnowledgeBase`
+
+### Write (`apply`)
+
+- `bedrock:AssociateAgentKnowledgeBase`
+- `bedrock:DisassociateAgentKnowledgeBase`
+- `bedrock:GetAgent`
+- `bedrock:GetAgentKnowledgeBase`
+- `bedrock:PrepareAgent`
+- `bedrock:UpdateAgentKnowledgeBase`

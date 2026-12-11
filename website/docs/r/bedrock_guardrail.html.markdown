@@ -260,3 +260,24 @@ Using `terraform import`, import Amazon Bedrock Guardrail using a comma-delimite
 ```console
 % terraform import aws_bedrock_guardrail.example guardrail-id-12345678,DRAFT
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetGuardrail`
+- `bedrock:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:CreateGuardrail`
+- `bedrock:DeleteGuardrail`
+- `bedrock:GetGuardrail`
+- `bedrock:ListTagsForResource`
+- `bedrock:TagResource`
+- `bedrock:UntagResource`
+- `bedrock:UpdateGuardrail`

@@ -232,3 +232,18 @@ Using `terraform import`, import Auto Scaling scaling plans using the `name`. Fo
 ```console
 % terraform import aws_autoscalingplans_scaling_plan.example MyScale1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `autoscaling-plans:DescribeScalingPlans`
+
+### Write (`apply`)
+
+- `autoscaling-plans:CreateScalingPlan`
+- `autoscaling-plans:DeleteScalingPlan`
+- `autoscaling-plans:DescribeScalingPlans`
+- `autoscaling-plans:UpdateScalingPlan`

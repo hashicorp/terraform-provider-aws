@@ -469,3 +469,23 @@ Using `terraform import`, import budgets using `AccountID:BudgetName`. For examp
 ```console
 % terraform import aws_budgets_budget.myBudget 123456789012:myBudget
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aws-portal:ViewBilling`
+- `budgets:ListTagsForResource`
+- `budgets:ViewBudget`
+
+### Write (`apply`)
+
+- `aws-portal:ModifyBilling`
+- `aws-portal:ViewBilling`
+- `budgets:ListTagsForResource`
+- `budgets:ModifyBudget`
+- `budgets:TagResource`
+- `budgets:UntagResource`
+- `budgets:ViewBudget`

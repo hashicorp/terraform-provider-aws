@@ -32,3 +32,11 @@ This data source supports the following arguments:
 This data source exports the following attributes in addition to the arguments above:
 
 * `slack_team_id` - ID of the Slack Workspace assigned by AWS Chatbot.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `chatbot:DescribeSlackWorkspaces`

@@ -68,3 +68,22 @@ Using `terraform import`, import Bedrock AgentCore Agent Runtime Endpoint using 
 ```console
 % terraform import aws_bedrockagentcore_agent_runtime_endpoint.example AGENTRUNTIME1234567890,example_endpoint
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetAgentRuntimeEndpoint`
+- `bedrock-agentcore:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateAgentRuntimeEndpoint`
+- `bedrock-agentcore:DeleteAgentRuntimeEndpoint`
+- `bedrock-agentcore:GetAgentRuntimeEndpoint`
+- `bedrock-agentcore:ListTagsForResource`
+- `bedrock-agentcore:TagResource`
+- `bedrock-agentcore:UntagResource`
+- `bedrock-agentcore:UpdateAgentRuntimeEndpoint`

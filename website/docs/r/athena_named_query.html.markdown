@@ -81,3 +81,17 @@ Using `terraform import`, import Athena Named Query using the query ID. For exam
 ```console
 % terraform import aws_athena_named_query.example 0123456789
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `athena:GetNamedQuery`
+
+### Write (`apply`)
+
+- `athena:CreateNamedQuery`
+- `athena:DeleteNamedQuery`
+- `athena:GetNamedQuery`

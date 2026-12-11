@@ -73,3 +73,12 @@ This data source exports the following attributes in addition to the arguments a
 * `malware_scanner` - Malware scanner used for the scan setting.
 * `resource_types` - Resource types to scan.
 * `scanner_role_arn` - ARN of the IAM role used by the scanner.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `backup:GetBackupPlan`
+- `backup:ListTags`

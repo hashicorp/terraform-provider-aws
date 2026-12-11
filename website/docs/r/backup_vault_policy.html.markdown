@@ -80,3 +80,17 @@ Using `terraform import`, import Backup vault policy using the `name`. For examp
 ```console
 % terraform import aws_backup_vault_policy.test TestVault
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `backup:GetBackupVaultAccessPolicy`
+
+### Write (`apply`)
+
+- `backup:DeleteBackupVaultAccessPolicy`
+- `backup:GetBackupVaultAccessPolicy`
+- `backup:PutBackupVaultAccessPolicy`

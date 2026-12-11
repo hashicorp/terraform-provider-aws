@@ -70,3 +70,22 @@ Using `terraform import`, import Backup Restore Testing Plan using the `name`. F
 ```console
 % terraform import aws_backup_restore_testing_plan.example my_testing_plan
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `backup:GetRestoreTestingPlan`
+- `backup:ListTags`
+
+### Write (`apply`)
+
+- `backup:CreateRestoreTestingPlan`
+- `backup:DeleteRestoreTestingPlan`
+- `backup:GetRestoreTestingPlan`
+- `backup:ListTags`
+- `backup:TagResource`
+- `backup:UntagResource`
+- `backup:UpdateRestoreTestingPlan`

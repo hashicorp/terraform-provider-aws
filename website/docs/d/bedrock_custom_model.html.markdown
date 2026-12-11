@@ -50,3 +50,14 @@ This data source exports the following attributes in addition to the arguments a
         * `s3_uri` - S3 URI where the validation data is stored.
 * `validation_metrics` - Loss metric for each validator that you provided.
     * `validation_loss` - Validation loss associated with the validator.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetCustomModel`
+- `bedrock:GetModelCustomizationJob`
+- `bedrock:ListTagsForResource`

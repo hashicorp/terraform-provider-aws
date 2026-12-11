@@ -72,3 +72,16 @@ Using `terraform import`, import ARC Zonal Shift Autoshift Observer Notification
 ```console
 % terraform import aws_arczonalshift_autoshift_observer_notification_status.example us-east-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `arc-zonal-shift:GetAutoshiftObserverNotificationStatus`
+
+### Write (`apply`)
+
+- `arc-zonal-shift:GetAutoshiftObserverNotificationStatus`
+- `arc-zonal-shift:UpdateAutoshiftObserverNotificationStatus`

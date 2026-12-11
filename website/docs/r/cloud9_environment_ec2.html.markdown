@@ -98,3 +98,22 @@ This resource exports the following attributes in addition to the arguments abov
 * `arn` - The ARN of the environment.
 * `tags_all` - A map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
 * `type` - The type of the environment (e.g., `ssh` or `ec2`).
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloud9:DescribeEnvironments`
+- `cloud9:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloud9:CreateEnvironmentEC2`
+- `cloud9:DeleteEnvironment`
+- `cloud9:DescribeEnvironments`
+- `cloud9:ListTagsForResource`
+- `cloud9:TagResource`
+- `cloud9:UntagResource`
+- `cloud9:UpdateEnvironment`

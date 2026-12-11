@@ -451,3 +451,22 @@ Using `terraform import`, import Batch Job Definition using the `arn`. For examp
 ```console
 % terraform import aws_batch_job_definition.test arn:aws:batch:us-east-1:123456789012:job-definition/sample
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `batch:DescribeJobDefinitions`
+- `batch:ListTagsForResource`
+
+### Write (`apply`)
+
+- `batch:DeregisterJobDefinition`
+- `batch:DescribeJobDefinitions`
+- `batch:ListTagsForResource`
+- `batch:RegisterJobDefinition`
+- `batch:TagResource`
+- `batch:UntagResource`
+- `iam:PassRole`

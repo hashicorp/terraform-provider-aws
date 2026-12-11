@@ -74,3 +74,12 @@ This data source exports the following attributes in addition to the arguments a
 #### `validity_term` Block
 
 * `agreement_duration` - Duration of the agreement.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:ListFoundationModelAgreementOffers`

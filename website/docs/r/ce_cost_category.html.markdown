@@ -161,3 +161,22 @@ Using `terraform import`, import `aws_ce_cost_category` using the ID. For exampl
 ```console
 % terraform import aws_ce_cost_category.example costCategoryARN
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ce:DescribeCostCategoryDefinition`
+- `ce:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ce:CreateCostCategoryDefinition`
+- `ce:DeleteCostCategoryDefinition`
+- `ce:DescribeCostCategoryDefinition`
+- `ce:ListTagsForResource`
+- `ce:TagResource`
+- `ce:UntagResource`
+- `ce:UpdateCostCategoryDefinition`

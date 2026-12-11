@@ -61,3 +61,17 @@ Using `terraform import`, import Chime Voice Connector Termination using the `vo
 ```console
 % terraform import aws_chime_voice_connector_termination.default abcdef1ghij2klmno3pqr4
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `chime:GetVoiceConnectorTermination`
+
+### Write (`apply`)
+
+- `chime:DeleteVoiceConnectorTermination`
+- `chime:GetVoiceConnectorTermination`
+- `chime:PutVoiceConnectorTermination`

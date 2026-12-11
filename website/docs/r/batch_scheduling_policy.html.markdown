@@ -84,3 +84,22 @@ Using `terraform import`, import Batch Scheduling Policy using the `arn`. For ex
 ```console
 % terraform import aws_batch_scheduling_policy.test_policy arn:aws:batch:us-east-1:123456789012:scheduling-policy/sample
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `batch:DescribeSchedulingPolicies`
+- `batch:ListTagsForResource`
+
+### Write (`apply`)
+
+- `batch:CreateSchedulingPolicy`
+- `batch:DeleteSchedulingPolicy`
+- `batch:DescribeSchedulingPolicies`
+- `batch:ListTagsForResource`
+- `batch:TagResource`
+- `batch:UntagResource`
+- `batch:UpdateSchedulingPolicy`

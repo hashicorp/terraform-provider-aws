@@ -112,3 +112,21 @@ Using `terraform import`, import Bedrock AgentCore Browser Profiles using `profi
 ```console
 % terraform import aws_bedrockagentcore_browser_profile.example browser-profile-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetBrowserProfile`
+- `bedrock-agentcore:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateBrowserProfile`
+- `bedrock-agentcore:DeleteBrowserProfile`
+- `bedrock-agentcore:GetBrowserProfile`
+- `bedrock-agentcore:ListTagsForResource`
+- `bedrock-agentcore:TagResource`
+- `bedrock-agentcore:UntagResource`
