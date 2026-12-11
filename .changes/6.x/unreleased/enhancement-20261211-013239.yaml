@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-11T01:32:39.060657323Z
+custom:
+    Body: Add `ena_queue_count` argument
+    Impact: resource/aws_network_interface_attachment
+    PullRequest: "49812"
