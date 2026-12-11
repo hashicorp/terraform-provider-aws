@@ -324,6 +324,7 @@ var (
 	StopEBSVolumeAttachmentInstance                             = stopVolumeAttachmentInstance
 	StopInstance                                                = stopInstance
 	SubnetMigrateState                                          = subnetMigrateState
+	SupportsPrivateDNSOnlyForInboundResolverEndpoint            = supportsPrivateDNSOnlyForInboundResolverEndpoint
 	UnsuccessfulItemError                                       = unsuccessfulItemError
 	UnsuccessfulItemsError                                      = unsuccessfulItemsError
 	UpdateTags                                                  = updateTags
