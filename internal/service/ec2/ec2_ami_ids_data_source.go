@@ -121,9 +121,7 @@ func dataSourceAMIIDsRead(ctx context.Context, d *schema.ResourceData, meta any)
 			}
 		}
 	} else {
-		for i := range images {
-			filteredImages = append(filteredImages, images[i])
-		}
+		filteredImages = images
 	}
 
 	slices.SortFunc(filteredImages, func(a, b *awstypes.Image) int {
