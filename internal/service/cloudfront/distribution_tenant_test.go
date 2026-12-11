@@ -104,6 +104,8 @@ func TestAccCloudFrontDistributionTenant_onDomainTakeover(t *testing.T) {
 	domain := acctest.ACMCertificateRandomSubDomain(rootDomain)
 	sourceResourceName := "aws_cloudfront_distribution_tenant.source"
 	targetResourceName := "aws_cloudfront_distribution_tenant.target"
+	// on_domain_takeover is request-only, so changing only it must not call UpdateDistributionTenant.
+	expectNoETagChange := statecheck.CompareValue(compare.ValuesSame())
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck: func() {
@@ -130,7 +132,7 @@ func TestAccCloudFrontDistributionTenant_onDomainTakeover(t *testing.T) {
 				},
 			},
 			{
-				Config: testAccDistributionTenantConfig_onDomainTakeoverTarget(rName, rootDomain, domain),
+				Config: testAccDistributionTenantConfig_onDomainTakeoverTarget(rName, rootDomain, domain, string(awstypes.OnDomainTakeoverAllow)),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDistributionTenantExists(ctx, t, targetResourceName, &target),
 					testAccCheckDistributionTenantExists(ctx, t, sourceResourceName, &source),
@@ -151,6 +153,7 @@ func TestAccCloudFrontDistributionTenant_onDomainTakeover(t *testing.T) {
 						}),
 					})),
 					statecheck.ExpectKnownValue(targetResourceName, tfjsonpath.New("on_domain_takeover"), tfknownvalue.StringExact(awstypes.OnDomainTakeoverAllow)),
+					expectNoETagChange.AddStateValue(targetResourceName, tfjsonpath.New("etag")),
 				},
 			},
 			{
@@ -161,6 +164,31 @@ func TestAccCloudFrontDistributionTenant_onDomainTakeover(t *testing.T) {
 					"on_domain_takeover",
 					"wait_for_deployment",
 					names.AttrStatus,
+				},
+			},
+			{
+				Config: testAccDistributionTenantConfig_onDomainTakeoverTarget(rName, rootDomain, domain, string(awstypes.OnDomainTakeoverReject)),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDistributionTenantExists(ctx, t, sourceResourceName, &source),
+					testAccCheckDistributionTenantHasNoDomains(&source),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(sourceResourceName, plancheck.ResourceActionNoop),
+						plancheck.ExpectResourceAction(targetResourceName, plancheck.ResourceActionUpdate),
+						plancheck.ExpectKnownValue(targetResourceName, tfjsonpath.New("connection_group_id"), knownvalue.NotNull()),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(targetResourceName, tfjsonpath.New(names.AttrDomain), knownvalue.SetExact([]knownvalue.Check{
+						knownvalue.ObjectExact(map[string]knownvalue.Check{
+							names.AttrDomain: knownvalue.StringExact(domain),
+							"serve_on":       tfknownvalue.StringExact(awstypes.ServeOnAny),
+							names.AttrStatus: tfknownvalue.StringExact(awstypes.DomainStatusActive),
+						}),
+					})),
+					statecheck.ExpectKnownValue(targetResourceName, tfjsonpath.New("on_domain_takeover"), tfknownvalue.StringExact(awstypes.OnDomainTakeoverReject)),
+					expectNoETagChange.AddStateValue(targetResourceName, tfjsonpath.New("etag")),
 				},
 			},
 		},
@@ -1043,7 +1071,7 @@ resource "aws_cloudfront_distribution_tenant" "source" {
 `, rName, tenantDomain))
 }
 
-func testAccDistributionTenantConfig_onDomainTakeoverTarget(rName, rootDomain, tenantDomain string) string {
+func testAccDistributionTenantConfig_onDomainTakeoverTarget(rName, rootDomain, tenantDomain, onDomainTakeover string) string {
 	return acctest.ConfigCompose(testAccDistributionTenantConfig_onDomainTakeoverSource(rName, rootDomain, tenantDomain), fmt.Sprintf(`
 data "aws_cloudfront_connection_group" "test" {
   id = aws_cloudfront_distribution_tenant.source.connection_group_id
@@ -1061,7 +1089,7 @@ resource "aws_route53_record" "takeover" {
 resource "aws_cloudfront_distribution_tenant" "target" {
   distribution_id    = aws_cloudfront_multitenant_distribution.test.id
   name               = "%[1]s-target"
-  on_domain_takeover = "allow"
+  on_domain_takeover = %[3]q
 
   domain {
     domain   = %[2]q
@@ -1075,7 +1103,7 @@ resource "aws_cloudfront_distribution_tenant" "target" {
 
   depends_on = [aws_route53_record.takeover]
 }
-`, rName, tenantDomain))
+`, rName, tenantDomain, onDomainTakeover))
 }
 
 func testAccDistributionTenantConfig_serveOn(rName, rootDomain, tenantDomain, serveOn string) string {
