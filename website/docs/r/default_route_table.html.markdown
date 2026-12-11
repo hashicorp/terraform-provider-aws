@@ -122,3 +122,26 @@ Using `terraform import`, import Default VPC route tables using the `vpc_id`. Fo
 ```console
 % terraform import aws_default_route_table.example vpc-33cc44dd
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DescribeRouteTables`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateRoute`
+- `ec2:CreateTags`
+- `ec2:DeleteRoute`
+- `ec2:DeleteTags`
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DescribeRouteTables`
+- `ec2:DescribeTags`
+- `ec2:DisableVgwRoutePropagation`
+- `ec2:EnableVgwRoutePropagation`
+- `ec2:ReplaceRoute`

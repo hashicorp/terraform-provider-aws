@@ -81,3 +81,24 @@ Using `terraform import`, import EBS Snapshot using the `id`. For example:
 ```console
 % terraform import aws_ebs_snapshot.id snap-049df61146c4d7901
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeSnapshots`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateSnapshot`
+- `ec2:CreateTags`
+- `ec2:DeleteSnapshot`
+- `ec2:DeleteTags`
+- `ec2:DescribeSnapshotTierStatus`
+- `ec2:DescribeSnapshots`
+- `ec2:DescribeTags`
+- `ec2:ModifySnapshotTier`
+- `ec2:RestoreSnapshotTier`

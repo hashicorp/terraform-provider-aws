@@ -149,3 +149,21 @@ Using `terraform import`, import EC2 Secondary Subnets using the secondary subne
 ```console
 % terraform import aws_ec2_secondary_subnet.example ss-0123456789abcdef0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeSecondarySubnets`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateSecondarySubnet`
+- `ec2:CreateTags`
+- `ec2:DeleteSecondarySubnet`
+- `ec2:DeleteTags`
+- `ec2:DescribeSecondarySubnets`
+- `ec2:DescribeTags`

@@ -70,3 +70,21 @@ Using `terraform import`, import traffic mirror targets using the `id`. For exam
 ```console
 % terraform import aws_ec2_traffic_mirror_target.target tmt-0c13a005422b86606
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeTrafficMirrorTargets`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateTrafficMirrorTarget`
+- `ec2:DeleteTags`
+- `ec2:DeleteTrafficMirrorTarget`
+- `ec2:DescribeTags`
+- `ec2:DescribeTrafficMirrorTargets`

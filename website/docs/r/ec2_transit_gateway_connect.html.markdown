@@ -68,3 +68,33 @@ Using `terraform import`, import `aws_ec2_transit_gateway_connect` using the EC2
 ```console
 % terraform import aws_ec2_transit_gateway_connect.example tgw-attach-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayAttachments`
+- `ec2:DescribeTransitGatewayConnects`
+- `ec2:DescribeTransitGateways`
+- `ec2:GetTransitGatewayRouteTableAssociations`
+- `ec2:GetTransitGatewayRouteTablePropagations`
+
+### Write (`apply`)
+
+- `ec2:AssociateTransitGatewayRouteTable`
+- `ec2:CreateTags`
+- `ec2:CreateTransitGatewayConnect`
+- `ec2:DeleteTags`
+- `ec2:DeleteTransitGatewayConnect`
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayAttachments`
+- `ec2:DescribeTransitGatewayConnects`
+- `ec2:DescribeTransitGateways`
+- `ec2:DisableTransitGatewayRouteTablePropagation`
+- `ec2:DisassociateTransitGatewayRouteTable`
+- `ec2:EnableTransitGatewayRouteTablePropagation`
+- `ec2:GetTransitGatewayRouteTableAssociations`
+- `ec2:GetTransitGatewayRouteTablePropagations`

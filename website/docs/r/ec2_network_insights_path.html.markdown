@@ -76,3 +76,21 @@ Using `terraform import`, import Network Insights Paths using the `id`. For exam
 ```console
 % terraform import aws_ec2_network_insights_path.test nip-00edfba169923aefd
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkInsightsPaths`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateNetworkInsightsPath`
+- `ec2:CreateTags`
+- `ec2:DeleteNetworkInsightsPath`
+- `ec2:DeleteTags`
+- `ec2:DescribeNetworkInsightsPaths`
+- `ec2:DescribeTags`

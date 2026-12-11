@@ -46,3 +46,16 @@ This resource exports the following attributes in addition to the arguments abov
 - `create` - (Default `5m`)
 - `update` - (Default `2m`)
 - `delete` - (Default `5m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeRouteTables`
+
+### Write (`apply`)
+
+- `ec2:DescribeRouteTables`
+- `ec2:ReplaceRouteTableAssociation`

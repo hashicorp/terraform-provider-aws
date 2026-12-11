@@ -67,3 +67,17 @@ Using `terraform import`, import the default EBS encryption state. For example:
 ```console
 % terraform import aws_ebs_encryption_by_default.example default
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetEbsEncryptionByDefault`
+
+### Write (`apply`)
+
+- `ec2:DisableEbsEncryptionByDefault`
+- `ec2:EnableEbsEncryptionByDefault`
+- `ec2:GetEbsEncryptionByDefault`

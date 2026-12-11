@@ -84,3 +84,16 @@ Using `terraform import`, import VPC Endpoint Policies using the `id`. For examp
 ```console
 % terraform import aws_vpc_endpoint_policy.example vpce-3ecf2a57
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVpcEndpoints`
+
+### Write (`apply`)
+
+- `ec2:DescribeVpcEndpoints`
+- `ec2:ModifyVpcEndpoint`

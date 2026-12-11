@@ -213,3 +213,29 @@ Using `terraform import`, import Route Tables using the route table `id`. For ex
 ```console
 % terraform import aws_route_table.public_rt rtb-4e616f6d69
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DescribeRouteTables`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateRoute`
+- `ec2:CreateRouteTable`
+- `ec2:CreateTags`
+- `ec2:DeleteRoute`
+- `ec2:DeleteRouteTable`
+- `ec2:DeleteTags`
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DescribeRouteTables`
+- `ec2:DescribeTags`
+- `ec2:DisableVgwRoutePropagation`
+- `ec2:DisassociateRouteTable`
+- `ec2:EnableVgwRoutePropagation`
+- `ec2:ReplaceRoute`

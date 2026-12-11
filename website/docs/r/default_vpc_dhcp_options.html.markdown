@@ -74,3 +74,19 @@ Using `terraform import`, import VPC DHCP Options using the DHCP Options `id`. F
 ```console
 % terraform import aws_default_vpc_dhcp_options.default_options dopt-d9070ebb
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeDhcpOptions`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:DeleteTags`
+- `ec2:DescribeDhcpOptions`
+- `ec2:DescribeTags`

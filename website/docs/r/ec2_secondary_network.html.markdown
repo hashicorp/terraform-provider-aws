@@ -102,3 +102,21 @@ Using `terraform import`, import EC2 Secondary Networks using the `id`. For exam
 ```console
 % terraform import aws_ec2_secondary_network.example sn-0123456789abcdef0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeSecondaryNetworks`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateSecondaryNetwork`
+- `ec2:CreateTags`
+- `ec2:DeleteSecondaryNetwork`
+- `ec2:DeleteTags`
+- `ec2:DescribeSecondaryNetworks`
+- `ec2:DescribeTags`

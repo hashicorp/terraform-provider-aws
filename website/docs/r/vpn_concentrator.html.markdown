@@ -67,3 +67,22 @@ Using `terraform import`, import VPN Concentrators using the VPN concentrator ID
 ```console
 % terraform import aws_vpn_concentrator.example vcn-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeVpnConcentrators`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateVpnConcentrator`
+- `ec2:DeleteTags`
+- `ec2:DeleteVpnConcentrator`
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayAttachments`
+- `ec2:DescribeVpnConcentrators`

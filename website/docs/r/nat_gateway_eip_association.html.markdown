@@ -62,3 +62,17 @@ Using `terraform import`, import VPC NAT Gateway EIP Association using the `nat_
 ```console
 % terraform import aws_nat_gateway_eip_association.example nat-1234567890abcdef1,eipalloc-1234567890abcdef1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNatGateways`
+
+### Write (`apply`)
+
+- `ec2:AssociateNatGatewayAddress`
+- `ec2:DescribeNatGateways`
+- `ec2:DisassociateNatGatewayAddress`

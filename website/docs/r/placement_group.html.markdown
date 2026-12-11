@@ -56,3 +56,21 @@ Using `terraform import`, import placement groups using the `name`. For example:
 ```console
 % terraform import aws_placement_group.prod_pg production-placement-group
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribePlacementGroups`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreatePlacementGroup`
+- `ec2:CreateTags`
+- `ec2:DeletePlacementGroup`
+- `ec2:DeleteTags`
+- `ec2:DescribePlacementGroups`
+- `ec2:DescribeTags`

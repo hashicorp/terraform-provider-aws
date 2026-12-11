@@ -52,3 +52,17 @@ Using `terraform import`, import the EBS default KMS CMK using the KMS key ARN. 
 ```console
 % terraform import aws_ebs_default_kms_key.example arn:aws:kms:us-east-1:123456789012:key/abcd-1234
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetEbsDefaultKmsKeyId`
+
+### Write (`apply`)
+
+- `ec2:GetEbsDefaultKmsKeyId`
+- `ec2:ModifyEbsDefaultKmsKeyId`
+- `ec2:ResetEbsDefaultKmsKeyId`

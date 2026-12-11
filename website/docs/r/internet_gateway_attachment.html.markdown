@@ -62,3 +62,17 @@ Using `terraform import`, import Internet Gateway Attachments using the `id`. Fo
 ```console
 % terraform import aws_internet_gateway_attachment.example igw-c0a643a9:vpc-123456
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeInternetGateways`
+
+### Write (`apply`)
+
+- `ec2:AttachInternetGateway`
+- `ec2:DescribeInternetGateways`
+- `ec2:DetachInternetGateway`

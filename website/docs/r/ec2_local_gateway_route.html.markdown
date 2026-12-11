@@ -51,3 +51,17 @@ Using `terraform import`, import `aws_ec2_local_gateway_route` using the EC2 Loc
 ```console
 % terraform import aws_ec2_local_gateway_route.example lgw-rtb-12345678_172.16.0.0/16
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:SearchLocalGatewayRoutes`
+
+### Write (`apply`)
+
+- `ec2:CreateLocalGatewayRoute`
+- `ec2:DeleteLocalGatewayRoute`
+- `ec2:SearchLocalGatewayRoutes`

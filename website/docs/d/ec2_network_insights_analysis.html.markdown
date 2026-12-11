@@ -53,3 +53,11 @@ This data source exports the following attributes in addition to the arguments a
 * `status` - Status of the analysis. `succeeded` means the analysis was completed, not that a path was found, for that see `path_found`.
 * `status_message` - Message to provide more context when the `status` is `failed`.
 * `warning_message` - Warning message.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkInsightsAnalyses`

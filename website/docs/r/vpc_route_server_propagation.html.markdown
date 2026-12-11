@@ -58,3 +58,17 @@ Using `terraform import`, to  to import VPC Route Server Propagation using the a
 ```console
 % terraform import aws_vpc_route_server_propagation.example rs-12345678,rtb-656c65616e6f72
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetRouteServerPropagations`
+
+### Write (`apply`)
+
+- `ec2:DisableRouteServerPropagation`
+- `ec2:EnableRouteServerPropagation`
+- `ec2:GetRouteServerPropagations`

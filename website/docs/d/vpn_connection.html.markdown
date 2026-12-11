@@ -87,3 +87,11 @@ This data source exports the following attributes in addition to the arguments a
 * `outside_ip_address` - IP address of the virtual private gateway tunnel endpoint.
 * `status` - Status of the VPN tunnel.
 * `status_message` - Information about the status change.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribeVpnConnections`

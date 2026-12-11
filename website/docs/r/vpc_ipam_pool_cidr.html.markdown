@@ -117,3 +117,19 @@ Using `terraform import`, import IPAMs using the `<cidr>_<ipam-pool-id>`. For ex
 ```console
 % terraform import aws_vpc_ipam_pool_cidr.example 172.20.0.0/24_ipam-pool-0e634f5a1517cccdc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetIpamPoolCidrs`
+
+### Write (`apply`)
+
+- `ec2:DeprovisionIpamPoolCidr`
+- `ec2:DescribeIpamPools`
+- `ec2:GetIpamPoolAllocations`
+- `ec2:GetIpamPoolCidrs`
+- `ec2:ProvisionIpamPoolCidr`

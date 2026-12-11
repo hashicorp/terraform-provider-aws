@@ -65,3 +65,21 @@ Using `terraform import`, import EC2 Instance Connect Endpoints using the `id`. 
 ```console
 % terraform import aws_ec2_instance_connect_endpoint.example eice-012345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeInstanceConnectEndpoints`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateInstanceConnectEndpoint`
+- `ec2:CreateTags`
+- `ec2:DeleteInstanceConnectEndpoint`
+- `ec2:DeleteTags`
+- `ec2:DescribeInstanceConnectEndpoints`
+- `ec2:DescribeTags`

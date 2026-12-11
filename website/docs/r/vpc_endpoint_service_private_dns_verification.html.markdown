@@ -49,3 +49,12 @@ This resource exports no additional attributes.
 ## Import
 
 You cannot import this resource.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Write (`apply`)
+
+- `ec2:DescribeVpcEndpointServiceConfigurations`
+- `ec2:StartVpcEndpointServicePrivateDnsVerification`

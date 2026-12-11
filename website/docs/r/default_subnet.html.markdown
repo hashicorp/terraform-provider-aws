@@ -75,3 +75,31 @@ Using `terraform import`, import subnets using the subnet `id`. For example:
 ```console
 % terraform import aws_default_subnet.public_subnet subnet-9d4a7b6c
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeSubnets`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:AssociateSubnetCidrBlock`
+- `ec2:CreateDefaultSubnet`
+- `ec2:CreateTags`
+- `ec2:DeleteNetworkInterface`
+- `ec2:DeleteSubnet`
+- `ec2:DeleteTags`
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DescribeSubnets`
+- `ec2:DescribeTags`
+- `ec2:DescribeVpcEndpoints`
+- `ec2:DescribeVpcs`
+- `ec2:DetachNetworkInterface`
+- `ec2:DisassociateSubnetCidrBlock`
+- `ec2:GetIpamPoolAllocations`
+- `ec2:ModifySubnetAttribute`
+- `ec2:ModifyVpcEndpoint`

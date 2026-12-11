@@ -184,3 +184,21 @@ resource "aws_vpc_peering_connection_accepter" "example" {
   }
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeVpcPeeringConnections`
+
+### Write (`apply`)
+
+- `ec2:AcceptVpcPeeringConnection`
+- `ec2:CreateTags`
+- `ec2:DeleteTags`
+- `ec2:DescribeTags`
+- `ec2:DescribeVpcPeeringConnections`
+- `ec2:ModifyVpcPeeringConnectionOptions`

@@ -69,3 +69,21 @@ Using `terraform import`, import `aws_ec2_local_gateway_route_table` using the L
 ```console
 % terraform import aws_ec2_local_gateway_route_table.example lgw-rtb-1234567890abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeLocalGatewayRouteTables`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateLocalGatewayRouteTable`
+- `ec2:CreateTags`
+- `ec2:DeleteLocalGatewayRouteTable`
+- `ec2:DeleteTags`
+- `ec2:DescribeLocalGatewayRouteTables`
+- `ec2:DescribeTags`

@@ -57,3 +57,11 @@ Note that the indexes of Instance Type Offering instance types, locations and lo
 [Configuration options](https://developer.hashicorp.com/terraform/language/resources/syntax#operation-timeouts):
 
 - `read` - (Default `20m`)
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribeInstanceTypeOfferings`

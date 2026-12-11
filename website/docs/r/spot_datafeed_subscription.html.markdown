@@ -54,3 +54,17 @@ Using `terraform import`, import a Spot Datafeed Subscription using the word `sp
 ```console
 % terraform import aws_spot_datafeed_subscription.mysubscription spot-datafeed-subscription
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeSpotDatafeedSubscription`
+
+### Write (`apply`)
+
+- `ec2:CreateSpotDatafeedSubscription`
+- `ec2:DeleteSpotDatafeedSubscription`
+- `ec2:DescribeSpotDatafeedSubscription`

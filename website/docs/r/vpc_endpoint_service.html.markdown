@@ -94,3 +94,25 @@ Using `terraform import`, import VPC Endpoint Services using the VPC endpoint se
 ```console
 % terraform import aws_vpc_endpoint_service.foo vpce-svc-0f97a19d3fa8220bc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeVpcEndpointServiceConfigurations`
+- `ec2:DescribeVpcEndpointServicePermissions`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateVpcEndpointServiceConfiguration`
+- `ec2:DeleteTags`
+- `ec2:DeleteVpcEndpointServiceConfigurations`
+- `ec2:DescribeTags`
+- `ec2:DescribeVpcEndpointServiceConfigurations`
+- `ec2:DescribeVpcEndpointServicePermissions`
+- `ec2:ModifyVpcEndpointServiceConfiguration`
+- `ec2:ModifyVpcEndpointServicePermissions`

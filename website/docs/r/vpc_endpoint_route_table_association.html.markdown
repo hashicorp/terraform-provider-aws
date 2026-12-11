@@ -77,3 +77,16 @@ Using `terraform import`, import VPC Endpoint Route Table Associations using `vp
 ```console
 % terraform import aws_vpc_endpoint_route_table_association.example vpce-aaaaaaaa/rtb-bbbbbbbb
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVpcEndpoints`
+
+### Write (`apply`)
+
+- `ec2:DescribeVpcEndpoints`
+- `ec2:ModifyVpcEndpoint`

@@ -62,3 +62,17 @@ resource "aws_ec2_image_block_public_access" "example" {
 
 * `account_id` (String) AWS Account where this resource is managed.
 * `region` (String) Region where this resource is managed.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetImageBlockPublicAccessState`
+
+### Write (`apply`)
+
+- `ec2:DisableImageBlockPublicAccess`
+- `ec2:EnableImageBlockPublicAccess`
+- `ec2:GetImageBlockPublicAccessState`

@@ -59,3 +59,17 @@ Using `terraform import`, import AWS Client VPN network associations using the e
 ```console
 % terraform import aws_ec2_client_vpn_network_association.example cvpn-endpoint-0ac3a1abbccddd666,cvpn-assoc-0b8db902465d069ad
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeClientVpnTargetNetworks`
+
+### Write (`apply`)
+
+- `ec2:AssociateClientVpnTargetNetwork`
+- `ec2:DescribeClientVpnTargetNetworks`
+- `ec2:DisassociateClientVpnTargetNetwork`

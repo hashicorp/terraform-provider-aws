@@ -85,3 +85,22 @@ Using `terraform import`, import VPC Route Server using the `route_server_id`. F
 ```console
 % terraform import aws_vpc_route_server.example rs-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeRouteServers`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateRouteServer`
+- `ec2:CreateTags`
+- `ec2:DeleteRouteServer`
+- `ec2:DeleteTags`
+- `ec2:DescribeRouteServers`
+- `ec2:DescribeTags`
+- `ec2:ModifyRouteServer`

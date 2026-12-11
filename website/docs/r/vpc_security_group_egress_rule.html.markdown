@@ -97,3 +97,24 @@ Using `terraform import`, import security group egress rules using the `security
 ```console
 % terraform import aws_vpc_security_group_egress_rule.example sgr-02108b27edd666983
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeSecurityGroupRules`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:AuthorizeSecurityGroupEgress`
+- `ec2:AuthorizeSecurityGroupIngress`
+- `ec2:CreateTags`
+- `ec2:DeleteTags`
+- `ec2:DescribeSecurityGroupRules`
+- `ec2:DescribeTags`
+- `ec2:ModifySecurityGroupRules`
+- `ec2:RevokeSecurityGroupEgress`
+- `ec2:RevokeSecurityGroupIngress`

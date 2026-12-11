@@ -53,3 +53,17 @@ Using `terraform import`, import Elastic network interface (ENI) Attachments usi
 ```console
 % terraform import aws_network_interface_attachment.secondary_nic eni-attach-0a33842b4ec347c4c
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkInterfaces`
+
+### Write (`apply`)
+
+- `ec2:AttachNetworkInterface`
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DetachNetworkInterface`
