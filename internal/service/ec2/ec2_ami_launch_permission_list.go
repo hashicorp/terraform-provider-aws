@@ -98,8 +98,8 @@ func listAMILaunchPermissions(ctx context.Context, conn *ec2.Client) iter.Seq2[a
 			yield(amiLaunchPermission{}, fmt.Errorf("listing EC2 AMI Launch Permissions: listing AMIs: %w", err))
 			return
 		}
-		for _, image := range images {
-			imageID := aws.ToString(image.ImageId)
+		for i := range images {
+			imageID := aws.ToString(images[i].ImageId)
 			perms, err := findImageLaunchPermissionsByID(ctx, conn, imageID)
 			if err != nil {
 				// Image may have been deregistered between listing and fetching permissions.

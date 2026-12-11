@@ -52,8 +52,7 @@ func findNetworkInterfaces(ctx context.Context, conn *ec2.Client, securityGroups
 	}
 
 	comprehendENIs := make([]*ec2types.NetworkInterface, 0, len(networkInterfaces))
-	for i := range networkInterfaces {
-		v := &networkInterfaces[i]
+	for _, v := range networkInterfaces {
 		if strings.HasSuffix(aws.ToString(v.RequesterId), ":Comprehend") {
 			comprehendENIs = append(comprehendENIs, v)
 		}

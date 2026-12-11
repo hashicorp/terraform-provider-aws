@@ -162,7 +162,7 @@ func dataSourceEBSSnapshotRead(ctx context.Context, d *schema.ResourceData, meta
 
 	sortSnapshotsDescending(snapshots)
 
-	snapshot := slices.MaxFunc(snapshots, func(a, b awstypes.Snapshot) int {
+	snapshot := slices.MaxFunc(snapshots, func(a, b *awstypes.Snapshot) int {
 		return aws.ToTime(a.StartTime).Compare(aws.ToTime(b.StartTime))
 	})
 

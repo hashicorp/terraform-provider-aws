@@ -71,8 +71,8 @@ func dataSourceSubnetsRead(ctx context.Context, d *schema.ResourceData, meta any
 
 	var subnetIDs []string
 
-	for _, v := range output {
-		subnetIDs = append(subnetIDs, aws.ToString(v.SubnetId))
+	for i := range output {
+		subnetIDs = append(subnetIDs, aws.ToString(output[i].SubnetId))
 	}
 
 	d.SetId(meta.(*conns.AWSClient).Region(ctx))

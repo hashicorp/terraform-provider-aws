@@ -851,7 +851,7 @@ const (
 	vpcEndpointDeletionTimeout = 10 * time.Minute
 )
 
-func findGuardDutyVPCEndpoints(ctx context.Context, conn *ec2.Client, vpcID string) ([]awstypes.VpcEndpoint, error) {
+func findGuardDutyVPCEndpoints(ctx context.Context, conn *ec2.Client, vpcID string) ([]*awstypes.VpcEndpoint, error) {
 	return findVPCEndpoints(ctx, conn, &ec2.DescribeVpcEndpointsInput{
 		Filters: newAttributeFilterList(map[string]string{
 			"vpc-id":                        vpcID,
@@ -923,7 +923,8 @@ func dissociateGuardDutyVPCEndpoints(ctx context.Context, conn *ec2.Client, subn
 		"count": len(endpoints),
 	})
 
-	for _, endpoint := range endpoints {
+	for i := range endpoints {
+		endpoint := endpoints[i]
 		endpointID := aws.ToString(endpoint.VpcEndpointId)
 		ctx := tflog.SetField(ctx, "endpoint_id", endpointID)
 

@@ -113,7 +113,7 @@ func (l *natGatewayListResource) List(ctx context.Context, request list.ListRequ
 			rd.SetId(id)
 
 			if request.IncludeResource {
-				if err := resourceNATGatewayFlatten(rd, &item); err != nil {
+				if err := resourceNATGatewayFlatten(rd, item); err != nil {
 					tflog.Error(ctx, "Reading EC2 NAT Gateway", map[string]any{
 						"error": err.Error(),
 					})
@@ -140,18 +140,18 @@ func (l *natGatewayListResource) List(ctx context.Context, request list.ListRequ
 	}
 }
 
-func listNATGateways(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNatGatewaysInput) iter.Seq2[awstypes.NatGateway, error] {
-	return func(yield func(awstypes.NatGateway, error) bool) {
+func listNATGateways(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNatGatewaysInput) iter.Seq2[*awstypes.NatGateway, error] {
+	return func(yield func(*awstypes.NatGateway, error) bool) {
 		pages := ec2.NewDescribeNatGatewaysPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.NatGateway{}, fmt.Errorf("listing EC2 NAT Gateways: %w", err))
+				yield(nil, fmt.Errorf("listing EC2 NAT Gateways: %w", err))
 				return
 			}
 
-			for _, item := range page.NatGateways {
-				if !yield(item, nil) {
+			for i := range page.NatGateways {
+				if !yield(&page.NatGateways[i], nil) {
 					return
 				}
 			}

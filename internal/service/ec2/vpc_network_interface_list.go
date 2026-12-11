@@ -95,7 +95,7 @@ func (l *networkInterfaceListResource) List(ctx context.Context, request list.Li
 			rd.SetId(id)
 
 			if request.IncludeResource {
-				if err := resourceNetworkInterfaceFlatten(ctx, awsClient, &item, rd); err != nil {
+				if err := resourceNetworkInterfaceFlatten(ctx, awsClient, item, rd); err != nil {
 					tflog.Error(ctx, "Reading EC2 Network Interface", map[string]any{
 						"error": err.Error(),
 					})
@@ -122,8 +122,8 @@ func (l *networkInterfaceListResource) List(ctx context.Context, request list.Li
 	}
 }
 
-func listNetworkInterfaces(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNetworkInterfacesInput) iter.Seq2[awstypes.NetworkInterface, error] {
-	return func(yield func(awstypes.NetworkInterface, error) bool) {
+func listNetworkInterfaces(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNetworkInterfacesInput) iter.Seq2[*awstypes.NetworkInterface, error] {
+	return func(yield func(*awstypes.NetworkInterface, error) bool) {
 		pages := ec2.NewDescribeNetworkInterfacesPaginator(conn, input, func(o *ec2.DescribeNetworkInterfacesPaginatorOptions) {
 			// MaxResults cannot be combined with NetworkInterfaceIds.
 			if o.Limit == 0 && len(input.NetworkInterfaceIds) == 0 {
@@ -133,12 +133,12 @@ func listNetworkInterfaces(ctx context.Context, conn *ec2.Client, input *ec2.Des
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.NetworkInterface{}, fmt.Errorf("listing EC2 Network Interfaces: %w", err))
+				yield(nil, fmt.Errorf("listing EC2 Network Interfaces: %w", err))
 				return
 			}
 
-			for _, item := range page.NetworkInterfaces {
-				if !yield(item, nil) {
+			for i := range page.NetworkInterfaces {
+				if !yield(&page.NetworkInterfaces[i], nil) {
 					return
 				}
 			}

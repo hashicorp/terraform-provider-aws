@@ -57,8 +57,8 @@ func dataSourceInstanceTypesRead(ctx context.Context, d *schema.ResourceData, me
 
 	var instanceTypes []string
 
-	for _, instanceType := range output {
-		instanceTypes = append(instanceTypes, string(instanceType.InstanceType))
+	for i := range output {
+		instanceTypes = append(instanceTypes, string(output[i].InstanceType))
 	}
 
 	d.SetId(meta.(*conns.AWSClient).Region(ctx))

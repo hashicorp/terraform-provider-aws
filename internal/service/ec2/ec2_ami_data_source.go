@@ -271,10 +271,11 @@ func dataSourceAMIRead(ctx context.Context, d *schema.ResourceData, meta any) di
 		return sdkdiag.AppendErrorf(diags, "reading EC2 AMIs: %s", err)
 	}
 
-	var filteredImages []awstypes.Image
+	var filteredImages []*awstypes.Image
 	if v, ok := d.GetOk("name_regex"); ok {
 		r := regexache.MustCompile(v.(string))
-		for _, image := range images {
+		for i := range images {
+			image := images[i]
 			name := aws.ToString(image.Name)
 
 			// Check for a very rare case where the response would include no
@@ -289,7 +290,7 @@ func dataSourceAMIRead(ctx context.Context, d *schema.ResourceData, meta any) di
 			}
 		}
 	} else {
-		filteredImages = images[:]
+		filteredImages = images
 	}
 
 	if len(filteredImages) < 1 {
@@ -301,7 +302,7 @@ func dataSourceAMIRead(ctx context.Context, d *schema.ResourceData, meta any) di
 			"specific search criteria, or set `most_recent` attribute to true.")
 	}
 
-	image := slices.MaxFunc(filteredImages, func(a, b awstypes.Image) int {
+	image := slices.MaxFunc(filteredImages, func(a, b *awstypes.Image) int {
 		atime, _ := time.Parse(time.RFC3339, aws.ToString(a.CreationDate))
 		btime, _ := time.Parse(time.RFC3339, aws.ToString(b.CreationDate))
 		return atime.Compare(btime)
@@ -411,7 +412,7 @@ func flattenAMIProductCodes(apiObjects []awstypes.ProductCode) []any {
 	return tfList
 }
 
-func amiRootSnapshotId(image awstypes.Image) string {
+func amiRootSnapshotId(image *awstypes.Image) string {
 	if image.RootDeviceName == nil {
 		return ""
 	}

@@ -533,7 +533,8 @@ func findRuleMatch(p awstypes.IpPermission, rules []awstypes.IpPermission) (*aws
 	var rule *awstypes.IpPermission
 	var description *string
 
-	for _, r := range rules {
+	for i := range rules {
+		r := &rules[i]
 		if p.ToPort != nil && r.ToPort != nil && aws.ToInt32(p.ToPort) != aws.ToInt32(r.ToPort) {
 			continue
 		}
@@ -628,14 +629,15 @@ func findRuleMatch(p awstypes.IpPermission, rules []awstypes.IpPermission) (*aws
 			continue
 		}
 
-		rule = &r
+		rule = r
 	}
 
 	return rule, description
 }
 
-func findSecurityGroupRuleMatch(p awstypes.IpPermission, securityGroupRules []awstypes.SecurityGroupRule, ruleType securityGroupRuleType) string {
-	for _, r := range securityGroupRules {
+func findSecurityGroupRuleMatch(p awstypes.IpPermission, securityGroupRules []*awstypes.SecurityGroupRule, ruleType securityGroupRuleType) string {
+	for i := range securityGroupRules {
+		r := securityGroupRules[i]
 		if ruleType == securityGroupRuleTypeIngress && aws.ToBool(r.IsEgress) {
 			continue
 		}

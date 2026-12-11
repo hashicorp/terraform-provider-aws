@@ -134,15 +134,15 @@ func dataSourceIPAMPoolsRead(ctx context.Context, d *schema.ResourceData, meta a
 	return diags
 }
 
-func flattenIPAMPools(ctx context.Context, c []awstypes.IpamPool, ignoreTagsConfig *tftags.IgnoreConfig) []any {
+func flattenIPAMPools(ctx context.Context, c []*awstypes.IpamPool, ignoreTagsConfig *tftags.IgnoreConfig) []any {
 	pools := []any{}
-	for _, pool := range c {
-		pools = append(pools, flattenIPAMPool(ctx, pool, ignoreTagsConfig))
+	for i := range c {
+		pools = append(pools, flattenIPAMPool(ctx, c[i], ignoreTagsConfig))
 	}
 	return pools
 }
 
-func flattenIPAMPool(ctx context.Context, p awstypes.IpamPool, ignoreTagsConfig *tftags.IgnoreConfig) map[string]any {
+func flattenIPAMPool(ctx context.Context, p *awstypes.IpamPool, ignoreTagsConfig *tftags.IgnoreConfig) map[string]any {
 	pool := make(map[string]any)
 
 	pool["address_family"] = p.AddressFamily

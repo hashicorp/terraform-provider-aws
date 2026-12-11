@@ -440,31 +440,31 @@ func findInstance(ctx context.Context, conn *ec2.Client, input *ec2.DescribeInst
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output, func(v *awstypes.Instance) bool { return v.State != nil })
+	return tfresource.AssertSinglePointerResult(output, func(v *awstypes.Instance) bool { return v.State != nil })
 }
 
 // DescribeInstances is an "All-Or-Some" call.
-func listInstances(ctx context.Context, conn *ec2.Client, input *ec2.DescribeInstancesInput) iter.Seq2[awstypes.Instance, error] {
-	return func(yield func(awstypes.Instance, error) bool) {
+func listInstances(ctx context.Context, conn *ec2.Client, input *ec2.DescribeInstancesInput) iter.Seq2[*awstypes.Instance, error] {
+	return func(yield func(*awstypes.Instance, error) bool) {
 		pages := ec2.NewDescribeInstancesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 
 			if tfawserr.ErrCodeEquals(err, errCodeInvalidInstanceIDNotFound) {
-				yield(awstypes.Instance{}, &retry.NotFoundError{
+				yield(nil, &retry.NotFoundError{
 					LastError: err,
 				})
 				return
 			}
 
 			if err != nil {
-				yield(awstypes.Instance{}, err)
+				yield(nil, err)
 				return
 			}
 
-			for _, v := range page.Reservations {
-				for _, instance := range v.Instances {
-					if !yield(instance, nil) {
+			for i := range page.Reservations {
+				for j := range page.Reservations[i].Instances {
+					if !yield(&page.Reservations[i].Instances[j], nil) {
 						return
 					}
 				}
@@ -632,8 +632,8 @@ func findInstanceStateByID(ctx context.Context, conn *ec2.Client, id string) (*a
 	return output, nil
 }
 
-func findInstanceTypes(ctx context.Context, conn *ec2.Client, input *ec2.DescribeInstanceTypesInput) ([]awstypes.InstanceTypeInfo, error) {
-	var output []awstypes.InstanceTypeInfo
+func findInstanceTypes(ctx context.Context, conn *ec2.Client, input *ec2.DescribeInstanceTypesInput) ([]*awstypes.InstanceTypeInfo, error) {
+	var output []*awstypes.InstanceTypeInfo
 
 	pages := ec2.NewDescribeInstanceTypesPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -643,7 +643,9 @@ func findInstanceTypes(ctx context.Context, conn *ec2.Client, input *ec2.Describ
 			return nil, err
 		}
 
-		output = append(output, page.InstanceTypes...)
+		for i := range page.InstanceTypes {
+			output = append(output, &page.InstanceTypes[i])
+		}
 	}
 
 	return output, nil
@@ -656,7 +658,7 @@ func findInstanceType(ctx context.Context, conn *ec2.Client, input *ec2.Describe
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
 func findInstanceTypeByName(ctx context.Context, conn *ec2.Client, name string) (*awstypes.InstanceTypeInfo, error) {
@@ -1341,7 +1343,7 @@ func findVolumeAttachment(ctx context.Context, conn *ec2.Client, volumeID, insta
 	return nil, &retry.NotFoundError{}
 }
 
-func findVolumeAttachments(ctx context.Context, conn *ec2.Client, instanceID string) ([]awstypes.VolumeAttachment, error) {
+func findVolumeAttachments(ctx context.Context, conn *ec2.Client, instanceID string) ([]*awstypes.VolumeAttachment, error) {
 	input := ec2.DescribeVolumesInput{
 		Filters: newAttributeFilterList(map[string]string{
 			"attachment.instance-id": instanceID,
@@ -1353,9 +1355,10 @@ func findVolumeAttachments(ctx context.Context, conn *ec2.Client, instanceID str
 		return nil, err
 	}
 
-	attachments := make([]awstypes.VolumeAttachment, 0)
+	attachments := make([]*awstypes.VolumeAttachment, 0)
 	for _, volume := range volumes {
-		for _, attachment := range volume.Attachments {
+		for i := range volume.Attachments {
+			attachment := &volume.Attachments[i]
 			if attachment.State == awstypes.VolumeAttachmentStateDetached {
 				continue
 			}
@@ -1558,11 +1561,11 @@ func findSubnet(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSubnet
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findSubnets(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSubnetsInput) ([]awstypes.Subnet, error) {
-	var output []awstypes.Subnet
+func findSubnets(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSubnetsInput) ([]*awstypes.Subnet, error) {
+	var output []*awstypes.Subnet
 
 	pages := ec2.NewDescribeSubnetsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -1578,7 +1581,9 @@ func findSubnets(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSubne
 			return nil, err
 		}
 
-		output = append(output, page.Subnets...)
+		for i := range page.Subnets {
+			output = append(output, &page.Subnets[i])
+		}
 	}
 
 	return output, nil
@@ -1763,11 +1768,11 @@ func findVPC(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVpcsInput
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findVPCs(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVpcsInput, optFns ...func(*ec2.Options)) ([]awstypes.Vpc, error) {
-	var output []awstypes.Vpc
+func findVPCs(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVpcsInput, optFns ...func(*ec2.Options)) ([]*awstypes.Vpc, error) {
+	var output []*awstypes.Vpc
 
 	pages := ec2.NewDescribeVpcsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -1783,7 +1788,9 @@ func findVPCs(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVpcsInpu
 			return nil, err
 		}
 
-		output = append(output, page.Vpcs...)
+		for i := range page.Vpcs {
+			output = append(output, &page.Vpcs[i])
+		}
 	}
 
 	return output, nil
@@ -1879,8 +1886,8 @@ func batchFindVPCDefaultNetworkACLs(ctx context.Context, conn *ec2.Client, ids [
 	}
 
 	results := make(map[string]*awstypes.NetworkAcl, len(output))
-	for i, v := range output {
-		results[aws.ToString(v.VpcId)] = &output[i]
+	for i := range output {
+		results[aws.ToString(output[i].VpcId)] = &output[i]
 	}
 
 	return results, nil
@@ -1893,11 +1900,11 @@ func findNATGateway(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNa
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findNATGateways(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNatGatewaysInput) ([]awstypes.NatGateway, error) {
-	var output []awstypes.NatGateway
+func findNATGateways(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNatGatewaysInput) ([]*awstypes.NatGateway, error) {
+	var output []*awstypes.NatGateway
 
 	pages := ec2.NewDescribeNatGatewaysPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -1913,7 +1920,9 @@ func findNATGateways(ctx context.Context, conn *ec2.Client, input *ec2.DescribeN
 			return nil, err
 		}
 
-		output = append(output, page.NatGateways...)
+		for i := range page.NatGateways {
+			output = append(output, &page.NatGateways[i])
+		}
 	}
 
 	return output, nil
@@ -2118,8 +2127,8 @@ func batchFindVPCDefaultSecurityGroups(ctx context.Context, conn *ec2.Client, id
 	}
 
 	results := make(map[string]*awstypes.SecurityGroup, len(output))
-	for i, v := range output {
-		results[aws.ToString(v.VpcId)] = &output[i]
+	for i := range output {
+		results[aws.ToString(output[i].VpcId)] = output[i]
 	}
 
 	return results, nil
@@ -2167,8 +2176,8 @@ func batchFindVPCMainRouteTables(ctx context.Context, conn *ec2.Client, ids []st
 	}
 
 	results := make(map[string]*awstypes.RouteTable, len(output))
-	for i, v := range output {
-		results[aws.ToString(v.VpcId)] = &output[i]
+	for i := range output {
+		results[aws.ToString(output[i].VpcId)] = output[i]
 	}
 
 	return results, nil
@@ -2181,11 +2190,11 @@ func findRouteTable(ctx context.Context, conn *ec2.Client, input *ec2.DescribeRo
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findRouteTables(ctx context.Context, conn *ec2.Client, input *ec2.DescribeRouteTablesInput) ([]awstypes.RouteTable, error) {
-	var output []awstypes.RouteTable
+func findRouteTables(ctx context.Context, conn *ec2.Client, input *ec2.DescribeRouteTablesInput) ([]*awstypes.RouteTable, error) {
+	var output []*awstypes.RouteTable
 
 	pages := ec2.NewDescribeRouteTablesPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -2201,7 +2210,9 @@ func findRouteTables(ctx context.Context, conn *ec2.Client, input *ec2.DescribeR
 			return nil, err
 		}
 
-		output = append(output, page.RouteTables...)
+		for i := range page.RouteTables {
+			output = append(output, &page.RouteTables[i])
+		}
 	}
 
 	return output, nil
@@ -2214,11 +2225,11 @@ func findSecurityGroup(ctx context.Context, conn *ec2.Client, input *ec2.Describ
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findSecurityGroups(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecurityGroupsInput) ([]awstypes.SecurityGroup, error) {
-	var output []awstypes.SecurityGroup
+func findSecurityGroups(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecurityGroupsInput) ([]*awstypes.SecurityGroup, error) {
+	var output []*awstypes.SecurityGroup
 
 	pages := ec2.NewDescribeSecurityGroupsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -2234,7 +2245,9 @@ func findSecurityGroups(ctx context.Context, conn *ec2.Client, input *ec2.Descri
 			return nil, err
 		}
 
-		output = append(output, page.SecurityGroups...)
+		for i := range page.SecurityGroups {
+			output = append(output, &page.SecurityGroups[i])
+		}
 	}
 
 	return output, nil
@@ -2307,11 +2320,11 @@ func findSecurityGroupRule(ctx context.Context, conn *ec2.Client, input *ec2.Des
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findSecurityGroupRules(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecurityGroupRulesInput) ([]awstypes.SecurityGroupRule, error) {
-	var output []awstypes.SecurityGroupRule
+func findSecurityGroupRules(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecurityGroupRulesInput) ([]*awstypes.SecurityGroupRule, error) {
+	var output []*awstypes.SecurityGroupRule
 
 	pages := ec2.NewDescribeSecurityGroupRulesPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -2327,7 +2340,9 @@ func findSecurityGroupRules(ctx context.Context, conn *ec2.Client, input *ec2.De
 			return nil, err
 		}
 
-		output = append(output, page.SecurityGroupRules...)
+		for i := range page.SecurityGroupRules {
+			output = append(output, &page.SecurityGroupRules[i])
+		}
 	}
 
 	return output, nil
@@ -2380,7 +2395,7 @@ func findSecurityGroupIngressRuleByID(ctx context.Context, conn *ec2.Client, id 
 	return output, nil
 }
 
-func findSecurityGroupRulesBySecurityGroupID(ctx context.Context, conn *ec2.Client, id string) ([]awstypes.SecurityGroupRule, error) {
+func findSecurityGroupRulesBySecurityGroupID(ctx context.Context, conn *ec2.Client, id string) ([]*awstypes.SecurityGroupRule, error) {
 	input := ec2.DescribeSecurityGroupRulesInput{
 		Filters: newAttributeFilterList(map[string]string{
 			"group-id": id,
@@ -2484,8 +2499,8 @@ func findNetworkInterfacePermissionByID(ctx context.Context, conn *ec2.Client, i
 	return output, err
 }
 
-func findNetworkInterfaces(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNetworkInterfacesInput) ([]awstypes.NetworkInterface, error) {
-	var output []awstypes.NetworkInterface
+func findNetworkInterfaces(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNetworkInterfacesInput) ([]*awstypes.NetworkInterface, error) {
+	var output []*awstypes.NetworkInterface
 
 	pages := ec2.NewDescribeNetworkInterfacesPaginator(conn, input, func(o *ec2.DescribeNetworkInterfacesPaginatorOptions) {
 		// MaxResults cannot be combined with NetworkInterfaceIds.
@@ -2506,7 +2521,9 @@ func findNetworkInterfaces(ctx context.Context, conn *ec2.Client, input *ec2.Des
 			return nil, err
 		}
 
-		output = append(output, page.NetworkInterfaces...)
+		for i := range page.NetworkInterfaces {
+			output = append(output, &page.NetworkInterfaces[i])
+		}
 	}
 
 	return output, nil
@@ -2519,7 +2536,7 @@ func findNetworkInterface(ctx context.Context, conn *ec2.Client, input *ec2.Desc
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
 func findNetworkInterfaceByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.NetworkInterface, error) {
@@ -2561,7 +2578,7 @@ func findNetworkInterfaceAttachmentByID(ctx context.Context, conn *ec2.Client, i
 	return networkInterface.Attachment, nil
 }
 
-func findNetworkInterfacesByAttachmentInstanceOwnerIDAndDescription(ctx context.Context, conn *ec2.Client, attachmentInstanceOwnerID, description string) ([]awstypes.NetworkInterface, error) {
+func findNetworkInterfacesByAttachmentInstanceOwnerIDAndDescription(ctx context.Context, conn *ec2.Client, attachmentInstanceOwnerID, description string) ([]*awstypes.NetworkInterface, error) {
 	input := ec2.DescribeNetworkInterfacesInput{
 		Filters: newAttributeFilterList(map[string]string{
 			"attachment.instance-owner-id": attachmentInstanceOwnerID,
@@ -2610,8 +2627,8 @@ func findNetworkInterfaceSecurityGroup(ctx context.Context, conn *ec2.Client, ne
 	}
 }
 
-func findEBSVolumes(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVolumesInput) ([]awstypes.Volume, error) {
-	var output []awstypes.Volume
+func findEBSVolumes(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVolumesInput) ([]*awstypes.Volume, error) {
+	var output []*awstypes.Volume
 
 	pages := ec2.NewDescribeVolumesPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -2627,7 +2644,9 @@ func findEBSVolumes(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVo
 			return nil, err
 		}
 
-		output = append(output, page.Volumes...)
+		for i := range page.Volumes {
+			output = append(output, &page.Volumes[i])
+		}
 	}
 
 	return output, nil
@@ -2640,7 +2659,7 @@ func findEBSVolume(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVol
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
 func findEBSVolumeByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.Volume, error) {
@@ -2779,11 +2798,11 @@ func findVPCEndpoint(ctx context.Context, conn *ec2.Client, input *ec2.DescribeV
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findVPCEndpoints(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVpcEndpointsInput) ([]awstypes.VpcEndpoint, error) {
-	var output []awstypes.VpcEndpoint
+func findVPCEndpoints(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVpcEndpointsInput) ([]*awstypes.VpcEndpoint, error) {
+	var output []*awstypes.VpcEndpoint
 
 	pages := ec2.NewDescribeVpcEndpointsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -2799,7 +2818,9 @@ func findVPCEndpoints(ctx context.Context, conn *ec2.Client, input *ec2.Describe
 			return nil, err
 		}
 
-		output = append(output, page.VpcEndpoints...)
+		for i := range page.VpcEndpoints {
+			output = append(output, &page.VpcEndpoints[i])
+		}
 	}
 
 	return output, nil
@@ -3011,9 +3032,9 @@ func findRouteByIPv4Destination(ctx context.Context, conn *ec2.Client, routeTabl
 		return nil, err
 	}
 
-	for _, route := range routeTable.Routes {
-		if inttypes.CIDRBlocksEqual(aws.ToString(route.DestinationCidrBlock), destinationCidr) {
-			return &route, nil
+	for i := range routeTable.Routes {
+		if inttypes.CIDRBlocksEqual(aws.ToString(routeTable.Routes[i].DestinationCidrBlock), destinationCidr) {
+			return &routeTable.Routes[i], nil
 		}
 	}
 
@@ -3031,9 +3052,9 @@ func findRouteByIPv6Destination(ctx context.Context, conn *ec2.Client, routeTabl
 		return nil, err
 	}
 
-	for _, route := range routeTable.Routes {
-		if inttypes.CIDRBlocksEqual(aws.ToString(route.DestinationIpv6CidrBlock), destinationIpv6Cidr) {
-			return &route, nil
+	for i := range routeTable.Routes {
+		if inttypes.CIDRBlocksEqual(aws.ToString(routeTable.Routes[i].DestinationIpv6CidrBlock), destinationIpv6Cidr) {
+			return &routeTable.Routes[i], nil
 		}
 	}
 
@@ -3051,9 +3072,9 @@ func findRouteByPrefixListIDDestination(ctx context.Context, conn *ec2.Client, r
 		return nil, err
 	}
 
-	for _, route := range routeTable.Routes {
-		if aws.ToString(route.DestinationPrefixListId) == prefixListID {
-			return &route, nil
+	for i := range routeTable.Routes {
+		if aws.ToString(routeTable.Routes[i].DestinationPrefixListId) == prefixListID {
+			return &routeTable.Routes[i], nil
 		}
 	}
 
@@ -3069,11 +3090,11 @@ func findManagedPrefixList(ctx context.Context, conn *ec2.Client, input *ec2.Des
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findManagedPrefixLists(ctx context.Context, conn *ec2.Client, input *ec2.DescribeManagedPrefixListsInput) ([]awstypes.ManagedPrefixList, error) {
-	var output []awstypes.ManagedPrefixList
+func findManagedPrefixLists(ctx context.Context, conn *ec2.Client, input *ec2.DescribeManagedPrefixListsInput) ([]*awstypes.ManagedPrefixList, error) {
+	var output []*awstypes.ManagedPrefixList
 
 	pages := ec2.NewDescribeManagedPrefixListsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -3089,7 +3110,9 @@ func findManagedPrefixLists(ctx context.Context, conn *ec2.Client, input *ec2.De
 			return nil, err
 		}
 
-		output = append(output, page.PrefixLists...)
+		for i := range page.PrefixLists {
+			output = append(output, &page.PrefixLists[i])
+		}
 	}
 
 	return output, nil
@@ -4215,11 +4238,11 @@ func findIPAMPool(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpam
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findIPAMPools(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpamPoolsInput) ([]awstypes.IpamPool, error) {
-	var output []awstypes.IpamPool
+func findIPAMPools(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpamPoolsInput) ([]*awstypes.IpamPool, error) {
+	var output []*awstypes.IpamPool
 
 	pages := ec2.NewDescribeIpamPoolsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -4235,7 +4258,9 @@ func findIPAMPools(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpa
 			return nil, err
 		}
 
-		output = append(output, page.IpamPools...)
+		for i := range page.IpamPools {
+			output = append(output, &page.IpamPools[i])
+		}
 	}
 
 	return output, nil
@@ -4657,8 +4682,8 @@ func findIPAMScopeByID(ctx context.Context, conn *ec2.Client, id string) (*awsty
 	return output, nil
 }
 
-func findImages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeImagesInput) ([]awstypes.Image, error) {
-	var output []awstypes.Image
+func findImages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeImagesInput) ([]*awstypes.Image, error) {
+	var output []*awstypes.Image
 
 	pages := ec2.NewDescribeImagesPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -4674,7 +4699,9 @@ func findImages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeImages
 			return nil, err
 		}
 
-		output = append(output, page.Images...)
+		for i := range page.Images {
+			output = append(output, &page.Images[i])
+		}
 	}
 
 	return output, nil
@@ -4687,7 +4714,7 @@ func findImage(ctx context.Context, conn *ec2.Client, input *ec2.DescribeImagesI
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
 func findImageByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.Image, error) {
@@ -4868,11 +4895,11 @@ func findTransitGatewayAttachment(ctx context.Context, conn *ec2.Client, input *
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findTransitGatewayAttachments(ctx context.Context, conn *ec2.Client, input *ec2.DescribeTransitGatewayAttachmentsInput) ([]awstypes.TransitGatewayAttachment, error) {
-	var output []awstypes.TransitGatewayAttachment
+func findTransitGatewayAttachments(ctx context.Context, conn *ec2.Client, input *ec2.DescribeTransitGatewayAttachmentsInput) ([]*awstypes.TransitGatewayAttachment, error) {
+	var output []*awstypes.TransitGatewayAttachment
 
 	pages := ec2.NewDescribeTransitGatewayAttachmentsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -4888,7 +4915,9 @@ func findTransitGatewayAttachments(ctx context.Context, conn *ec2.Client, input 
 			return nil, err
 		}
 
-		output = append(output, page.TransitGatewayAttachments...)
+		for i := range page.TransitGatewayAttachments {
+			output = append(output, &page.TransitGatewayAttachments[i])
+		}
 	}
 
 	return output, nil
@@ -5992,7 +6021,7 @@ func findTransitGatewayVPCAttachmentByID(ctx context.Context, conn *ec2.Client, 
 	return output, nil
 }
 
-func findEIPs(ctx context.Context, conn *ec2.Client, input *ec2.DescribeAddressesInput) ([]awstypes.Address, error) {
+func findEIPs(ctx context.Context, conn *ec2.Client, input *ec2.DescribeAddressesInput) ([]*awstypes.Address, error) {
 	output, err := conn.DescribeAddresses(ctx, input)
 
 	if tfawserr.ErrCodeEquals(err, errCodeInvalidAddressNotFound, errCodeInvalidAllocationIDNotFound) ||
@@ -6010,7 +6039,11 @@ func findEIPs(ctx context.Context, conn *ec2.Client, input *ec2.DescribeAddresse
 		return nil, tfresource.NewEmptyResultError()
 	}
 
-	return output.Addresses, nil
+	var addresses []*awstypes.Address
+	for i := range output.Addresses {
+		addresses = append(addresses, &output.Addresses[i])
+	}
+	return addresses, nil
 }
 
 func findEIP(ctx context.Context, conn *ec2.Client, input *ec2.DescribeAddressesInput) (*awstypes.Address, error) {
@@ -6020,7 +6053,7 @@ func findEIP(ctx context.Context, conn *ec2.Client, input *ec2.DescribeAddresses
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
 func findEIPByAllocationID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.Address, error) {
@@ -6207,8 +6240,8 @@ func findImportSnapshotTaskByID(ctx context.Context, conn *ec2.Client, id string
 	return output, nil
 }
 
-func findSnapshots(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSnapshotsInput) ([]awstypes.Snapshot, error) {
-	var output []awstypes.Snapshot
+func findSnapshots(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSnapshotsInput) ([]*awstypes.Snapshot, error) {
+	var output []*awstypes.Snapshot
 
 	pages := ec2.NewDescribeSnapshotsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -6224,7 +6257,9 @@ func findSnapshots(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSna
 			return nil, err
 		}
 
-		output = append(output, page.Snapshots...)
+		for i := range page.Snapshots {
+			output = append(output, &page.Snapshots[i])
+		}
 	}
 
 	return output, nil
@@ -6237,7 +6272,7 @@ func findSnapshot(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSnap
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
 func findSnapshotByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.Snapshot, error) {

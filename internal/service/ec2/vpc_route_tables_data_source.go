@@ -80,8 +80,8 @@ func dataSourceRouteTablesRead(ctx context.Context, d *schema.ResourceData, meta
 
 	var routeTableIDs []string
 
-	for _, v := range output {
-		routeTableIDs = append(routeTableIDs, aws.ToString(v.RouteTableId))
+	for i := range output {
+		routeTableIDs = append(routeTableIDs, aws.ToString(output[i].RouteTableId))
 	}
 
 	d.SetId(meta.(*conns.AWSClient).Region(ctx))

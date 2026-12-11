@@ -460,8 +460,7 @@ func resourceEntityRecognizerDelete(ctx context.Context, d *schema.ResourceData,
 				return fmt.Errorf("finding ENIs for version (%s): %w", aws.ToString(v.VersionName), err)
 			}
 
-			for i := range networkInterfaces {
-				v := &networkInterfaces[i]
+			for _, v := range networkInterfaces {
 				g.Go(ctx, func(ctx context.Context) error {
 					networkInterfaceID := aws.ToString(v.NetworkInterfaceId)
 

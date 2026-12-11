@@ -258,7 +258,8 @@ func dataSourceRouteTableRead(ctx context.Context, d *schema.ResourceData, meta 
 func flattenDataSourceRoutes(ctx context.Context, conn *ec2.Client, apiObjects []awstypes.Route) []map[string]any {
 	tfList := make([]map[string]any, 0, len(apiObjects))
 
-	for _, apiObject := range apiObjects {
+	for i := range apiObjects {
+		apiObject := &apiObjects[i]
 		if gatewayID := aws.ToString(apiObject.GatewayId); gatewayID == gatewayIDLocal || gatewayID == gatewayIDVPCLattice {
 			continue
 		}
@@ -284,7 +285,7 @@ func flattenDataSourceRoutes(ctx context.Context, conn *ec2.Client, apiObjects [
 			}
 		}
 
-		tfList = append(tfList, flattenRoute(&apiObject))
+		tfList = append(tfList, flattenRoute(apiObject))
 	}
 
 	return tfList

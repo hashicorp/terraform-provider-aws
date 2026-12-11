@@ -71,8 +71,8 @@ func dataSourceVPCsRead(ctx context.Context, d *schema.ResourceData, meta any) d
 
 	var vpcIDs []string
 
-	for _, v := range output {
-		vpcIDs = append(vpcIDs, aws.ToString(v.VpcId))
+	for i := range output {
+		vpcIDs = append(vpcIDs, aws.ToString(output[i].VpcId))
 	}
 
 	d.SetId(meta.(*conns.AWSClient).Region(ctx))

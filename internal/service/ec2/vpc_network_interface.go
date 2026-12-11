@@ -1749,8 +1749,8 @@ func deleteLingeringENIs(ctx context.Context, conn *ec2.Client, filterName, reso
 		return fmt.Errorf("listing EC2 Network Interfaces: %w", err)
 	}
 
-	for _, eni := range enis {
-		eni := &eni
+	for i := range enis {
+		eni := enis[i]
 
 		if found := deleteLingeringLambdaENI(ctx, &g, conn, eni, timeout); found {
 			continue

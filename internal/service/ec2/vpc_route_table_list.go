@@ -119,7 +119,7 @@ func (l *routeTableListResource) List(ctx context.Context, request list.ListRequ
 			rd := l.ResourceData()
 			rd.SetId(aws.ToString(routeTable.RouteTableId))
 
-			diags := resourceRouteTableFlatten(ctx, awsClient, conn, rd, &routeTable)
+			diags := resourceRouteTableFlatten(ctx, awsClient, conn, rd, routeTable)
 			if diags.HasError() {
 				tflog.Error(ctx, "Reading resource", map[string]any{
 					"diags": diags,
@@ -148,18 +148,18 @@ func (l *routeTableListResource) List(ctx context.Context, request list.ListRequ
 	}
 }
 
-func listRouteTables(ctx context.Context, conn *ec2.Client, input *ec2.DescribeRouteTablesInput) iter.Seq2[awstypes.RouteTable, error] {
-	return func(yield func(awstypes.RouteTable, error) bool) {
+func listRouteTables(ctx context.Context, conn *ec2.Client, input *ec2.DescribeRouteTablesInput) iter.Seq2[*awstypes.RouteTable, error] {
+	return func(yield func(*awstypes.RouteTable, error) bool) {
 		pages := ec2.NewDescribeRouteTablesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.RouteTable{}, fmt.Errorf("listing EC2 Route Tables: %w", err))
+				yield(nil, fmt.Errorf("listing EC2 Route Tables: %w", err))
 				return
 			}
 
-			for _, routeTable := range page.RouteTables {
-				if !yield(routeTable, nil) {
+			for i := range page.RouteTables {
+				if !yield(&page.RouteTables[i], nil) {
 					return
 				}
 			}
