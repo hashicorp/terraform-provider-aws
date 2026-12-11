@@ -638,6 +638,12 @@ func flattenBucketLifecycleConfigurationResource(ctx context.Context, output *s3
 	// no-op there.
 	transitionMinSize := data.TransitionDefaultMinimumObjectSize.ValueEnum()
 
+	output, d := restoreWholeBucketFilters(ctx, output, data)
+	diags.Append(d...)
+	if diags.HasError() {
+		return diags
+	}
+
 	diags.Append(fwflex.Flatten(ctx, output, data)...)
 	if diags.HasError() {
 		return diags
@@ -648,6 +654,80 @@ func flattenBucketLifecycleConfigurationResource(ctx context.Context, output *s3
 	}
 
 	return diags
+}
+
+// restoreWholeBucketFilters returns output with the filter of each whole-bucket
+// rule restored to the form AWS returns, for rules whose planned or prior
+// filter is a whole-bucket filter (filter {} or filter { prefix = "" }).
+//
+// Some S3-compatible services (e.g. Ceph RADOS Gateway) store such a filter and
+// return it as the deprecated rule-level <Prefix></Prefix>, with no Filter.
+// Flattened as returned, the rule would have no filter, which is inconsistent
+// with the plan after apply and a perpetual diff after refresh. data holds the
+// plan in Create/Update and the prior state in Read. Rules whose planned or
+// prior filter is null are left as returned, so on AWS this is a no-op.
+func restoreWholeBucketFilters(ctx context.Context, output *s3.GetBucketLifecycleConfigurationOutput, data *bucketLifecycleConfigurationResourceModel) (*s3.GetBucketLifecycleConfigurationOutput, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	if output == nil || data.Rules.IsNull() || data.Rules.IsUnknown() {
+		return output, diags
+	}
+
+	rules, d := data.Rules.ToSlice(ctx)
+	diags.Append(d...)
+	if diags.HasError() {
+		return output, diags
+	}
+
+	ruleIDs := make(map[string]struct{})
+	for _, rule := range rules {
+		if rule == nil || rule.ID.IsNull() || rule.ID.IsUnknown() || rule.Filter.IsNull() || rule.Filter.IsUnknown() {
+			continue
+		}
+
+		filter, d := rule.Filter.ToPtr(ctx)
+		diags.Append(d...)
+		if diags.HasError() {
+			return output, diags
+		}
+
+		if filter != nil && isFilterModelWholeBucket(filter) {
+			ruleIDs[rule.ID.ValueString()] = struct{}{}
+		}
+	}
+
+	if len(ruleIDs) == 0 {
+		return output, diags
+	}
+
+	restored := *output
+	restored.Rules = slices.Clone(output.Rules)
+	for i, rule := range restored.Rules {
+		if _, ok := ruleIDs[aws.ToString(rule.ID)]; !ok {
+			continue
+		}
+
+		if isLifecycleRuleFilterZero(rule.Filter) && aws.ToString(rule.Prefix) == "" {
+			restored.Rules[i].Filter = &awstypes.LifecycleRuleFilter{
+				Prefix: aws.String(""),
+			}
+			restored.Rules[i].Prefix = nil
+		}
+	}
+
+	return &restored, diags
+}
+
+// isFilterModelWholeBucket reports whether a planned or prior filter selects
+// every object in the bucket: it sets nothing, or only an empty prefix. An
+// unknown value is a configured value that is not known yet, so it does not
+// count as unset.
+func isFilterModelWholeBucket(v *lifecycleRuleFilterModel) bool {
+	return v.And.IsNull() &&
+		v.ObjectSizeGreaterThan.IsNull() &&
+		v.ObjectSizeLessThan.IsNull() &&
+		!v.Prefix.IsUnknown() && v.Prefix.ValueString() == "" &&
+		v.Tag.IsNull()
 }
 
 func (r *bucketLifecycleConfigurationResource) UpgradeState(ctx context.Context) map[int64]resource.StateUpgrader {
