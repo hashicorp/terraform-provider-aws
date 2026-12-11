@@ -36,6 +36,8 @@ var (
 	ResourceHost                                          = resourceHost
 	ResourceIPAM                                          = resourceIPAM
 	ResourceIPAMOrganizationAdminAccount                  = resourceIPAMOrganizationAdminAccount
+	ResourceIPAMPolicy                                    = newIPAMPolicyResource
+	ResourceIPAMPolicyTarget                              = newIPAMPolicyTargetResource
 	ResourceIPAMPool                                      = resourceIPAMPool
 	ResourceIPAMPoolCIDR                                  = resourceIPAMPoolCIDR
 	ResourceIPAMPoolCIDRAllocation                        = resourceIPAMPoolCIDRAllocation
@@ -178,6 +180,8 @@ var (
 	FindFlowLogByID                                             = findFlowLogByID
 	FindHostByID                                                = findHostByID
 	FindIPAMByID                                                = findIPAMByID
+	FindIPAMPolicyByID                                          = findIPAMPolicyByID
+	FindIPAMPolicyTargetByTwoPartKey                            = findIPAMPolicyTargetByTwoPartKey
 	FindIPAMPoolAllocationByTwoPartKey                          = findIPAMPoolAllocationByTwoPartKey
 	FindIPAMPoolAllocationForResource                           = findIPAMPoolAllocationForResource
 	FindIPAMPoolByID                                            = findIPAMPoolByID
@@ -337,7 +341,8 @@ var (
 )
 
 type (
-	GroupIdentifier = groupIdentifier
-	IPProtocol      = ipProtocol
-	TunnelInfo      = tunnelInfo
+	GroupIdentifier          = groupIdentifier
+	IPAMPolicyTargetImportID = ipamPolicyTargetImportID
+	IPProtocol               = ipProtocol
+	TunnelInfo               = tunnelInfo
 )

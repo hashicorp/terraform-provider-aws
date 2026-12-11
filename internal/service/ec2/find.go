@@ -4208,6 +4208,175 @@ func findIPAMByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.I
 	return output, nil
 }
 
+func findIPAMPolicies(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpamPoliciesInput) ([]awstypes.IpamPolicy, error) {
+	output, err := tfslices.CollectAndConcatWithError(listIPAMPolicyPages(ctx, conn, input))
+
+	if tfawserr.ErrCodeEquals(err, errCodeInvalidIPAMPolicyIdNotFound) {
+		return nil, &retry.NotFoundError{
+			LastError: err,
+		}
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return output, nil
+}
+
+func listIPAMPolicies(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpamPoliciesInput, optFns ...func(*ec2.Options)) iter.Seq2[awstypes.IpamPolicy, error] {
+	return tfiter.ConcatValuesWithError(listIPAMPolicyPages(ctx, conn, input, optFns...))
+}
+
+func listIPAMPolicyPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpamPoliciesInput, optFns ...func(*ec2.Options)) iter.Seq2[[]awstypes.IpamPolicy, error] {
+	return func(yield func([]awstypes.IpamPolicy, error) bool) {
+		var stopped bool
+		err := describeIPamPoliciesPages(ctx, conn, input, func(page *ec2.DescribeIpamPoliciesOutput, lastPage bool) bool {
+			if page == nil {
+				return !lastPage
+			}
+
+			if !yield(page.IpamPolicies, nil) {
+				stopped = true
+				return false
+			}
+
+			return !lastPage
+		}, optFns...)
+
+		if !stopped && err != nil {
+			yield(nil, fmt.Errorf("listing IPAM Policies: %w", err))
+			return
+		}
+	}
+}
+
+func findIPAMPolicy(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpamPoliciesInput) (*awstypes.IpamPolicy, error) {
+	output, err := findIPAMPolicies(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findIPAMPolicyByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.IpamPolicy, error) {
+	input := ec2.DescribeIpamPoliciesInput{
+		IpamPolicyIds: []string{id},
+	}
+
+	output, err := findIPAMPolicy(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	if state := output.State; state == awstypes.IpamPolicyStateDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	// Eventual consistency check.
+	if aws.ToString(output.IpamPolicyId) != id {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
+
+// findIPAMPolicyTargetByTwoPartKey finds an enabled IPAM policy target.
+// An empty targetID means the IPAM owner's own account.
+func findIPAMPolicyTargetByTwoPartKey(ctx context.Context, conn *ec2.Client, policyID, targetID string) error {
+	if targetID == "" {
+		_, err := findEnabledIPAMPolicyByID(ctx, conn, policyID)
+
+		return err
+	}
+
+	_, err := findIPAMPolicyOrganizationTargetByTwoPartKey(ctx, conn, policyID, targetID)
+
+	return err
+}
+
+func findEnabledIPAMPolicy(ctx context.Context, conn *ec2.Client) (*ec2.GetEnabledIpamPolicyOutput, error) {
+	var input ec2.GetEnabledIpamPolicyInput
+	output, err := conn.GetEnabledIpamPolicy(ctx, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	if output == nil || !aws.ToBool(output.IpamPolicyEnabled) {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
+
+// findEnabledIPAMPolicyByID finds the policy enabled for the caller's own account in the current Region.
+// Enabling another policy for the account replaces this one, which then reads as not found.
+func findEnabledIPAMPolicyByID(ctx context.Context, conn *ec2.Client, policyID string) (*ec2.GetEnabledIpamPolicyOutput, error) {
+	output, err := findEnabledIPAMPolicy(ctx, conn)
+
+	if err != nil {
+		return nil, err
+	}
+
+	if aws.ToString(output.IpamPolicyId) != policyID {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
+
+func findIPAMPolicyOrganizationTargets(ctx context.Context, conn *ec2.Client, input *ec2.GetIpamPolicyOrganizationTargetsInput) ([]awstypes.IpamPolicyOrganizationTarget, error) {
+	var output []awstypes.IpamPolicyOrganizationTarget
+
+	err := getIPamPolicyOrganizationTargetsPages(ctx, conn, input, func(page *ec2.GetIpamPolicyOrganizationTargetsOutput, lastPage bool) bool {
+		if page == nil {
+			return !lastPage
+		}
+
+		output = append(output, page.OrganizationTargets...)
+
+		return !lastPage
+	})
+
+	if tfawserr.ErrCodeEquals(err, errCodeInvalidIPAMPolicyIdNotFound) {
+		return nil, &retry.NotFoundError{
+			LastError: err,
+		}
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return output, nil
+}
+
+func findIPAMPolicyOrganizationTargetByTwoPartKey(ctx context.Context, conn *ec2.Client, policyID, targetID string) (*awstypes.IpamPolicyOrganizationTarget, error) {
+	input := ec2.GetIpamPolicyOrganizationTargetsInput{
+		IpamPolicyId: aws.String(policyID),
+	}
+
+	output, err := findIPAMPolicyOrganizationTargets(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for _, v := range output {
+		if aws.ToString(v.OrganizationTargetId) == targetID {
+			return &v, nil
+		}
+	}
+
+	return nil, &retry.NotFoundError{}
+}
+
 func findIPAMPool(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIpamPoolsInput) (*awstypes.IpamPool, error) {
 	output, err := findIPAMPools(ctx, conn, input)
 
