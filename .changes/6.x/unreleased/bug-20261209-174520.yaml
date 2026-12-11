@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-09T17:45:20.600081-07:00
+custom:
+    Body: Reduce throttling when stopping and deleting entity recognizers
+    Impact: resource/aws_comprehend_entity_recognizer

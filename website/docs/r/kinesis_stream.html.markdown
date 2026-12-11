@@ -15,6 +15,30 @@ For more details, see the [Amazon Kinesis Documentation](https://aws.amazon.com/
 
 ## Example Usage
 
+### On-Demand Mode
+
+```terraform
+resource "aws_kinesis_stream" "test_stream" {
+  name             = "terraform-kinesis-test"
+  retention_period = 48
+
+  shard_level_metrics = [
+    "IncomingBytes",
+    "OutgoingBytes",
+  ]
+
+  stream_mode_details {
+    stream_mode = "ON_DEMAND"
+  }
+
+  tags = {
+    Environment = "test"
+  }
+}
+```
+
+### Provisioned Mode
+
 ```terraform
 resource "aws_kinesis_stream" "test_stream" {
   name             = "terraform-kinesis-test"
@@ -63,8 +87,6 @@ This resource exports the following attributes in addition to the arguments abov
 
 * `arn` - ARN specifying the stream (same as `id`).
 * `id` - Unique stream ID.
-* `name` - Unique stream name.
-* `shard_count` - Count of shards for this stream.
 * `tags_all` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
 
 ## Timeouts
