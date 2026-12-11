@@ -107,3 +107,86 @@ func TestConcatValuesWithError(t *testing.T) {
 		})
 	}
 }
+
+func TestConcatValuePointersWithError(t *testing.T) {
+	t.Parallel()
+
+	type page []int
+	type result struct {
+		value *int
+		err   error
+	}
+	first := page{1, 2}
+	second := page{3}
+	pageErr := errors.New("test page error")
+	tests := map[string]struct {
+		pages    []page
+		errors   map[int]error
+		stop     bool
+		want     []result
+		wantRead int
+	}{
+		"no pages": {},
+		"preserves element identity across pages": {
+			pages: []page{first, nil, {}, second},
+			want: []result{
+				{value: &first[0]},
+				{value: &first[1]},
+				{value: &second[0]},
+			},
+			wantRead: 4,
+		},
+		"stops at the first error": {
+			pages:  []page{first, second, first},
+			errors: map[int]error{1: pageErr},
+			want: []result{
+				{value: &first[0]},
+				{value: &first[1]},
+				{err: pageErr},
+			},
+			wantRead: 2,
+		},
+		"stops when the consumer breaks": {
+			pages: []page{first, second},
+			stop:  true,
+			want: []result{
+				{value: &first[0]},
+			},
+			wantRead: 1,
+		},
+	}
+
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			var read int
+			seq := func(yield func(page, error) bool) {
+				for i, p := range test.pages {
+					read++
+					if !yield(p, test.errors[i]) {
+						return
+					}
+				}
+			}
+
+			var got []result
+			for v, err := range ConcatValuePointersWithError(seq) {
+				got = append(got, result{
+					value: v,
+					err:   err,
+				})
+				if test.stop {
+					break
+				}
+			}
+
+			if !slices.Equal(got, test.want) {
+				t.Errorf("results = %v, want %v", got, test.want)
+			}
+			if read != test.wantRead {
+				t.Errorf("pages read = %d, want %d", read, test.wantRead)
+			}
+		})
+	}
+}

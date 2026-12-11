@@ -41,3 +41,23 @@ func ConcatValuesWithError[S ~[]E, E any](seq iter.Seq2[S, error]) iter.Seq2[E, 
 		}
 	}
 }
+
+// ConcatValuePointersWithError returns an iterator over pointers to the elements of the slices from seq.
+// The pointers refer to the original slice elements, which must not be overwritten while the pointers are in use.
+// The first non-nil error in seq is yielded with a nil pointer and iteration stops.
+func ConcatValuePointersWithError[S ~[]E, E any](seq iter.Seq2[S, error]) iter.Seq2[*E, error] {
+	return func(yield func(*E, error) bool) {
+		for s, err := range seq {
+			if err != nil {
+				yield(nil, err)
+				return
+			}
+
+			for i := range s {
+				if !yield(&s[i], nil) {
+					return
+				}
+			}
+		}
+	}
+}
