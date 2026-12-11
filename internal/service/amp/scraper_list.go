@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -119,20 +120,7 @@ type listScraperModel struct {
 }
 
 func listScrapers(ctx context.Context, conn *amp.Client, input *amp.ListScrapersInput, optFns ...func(*amp.Options)) iter.Seq2[*awstypes.ScraperSummary, error] {
-	return func(yield func(*awstypes.ScraperSummary, error) bool) {
-		for scrapers, err := range listScraperPages(ctx, conn, input, optFns...) {
-			if err != nil {
-				yield(nil, err)
-				return
-			}
-
-			for i := range scrapers {
-				if !yield(&scrapers[i], nil) {
-					return
-				}
-			}
-		}
-	}
+	return tfiter.ConcatValuePointersWithError(listScraperPages(ctx, conn, input, optFns...))
 }
 
 func listScraperPages(ctx context.Context, conn *amp.Client, input *amp.ListScrapersInput, optFns ...func(*amp.Options)) iter.Seq2[[]awstypes.ScraperSummary, error] {

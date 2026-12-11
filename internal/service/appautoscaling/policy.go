@@ -8,6 +8,7 @@ package appautoscaling
 import (
 	"context"
 	"fmt"
+	"iter"
 	"log"
 	"strings"
 
@@ -22,6 +23,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/sdkv2/types/nullable"
 	tfslices "github.com/hashicorp/terraform-provider-aws/internal/slices"
@@ -620,30 +622,12 @@ func findScalingPolicyByFourPartKey(ctx context.Context, conn *applicationautosc
 	})
 }
 
-func findScalingPolicy(ctx context.Context, conn *applicationautoscaling.Client, input *applicationautoscaling.DescribeScalingPoliciesInput, filter tfslices.Predicate[*awstypes.ScalingPolicy]) (*awstypes.ScalingPolicy, error) {
-	output, err := findScalingPolicies(ctx, conn, input, filter)
-
-	if err != nil {
-		return nil, err
-	}
-
-	return tfresource.AssertSinglePointerResult(output)
+func findScalingPolicy(ctx context.Context, conn *applicationautoscaling.Client, input *applicationautoscaling.DescribeScalingPoliciesInput, filter tfiter.Predicate[*awstypes.ScalingPolicy]) (*awstypes.ScalingPolicy, error) {
+	return tfresource.AssertSinglePointerResultIterErr(findScalingPolicies(ctx, conn, input, filter))
 }
 
-func findScalingPolicies(ctx context.Context, conn *applicationautoscaling.Client, input *applicationautoscaling.DescribeScalingPoliciesInput, filter tfslices.Predicate[*awstypes.ScalingPolicy]) ([]*awstypes.ScalingPolicy, error) {
-	var output []*awstypes.ScalingPolicy
-
-	for v, err := range listScalingPolicies(ctx, conn, input) {
-		if err != nil {
-			return nil, err
-		}
-
-		if filter(v) {
-			output = append(output, v)
-		}
-	}
-
-	return output, nil
+func findScalingPolicies(ctx context.Context, conn *applicationautoscaling.Client, input *applicationautoscaling.DescribeScalingPoliciesInput, filter tfiter.Predicate[*awstypes.ScalingPolicy]) iter.Seq2[*awstypes.ScalingPolicy, error] {
+	return tfiter.FilterWithError(listScalingPolicies(ctx, conn, input), filter)
 }
 
 func resourcePolicyFlatten(policy *awstypes.ScalingPolicy, d *schema.ResourceData) error {
