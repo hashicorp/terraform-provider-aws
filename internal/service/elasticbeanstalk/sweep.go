@@ -82,10 +82,10 @@ func sweepEnvironments(region string) error {
 			return !lastPage
 		}
 
-		for _, v := range page.Environments {
+		for i := range page.Environments {
 			r := resourceEnvironment()
 			d := r.Data(nil)
-			d.SetId(aws.ToString(v.EnvironmentId))
+			d.SetId(aws.ToString(page.Environments[i].EnvironmentId))
 			d.Set("poll_interval", "10s")
 			d.Set("wait_for_ready_timeout", "5m")
 
