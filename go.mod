@@ -342,6 +342,7 @@ require (
 	go.opentelemetry.io/otel v1.47.0
 	golang.org/x/crypto v0.59.0
 	golang.org/x/text v0.44.0
+	golang.org/x/time v0.16.0
 	golang.org/x/tools v0.53.0
 	gopkg.in/dnaeon/go-vcr.v4 v4.0.8
 )

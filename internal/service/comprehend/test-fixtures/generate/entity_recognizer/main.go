@@ -70,8 +70,24 @@ func main() {
 		log.Fatalf("error writing to file %q: %s", "annotations.csv", err)
 	}
 
+	var names []string
 	for i := 0; i < 1000; i++ {
-		name := fake.Person().Name()
+		var name string
+		for {
+			name = fake.Person().Name()
+			candidate := strings.ToLower(name)
+			overlaps := false
+			for _, existing := range names {
+				if strings.Contains(existing, candidate) || strings.Contains(candidate, existing) {
+					overlaps = true
+					break
+				}
+			}
+			if !overlaps {
+				names = append(names, candidate)
+				break
+			}
+		}
 		entity := entities[r.Intn(len(entities))]
 
 		if _, err := fmt.Fprintf(entitiesFile, "%s,%s\n", name, entity); err != nil {
