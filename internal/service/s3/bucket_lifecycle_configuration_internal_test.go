@@ -11,7 +11,9 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/google/go-cmp/cmp"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
@@ -292,5 +294,60 @@ func TestNormalizeLifecycleRulePrefixes(t *testing.T) {
 		if diff := cmp.Diff(want[id], rule.Prefix); diff != "" {
 			t.Errorf("rule %s: unexpected Prefix (-want +got):\n%s", id, diff)
 		}
+	}
+}
+
+func TestEmptyFilterPlanModifier(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+
+	object := func(t *testing.T, v lifecycleRuleFilterModel) types.Object {
+		t.Helper()
+
+		o, diags := fwtypes.NewObjectValueOf(ctx, &v)
+		if diags.HasError() {
+			t.Fatalf("building object: %v", diags)
+		}
+		return o.ObjectValue
+	}
+
+	// filter {} in the configuration.
+	config := lifecycleRuleFilterModel{
+		And:                   fwtypes.NewListNestedObjectValueOfNull[lifecycleRuleAndOperatorModel](ctx),
+		ObjectSizeGreaterThan: types.Int64Null(),
+		ObjectSizeLessThan:    types.Int64Null(),
+		Prefix:                types.StringNull(),
+		Tag:                   fwtypes.NewListNestedObjectValueOfNull[tagModel](ctx),
+	}
+	// The prior state of filter { object_size_greater_than = 0 }.
+	state := config
+	state.ObjectSizeGreaterThan = types.Int64Value(0)
+	// The plan before modification: the Computed attributes are unknown.
+	plan := config
+	plan.ObjectSizeGreaterThan = types.Int64Unknown()
+	plan.ObjectSizeLessThan = types.Int64Unknown()
+	plan.Prefix = types.StringUnknown()
+
+	request := planmodifier.ObjectRequest{
+		ConfigValue: object(t, config),
+		PlanValue:   object(t, plan),
+		StateValue:  object(t, state),
+	}
+	response := planmodifier.ObjectResponse{
+		PlanValue: request.PlanValue,
+	}
+	emptyFilterPlanModifier().PlanModifyObject(ctx, request, &response)
+	if response.Diagnostics.HasError() {
+		t.Fatalf("modifying plan: %v", response.Diagnostics)
+	}
+
+	var got lifecycleRuleFilterModel
+	if diags := response.PlanValue.As(ctx, &got, basetypes.ObjectAsOptions{}); diags.HasError() {
+		t.Fatalf("reading plan: %v", diags)
+	}
+	want := config
+	want.Prefix = types.StringValue("")
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("unexpected plan (-want +got):\n%s", diff)
 	}
 }

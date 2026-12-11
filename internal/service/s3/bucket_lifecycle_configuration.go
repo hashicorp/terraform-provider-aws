@@ -1432,6 +1432,12 @@ func (m emptyFilterPlanModifier_) PlanModifyObject(ctx context.Context, req plan
 		config.Prefix.IsNull() &&
 		config.Tag.IsNull() {
 		plan.Prefix = types.StringValue("")
+		// The object sizes are Computed, so on an update from a filter that set
+		// one (e.g. filter { object_size_greater_than = 0 }) they are unknown in
+		// the plan, and Expand would send them as 0 alongside the empty prefix.
+		// An empty filter sets neither.
+		plan.ObjectSizeGreaterThan = types.Int64Null()
+		plan.ObjectSizeLessThan = types.Int64Null()
 		p, d := fwtypes.NewObjectValueOf(ctx, &plan)
 		resp.Diagnostics.Append(d...)
 		if d.HasError() {
