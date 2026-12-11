@@ -272,15 +272,76 @@ func testAccSLO_update(t *testing.T) {
 				ImportStateVerifyIdentifierAttribute: "slo_id",
 			},
 			{
-				// Back to the basic configuration: removing the description forces replacement.
+				// Back to the basic configuration in place, which also clears the description.
 				ConfigDirectory: config.StaticDirectory("testdata/SLO/basic/"),
 				ConfigVariables: config.Variables{
 					acctest.CtRName: config.StringVariable(rName),
 				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckSLOExists(ctx, t, resourceName, &v2),
+					testAccCheckSLONotRecreated(&v1, &v2),
+				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionDestroyBeforeCreate),
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
 					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrDescription), knownvalue.Null()),
+				},
+			},
+		},
+	})
+}
+
+// testAccSLO_updateDefaults adds a calendar window and a period SLI in place without
+// setting time_zone or period_minutes, so the service defaults must be read back.
+func testAccSLO_updateDefaults(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v1, v2 awstypes.OmniSlo
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_cloudwatchomni_slo.test"
+
+	acctest.Test(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.CloudWatchOmniServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckSLODestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				ConfigDirectory: config.StaticDirectory("testdata/SLO/basic/"),
+				ConfigVariables: config.Variables{
+					acctest.CtRName: config.StringVariable(rName),
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckSLOExists(ctx, t, resourceName, &v1),
+				),
+			},
+			{
+				ConfigDirectory: config.StaticDirectory("testdata/SLO/update_defaults/"),
+				ConfigVariables: config.Variables{
+					acctest.CtRName: config.StringVariable(rName),
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckSLOExists(ctx, t, resourceName, &v2),
+					testAccCheckSLONotRecreated(&v1, &v2),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("objective").AtSliceIndex(0).AtMapKey("time_window").AtSliceIndex(0).AtMapKey("calendar"), knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.ObjectPartial(map[string]knownvalue.Check{
+							"time_zone":    knownvalue.StringExact("UTC"),
+							names.AttrUnit: tfknownvalue.StringExact(awstypes.SloCalendarUnitMonth),
+						}),
+					})),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("sli").AtSliceIndex(0).AtMapKey("periods").AtSliceIndex(0).AtMapKey("period_minutes"), knownvalue.Int32Exact(1)),
 				},
 			},
 		},

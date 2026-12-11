@@ -117,12 +117,6 @@ func (r *sloResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 				Validators: []validator.String{
 					stringvalidator.LengthAtLeast(1),
 				},
-				PlanModifiers: []planmodifier.String{
-					// UpdateOmniSlo leaves an omitted description unchanged, so removing the description requires replacement.
-					stringplanmodifier.RequiresReplaceIf(func(ctx context.Context, request planmodifier.StringRequest, response *stringplanmodifier.RequiresReplaceIfFuncResponse) {
-						response.RequiresReplace = request.PlanValue.IsNull() && !request.StateValue.IsNull()
-					}, "Removing the description requires replacement.", "Removing the description requires replacement."),
-				},
 			},
 			names.AttrName: schema.StringAttribute{
 				Required: true,
@@ -191,7 +185,7 @@ func (r *sloResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 													Optional: true,
 													Computed: true,
 													PlanModifiers: []planmodifier.String{
-														stringplanmodifier.UseStateForUnknown(),
+														stringplanmodifier.UseNonNullStateForUnknown(),
 													},
 												},
 												names.AttrUnit: schema.StringAttribute{
@@ -203,7 +197,7 @@ func (r *sloResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 													Optional:   true,
 													Computed:   true,
 													PlanModifiers: []planmodifier.String{
-														stringplanmodifier.UseStateForUnknown(),
+														stringplanmodifier.UseNonNullStateForUnknown(),
 													},
 												},
 											},
@@ -298,7 +292,7 @@ func (r *sloResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 										Optional: true,
 										Computed: true,
 										PlanModifiers: []planmodifier.Int32{
-											int32planmodifier.UseStateForUnknown(),
+											int32planmodifier.UseNonNullStateForUnknown(),
 										},
 										Validators: []validator.Int32{
 											int32validator.OneOf(1, 5),
@@ -410,7 +404,8 @@ func (r *sloResource) Update(ctx context.Context, req resource.UpdateRequest, re
 		}
 
 		if !plan.Description.Equal(state.Description) {
-			input.Description = fwflex.StringFromFramework(ctx, plan.Description)
+			// UpdateOmniSlo leaves an omitted description unchanged; an empty string clears it.
+			input.Description = aws.String(fwflex.StringValueFromFramework(ctx, plan.Description))
 		}
 
 		if !plan.Name.Equal(state.Name) {

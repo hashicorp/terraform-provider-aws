@@ -96,6 +96,8 @@ resource "aws_cloudwatchomni_slo" "example" {
 }
 ```
 
+An SLO can't be deleted while an [`aws_cloudwatchomni_alert`](cloudwatchomni_alert.html) uses it. Terraform deletes the alert first when both are destroyed. If an SLO is replaced while an alert still refers to it, set `create_before_destroy` in the SLO's `lifecycle` block so the alert can move to the new SLO before the old one is deleted.
+
 ## Argument Reference
 
 The following arguments are required:
@@ -108,7 +110,7 @@ The following arguments are required:
 
 The following arguments are optional:
 
-* `description` - (Optional) Description of the SLO. Removing the description forces a new resource.
+* `description` - (Optional) Description of the SLO.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `tags` - (Optional) Map of tags assigned to the resource. If configured with a provider [`default_tags` configuration block](/docs/providers/aws/index.html#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 

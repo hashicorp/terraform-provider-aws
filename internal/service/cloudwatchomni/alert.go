@@ -12,6 +12,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/cloudwatchomni"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/cloudwatchomni/types"
+	"github.com/hashicorp/terraform-plugin-framework-validators/float64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int32validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
@@ -23,6 +24,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int32planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -169,11 +171,127 @@ func (r *alertResource) Schema(ctx context.Context, req resource.SchemaRequest, 
 					listvalidator.SizeAtMost(1),
 				},
 				NestedObject: schema.NestedBlockObject{
+					Validators: []validator.Object{
+						tfobjectvalidator.ExactlyOneOfChildren(
+							path.MatchRelative().AtName("slo_rule"),
+							path.MatchRelative().AtName("telemetry_rule"),
+						),
+					},
 					Blocks: map[string]schema.Block{
+						"slo_rule": schema.ListNestedBlock{
+							CustomType: fwtypes.NewListNestedObjectTypeOf[sloRuleModel](ctx),
+							Validators: []validator.List{
+								listvalidator.SizeAtMost(1),
+							},
+							PlanModifiers: []planmodifier.List{
+								// UpdateAlert can't switch an alert between telemetryRule and sloRule.
+								listplanmodifier.RequiresReplaceIf(func(ctx context.Context, request planmodifier.ListRequest, response *listplanmodifier.RequiresReplaceIfFuncResponse) {
+									response.RequiresReplace = request.StateValue.IsNull() != request.PlanValue.IsNull()
+								}, "Switching between slo_rule and telemetry_rule requires replacement.", "Switching between slo_rule and telemetry_rule requires replacement."),
+							},
+							NestedObject: schema.NestedBlockObject{
+								Attributes: map[string]schema.Attribute{
+									"slo_id": schema.StringAttribute{
+										Required: true,
+									},
+								},
+								Blocks: map[string]schema.Block{
+									names.AttrCondition: schema.ListNestedBlock{
+										CustomType: fwtypes.NewListNestedObjectTypeOf[sloAlertConditionModel](ctx),
+										Validators: []validator.List{
+											listvalidator.IsRequired(),
+											listvalidator.SizeAtMost(1),
+										},
+										NestedObject: schema.NestedBlockObject{
+											Validators: []validator.Object{
+												tfobjectvalidator.ExactlyOneOfChildren(
+													path.MatchRelative().AtName("burn_rate"),
+													path.MatchRelative().AtName("error_budget"),
+												),
+											},
+											Blocks: map[string]schema.Block{
+												"burn_rate": schema.ListNestedBlock{
+													CustomType: fwtypes.NewListNestedObjectTypeOf[sloBurnRateConditionModel](ctx),
+													Validators: []validator.List{
+														listvalidator.SizeAtMost(1),
+													},
+													NestedObject: schema.NestedBlockObject{
+														Validators: []validator.Object{
+															// A condition must keep at least one firing tier.
+															tfobjectvalidator.AtLeastOneOfChildren(
+																path.MatchRelative().AtName("critical_threshold"),
+																path.MatchRelative().AtName("warning_threshold"),
+															),
+														},
+														Attributes: map[string]schema.Attribute{
+															"critical_threshold": schema.Float64Attribute{
+																Optional: true,
+																Validators: []validator.Float64{
+																	float64validator.AtLeast(0),
+																},
+															},
+															"short_window_minutes": schema.Int32Attribute{
+																Optional: true,
+																Validators: []validator.Int32{
+																	int32validator.Between(5, 10080),
+																},
+															},
+															"warning_threshold": schema.Float64Attribute{
+																Optional: true,
+																Validators: []validator.Float64{
+																	float64validator.AtLeast(0),
+																},
+															},
+															"window_minutes": schema.Int32Attribute{
+																Required: true,
+																Validators: []validator.Int32{
+																	int32validator.Between(5, 10080),
+																},
+															},
+														},
+													},
+												},
+												"error_budget": schema.ListNestedBlock{
+													CustomType: fwtypes.NewListNestedObjectTypeOf[sloErrorBudgetConditionModel](ctx),
+													Validators: []validator.List{
+														listvalidator.SizeAtMost(1),
+													},
+													NestedObject: schema.NestedBlockObject{
+														Validators: []validator.Object{
+															// A condition must keep at least one firing tier.
+															tfobjectvalidator.AtLeastOneOfChildren(
+																path.MatchRelative().AtName("critical_threshold"),
+																path.MatchRelative().AtName("warning_threshold"),
+															),
+														},
+														Attributes: map[string]schema.Attribute{
+															"critical_threshold": schema.Float64Attribute{
+																Optional: true,
+																Validators: []validator.Float64{
+																	float64validator.Between(0, 1),
+																},
+															},
+															"warning_threshold": schema.Float64Attribute{
+																Optional: true,
+																Validators: []validator.Float64{
+																	float64validator.Between(0, 1),
+																},
+															},
+														},
+													},
+												},
+											},
+										},
+									},
+									// SLO rules don't accept a 30-second interval.
+									"evaluation": alertEvaluationBlock(ctx, 60, 120, 300, 600, 900, 1800, 3600),
+									"no_data":    alertNoDataBlock(ctx),
+								},
+							},
+						},
 						"telemetry_rule": schema.ListNestedBlock{
 							CustomType: fwtypes.NewListNestedObjectTypeOf[telemetryRuleModel](ctx),
 							Validators: []validator.List{
-								listvalidator.IsRequired(),
 								listvalidator.SizeAtMost(1),
 							},
 							NestedObject: schema.NestedBlockObject{
@@ -213,58 +331,8 @@ func (r *alertResource) Schema(ctx context.Context, req resource.SchemaRequest, 
 											},
 										},
 									},
-									"evaluation": schema.ListNestedBlock{
-										CustomType: fwtypes.NewListNestedObjectTypeOf[alertEvaluationModel](ctx),
-										Validators: []validator.List{
-											listvalidator.IsRequired(),
-											listvalidator.SizeAtMost(1),
-										},
-										NestedObject: schema.NestedBlockObject{
-											Attributes: map[string]schema.Attribute{
-												"interval_seconds": schema.Int32Attribute{
-													Required: true,
-													Validators: []validator.Int32{
-														int32validator.OneOf(30, 60, 120, 300, 600, 900, 1800, 3600),
-													},
-												},
-												"pending_duration_seconds": schema.Int32Attribute{
-													Optional: true,
-													Computed: true,
-													PlanModifiers: []planmodifier.Int32{
-														int32planmodifier.UseStateForUnknown(),
-													},
-													Validators: []validator.Int32{
-														int32validator.AtLeast(0),
-													},
-												},
-												"recovery_duration_seconds": schema.Int32Attribute{
-													Optional: true,
-													Computed: true,
-													PlanModifiers: []planmodifier.Int32{
-														int32planmodifier.UseStateForUnknown(),
-													},
-													Validators: []validator.Int32{
-														int32validator.AtLeast(0),
-													},
-												},
-											},
-										},
-									},
-									"no_data": schema.ListNestedBlock{
-										CustomType: fwtypes.NewListNestedObjectTypeOf[noDataModel](ctx),
-										Validators: []validator.List{
-											listvalidator.IsRequired(),
-											listvalidator.SizeAtMost(1),
-										},
-										NestedObject: schema.NestedBlockObject{
-											Attributes: map[string]schema.Attribute{
-												"treat_as": schema.StringAttribute{
-													CustomType: fwtypes.StringEnumType[awstypes.AlertState](),
-													Required:   true,
-												},
-											},
-										},
-									},
+									"evaluation": alertEvaluationBlock(ctx, 30, 60, 120, 300, 600, 900, 1800, 3600),
+									"no_data":    alertNoDataBlock(ctx),
 									"query": schema.ListNestedBlock{
 										CustomType: fwtypes.NewListNestedObjectTypeOf[alertRuleQueryModel](ctx),
 										Validators: []validator.List{
@@ -290,6 +358,66 @@ func (r *alertResource) Schema(ctx context.Context, req resource.SchemaRequest, 
 							},
 						},
 					},
+				},
+			},
+		},
+	}
+}
+
+// alertEvaluationBlock is shared by telemetry_rule and slo_rule.
+func alertEvaluationBlock(ctx context.Context, intervalSeconds ...int32) schema.ListNestedBlock {
+	return schema.ListNestedBlock{
+		CustomType: fwtypes.NewListNestedObjectTypeOf[alertEvaluationModel](ctx),
+		Validators: []validator.List{
+			listvalidator.IsRequired(),
+			listvalidator.SizeAtMost(1),
+		},
+		NestedObject: schema.NestedBlockObject{
+			Attributes: map[string]schema.Attribute{
+				"interval_seconds": schema.Int32Attribute{
+					Required: true,
+					Validators: []validator.Int32{
+						int32validator.OneOf(intervalSeconds...),
+					},
+				},
+				"pending_duration_seconds": schema.Int32Attribute{
+					Optional: true,
+					Computed: true,
+					PlanModifiers: []planmodifier.Int32{
+						int32planmodifier.UseStateForUnknown(),
+					},
+					Validators: []validator.Int32{
+						int32validator.AtLeast(0),
+					},
+				},
+				"recovery_duration_seconds": schema.Int32Attribute{
+					Optional: true,
+					Computed: true,
+					PlanModifiers: []planmodifier.Int32{
+						int32planmodifier.UseStateForUnknown(),
+					},
+					Validators: []validator.Int32{
+						int32validator.AtLeast(0),
+					},
+				},
+			},
+		},
+	}
+}
+
+// alertNoDataBlock is shared by telemetry_rule and slo_rule.
+func alertNoDataBlock(ctx context.Context) schema.ListNestedBlock {
+	return schema.ListNestedBlock{
+		CustomType: fwtypes.NewListNestedObjectTypeOf[noDataModel](ctx),
+		Validators: []validator.List{
+			listvalidator.IsRequired(),
+			listvalidator.SizeAtMost(1),
+		},
+		NestedObject: schema.NestedBlockObject{
+			Attributes: map[string]schema.Attribute{
+				"treat_as": schema.StringAttribute{
+					CustomType: fwtypes.StringEnumType[awstypes.AlertState](),
+					Required:   true,
 				},
 			},
 		},
@@ -565,6 +693,7 @@ type notificationTriggerModel struct {
 }
 
 type ruleModel struct {
+	SLORule       fwtypes.ListNestedObjectValueOf[sloRuleModel]       `tfsdk:"slo_rule"`
 	TelemetryRule fwtypes.ListNestedObjectValueOf[telemetryRuleModel] `tfsdk:"telemetry_rule"`
 }
 
@@ -576,7 +705,20 @@ var (
 func (m *ruleModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
+	m.SLORule = fwtypes.NewListNestedObjectValueOfNull[sloRuleModel](ctx)
+	m.TelemetryRule = fwtypes.NewListNestedObjectValueOfNull[telemetryRuleModel](ctx)
+
 	switch t := v.(type) {
+	case awstypes.RuleMemberSloRule:
+		var model sloRuleModel
+		smerr.AddEnrich(ctx, &diags, fwflex.Flatten(ctx, t.Value, &model))
+		if diags.HasError() {
+			return diags
+		}
+
+		var d diag.Diagnostics
+		m.SLORule, d = fwtypes.NewListNestedObjectValueOfPtr(ctx, &model)
+		smerr.AddEnrich(ctx, &diags, d)
 	case awstypes.RuleMemberTelemetryRule:
 		var model telemetryRuleModel
 		smerr.AddEnrich(ctx, &diags, fwflex.Flatten(ctx, t.Value, &model))
@@ -601,6 +743,20 @@ func (m ruleModel) Expand(ctx context.Context) (any, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	switch {
+	case !m.SLORule.IsNull():
+		model, d := m.SLORule.ToPtr(ctx)
+		smerr.AddEnrich(ctx, &diags, d)
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		var r awstypes.RuleMemberSloRule
+		smerr.AddEnrich(ctx, &diags, fwflex.Expand(ctx, model, &r.Value))
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		return &r, diags
 	case !m.TelemetryRule.IsNull():
 		model, d := m.TelemetryRule.ToPtr(ctx)
 		smerr.AddEnrich(ctx, &diags, d)
@@ -618,6 +774,109 @@ func (m ruleModel) Expand(ctx context.Context) (any, diag.Diagnostics) {
 	}
 
 	return nil, diags
+}
+
+type sloRuleModel struct {
+	Condition  fwtypes.ListNestedObjectValueOf[sloAlertConditionModel] `tfsdk:"condition"`
+	Evaluation fwtypes.ListNestedObjectValueOf[alertEvaluationModel]   `tfsdk:"evaluation"`
+	NoData     fwtypes.ListNestedObjectValueOf[noDataModel]            `tfsdk:"no_data"`
+	SLOID      types.String                                            `tfsdk:"slo_id"`
+}
+
+type sloAlertConditionModel struct {
+	BurnRate    fwtypes.ListNestedObjectValueOf[sloBurnRateConditionModel]    `tfsdk:"burn_rate"`
+	ErrorBudget fwtypes.ListNestedObjectValueOf[sloErrorBudgetConditionModel] `tfsdk:"error_budget"`
+}
+
+var (
+	_ fwflex.Expander  = sloAlertConditionModel{}
+	_ fwflex.Flattener = &sloAlertConditionModel{}
+)
+
+func (m *sloAlertConditionModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
+	var diags diag.Diagnostics
+
+	m.BurnRate = fwtypes.NewListNestedObjectValueOfNull[sloBurnRateConditionModel](ctx)
+	m.ErrorBudget = fwtypes.NewListNestedObjectValueOfNull[sloErrorBudgetConditionModel](ctx)
+
+	switch t := v.(type) {
+	case awstypes.SloAlertConditionMemberBurnRate:
+		var model sloBurnRateConditionModel
+		smerr.AddEnrich(ctx, &diags, fwflex.Flatten(ctx, t.Value, &model))
+		if diags.HasError() {
+			return diags
+		}
+
+		var d diag.Diagnostics
+		m.BurnRate, d = fwtypes.NewListNestedObjectValueOfPtr(ctx, &model)
+		smerr.AddEnrich(ctx, &diags, d)
+	case awstypes.SloAlertConditionMemberErrorBudget:
+		var model sloErrorBudgetConditionModel
+		smerr.AddEnrich(ctx, &diags, fwflex.Flatten(ctx, t.Value, &model))
+		if diags.HasError() {
+			return diags
+		}
+
+		var d diag.Diagnostics
+		m.ErrorBudget, d = fwtypes.NewListNestedObjectValueOfPtr(ctx, &model)
+		smerr.AddEnrich(ctx, &diags, d)
+	default:
+		diags.AddError(
+			"Unsupported Type",
+			fmt.Sprintf("sloAlertConditionModel.Flatten: %T", v),
+		)
+	}
+
+	return diags
+}
+
+func (m sloAlertConditionModel) Expand(ctx context.Context) (any, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	switch {
+	case !m.BurnRate.IsNull():
+		model, d := m.BurnRate.ToPtr(ctx)
+		smerr.AddEnrich(ctx, &diags, d)
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		var r awstypes.SloAlertConditionMemberBurnRate
+		smerr.AddEnrich(ctx, &diags, fwflex.Expand(ctx, model, &r.Value))
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		return &r, diags
+	case !m.ErrorBudget.IsNull():
+		model, d := m.ErrorBudget.ToPtr(ctx)
+		smerr.AddEnrich(ctx, &diags, d)
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		var r awstypes.SloAlertConditionMemberErrorBudget
+		smerr.AddEnrich(ctx, &diags, fwflex.Expand(ctx, model, &r.Value))
+		if diags.HasError() {
+			return nil, diags
+		}
+
+		return &r, diags
+	}
+
+	return nil, diags
+}
+
+type sloBurnRateConditionModel struct {
+	CriticalThreshold  types.Float64 `tfsdk:"critical_threshold"`
+	ShortWindowMinutes types.Int32   `tfsdk:"short_window_minutes"`
+	WarningThreshold   types.Float64 `tfsdk:"warning_threshold"`
+	WindowMinutes      types.Int32   `tfsdk:"window_minutes"`
+}
+
+type sloErrorBudgetConditionModel struct {
+	CriticalThreshold types.Float64 `tfsdk:"critical_threshold"`
+	WarningThreshold  types.Float64 `tfsdk:"warning_threshold"`
 }
 
 type telemetryRuleModel struct {
