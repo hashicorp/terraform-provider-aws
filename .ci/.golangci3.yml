@@ -112,7 +112,7 @@ linters:
   exclusions:
     rules:
       # Existing rangeValCopy findings, grouped by service directory.
-      - path: '(^|/)internal/service/(emr|events|finspace|fsx|gamelift|globalaccelerator|glue|grafana|guardduty)/'
+      - path: '(^|/)internal/service/(emr|finspace|fsx|gamelift|globalaccelerator|glue|grafana|guardduty)/'
         linters:
           - gocritic
         text: '^rangeValCopy:'

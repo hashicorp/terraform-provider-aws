@@ -90,7 +90,7 @@ func (l *listResourceTarget) List(ctx context.Context, request list.ListRequest,
 			rd.Set(names.AttrRule, ruleName)
 			rd.Set("target_id", targetID)
 
-			resourceTargetFlatten(ctx, eventBusName, rd, &item)
+			resourceTargetFlatten(ctx, eventBusName, rd, item)
 
 			result.DisplayName = targetID
 
@@ -113,15 +113,15 @@ type listTargetModel struct {
 	Rule         types.String `tfsdk:"rule"`
 }
 
-func listTargets(ctx context.Context, conn *eventbridge.Client, input *eventbridge.ListTargetsByRuleInput) iter.Seq2[awstypes.Target, error] {
-	return func(yield func(awstypes.Target, error) bool) {
+func listTargets(ctx context.Context, conn *eventbridge.Client, input *eventbridge.ListTargetsByRuleInput) iter.Seq2[*awstypes.Target, error] {
+	return func(yield func(*awstypes.Target, error) bool) {
 		var stopped bool
 		err := listTargetsByRulePages(ctx, conn, input, func(page *eventbridge.ListTargetsByRuleOutput, lastPage bool) bool {
 			if page == nil {
 				return !lastPage
 			}
-			for _, item := range page.Targets {
-				if !yield(item, nil) {
+			for i := range page.Targets {
+				if !yield(&page.Targets[i], nil) {
 					stopped = true
 					return false
 				}
@@ -129,7 +129,7 @@ func listTargets(ctx context.Context, conn *eventbridge.Client, input *eventbrid
 			return !lastPage
 		})
 		if !stopped && err != nil {
-			yield(inttypes.Zero[awstypes.Target](), fmt.Errorf("listing EventBridge Targets: %w", err))
+			yield(nil, fmt.Errorf("listing EventBridge Targets: %w", err))
 			return
 		}
 	}

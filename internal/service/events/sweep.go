@@ -347,30 +347,22 @@ func sweepTargets(region string) error {
 						Rule:         aws.String(ruleName),
 					}
 
-					err := listTargetsByRulePages(ctx, conn, input, func(page *eventbridge.ListTargetsByRuleOutput, lastPage bool) bool {
-						if page == nil {
-							return !lastPage
+					for v, err := range listTargets(ctx, conn, input) {
+						if err != nil {
+							break
 						}
 
-						for _, v := range page.Targets {
-							targetID := aws.ToString(v.Id)
+						targetID := aws.ToString(v.Id)
 
-							r := resourceTarget()
-							d := r.Data(nil)
-							d.SetId(targetCreateResourceID(eventBusName, ruleName, targetID))
-							d.Set("event_bus_name", eventBusName)
-							d.Set(names.AttrForceDestroy, true)
-							d.Set(names.AttrRule, ruleName)
-							d.Set("target_id", targetID)
+						r := resourceTarget()
+						d := r.Data(nil)
+						d.SetId(targetCreateResourceID(eventBusName, ruleName, targetID))
+						d.Set("event_bus_name", eventBusName)
+						d.Set(names.AttrForceDestroy, true)
+						d.Set(names.AttrRule, ruleName)
+						d.Set("target_id", targetID)
 
-							sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
-						}
-
-						return !lastPage
-					})
-
-					if err != nil {
-						continue
+						sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 					}
 				}
 

@@ -621,30 +621,31 @@ func findTargetByThreePartKey(ctx context.Context, conn *eventbridge.Client, bus
 		input.EventBusName = aws.String(busName)
 	}
 
-	return findTarget(ctx, conn, &input, func(v types.Target) bool {
+	return findTarget(ctx, conn, &input, func(v *types.Target) bool {
 		return targetID == aws.ToString(v.Id)
 	})
 }
 
-func findTarget(ctx context.Context, conn *eventbridge.Client, input *eventbridge.ListTargetsByRuleInput, filter tfslices.Predicate[types.Target]) (*types.Target, error) {
+func findTarget(ctx context.Context, conn *eventbridge.Client, input *eventbridge.ListTargetsByRuleInput, filter tfslices.Predicate[*types.Target]) (*types.Target, error) {
 	output, err := findTargets(ctx, conn, input, filter)
 
 	if err != nil {
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findTargets(ctx context.Context, conn *eventbridge.Client, input *eventbridge.ListTargetsByRuleInput, filter tfslices.Predicate[types.Target]) ([]types.Target, error) {
-	var output []types.Target
+func findTargets(ctx context.Context, conn *eventbridge.Client, input *eventbridge.ListTargetsByRuleInput, filter tfslices.Predicate[*types.Target]) ([]*types.Target, error) {
+	var output []*types.Target
 
 	err := listTargetsByRulePages(ctx, conn, input, func(page *eventbridge.ListTargetsByRuleOutput, lastPage bool) bool {
 		if page == nil {
 			return !lastPage
 		}
 
-		for _, v := range page.Targets {
+		for i := range page.Targets {
+			v := &page.Targets[i]
 			if filter(v) {
 				output = append(output, v)
 			}
