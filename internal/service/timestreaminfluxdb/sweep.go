@@ -17,9 +17,9 @@ import (
 )
 
 func RegisterSweepers() {
-	awsv2.Register("aws_timestreaminfluxdb_db_backup", sweepDBBackups)
+	awsv2.Register("aws_timestreaminfluxdb_db_backup", sweepDBBackups, "aws_timestreaminfluxdb_db_cluster")
 	awsv2.Register("aws_timestreaminfluxdb_db_cluster", sweepDBClusters, "aws_timestreaminfluxdb_db_instance")
-	awsv2.Register("aws_timestreaminfluxdb_db_instance", sweepDBInstances, "aws_timestreaminfluxdb_db_backup")
+	awsv2.Register("aws_timestreaminfluxdb_db_instance", sweepDBInstances)
 }
 
 func sweepDBBackups(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
