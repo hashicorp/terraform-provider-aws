@@ -56,7 +56,7 @@ func dataSourceLoadBalancersRead(ctx context.Context, d *schema.ResourceData, me
 
 	tagsToMatch := tftags.New(ctx, d.Get(names.AttrTags).(map[string]any)).IgnoreAWS().IgnoreConfig(ignoreTagsConfig)
 	if len(tagsToMatch) > 0 {
-		var loadBalancers []awstypes.LoadBalancer
+		var loadBalancers []*awstypes.LoadBalancer
 
 		for _, loadBalancer := range results {
 			arn := aws.ToString(loadBalancer.LoadBalancerArn)

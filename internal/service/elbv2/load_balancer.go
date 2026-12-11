@@ -1083,11 +1083,11 @@ func findLoadBalancer(ctx context.Context, conn *elasticloadbalancingv2.Client, 
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findLoadBalancers(ctx context.Context, conn *elasticloadbalancingv2.Client, input *elasticloadbalancingv2.DescribeLoadBalancersInput) ([]awstypes.LoadBalancer, error) {
-	var output []awstypes.LoadBalancer
+func findLoadBalancers(ctx context.Context, conn *elasticloadbalancingv2.Client, input *elasticloadbalancingv2.DescribeLoadBalancersInput) ([]*awstypes.LoadBalancer, error) {
+	var output []*awstypes.LoadBalancer
 
 	pages := elasticloadbalancingv2.NewDescribeLoadBalancersPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -1103,7 +1103,9 @@ func findLoadBalancers(ctx context.Context, conn *elasticloadbalancingv2.Client,
 			return nil, err
 		}
 
-		output = append(output, page.LoadBalancers...)
+		for i := range page.LoadBalancers {
+			output = append(output, &page.LoadBalancers[i])
+		}
 	}
 
 	return output, nil

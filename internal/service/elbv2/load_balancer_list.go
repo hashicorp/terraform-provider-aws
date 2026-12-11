@@ -51,8 +51,8 @@ func (l *listResourceLoadBalancer) List(ctx context.Context, request list.ListRe
 			var tags map[string][]awstypes.Tag
 			if request.IncludeResource {
 				arns := make([]string, len(page.LoadBalancers))
-				for i, lb := range page.LoadBalancers {
-					arns[i] = aws.ToString(lb.LoadBalancerArn)
+				for i := range page.LoadBalancers {
+					arns[i] = aws.ToString(page.LoadBalancers[i].LoadBalancerArn)
 				}
 
 				tags, err = batchListTags(ctx, conn, arns)
@@ -63,7 +63,8 @@ func (l *listResourceLoadBalancer) List(ctx context.Context, request list.ListRe
 				}
 			}
 
-			for _, item := range page.LoadBalancers {
+			for i := range page.LoadBalancers {
+				item := &page.LoadBalancers[i]
 				arn := aws.ToString(item.LoadBalancerArn)
 				ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrARN), arn)
 
@@ -75,7 +76,7 @@ func (l *listResourceLoadBalancer) List(ctx context.Context, request list.ListRe
 
 				if request.IncludeResource {
 					setTagsOut(ctx, tags[arn])
-					if err := resourceLoadBalancerFlatten(ctx, l.Meta(), &item, rd); err != nil {
+					if err := resourceLoadBalancerFlatten(ctx, l.Meta(), item, rd); err != nil {
 						tflog.Error(ctx, "Reading ELB Load Balancer", map[string]any{
 							"error": err.Error(),
 						})

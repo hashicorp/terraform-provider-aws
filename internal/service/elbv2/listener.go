@@ -1130,11 +1130,11 @@ func findListener(ctx context.Context, conn *elasticloadbalancingv2.Client, inpu
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findListeners(ctx context.Context, conn *elasticloadbalancingv2.Client, input *elasticloadbalancingv2.DescribeListenersInput, filter tfslices.Predicate[*awstypes.Listener]) ([]awstypes.Listener, error) {
-	var output []awstypes.Listener
+func findListeners(ctx context.Context, conn *elasticloadbalancingv2.Client, input *elasticloadbalancingv2.DescribeListenersInput, filter tfslices.Predicate[*awstypes.Listener]) ([]*awstypes.Listener, error) {
+	var output []*awstypes.Listener
 
 	pages := elasticloadbalancingv2.NewDescribeListenersPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -1150,8 +1150,9 @@ func findListeners(ctx context.Context, conn *elasticloadbalancingv2.Client, inp
 			return nil, err
 		}
 
-		for _, v := range page.Listeners {
-			if filter(&v) {
+		for i := range page.Listeners {
+			v := &page.Listeners[i]
+			if filter(v) {
 				output = append(output, v)
 			}
 		}

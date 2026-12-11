@@ -51,8 +51,8 @@ func (l *listResourceTargetGroup) List(ctx context.Context, request list.ListReq
 			var tags map[string][]awstypes.Tag
 			if request.IncludeResource {
 				arns := make([]string, len(page.TargetGroups))
-				for i, tg := range page.TargetGroups {
-					arns[i] = aws.ToString(tg.TargetGroupArn)
+				for i := range page.TargetGroups {
+					arns[i] = aws.ToString(page.TargetGroups[i].TargetGroupArn)
 				}
 
 				tags, err = batchListTags(ctx, conn, arns)
@@ -63,7 +63,8 @@ func (l *listResourceTargetGroup) List(ctx context.Context, request list.ListReq
 				}
 			}
 
-			for _, item := range page.TargetGroups {
+			for i := range page.TargetGroups {
+				item := &page.TargetGroups[i]
 				arn := aws.ToString(item.TargetGroupArn)
 				ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrARN), arn)
 
@@ -74,7 +75,7 @@ func (l *listResourceTargetGroup) List(ctx context.Context, request list.ListReq
 
 				if request.IncludeResource {
 					setTagsOut(ctx, tags[arn])
-					if err := resourceTargetGroupFlatten(ctx, l.Meta(), &item, rd); err != nil {
+					if err := resourceTargetGroupFlatten(ctx, l.Meta(), item, rd); err != nil {
 						tflog.Error(ctx, "Reading ELB Target Group", map[string]any{
 							"error": err.Error(),
 						})

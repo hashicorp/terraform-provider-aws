@@ -79,8 +79,8 @@ func (l *listResourceListener) List(ctx context.Context, request list.ListReques
 			var tags map[string][]awstypes.Tag
 			if request.IncludeResource {
 				arns := make([]string, len(page.Listeners))
-				for i, lb := range page.Listeners {
-					arns[i] = aws.ToString(lb.ListenerArn)
+				for i := range page.Listeners {
+					arns[i] = aws.ToString(page.Listeners[i].ListenerArn)
 				}
 
 				tags, err = batchListTags(ctx, conn, arns)
@@ -91,7 +91,8 @@ func (l *listResourceListener) List(ctx context.Context, request list.ListReques
 				}
 			}
 
-			for _, item := range page.Listeners {
+			for i := range page.Listeners {
+				item := &page.Listeners[i]
 				arn := aws.ToString(item.ListenerArn)
 				ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrARN), arn)
 
@@ -102,7 +103,7 @@ func (l *listResourceListener) List(ctx context.Context, request list.ListReques
 
 				if request.IncludeResource {
 					setTagsOut(ctx, tags[arn])
-					if err := resourceListenerFlatten(ctx, l.Meta(), &item, rd); err != nil {
+					if err := resourceListenerFlatten(ctx, l.Meta(), item, rd); err != nil {
 						tflog.Error(ctx, "Reading ELB Listener", map[string]any{
 							"error": err.Error(),
 						})

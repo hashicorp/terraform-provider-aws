@@ -1002,11 +1002,11 @@ func findTargetGroup(ctx context.Context, conn *elasticloadbalancingv2.Client, i
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findTargetGroups(ctx context.Context, conn *elasticloadbalancingv2.Client, input *elasticloadbalancingv2.DescribeTargetGroupsInput) ([]awstypes.TargetGroup, error) {
-	var output []awstypes.TargetGroup
+func findTargetGroups(ctx context.Context, conn *elasticloadbalancingv2.Client, input *elasticloadbalancingv2.DescribeTargetGroupsInput) ([]*awstypes.TargetGroup, error) {
+	var output []*awstypes.TargetGroup
 
 	pages := elasticloadbalancingv2.NewDescribeTargetGroupsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -1022,7 +1022,9 @@ func findTargetGroups(ctx context.Context, conn *elasticloadbalancingv2.Client, 
 			return nil, err
 		}
 
-		output = append(output, page.TargetGroups...)
+		for i := range page.TargetGroups {
+			output = append(output, &page.TargetGroups[i])
+		}
 	}
 
 	return output, nil

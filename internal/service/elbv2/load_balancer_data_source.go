@@ -284,7 +284,7 @@ func dataSourceLoadBalancerRead(ctx context.Context, d *schema.ResourceData, met
 	}
 
 	if len(tagsToMatch) > 0 {
-		var loadBalancers []awstypes.LoadBalancer
+		var loadBalancers []*awstypes.LoadBalancer
 
 		for _, loadBalancer := range results {
 			arn := aws.ToString(loadBalancer.LoadBalancerArn)

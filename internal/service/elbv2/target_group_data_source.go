@@ -212,7 +212,7 @@ func dataSourceTargetGroupRead(ctx context.Context, d *schema.ResourceData, meta
 	}
 
 	if len(tagsToMatch) > 0 {
-		var targetGroups []awstypes.TargetGroup
+		var targetGroups []*awstypes.TargetGroup
 
 		for _, targetGroup := range results {
 			arn := aws.ToString(targetGroup.TargetGroupArn)
@@ -248,7 +248,7 @@ func dataSourceTargetGroupRead(ctx context.Context, d *schema.ResourceData, meta
 	d.Set(names.AttrName, targetGroup.TargetGroupName)
 	d.Set("target_type", targetGroup.TargetType)
 
-	if err := d.Set(names.AttrHealthCheck, flattenTargetGroupHealthCheck(&targetGroup)); err != nil {
+	if err := d.Set(names.AttrHealthCheck, flattenTargetGroupHealthCheck(targetGroup)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting health_check: %s", err)
 	}
 	d.Set(names.AttrName, targetGroup.TargetGroupName)

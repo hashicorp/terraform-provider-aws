@@ -73,10 +73,10 @@ func sweepLoadBalancers(region string) error {
 			return fmt.Errorf("error listing ELBv2 Load Balancers (%s): %w", region, err)
 		}
 
-		for _, v := range page.LoadBalancers {
+		for i := range page.LoadBalancers {
 			r := resourceLoadBalancer()
 			d := r.Data(nil)
-			d.SetId(aws.ToString(v.LoadBalancerArn))
+			d.SetId(aws.ToString(page.LoadBalancers[i].LoadBalancerArn))
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
@@ -114,10 +114,10 @@ func sweepTargetGroups(region string) error {
 			return fmt.Errorf("error listing ELBv2 Target Groups (%s): %w", region, err)
 		}
 
-		for _, v := range page.TargetGroups {
+		for i := range page.TargetGroups {
 			r := resourceTargetGroup()
 			d := r.Data(nil)
-			d.SetId(aws.ToString(v.TargetGroupArn))
+			d.SetId(aws.ToString(page.TargetGroups[i].TargetGroupArn))
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
@@ -155,9 +155,9 @@ func sweepListeners(region string) error {
 			return fmt.Errorf("error listing ELBv2 Load Balancers (%s): %w", region, err)
 		}
 
-		for _, v := range page.LoadBalancers {
+		for i := range page.LoadBalancers {
 			input := &elasticloadbalancingv2.DescribeListenersInput{
-				LoadBalancerArn: v.LoadBalancerArn,
+				LoadBalancerArn: page.LoadBalancers[i].LoadBalancerArn,
 			}
 
 			pages := elasticloadbalancingv2.NewDescribeListenersPaginator(conn, input)
@@ -168,10 +168,10 @@ func sweepListeners(region string) error {
 					continue
 				}
 
-				for _, v := range page.Listeners {
+				for i := range page.Listeners {
 					r := resourceListener()
 					d := r.Data(nil)
-					d.SetId(aws.ToString(v.ListenerArn))
+					d.SetId(aws.ToString(page.Listeners[i].ListenerArn))
 
 					sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 				}
