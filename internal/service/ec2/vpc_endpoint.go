@@ -282,8 +282,8 @@ func resourceVPCEndpointCreate(ctx context.Context, d *schema.ResourceData, meta
 
 	if v, ok := d.GetOk("dns_options"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
 		// PrivateDnsOnlyForInboundResolverEndpoint is only supported for services
-		// that support both gateway and interface endpoints, i.e. S3.
-		if isAmazonS3VPCEndpoint(serviceName) && d.Get("vpc_endpoint_type").(string) == string(awstypes.VpcEndpointTypeInterface) {
+		// that support both gateway and interface endpoints in the endpoint's region, i.e. same-region S3.
+		if supportsPrivateDNSOnlyForInboundResolverEndpoint(serviceName, d.Get("vpc_endpoint_type").(string), d.Get("service_region").(string), meta.(*conns.AWSClient).Region(ctx)) {
 			input.DnsOptions = expandDNSOptionsSpecificationWithPrivateDNSOnly(v.([]any)[0].(map[string]any))
 		} else {
 			input.DnsOptions = expandDNSOptionsSpecification(v.([]any)[0].(map[string]any))
@@ -421,8 +421,8 @@ func resourceVPCEndpointUpdate(ctx context.Context, d *schema.ResourceData, meta
 			if v, ok := d.GetOk("dns_options"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
 				tfMap := v.([]any)[0].(map[string]any)
 				// PrivateDnsOnlyForInboundResolverEndpoint is only supported for services
-				// that support both gateway and interface endpoints, i.e. S3.
-				if isAmazonS3VPCEndpoint(d.Get(names.AttrServiceName).(string)) && d.Get("vpc_endpoint_type").(string) == string(awstypes.VpcEndpointTypeInterface) {
+				// that support both gateway and interface endpoints in the endpoint's region, i.e. same-region S3.
+				if supportsPrivateDNSOnlyForInboundResolverEndpoint(d.Get(names.AttrServiceName).(string), d.Get("vpc_endpoint_type").(string), d.Get("service_region").(string), meta.(*conns.AWSClient).Region(ctx)) {
 					input.DnsOptions = expandDNSOptionsSpecificationWithPrivateDNSOnly(tfMap)
 				} else {
 					input.DnsOptions = expandDNSOptionsSpecification(tfMap)
@@ -443,8 +443,8 @@ func resourceVPCEndpointUpdate(ctx context.Context, d *schema.ResourceData, meta
 				if v, ok := d.GetOk("dns_options"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
 					tfMap := v.([]any)[0].(map[string]any)
 					// PrivateDnsOnlyForInboundResolverEndpoint is only supported for services
-					// that support both gateway and interface endpoints, i.e. S3.
-					if isAmazonS3VPCEndpoint(d.Get(names.AttrServiceName).(string)) && d.Get("vpc_endpoint_type").(string) == string(awstypes.VpcEndpointTypeInterface) {
+					// that support both gateway and interface endpoints in the endpoint's region, i.e. same-region S3.
+					if supportsPrivateDNSOnlyForInboundResolverEndpoint(d.Get(names.AttrServiceName).(string), d.Get("vpc_endpoint_type").(string), d.Get("service_region").(string), meta.(*conns.AWSClient).Region(ctx)) {
 						input.DnsOptions = expandDNSOptionsSpecificationWithPrivateDNSOnly(tfMap)
 					} else {
 						input.DnsOptions = expandDNSOptionsSpecification(tfMap)
@@ -579,6 +579,19 @@ func isAmazonS3VPCEndpoint(serviceName string) bool {
 	// In FIPS mode the Service Name for the S3 service is s3-fips, so both s3 and s3-fips need to be handled here
 	ok, _ := regexp.MatchString(`^com\.amazonaws\.`+inttypes.CanonicalRegionPatternNoAnchors+`\.s3(?:-fips)?$`, serviceName)
 	return ok
+}
+
+func supportsPrivateDNSOnlyForInboundResolverEndpoint(serviceName, vpcEndpointType, serviceRegion, region string) bool {
+	if !isAmazonS3VPCEndpoint(serviceName) {
+		return false
+	}
+	if vpcEndpointType != string(awstypes.VpcEndpointTypeInterface) {
+		return false
+	}
+	if serviceRegion != "" && serviceRegion != region {
+		return false
+	}
+	return true
 }
 
 func expandDNSOptionsSpecification(tfMap map[string]any) *awstypes.DnsOptionsSpecification {
