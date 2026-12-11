@@ -36,6 +36,7 @@ var (
 	ResourceHost                                          = resourceHost
 	ResourceIPAM                                          = resourceIPAM
 	ResourceIPAMOrganizationAdminAccount                  = resourceIPAMOrganizationAdminAccount
+	ResourceIPAMPolicy                                    = newIPAMPolicyResource
 	ResourceIPAMPool                                      = resourceIPAMPool
 	ResourceIPAMPoolCIDR                                  = resourceIPAMPoolCIDR
 	ResourceIPAMPoolCIDRAllocation                        = resourceIPAMPoolCIDRAllocation
@@ -178,6 +179,7 @@ var (
 	FindFlowLogByID                                             = findFlowLogByID
 	FindHostByID                                                = findHostByID
 	FindIPAMByID                                                = findIPAMByID
+	FindIPAMPolicyByID                                          = findIPAMPolicyByID
 	FindIPAMPoolAllocationByTwoPartKey                          = findIPAMPoolAllocationByTwoPartKey
 	FindIPAMPoolAllocationForResource                           = findIPAMPoolAllocationForResource
 	FindIPAMPoolByID                                            = findIPAMPoolByID
