@@ -1625,11 +1625,11 @@ func findReplicationGroup(ctx context.Context, conn *elasticache.Client, input *
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findReplicationGroups(ctx context.Context, conn *elasticache.Client, input *elasticache.DescribeReplicationGroupsInput, filter tfslices.Predicate[*awstypes.ReplicationGroup]) ([]awstypes.ReplicationGroup, error) {
-	var output []awstypes.ReplicationGroup
+func findReplicationGroups(ctx context.Context, conn *elasticache.Client, input *elasticache.DescribeReplicationGroupsInput, filter tfslices.Predicate[*awstypes.ReplicationGroup]) ([]*awstypes.ReplicationGroup, error) {
+	var output []*awstypes.ReplicationGroup
 
 	pages := elasticache.NewDescribeReplicationGroupsPaginator(conn, input)
 
@@ -1646,8 +1646,9 @@ func findReplicationGroups(ctx context.Context, conn *elasticache.Client, input 
 			return nil, err
 		}
 
-		for _, v := range page.ReplicationGroups {
-			if filter(&v) {
+		for i := range page.ReplicationGroups {
+			v := &page.ReplicationGroups[i]
+			if filter(v) {
 				output = append(output, v)
 			}
 		}
@@ -1727,7 +1728,7 @@ func waitReplicationGroupDeleted(ctx context.Context, conn *elasticache.Client, 
 	return nil, err
 }
 
-func findReplicationGroupMemberClustersByID(ctx context.Context, conn *elasticache.Client, id string) ([]awstypes.CacheCluster, error) {
+func findReplicationGroupMemberClustersByID(ctx context.Context, conn *elasticache.Client, id string) ([]*awstypes.CacheCluster, error) {
 	rg, err := findReplicationGroupByID(ctx, conn, id)
 
 	if err != nil {

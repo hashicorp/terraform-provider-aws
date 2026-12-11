@@ -820,11 +820,11 @@ func findCacheCluster(ctx context.Context, conn *elasticache.Client, input *elas
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findCacheClusters(ctx context.Context, conn *elasticache.Client, input *elasticache.DescribeCacheClustersInput, filter tfslices.Predicate[*awstypes.CacheCluster]) ([]awstypes.CacheCluster, error) {
-	var output []awstypes.CacheCluster
+func findCacheClusters(ctx context.Context, conn *elasticache.Client, input *elasticache.DescribeCacheClustersInput, filter tfslices.Predicate[*awstypes.CacheCluster]) ([]*awstypes.CacheCluster, error) {
+	var output []*awstypes.CacheCluster
 
 	pages := elasticache.NewDescribeCacheClustersPaginator(conn, input)
 
@@ -841,8 +841,9 @@ func findCacheClusters(ctx context.Context, conn *elasticache.Client, input *ela
 			return nil, err
 		}
 
-		for _, v := range page.CacheClusters {
-			if filter(&v) {
+		for i := range page.CacheClusters {
+			v := &page.CacheClusters[i]
+			if filter(v) {
 				output = append(output, v)
 			}
 		}

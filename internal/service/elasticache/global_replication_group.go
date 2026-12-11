@@ -731,11 +731,11 @@ func findGlobalReplicationGroup(ctx context.Context, conn *elasticache.Client, i
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findGlobalReplicationGroups(ctx context.Context, conn *elasticache.Client, input *elasticache.DescribeGlobalReplicationGroupsInput, filter tfslices.Predicate[*awstypes.GlobalReplicationGroup]) ([]awstypes.GlobalReplicationGroup, error) {
-	var output []awstypes.GlobalReplicationGroup
+func findGlobalReplicationGroups(ctx context.Context, conn *elasticache.Client, input *elasticache.DescribeGlobalReplicationGroupsInput, filter tfslices.Predicate[*awstypes.GlobalReplicationGroup]) ([]*awstypes.GlobalReplicationGroup, error) {
+	var output []*awstypes.GlobalReplicationGroup
 
 	pages := elasticache.NewDescribeGlobalReplicationGroupsPaginator(conn, input)
 
@@ -752,8 +752,9 @@ func findGlobalReplicationGroups(ctx context.Context, conn *elasticache.Client, 
 			return nil, err
 		}
 
-		for _, v := range page.GlobalReplicationGroups {
-			if filter(&v) {
+		for i := range page.GlobalReplicationGroups {
+			v := &page.GlobalReplicationGroups[i]
+			if filter(v) {
 				output = append(output, v)
 			}
 		}

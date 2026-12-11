@@ -112,8 +112,8 @@ func sweepClusters(region string) error {
 			sweeperErrs = multierror.Append(sweeperErrs, fmt.Errorf("Error retrieving ElastiCache Clusters: %w", err))
 		}
 
-		for _, v := range page.CacheClusters {
-			id := aws.ToString(v.CacheClusterId)
+		for i := range page.CacheClusters {
+			id := aws.ToString(page.CacheClusters[i].CacheClusterId)
 
 			log.Printf("[INFO] Deleting ElastiCache Cluster: %s", id)
 			err := deleteCacheCluster(ctx, conn, id, "")
@@ -163,7 +163,8 @@ func sweepGlobalReplicationGroups(region string) error {
 			grgErrs = multierror.Append(grgErrs, fmt.Errorf("listing ElastiCache Global Replication Groups: %w", err))
 		}
 
-		for _, globalReplicationGroup := range page.GlobalReplicationGroups {
+		for i := range page.GlobalReplicationGroups {
+			globalReplicationGroup := &page.GlobalReplicationGroups[i]
 			grgGroup.Go(ctx, func(ctx context.Context) error {
 				id := aws.ToString(globalReplicationGroup.GlobalReplicationGroupId)
 
@@ -256,7 +257,8 @@ func sweepReplicationGroups(region string) error {
 			return fmt.Errorf("error listing ElastiCache Replication Groups (%s): %w", region, err)
 		}
 
-		for _, v := range page.ReplicationGroups {
+		for i := range page.ReplicationGroups {
+			v := &page.ReplicationGroups[i]
 			r := resourceReplicationGroup()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.ReplicationGroupId))
@@ -300,9 +302,9 @@ func sweepServerlessCaches(region string) error {
 			return fmt.Errorf("listing ElastiCache Serverless Caches (%s): %w", region, err)
 		}
 
-		for _, v := range page.ServerlessCaches {
+		for i := range page.ServerlessCaches {
 			sweepResources = append(sweepResources, framework.NewSweepResource(newServerlessCacheResource, client,
-				framework.NewAttribute(names.AttrID, aws.ToString(v.ServerlessCacheName)),
+				framework.NewAttribute(names.AttrID, aws.ToString(page.ServerlessCaches[i].ServerlessCacheName)),
 			))
 		}
 	}
@@ -435,8 +437,8 @@ func sweepUserGroups(region string) error {
 			return fmt.Errorf("listing ElastiCache User Groups (%s): %w", region, err)
 		}
 
-		for _, v := range page.UserGroups {
-			id := aws.ToString(v.UserGroupId)
+		for i := range page.UserGroups {
+			id := aws.ToString(page.UserGroups[i].UserGroupId)
 
 			if id == "default.iam-user-group" {
 				log.Printf("[INFO] Skipping ElastiCache User Group: %s", id)
@@ -460,7 +462,7 @@ func sweepUserGroups(region string) error {
 	return nil
 }
 
-func disassociateMembers(ctx context.Context, conn *elasticache.Client, globalReplicationGroup awstypes.GlobalReplicationGroup) error {
+func disassociateMembers(ctx context.Context, conn *elasticache.Client, globalReplicationGroup *awstypes.GlobalReplicationGroup) error {
 	var membersGroup tfsync.Group
 
 	for _, member := range globalReplicationGroup.Members {
