@@ -417,7 +417,8 @@ func RegisterSweepers() {
 	})
 
 	awsv2.Register("aws_vpc_ipam", sweepIPAMs, "aws_vpc_ipam_policy", "aws_vpc_ipam_pool")
-	awsv2.Register("aws_vpc_ipam_policy", sweepIPAMPolicies)
+	awsv2.Register("aws_vpc_ipam_policy", sweepIPAMPolicies, "aws_vpc_ipam_policy_target")
+	awsv2.Register("aws_vpc_ipam_policy_target", sweepIPAMPolicyTargets)
 	awsv2.Register("aws_vpc_ipam_pool", sweepIPAMPools, "aws_vpc_ipam_pool_cidr")
 	awsv2.Register("aws_vpc_ipam_pool_cidr", sweepIPAMPoolCIDRs)
 
@@ -2812,6 +2813,51 @@ func sweepIPAMPolicies(ctx context.Context, client *conns.AWSClient) ([]sweep.Sw
 
 		sweepResources = append(sweepResources, framework.NewSweepResource(newIPAMPolicyResource, client,
 			framework.NewAttribute(names.AttrID, aws.ToString(v.IpamPolicyId))))
+	}
+
+	return sweepResources, nil
+}
+
+func sweepIPAMPolicyTargets(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.EC2Client(ctx)
+	var sweepResources []sweep.Sweepable
+
+	enabled, err := findEnabledIPAMPolicy(ctx, conn)
+	switch {
+	case retry.NotFound(err):
+	case err != nil:
+		return nil, err
+	case enabled.ManagedBy == awstypes.IpamPolicyManagedByAccount:
+		sweepResources = append(sweepResources, framework.NewSweepResource(newIPAMPolicyTargetResource, client,
+			framework.NewAttribute("ipam_policy_id", aws.ToString(enabled.IpamPolicyId))))
+	}
+
+	var input ec2.DescribeIpamPoliciesInput
+	for v, err := range listIPAMPolicies(ctx, conn, &input) {
+		if err != nil {
+			return nil, err
+		}
+
+		policyID := aws.ToString(v.IpamPolicyId)
+		input := ec2.GetIpamPolicyOrganizationTargetsInput{
+			IpamPolicyId: aws.String(policyID),
+		}
+		targets, err := findIPAMPolicyOrganizationTargets(ctx, conn, &input)
+
+		// Only an IPAM delegated administrator can list organization targets.
+		if retry.NotFound(err) || tfawserr.ErrCodeEquals(err, errCodeUnsupportedOperation) {
+			continue
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		for _, target := range targets {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newIPAMPolicyTargetResource, client,
+				framework.NewAttribute("ipam_policy_id", policyID),
+				framework.NewAttribute("organization_target_id", aws.ToString(target.OrganizationTargetId))))
+		}
 	}
 
 	return sweepResources, nil

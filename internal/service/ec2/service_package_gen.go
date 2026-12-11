@@ -330,6 +330,20 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 			},
 		},
 		{
+			Factory:  newIPAMPolicyTargetResource,
+			TypeName: "aws_vpc_ipam_policy_target",
+			Name:     "IPAM Policy Target",
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalParameterizedIdentity([]inttypes.IdentityAttribute{
+				inttypes.StringIdentityAttribute("ipam_policy_id", true),
+				inttypes.StringIdentityAttribute("organization_target_id", false),
+			}),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+				ImportID:      ipamPolicyTargetImportID{},
+			},
+		},
+		{
 			Factory:  newVPCRouteServerResource,
 			TypeName: "aws_vpc_route_server",
 			Name:     "VPC Route Server",
