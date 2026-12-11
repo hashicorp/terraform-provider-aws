@@ -387,11 +387,11 @@ func findInstanceGroup(ctx context.Context, conn *emr.Client, input *emr.ListIns
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findInstanceGroups(ctx context.Context, conn *emr.Client, input *emr.ListInstanceGroupsInput, filter tfslices.Predicate[*awstypes.InstanceGroup]) ([]awstypes.InstanceGroup, error) {
-	var output []awstypes.InstanceGroup
+func findInstanceGroups(ctx context.Context, conn *emr.Client, input *emr.ListInstanceGroupsInput, filter tfslices.Predicate[*awstypes.InstanceGroup]) ([]*awstypes.InstanceGroup, error) {
+	var output []*awstypes.InstanceGroup
 
 	pages := emr.NewListInstanceGroupsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -407,8 +407,9 @@ func findInstanceGroups(ctx context.Context, conn *emr.Client, input *emr.ListIn
 			return nil, err
 		}
 
-		for _, v := range page.InstanceGroups {
-			if v.Status != nil && filter(&v) {
+		for i := range page.InstanceGroups {
+			v := &page.InstanceGroups[i]
+			if v.Status != nil && filter(v) {
 				output = append(output, v)
 			}
 		}

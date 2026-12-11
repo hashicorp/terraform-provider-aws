@@ -2024,8 +2024,8 @@ func flattenBootstrapArguments(apiObjects []awstypes.Command) []any {
 	return tfList
 }
 
-func coreInstanceGroup(grps []awstypes.InstanceGroup) (*awstypes.InstanceGroup, error) {
-	return tfresource.AssertSingleValueResult(tfslices.Filter(grps, func(v awstypes.InstanceGroup) bool {
+func coreInstanceGroup(grps []*awstypes.InstanceGroup) (*awstypes.InstanceGroup, error) {
+	return tfresource.AssertSinglePointerResult(tfslices.Filter(grps, func(v *awstypes.InstanceGroup) bool {
 		return v.InstanceGroupType == awstypes.InstanceGroupTypeCore
 	}))
 }
@@ -2248,8 +2248,8 @@ func readBodyJSON(body string, target any) error {
 	return tfjson.DecodeFromString(body, target)
 }
 
-func masterInstanceGroup(instanceGroups []awstypes.InstanceGroup) (*awstypes.InstanceGroup, error) {
-	return tfresource.AssertSingleValueResult(tfslices.Filter(instanceGroups, func(v awstypes.InstanceGroup) bool {
+func masterInstanceGroup(instanceGroups []*awstypes.InstanceGroup) (*awstypes.InstanceGroup, error) {
+	return tfresource.AssertSinglePointerResult(tfslices.Filter(instanceGroups, func(v *awstypes.InstanceGroup) bool {
 		return v.InstanceGroupType == awstypes.InstanceGroupTypeMaster
 	}))
 }
@@ -2282,7 +2282,7 @@ func findCoreInstanceGroupAutoScalingPolicy(ctx context.Context, conn *emr.Clien
 	return instanceGroup.AutoScalingPolicy, nil
 }
 
-func findInstanceGroupsByClusterID(ctx context.Context, conn *emr.Client, clusterID string) ([]awstypes.InstanceGroup, error) {
+func findInstanceGroupsByClusterID(ctx context.Context, conn *emr.Client, clusterID string) ([]*awstypes.InstanceGroup, error) {
 	input := &emr.ListInstanceGroupsInput{
 		ClusterId: aws.String(clusterID),
 	}
@@ -2309,7 +2309,7 @@ func expandInstanceFleetConfig(tfMap map[string]any, instanceFleetType awstypes.
 	return apiObject
 }
 
-func findInstanceFleetsByClusterID(ctx context.Context, conn *emr.Client, clusterID string) ([]awstypes.InstanceFleet, error) {
+func findInstanceFleetsByClusterID(ctx context.Context, conn *emr.Client, clusterID string) ([]*awstypes.InstanceFleet, error) {
 	input := &emr.ListInstanceFleetsInput{
 		ClusterId: aws.String(clusterID),
 	}
@@ -2317,8 +2317,8 @@ func findInstanceFleetsByClusterID(ctx context.Context, conn *emr.Client, cluste
 	return findInstanceFleets(ctx, conn, input, tfslices.PredicateTrue[*awstypes.InstanceFleet]())
 }
 
-func instanceFleetForRole(instanceFleets []awstypes.InstanceFleet, instanceRoleType awstypes.InstanceFleetType) (*awstypes.InstanceFleet, error) {
-	return tfresource.AssertSingleValueResult(tfslices.Filter(instanceFleets, func(v awstypes.InstanceFleet) bool {
+func instanceFleetForRole(instanceFleets []*awstypes.InstanceFleet, instanceRoleType awstypes.InstanceFleetType) (*awstypes.InstanceFleet, error) {
+	return tfresource.AssertSinglePointerResult(tfslices.Filter(instanceFleets, func(v *awstypes.InstanceFleet) bool {
 		return v.InstanceFleetType == instanceRoleType
 	}))
 }

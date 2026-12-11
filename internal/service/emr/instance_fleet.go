@@ -363,11 +363,11 @@ func findInstanceFleet(ctx context.Context, conn *emr.Client, input *emr.ListIns
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findInstanceFleets(ctx context.Context, conn *emr.Client, input *emr.ListInstanceFleetsInput, filter tfslices.Predicate[*awstypes.InstanceFleet]) ([]awstypes.InstanceFleet, error) {
-	var output []awstypes.InstanceFleet
+func findInstanceFleets(ctx context.Context, conn *emr.Client, input *emr.ListInstanceFleetsInput, filter tfslices.Predicate[*awstypes.InstanceFleet]) ([]*awstypes.InstanceFleet, error) {
+	var output []*awstypes.InstanceFleet
 
 	pages := emr.NewListInstanceFleetsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -383,8 +383,9 @@ func findInstanceFleets(ctx context.Context, conn *emr.Client, input *emr.ListIn
 			return nil, err
 		}
 
-		for _, v := range page.InstanceFleets {
-			if v.Status != nil && filter(&v) {
+		for i := range page.InstanceFleets {
+			v := &page.InstanceFleets[i]
+			if v.Status != nil && filter(v) {
 				output = append(output, v)
 			}
 		}
