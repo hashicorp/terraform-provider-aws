@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-02T09:32:11.077295+11:00
+custom:
+    Name: aws_networkfirewall_firewall
+    NewType: New List Resource
+    PullRequest: "51232"
