@@ -107,7 +107,8 @@ var (
 
 ### Implementation Patterns
 
-The standard pattern for finder implementation varies depending on whether an AWS service API can returns a single resource or multiple resources from a `Describe` (or `Get`) API.
+The standard pattern for finder implementation depends on whether the AWS `Describe` or `Get` API returns one resource or multiple resources.
+When returning multiple SDK resource structs, prefer a slice of pointers to the original elements to avoid copying or allocating a new struct for each result.
 
 #### Singular Finder
 
@@ -151,11 +152,11 @@ func findAccessPoint(ctx context.Context, conn *efs.Client, input *efs.DescribeA
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findAccessPoints(ctx context.Context, conn *efs.Client, input *efs.DescribeAccessPointsInput) ([]awstypes.AccessPointDescription, error) {
-	var output []awstypes.AccessPointDescription
+func findAccessPoints(ctx context.Context, conn *efs.Client, input *efs.DescribeAccessPointsInput) ([]*awstypes.AccessPointDescription, error) {
+	var output []*awstypes.AccessPointDescription
 
 	pages := efs.NewDescribeAccessPointsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -171,7 +172,9 @@ func findAccessPoints(ctx context.Context, conn *efs.Client, input *efs.Describe
 			return nil, err
 		}
 
-		output = append(output, page.AccessPoints...)
+		for i := range page.AccessPoints {
+			output = append(output, &page.AccessPoints[i])
+		}
 	}
 
 	return output, nil
@@ -236,8 +239,8 @@ import (
 	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 )
 
-func listLogGroups(ctx context.Context, conn *cloudwatchlogs.Client, input *cloudwatchlogs.DescribeLogGroupsInput, optFns ...func(*cloudwatchlogs.Options)) iter.Seq2[awstypes.LogGroup, error] {
-	return tfiter.ConcatValuesWithError(listLogGroupPages(ctx, conn, input, optFns...))
+func listLogGroups(ctx context.Context, conn *cloudwatchlogs.Client, input *cloudwatchlogs.DescribeLogGroupsInput, optFns ...func(*cloudwatchlogs.Options)) iter.Seq2[*awstypes.LogGroup, error] {
+	return tfiter.ConcatValuePointersWithError(listLogGroupPages(ctx, conn, input, optFns...))
 }
 
 func listLogGroupPages(ctx context.Context, conn *cloudwatchlogs.Client, input *cloudwatchlogs.DescribeLogGroupsInput, optFns ...func(*cloudwatchlogs.Options)) iter.Seq2[[]awstypes.LogGroup, error] {
@@ -261,8 +264,11 @@ func listLogGroupPages(ctx context.Context, conn *cloudwatchlogs.Client, input *
 ##### Notes
 
 * Specific AWS errors are not checked.
-* AWS APIs returns "pages" of resources, so the lower level function returns a sequences of pages (Go slices).
-* The higher level function calls `tfiter.ConcatValuesWithError` on the lower level function to return a sequence of resources.
+* The lower-level function yields each AWS response page as its original Go slice.
+* The higher-level function uses `tfiter.ConcatValuePointersWithError` to yield pointers to the original slice elements.
+  Callers can read these pointers directly or pass them to flatteners without copying the SDK struct.
+* Use pointers when they avoid copying resource structs; small scalar results such as IDs can still be returned by value.
+  The pointers share the page's backing array, so producers must not reuse it while callers may still hold pointers to it.
 
 ## Finders On Listers
 
@@ -274,23 +280,23 @@ func findS3TableIntegrationSourceByTwoPartKey(ctx context.Context, conn *cloudwa
 		IntegrationArn: aws.String(integrationARN),
 	}
 
-	return findS3TableIntegrationSource(ctx, conn, &input, tfslices.WithFilter(func(v awstypes.S3TableIntegrationSource) bool {
+	return findS3TableIntegrationSource(ctx, conn, &input, tfslices.WithFilter(func(v *awstypes.S3TableIntegrationSource) bool {
 		return aws.ToString(v.Identifier) == identifier
 	}))
 }
 
-func findS3TableIntegrationSource(ctx context.Context, conn *cloudwatchlogs.Client, input *cloudwatchlogs.ListSourcesForS3TableIntegrationInput, optFns ...tfslices.FinderOptionsFunc[awstypes.S3TableIntegrationSource]) (*awstypes.S3TableIntegrationSource, error) {
+func findS3TableIntegrationSource(ctx context.Context, conn *cloudwatchlogs.Client, input *cloudwatchlogs.ListSourcesForS3TableIntegrationInput, optFns ...tfslices.FinderOptionsFunc[*awstypes.S3TableIntegrationSource]) (*awstypes.S3TableIntegrationSource, error) {
 	output, err := findS3TableIntegrationSources(ctx, conn, input, optFns...)
 
 	if err != nil {
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findS3TableIntegrationSources(ctx context.Context, conn *cloudwatchlogs.Client, input *cloudwatchlogs.ListSourcesForS3TableIntegrationInput, optFns ...tfslices.FinderOptionsFunc[awstypes.S3TableIntegrationSource]) ([]awstypes.S3TableIntegrationSource, error) {
-	output, err := tfslices.CollectAndConcatWithError(listS3TableIntegrationSourcePages(ctx, conn, input), optFns...)
+func findS3TableIntegrationSources(ctx context.Context, conn *cloudwatchlogs.Client, input *cloudwatchlogs.ListSourcesForS3TableIntegrationInput, optFns ...tfslices.FinderOptionsFunc[*awstypes.S3TableIntegrationSource]) ([]*awstypes.S3TableIntegrationSource, error) {
+	output, err := tfslices.CollectWithError(listS3TableIntegrationSources(ctx, conn, input), optFns...)
 
 	if errs.IsA[*awstypes.ResourceNotFoundException](err) || tfawserr.ErrMessageContains(err, errCodeValidationException, "Integration not found") || tfawserr.ErrMessageContains(err, errCodeValidationException, "Invalid integration ARN") {
 		return nil, &retry.NotFoundError{
@@ -322,13 +328,13 @@ func listS3TableIntegrationSourcePages(ctx context.Context, conn *cloudwatchlogs
 	}
 }
 
-func listS3TableIntegrationSources(ctx context.Context, conn *cloudwatchlogs.Client, input *cloudwatchlogs.ListSourcesForS3TableIntegrationInput, optFns ...func(*cloudwatchlogs.Options)) iter.Seq2[awstypes.S3TableIntegrationSource, error] {
-	return tfiter.ConcatValuesWithError(listS3TableIntegrationSourcePages(ctx, conn, input, optFns...))
+func listS3TableIntegrationSources(ctx context.Context, conn *cloudwatchlogs.Client, input *cloudwatchlogs.ListSourcesForS3TableIntegrationInput, optFns ...func(*cloudwatchlogs.Options)) iter.Seq2[*awstypes.S3TableIntegrationSource, error] {
+	return tfiter.ConcatValuePointersWithError(listS3TableIntegrationSourcePages(ctx, conn, input, optFns...))
 }
 ```
 
 ##### Notes
 
 * Checking for AWS resource-not-found errors and mapping to `retry.NotFound` errors continues to be done in the lowest level finder.
-* The lowest level finder calls `tfslices.CollectAndConcatWithError` on the higher level lister to return a slice of resources.
-* Options, such as for filtering, can be passed to `tfslices.CollectAndConcatWithError`.
+* The lowest-level finder calls `tfslices.CollectWithError` on the resource lister to return a slice of pointers.
+* Pass options such as filtering to `tfslices.CollectWithError` so it can filter pointers without copying the resource structs.
