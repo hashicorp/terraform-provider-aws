@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-11-28T11:42:50.940014-06:00
+custom:
+    Body: Add `gateway_connector.deregistration_delay` argument
+    Impact: resource/aws_ecs_service
+    PullRequest: "50677"
