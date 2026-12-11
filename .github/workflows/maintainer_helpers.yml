@@ -47,6 +47,8 @@ jobs:
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PEM }}
+          repositories: ${{ github.repository }}
+          permission-organization-projects: write
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -327,6 +329,10 @@ jobs:
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PEM }}
+          repositories: ${{ github.repository }}
+          permission-members: read
+          permission-issues: read
+          permission-pull-requests: read
 
       - name: Open Maintainer Pull Request Stats
         if: steps.token.outcome != 'skipped'
