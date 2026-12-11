@@ -7,7 +7,7 @@ package acm
 
 import (
 	"context"
-	"crypto/sha1" // nosemgrep: go/sast/internal/crypto/sha1 -- SHA1 used for backward compatibility with older provider state normalization, not cryptographic security
+	"crypto/sha1" //nolint:gosec // SHA1 used for backward compatibility with older provider state normalization, not cryptographic security
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -50,8 +50,8 @@ const (
 	// This timeout is unrelated to any creation or validation of those assigned DNS records.
 	certificateDNSValidationAssignmentTimeout = 5 * time.Minute
 
-	// CertificateRenewalTimeout is the amount of time to wait for managed renewal of a certificate
-	CertificateRenewalTimeout = 1 * time.Minute
+	// certificateRenewalTimeout is the amount of time to wait for managed renewal of a certificate
+	certificateRenewalTimeout = 1 * time.Minute
 
 	certificateValidationMethodNone = "NONE"
 )
@@ -236,7 +236,7 @@ func resourceCertificate() *schema.Resource {
 					ConflictsWith: []string{"certificate_body", names.AttrCertificateChain, names.AttrPrivateKey},
 				},
 				names.AttrTags:    tftags.TagsSchema(),
-				names.AttrTagsAll: tftags.TagsSchemaComputed(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
 				names.AttrType: {
 					Type:     schema.TypeString,
 					Computed: true,
@@ -603,7 +603,7 @@ func resourceCertificateUpdate(ctx context.Context, d *schema.ResourceData, meta
 			return sdkdiag.AppendErrorf(diags, "renewing ACM Certificate (%s): %s", d.Id(), err)
 		}
 
-		if _, err := waitCertificateRenewed(ctx, conn, d.Get(names.AttrARN).(string), CertificateRenewalTimeout); err != nil {
+		if _, err := waitCertificateRenewed(ctx, conn, d.Get(names.AttrARN).(string), certificateRenewalTimeout); err != nil {
 			return sdkdiag.AppendErrorf(diags, "waiting for ACM Certificate (%s) renewal: %s", d.Id(), err)
 		}
 	}
@@ -870,7 +870,7 @@ func isChangeNormalizeCertRemoval(oldRaw, newRaw any) bool {
 		return c[:i]
 	}
 
-	newCleanVal := sha1.Sum(stripCR([]byte(strings.TrimSpace(new)))) // nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-sha1 -- SHA1 used for backward compatibility with older provider state normalization, not cryptographic security
+	newCleanVal := sha1.Sum(stripCR([]byte(strings.TrimSpace(new)))) //nolint:gosec // SHA1 used for backward compatibility with older provider state normalization, not cryptographic security
 	return hex.EncodeToString(newCleanVal[:]) == old
 }
 

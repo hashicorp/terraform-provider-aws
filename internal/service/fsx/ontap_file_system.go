@@ -88,7 +88,7 @@ func resourceONTAPFileSystem() *schema.Resource {
 								Type:         schema.TypeInt,
 								Optional:     true,
 								Computed:     true,
-								ValidateFunc: validation.IntBetween(0, 2400000),
+								ValidateFunc: validation.IntAtLeast(0),
 							},
 							names.AttrMode: {
 								Type:             schema.TypeString,
@@ -229,19 +229,17 @@ func resourceONTAPFileSystem() *schema.Resource {
 					Elem:     &schema.Schema{Type: schema.TypeString},
 				},
 				names.AttrTags:    tftags.TagsSchema(),
-				names.AttrTagsAll: tftags.TagsSchemaComputed(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
 				"throughput_capacity": {
 					Type:         schema.TypeInt,
 					Computed:     true,
 					Optional:     true,
-					ValidateFunc: validation.IntInSlice([]int{128, 256, 384, 512, 768, 1024, 1536, 2048, 3072, 4096, 6144}),
 					ExactlyOneOf: []string{"throughput_capacity", "throughput_capacity_per_ha_pair"},
 				},
 				"throughput_capacity_per_ha_pair": {
 					Type:         schema.TypeInt,
 					Computed:     true,
 					Optional:     true,
-					ValidateFunc: validation.IntInSlice([]int{128, 256, 384, 512, 768, 1024, 1536, 2048, 3072, 4096, 6144}),
 					ExactlyOneOf: []string{"throughput_capacity", "throughput_capacity_per_ha_pair"},
 				},
 				names.AttrVPCID: {
@@ -421,10 +419,11 @@ func resourceONTAPFileSystemRead(ctx context.Context, d *schema.ResourceData, me
 	d.Set("storage_capacity", filesystem.StorageCapacity)
 	d.Set(names.AttrStorageType, filesystem.StorageType)
 	d.Set(names.AttrSubnetIDs, filesystem.SubnetIds)
-	if ontapConfig.DeploymentType == awstypes.OntapDeploymentTypeSingleAz2 {
+	switch ontapConfig.DeploymentType {
+	case awstypes.OntapDeploymentTypeSingleAz2, awstypes.OntapDeploymentTypeSingleAz3:
 		d.Set("throughput_capacity", nil)
 		d.Set("throughput_capacity_per_ha_pair", ontapConfig.ThroughputCapacityPerHAPair)
-	} else {
+	default:
 		d.Set("throughput_capacity", ontapConfig.ThroughputCapacity)
 		d.Set("throughput_capacity_per_ha_pair", ontapConfig.ThroughputCapacityPerHAPair)
 	}
