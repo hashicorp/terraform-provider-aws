@@ -59,9 +59,9 @@ func sweepAccessPoints(region string) error {
 			return fmt.Errorf("error listing EFS File Systems (%s): %w", region, err)
 		}
 
-		for _, v := range page.FileSystems {
+		for i := range page.FileSystems {
 			input := &efs.DescribeAccessPointsInput{
-				FileSystemId: v.FileSystemId,
+				FileSystemId: page.FileSystems[i].FileSystemId,
 			}
 
 			pages := efs.NewDescribeAccessPointsPaginator(conn, input)
@@ -115,10 +115,10 @@ func sweepFileSystems(region string) error {
 			return fmt.Errorf("error listing EFS File Systems (%s): %w", region, err)
 		}
 
-		for _, v := range page.FileSystems {
+		for i := range page.FileSystems {
 			r := resourceFileSystem()
 			d := r.Data(nil)
-			d.SetId(aws.ToString(v.FileSystemId))
+			d.SetId(aws.ToString(page.FileSystems[i].FileSystemId))
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
@@ -156,9 +156,9 @@ func sweepMountTargets(region string) error {
 			return fmt.Errorf("error listing EFS File Systems (%s): %w", region, err)
 		}
 
-		for _, v := range page.FileSystems {
+		for i := range page.FileSystems {
 			input := &efs.DescribeMountTargetsInput{
-				FileSystemId: v.FileSystemId,
+				FileSystemId: page.FileSystems[i].FileSystemId,
 			}
 
 			pages := efs.NewDescribeMountTargetsPaginator(conn, input)
