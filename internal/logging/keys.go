@@ -28,9 +28,7 @@ func MaskSensitiveValuesByKey(ctx context.Context, keys ...string) context.Conte
 		return ctx
 	}
 
-	for _, v := range keys {
-		ctx = tflog.MaskFieldValuesWithFieldKeys(ctx, v)
-	}
+	ctx = tflog.MaskFieldValuesWithFieldKeys(ctx, keys...)
 
 	return ctx
 }
