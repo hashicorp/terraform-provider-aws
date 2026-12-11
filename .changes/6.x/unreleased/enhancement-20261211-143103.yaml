@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-11T14:31:03.618331+05:30
+custom:
+    Body: Add `monitoring` attribute
+    Impact: data-source/aws_ecs_service
+    PullRequest: "48792"
