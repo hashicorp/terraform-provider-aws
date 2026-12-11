@@ -448,9 +448,10 @@ func (r *alertResource) Create(ctx context.Context, req resource.CreateRequest, 
 		input.Tags = tags
 	}
 
-	// A new access grant can take a few minutes to let alerts assume its access profile.
+	// A new access grant can take several minutes to let alerts assume its access profile;
+	// acceptance tests have seen it take more than 5.
 	const (
-		alertPropagationTimeout         = 5 * time.Minute
+		alertPropagationTimeout         = 10 * time.Minute
 		errMsgCannotAssumeAccessProfile = "cannot assume access profile"
 	)
 	out, err := tfresource.RetryWhenIsAErrorMessageContains[*cloudwatchomni.CreateAlertOutput, *awstypes.ValidationException](ctx, alertPropagationTimeout,
