@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"iter"
 	"log"
 	"time"
 
@@ -962,4 +963,23 @@ func entityRecognizerParseARN(arnString string) (string, error) {
 	name := matches[1]
 
 	return name, nil
+}
+
+func listEntityRecognizers(ctx context.Context, conn *comprehend.Client, input *comprehend.ListEntityRecognizersInput) iter.Seq2[*types.EntityRecognizerProperties, error] {
+	return func(yield func(*types.EntityRecognizerProperties, error) bool) {
+		pages := comprehend.NewListEntityRecognizersPaginator(conn, input)
+		for pages.HasMorePages() {
+			page, err := pages.NextPage(ctx)
+			if err != nil {
+				yield(nil, fmt.Errorf("listing Comprehend Entity Recognizers: %w", err))
+				return
+			}
+
+			for i := range page.EntityRecognizerPropertiesList {
+				if !yield(&page.EntityRecognizerPropertiesList[i], nil) {
+					return
+				}
+			}
+		}
+	}
 }
