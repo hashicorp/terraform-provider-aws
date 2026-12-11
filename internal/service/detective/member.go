@@ -221,23 +221,23 @@ func findMemberByTwoPartKey(ctx context.Context, conn *detective.Client, graphAR
 		GraphArn: aws.String(graphARN),
 	}
 
-	return findMember(ctx, conn, &input, func(v awstypes.MemberDetail) bool {
+	return findMember(ctx, conn, &input, func(v *awstypes.MemberDetail) bool {
 		return aws.ToString(v.AccountId) == accountID
 	})
 }
 
-func findMember(ctx context.Context, conn *detective.Client, input *detective.ListMembersInput, filter tfslices.Predicate[awstypes.MemberDetail]) (*awstypes.MemberDetail, error) {
+func findMember(ctx context.Context, conn *detective.Client, input *detective.ListMembersInput, filter tfslices.Predicate[*awstypes.MemberDetail]) (*awstypes.MemberDetail, error) {
 	output, err := findMembers(ctx, conn, input, filter)
 
 	if err != nil {
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findMembers(ctx context.Context, conn *detective.Client, input *detective.ListMembersInput, filter tfslices.Predicate[awstypes.MemberDetail]) ([]awstypes.MemberDetail, error) {
-	var output []awstypes.MemberDetail
+func findMembers(ctx context.Context, conn *detective.Client, input *detective.ListMembersInput, filter tfslices.Predicate[*awstypes.MemberDetail]) ([]*awstypes.MemberDetail, error) {
+	var output []*awstypes.MemberDetail
 
 	pages := detective.NewListMembersPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -253,7 +253,8 @@ func findMembers(ctx context.Context, conn *detective.Client, input *detective.L
 			return nil, err
 		}
 
-		for _, v := range page.MemberDetails {
+		for i := range page.MemberDetails {
+			v := &page.MemberDetails[i]
 			if filter(v) {
 				output = append(output, v)
 			}

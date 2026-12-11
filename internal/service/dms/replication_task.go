@@ -373,11 +373,11 @@ func findReplicationTask(ctx context.Context, conn *dms.Client, input *dms.Descr
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findReplicationTasks(ctx context.Context, conn *dms.Client, input *dms.DescribeReplicationTasksInput) ([]awstypes.ReplicationTask, error) {
-	var output []awstypes.ReplicationTask
+func findReplicationTasks(ctx context.Context, conn *dms.Client, input *dms.DescribeReplicationTasksInput) ([]*awstypes.ReplicationTask, error) {
+	var output []*awstypes.ReplicationTask
 
 	pages := dms.NewDescribeReplicationTasksPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -393,7 +393,9 @@ func findReplicationTasks(ctx context.Context, conn *dms.Client, input *dms.Desc
 			return nil, err
 		}
 
-		output = append(output, page.ReplicationTasks...)
+		for i := range page.ReplicationTasks {
+			output = append(output, &page.ReplicationTasks[i])
+		}
 	}
 
 	return output, nil

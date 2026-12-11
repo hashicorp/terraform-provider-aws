@@ -10,7 +10,6 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"reflect"
 	"slices"
 	"strings"
 	"time"
@@ -559,15 +558,16 @@ func clusterStateRefreshFunc(conn *dax.Client, clusterID, givenState string, pen
 			return nil, "", fmt.Errorf("Error: no DAX clusters found for id (%s)", clusterID)
 		}
 
-		var c awstypes.Cluster
-		for _, cluster := range resp.Clusters {
+		var c *awstypes.Cluster
+		for i := range resp.Clusters {
+			cluster := &resp.Clusters[i]
 			if aws.ToString(cluster.ClusterName) == clusterID {
 				log.Printf("[DEBUG] Found matching DAX cluster: %s", *cluster.ClusterName)
 				c = cluster
 			}
 		}
 
-		if reflect.ValueOf(c).IsZero() {
+		if c == nil {
 			return nil, "", fmt.Errorf("Error: no matching DAX cluster for id (%s)", clusterID)
 		}
 

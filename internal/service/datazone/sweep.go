@@ -93,8 +93,8 @@ func sweepEnvironments(ctx context.Context, client *conns.AWSClient) ([]sweep.Sw
 							return nil, err
 						}
 
-						for _, v := range page.Items {
-							id := aws.ToString(v.Id)
+						for i := range page.Items {
+							id := aws.ToString(page.Items[i].Id)
 
 							log.Printf("[INFO] Skipping Data Zone Environment: %s", id)
 							// sweepResources = append(sweepResources, framework.NewSweepResource(newEnvironmentResource, client,

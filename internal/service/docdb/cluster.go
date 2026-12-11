@@ -1124,11 +1124,11 @@ func findDBCluster(ctx context.Context, conn *docdb.Client, input *docdb.Describ
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findDBClusters(ctx context.Context, conn *docdb.Client, input *docdb.DescribeDBClustersInput, filter tfslices.Predicate[*awstypes.DBCluster]) ([]awstypes.DBCluster, error) {
-	var output []awstypes.DBCluster
+func findDBClusters(ctx context.Context, conn *docdb.Client, input *docdb.DescribeDBClustersInput, filter tfslices.Predicate[*awstypes.DBCluster]) ([]*awstypes.DBCluster, error) {
+	var output []*awstypes.DBCluster
 
 	pages := docdb.NewDescribeDBClustersPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -1144,8 +1144,9 @@ func findDBClusters(ctx context.Context, conn *docdb.Client, input *docdb.Descri
 			return nil, err
 		}
 
-		for _, v := range page.DBClusters {
-			if !inttypes.IsZero(&v) && filter(&v) {
+		for i := range page.DBClusters {
+			v := &page.DBClusters[i]
+			if !inttypes.IsZero(v) && filter(v) {
 				output = append(output, v)
 			}
 		}

@@ -960,7 +960,8 @@ func expandSchedules(tfList []any) []awstypes.Schedule {
 func flattenSchedules(apiObjects []awstypes.Schedule) []any {
 	tfList := make([]any, len(apiObjects))
 
-	for i, apiObject := range apiObjects {
+	for i := range apiObjects {
+		apiObject := &apiObjects[i]
 		tfMap := make(map[string]any)
 		tfMap["archive_rule"] = flattenArchiveRule(apiObject.ArchiveRule)
 		tfMap["copy_tags"] = aws.ToBool(apiObject.CopyTags)

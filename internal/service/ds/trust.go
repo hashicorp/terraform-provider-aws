@@ -421,11 +421,11 @@ func findTrust(ctx context.Context, conn *directoryservice.Client, input *direct
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findTrusts(ctx context.Context, conn *directoryservice.Client, input *directoryservice.DescribeTrustsInput, filter tfslices.Predicate[*awstypes.Trust]) ([]awstypes.Trust, error) {
-	var output []awstypes.Trust
+func findTrusts(ctx context.Context, conn *directoryservice.Client, input *directoryservice.DescribeTrustsInput, filter tfslices.Predicate[*awstypes.Trust]) ([]*awstypes.Trust, error) {
+	var output []*awstypes.Trust
 
 	pages := directoryservice.NewDescribeTrustsPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -441,8 +441,9 @@ func findTrusts(ctx context.Context, conn *directoryservice.Client, input *direc
 			return nil, err
 		}
 
-		for _, v := range page.Trusts {
-			if filter(&v) {
+		for i := range page.Trusts {
+			v := &page.Trusts[i]
+			if filter(v) {
 				output = append(output, v)
 			}
 		}
