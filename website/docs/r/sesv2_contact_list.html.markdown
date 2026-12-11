@@ -86,3 +86,22 @@ Using `terraform import`, import SESv2 (Simple Email V2) Contact List using the 
 ```console
 % terraform import aws_sesv2_contact_list.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetContactList`
+- `ses:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ses:CreateContactList`
+- `ses:DeleteContactList`
+- `ses:GetContactList`
+- `ses:ListTagsForResource`
+- `ses:TagResource`
+- `ses:UntagResource`
+- `ses:UpdateContactList`

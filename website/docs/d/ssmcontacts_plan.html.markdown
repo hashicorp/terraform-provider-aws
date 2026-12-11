@@ -32,3 +32,11 @@ This data source supports the following arguments:
 This data source exports the following attributes in addition to the arguments above:
 
 * `stage` - List of stages. A contact has an engagement plan with stages that contact specified contact channels. An escalation plan uses stages that contact specified contacts.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ssm-contacts:GetContact`

@@ -117,3 +117,19 @@ Using `terraform import`, import SSO Admin Permissions Boundary Attachments usin
 ```console
 % terraform import aws_ssoadmin_permissions_boundary_attachment.example arn:aws:sso:::permissionSet/ssoins-2938j0x8920sbj72/ps-80383020jr9302rk,arn:aws:sso:::instance/ssoins-2938j0x8920sbj72
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sso:GetPermissionsBoundaryForPermissionSet`
+
+### Write (`apply`)
+
+- `sso:DeletePermissionsBoundaryFromPermissionSet`
+- `sso:DescribePermissionSetProvisioningStatus`
+- `sso:GetPermissionsBoundaryForPermissionSet`
+- `sso:ProvisionPermissionSet`
+- `sso:PutPermissionsBoundaryToPermissionSet`

@@ -71,3 +71,20 @@ Using `terraform import`, import `aws_servicequotas_service_quota` using the ser
 ```console
 % terraform import aws_servicequotas_service_quota.example vpc/L-F678F1CE
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicequotas:GetAWSDefaultServiceQuota`
+- `servicequotas:GetRequestedServiceQuotaChange`
+- `servicequotas:GetServiceQuota`
+
+### Write (`apply`)
+
+- `servicequotas:GetAWSDefaultServiceQuota`
+- `servicequotas:GetRequestedServiceQuotaChange`
+- `servicequotas:GetServiceQuota`
+- `servicequotas:RequestServiceQuotaIncrease`

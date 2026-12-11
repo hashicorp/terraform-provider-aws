@@ -102,3 +102,21 @@ Using `terraform import`, import Shield proactive engagement using the AWS accou
 ```console
 % terraform import aws_shield_proactive_engagement.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `shield:DescribeEmergencyContactSettings`
+- `shield:DescribeSubscription`
+
+### Write (`apply`)
+
+- `shield:AssociateProactiveEngagementDetails`
+- `shield:DescribeEmergencyContactSettings`
+- `shield:DescribeSubscription`
+- `shield:DisableProactiveEngagement`
+- `shield:EnableProactiveEngagement`
+- `shield:UpdateEmergencyContactSettings`

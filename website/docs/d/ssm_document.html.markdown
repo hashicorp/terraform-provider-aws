@@ -50,3 +50,11 @@ This data source exports the following attributes in addition to the arguments a
 * `arn` - ARN of the document. If the document is an AWS managed document, this value will be set to the name of the document instead.
 * `content` - The content for the SSM document in JSON or YAML format.
 * `document_type` - The type of the document.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ssm:GetDocument`

@@ -51,3 +51,22 @@ Using `terraform import`, import Service Discovery HTTP Namespace using the name
 ```console
 % terraform import aws_service_discovery_http_namespace.example ns-1234567890
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicediscovery:GetNamespace`
+- `servicediscovery:ListTagsForResource`
+
+### Write (`apply`)
+
+- `servicediscovery:CreateHttpNamespace`
+- `servicediscovery:DeleteNamespace`
+- `servicediscovery:GetNamespace`
+- `servicediscovery:GetOperation`
+- `servicediscovery:ListTagsForResource`
+- `servicediscovery:TagResource`
+- `servicediscovery:UntagResource`

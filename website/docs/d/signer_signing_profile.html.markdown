@@ -41,3 +41,11 @@ This data source exports the following attributes in addition to the arguments a
 * `tags` - List of tags associated with the signing profile.
 * `version` - Current version of the signing profile.
 * `version_arn` - Signing profile ARN, including the profile version.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `signer:GetSigningProfile`

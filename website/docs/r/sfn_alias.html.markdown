@@ -105,3 +105,18 @@ Using `terraform import`, import SFN (Step Functions) Alias using the `arn`. For
 ```console
 % terraform import aws_sfn_alias.foo arn:aws:states:us-east-1:123456789098:stateMachine:myStateMachine:foo
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `states:DescribeStateMachineAlias`
+
+### Write (`apply`)
+
+- `states:CreateStateMachineAlias`
+- `states:DeleteStateMachineAlias`
+- `states:DescribeStateMachineAlias`
+- `states:UpdateStateMachineAlias`

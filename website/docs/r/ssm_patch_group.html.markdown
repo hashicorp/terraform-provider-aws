@@ -82,3 +82,17 @@ Using `terraform import`, import an SSM Patch Group using the `patch_group` and 
 ```console
 % terraform import aws_ssm_patch_group.example patch-group-name,pb-1234567890abcdef0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm:DescribePatchGroups`
+
+### Write (`apply`)
+
+- `ssm:DeregisterPatchBaselineForPatchGroup`
+- `ssm:DescribePatchGroups`
+- `ssm:RegisterPatchBaselineForPatchGroup`

@@ -110,3 +110,19 @@ Using `terraform import`, import `aws_servicecatalog_constraint` using the const
 ```console
 % terraform import aws_servicecatalog_constraint.example cons-nmdkb6cgxfcrs
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicecatalog:DescribeConstraint`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `servicecatalog:CreateConstraint`
+- `servicecatalog:DeleteConstraint`
+- `servicecatalog:DescribeConstraint`
+- `servicecatalog:UpdateConstraint`

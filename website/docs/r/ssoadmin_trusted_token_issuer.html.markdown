@@ -107,3 +107,22 @@ Using `terraform import`, import SSO Admin Trusted Token Issuer using the `id`. 
 ```console
 % terraform import aws_ssoadmin_trusted_token_issuer.example arn:aws:sso::123456789012:trustedTokenIssuer/ssoins-lu1ye3gew4mbc7ju/tti-2657c556-9707-11ee-b9d1-0242ac120002
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sso:DescribeTrustedTokenIssuer`
+- `sso:ListTagsForResource`
+
+### Write (`apply`)
+
+- `sso:CreateTrustedTokenIssuer`
+- `sso:DeleteTrustedTokenIssuer`
+- `sso:DescribeTrustedTokenIssuer`
+- `sso:ListTagsForResource`
+- `sso:TagResource`
+- `sso:UntagResource`
+- `sso:UpdateTrustedTokenIssuer`

@@ -148,3 +148,24 @@ Using `terraform import`, import an Incident Manager replication. For example:
 ```console
 % terraform import aws_ssmincidents_replication_set.replicationSetName import
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm-incidents:GetReplicationSet`
+- `ssm-incidents:ListReplicationSets`
+- `ssm-incidents:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ssm-incidents:CreateReplicationSet`
+- `ssm-incidents:DeleteReplicationSet`
+- `ssm-incidents:GetReplicationSet`
+- `ssm-incidents:ListReplicationSets`
+- `ssm-incidents:ListTagsForResource`
+- `ssm-incidents:TagResource`
+- `ssm-incidents:UntagResource`
+- `ssm-incidents:UpdateReplicationSet`

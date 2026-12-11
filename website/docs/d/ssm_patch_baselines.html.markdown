@@ -59,3 +59,11 @@ This data source exports the following attributes in addition to the arguments a
 * `baseline_name` - Name of the patch baseline.
 * `default_baseline` - Indicates whether this is the default baseline. AWS Systems Manager supports creating multiple default patch baselines. For example, you can create a default patch baseline for each operating system.
 * `operating_system` - Operating system the patch baseline applies to.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ssm:DescribePatchBaselines`

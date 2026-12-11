@@ -63,3 +63,17 @@ Using `terraform import`, import SSO Admin Application Access Scope using the `i
 ```console
 % terraform import aws_ssoadmin_application_access_scope.example arn:aws:sso::123456789012:application/ssoins-123456789012/apl-123456789012,sso:account:access
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sso:GetApplicationAccessScope`
+
+### Write (`apply`)
+
+- `sso:DeleteApplicationAccessScope`
+- `sso:GetApplicationAccessScope`
+- `sso:PutApplicationAccessScope`

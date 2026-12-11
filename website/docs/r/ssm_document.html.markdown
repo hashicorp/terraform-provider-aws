@@ -188,3 +188,29 @@ resource "aws_ssm_document" "test" {
   }
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm:DescribeDocument`
+- `ssm:DescribeDocumentPermission`
+- `ssm:GetDocument`
+- `ssm:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `ssm:AddTagsToResource`
+- `ssm:CreateDocument`
+- `ssm:DeleteDocument`
+- `ssm:DescribeDocument`
+- `ssm:DescribeDocumentPermission`
+- `ssm:GetDocument`
+- `ssm:ListTagsForResource`
+- `ssm:ModifyDocumentPermission`
+- `ssm:RemoveTagsFromResource`
+- `ssm:UpdateDocument`
+- `ssm:UpdateDocumentDefaultVersion`

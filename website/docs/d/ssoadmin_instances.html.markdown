@@ -37,3 +37,11 @@ This data source exports the following attributes in addition to the arguments a
 * `arns` - Set of ARNs of the SSO Instances.
 * `id` - AWS Region.
 * `identity_store_ids` - Set of identifiers of the identity stores connected to the SSO Instances.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `sso:ListInstances`

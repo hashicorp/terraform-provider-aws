@@ -128,3 +128,34 @@ Using `terraform import`, import SSO Admin Application using the `id`. For examp
 ```console
 % terraform import aws_ssoadmin_application.example arn:aws:sso::123456789012:application/id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sso:DescribeApplication`
+- `sso:GetApplicationInstance`
+- `sso:GetManagedApplicationInstance`
+- `sso:ListTagsForResource`
+
+### Write (`apply`)
+
+- `sso:CreateApplication`
+- `sso:CreateApplicationInstance`
+- `sso:CreateManagedApplicationInstance`
+- `sso:DeleteApplication`
+- `sso:DeleteApplicationInstance`
+- `sso:DeleteManagedApplicationInstance`
+- `sso:DescribeApplication`
+- `sso:GetApplicationInstance`
+- `sso:GetManagedApplicationInstance`
+- `sso:ListTagsForResource`
+- `sso:PutApplicationAssignmentConfiguration`
+- `sso:TagResource`
+- `sso:UntagResource`
+- `sso:UpdateApplication`
+- `sso:UpdateApplicationInstanceDisplayData`
+- `sso:UpdateApplicationInstanceStatus`
+- `sso:UpdateManagedApplicationInstanceStatus`

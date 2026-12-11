@@ -28,3 +28,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `arn` - SES receipt rule set ARN.
 * `rule_set_name` - Name of the rule set
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ses:DescribeActiveReceiptRuleSet`

@@ -35,3 +35,17 @@ This resource exports no additional attributes.
 ## Import
 
 You cannot import the SMS preferences.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sns:GetSMSAttributes`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sns:GetSMSAttributes`
+- `sns:SetSMSAttributes`

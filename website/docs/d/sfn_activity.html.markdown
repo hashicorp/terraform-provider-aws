@@ -32,3 +32,12 @@ This data source exports the following attributes in addition to the arguments a
 
 * `id` - ARN that identifies the activity.
 * `creation_date` - Date the activity was created.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `states:DescribeActivity`
+- `states:ListActivities`

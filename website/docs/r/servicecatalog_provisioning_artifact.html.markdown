@@ -82,3 +82,18 @@ Using `terraform import`, import `aws_servicecatalog_provisioning_artifact` usin
 ```console
 % terraform import aws_servicecatalog_provisioning_artifact.example pa-ij2b6lusy6dec:prod-el3an0rma3
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicecatalog:DescribeProvisioningArtifact`
+
+### Write (`apply`)
+
+- `servicecatalog:CreateProvisioningArtifact`
+- `servicecatalog:DeleteProvisioningArtifact`
+- `servicecatalog:DescribeProvisioningArtifact`
+- `servicecatalog:UpdateProvisioningArtifact`

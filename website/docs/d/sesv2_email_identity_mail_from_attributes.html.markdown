@@ -37,3 +37,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `behavior_on_mx_failure` - Action to take if the required MX record isn't found when you send an email. Valid values: `USE_DEFAULT_VALUE`, `REJECT_MESSAGE`.
 * `mail_from_domain` - Custom MAIL FROM domain that you want the verified identity to use.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ses:GetEmailIdentity`

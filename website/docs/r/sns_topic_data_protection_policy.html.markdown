@@ -93,3 +93,16 @@ Using `terraform import`, import SNS Data Protection Topic Policy using the topi
 ```console
 % terraform import aws_sns_topic_data_protection_policy.example arn:aws:sns:us-west-2:123456789012:example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sns:GetDataProtectionPolicy`
+
+### Write (`apply`)
+
+- `sns:GetDataProtectionPolicy`
+- `sns:PutDataProtectionPolicy`

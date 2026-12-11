@@ -87,3 +87,18 @@ Using `terraform import`, import Service Quotas Auto Management using the region
 ```console
 % terraform import aws_servicequotas_auto_management.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicequotas:GetAutoManagementConfiguration`
+
+### Write (`apply`)
+
+- `servicequotas:GetAutoManagementConfiguration`
+- `servicequotas:StartAutoManagement`
+- `servicequotas:StopAutoManagement`
+- `servicequotas:UpdateAutoManagement`

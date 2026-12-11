@@ -64,3 +64,17 @@ Using `terraform import`, import `aws_servicecatalog_principal_portfolio_associa
 ```console
 % terraform import aws_servicecatalog_principal_portfolio_association.example en,arn:aws:iam::123456789012:user/Eleanor,port-68656c6c6f,IAM
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicecatalog:ListPrincipalsForPortfolio`
+
+### Write (`apply`)
+
+- `servicecatalog:AssociatePrincipalWithPortfolio`
+- `servicecatalog:DisassociatePrincipalFromPortfolio`
+- `servicecatalog:ListPrincipalsForPortfolio`

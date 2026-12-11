@@ -69,3 +69,26 @@ Using `terraform import`, import SSO Permission Sets using the `arn` and `instan
 ```console
 % terraform import aws_ssoadmin_permission_set.example arn:aws:sso:::permissionSet/ssoins-2938j0x8920sbj72/ps-80383020jr9302rk,arn:aws:sso:::instance/ssoins-2938j0x8920sbj72
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sso:DescribePermissionSet`
+- `sso:GetPermissionSet`
+- `sso:ListTagsForResource`
+
+### Write (`apply`)
+
+- `sso:CreatePermissionSet`
+- `sso:DeletePermissionSet`
+- `sso:DescribePermissionSet`
+- `sso:DescribePermissionSetProvisioningStatus`
+- `sso:GetPermissionSet`
+- `sso:ListTagsForResource`
+- `sso:ProvisionPermissionSet`
+- `sso:TagResource`
+- `sso:UntagResource`
+- `sso:UpdatePermissionSet`

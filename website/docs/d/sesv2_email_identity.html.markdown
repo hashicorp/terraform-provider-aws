@@ -46,3 +46,12 @@ This data source exports the following attributes in addition to the arguments a
 * `tags` - Key-value mapping of resource tags.
 * `verification_status` - Verification status of the identity. The status can be one of the following: `PENDING`, `SUCCESS`, `FAILED`, `TEMPORARY_FAILURE`, and `NOT_STARTED`.
 * `verified_for_sending_status` - Whether or not the identity is verified.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ses:GetEmailIdentity`
+- `ses:ListTagsForResource`

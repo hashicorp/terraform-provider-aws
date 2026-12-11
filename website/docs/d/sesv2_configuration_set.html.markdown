@@ -52,3 +52,12 @@ This data source exports the following attributes in addition to the arguments a
         * `engagement_metrics` - Status of your VDM engagement metrics collection.
     * `guardian_options` - Additional settings for your VDM configuration as applicable to the Guardian.
         * `optimized_shared_delivery` - Status of your VDM optimized shared delivery.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ses:GetConfigurationSet`
+- `ses:ListTagsForResource`

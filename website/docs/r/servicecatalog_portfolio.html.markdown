@@ -62,3 +62,18 @@ Using `terraform import`, import Service Catalog Portfolios using the Service Ca
 ```console
 % terraform import aws_servicecatalog_portfolio.testfolio port-12344321
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicecatalog:DescribePortfolio`
+
+### Write (`apply`)
+
+- `servicecatalog:CreatePortfolio`
+- `servicecatalog:DeletePortfolio`
+- `servicecatalog:DescribePortfolio`
+- `servicecatalog:UpdatePortfolio`

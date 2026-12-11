@@ -60,3 +60,21 @@ Using `terraform import`, import an SESv2 Tenant using the `tenant_name`. For ex
 ```console
 % terraform import aws_sesv2_tenant.example example-tenant
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetTenant`
+- `ses:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ses:CreateTenant`
+- `ses:DeleteTenant`
+- `ses:GetTenant`
+- `ses:ListTagsForResource`
+- `ses:TagResource`
+- `ses:UntagResource`

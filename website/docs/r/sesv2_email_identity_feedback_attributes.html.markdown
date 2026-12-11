@@ -53,3 +53,16 @@ Using `terraform import`, import SESv2 (Simple Email V2) Email Identity Feedback
 ```console
 % terraform import aws_sesv2_email_identity_feedback_attributes.example example.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetEmailIdentity`
+
+### Write (`apply`)
+
+- `ses:GetEmailIdentity`
+- `ses:PutEmailIdentityFeedbackAttributes`

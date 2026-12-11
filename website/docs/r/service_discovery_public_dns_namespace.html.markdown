@@ -53,3 +53,23 @@ Using `terraform import`, import Service Discovery Public DNS Namespace using th
 ```console
 % terraform import aws_service_discovery_public_dns_namespace.example 0123456789
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicediscovery:GetNamespace`
+- `servicediscovery:ListTagsForResource`
+
+### Write (`apply`)
+
+- `servicediscovery:CreatePublicDnsNamespace`
+- `servicediscovery:DeleteNamespace`
+- `servicediscovery:GetNamespace`
+- `servicediscovery:GetOperation`
+- `servicediscovery:ListTagsForResource`
+- `servicediscovery:TagResource`
+- `servicediscovery:UntagResource`
+- `servicediscovery:UpdatePublicDnsNamespace`

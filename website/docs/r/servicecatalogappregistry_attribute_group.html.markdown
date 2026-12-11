@@ -62,3 +62,22 @@ Using `terraform import`, import Service Catalog AppRegistry Attribute Group usi
 ```console
 % terraform import aws_servicecatalogappregistry_attribute_group.example 1234567890abcfedhijk09876s
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicecatalog:GetAttributeGroup`
+- `servicecatalog:ListTagsForResource`
+
+### Write (`apply`)
+
+- `servicecatalog:CreateAttributeGroup`
+- `servicecatalog:DeleteAttributeGroup`
+- `servicecatalog:GetAttributeGroup`
+- `servicecatalog:ListTagsForResource`
+- `servicecatalog:TagResource`
+- `servicecatalog:UntagResource`
+- `servicecatalog:UpdateAttributeGroup`

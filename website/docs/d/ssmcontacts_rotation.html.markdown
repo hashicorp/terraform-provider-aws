@@ -37,3 +37,12 @@ This data source exports the following attributes in addition to the arguments a
 * `recurrence` - Information about when an on-call rotation is in effect and how long the rotation period lasts.
 * `start_time` - The date and time, in RFC 3339 format, that the rotation goes into effect.
 * `tags` - A map of tags to assign to the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ssm-contacts:GetRotation`
+- `ssm-contacts:ListTagsForResource`

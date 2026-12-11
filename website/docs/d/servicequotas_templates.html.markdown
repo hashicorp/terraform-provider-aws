@@ -43,3 +43,11 @@ This data source exports the following attributes in addition to the arguments a
 * `service_name` - Service name.
 * `unit` - Unit of measurement.
 * `value` - The new, increased value for the quota.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `servicequotas:ListServiceQuotaIncreaseRequestsInTemplate`

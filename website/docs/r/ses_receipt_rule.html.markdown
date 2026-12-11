@@ -129,3 +129,20 @@ Using `terraform import`, import SES receipt rules using the ruleset name and ru
 ```console
 % terraform import aws_ses_receipt_rule.my_rule my_rule_set:my_rule
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:DescribeReceiptRule`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `ses:CreateReceiptRule`
+- `ses:DeleteReceiptRule`
+- `ses:DescribeReceiptRule`
+- `ses:SetReceiptRulePosition`
+- `ses:UpdateReceiptRule`

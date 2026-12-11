@@ -48,3 +48,18 @@ This resource exports no additional attributes.
 * `create` - (Default `30m`)
 * `update` - (Default `30m`)
 * `delete` - (Default `30m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `shield:DescribeProtection`
+
+### Write (`apply`)
+
+- `shield:DescribeProtection`
+- `shield:DisableApplicationLayerAutomaticResponse`
+- `shield:EnableApplicationLayerAutomaticResponse`
+- `shield:UpdateApplicationLayerAutomaticResponse`

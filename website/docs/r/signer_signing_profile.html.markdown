@@ -96,3 +96,21 @@ Using `terraform import`, import Signer signing profiles using the `name`. For e
 ```console
 % terraform import aws_signer_signing_profile.test_signer_signing_profile test_sp_DdW3Mk1foYL88fajut4mTVFGpuwfd4ACO6ANL0D1uIj7lrn8adK
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `signer:GetSigningProfile`
+- `signer:ListTagsForResource`
+
+### Write (`apply`)
+
+- `signer:CancelSigningProfile`
+- `signer:GetSigningProfile`
+- `signer:ListTagsForResource`
+- `signer:PutSigningProfile`
+- `signer:TagResource`
+- `signer:UntagResource`

@@ -94,3 +94,16 @@ Using `terraform import`, import MAIL FROM domain using the `domain` attribute. 
 ```console
 % terraform import aws_ses_domain_mail_from.example example.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetIdentityMailFromDomainAttributes`
+
+### Write (`apply`)
+
+- `ses:GetIdentityMailFromDomainAttributes`
+- `ses:SetIdentityMailFromDomain`

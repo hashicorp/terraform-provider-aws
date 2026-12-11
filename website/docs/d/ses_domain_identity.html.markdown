@@ -31,3 +31,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `arn` - ARN of the domain identity.
 * `verification_token` - Code which when added to the domain as a TXT record will signal to SES that the owner of the domain has authorized SES to act on their behalf.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ses:GetIdentityVerificationAttributes`

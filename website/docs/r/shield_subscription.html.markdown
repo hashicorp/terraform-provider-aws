@@ -53,3 +53,17 @@ Using `terraform import`, import Shield Subscription using the `id`. For example
 ```console
 % terraform import aws_shield_subscription.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `shield:DescribeSubscription`
+
+### Write (`apply`)
+
+- `shield:CreateSubscription`
+- `shield:DescribeSubscription`
+- `shield:UpdateSubscription`

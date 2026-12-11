@@ -244,3 +244,28 @@ Using `terraform import`, import State Machines using the `arn`. For example:
 ```console
 % terraform import aws_sfn_state_machine.foo arn:aws:states:eu-west-1:123456789098:stateMachine:bar
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `states:DescribeStateMachine`
+- `states:ListStateMachineVersions`
+- `states:ListTagsForResource`
+- `states:ValidateStateMachineDefinition`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `states:CreateStateMachine`
+- `states:DeleteStateMachine`
+- `states:DescribeStateMachine`
+- `states:ListStateMachineVersions`
+- `states:ListTagsForResource`
+- `states:PublishStateMachineVersion`
+- `states:TagResource`
+- `states:UntagResource`
+- `states:UpdateStateMachine`
+- `states:ValidateStateMachineDefinition`
