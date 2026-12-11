@@ -222,9 +222,10 @@ func findFrameworkShareByID(ctx context.Context, conn *auditmanager.Client, id s
 			return nil, err
 		}
 
-		for _, v := range page.AssessmentFrameworkShareRequests {
+		for i := range page.AssessmentFrameworkShareRequests {
+			v := &page.AssessmentFrameworkShareRequests[i]
 			if id == aws.ToString(v.Id) {
-				return &v, nil
+				return v, nil
 			}
 		}
 	}

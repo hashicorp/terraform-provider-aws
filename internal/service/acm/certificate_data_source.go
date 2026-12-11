@@ -128,14 +128,14 @@ func dataSourceCertificateRead(ctx context.Context, d *schema.ResourceData, meta
 		timeout = 1 * time.Minute
 	)
 	tagsToMatch := keyValueTags(ctx, getTagsIn(ctx))
-	certificateSummaries, err := tfresource.RetryWhenNotFound(ctx, timeout, func(ctx context.Context) ([]awstypes.CertificateSummary, error) {
+	certificateSummaries, err := tfresource.RetryWhenNotFound(ctx, timeout, func(ctx context.Context) ([]*awstypes.CertificateSummary, error) {
 		output, err := findCertificates(ctx, conn, &input, f)
 		if err != nil {
 			return nil, err
 		}
 
 		if len(output) > 0 && len(tagsToMatch) > 0 {
-			matches := make([]awstypes.CertificateSummary, 0, len(output))
+			matches := make([]*awstypes.CertificateSummary, 0, len(output))
 			for _, certificate := range output {
 				arn := aws.ToString(certificate.CertificateArn)
 				tags, err := listTags(ctx, conn, arn)
@@ -244,8 +244,8 @@ func mostRecentCertificate(i, j *awstypes.CertificateDetail) (*awstypes.Certific
 	return j, nil
 }
 
-func findCertificates(ctx context.Context, conn *acm.Client, input *acm.ListCertificatesInput, filter tfslices.Predicate[*awstypes.CertificateSummary]) ([]awstypes.CertificateSummary, error) {
-	var output []awstypes.CertificateSummary
+func findCertificates(ctx context.Context, conn *acm.Client, input *acm.ListCertificatesInput, filter tfslices.Predicate[*awstypes.CertificateSummary]) ([]*awstypes.CertificateSummary, error) {
+	var output []*awstypes.CertificateSummary
 
 	pages := acm.NewListCertificatesPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -255,9 +255,11 @@ func findCertificates(ctx context.Context, conn *acm.Client, input *acm.ListCert
 			return nil, err
 		}
 
-		for _, v := range page.CertificateSummaryList {
-			if filter(&v) {
-				output = append(output, v)
+		for i := range page.CertificateSummaryList {
+			certificateSummary := &page.CertificateSummaryList[i]
+
+			if filter(certificateSummary) {
+				output = append(output, certificateSummary)
 			}
 		}
 	}

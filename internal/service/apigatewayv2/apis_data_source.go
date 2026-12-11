@@ -62,7 +62,8 @@ func dataSourceAPIsRead(ctx context.Context, d *schema.ResourceData, meta any) d
 
 	var ids []*string
 
-	for _, api := range apis {
+	for i := range apis {
+		api := &apis[i]
 		if v, ok := d.GetOk(names.AttrName); ok && v.(string) != aws.ToString(api.Name) {
 			continue
 		}

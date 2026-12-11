@@ -25,20 +25,16 @@ func sweepInstanceProfile(ctx context.Context, client *conns.AWSClient) ([]sweep
 	var sweepResources []sweep.Sweepable
 	r := resourceFlow()
 
-	pages := appflow.NewListFlowsPaginator(conn, &appflow.ListFlowsInput{})
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
+	for flow, err := range listFlows(ctx, conn, &appflow.ListFlowsInput{}) {
 		if err != nil {
 			return nil, err
 		}
 
-		for _, flow := range page.Flows {
-			d := r.Data(nil)
-			d.SetId(aws.ToString(flow.FlowArn))
-			d.Set(names.AttrName, flow.FlowName)
+		d := r.Data(nil)
+		d.SetId(aws.ToString(flow.FlowArn))
+		d.Set(names.AttrName, flow.FlowName)
 
-			sweepResources = append(sweepResources, sdk.NewSweepResource(r, d, client))
-		}
+		sweepResources = append(sweepResources, sdk.NewSweepResource(r, d, client))
 	}
 
 	return sweepResources, nil
