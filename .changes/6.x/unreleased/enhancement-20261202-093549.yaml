@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-02T09:35:49.376156+11:00
+custom:
+    Body: Add `RETENTION_POLICY` as a valid value for `policy_type`
+    Impact: resource/aws_cloudwatch_log_account_policy
+    PullRequest: "50873"
