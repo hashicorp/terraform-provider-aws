@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-10T23:18:04.127116807Z
+custom:
+    Body: Add `proxy_config.sftp_mode` to support SFTP PROXY protocol v2
+    Impact: resource/aws_transfer_server
+    PullRequest: "50313"
