@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-11-26T15:05:48.286563-07:00
+custom:
+    Body: Normalize and validate wlm_json_configuration to prevent perpetual differences.
+    Impact: resource/aws_redshift_parameter_group
