@@ -65,3 +65,22 @@ Using `terraform import`, import `aws_location_route_calculator` using the route
 ```console
 % terraform import aws_location_route_calculator.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `geo:DescribeRouteCalculator`
+- `geo:ListTagsForResource`
+
+### Write (`apply`)
+
+- `geo:CreateRouteCalculator`
+- `geo:DeleteRouteCalculator`
+- `geo:DescribeRouteCalculator`
+- `geo:ListTagsForResource`
+- `geo:TagResource`
+- `geo:UntagResource`
+- `geo:UpdateRouteCalculator`

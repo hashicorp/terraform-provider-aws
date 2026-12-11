@@ -361,3 +361,19 @@ Using `terraform import`, import `aws_networkmanager_core_network_policy_attachm
 ```console
 % terraform import aws_networkmanager_core_network_policy_attachment.example core-network-0d47f6t230mz46dy4
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetCoreNetwork`
+- `networkmanager:GetCoreNetworkPolicy`
+
+### Write (`apply`)
+
+- `networkmanager:ExecuteCoreNetworkChangeSet`
+- `networkmanager:GetCoreNetwork`
+- `networkmanager:GetCoreNetworkPolicy`
+- `networkmanager:PutCoreNetworkPolicy`

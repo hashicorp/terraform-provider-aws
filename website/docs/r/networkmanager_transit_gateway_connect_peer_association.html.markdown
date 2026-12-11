@@ -59,3 +59,17 @@ Using `terraform import`, import `aws_networkmanager_transit_gateway_connect_pee
 ```console
 % terraform import aws_networkmanager_transit_gateway_connect_peer_association.example global-network-0d47f6t230mz46dy4,arn:aws:ec2:us-west-2:123456789012:transit-gateway-connect-peer/tgw-connect-peer-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetTransitGatewayConnectPeerAssociations`
+
+### Write (`apply`)
+
+- `networkmanager:AssociateTransitGatewayConnectPeer`
+- `networkmanager:DisassociateTransitGatewayConnectPeer`
+- `networkmanager:GetTransitGatewayConnectPeerAssociations`

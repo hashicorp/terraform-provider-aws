@@ -94,3 +94,21 @@ Using `terraform import`, import Delivery Destinations using `name`. For example
 ```console
 % terraform import aws_cloudwatch_log_delivery_destination.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:GetDeliveryDestination`
+- `logs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `logs:DeleteDeliveryDestination`
+- `logs:GetDeliveryDestination`
+- `logs:ListTagsForResource`
+- `logs:PutDeliveryDestination`
+- `logs:TagResource`
+- `logs:UntagResource`

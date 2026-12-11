@@ -112,3 +112,17 @@ Using `terraform import`, import Data Protection Policies using `log_group_name`
 ```console
 % terraform import aws_cloudwatch_log_data_protection_policy.example my-log-group
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:GetDataProtectionPolicy`
+
+### Write (`apply`)
+
+- `logs:DeleteDataProtectionPolicy`
+- `logs:GetDataProtectionPolicy`
+- `logs:PutDataProtectionPolicy`

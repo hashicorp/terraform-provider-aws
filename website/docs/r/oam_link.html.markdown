@@ -145,3 +145,28 @@ Using `terraform import`, import CloudWatch Observability Access Manager Link us
 ```console
 % terraform import aws_oam_link.example arn:aws:oam:us-west-2:123456789012:link/link-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `oam:GetLink`
+- `oam:ListTagsForResource`
+
+### Write (`apply`)
+
+- `application-signals:Link`
+- `applicationinsights:Link`
+- `cloudwatch:Link`
+- `internetmonitor:Link`
+- `logs:Link`
+- `oam:CreateLink`
+- `oam:DeleteLink`
+- `oam:GetLink`
+- `oam:ListTagsForResource`
+- `oam:TagResource`
+- `oam:UntagResource`
+- `oam:UpdateLink`
+- `xray:Link`

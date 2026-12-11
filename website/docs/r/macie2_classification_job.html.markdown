@@ -266,3 +266,21 @@ Using `terraform import`, import `aws_macie2_classification_job` using the ID. F
 ```console
 % terraform import aws_macie2_classification_job.example abcd1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `macie2:DescribeClassificationJob`
+- `macie2:ListTagsForResource`
+
+### Write (`apply`)
+
+- `macie2:CreateClassificationJob`
+- `macie2:DescribeClassificationJob`
+- `macie2:ListTagsForResource`
+- `macie2:TagResource`
+- `macie2:UntagResource`
+- `macie2:UpdateClassificationJob`

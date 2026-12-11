@@ -59,3 +59,12 @@ The `log_group_configuration` configuration block supports the following argumen
 The `metric_configuration` configuration block supports the following arguments:
 
 * `filter` - Filter string that specifies  which metrics are to be shared with the monitoring account. See [MetricConfiguration](https://docs.aws.amazon.com/OAM/latest/APIReference/API_MetricConfiguration.html) for details.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `oam:GetLink`
+- `oam:ListTagsForResource`

@@ -66,3 +66,22 @@ Using `terraform import`, import `aws_location_map` resources using the map name
 ```console
 % terraform import aws_location_map.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `geo:DescribeMap`
+- `geo:ListTagsForResource`
+
+### Write (`apply`)
+
+- `geo:CreateMap`
+- `geo:DeleteMap`
+- `geo:DescribeMap`
+- `geo:ListTagsForResource`
+- `geo:TagResource`
+- `geo:UntagResource`
+- `geo:UpdateMap`

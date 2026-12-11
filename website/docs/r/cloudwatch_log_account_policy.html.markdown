@@ -138,3 +138,28 @@ Using `terraform import`, import Account Policies using `policy_name` and `polic
 ```console
 % terraform import aws_cloudwatch_log_account_policy.example "my-account-policy:SUBSCRIPTION_FILTER_POLICY"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:DescribeAccountPolicies`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `logs:DeleteAccountPolicy`
+- `logs:DeleteDataProtectionPolicy`
+- `logs:DeleteIndexPolicy`
+- `logs:DeleteRetentionPolicy`
+- `logs:DeleteSubscriptionFilter`
+- `logs:DeleteTransformer`
+- `logs:DescribeAccountPolicies`
+- `logs:PutAccountPolicy`
+- `logs:PutDataProtectionPolicy`
+- `logs:PutIndexPolicy`
+- `logs:PutRetentionPolicy`
+- `logs:PutSubscriptionFilter`
+- `logs:PutTransformer`

@@ -90,3 +90,27 @@ Using `terraform import`, import CloudWatch Log Groups using the `name`. For exa
 ```console
 % terraform import aws_cloudwatch_log_group.example yada
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:DescribeLogGroups`
+- `logs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `logs:AssociateKmsKey`
+- `logs:CreateLogGroup`
+- `logs:DeleteLogGroup`
+- `logs:DeleteRetentionPolicy`
+- `logs:DescribeLogGroups`
+- `logs:DisassociateKmsKey`
+- `logs:ListTagsForResource`
+- `logs:PutLogGroupDeletionProtection`
+- `logs:PutRetentionPolicy`
+- `logs:TagLogGroup`
+- `logs:TagResource`
+- `logs:UntagResource`

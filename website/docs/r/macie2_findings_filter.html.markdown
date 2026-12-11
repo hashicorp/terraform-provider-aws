@@ -92,3 +92,22 @@ Using `terraform import`, import `aws_macie2_findings_filter` using the ID. For 
 ```console
 % terraform import aws_macie2_findings_filter.example abcd1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `macie2:GetFindingsFilter`
+- `macie2:ListTagsForResource`
+
+### Write (`apply`)
+
+- `macie2:CreateFindingsFilter`
+- `macie2:DeleteFindingsFilter`
+- `macie2:GetFindingsFilter`
+- `macie2:ListTagsForResource`
+- `macie2:TagResource`
+- `macie2:UntagResource`
+- `macie2:UpdateFindingsFilter`

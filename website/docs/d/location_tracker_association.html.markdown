@@ -32,3 +32,11 @@ This data source supports the following arguments:
 ## Attribute Reference
 
 This data source exports no additional attributes.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `geo:ListTrackerConsumers`

@@ -146,3 +146,19 @@ Using `terraform import`, import Network Security Manager Admin Account using th
 ```console
 % terraform import aws_networksecuritymanager_admin_account.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `network-security-manager:GetAdminAccount`
+- `network-security-manager:ListAdminAccounts`
+
+### Write (`apply`)
+
+- `network-security-manager:DeleteAdminAccount`
+- `network-security-manager:GetAdminAccount`
+- `network-security-manager:ListAdminAccounts`
+- `network-security-manager:PutAdminAccount`

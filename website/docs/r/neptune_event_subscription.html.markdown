@@ -107,3 +107,24 @@ Using `terraform import`, import `aws_neptune_event_subscription` using the even
 ```console
 % terraform import aws_neptune_event_subscription.example my-event-subscription
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeEventSubscriptions`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddSourceIdentifierToSubscription`
+- `rds:AddTagsToResource`
+- `rds:CreateEventSubscription`
+- `rds:DeleteEventSubscription`
+- `rds:DescribeEventSubscriptions`
+- `rds:ListTagsForResource`
+- `rds:ModifyEventSubscription`
+- `rds:RemoveSourceIdentifierFromSubscription`
+- `rds:RemoveTagsFromResource`

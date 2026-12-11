@@ -70,3 +70,25 @@ Using `terraform import`, import a parameter group using the `name`. For example
 ```console
 % terraform import aws_memorydb_parameter_group.example my-parameter-group
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `memorydb:DescribeParameterGroups`
+- `memorydb:DescribeParameters`
+- `memorydb:ListTags`
+
+### Write (`apply`)
+
+- `memorydb:CreateParameterGroup`
+- `memorydb:DeleteParameterGroup`
+- `memorydb:DescribeParameterGroups`
+- `memorydb:DescribeParameters`
+- `memorydb:ListTags`
+- `memorydb:ResetParameterGroup`
+- `memorydb:TagResource`
+- `memorydb:UntagResource`
+- `memorydb:UpdateParameterGroup`

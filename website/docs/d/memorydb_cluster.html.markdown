@@ -69,3 +69,12 @@ This data source exports the following attributes in addition to the arguments a
 * `subnet_group_name` - Name of the subnet group used for the cluster.
 * `tags` - Map of tags assigned to the cluster.
 * `tls_enabled` - When true, in-transit encryption is enabled for the cluster.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `memorydb:DescribeClusters`
+- `memorydb:ListTags`

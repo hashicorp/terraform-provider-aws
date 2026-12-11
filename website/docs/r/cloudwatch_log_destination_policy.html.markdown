@@ -102,3 +102,16 @@ Using `terraform import`, import Destination Policies using `destination_name`. 
 ```console
 % terraform import aws_cloudwatch_log_destination_policy.test_destination_policy test_destination
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:DescribeDestinations`
+
+### Write (`apply`)
+
+- `logs:DescribeDestinations`
+- `logs:PutDestinationPolicy`

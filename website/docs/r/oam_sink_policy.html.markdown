@@ -81,3 +81,16 @@ Using `terraform import`, import CloudWatch Observability Access Manager Sink Po
 ```console
 % terraform import aws_oam_sink_policy.example arn:aws:oam:us-west-2:123456789012:sink/sink-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `oam:GetSinkPolicy`
+
+### Write (`apply`)
+
+- `oam:GetSinkPolicy`
+- `oam:PutSinkPolicy`

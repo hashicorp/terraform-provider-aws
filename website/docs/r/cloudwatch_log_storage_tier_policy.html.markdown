@@ -74,3 +74,16 @@ Using `terraform import`, import storage tier policies using `region`. For examp
 ```console
 % terraform import aws_cloudwatch_log_storage_tier_policy.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:GetStorageTierPolicy`
+
+### Write (`apply`)
+
+- `logs:GetStorageTierPolicy`
+- `logs:PutStorageTierPolicy`

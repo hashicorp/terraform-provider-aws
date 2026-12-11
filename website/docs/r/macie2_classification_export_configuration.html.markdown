@@ -86,3 +86,16 @@ Using `terraform import`, import `aws_macie2_classification_export_configuration
 ```console
 % terraform import aws_macie2_classification_export_configuration.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `macie2:GetClassificationExportConfiguration`
+
+### Write (`apply`)
+
+- `macie2:GetClassificationExportConfiguration`
+- `macie2:PutClassificationExportConfiguration`

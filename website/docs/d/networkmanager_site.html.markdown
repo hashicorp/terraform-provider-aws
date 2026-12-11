@@ -40,3 +40,11 @@ This data source exports the following attributes in addition to the arguments a
 * `address` - Address of the location.
 * `latitude` - Latitude of the location.
 * `longitude` - Longitude of the location.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `networkmanager:GetSites`

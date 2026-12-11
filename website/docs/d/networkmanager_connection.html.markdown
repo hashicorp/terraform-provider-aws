@@ -37,3 +37,11 @@ This data source exports the following attributes in addition to the arguments a
 * `device_id` - ID of the first device in the connection.
 * `link_id` - ID of the link for the first device.
 * `tags` - Key-value tags for the connection.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `networkmanager:GetConnections`

@@ -61,3 +61,22 @@ Using `terraform import`, import Media Convert Queue using the queue name. For e
 ```console
 % terraform import aws_media_convert_queue.test tf-test-queue
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mediaconvert:GetQueue`
+- `mediaconvert:ListTagsForResource`
+
+### Write (`apply`)
+
+- `mediaconvert:CreateQueue`
+- `mediaconvert:DeleteQueue`
+- `mediaconvert:GetQueue`
+- `mediaconvert:ListTagsForResource`
+- `mediaconvert:TagResource`
+- `mediaconvert:UntagResource`
+- `mediaconvert:UpdateQueue`

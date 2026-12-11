@@ -70,3 +70,22 @@ Using `terraform import`, import `aws_networkmanager_site` using the site ARN. F
 ```console
 % terraform import aws_networkmanager_site.example arn:aws:networkmanager::123456789012:site/global-network-0d47f6t230mz46dy4/site-444555aaabbb11223
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetSites`
+- `networkmanager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkmanager:CreateSite`
+- `networkmanager:DeleteSite`
+- `networkmanager:GetSites`
+- `networkmanager:ListTagsForResource`
+- `networkmanager:TagResource`
+- `networkmanager:UntagResource`
+- `networkmanager:UpdateSite`

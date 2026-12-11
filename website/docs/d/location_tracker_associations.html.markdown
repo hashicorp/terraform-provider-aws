@@ -32,3 +32,11 @@ This data source supports the following arguments:
 This data source exports the following attributes in addition to the arguments above:
 
 * `consumer_arns` - List of geofence collection ARNs associated to the tracker resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `geo:ListTrackerConsumers`

@@ -184,3 +184,21 @@ Using `terraform import`, import `aws_networkmanager_connect_peer` using the con
 ```console
 % terraform import aws_networkmanager_connect_peer.example connect-peer-061f3e96275db1acc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetConnectPeer`
+- `networkmanager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkmanager:CreateConnectPeer`
+- `networkmanager:DeleteConnectPeer`
+- `networkmanager:GetConnectPeer`
+- `networkmanager:ListTagsForResource`
+- `networkmanager:TagResource`
+- `networkmanager:UntagResource`

@@ -79,3 +79,22 @@ Using `terraform import`, import a user using the `user_name`. For example:
 ```
 
 The `passwords` are not available for imported resources, as this information cannot be read back from the MemoryDB API.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `memorydb:DescribeUsers`
+- `memorydb:ListTags`
+
+### Write (`apply`)
+
+- `memorydb:CreateUser`
+- `memorydb:DeleteUser`
+- `memorydb:DescribeUsers`
+- `memorydb:ListTags`
+- `memorydb:TagResource`
+- `memorydb:UntagResource`
+- `memorydb:UpdateUser`

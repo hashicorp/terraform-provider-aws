@@ -113,3 +113,14 @@ This data source exports the following attributes in addition to the arguments a
 * `groups` - List of groups to which the ActiveMQ user belongs.
 * `replication_user` - Whether to set replication user.
 * `username` - Username of the user.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `mq:DescribeBroker`
+- `mq:DescribeSharedResources`
+- `mq:DescribeUser`
+- `mq:ListBrokers`

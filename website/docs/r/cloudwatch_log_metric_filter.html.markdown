@@ -101,3 +101,17 @@ Using `terraform import`, import Metric Filters using `log_group_name` and `name
 ```console
 % terraform import aws_cloudwatch_log_metric_filter.example example-group:example-filter
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:DescribeMetricFilters`
+
+### Write (`apply`)
+
+- `logs:DeleteMetricFilter`
+- `logs:DescribeMetricFilters`
+- `logs:PutMetricFilter`

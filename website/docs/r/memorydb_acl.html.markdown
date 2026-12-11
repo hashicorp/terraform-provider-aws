@@ -56,3 +56,22 @@ Using `terraform import`, import an ACL using the `name`. For example:
 ```console
 % terraform import aws_memorydb_acl.example my-acl
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `memorydb:DescribeAcls`
+- `memorydb:ListTags`
+
+### Write (`apply`)
+
+- `memorydb:CreateAcl`
+- `memorydb:DeleteAcl`
+- `memorydb:DescribeAcls`
+- `memorydb:ListTags`
+- `memorydb:TagResource`
+- `memorydb:UntagResource`
+- `memorydb:UpdateAcl`

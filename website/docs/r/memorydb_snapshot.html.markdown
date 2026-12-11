@@ -79,3 +79,21 @@ Using `terraform import`, import a snapshot using the `name`. For example:
 ```console
 % terraform import aws_memorydb_snapshot.example my-snapshot
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `memorydb:DescribeSnapshots`
+- `memorydb:ListTags`
+
+### Write (`apply`)
+
+- `memorydb:CreateSnapshot`
+- `memorydb:DeleteSnapshot`
+- `memorydb:DescribeSnapshots`
+- `memorydb:ListTags`
+- `memorydb:TagResource`
+- `memorydb:UntagResource`

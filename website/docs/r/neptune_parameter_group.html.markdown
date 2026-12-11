@@ -68,3 +68,25 @@ Using `terraform import`, import Neptune Parameter Groups using the `name`. For 
 ```console
 % terraform import aws_neptune_parameter_group.some_pg some-pg
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBParameterGroups`
+- `rds:DescribeDBParameters`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateDBParameterGroup`
+- `rds:DeleteDBParameterGroup`
+- `rds:DescribeDBParameterGroups`
+- `rds:DescribeDBParameters`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBParameterGroup`
+- `rds:RemoveTagsFromResource`
+- `rds:ResetDBParameterGroup`

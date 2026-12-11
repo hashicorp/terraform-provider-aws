@@ -52,3 +52,18 @@ Using `terraform import`, import User Notifications Managed Notification Additio
 ```console
 % terraform import aws_notifications_managed_notification_additional_channel_association.example arn:aws:notifications::123456789012:managed-notification-configuration/category/AWS-Health/sub-category/Security,arn:aws:notificationscontacts:us-west-2:123456789012:emailcontact:example-contact
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `notifications:ListManagedNotificationChannelAssociations`
+
+### Write (`apply`)
+
+- `notifications:AssociateManagedNotificationAdditionalChannel`
+- `notifications:DisassociateManagedNotificationAdditionalChannel`
+- `notifications:ListManagedNotificationChannelAssociations`
+- `notifications:SubscribeSensitiveEvents`

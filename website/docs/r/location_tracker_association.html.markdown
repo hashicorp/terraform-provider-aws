@@ -62,3 +62,17 @@ Using `terraform import`, import Location Tracker Association using the `tracker
 ```console
 % terraform import aws_location_tracker_association.example "tracker_name|consumer_arn"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `geo:ListTrackerConsumers`
+
+### Write (`apply`)
+
+- `geo:AssociateTrackerConsumer`
+- `geo:DisassociateTrackerConsumer`
+- `geo:ListTrackerConsumers`

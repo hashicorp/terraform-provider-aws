@@ -52,3 +52,22 @@ Using `terraform import`, import Elemental MediaPackage Version 2 Channel Group 
 ```console
 % terraform import aws_media_packagev2_channel_group.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mediapackagev2:GetChannelGroup`
+- `mediapackagev2:ListTagsForResource`
+
+### Write (`apply`)
+
+- `mediapackagev2:CreateChannelGroup`
+- `mediapackagev2:DeleteChannelGroup`
+- `mediapackagev2:GetChannelGroup`
+- `mediapackagev2:ListTagsForResource`
+- `mediapackagev2:TagResource`
+- `mediapackagev2:UntagResource`
+- `mediapackagev2:UpdateChannelGroup`

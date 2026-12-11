@@ -70,3 +70,18 @@ Using `terraform import`, import `aws_macie2_invitation_accepter` using the admi
 ```console
 % terraform import aws_macie2_invitation_accepter.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `macie2:GetAdministratorAccount`
+
+### Write (`apply`)
+
+- `macie2:AcceptInvitation`
+- `macie2:DisassociateFromAdministratorAccount`
+- `macie2:GetAdministratorAccount`
+- `macie2:ListInvitations`

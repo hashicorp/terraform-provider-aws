@@ -94,3 +94,22 @@ Using `terraform import`, import `aws_neptunegraph_graph` using the graph identi
 ```console
 % terraform import aws_neptunegraph_graph.example "graph_id"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `neptune-graph:GetGraph`
+- `neptune-graph:ListTagsForResource`
+
+### Write (`apply`)
+
+- `neptune-graph:CreateGraph`
+- `neptune-graph:DeleteGraph`
+- `neptune-graph:GetGraph`
+- `neptune-graph:ListTagsForResource`
+- `neptune-graph:TagResource`
+- `neptune-graph:UntagResource`
+- `neptune-graph:UpdateGraph`

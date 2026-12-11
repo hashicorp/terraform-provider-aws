@@ -50,3 +50,12 @@ This data source exports the following attributes in addition to the arguments a
 * `kms_key_arn` - ARN of the KMS key used to encrypt the snapshot at rest.
 * `source` - Whether the snapshot is from an automatic backup (`automated`) or was created manually (`manual`).
 * `tags` - Map of tags assigned to the snapshot.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `memorydb:DescribeSnapshots`
+- `memorydb:ListTags`

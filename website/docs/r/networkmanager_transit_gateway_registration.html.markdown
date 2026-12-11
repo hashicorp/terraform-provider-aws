@@ -59,3 +59,17 @@ Using `terraform import`, import `aws_networkmanager_transit_gateway_registratio
 ```console
 % terraform import aws_networkmanager_transit_gateway_registration.example global-network-0d47f6t230mz46dy4,arn:aws:ec2:us-west-2:123456789012:transit-gateway/tgw-123abc05e04123abc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetTransitGatewayRegistrations`
+
+### Write (`apply`)
+
+- `networkmanager:DeregisterTransitGateway`
+- `networkmanager:GetTransitGatewayRegistrations`
+- `networkmanager:RegisterTransitGateway`

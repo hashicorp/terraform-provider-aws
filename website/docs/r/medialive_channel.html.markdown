@@ -1197,3 +1197,25 @@ Using `terraform import`, import MediaLive Channel using the `channel_id`. For e
 ```console
 % terraform import aws_medialive_channel.example 1234567
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `medialive:DescribeChannel`
+- `medialive:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `medialive:CreateChannel`
+- `medialive:CreateTags`
+- `medialive:DeleteChannel`
+- `medialive:DeleteTags`
+- `medialive:DescribeChannel`
+- `medialive:ListTagsForResource`
+- `medialive:StartChannel`
+- `medialive:StopChannel`
+- `medialive:UpdateChannel`
