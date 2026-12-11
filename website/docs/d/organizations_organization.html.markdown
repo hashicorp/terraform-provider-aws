@@ -113,3 +113,14 @@ This data source exports the following attributes in addition to the arguments a
     * `policy_types` - List of policy types enabled for this root. All elements have these attributes:
         * `status` - Status of the policy type as it relates to the associated root.
         * `type` - Type of the policy.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `organizations:DescribeOrganization`
+- `organizations:ListAWSServiceAccessForOrganization`
+- `organizations:ListAccounts`
+- `organizations:ListRoots`

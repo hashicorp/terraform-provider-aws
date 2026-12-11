@@ -48,3 +48,13 @@ This data source exports the following attributes in addition to the arguments a
 * `max_search_capacity_in_ocu` - Maximum search capacity, in OpenSearch Compute Units (OCUs), for the collection group.
 * `min_indexing_capacity_in_ocu` - Minimum indexing capacity, in OpenSearch Compute Units (OCUs), for the collection group.
 * `min_search_capacity_in_ocu` - Minimum search capacity, in OpenSearch Compute Units (OCUs), for the collection group.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `aoss:BatchGetCollectionGroup`
+- `aoss:ListTagsForResource`
+- `osm:ListTagsForResource`

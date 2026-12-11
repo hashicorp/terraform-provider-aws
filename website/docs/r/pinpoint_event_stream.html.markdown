@@ -96,3 +96,18 @@ Using `terraform import`, import End User Messaging Event Stream using the `appl
 ```console
 % terraform import aws_pinpoint_event_stream.stream application-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mobiletargeting:GetEventStream`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `mobiletargeting:DeleteEventStream`
+- `mobiletargeting:GetEventStream`
+- `mobiletargeting:PutEventStream`

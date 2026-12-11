@@ -66,3 +66,18 @@ Using `terraform import`, import Payment Cryptography Control Plane Key Alias us
 ```console
 % terraform import aws_paymentcryptography_key_alias.example alias/4681482429376900170
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `payment-cryptography:GetAlias`
+
+### Write (`apply`)
+
+- `payment-cryptography:CreateAlias`
+- `payment-cryptography:DeleteAlias`
+- `payment-cryptography:GetAlias`
+- `payment-cryptography:UpdateAlias`

@@ -82,3 +82,17 @@ Using `terraform import`, import the AWS End User Messaging SMS account default 
 ```console
 % terraform import aws_pinpointsmsvoicev2_account_default_protect_configuration.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sms-voice:DescribeProtectConfigurations`
+
+### Write (`apply`)
+
+- `sms-voice:DeleteAccountDefaultProtectConfiguration`
+- `sms-voice:DescribeProtectConfigurations`
+- `sms-voice:SetAccountDefaultProtectConfiguration`

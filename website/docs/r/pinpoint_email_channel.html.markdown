@@ -99,3 +99,18 @@ Using `terraform import`, import End User Messaging Email Channel using the `app
 ```console
 % terraform import aws_pinpoint_email_channel.email application-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mobiletargeting:GetEmailChannel`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `mobiletargeting:DeleteEmailChannel`
+- `mobiletargeting:GetEmailChannel`
+- `mobiletargeting:UpdateEmailChannel`

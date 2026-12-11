@@ -174,3 +174,22 @@ Using `terraform import`, import Odb Network using the `id`. For example:
 ```console
 % terraform import aws_odb_network.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `odb:GetOdbNetwork`
+- `odb:ListTagsForResource`
+
+### Write (`apply`)
+
+- `odb:CreateOdbNetwork`
+- `odb:DeleteOdbNetwork`
+- `odb:GetOdbNetwork`
+- `odb:ListTagsForResource`
+- `odb:TagResource`
+- `odb:UntagResource`
+- `odb:UpdateOdbNetwork`

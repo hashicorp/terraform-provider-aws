@@ -38,3 +38,11 @@ This data source exports the following attributes in addition to the arguments a
 * `last_modified_date` - Date the lifecycle policy was last modified.
 * `policy` - JSON policy document to use as the content for the new policy.
 * `policy_version` - Version of the policy.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `aoss:BatchGetLifecyclePolicy`

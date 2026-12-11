@@ -81,3 +81,26 @@ Using `terraform import`, import AWS Organizations Organizational Units using th
 ```console
 % terraform import aws_organizations_organizational_unit.example ou-1234567
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `organizations:DescribeOrganizationalUnit`
+- `organizations:ListAccountsForParent`
+- `organizations:ListParents`
+- `organizations:ListTagsForResource`
+
+### Write (`apply`)
+
+- `organizations:CreateOrganizationalUnit`
+- `organizations:DeleteOrganizationalUnit`
+- `organizations:DescribeOrganizationalUnit`
+- `organizations:ListAccountsForParent`
+- `organizations:ListParents`
+- `organizations:ListTagsForResource`
+- `organizations:TagResource`
+- `organizations:UntagResource`
+- `organizations:UpdateOrganizationalUnit`

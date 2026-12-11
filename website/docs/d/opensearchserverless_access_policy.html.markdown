@@ -36,3 +36,11 @@ This data source exports the following attributes in addition to the arguments a
 * `description` - Description of the policy. Typically used to store information about the permissions defined in the policy.
 * `policy` - JSON policy document to use as the content for the new policy.
 * `policy_version` - Version of the policy.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `aoss:GetAccessPolicy`

@@ -339,3 +339,27 @@ Using `terraform import`, import a QuickSight data source using the AWS account 
 ```console
 % terraform import aws_quicksight_data_source.example 123456789123/my-data-source-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeDataSource`
+- `quicksight:DescribeDataSourcePermissions`
+- `quicksight:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `quicksight:CreateDataSource`
+- `quicksight:CreateFolderMembership`
+- `quicksight:DeleteDataSource`
+- `quicksight:DescribeDataSource`
+- `quicksight:DescribeDataSourcePermissions`
+- `quicksight:ListTagsForResource`
+- `quicksight:TagResource`
+- `quicksight:UntagResource`
+- `quicksight:UpdateDataSource`
+- `quicksight:UpdateDataSourcePermissions`

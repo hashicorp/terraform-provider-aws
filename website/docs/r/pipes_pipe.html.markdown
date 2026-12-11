@@ -598,3 +598,23 @@ Using `terraform import`, import pipes using the `name`. For example:
 ```console
 % terraform import aws_pipes_pipe.example my-pipe
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `pipes:DescribePipe`
+- `pipes:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `pipes:CreatePipe`
+- `pipes:DeletePipe`
+- `pipes:DescribePipe`
+- `pipes:ListTagsForResource`
+- `pipes:TagResource`
+- `pipes:UntagResource`
+- `pipes:UpdatePipe`

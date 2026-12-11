@@ -113,3 +113,28 @@ Using `terraform import`, import the AWS organization using the `id`. For exampl
 ```console
 % terraform import aws_organizations_organization.example o-1234567
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `organizations:DescribeOrganization`
+- `organizations:ListAWSServiceAccessForOrganization`
+- `organizations:ListAccounts`
+- `organizations:ListRoots`
+
+### Write (`apply`)
+
+- `organizations:CreateOrganization`
+- `organizations:DeleteOrganization`
+- `organizations:DescribeOrganization`
+- `organizations:DisableAWSServiceAccess`
+- `organizations:DisablePolicyType`
+- `organizations:EnableAWSServiceAccess`
+- `organizations:EnableAllFeatures`
+- `organizations:EnablePolicyType`
+- `organizations:ListAWSServiceAccessForOrganization`
+- `organizations:ListAccounts`
+- `organizations:ListRoots`

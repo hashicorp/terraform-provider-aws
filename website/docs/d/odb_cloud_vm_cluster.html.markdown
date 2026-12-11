@@ -97,3 +97,12 @@ This data source exports the following attributes in addition to the arguments a
 * `db_name` - Database name to which the IORM plan applies.
 * `flash_cache_limit` - Flash cache limit for the database plan.
 * `share` - Relative priority of the database in the IORM plan.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `odb:GetCloudVmCluster`
+- `odb:ListTagsForResource`

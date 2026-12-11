@@ -49,3 +49,21 @@ Using `terraform import`, import opt-out lists using the `name`. For example:
 ```console
 % terraform import aws_pinpointsmsvoicev2_opt_out_list.example example-opt-out-list
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sms-voice:DescribeOptOutLists`
+- `sms-voice:ListTagsForResource`
+
+### Write (`apply`)
+
+- `sms-voice:CreateOptOutList`
+- `sms-voice:DeleteOptOutList`
+- `sms-voice:DescribeOptOutLists`
+- `sms-voice:ListTagsForResource`
+- `sms-voice:TagResource`
+- `sms-voice:UntagResource`

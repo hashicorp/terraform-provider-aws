@@ -40,3 +40,11 @@ This data source exports the following attributes in addition to the arguments a
 * `oci_resource_anchor_name` - Name of the OCI resource anchor for the Exadata infrastructure.
 * `oci_url` - HTTPS link to the Exadata infrastructure in OCI.
 * `ocid` - OCID of the Exadata infrastructure in OCI.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `odb:ListCloudExadataInfrastructures`

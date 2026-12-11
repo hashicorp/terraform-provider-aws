@@ -124,3 +124,22 @@ Using `terraform import`, import Pricing Plan Manager Subscription using the `ar
 ```console
 % terraform import aws_pricingplanmanager_subscription.example arn:aws:pricingplanmanager::123456789012:subscription:sub_1a2B3c4D5e6F7g8H9i0JkLmNoPq
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `pricingplanmanager:GetSubscription`
+
+### Write (`apply`)
+
+- `pricingplanmanager:ApprovePaidSubscription`
+- `pricingplanmanager:AssociateResourcesToSubscription`
+- `pricingplanmanager:CancelSubscription`
+- `pricingplanmanager:CancelSubscriptionChange`
+- `pricingplanmanager:CreateSubscription`
+- `pricingplanmanager:DisassociateResourcesFromSubscription`
+- `pricingplanmanager:GetSubscription`
+- `pricingplanmanager:UpdateSubscription`

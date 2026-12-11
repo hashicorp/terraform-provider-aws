@@ -86,3 +86,16 @@ Using `terraform import`, import the integration using its Region. For example:
 ```console
 % terraform import aws_odb_autonomous_database_secrets_manager_integration.example us-east-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `odb:GetOciOnboardingStatus`
+
+### Write (`apply`)
+
+- `odb:GetOciOnboardingStatus`
+- `odb:InitializeService`

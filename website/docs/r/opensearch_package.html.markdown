@@ -76,3 +76,18 @@ Using `terraform import`, import AWS Opensearch Packages using the Package ID. F
 ```console
 % terraform import aws_opensearch_package.example package-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `es:DescribePackages`
+
+### Write (`apply`)
+
+- `es:CreatePackage`
+- `es:DeletePackage`
+- `es:DescribePackages`
+- `es:UpdatePackage`

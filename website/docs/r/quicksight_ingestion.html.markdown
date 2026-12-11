@@ -59,3 +59,17 @@ Using `terraform import`, import QuickSight Ingestion using the AWS account ID, 
 ```console
 % terraform import aws_quicksight_ingestion.example 123456789012,example-dataset-id,example-ingestion-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeIngestion`
+
+### Write (`apply`)
+
+- `quicksight:CancelIngestion`
+- `quicksight:CreateIngestion`
+- `quicksight:DescribeIngestion`

@@ -168,3 +168,23 @@ Using `terraform import`, import OpenSearch Ingestion Pipeline using the `pipeli
 ```console
 % terraform import aws_osis_pipeline.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `osis:GetPipeline`
+- `osis:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `osis:CreatePipeline`
+- `osis:DeletePipeline`
+- `osis:GetPipeline`
+- `osis:ListTagsForResource`
+- `osis:TagResource`
+- `osis:UntagResource`
+- `osis:UpdatePipeline`

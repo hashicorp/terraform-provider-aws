@@ -118,3 +118,12 @@ This data source exports the following attributes in addition to the arguments a
 * `success_foreground` - Color (hexadecimal) that applies to any text or other elements that appear over the success color.
 * `warning` - Color (hexadecimal) that applies to warning and informational messages.
 * `warning_foreground` - Color (hexadecimal) that applies to any text or other elements that appear over the warning color.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `quicksight:DescribeTheme`
+- `quicksight:DescribeThemePermissions`

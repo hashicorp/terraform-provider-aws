@@ -67,3 +67,20 @@ Using `terraform import`, import an Oracle Database@AWS Associate Disassociate I
 ```console
 % terraform import aws_odb_iam_role_association.example "arn:aws:iam::123456789012:role/odb-iam-role-example,arn:aws:odb:us-east-1:123456789012:cloud-vm-cluster/odb-example-cluster-id"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `odb:GetCloudAutonomousVmCluster`
+- `odb:GetCloudVmCluster`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `odb:AssociateIamRoleToResource`
+- `odb:DisassociateIamRoleFromResource`
+- `odb:GetCloudAutonomousVmCluster`
+- `odb:GetCloudVmCluster`

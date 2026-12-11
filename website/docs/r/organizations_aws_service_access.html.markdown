@@ -77,3 +77,17 @@ Using `terraform import`, import trusted access using the `service_principal`. F
 ```console
 % terraform import aws_organizations_aws_service_access.example tagpolicies.tag.amazonaws.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `organizations:ListAWSServiceAccessForOrganization`
+
+### Write (`apply`)
+
+- `organizations:DisableAWSServiceAccess`
+- `organizations:EnableAWSServiceAccess`
+- `organizations:ListAWSServiceAccessForOrganization`

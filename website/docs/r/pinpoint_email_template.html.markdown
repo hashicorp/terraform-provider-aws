@@ -75,3 +75,22 @@ Using `terraform import`, import End User Messaging Email Template using the `te
 ```console
 % terraform import aws_pinpoint_email_template.reset template_name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mobiletargeting:GetEmailTemplate`
+- `mobiletargeting:ListTagsForResource`
+
+### Write (`apply`)
+
+- `mobiletargeting:CreateEmailTemplate`
+- `mobiletargeting:DeleteEmailTemplate`
+- `mobiletargeting:GetEmailTemplate`
+- `mobiletargeting:ListTagsForResource`
+- `mobiletargeting:TagResource`
+- `mobiletargeting:UntagResource`
+- `mobiletargeting:UpdateEmailTemplate`

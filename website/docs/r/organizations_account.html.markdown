@@ -122,3 +122,29 @@ resource "aws_organizations_account" "account" {
   }
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `organizations:DescribeAccount`
+- `organizations:ListParents`
+- `organizations:ListTagsForResource`
+
+### Write (`apply`)
+
+- `account:PutAccountName`
+- `iam:UpdateAccountName`
+- `organizations:CloseAccount`
+- `organizations:CreateAccount`
+- `organizations:CreateGovCloudAccount`
+- `organizations:DescribeAccount`
+- `organizations:DescribeCreateAccountStatus`
+- `organizations:ListParents`
+- `organizations:ListTagsForResource`
+- `organizations:MoveAccount`
+- `organizations:RemoveAccountFromOrganization`
+- `organizations:TagResource`
+- `organizations:UntagResource`

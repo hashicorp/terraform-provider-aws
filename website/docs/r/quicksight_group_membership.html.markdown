@@ -51,3 +51,17 @@ Using `terraform import`, import QuickSight Group membership using the AWS accou
 ```console
 % terraform import aws_quicksight_group_membership.example 123456789123/default/all-access-users/john_smith
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:ListGroupMemberships`
+
+### Write (`apply`)
+
+- `quicksight:CreateGroupMembership`
+- `quicksight:DeleteGroupMembership`
+- `quicksight:ListGroupMemberships`

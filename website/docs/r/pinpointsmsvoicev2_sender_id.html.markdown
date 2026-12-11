@@ -109,3 +109,22 @@ Using `terraform import`, import an End User Messaging SMS Sender ID using the `
 ```console
 % terraform import aws_pinpointsmsvoicev2_sender_id.example "MYSENDERID,US"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sms-voice:DescribeSenderIds`
+- `sms-voice:ListTagsForResource`
+
+### Write (`apply`)
+
+- `sms-voice:DescribeSenderIds`
+- `sms-voice:ListTagsForResource`
+- `sms-voice:ReleaseSenderId`
+- `sms-voice:RequestSenderId`
+- `sms-voice:TagResource`
+- `sms-voice:UntagResource`
+- `sms-voice:UpdateSenderId`

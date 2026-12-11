@@ -82,3 +82,17 @@ Using `terraform import`, import `aws_organizations_delegated_administrator` usi
 ```console
 % terraform import aws_organizations_delegated_administrator.example 123456789012/config.amazonaws.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `organizations:ListDelegatedAdministrators`
+
+### Write (`apply`)
+
+- `organizations:DeregisterDelegatedAdministrator`
+- `organizations:ListDelegatedAdministrators`
+- `organizations:RegisterDelegatedAdministrator`

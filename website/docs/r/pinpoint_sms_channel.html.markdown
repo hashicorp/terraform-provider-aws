@@ -55,3 +55,17 @@ Using `terraform import`, import the End User Messaging SMS Channel using the `a
 ```console
 % terraform import aws_pinpoint_sms_channel.sms application-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mobiletargeting:GetSmsChannel`
+
+### Write (`apply`)
+
+- `mobiletargeting:DeleteSmsChannel`
+- `mobiletargeting:GetSmsChannel`
+- `mobiletargeting:UpdateSmsChannel`

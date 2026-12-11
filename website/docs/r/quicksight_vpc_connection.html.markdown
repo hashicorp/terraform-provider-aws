@@ -112,3 +112,23 @@ Using `terraform import`, import QuickSight VPC connection using the AWS account
 ```console
 % terraform import aws_quicksight_vpc_connection.example 123456789012,example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeVPCConnection`
+- `quicksight:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `quicksight:CreateVPCConnection`
+- `quicksight:DeleteVPCConnection`
+- `quicksight:DescribeVPCConnection`
+- `quicksight:ListTagsForResource`
+- `quicksight:TagResource`
+- `quicksight:UntagResource`
+- `quicksight:UpdateVPCConnection`

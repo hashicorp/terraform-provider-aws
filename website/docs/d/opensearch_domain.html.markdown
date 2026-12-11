@@ -127,3 +127,15 @@ This data source exports the following attributes in addition to the arguments a
     * `security_group_ids` - Security groups used by the domain.
     * `subnet_ids` - Subnets used by the domain.
     * `vpc_id` - VPC used by the domain.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `es:DescribeDomain`
+- `es:DescribeDomainConfig`
+- `es:DescribeElasticsearchDomain`
+- `es:DescribeElasticsearchDomainConfig`
+- `es:ListTags`

@@ -56,3 +56,17 @@ Using `terraform import`, import End User Messaging ADM Channel using the `appli
 ```console
 % terraform import aws_pinpoint_adm_channel.channel application-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mobiletargeting:GetAdmChannel`
+
+### Write (`apply`)
+
+- `mobiletargeting:DeleteAdmChannel`
+- `mobiletargeting:GetAdmChannel`
+- `mobiletargeting:UpdateAdmChannel`

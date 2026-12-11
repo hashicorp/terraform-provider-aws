@@ -44,3 +44,11 @@ This data source exports the following attributes in addition to the arguments a
 ### `gi_versions` Block
 
 * `version` - GI software version.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `odb:ListGiVersions`

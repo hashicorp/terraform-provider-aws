@@ -131,3 +131,25 @@ Using `terraform import`, import an AWS End User Messaging SMS Protect Configura
 ```console
 % terraform import aws_pinpointsmsvoicev2_protect_configuration.example protect-abcdef0123456789abcdef0123456789
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sms-voice:DescribeProtectConfigurations`
+- `sms-voice:GetProtectConfigurationCountryRuleSet`
+- `sms-voice:ListTagsForResource`
+
+### Write (`apply`)
+
+- `sms-voice:CreateProtectConfiguration`
+- `sms-voice:DeleteProtectConfiguration`
+- `sms-voice:DescribeProtectConfigurations`
+- `sms-voice:GetProtectConfigurationCountryRuleSet`
+- `sms-voice:ListTagsForResource`
+- `sms-voice:TagResource`
+- `sms-voice:UntagResource`
+- `sms-voice:UpdateProtectConfiguration`
+- `sms-voice:UpdateProtectConfigurationCountryRuleSet`

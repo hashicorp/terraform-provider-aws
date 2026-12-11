@@ -61,3 +61,17 @@ Using `terraform import`, import End User Messaging APNs VoIP Channel using the 
 ```console
 % terraform import aws_pinpoint_apns_voip_channel.apns_voip application-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mobiletargeting:GetApnsVoipChannel`
+
+### Write (`apply`)
+
+- `mobiletargeting:DeleteApnsVoipChannel`
+- `mobiletargeting:GetApnsVoipChannel`
+- `mobiletargeting:UpdateApnsVoipChannel`

@@ -38,3 +38,11 @@ This data source exports the following attributes in addition to the arguments a
 * `arn` - ARN of the organizational unit
 
 * `id` - ID of the organizational unit
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `organizations:ListOrganizationalUnitsForParent`
