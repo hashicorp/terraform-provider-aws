@@ -239,6 +239,8 @@ func resourceParameterGroupFlatten(ctx context.Context, conn *rds.Client, dbPara
 		}
 	}
 
+	userParams = keepConfiguredBooleanParameterValues(userParams, expandParameters(configParams.List()))
+
 	if err := d.Set(names.AttrParameter, flattenParameters(userParams)); err != nil {
 		return fmt.Errorf("setting parameter: %w", err)
 	}

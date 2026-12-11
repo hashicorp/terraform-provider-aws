@@ -1158,6 +1158,72 @@ func TestAccRDSParameterGroup_skipDestroy(t *testing.T) {
 	})
 }
 
+func TestAccRDSParameterGroup_booleanValue(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v types.DBParameterGroup
+	resourceName := "aws_db_parameter_group.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.RDSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckParameterGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccParameterGroupConfig_booleanValue(rName, "off"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckParameterGroupExists(ctx, t, resourceName, &v),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "parameter.*", map[string]string{
+						names.AttrName:  "log_duration",
+						names.AttrValue: "off",
+					}),
+				),
+			},
+			{
+				Config: testAccParameterGroupConfig_booleanValue(rName, "ON"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckParameterGroupExists(ctx, t, resourceName, &v),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "parameter.*", map[string]string{
+						names.AttrName:  "log_duration",
+						names.AttrValue: "ON",
+					}),
+				),
+			},
+			{
+				// A value changed outside Terraform is still detected.
+				PreConfig: func() {
+					conn := acctest.ProviderMeta(ctx, t).RDSClient(ctx)
+					input := rds.ModifyDBParameterGroupInput{
+						DBParameterGroupName: aws.String(rName),
+						Parameters: []types.Parameter{{
+							ApplyMethod:    types.ApplyMethodImmediate,
+							ParameterName:  aws.String("log_duration"),
+							ParameterValue: aws.String("0"),
+						}},
+					}
+					if _, err := conn.ModifyDBParameterGroup(ctx, &input); err != nil {
+						t.Fatalf("modifying RDS DB Parameter Group (%s): %s", rName, err)
+					}
+				},
+				Config: testAccParameterGroupConfig_booleanValue(rName, "ON"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckParameterGroupExists(ctx, t, resourceName, &v),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "parameter.*", map[string]string{
+						names.AttrName:  "log_duration",
+						names.AttrValue: "ON",
+					}),
+				),
+			},
+		},
+	})
+}
+
 func testAccCheckParameterGroupDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		conn := acctest.ProviderMeta(ctx, t).RDSClient(ctx)
@@ -2035,4 +2101,18 @@ resource "aws_db_parameter_group" "test" {
   skip_destroy = true
 }
 `, rName)
+}
+
+func testAccParameterGroupConfig_booleanValue(rName, value string) string {
+	return fmt.Sprintf(`
+resource "aws_db_parameter_group" "test" {
+  name   = %[1]q
+  family = "postgres16"
+
+  parameter {
+    name  = "log_duration"
+    value = %[2]q
+  }
+}
+`, rName, value)
 }

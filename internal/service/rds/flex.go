@@ -4,6 +4,7 @@
 package rds
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -81,6 +82,54 @@ func flattenParameters(apiObject []types.Parameter) []any {
 		}
 
 		apiObjects = append(apiObjects, tfMap)
+	}
+
+	return apiObjects
+}
+
+// booleanParameterValue returns "0" or "1" for a boolean parameter value,
+// and false if the value is not a boolean form that RDS accepts.
+func booleanParameterValue(v string) (string, bool) {
+	switch strings.ToLower(v) {
+	case "0", "off", "false":
+		return "0", true
+	case "1", "on", "true":
+		return "1", true
+	}
+
+	return "", false
+}
+
+// keepConfiguredBooleanParameterValues returns a copy of apiObjects in which each
+// boolean parameter keeps its configured value when the configured value and the
+// value from the API are the same boolean, for example "off" and "0".
+// RDS stores boolean parameter values in its own form, for example "0" or "1", or
+// "TRUE" or "FALSE" for Oracle, so without this a parameter configured as "off" or
+// "true" shows a difference on every plan.
+func keepConfiguredBooleanParameterValues(apiObjects, configured []types.Parameter) []types.Parameter {
+	apiObjects = slices.Clone(apiObjects)
+
+	for i, apiObject := range apiObjects {
+		if aws.ToString(apiObject.DataType) != parameterDataTypeBoolean {
+			continue
+		}
+
+		apiValue, ok := booleanParameterValue(aws.ToString(apiObject.ParameterValue))
+		if !ok {
+			continue
+		}
+
+		for _, c := range configured {
+			if !strings.EqualFold(aws.ToString(c.ParameterName), aws.ToString(apiObject.ParameterName)) {
+				continue
+			}
+
+			if v, ok := booleanParameterValue(aws.ToString(c.ParameterValue)); ok && v == apiValue {
+				apiObjects[i].ParameterValue = c.ParameterValue
+			}
+
+			break
+		}
 	}
 
 	return apiObjects
