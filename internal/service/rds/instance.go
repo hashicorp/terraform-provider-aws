@@ -2693,6 +2693,13 @@ func dbInstancePopulateModify(input *rds.ModifyDBInstanceInput, d *schema.Resour
 		}
 	}
 
+	if d.HasChange("engine_lifecycle_support") {
+		if v, ok := d.GetOk("engine_lifecycle_support"); ok {
+			needsModify = true
+			input.EngineLifecycleSupport = aws.String(v.(string))
+		}
+	}
+
 	if d.HasChange("iam_database_authentication_enabled") {
 		needsModify = true
 		input.EnableIAMDatabaseAuthentication = aws.Bool(d.Get("iam_database_authentication_enabled").(bool))

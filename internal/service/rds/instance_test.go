@@ -351,8 +351,14 @@ func TestAccRDSInstance_disappears(t *testing.T) {
 func TestAccRDSInstance_engineLifecycleSupport_disabled(t *testing.T) {
 	ctx := acctest.Context(t)
 
-	// All RDS Instance tests should skip for testing.Short() except the 20 shortest running tests.
-	// This is one of the 20 fastest-running tests.
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	const (
+		enabled  = "open-source-rds-extended-support"
+		disabled = "open-source-rds-extended-support-disabled"
+	)
 
 	var v types.DBInstance
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -368,14 +374,14 @@ func TestAccRDSInstance_engineLifecycleSupport_disabled(t *testing.T) {
 		CheckDestroy: testAccCheckDBInstanceDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccInstanceConfig_engineLifecycleSupport_disabled(rName),
+				Config: testAccInstanceConfig_engineLifecycleSupport(rName, disabled),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckDBInstanceExists(ctx, t, resourceName, &v),
 					testAccCheckInstanceAttributes(&v),
 					acctest.MatchResourceAttrRegionalARN(ctx, resourceName, names.AttrARN, "rds", regexache.MustCompile(`db:.+`)),
 					resource.TestCheckResourceAttr(resourceName, names.AttrEngine, tfrds.InstanceEngineMySQL),
-					resource.TestCheckResourceAttr(resourceName, "engine_lifecycle_support", "open-source-rds-extended-support-disabled"),
-					resource.TestCheckResourceAttrSet(resourceName, names.AttrEngineVersion),
+					resource.TestCheckResourceAttr(resourceName, "engine_lifecycle_support", disabled),
+					resource.TestMatchResourceAttr(resourceName, "engine_version_actual", regexache.MustCompile(`^8\.4\.`)),
 				),
 			},
 			{
@@ -390,6 +396,30 @@ func TestAccRDSInstance_engineLifecycleSupport_disabled(t *testing.T) {
 					"skip_final_snapshot",
 					"delete_automated_backups",
 				},
+			},
+			{
+				Config: testAccInstanceConfig_engineLifecycleSupport(rName, enabled),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+				Check: resource.TestCheckResourceAttr(resourceName, "engine_lifecycle_support", enabled),
+			},
+			{
+				Config: testAccInstanceConfig_engineLifecycleSupport(rName, disabled),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+				Check: resource.TestCheckResourceAttr(resourceName, "engine_lifecycle_support", disabled),
 			},
 		},
 	})
@@ -8962,21 +8992,36 @@ resource "aws_db_instance" "test" {
 `)
 }
 
-func testAccInstanceConfig_engineLifecycleSupport_disabled(rName string) string {
+func testAccInstanceConfig_engineLifecycleSupport(rName, lifecycleSupport string) string {
 	return acctest.ConfigCompose(
 		acctest.ConfigRandomPassword(),
-		testAccInstanceConfig_orderableClassMySQL(),
 		fmt.Sprintf(`
+data "aws_rds_engine_version" "test" {
+  engine                 = "mysql"
+  latest                 = true
+  parameter_group_family = "mysql8.4"
+}
+
+data "aws_rds_orderable_db_instance" "test" {
+  engine         = data.aws_rds_engine_version.test.engine
+  engine_version = data.aws_rds_engine_version.test.version
+  license_model  = "general-public-license"
+  storage_type   = "gp2"
+
+  preferred_instance_classes = [%[3]s]
+}
+
 resource "aws_db_instance" "test" {
+  apply_immediately        = true
   identifier               = %[1]q
   allocated_storage        = 10
   backup_retention_period  = 0
   engine                   = data.aws_rds_orderable_db_instance.test.engine
   engine_version           = data.aws_rds_orderable_db_instance.test.engine_version
-  engine_lifecycle_support = "open-source-rds-extended-support-disabled"
+  engine_lifecycle_support = %[2]q
   instance_class           = data.aws_rds_orderable_db_instance.test.instance_class
   db_name                  = "test"
-  parameter_group_name     = "default.${data.aws_rds_engine_version.default.parameter_group_family}"
+  parameter_group_name     = "default.${data.aws_rds_engine_version.test.parameter_group_family}"
   skip_final_snapshot      = true
   password_wo              = ephemeral.aws_secretsmanager_random_password.test.random_password
   password_wo_version      = 1
@@ -8986,7 +9031,7 @@ resource "aws_db_instance" "test" {
   # validation error).
   maintenance_window = "Fri:09:00-Fri:09:30"
 }
-`, rName))
+`, rName, lifecycleSupport, mainInstanceClasses))
 }
 
 func testAccInstanceConfig_majorVersionOnly(rName string) string {
