@@ -94,3 +94,16 @@ Using `terraform import`, import XRay Indexing Rules using `name`. For example:
 ```console
 % terraform import aws_xray_indexing_rule.example Default
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `xray:GetIndexingRules`
+
+### Write (`apply`)
+
+- `xray:GetIndexingRules`
+- `xray:UpdateIndexingRule`

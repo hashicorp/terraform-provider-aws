@@ -42,3 +42,11 @@ This data source exports the following attributes in addition to the arguments a
 * `arn` - ARN associated with the calling entity.
 * `id` - Account ID number of the account that owns or contains the calling entity.
 * `user_id` - Unique identifier of the calling entity.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `sts:GetCallerIdentity`

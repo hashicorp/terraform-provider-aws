@@ -59,3 +59,23 @@ Using `terraform import`, import host keys using the `server_id` and `host_key_i
 ```console
 % terraform import aws_transfer_host_key.example s-12345678,key-12345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `transfer:DescribeHostKey`
+- `transfer:ListTagsForResource`
+
+### Write (`apply`)
+
+- `transfer:DeleteHostKey`
+- `transfer:DescribeHostKey`
+- `transfer:ExportHostKey`
+- `transfer:ImportHostKey`
+- `transfer:ListTagsForResource`
+- `transfer:TagResource`
+- `transfer:UntagResource`
+- `transfer:UpdateHostKey`

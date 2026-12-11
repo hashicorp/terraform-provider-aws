@@ -43,3 +43,13 @@ This data source exports the following attributes in addition to the arguments a
 * `idle_timeout_seconds` - Amount of time, in seconds, that a connection can remain idle (no data sent) before VPC Lattice closes it.
 * `status` - Status of the service.
 * `tags` - List of tags associated with the service.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetService`
+- `vpc-lattice:ListServices`
+- `vpc-lattice:ListTagsForResource`

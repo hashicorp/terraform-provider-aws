@@ -77,3 +77,25 @@ Using `terraform import`, import WAF Rule Group using the ID. For example:
 ```console
 % terraform import aws_waf_rule_group.example a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf:GetRuleGroup`
+- `waf:ListActivatedRulesInRuleGroup`
+- `waf:ListTagsForResource`
+
+### Write (`apply`)
+
+- `waf:CreateRuleGroup`
+- `waf:DeleteRuleGroup`
+- `waf:GetChangeToken`
+- `waf:GetRuleGroup`
+- `waf:ListActivatedRulesInRuleGroup`
+- `waf:ListTagsForResource`
+- `waf:TagResource`
+- `waf:UntagResource`
+- `waf:UpdateRuleGroup`

@@ -70,3 +70,19 @@ Using `terraform import`, import AWS WAF Size Constraint Set using their ID. For
 ```console
 % terraform import aws_waf_size_constraint_set.example a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf:GetSizeConstraintSet`
+
+### Write (`apply`)
+
+- `waf:CreateSizeConstraintSet`
+- `waf:DeleteSizeConstraintSet`
+- `waf:GetChangeToken`
+- `waf:GetSizeConstraintSet`
+- `waf:UpdateSizeConstraintSet`

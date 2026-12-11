@@ -62,3 +62,23 @@ Using `terraform import`, import Transfer AS2 Agreement using the `server_id/agr
 ```console
 % terraform import aws_transfer_agreement.example s-4221a88afd5f4362a/a-4221a88afd5f4362a
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `transfer:DescribeAgreement`
+- `transfer:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `transfer:CreateAgreement`
+- `transfer:DeleteAgreement`
+- `transfer:DescribeAgreement`
+- `transfer:ListTagsForResource`
+- `transfer:TagResource`
+- `transfer:UntagResource`
+- `transfer:UpdateAgreement`

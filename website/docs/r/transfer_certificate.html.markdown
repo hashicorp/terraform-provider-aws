@@ -61,3 +61,22 @@ Using `terraform import`, import Transfer AS2 Certificate using the `certificate
 ```console
 % terraform import aws_transfer_certificate.example c-4221a88afd5f4362a
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `transfer:DescribeCertificate`
+- `transfer:ListTagsForResource`
+
+### Write (`apply`)
+
+- `transfer:DeleteCertificate`
+- `transfer:DescribeCertificate`
+- `transfer:ImportCertificate`
+- `transfer:ListTagsForResource`
+- `transfer:TagResource`
+- `transfer:UntagResource`
+- `transfer:UpdateCertificate`

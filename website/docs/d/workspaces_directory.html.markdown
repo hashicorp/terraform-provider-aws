@@ -82,3 +82,12 @@ This data source exports the following attributes in addition to the arguments a
 * `workspace_directory_name` - Name of the WorkSpaces directory when `workspace_type` is set to `POOLS`.
 * `workspace_security_group_id` - Identifier of the security group that is assigned to new WorkSpaces.
 * `workspace_type` - Type of WorkSpaces directory.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `workspaces:DescribeTags`
+- `workspaces:DescribeWorkspaceDirectories`

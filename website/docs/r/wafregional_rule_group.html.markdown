@@ -82,3 +82,25 @@ Using `terraform import`, import WAF Regional Rule Group using the ID. For examp
 ```console
 % terraform import aws_wafregional_rule_group.example a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf-regional:GetRuleGroup`
+- `waf-regional:ListActivatedRulesInRuleGroup`
+- `waf-regional:ListTagsForResource`
+
+### Write (`apply`)
+
+- `waf-regional:CreateRuleGroup`
+- `waf-regional:DeleteRuleGroup`
+- `waf-regional:GetChangeToken`
+- `waf-regional:GetRuleGroup`
+- `waf-regional:ListActivatedRulesInRuleGroup`
+- `waf-regional:ListTagsForResource`
+- `waf-regional:TagResource`
+- `waf-regional:UntagResource`
+- `waf-regional:UpdateRuleGroup`

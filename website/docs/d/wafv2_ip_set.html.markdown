@@ -36,3 +36,12 @@ This data source exports the following attributes in addition to the arguments a
 * `description` - Description of the set that helps with identification.
 * `id` - Unique identifier for the set.
 * `ip_address_version` - IP address version of the set.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `wafv2:GetIPSet`
+- `wafv2:ListIPSets`

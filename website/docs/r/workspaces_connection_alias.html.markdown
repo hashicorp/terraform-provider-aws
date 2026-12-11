@@ -60,3 +60,21 @@ Using `terraform import`, import WorkSpaces Connection Alias using the connectio
 ```console
 % terraform import aws_workspaces_connection_alias.example rft-8012925589
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces:DescribeConnectionAliases`
+- `workspaces:DescribeTags`
+
+### Write (`apply`)
+
+- `workspaces:CreateConnectionAlias`
+- `workspaces:CreateTags`
+- `workspaces:DeleteConnectionAlias`
+- `workspaces:DeleteTags`
+- `workspaces:DescribeConnectionAliases`
+- `workspaces:DescribeTags`

@@ -209,3 +209,18 @@ Using `terraform import`, import WAF Regional Web ACL Association using their `w
 ```console
 % terraform import aws_wafregional_web_acl_association.foo web_acl_id:resource_arn
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf-regional:GetWebACLForResource`
+
+### Write (`apply`)
+
+- `apigateway:SetWebACL`
+- `elasticloadbalancing:SetWebAcl`
+- `waf-regional:AssociateWebACL`
+- `waf-regional:GetWebACLForResource`

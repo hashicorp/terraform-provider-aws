@@ -96,3 +96,23 @@ Using `terraform import`, import `aws_storagegateway_nfs_file_share` using the N
 ```console
 % terraform import aws_storagegateway_nfs_file_share.example arn:aws:storagegateway:us-east-1:123456789012:share/share-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `storagegateway:DescribeNFSFileShares`
+- `storagegateway:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `storagegateway:AddTagsToResource`
+- `storagegateway:CreateNFSFileShare`
+- `storagegateway:DeleteFileShare`
+- `storagegateway:DescribeNFSFileShares`
+- `storagegateway:ListTagsForResource`
+- `storagegateway:RemoveTagsFromResource`
+- `storagegateway:UpdateNFSFileShare`

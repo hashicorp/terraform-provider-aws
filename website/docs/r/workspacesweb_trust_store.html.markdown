@@ -84,3 +84,26 @@ Using `terraform import`, import WorkSpaces Web Trust Store using the `trust_sto
 ```console
 % terraform import aws_workspacesweb_trust_store.example arn:aws:workspaces-web:us-west-2:123456789012:trustStore/trust_store-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetTrustStore`
+- `workspaces-web:GetTrustStoreCertificate`
+- `workspaces-web:ListTagsForResource`
+- `workspaces-web:ListTrustStoreCertificates`
+
+### Write (`apply`)
+
+- `workspaces-web:CreateTrustStore`
+- `workspaces-web:DeleteTrustStore`
+- `workspaces-web:GetTrustStore`
+- `workspaces-web:GetTrustStoreCertificate`
+- `workspaces-web:ListTagsForResource`
+- `workspaces-web:ListTrustStoreCertificates`
+- `workspaces-web:TagResource`
+- `workspaces-web:UntagResource`
+- `workspaces-web:UpdateTrustStore`

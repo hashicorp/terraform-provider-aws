@@ -384,3 +384,29 @@ Using `terraform import`, import WorkSpaces directory using the directory ID. Fo
 ```console
 % terraform import aws_workspaces_directory.main d-4444444444
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces:DescribeTags`
+- `workspaces:DescribeWorkspaceDirectories`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `workspaces:AssociateIpGroups`
+- `workspaces:CreateTags`
+- `workspaces:DeleteTags`
+- `workspaces:DeregisterWorkspaceDirectory`
+- `workspaces:DescribeTags`
+- `workspaces:DescribeWorkspaceDirectories`
+- `workspaces:DisassociateIpGroups`
+- `workspaces:ModifyCertificateBasedAuthProperties`
+- `workspaces:ModifySamlProperties`
+- `workspaces:ModifySelfservicePermissions`
+- `workspaces:ModifyWorkspaceAccessProperties`
+- `workspaces:ModifyWorkspaceCreationProperties`
+- `workspaces:RegisterWorkspaceDirectory`

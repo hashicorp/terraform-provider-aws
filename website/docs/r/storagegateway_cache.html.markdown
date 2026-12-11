@@ -51,3 +51,17 @@ Using `terraform import`, import `aws_storagegateway_cache` using the gateway AR
 ```console
 % terraform import aws_storagegateway_cache.example arn:aws:storagegateway:us-east-1:123456789012:gateway/sgw-12345678:pci-0000:03:00.0-scsi-0:0:0:0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `storagegateway:DescribeCache`
+
+### Write (`apply`)
+
+- `storagegateway:AddCache`
+- `storagegateway:DescribeCache`
+- `storagegateway:ListLocalDisks`

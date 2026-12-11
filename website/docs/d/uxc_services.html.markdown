@@ -43,3 +43,11 @@ This data source does not support any arguments.
 This data source exports the following attributes in addition to the arguments above:
 
 * `services` - List of AWS service identifiers available in UXC.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `uxc:ListServices`

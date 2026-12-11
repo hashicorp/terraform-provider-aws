@@ -81,3 +81,20 @@ Using `terraform import`, import UXC Account Customizations using the AWS accoun
 ```console
 % terraform import aws_uxc_account_customizations.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `uxc:GetAccountColor`
+- `uxc:GetAccountCustomizations`
+
+### Write (`apply`)
+
+- `uxc:DeleteAccountColor`
+- `uxc:GetAccountColor`
+- `uxc:GetAccountCustomizations`
+- `uxc:PutAccountColor`
+- `uxc:UpdateAccountCustomizations`

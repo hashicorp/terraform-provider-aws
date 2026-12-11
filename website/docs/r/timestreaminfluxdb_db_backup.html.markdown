@@ -121,3 +121,21 @@ Using `terraform import`, import Timestream for InfluxDB backups using `id`. For
 ```console
 % terraform import aws_timestreaminfluxdb_db_backup.example 01234567890abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `timestream-influxdb:GetDbBackup`
+- `timestream-influxdb:ListTagsForResource`
+
+### Write (`apply`)
+
+- `timestream-influxdb:CreateDbBackup`
+- `timestream-influxdb:DeleteDbBackup`
+- `timestream-influxdb:GetDbBackup`
+- `timestream-influxdb:ListTagsForResource`
+- `timestream-influxdb:TagResource`
+- `timestream-influxdb:UntagResource`

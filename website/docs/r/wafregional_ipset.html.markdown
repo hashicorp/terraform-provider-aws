@@ -66,3 +66,19 @@ Using `terraform import`, import WAF Regional IPSets using their ID. For example
 ```console
 % terraform import aws_wafregional_ipset.example a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf-regional:GetIPSet`
+
+### Write (`apply`)
+
+- `waf-regional:CreateIPSet`
+- `waf-regional:DeleteIPSet`
+- `waf-regional:GetChangeToken`
+- `waf-regional:GetIPSet`
+- `waf-regional:UpdateIPSet`

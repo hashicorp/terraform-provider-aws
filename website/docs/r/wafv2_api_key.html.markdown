@@ -49,3 +49,17 @@ Using `terraform import`, import WAFv2 API Key using `api_key,scope`. For exampl
 ```console
 % terraform import aws_wafv2_api_key.example a1b2c3d4-5678-90ab-cdef-EXAMPLE11111,REGIONAL
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `wafv2:ListAPIKeys`
+
+### Write (`apply`)
+
+- `wafv2:CreateAPIKey`
+- `wafv2:DeleteAPIKey`
+- `wafv2:ListAPIKeys`

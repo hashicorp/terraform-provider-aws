@@ -34,3 +34,11 @@ This data source exports the following attributes in addition to the arguments a
 * `operating_system_type` - Operating system that the image is running. Valid values are `WINDOWS` and `LINUX`.
 * `required_tenancy` - Whether the image is running on dedicated hardware. When Bring Your Own License (BYOL) is enabled, this value is set to `DEDICATED`. For more information, see [Bring Your Own Windows Desktop Images](https://docs.aws.amazon.com/workspaces/latest/adminguide/byol-windows-images.html).
 * `state` - Status of the image.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `workspaces:DescribeWorkspaceImages`

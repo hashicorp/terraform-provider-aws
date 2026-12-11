@@ -100,3 +100,17 @@ Using `terraform import`, import WorkSpaces Web Session Logger Association using
 ```console
 % terraform import aws_workspacesweb_session_logger_association.example arn:aws:workspaces-web:us-west-2:123456789012:sessionLogger/session_logger-id-12345678,arn:aws:workspaces-web:us-west-2:123456789012:portal/portal-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetSessionLogger`
+
+### Write (`apply`)
+
+- `workspaces-web:AssociateSessionLogger`
+- `workspaces-web:DisassociateSessionLogger`
+- `workspaces-web:GetSessionLogger`

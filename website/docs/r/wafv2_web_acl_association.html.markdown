@@ -112,3 +112,28 @@ Using `terraform import`, import WAFv2 Web ACL Association using `WEB_ACL_ARN,RE
 ```console
 % terraform import aws_wafv2_web_acl_association.example arn:aws:wafv2:...7ce849ea,arn:aws:apigateway:...ages/name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appsync:GetWebACLForResource`
+- `elasticloadbalancing:GetLoadBalancerWebACL`
+- `wafv2:GetWebACLForResource`
+
+### Write (`apply`)
+
+- `apigateway:SetWebACL`
+- `appsync:AssociateWebACL`
+- `appsync:DisassociateWebACL`
+- `appsync:GetWebACLForResource`
+- `appsync:SetWebACL`
+- `elasticloadbalancing:CreateWebACLAssociation`
+- `elasticloadbalancing:DeleteWebACLAssociation`
+- `elasticloadbalancing:GetLoadBalancerWebACL`
+- `elasticloadbalancing:SetWebAcl`
+- `wafv2:AssociateWebACL`
+- `wafv2:DisassociateWebACL`
+- `wafv2:GetWebACLForResource`

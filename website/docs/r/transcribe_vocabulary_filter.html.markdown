@@ -65,3 +65,23 @@ Using `terraform import`, import Transcribe VocabularyFilter using the `vocabula
 ```console
 % terraform import aws_transcribe_vocabulary_filter.example example-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `transcribe:GetVocabularyFilter`
+- `transcribe:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `transcribe:CreateVocabularyFilter`
+- `transcribe:DeleteVocabularyFilter`
+- `transcribe:GetVocabularyFilter`
+- `transcribe:ListTagsForResource`
+- `transcribe:TagResource`
+- `transcribe:UntagResource`
+- `transcribe:UpdateVocabularyFilter`

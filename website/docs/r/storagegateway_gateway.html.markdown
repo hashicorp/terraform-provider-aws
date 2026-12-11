@@ -198,3 +198,37 @@ resource "aws_storagegateway_gateway" "example" {
   }
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `storagegateway:DescribeBandwidthRateLimit`
+- `storagegateway:DescribeGatewayInformation`
+- `storagegateway:DescribeMaintenanceStartTime`
+- `storagegateway:DescribeSMBSettings`
+- `storagegateway:ListGateways`
+- `storagegateway:ListTagsForResource`
+
+### Write (`apply`)
+
+- `storagegateway:ActivateGateway`
+- `storagegateway:AddTagsToResource`
+- `storagegateway:DeleteBandwidthRateLimit`
+- `storagegateway:DeleteGateway`
+- `storagegateway:DescribeBandwidthRateLimit`
+- `storagegateway:DescribeGatewayInformation`
+- `storagegateway:DescribeMaintenanceStartTime`
+- `storagegateway:DescribeSMBSettings`
+- `storagegateway:JoinDomain`
+- `storagegateway:ListGateways`
+- `storagegateway:ListTagsForResource`
+- `storagegateway:RemoveTagsFromResource`
+- `storagegateway:SetSMBGuestPassword`
+- `storagegateway:UpdateBandwidthRateLimit`
+- `storagegateway:UpdateGatewayInformation`
+- `storagegateway:UpdateMaintenanceStartTime`
+- `storagegateway:UpdateSMBFileShareVisibility`
+- `storagegateway:UpdateSMBSecurityStrategy`

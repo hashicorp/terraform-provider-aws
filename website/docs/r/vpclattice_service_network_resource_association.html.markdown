@@ -76,3 +76,23 @@ Using `terraform import`, import VPC Lattice Service Network Resource Associatio
 ```console
 % terraform import aws_vpclattice_service_network_resource_association.example snra-1234567890abcef12
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetServiceNetworkResourceAssociation`
+- `vpc-lattice:ListTagsForResource`
+
+### Write (`apply`)
+
+- `vpc-lattice:AssociateViaAWSService`
+- `vpc-lattice:AssociateViaAWSService-EventsAndStates`
+- `vpc-lattice:CreateServiceNetworkResourceAssociation`
+- `vpc-lattice:DeleteServiceNetworkResourceAssociation`
+- `vpc-lattice:GetServiceNetworkResourceAssociation`
+- `vpc-lattice:ListTagsForResource`
+- `vpc-lattice:TagResource`
+- `vpc-lattice:UntagResource`

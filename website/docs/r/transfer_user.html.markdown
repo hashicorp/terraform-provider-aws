@@ -138,3 +138,23 @@ Using `terraform import`, import Transfer Users using the `server_id` and `user_
 ```console
 % terraform import aws_transfer_user.bar s-12345678/test-username
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `transfer:DescribeUser`
+- `transfer:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `transfer:CreateUser`
+- `transfer:DeleteUser`
+- `transfer:DescribeUser`
+- `transfer:ListTagsForResource`
+- `transfer:TagResource`
+- `transfer:UntagResource`
+- `transfer:UpdateUser`
