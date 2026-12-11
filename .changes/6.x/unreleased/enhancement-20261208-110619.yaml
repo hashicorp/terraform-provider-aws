@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-08T11:06:19.725422-05:00
+custom:
+    Body: Add the `resource_type_opt_in_incremental` argument
+    Impact: resource/aws_backup_region_settings
