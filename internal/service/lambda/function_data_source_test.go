@@ -321,6 +321,33 @@ func TestAccLambdaFunctionDataSource_image(t *testing.T) {
 	})
 }
 
+func TestAccLambdaFunctionDataSource_runtimeConfig(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	dataSourceName := "data.aws_lambda_function.test"
+	resourceName := "aws_lambda_function.test"
+	runtimeARN := acctest.SkipIfEnvVarNotSet(t, "AWS_LAMBDA_CUSTOM_RUNTIME_ARN")
+	runtimeAlias := acctest.SkipIfEnvVarNotSet(t, "AWS_LAMBDA_CUSTOM_RUNTIME_ALIAS")
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.LambdaServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckFunctionDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccFunctionDataSourceConfig_runtimeConfig(rName, runtimeARN, runtimeAlias),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrPair(dataSourceName, "runtime", resourceName, "runtime"),
+					resource.TestCheckResourceAttr(dataSourceName, "runtime_config.#", "1"),
+					resource.TestCheckResourceAttrPair(dataSourceName, "runtime_config.0.runtime_alias", resourceName, "runtime_config.0.runtime_alias"),
+					resource.TestCheckResourceAttrPair(dataSourceName, "runtime_config.0.runtime_arn", resourceName, "runtime_config.0.runtime_arn"),
+				),
+			},
+		},
+	})
+}
+
 func TestAccLambdaFunctionDataSource_architectures(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -872,6 +899,27 @@ data "aws_lambda_function" "test" {
   function_name = aws_lambda_function.test.function_name
 }
 `, rName))
+}
+
+func testAccFunctionDataSourceConfig_runtimeConfig(rName, runtimeARN, runtimeAlias string) string {
+	return acctest.ConfigCompose(testAccFunctionDataSourceConfig_base(rName), fmt.Sprintf(`
+resource "aws_lambda_function" "test" {
+  filename      = "test-fixtures/lambdatest.zip"
+  function_name = %[1]q
+  handler       = "index.handler"
+  role          = aws_iam_role.lambda.arn
+  runtime       = "custom"
+
+  runtime_config {
+    runtime_arn   = %[2]q
+    runtime_alias = %[3]q
+  }
+}
+
+data "aws_lambda_function" "test" {
+  function_name = aws_lambda_function.test.function_name
+}
+`, rName, runtimeARN, runtimeAlias))
 }
 
 func testAccFunctionDataSourceConfig_ephemeralStorage(rName string) string {
