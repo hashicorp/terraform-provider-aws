@@ -142,6 +142,76 @@ resource "aws_ecs_cluster" "test" {
 }
 ```
 
+### Event Capture
+
+The ECS console's [event capture](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-lifecycle-events.html) feature stores ECS events in CloudWatch Logs through an EventBridge rule. ECS does not offer an API to turn on event capture, but you can create the same resources directly. The console's cluster **History** tab reads events from a log group named `/aws/events/ecs/containerinsights/<cluster name>/performance`.
+
+```terraform
+data "aws_caller_identity" "current" {}
+
+data "aws_partition" "current" {}
+
+data "aws_region" "current" {}
+
+resource "aws_ecs_cluster" "example" {
+  name = "example"
+}
+
+resource "aws_cloudwatch_log_group" "example" {
+  name              = "/aws/events/ecs/containerinsights/${aws_ecs_cluster.example.name}/performance"
+  retention_in_days = 7
+}
+
+resource "aws_cloudwatch_event_rule" "example" {
+  name = "EventsToLogs-${aws_ecs_cluster.example.name}"
+  event_pattern = jsonencode({
+    source = ["aws.ecs"]
+    detail = {
+      clusterArn = [aws_ecs_cluster.example.arn]
+    }
+  })
+}
+
+resource "aws_cloudwatch_event_target" "example" {
+  rule = aws_cloudwatch_event_rule.example.name
+  arn  = aws_cloudwatch_log_group.example.arn
+}
+
+# Create this policy once per Region. It covers every cluster's event capture log group.
+resource "aws_cloudwatch_log_resource_policy" "example" {
+  policy_name = "ecs-event-capture"
+  policy_document = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "EventBridgeToCloudWatchLogs"
+        Effect = "Allow"
+        Principal = {
+          Service = "events.amazonaws.com"
+        }
+        Action = [
+          "logs:CreateLogStream",
+          "logs:PutLogEvents",
+        ]
+        Resource = "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/events/ecs/containerinsights/*:*"
+        Condition = {
+          StringEquals = {
+            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+          }
+          ArnLike = {
+            "aws:SourceArn" = "arn:${data.aws_partition.current.partition}:events:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:rule/EventsToLogs*"
+          }
+        }
+      },
+    ]
+  })
+}
+```
+
+~> **Note:** CloudWatch Logs allows up to 10 resource policies per Region per account, and this quota cannot be increased. Share one resource policy across clusters, as shown above, instead of creating one per cluster. If event capture was previously turned on in the console, the account may already have a similar policy named `EventBridgeCloudWatchLogs`.
+
+-> **Note:** The console can report event capture as turned off even when the **History** tab shows events captured with this configuration. The console only recognizes the EventBridge rule that it creates itself.
+
 ## Argument Reference
 
 The following arguments are required:
