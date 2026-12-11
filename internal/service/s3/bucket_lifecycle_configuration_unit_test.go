@@ -119,3 +119,112 @@ func TestLifecycleConfigEqual(t *testing.T) {
 		})
 	}
 }
+
+// TestLifecycleConfigEqual_wholeBucketFilter covers rules that apply to the whole
+// bucket. Some S3-compatible backends (e.g. Ceph RADOS Gateway) store an empty
+// Filter and return it as the deprecated rule-level Prefix, with no Filter.
+func TestLifecycleConfigEqual_wholeBucketFilter(t *testing.T) {
+	t.Parallel()
+
+	rule := func(filter *awstypes.LifecycleRuleFilter, prefix *string) []awstypes.LifecycleRule {
+		return []awstypes.LifecycleRule{
+			{
+				ID:         aws.String("rule-1"),
+				Status:     awstypes.ExpirationStatusEnabled,
+				Expiration: &awstypes.LifecycleExpiration{Days: aws.Int32(90)},
+				Filter:     filter,
+				Prefix:     prefix,
+			}}
+	}
+
+	testCases := map[string]struct {
+		observedRule []awstypes.LifecycleRule
+		requestRule  []awstypes.LifecycleRule
+		want         bool
+	}{
+		// filter {} or filter { prefix = "" }, as AWS returns it.
+		"empty filter prefix, returned as sent": {
+			observedRule: rule(&awstypes.LifecycleRuleFilter{Prefix: aws.String("")}, nil),
+			requestRule:  rule(&awstypes.LifecycleRuleFilter{Prefix: aws.String("")}, nil),
+			want:         true,
+		},
+		// filter {}, as RGW returns it, after findBucketLifecycleConfiguration
+		// has normalized the empty Prefix to nil.
+		"empty filter prefix, returned as no filter": {
+			observedRule: rule(nil, nil),
+			requestRule:  rule(&awstypes.LifecycleRuleFilter{Prefix: aws.String("")}, nil),
+			want:         true,
+		},
+		"empty filter prefix, returned as empty rule prefix": {
+			observedRule: rule(nil, aws.String("")),
+			requestRule:  rule(&awstypes.LifecycleRuleFilter{Prefix: aws.String("")}, nil),
+			want:         true,
+		},
+		"empty filter prefix, returned as empty filter": {
+			observedRule: rule(&awstypes.LifecycleRuleFilter{}, nil),
+			requestRule:  rule(&awstypes.LifecycleRuleFilter{Prefix: aws.String("")}, nil),
+			want:         true,
+		},
+		// Neither filter nor prefix configured: the provider sends an empty Filter.
+		"empty filter, returned as no filter": {
+			observedRule: rule(nil, nil),
+			requestRule:  rule(&awstypes.LifecycleRuleFilter{}, nil),
+			want:         true,
+		},
+		"empty filter, returned as empty filter": {
+			observedRule: rule(&awstypes.LifecycleRuleFilter{}, nil),
+			requestRule:  rule(&awstypes.LifecycleRuleFilter{}, nil),
+			want:         true,
+		},
+		// A filter that selects only some objects must still differ from one that
+		// selects them all.
+		"non-empty filter prefix, returned as no filter": {
+			observedRule: rule(nil, nil),
+			requestRule:  rule(&awstypes.LifecycleRuleFilter{Prefix: aws.String("logs/")}, nil),
+			want:         false,
+		},
+		"object size filter, returned as no filter": {
+			observedRule: rule(nil, nil),
+			requestRule:  rule(&awstypes.LifecycleRuleFilter{ObjectSizeGreaterThan: aws.Int64(0)}, nil),
+			want:         false,
+		},
+		"non-empty rule prefix, returned as no filter": {
+			observedRule: rule(nil, nil),
+			requestRule:  rule(nil, aws.String("logs/")),
+			want:         false,
+		},
+		"empty filter prefix, returned as non-empty rule prefix": {
+			observedRule: rule(nil, aws.String("logs/")),
+			requestRule:  rule(&awstypes.LifecycleRuleFilter{Prefix: aws.String("")}, nil),
+			want:         false,
+		},
+	}
+
+	for name, tc := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			got := tfs3.LifecycleConfigEqual("", tc.observedRule, "", tc.requestRule)
+			if got != tc.want {
+				t.Errorf("LifecycleConfigEqual() = %t, want %t", got, tc.want)
+			}
+		})
+	}
+
+	t.Run("does not modify its arguments", func(t *testing.T) {
+		t.Parallel()
+
+		observed := rule(nil, aws.String(""))
+		requested := rule(&awstypes.LifecycleRuleFilter{Prefix: aws.String("")}, nil)
+
+		if !tfs3.LifecycleConfigEqual("", observed, "", requested) {
+			t.Fatal("LifecycleConfigEqual() = false, want true")
+		}
+		if observed[0].Prefix == nil {
+			t.Error("observed rule's Prefix was cleared")
+		}
+		if requested[0].Filter == nil || requested[0].Filter.Prefix == nil {
+			t.Error("requested rule's Filter was cleared")
+		}
+	})
+}

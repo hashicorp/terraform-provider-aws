@@ -711,17 +711,6 @@ func normalizeLifecycleRulePrefixes(rules []awstypes.LifecycleRule) {
 // otherwise the convergence wait in waitLifecycleConfigEquals would never reach
 // its target on those backends. Callers must pass the observed value first.
 func lifecycleConfigEqual(transitionMinSize1 awstypes.TransitionDefaultMinimumObjectSize, rules1 []awstypes.LifecycleRule, transitionMinSize2 awstypes.TransitionDefaultMinimumObjectSize, rules2 []awstypes.LifecycleRule) bool {
-	// Normalize empty Filter structs to nil for S3 compatible services that omit the filter attribute of the rule.
-	normalizeEmptyFilters := func(rules []awstypes.LifecycleRule) {
-		for i := range rules {
-			if rules[i].Filter != nil && reflect.ValueOf(*(rules[i].Filter)).IsZero() {
-				rules[i].Filter = nil
-			}
-		}
-	}
-	normalizeEmptyFilters(rules1)
-	normalizeEmptyFilters(rules2)
-
 	if transitionMinSize1 != "" && transitionMinSize1 != transitionMinSize2 {
 		return false
 	}
@@ -731,14 +720,46 @@ func lifecycleConfigEqual(transitionMinSize1 awstypes.TransitionDefaultMinimumOb
 	}
 
 	for _, rule1 := range rules1 {
+		rule1 = canonicalLifecycleRule(rule1)
 		if !slices.ContainsFunc(rules2, func(rule2 awstypes.LifecycleRule) bool {
-			return reflect.DeepEqual(rule1, rule2)
+			return reflect.DeepEqual(rule1, canonicalLifecycleRule(rule2))
 		}) {
 			return false
 		}
 	}
 
 	return true
+}
+
+// canonicalLifecycleRule returns a copy of rule in which a filter that selects
+// the whole bucket has a single form, so that equivalent rules compare equal.
+//
+// The provider sends an empty filter as <Filter><Prefix></Prefix></Filter>, or
+// as <Filter></Filter> when neither filter nor prefix is configured. Some
+// S3-compatible services (e.g. Ceph RADOS Gateway) store either one and return
+// it as the deprecated rule-level <Prefix></Prefix>, with no Filter.
+func canonicalLifecycleRule(rule awstypes.LifecycleRule) awstypes.LifecycleRule {
+	if isLifecycleRuleWholeBucketFilter(rule.Filter) && aws.ToString(rule.Prefix) == "" {
+		rule.Filter = nil
+		rule.Prefix = nil
+	}
+
+	return rule
+}
+
+// isLifecycleRuleWholeBucketFilter reports whether filter selects every object
+// in the bucket: it is nil, empty, or has only an empty prefix.
+func isLifecycleRuleWholeBucketFilter(filter *awstypes.LifecycleRuleFilter) bool {
+	if filter == nil {
+		return true
+	}
+
+	f := *filter
+	if aws.ToString(f.Prefix) == "" {
+		f.Prefix = nil
+	}
+
+	return isLifecycleRuleFilterZero(&f)
 }
 
 func statusLifecycleConfigEquals(conn *s3.Client, bucket, owner string, transitionMinSize awstypes.TransitionDefaultMinimumObjectSize, rules []awstypes.LifecycleRule) retry.StateRefreshFunc {
