@@ -144,3 +144,23 @@ Using `terraform import`, import `aws_imagebuilder_image_recipe` resources using
 ```console
 % terraform import aws_imagebuilder_image_recipe.example arn:aws:imagebuilder:us-east-1:123456789012:image-recipe/example/1.0.0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `imagebuilder:GetImageRecipe`
+- `imagebuilder:ListTagsForResource`
+
+### Write (`apply`)
+
+- `imagebuilder:CreateImageRecipe`
+- `imagebuilder:DeleteImageRecipe`
+- `imagebuilder:GetComponent`
+- `imagebuilder:GetImage`
+- `imagebuilder:GetImageRecipe`
+- `imagebuilder:ListTagsForResource`
+- `imagebuilder:TagResource`
+- `imagebuilder:UntagResource`

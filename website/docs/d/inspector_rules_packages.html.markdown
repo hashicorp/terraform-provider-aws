@@ -51,3 +51,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `id` - AWS Region.
 * `arns` - List of the Amazon Inspector Classic Rules Packages arns available in the AWS region.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `inspector:ListRulesPackages`

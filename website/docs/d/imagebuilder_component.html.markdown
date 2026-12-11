@@ -42,3 +42,11 @@ This data source exports the following attributes in addition to the arguments a
 * `tags` - Key-value map of resource tags for the component.
 * `type` - Type of the component.
 * `version` - Version of the component.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `imagebuilder:GetComponent`

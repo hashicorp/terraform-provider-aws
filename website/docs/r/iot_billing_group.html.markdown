@@ -63,3 +63,22 @@ Using `terraform import`, import IoT Billing Groups using the name. For example:
 ```console
 % terraform import aws_iot_billing_group.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:DescribeBillingGroup`
+- `iot:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iot:CreateBillingGroup`
+- `iot:DeleteBillingGroup`
+- `iot:DescribeBillingGroup`
+- `iot:ListTagsForResource`
+- `iot:TagResource`
+- `iot:UntagResource`
+- `iot:UpdateBillingGroup`

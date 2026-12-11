@@ -96,3 +96,23 @@ Using `terraform import`, import `aws_identitystore_group_membership` using the 
 ```console
 % terraform import aws_identitystore_group_membership.example d-0000000000/00000000-0000-0000-0000-000000000000
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `identitystore:DescribeGroupMembership`
+- `sso-directory:ListGroupsForMember`
+- `sso-directory:ListGroupsForUser`
+
+### Write (`apply`)
+
+- `identitystore:CreateGroupMembership`
+- `identitystore:DeleteGroupMembership`
+- `identitystore:DescribeGroupMembership`
+- `sso-directory:AddMemberToGroup`
+- `sso-directory:ListGroupsForMember`
+- `sso-directory:ListGroupsForUser`
+- `sso-directory:RemoveMemberFromGroup`

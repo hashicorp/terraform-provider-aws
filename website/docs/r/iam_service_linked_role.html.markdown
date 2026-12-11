@@ -76,3 +76,24 @@ Using `terraform import`, import IAM service-linked roles using role ARN. For ex
 ```console
 % terraform import aws_iam_service_linked_role.elasticbeanstalk arn:aws:iam::123456789012:role/aws-service-role/elasticbeanstalk.amazonaws.com/AWSServiceRoleForElasticBeanstalk
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetRole`
+- `iam:ListRoleTags`
+
+### Write (`apply`)
+
+- `iam:CreateServiceLinkedRole`
+- `iam:DeleteServiceLinkedRole`
+- `iam:GetRole`
+- `iam:GetServiceLinkedRoleDeletionStatus`
+- `iam:ListRoleTags`
+- `iam:PutRolePolicy`
+- `iam:TagRole`
+- `iam:UntagRole`
+- `iam:UpdateRole`

@@ -54,3 +54,17 @@ Using `terraform import`, import GuardDuty Organization Admin Account using the 
 ```console
 % terraform import aws_guardduty_organization_admin_account.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `guardduty:ListOrganizationAdminAccounts`
+
+### Write (`apply`)
+
+- `guardduty:DisableOrganizationAdminAccount`
+- `guardduty:EnableOrganizationAdminAccount`
+- `guardduty:ListOrganizationAdminAccounts`

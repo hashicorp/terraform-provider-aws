@@ -211,3 +211,23 @@ Using `terraform import`, import `aws_imagebuilder_lifecycle_policy` using the A
 ```console
 % terraform import aws_imagebuilder_lifecycle_policy.example arn:aws:imagebuilder:us-east-1:123456789012:lifecycle-policy/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `imagebuilder:GetLifecyclePolicy`
+- `imagebuilder:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `imagebuilder:CreateLifecyclePolicy`
+- `imagebuilder:DeleteLifecyclePolicy`
+- `imagebuilder:GetLifecyclePolicy`
+- `imagebuilder:ListTagsForResource`
+- `imagebuilder:TagResource`
+- `imagebuilder:UntagResource`
+- `imagebuilder:UpdateLifecyclePolicy`

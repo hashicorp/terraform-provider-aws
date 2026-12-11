@@ -58,3 +58,12 @@ This data source exports the following attributes in addition to the arguments a
 #### `member_id`
 
 * `user_id` - User identifier of the group member.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `identitystore:ListGroupMemberships`
+- `sso-directory:ListMembersInGroup`

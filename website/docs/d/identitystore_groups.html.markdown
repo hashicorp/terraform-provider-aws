@@ -40,3 +40,13 @@ This data source exports the following attributes in addition to the arguments a
     * `external_ids` - List of identifiers issued to this resource by an external identity provider.
         * `id` - Identifier issued to this resource by an external identity provider.
         * `issuer` - Issuer for an external identifier.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `identitystore:ListGroups`
+- `sso-directory:ListGroups`
+- `sso-directory:SearchGroups`

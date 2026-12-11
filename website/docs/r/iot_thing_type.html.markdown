@@ -53,3 +53,22 @@ Using `terraform import`, import IoT Thing Types using the name. For example:
 ```console
 % terraform import aws_iot_thing_type.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:DescribeThingType`
+- `iot:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iot:CreateThingType`
+- `iot:DeleteThingType`
+- `iot:DeprecateThingType`
+- `iot:DescribeThingType`
+- `iot:ListTagsForResource`
+- `iot:TagResource`
+- `iot:UntagResource`

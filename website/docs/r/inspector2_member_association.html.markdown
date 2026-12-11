@@ -58,3 +58,17 @@ Using `terraform import`, import Amazon Inspector Member Association using the `
 ```console
 % terraform import aws_inspector2_member_association.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `inspector2:GetMember`
+
+### Write (`apply`)
+
+- `inspector2:AssociateMember`
+- `inspector2:DisassociateMember`
+- `inspector2:GetMember`

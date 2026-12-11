@@ -77,3 +77,18 @@ Using `terraform import`, import IAM Service Specific Credentials using the `ser
 ```console
 % terraform import aws_iam_service_specific_credential.default `codecommit.amazonaws.com:example:some-id`
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:ListServiceSpecificCredentials`
+
+### Write (`apply`)
+
+- `iam:CreateServiceSpecificCredential`
+- `iam:DeleteServiceSpecificCredential`
+- `iam:ListServiceSpecificCredentials`
+- `iam:UpdateServiceSpecificCredential`

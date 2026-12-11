@@ -77,3 +77,18 @@ Using `terraform import`, import Inspector Classic Assessment Targets using thei
 ```console
 % terraform import aws_inspector_assessment_target.example arn:aws:inspector:us-east-1:123456789012:target/0-xxxxxxx
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `inspector:DescribeAssessmentTargets`
+
+### Write (`apply`)
+
+- `inspector:CreateAssessmentTarget`
+- `inspector:DeleteAssessmentTarget`
+- `inspector:DescribeAssessmentTargets`
+- `inspector:UpdateAssessmentTarget`

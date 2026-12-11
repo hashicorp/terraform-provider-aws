@@ -185,3 +185,23 @@ Using `terraform import`, import `aws_imagebuilder_distribution_configurations` 
 ```console
 % terraform import aws_imagebuilder_distribution_configuration.example arn:aws:imagebuilder:us-east-1:123456789012:distribution-configuration/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `imagebuilder:GetDistributionConfiguration`
+- `imagebuilder:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `imagebuilder:CreateDistributionConfiguration`
+- `imagebuilder:DeleteDistributionConfiguration`
+- `imagebuilder:GetDistributionConfiguration`
+- `imagebuilder:ListTagsForResource`
+- `imagebuilder:TagResource`
+- `imagebuilder:UntagResource`
+- `imagebuilder:UpdateDistributionConfiguration`

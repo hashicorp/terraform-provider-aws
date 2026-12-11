@@ -37,3 +37,11 @@ This data source exports the following attributes in addition to the arguments a
 * `user_id` - Unique ID assigned by AWS for this user.
 * `user_name` - Name associated to this User
 * `tags` - Map of key-value pairs associated with the user.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `iam:GetUser`

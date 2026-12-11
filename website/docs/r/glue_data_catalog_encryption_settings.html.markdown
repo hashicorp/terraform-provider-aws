@@ -75,3 +75,17 @@ Using `terraform import`, import Glue Data Catalog Encryption Settings using `CA
 ```console
 % terraform import aws_glue_data_catalog_encryption_settings.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetDataCatalogEncryptionSettings`
+
+### Write (`apply`)
+
+- `glue:GetDataCatalogEncryptionSettings`
+- `glue:PutDataCatalogEncryptionSettings`
+- `iam:PassRole`

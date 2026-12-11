@@ -33,3 +33,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `arn` - ARN of Glue Registry.
 * `description` - Description of the registry.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `glue:GetRegistry`

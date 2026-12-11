@@ -101,3 +101,22 @@ Using `terraform import`, import Glue Data Quality Ruleset using the `name`. For
 ```console
 % terraform import aws_glue_data_quality_ruleset.example exampleName
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetDataQualityRuleset`
+- `glue:GetTags`
+
+### Write (`apply`)
+
+- `glue:CreateDataQualityRuleset`
+- `glue:DeleteDataQualityRuleset`
+- `glue:GetDataQualityRuleset`
+- `glue:GetTags`
+- `glue:TagResource`
+- `glue:UntagResource`
+- `glue:UpdateDataQualityRuleset`

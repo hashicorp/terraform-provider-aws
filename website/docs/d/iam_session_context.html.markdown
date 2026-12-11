@@ -52,3 +52,11 @@ This data source exports the following attributes in addition to the arguments a
 * `issuer_id` - Unique identifier of the IAM role that issues the STS assumed role.
 * `issuer_name` - Name of the source role. Only available if `arn` corresponds to an STS assumed role.
 * `session_name` - Name of the STS session. Only available if `arn` corresponds to an STS assumed role.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `iam:GetRole`

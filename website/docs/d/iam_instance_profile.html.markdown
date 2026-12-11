@@ -36,3 +36,11 @@ This data source exports the following attributes in addition to the arguments a
 * `role_arn` - Role ARN associated with this instance profile.
 * `role_id` - Role ID associated with this instance profile.
 * `role_name` - Role name associated with this instance profile.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `iam:GetInstanceProfile`

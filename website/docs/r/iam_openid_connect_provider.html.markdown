@@ -91,3 +91,24 @@ Using `terraform import`, import IAM OpenID Connect Providers using the `arn`. F
 ```console
 % terraform import aws_iam_openid_connect_provider.default arn:aws:iam::123456789012:oidc-provider/accounts.google.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetOpenIDConnectProvider`
+- `iam:ListOpenIDConnectProviderTags`
+
+### Write (`apply`)
+
+- `iam:AddClientIDToOpenIDConnectProvider`
+- `iam:CreateOpenIDConnectProvider`
+- `iam:DeleteOpenIDConnectProvider`
+- `iam:GetOpenIDConnectProvider`
+- `iam:ListOpenIDConnectProviderTags`
+- `iam:RemoveClientIDFromOpenIDConnectProvider`
+- `iam:TagOpenIDConnectProvider`
+- `iam:UntagOpenIDConnectProvider`
+- `iam:UpdateOpenIDConnectProviderThumbprint`

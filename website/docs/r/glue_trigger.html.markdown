@@ -184,3 +184,24 @@ Using `terraform import`, import Glue Triggers using `name`. For example:
 ```console
 % terraform import aws_glue_trigger.MyTrigger MyTrigger
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetTags`
+- `glue:GetTrigger`
+
+### Write (`apply`)
+
+- `glue:CreateTrigger`
+- `glue:DeleteTrigger`
+- `glue:GetTags`
+- `glue:GetTrigger`
+- `glue:StartTrigger`
+- `glue:StopTrigger`
+- `glue:TagResource`
+- `glue:UntagResource`
+- `glue:UpdateTrigger`

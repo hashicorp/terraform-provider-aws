@@ -54,3 +54,11 @@ This data source exports the following attributes in addition to the arguments a
 * `subnet_id` - Identifier of the EC2 Subnet associated with the configuration.
 * `tags` - Key-value map of resource tags for the infrastructure configuration.
 * `terminate_instance_on_failure` - Whether instances are terminated on failure.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `imagebuilder:GetInfrastructureConfiguration`

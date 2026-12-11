@@ -84,3 +84,17 @@ Using `terraform import`, import Glue Security Configurations using `name`. For 
 ```console
 % terraform import aws_glue_security_configuration.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetSecurityConfiguration`
+
+### Write (`apply`)
+
+- `glue:CreateSecurityConfiguration`
+- `glue:DeleteSecurityConfiguration`
+- `glue:GetSecurityConfiguration`

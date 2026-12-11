@@ -67,3 +67,22 @@ Using `terraform import`, import IoT Authorizers using the name. For example:
 ```console
 % terraform import aws_iot_authorizer.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:DescribeAuthorizer`
+- `iot:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iot:CreateAuthorizer`
+- `iot:DeleteAuthorizer`
+- `iot:DescribeAuthorizer`
+- `iot:ListTagsForResource`
+- `iot:TagResource`
+- `iot:UntagResource`
+- `iot:UpdateAuthorizer`

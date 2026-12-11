@@ -84,3 +84,25 @@ Using `terraform import`, import Glue Registries using `arn`. For example:
 ```console
 % terraform import aws_glue_schema.example arn:aws:glue:us-west-2:123456789012:schema/example/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetSchema`
+- `glue:GetSchemaVersion`
+- `glue:GetTags`
+
+### Write (`apply`)
+
+- `glue:CreateSchema`
+- `glue:DeleteSchema`
+- `glue:GetSchema`
+- `glue:GetSchemaVersion`
+- `glue:GetTags`
+- `glue:RegisterSchemaVersion`
+- `glue:TagResource`
+- `glue:UntagResource`
+- `glue:UpdateSchema`

@@ -52,3 +52,17 @@ Using `terraform import`, import IoT Thing Group Membership using the thing grou
 ```console
 % terraform import aws_iot_thing_group_membership.example thing_group_name/thing_name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:ListThingGroupsForThing`
+
+### Write (`apply`)
+
+- `iot:AddThingToThingGroup`
+- `iot:ListThingGroupsForThing`
+- `iot:RemoveThingFromThingGroup`

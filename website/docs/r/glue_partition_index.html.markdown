@@ -152,3 +152,11 @@ Using `terraform import`, import Glue Partition Indexes using the catalog ID (us
 ```console
 % terraform import aws_glue_partition_index.example 123456789012:MyDatabase:MyTable:index-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Write (`apply`)
+
+- `glue:UpdateTable`
