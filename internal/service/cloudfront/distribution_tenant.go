@@ -64,6 +64,9 @@ func (r *distributionTenantResource) Schema(ctx context.Context, req resource.Sc
 			"connection_group_id": schema.StringAttribute{
 				Optional: true,
 				Computed: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"distribution_id": schema.StringAttribute{
 				Required: true,
