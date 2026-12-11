@@ -123,6 +123,7 @@ This resource exports the following attributes in addition to the arguments abov
   the configuration.
 * `cname` - Fully qualified DNS name for this Environment.
 * `autoscaling_groups` - The Auto Scaling groups used by this Environment.
+* `cluster_arn` - ARN of the Amazon EKS cluster backing this Environment. Only set for the `Cluster` tier.
 * `instances` - Instances used by this Environment.
 * `launch_configurations` - Launch configurations in use by this Environment.
 * `load_balancers` - Elastic load balancers in use by this Environment.
