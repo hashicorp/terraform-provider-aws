@@ -139,19 +139,15 @@ func sweepGatewayTargets(ctx context.Context, client *conns.AWSClient) ([]sweep.
 				GatewayIdentifier: aws.String(gatewayID),
 			}
 
-			pages := bedrockagentcorecontrol.NewListGatewayTargetsPaginator(conn, &input)
-			for pages.HasMorePages() {
-				page, err := pages.NextPage(ctx)
+			for v, err := range listGatewayTargets(ctx, conn, &input) {
 				if err != nil {
 					return nil, smarterr.NewError(err)
 				}
 
-				for _, v := range page.Items {
-					sweepResources = append(sweepResources, framework.NewSweepResource(newGatewayTargetResource, client,
-						framework.NewAttribute("gateway_identifier", gatewayID),
-						framework.NewAttribute("target_id", aws.ToString(v.TargetId))),
-					)
-				}
+				sweepResources = append(sweepResources, framework.NewSweepResource(newGatewayTargetResource, client,
+					framework.NewAttribute("gateway_identifier", gatewayID),
+					framework.NewAttribute("target_id", aws.ToString(v.TargetId))),
+				)
 			}
 		}
 	}
@@ -381,18 +377,14 @@ func sweepOnlineEvaluationConfigs(ctx context.Context, client *conns.AWSClient) 
 	conn := client.BedrockAgentCoreClient(ctx)
 	var sweepResources []sweep.Sweepable
 
-	pages := bedrockagentcorecontrol.NewListOnlineEvaluationConfigsPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
+	for v, err := range listOnlineEvaluationConfigs(ctx, conn, &input) {
 		if err != nil {
 			return nil, smarterr.NewError(err)
 		}
 
-		for _, v := range page.OnlineEvaluationConfigs {
-			sweepResources = append(sweepResources, framework.NewSweepResource(newOnlineEvaluationConfigResource, client,
-				framework.NewAttribute("online_evaluation_config_id", aws.ToString(v.OnlineEvaluationConfigId))),
-			)
-		}
+		sweepResources = append(sweepResources, framework.NewSweepResource(newOnlineEvaluationConfigResource, client,
+			framework.NewAttribute("online_evaluation_config_id", aws.ToString(v.OnlineEvaluationConfigId))),
+		)
 	}
 
 	return sweepResources, nil
@@ -403,33 +395,29 @@ func sweepEvaluators(ctx context.Context, client *conns.AWSClient) ([]sweep.Swee
 	conn := client.BedrockAgentCoreClient(ctx)
 	var sweepResources []sweep.Sweepable
 
-	pages := bedrockagentcorecontrol.NewListEvaluatorsPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
+	for v, err := range listEvaluators(ctx, conn, &input) {
 		if err != nil {
 			return nil, smarterr.NewError(err)
 		}
 
-		for _, v := range page.Evaluators {
-			if v.EvaluatorType == awstypes.EvaluatorTypeBuiltin {
-				tflog.Info(ctx, "Skipping resource", map[string]any{
-					"skip_reason":  "Built-in evaluator",
-					"evaluator_id": aws.ToString(v.EvaluatorId),
-				})
-				continue
-			}
-			if v.EvaluatorType == awstypes.EvaluatorTypeThirdParty {
-				tflog.Info(ctx, "Skipping resource", map[string]any{
-					"skip_reason":  "Third-party evaluator",
-					"evaluator_id": aws.ToString(v.EvaluatorId),
-				})
-				continue
-			}
-
-			sweepResources = append(sweepResources, framework.NewSweepResource(newEvaluatorResource, client,
-				framework.NewAttribute("evaluator_id", aws.ToString(v.EvaluatorId))),
-			)
+		if v.EvaluatorType == awstypes.EvaluatorTypeBuiltin {
+			tflog.Info(ctx, "Skipping resource", map[string]any{
+				"skip_reason":  "Built-in evaluator",
+				"evaluator_id": aws.ToString(v.EvaluatorId),
+			})
+			continue
 		}
+		if v.EvaluatorType == awstypes.EvaluatorTypeThirdParty {
+			tflog.Info(ctx, "Skipping resource", map[string]any{
+				"skip_reason":  "Third-party evaluator",
+				"evaluator_id": aws.ToString(v.EvaluatorId),
+			})
+			continue
+		}
+
+		sweepResources = append(sweepResources, framework.NewSweepResource(newEvaluatorResource, client,
+			framework.NewAttribute("evaluator_id", aws.ToString(v.EvaluatorId))),
+		)
 	}
 
 	return sweepResources, nil
@@ -459,19 +447,15 @@ func sweepPolicies(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepa
 				PolicyEngineId: aws.String(policyEngineID),
 			}
 
-			pages := bedrockagentcorecontrol.NewListPoliciesPaginator(conn, &input)
-			for pages.HasMorePages() {
-				page, err := pages.NextPage(ctx)
+			for v, err := range listPolicies(ctx, conn, &input) {
 				if err != nil {
 					return nil, smarterr.NewError(err)
 				}
 
-				for _, v := range page.Policies {
-					sweepResources = append(sweepResources, framework.NewSweepResource(newEvaluatorResource, client,
-						framework.NewAttribute("policy_engine_id", policyEngineID),
-						framework.NewAttribute("policy_id", aws.ToString(v.PolicyId))),
-					)
-				}
+				sweepResources = append(sweepResources, framework.NewSweepResource(newEvaluatorResource, client,
+					framework.NewAttribute("policy_engine_id", policyEngineID),
+					framework.NewAttribute("policy_id", aws.ToString(v.PolicyId))),
+				)
 			}
 		}
 	}

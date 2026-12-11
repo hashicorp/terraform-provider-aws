@@ -83,18 +83,18 @@ func (l *evaluationJobListResource) List(ctx context.Context, request list.ListR
 	}
 }
 
-func listEvaluationJobs(ctx context.Context, conn *bedrock.Client, input *bedrock.ListEvaluationJobsInput) iter.Seq2[awstypes.EvaluationSummary, error] {
-	return func(yield func(awstypes.EvaluationSummary, error) bool) {
+func listEvaluationJobs(ctx context.Context, conn *bedrock.Client, input *bedrock.ListEvaluationJobsInput) iter.Seq2[*awstypes.EvaluationSummary, error] {
+	return func(yield func(*awstypes.EvaluationSummary, error) bool) {
 		pages := bedrock.NewListEvaluationJobsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.EvaluationSummary{}, fmt.Errorf("listing Bedrock Evaluation Job resources: %w", err))
+				yield(nil, fmt.Errorf("listing Bedrock Evaluation Job resources: %w", err))
 				return
 			}
 
-			for _, item := range page.JobSummaries {
-				if !yield(item, nil) {
+			for i := range page.JobSummaries {
+				if !yield(&page.JobSummaries[i], nil) {
 					return
 				}
 			}

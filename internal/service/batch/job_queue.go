@@ -388,7 +388,12 @@ func findJobQueueByID(ctx context.Context, conn *batch.Client, id string) (*awst
 }
 
 func findJobQueue(ctx context.Context, conn *batch.Client, input *batch.DescribeJobQueuesInput) (*awstypes.JobQueueDetail, error) {
-	return tfresource.AssertSingleValueResultIterErr(listJobQueues(ctx, conn, input))
+	result, err := tfresource.AssertSingleValueResultIterErr(listJobQueues(ctx, conn, input))
+	if err != nil {
+		return nil, err
+	}
+
+	return *result, nil
 }
 
 func statusJobQueue(conn *batch.Client, id string) retry.StateRefreshFunc {

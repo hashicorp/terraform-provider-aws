@@ -20,7 +20,6 @@ import (
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
-	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -81,7 +80,7 @@ func (l *policyListResource) List(ctx context.Context, request list.ListRequest,
 
 			var data policyResourceModel
 			l.SetResult(ctx, l.Meta(), request.IncludeResource, &data, &result, func() {
-				smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, &item, &data))
+				smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, item, &data))
 				if result.Diagnostics.HasError() {
 					return
 				}
@@ -101,18 +100,18 @@ type listPolicyModel struct {
 	PolicyEngineID types.String `tfsdk:"policy_engine_id"`
 }
 
-func listPolicies(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListPoliciesInput) iter.Seq2[awstypes.Policy, error] {
-	return func(yield func(awstypes.Policy, error) bool) {
+func listPolicies(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListPoliciesInput) iter.Seq2[*awstypes.Policy, error] {
+	return func(yield func(*awstypes.Policy, error) bool) {
 		pages := bedrockagentcorecontrol.NewListPoliciesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(inttypes.Zero[awstypes.Policy](), fmt.Errorf("listing Bedrock AgentCore Policies: %w", err))
+				yield(nil, fmt.Errorf("listing Bedrock AgentCore Policies: %w", err))
 				return
 			}
 
-			for _, item := range page.Policies {
-				if !yield(item, nil) {
+			for i := range page.Policies {
+				if !yield(&page.Policies[i], nil) {
 					return
 				}
 			}

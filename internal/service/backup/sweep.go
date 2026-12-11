@@ -365,10 +365,7 @@ func sweepVaultLockConfigurations(region string) error {
 	input := &backup.ListBackupVaultsInput{}
 	sweepResources := make([]sweep.Sweepable, 0)
 
-	pages := backup.NewListBackupVaultsPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listVaults(ctx, conn, input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping Backup Vault Lock Configuration sweep for %s: %s", region, err)
 			return nil
@@ -378,13 +375,11 @@ func sweepVaultLockConfigurations(region string) error {
 			return fmt.Errorf("error listing Backup Vaults for %s: %w", region, err)
 		}
 
-		for _, v := range page.BackupVaultList {
-			r := resourceVaultLockConfiguration()
-			d := r.Data(nil)
-			d.SetId(aws.ToString(v.BackupVaultName))
+		r := resourceVaultLockConfiguration()
+		d := r.Data(nil)
+		d.SetId(aws.ToString(v.BackupVaultName))
 
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
-		}
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	if err = sweep.SweepOrchestrator(ctx, sweepResources); err != nil {
@@ -404,10 +399,7 @@ func sweepVaultNotifications(region string) error {
 	input := &backup.ListBackupVaultsInput{}
 	sweepResources := make([]sweep.Sweepable, 0)
 
-	pages := backup.NewListBackupVaultsPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listVaults(ctx, conn, input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping Backup Vault Notifications sweep for %s: %s", region, err)
 			return nil
@@ -417,13 +409,11 @@ func sweepVaultNotifications(region string) error {
 			return fmt.Errorf("error listing Backup Vaults for %s: %w", region, err)
 		}
 
-		for _, v := range page.BackupVaultList {
-			r := resourceVaultNotifications()
-			d := r.Data(nil)
-			d.SetId(aws.ToString(v.BackupVaultName))
+		r := resourceVaultNotifications()
+		d := r.Data(nil)
+		d.SetId(aws.ToString(v.BackupVaultName))
 
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
-		}
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	if err = sweep.SweepOrchestrator(ctx, sweepResources); err != nil {
@@ -443,10 +433,7 @@ func sweepVaultPolicies(region string) error {
 	input := &backup.ListBackupVaultsInput{}
 	sweepResources := make([]sweep.Sweepable, 0)
 
-	pages := backup.NewListBackupVaultsPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listVaults(ctx, conn, input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping Backup Vault Policy sweep for %s: %s", region, err)
 			return nil
@@ -456,13 +443,11 @@ func sweepVaultPolicies(region string) error {
 			return fmt.Errorf("error listing Backup Vaults for %s: %w", region, err)
 		}
 
-		for _, v := range page.BackupVaultList {
-			r := resourceVaultPolicy()
-			d := r.Data(nil)
-			d.SetId(aws.ToString(v.BackupVaultName))
+		r := resourceVaultPolicy()
+		d := r.Data(nil)
+		d.SetId(aws.ToString(v.BackupVaultName))
 
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
-		}
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	if err := sweep.SweepOrchestrator(ctx, sweepResources); err != nil {
@@ -482,10 +467,7 @@ func sweepVaults(region string) error {
 	input := &backup.ListBackupVaultsInput{}
 	sweepResources := make([]sweep.Sweepable, 0)
 
-	pages := backup.NewListBackupVaultsPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listVaults(ctx, conn, input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping Backup Vault sweep for %s: %s", region, err)
 			return nil
@@ -495,22 +477,20 @@ func sweepVaults(region string) error {
 			return fmt.Errorf("error listing Backup Vaults for %s: %w", region, err)
 		}
 
-		for _, v := range page.BackupVaultList {
-			name := aws.ToString(v.BackupVaultName)
+		name := aws.ToString(v.BackupVaultName)
 
-			// Ignore Default and Automatic EFS Backup Vaults in region (cannot be deleted)
-			if name == "Default" || name == "aws/efs/automatic-backup-vault" {
-				log.Printf("[INFO] Skipping Backup Vault: %s", name)
-				continue
-			}
-
-			r := resourceVault()
-			d := r.Data(nil)
-			d.SetId(name)
-			d.Set(names.AttrForceDestroy, true)
-
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
+		// Ignore Default and Automatic EFS Backup Vaults in region (cannot be deleted)
+		if name == "Default" || name == "aws/efs/automatic-backup-vault" {
+			log.Printf("[INFO] Skipping Backup Vault: %s", name)
+			continue
 		}
+
+		r := resourceVault()
+		d := r.Data(nil)
+		d.SetId(name)
+		d.Set(names.AttrForceDestroy, true)
+
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	if err := sweep.SweepOrchestrator(ctx, sweepResources); err != nil {
