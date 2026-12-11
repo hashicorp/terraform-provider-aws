@@ -665,6 +665,12 @@ service/connectparticipant:
           - any-glob-to-any-file:
               - 'internal/service/connectparticipant/**/*'
               - 'website/**/connectparticipant_*'
+service/context:
+  - any:
+      - changed-files:
+          - any-glob-to-any-file:
+              - 'internal/service/context/**/*'
+              - 'website/**/context_*'
 service/continuum:
   - any:
       - changed-files:
