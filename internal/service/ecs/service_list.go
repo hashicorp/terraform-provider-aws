@@ -109,6 +109,15 @@ func (l *listResourceService) List(ctx context.Context, request list.ListRequest
 				continue
 			}
 
+			if request.IncludeResource {
+				if err := setServiceMonitoring(ctx, conn, rd, service, false); err != nil {
+					tflog.Error(ctx, "Reading ECS (Elastic Container) Service monitoring", map[string]any{
+						"err": err.Error(),
+					})
+					continue
+				}
+			}
+
 			result.DisplayName = aws.ToString(service.ServiceName)
 
 			l.SetResult(ctx, l.Meta(), request.IncludeResource, rd, &result)

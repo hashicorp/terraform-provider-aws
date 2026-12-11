@@ -1658,34 +1658,9 @@ func resourceServiceRead(ctx context.Context, d *schema.ResourceData, meta any) 
 		return sdkdiag.AppendErrorf(diags, "reading ECS Service (%s): %s", d.Id(), err)
 	}
 
-	// The monitoring configuration is only returned on service revisions (DescribeServiceRevisions),
-	// not on the Service object itself.
-	var revisionARNs []string
-	for _, v := range service.CurrentServiceRevisions {
-		if arn := aws.ToString(v.Arn); arn != "" {
-			revisionARNs = append(revisionARNs, arn)
-		}
-	}
-	if len(revisionARNs) > 0 {
-		input := ecs.DescribeServiceRevisionsInput{
-			ServiceRevisionArns: revisionARNs,
-		}
-		revisions, err := findServiceRevisions(ctx, conn, &input)
-
-		if err != nil {
-			return sdkdiag.AppendErrorf(diags, "reading ECS Service (%s) revisions: %s", d.Id(), err)
-		}
-
-		if len(revisions) > 0 {
-			// During a deployment there can be multiple current revisions.
-			// The newest one reflects the service's target configuration.
-			revision := slices.MaxFunc(revisions, func(a, b awstypes.ServiceRevision) int {
-				return aws.ToTime(a.CreatedAt).Compare(aws.ToTime(b.CreatedAt))
-			})
-			if err := d.Set("monitoring", flattenMonitoringConfiguration(revision.Monitoring)); err != nil {
-				return sdkdiag.AppendErrorf(diags, "setting monitoring: %s", err)
-			}
-		}
+	_, monitoringManaged := d.GetOk("monitoring")
+	if err := setServiceMonitoring(ctx, conn, d, service, monitoringManaged); err != nil {
+		return sdkdiag.AppendFromErr(diags, err)
 	}
 
 	return append(diags, resourceServiceFlatten(ctx, d, service, cluster)...)
@@ -2432,6 +2407,66 @@ func findServiceRevisions(ctx context.Context, conn *ecs.Client, input *ecs.Desc
 	}
 
 	return output.ServiceRevisions, nil
+}
+
+// findServiceLatestRevision returns the newest of the service's current revisions.
+// During a deployment there can be multiple current revisions; the newest one reflects
+// the service's target configuration.
+func findServiceLatestRevision(ctx context.Context, conn *ecs.Client, service *awstypes.Service) (*awstypes.ServiceRevision, error) {
+	var revisionARNs []string
+	for _, v := range service.CurrentServiceRevisions {
+		if arn := aws.ToString(v.Arn); arn != "" {
+			revisionARNs = append(revisionARNs, arn)
+		}
+	}
+
+	if len(revisionARNs) == 0 {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	input := ecs.DescribeServiceRevisionsInput{
+		ServiceRevisionArns: revisionARNs,
+	}
+	revisions, err := findServiceRevisions(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	if len(revisions) == 0 {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	revision := slices.MaxFunc(revisions, func(a, b awstypes.ServiceRevision) int {
+		return aws.ToTime(a.CreatedAt).Compare(aws.ToTime(b.CreatedAt))
+	})
+
+	return &revision, nil
+}
+
+// setServiceMonitoring sets the monitoring attribute from the service's latest revision.
+// The monitoring configuration is only returned by DescribeServiceRevisions, not on the Service object itself.
+// Unless required is true, an AccessDeniedException is tolerated so that principals lacking
+// ecs:DescribeServiceRevisions can still read services that don't manage monitoring.
+func setServiceMonitoring(ctx context.Context, conn *ecs.Client, d *schema.ResourceData, service *awstypes.Service, required bool) error {
+	serviceARN := aws.ToString(service.ServiceArn)
+	revision, err := findServiceLatestRevision(ctx, conn, service)
+
+	switch {
+	case retry.NotFound(err):
+		return nil
+	case !required && errs.IsA[*awstypes.AccessDeniedException](err):
+		log.Printf("[WARN] Unable to read ECS Service (%s) revisions, monitoring will not be populated: %s", serviceARN, err)
+		return nil
+	case err != nil:
+		return fmt.Errorf("reading ECS Service (%s) revisions: %w", serviceARN, err)
+	}
+
+	if err := d.Set("monitoring", flattenMonitoringConfiguration(revision.Monitoring)); err != nil {
+		return fmt.Errorf("setting monitoring: %w", err)
+	}
+
+	return nil
 }
 
 func findServiceDeploymentBriefs(ctx context.Context, conn *ecs.Client, input *ecs.ListServiceDeploymentsInput) ([]awstypes.ServiceDeploymentBrief, error) {

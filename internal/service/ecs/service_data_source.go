@@ -7,11 +7,9 @@ package ecs
 
 import (
 	"context"
-	"slices"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/service/ecs"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/ecs/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -589,34 +587,8 @@ func dataSourceServiceRead(ctx context.Context, d *schema.ResourceData, meta any
 			return sdkdiag.AppendErrorf(diags, "setting load_balancer: %s", err)
 		}
 	}
-	// The monitoring configuration is only returned on service revisions (DescribeServiceRevisions),
-	// not on the Service object itself.
-	var revisionARNs []string
-	for _, v := range service.CurrentServiceRevisions {
-		if arn := aws.ToString(v.Arn); arn != "" {
-			revisionARNs = append(revisionARNs, arn)
-		}
-	}
-	if len(revisionARNs) > 0 {
-		input := ecs.DescribeServiceRevisionsInput{
-			ServiceRevisionArns: revisionARNs,
-		}
-		revisions, err := findServiceRevisions(ctx, conn, &input)
-
-		if err != nil {
-			return sdkdiag.AppendErrorf(diags, "reading ECS Service (%s) revisions: %s", arn, err)
-		}
-
-		if len(revisions) > 0 {
-			// During a deployment there can be multiple current revisions.
-			// The newest one reflects the service's target configuration.
-			revision := slices.MaxFunc(revisions, func(a, b awstypes.ServiceRevision) int {
-				return aws.ToTime(a.CreatedAt).Compare(aws.ToTime(b.CreatedAt))
-			})
-			if err := d.Set("monitoring", flattenMonitoringConfiguration(revision.Monitoring)); err != nil {
-				return sdkdiag.AppendErrorf(diags, "setting monitoring: %s", err)
-			}
-		}
+	if err := setServiceMonitoring(ctx, conn, d, service, false); err != nil {
+		return sdkdiag.AppendFromErr(diags, err)
 	}
 	if err := d.Set(names.AttrNetworkConfiguration, flattenNetworkConfiguration(service.NetworkConfiguration)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting network_configuration: %s", err)
