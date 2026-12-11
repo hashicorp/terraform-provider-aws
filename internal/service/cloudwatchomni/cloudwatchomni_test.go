@@ -98,6 +98,13 @@ func TestAccCloudWatchOmni_serial(t *testing.T) {
 			"List_includeResource": testAccOrganizationDomain_List_includeResource,
 			"List_regionOverride":  testAccOrganizationDomain_List_regionOverride,
 		},
+		"SLO": {
+			acctest.CtBasic:      testAccSLO_basic,
+			acctest.CtDisappears: testAccSLO_disappears,
+			"update":             testAccSLO_update,
+			"Identity":           testAccCloudWatchOmniSLO_identitySerial,
+			"tags":               testAccCloudWatchOmniSLO_tagsSerial,
+		},
 		"Space": {
 			acctest.CtBasic:               testAccSpace_basic,
 			acctest.CtDisappears:          testAccSpace_disappears,
