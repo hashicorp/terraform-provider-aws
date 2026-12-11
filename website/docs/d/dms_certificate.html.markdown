@@ -40,3 +40,12 @@ This data source exports the following attributes in addition to the arguments a
 * `signing_algorithm` - The algorithm for the certificate.
 * `valid_from_date` - The beginning date that the certificate is valid.
 * `valid_to_date` - The final date that the certificate is valid.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `dms:DescribeCertificates`
+- `dms:ListTagsForResource`

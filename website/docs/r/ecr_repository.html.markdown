@@ -124,3 +124,23 @@ Using `terraform import`, import ECR Repositories using the `name`. For example:
 ```console
 % terraform import aws_ecr_repository.service test-service
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecr:DescribeRepositories`
+- `ecr:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ecr:CreateRepository`
+- `ecr:DeleteRepository`
+- `ecr:DescribeRepositories`
+- `ecr:ListTagsForResource`
+- `ecr:PutImageScanningConfiguration`
+- `ecr:PutImageTagMutability`
+- `ecr:TagResource`
+- `ecr:UntagResource`

@@ -143,3 +143,37 @@ Using `terraform import`, import DocumentDB Clusters using the `cluster_identifi
 ```console
 % terraform import aws_docdb_cluster.docdb_cluster docdb-prod-cluster
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusters`
+- `rds:DescribeGlobalClusters`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rds:AddRoleToDBCluster`
+- `rds:AddTagsToResource`
+- `rds:CreateDBCluster`
+- `rds:CreateDBClusterSnapshot`
+- `rds:CreateDBInstance`
+- `rds:DeleteDBCluster`
+- `rds:DeleteDBInstance`
+- `rds:DescribeDBClusters`
+- `rds:DescribeGlobalClusters`
+- `rds:DisableInternetAccessGateway`
+- `rds:DisableVpcNetworking`
+- `rds:EnableInternetAccessGateway`
+- `rds:EnableVpcNetworking`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBCluster`
+- `rds:ModifyDBInstance`
+- `rds:RemoveFromGlobalCluster`
+- `rds:RemoveTagsFromResource`
+- `rds:RestoreDBClusterFromSnapshot`
+- `rds:RestoreDBClusterToPointInTime`

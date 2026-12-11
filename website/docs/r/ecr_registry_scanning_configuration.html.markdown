@@ -87,3 +87,16 @@ Using `terraform import`, import ECR Scanning Configurations using the `registry
 ```console
 % terraform import aws_ecr_registry_scanning_configuration.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecr:GetRegistryScanningConfiguration`
+
+### Write (`apply`)
+
+- `ecr:GetRegistryScanningConfiguration`
+- `ecr:PutRegistryScanningConfiguration`

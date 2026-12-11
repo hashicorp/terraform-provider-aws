@@ -125,3 +125,25 @@ Using `terraform import`, import a replication config using the `arn`. For examp
 ```console
 % terraform import aws_dms_replication_config.example arn:aws:dms:us-east-1:123456789012:replication-config:UX6OL6MHMMJKFFOXE3H7LLJCMEKBDUG4ZV7DRSI
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dms:DescribeReplicationConfigs`
+- `dms:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dms:AddTagsToResource`
+- `dms:CreateReplicationConfig`
+- `dms:DeleteReplicationConfig`
+- `dms:DescribeReplicationConfigs`
+- `dms:DescribeReplications`
+- `dms:ListTagsForResource`
+- `dms:ModifyReplicationConfig`
+- `dms:RemoveTagsFromResource`
+- `dms:StartReplication`
+- `dms:StopReplication`

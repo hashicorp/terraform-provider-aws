@@ -57,3 +57,16 @@ Using `terraform import`, import Cost Optimization Hub Enrollment Status using y
 ```console
 % terraform import aws_costoptimizationhub_enrollment_status.example 111222333444
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cost-optimization-hub:ListEnrollmentStatuses`
+
+### Write (`apply`)
+
+- `cost-optimization-hub:ListEnrollmentStatuses`
+- `cost-optimization-hub:UpdateEnrollmentStatus`

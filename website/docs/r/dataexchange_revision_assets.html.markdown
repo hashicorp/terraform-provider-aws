@@ -89,3 +89,30 @@ This resource exports the following attributes in addition to the arguments abov
 Configuration options:
 
 * `create` - (Default 30m) Time to create the revision.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dataexchange:GetRevision`
+- `dataexchange:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dataexchange:CreateAsset`
+- `dataexchange:CreateJob`
+- `dataexchange:CreateRevision`
+- `dataexchange:DeleteRevision`
+- `dataexchange:GetJob`
+- `dataexchange:GetRevision`
+- `dataexchange:ListRevisionAssets`
+- `dataexchange:ListTagsForResource`
+- `dataexchange:PublishDataSet`
+- `dataexchange:PublishToDataGrant`
+- `dataexchange:StartJob`
+- `dataexchange:TagResource`
+- `dataexchange:UntagResource`
+- `dataexchange:UpdateRevision`
+- `iam:PassRole`

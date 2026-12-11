@@ -54,3 +54,22 @@ Using `terraform import`, import DataExchange DataSets using their `id`. For exa
 ```console
 % terraform import aws_dataexchange_data_set.example 4fa784c7-ccb4-4dbf-ba4f-02198320daa1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dataexchange:GetDataSet`
+- `dataexchange:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dataexchange:CreateDataSet`
+- `dataexchange:DeleteDataSet`
+- `dataexchange:GetDataSet`
+- `dataexchange:ListTagsForResource`
+- `dataexchange:TagResource`
+- `dataexchange:UntagResource`
+- `dataexchange:UpdateDataSet`

@@ -177,3 +177,17 @@ Using `terraform import`, import DataZone Form Type using a comma separated valu
 ```console
 % terraform import aws_datazone_form_type.example domain_identifier,name,revision
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datazone:GetFormType`
+
+### Write (`apply`)
+
+- `datazone:CreateFormType`
+- `datazone:DeleteFormType`
+- `datazone:GetFormType`

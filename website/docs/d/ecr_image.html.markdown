@@ -39,3 +39,12 @@ This data source exports the following attributes in addition to the arguments a
 * `image_size_in_bytes` - Size, in bytes, of the image in the repository.
 * `image_tags` - List of tags associated with this image.
 * `image_uri` - The URI for the specific image version specified by `image_tag` or `image_digest`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ecr:DescribeImages`
+- `ecr:DescribeRepositories`

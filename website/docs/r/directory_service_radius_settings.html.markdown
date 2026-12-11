@@ -70,3 +70,18 @@ Using `terraform import`, import RADIUS settings using the directory ID. For exa
 ```console
 % terraform import aws_directory_service_radius_settings.example d-926724cf57
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ds:DescribeDirectories`
+
+### Write (`apply`)
+
+- `ds:DescribeDirectories`
+- `ds:DisableRadius`
+- `ds:EnableRadius`
+- `ds:UpdateRadius`

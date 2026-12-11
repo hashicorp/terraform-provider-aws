@@ -76,3 +76,16 @@ Using `terraform import`, import Detective organization configurations using `gr
 ```console
 % terraform import aws_detective_organization_configuration.example arn:aws:detective:us-east-1:187416307283:graph:f0bfed23303d420e838158775713bcb2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `detective:DescribeOrganizationConfiguration`
+
+### Write (`apply`)
+
+- `detective:DescribeOrganizationConfiguration`
+- `detective:UpdateOrganizationConfiguration`

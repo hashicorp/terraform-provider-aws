@@ -51,3 +51,18 @@ Using `terraform import`, import DAX Subnet Group using the `name`. For example:
 ```console
 % terraform import aws_dax_subnet_group.example my_dax_sg
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dax:DescribeSubnetGroups`
+
+### Write (`apply`)
+
+- `dax:CreateSubnetGroup`
+- `dax:DeleteSubnetGroup`
+- `dax:DescribeSubnetGroups`
+- `dax:UpdateSubnetGroup`

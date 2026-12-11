@@ -78,3 +78,18 @@ Using `terraform import`, import Direct Connect hosted private virtual interface
 ```
 
 ~> **Note:** When a virtual interface uses an ASN in the `bgp_asn` range (`1` to `2147483646`), AWS returns the value in both the `asn` and `asnLong` API fields, so import always populates `bgp_asn` rather than `bgp_asn_long`. If the virtual interface was originally created with `bgp_asn_long` set to a value in that range, update your configuration to use `bgp_asn` after import to avoid a difference. Virtual interfaces using a 4-byte ASN (greater than `2147483646`) import into `bgp_asn_long` as expected.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `directconnect:DescribeVirtualInterfaces`
+
+### Write (`apply`)
+
+- `directconnect:AllocatePrivateVirtualInterface`
+- `directconnect:DeleteVirtualInterface`
+- `directconnect:DescribeVirtualInterfaces`
+- `directconnect:TagResource`

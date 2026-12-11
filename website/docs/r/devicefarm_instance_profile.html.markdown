@@ -76,3 +76,22 @@ Using `terraform import`, import DeviceFarm Instance Profiles using their ARN. F
 ```console
 % terraform import aws_devicefarm_instance_profile.example arn:aws:devicefarm:us-west-2:123456789012:instanceprofile:4fa784c7-ccb4-4dbf-ba4f-02198320daa1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `devicefarm:GetInstanceProfile`
+- `devicefarm:ListTagsForResource`
+
+### Write (`apply`)
+
+- `devicefarm:CreateInstanceProfile`
+- `devicefarm:DeleteInstanceProfile`
+- `devicefarm:GetInstanceProfile`
+- `devicefarm:ListTagsForResource`
+- `devicefarm:TagResource`
+- `devicefarm:UntagResource`
+- `devicefarm:UpdateInstanceProfile`

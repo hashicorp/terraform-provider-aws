@@ -92,3 +92,20 @@ Using `terraform import`, import Directory Service Data Group using the director
 ```console
 % terraform import aws_directoryservicedata_group.example d-1234567890,example-group
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ds-data:DescribeGroup`
+- `ds:AccessDSData`
+
+### Write (`apply`)
+
+- `ds-data:CreateGroup`
+- `ds-data:DeleteGroup`
+- `ds-data:DescribeGroup`
+- `ds-data:UpdateGroup`
+- `ds:AccessDSData`

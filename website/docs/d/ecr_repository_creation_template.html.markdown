@@ -49,3 +49,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `filter` - The filter pattern to use for excluding image tags from the mutability setting.
 * `filter_type` - The type of filter to use.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ecr:DescribeRepositoryCreationTemplates`

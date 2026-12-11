@@ -181,3 +181,23 @@ Using `terraform import`, import endpoints using the `endpoint_id`. For example:
 ```console
 % terraform import aws_dms_s3_endpoint.example example-dms-endpoint-tf
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dms:DescribeEndpoints`
+- `dms:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dms:AddTagsToResource`
+- `dms:CreateEndpoint`
+- `dms:DeleteEndpoint`
+- `dms:DescribeEndpoints`
+- `dms:ListTagsForResource`
+- `dms:ModifyEndpoint`
+- `dms:RemoveTagsFromResource`
+- `iam:PassRole`

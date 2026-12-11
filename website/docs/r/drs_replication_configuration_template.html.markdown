@@ -122,3 +122,22 @@ Using `terraform import`, import DRS Replication Configuration Template using th
 ```console
 % terraform import aws_drs_replication_configuration_template.example templateid
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `drs:DescribeReplicationConfigurationTemplates`
+- `drs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `drs:CreateReplicationConfigurationTemplate`
+- `drs:DeleteReplicationConfigurationTemplate`
+- `drs:DescribeReplicationConfigurationTemplates`
+- `drs:ListTagsForResource`
+- `drs:TagResource`
+- `drs:UntagResource`
+- `drs:UpdateReplicationConfigurationTemplate`

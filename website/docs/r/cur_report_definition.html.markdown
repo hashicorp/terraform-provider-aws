@@ -68,3 +68,22 @@ Using `terraform import`, import Report Definitions using the `report_name`. For
 ```console
 % terraform import aws_cur_report_definition.example_cur_report_definition example-cur-report-definition
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cur:DescribeReportDefinitions`
+- `cur:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cur:DeleteReportDefinition`
+- `cur:DescribeReportDefinitions`
+- `cur:ListTagsForResource`
+- `cur:ModifyReportDefinition`
+- `cur:PutReportDefinition`
+- `cur:TagResource`
+- `cur:UntagResource`

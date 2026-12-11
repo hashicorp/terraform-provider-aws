@@ -91,3 +91,18 @@ Using `terraform import`, import Amazon Customer Profiles Profile using the reso
 ```console
 % terraform import aws_customerprofiles_profile.example domain-name/5f2f473dfbe841eb8d05cfc2a4c926df
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `profile:SearchProfiles`
+
+### Write (`apply`)
+
+- `profile:CreateProfile`
+- `profile:DeleteProfile`
+- `profile:SearchProfiles`
+- `profile:UpdateProfile`

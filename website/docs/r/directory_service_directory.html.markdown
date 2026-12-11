@@ -190,3 +190,32 @@ Using `terraform import`, import DirectoryService directories using the director
 ```console
 % terraform import aws_directory_service_directory.sample d-926724cf57
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ds:DescribeDirectories`
+- `ds:DescribeDirectoryDataAccess`
+- `ds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ds:AddTagsToResource`
+- `ds:ConnectDirectory`
+- `ds:CreateAlias`
+- `ds:CreateDirectory`
+- `ds:CreateMicrosoftAD`
+- `ds:DeleteDirectory`
+- `ds:DescribeDirectories`
+- `ds:DescribeDirectoryDataAccess`
+- `ds:DescribeDomainControllers`
+- `ds:DisableDirectoryDataAccess`
+- `ds:DisableSso`
+- `ds:EnableDirectoryDataAccess`
+- `ds:EnableSso`
+- `ds:ListTagsForResource`
+- `ds:RemoveTagsFromResource`
+- `ds:UpdateNumberOfDomainControllers`

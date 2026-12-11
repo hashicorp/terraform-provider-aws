@@ -104,3 +104,16 @@ Using `terraform import`, import DevOps Guru Resource Collection using the `id`.
 ```console
 % terraform import aws_devopsguru_resource_collection.example AWS_CLOUD_FORMATION
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `devops-guru:GetResourceCollection`
+
+### Write (`apply`)
+
+- `devops-guru:GetResourceCollection`
+- `devops-guru:UpdateResourceCollection`

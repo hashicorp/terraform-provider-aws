@@ -184,3 +184,17 @@ Using `terraform import`, import ECR Lifecycle Policy using the name of the repo
 ```console
 % terraform import aws_ecr_lifecycle_policy.example tf-example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecr:GetLifecyclePolicy`
+
+### Write (`apply`)
+
+- `ecr:DeleteLifecyclePolicy`
+- `ecr:GetLifecyclePolicy`
+- `ecr:PutLifecyclePolicy`

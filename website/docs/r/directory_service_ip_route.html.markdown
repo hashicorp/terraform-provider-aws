@@ -119,3 +119,17 @@ Using `terraform import`, import an IP route using the directory ID and CIDR blo
 ```console
 % terraform import aws_directory_service_ip_route.example d-1234567890,10.0.0.0/24
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ds:ListIpRoutes`
+
+### Write (`apply`)
+
+- `ds:AddIpRoutes`
+- `ds:ListIpRoutes`
+- `ds:RemoveIpRoutes`

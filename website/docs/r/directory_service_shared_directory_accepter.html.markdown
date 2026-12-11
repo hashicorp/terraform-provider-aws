@@ -71,3 +71,17 @@ Using `terraform import`, import Directory Service Shared Directories using the 
 ```console
 % terraform import aws_directory_service_shared_directory_accepter.example d-9267633ece
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ds:DescribeDirectories`
+
+### Write (`apply`)
+
+- `ds:AcceptSharedDirectory`
+- `ds:DeleteDirectory`
+- `ds:DescribeDirectories`

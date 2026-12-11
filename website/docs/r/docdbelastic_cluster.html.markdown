@@ -103,3 +103,22 @@ Using `terraform import`, import DocDB (DocumentDB) Elastic Cluster using the `a
 ```console
 % terraform import aws_docdbelastic_cluster.example arn:aws:docdb-elastic:us-east-1:000011112222:cluster/12345678-7abc-def0-1234-56789abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `docdb-elastic:GetCluster`
+- `docdb-elastic:ListTagsForResource`
+
+### Write (`apply`)
+
+- `docdb-elastic:CreateCluster`
+- `docdb-elastic:DeleteCluster`
+- `docdb-elastic:GetCluster`
+- `docdb-elastic:ListTagsForResource`
+- `docdb-elastic:TagResource`
+- `docdb-elastic:UntagResource`
+- `docdb-elastic:UpdateCluster`

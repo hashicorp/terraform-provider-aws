@@ -97,3 +97,23 @@ Using `terraform import`, import DMS (Database Migration) Instance Profile using
 ```console
 % terraform import aws_dms_instance_profile.example arn:aws:dms:us-east-1:123456789012:instance-profile:ABCDEFGHIJKLMNOPQRSTUVWXYZ123456
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dms:ListInstanceProfiles`
+- `dms:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dms:AddTagsToResource`
+- `dms:CreateInstanceProfile`
+- `dms:DeleteInstanceProfile`
+- `dms:ListInstanceProfiles`
+- `dms:ListTagsForResource`
+- `dms:RemoveTagsFromResource`
+- `dms:UpdateInstanceProfile`
+- `iam:PassRole`

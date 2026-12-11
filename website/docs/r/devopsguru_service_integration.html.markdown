@@ -121,3 +121,16 @@ Using `terraform import`, import DevOps Guru Service Integration using the regio
 ```console
 % terraform import aws_devopsguru_service_integration.example us-east-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `devops-guru:DescribeServiceIntegration`
+
+### Write (`apply`)
+
+- `devops-guru:DescribeServiceIntegration`
+- `devops-guru:UpdateServiceIntegration`
