@@ -64,6 +64,19 @@ func TestAccEKSCluster_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "bootstrap_self_managed_addons", acctest.CtTrue),
 					resource.TestCheckResourceAttr(resourceName, "certificate_authority.#", "1"),
 					resource.TestCheckResourceAttrSet(resourceName, "certificate_authority.0.data"),
+					func(s *terraform.State) error {
+						const activeCAAttr = "certificate_authority.0.active"
+						ca := cluster.CertificateAuthority
+						if ca == nil || ca.Active == nil {
+							return resource.TestCheckResourceAttr(resourceName, activeCAAttr+".#", "0")(s)
+						}
+
+						return resource.ComposeAggregateTestCheckFunc(
+							resource.TestCheckResourceAttr(resourceName, activeCAAttr+".#", "1"),
+							resource.TestCheckResourceAttr(resourceName, activeCAAttr+".0.id", aws.ToString(ca.Active.Id)),
+							resource.TestCheckResourceAttr(resourceName, activeCAAttr+".0.activated_by", string(ca.Active.ActivatedBy)),
+						)(s)
+					},
 					resource.TestCheckNoResourceAttr(resourceName, "cluster_id"),
 					resource.TestCheckResourceAttr(resourceName, "compute_config.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "control_plane_scaling_config.#", "1"),
