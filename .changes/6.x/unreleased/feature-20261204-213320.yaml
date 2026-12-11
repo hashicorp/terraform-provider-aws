@@ -1,0 +1,5 @@
+kind: feature
+time: 2026-12-04T21:33:20.798461-08:00
+custom:
+    Name: aws_networkmanager_organizations_access
+    NewType: New Resource
