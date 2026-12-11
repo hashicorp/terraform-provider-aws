@@ -175,3 +175,22 @@ Using `terraform import`, import SageMaker AI Spaces using the `id`. For example
 ```console
 % terraform import aws_sagemaker_space.test_space arn:aws:sagemaker:us-west-2:123456789012:space/domain-id/space-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeSpace`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:CreateSpace`
+- `sagemaker:DeleteSpace`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeSpace`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateSpace`

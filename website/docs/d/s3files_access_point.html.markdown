@@ -57,3 +57,11 @@ This data source exports the following attributes in addition to the arguments a
 * `owner_gid` - Owner group ID.
 * `owner_uid` - Owner user ID.
 * `permissions` - POSIX permissions in octal notation.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `s3files:GetAccessPoint`

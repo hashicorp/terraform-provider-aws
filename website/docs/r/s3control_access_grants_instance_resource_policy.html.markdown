@@ -67,3 +67,17 @@ Using `terraform import`, import S3 Access Grants instance resource policies usi
 ```console
 % terraform import aws_s3control_access_grants_instance_resource_policy.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetAccessGrantsInstanceResourcePolicy`
+
+### Write (`apply`)
+
+- `s3:DeleteAccessGrantsInstanceResourcePolicy`
+- `s3:GetAccessGrantsInstanceResourcePolicy`
+- `s3:PutAccessGrantsInstanceResourcePolicy`

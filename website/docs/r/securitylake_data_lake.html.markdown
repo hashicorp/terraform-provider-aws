@@ -150,3 +150,23 @@ Using `terraform import`, import Security Hub standards subscriptions using the 
 ```console
 % terraform import aws_securitylake_data_lake.example arn:aws:securitylake:eu-west-1:123456789012:data-lake/default
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securitylake:ListDataLakes`
+- `securitylake:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `securitylake:CreateDataLake`
+- `securitylake:DeleteDataLake`
+- `securitylake:ListDataLakes`
+- `securitylake:ListTagsForResource`
+- `securitylake:TagResource`
+- `securitylake:UntagResource`
+- `securitylake:UpdateDataLake`

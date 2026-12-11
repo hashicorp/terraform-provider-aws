@@ -153,3 +153,27 @@ Import using the ARN for Access Points associated with an S3 on Outposts Bucket:
 ```console
 % terraform import aws_s3_access_point.example arn:aws:s3-outposts:us-east-1:123456789012:outpost/op-1234567890123456/accesspoint/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetAccessPoint`
+- `s3:GetAccessPointPolicy`
+- `s3:GetAccessPointPolicyStatus`
+- `s3:ListTagsForResource`
+
+### Write (`apply`)
+
+- `s3:CreateAccessPoint`
+- `s3:DeleteAccessPoint`
+- `s3:DeleteAccessPointPolicy`
+- `s3:GetAccessPoint`
+- `s3:GetAccessPointPolicy`
+- `s3:GetAccessPointPolicyStatus`
+- `s3:ListTagsForResource`
+- `s3:PutAccessPointPolicy`
+- `s3:TagResource`
+- `s3:UntagResource`

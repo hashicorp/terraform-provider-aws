@@ -111,3 +111,23 @@ Using `terraform import`, import Feature Groups using the `name`. For example:
 ```console
 % terraform import aws_sagemaker_feature_group.test_feature_group feature_group-foo
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeFeatureGroup`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateFeatureGroup`
+- `sagemaker:DeleteFeatureGroup`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeFeatureGroup`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateFeatureGroup`

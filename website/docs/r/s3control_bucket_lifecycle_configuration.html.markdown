@@ -99,3 +99,19 @@ Using `terraform import`, import S3 Control Bucket Lifecycle Configurations usin
 ```console
 % terraform import aws_s3control_bucket_lifecycle_configuration.example arn:aws:s3-outposts:us-east-1:123456789012:outpost/op-12345678/bucket/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetLifecycleConfiguration`
+- `s3express:GetLifecycleConfiguration`
+
+### Write (`apply`)
+
+- `s3:GetLifecycleConfiguration`
+- `s3:PutLifecycleConfiguration`
+- `s3express:GetLifecycleConfiguration`
+- `s3express:PutLifecycleConfiguration`

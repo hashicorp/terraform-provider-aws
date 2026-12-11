@@ -51,3 +51,13 @@ This data source exports the following attributes in addition to the arguments a
 * `keys` - List of strings representing object keys
 * `owners` - List of strings representing object owner IDs (see `fetch_owner` above)
 * `request_charged` - If present, indicates that the requester was successfully charged for the request.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `s3-object-lambda:ListBucket`
+- `s3:GetObjectAcl`
+- `s3:ListBucket`

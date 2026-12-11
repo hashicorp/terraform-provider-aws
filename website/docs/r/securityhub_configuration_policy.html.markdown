@@ -214,3 +214,19 @@ Using `terraform import`, import Security Hub configuration policies using `id`.
 ```console
 % terraform import aws_securityhub_configuration_policy.example 00000000-1111-2222-3333-444444444444
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:GetConfigurationPolicy`
+
+### Write (`apply`)
+
+- `securityhub:CreateConfigurationPolicy`
+- `securityhub:DeleteConfigurationPolicy`
+- `securityhub:GetConfigurationPolicy`
+- `securityhub:TagResource`
+- `securityhub:UpdateConfigurationPolicy`

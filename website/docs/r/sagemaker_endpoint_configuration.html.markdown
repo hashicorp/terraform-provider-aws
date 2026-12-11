@@ -182,3 +182,22 @@ Using `terraform import`, import Endpoint Configurations using `name`. For examp
 ```console
 % terraform import aws_sagemaker_endpoint_configuration.example example-endpoint-config
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeEndpointConfig`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateEndpointConfig`
+- `sagemaker:DeleteEndpointConfig`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeEndpointConfig`
+- `sagemaker:ListTags`

@@ -191,3 +191,19 @@ If the owner (account ID) of the source bucket differs from the account used to 
 ```console
 % terraform import aws_s3_bucket_website_configuration.example bucket-name,123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetBucketLocation`
+- `s3:GetBucketWebsite`
+
+### Write (`apply`)
+
+- `s3:DeleteBucketWebsite`
+- `s3:GetBucketLocation`
+- `s3:GetBucketWebsite`
+- `s3:PutBucketWebsite`

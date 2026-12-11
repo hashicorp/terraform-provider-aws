@@ -67,3 +67,17 @@ Using `terraform import`, import EventBridge Schema Registry Policy using the `r
 ```console
 % terraform import aws_schemas_registry_policy.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `schemas:GetResourcePolicy`
+
+### Write (`apply`)
+
+- `schemas:DeleteResourcePolicy`
+- `schemas:GetResourcePolicy`
+- `schemas:PutResourcePolicy`

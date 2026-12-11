@@ -139,3 +139,16 @@ Using `terraform import`, import Multi-Region Access Point Routes using the `mra
 ```console
 % terraform import aws_s3control_multi_region_access_point_routes.example arn:aws:s3::0123456789012:accesspoint/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetMultiRegionAccessPointRoutes`
+
+### Write (`apply`)
+
+- `s3:GetMultiRegionAccessPointRoutes`
+- `s3:SubmitMultiRegionAccessPointRoutes`

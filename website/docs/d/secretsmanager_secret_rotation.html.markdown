@@ -47,3 +47,11 @@ This data source exports the following attributes in addition to the arguments a
 * `automatically_after_days` - Number of days between automatic scheduled rotations of the secret.
 * `duration` - Length of the rotation window in hours.
 * `schedule_expression` - `cron()` or `rate()` expression that defines the schedule for rotating the secret.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `secretsmanager:DescribeSecret`

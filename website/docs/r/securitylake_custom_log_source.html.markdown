@@ -82,3 +82,18 @@ Using `terraform import`, import Custom log sources using the source name. For e
 ```console
 % terraform import aws_securitylake_custom_log_source.example example-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securitylake:ListLogSources`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `securitylake:CreateCustomLogSource`
+- `securitylake:DeleteCustomLogSource`
+- `securitylake:ListLogSources`

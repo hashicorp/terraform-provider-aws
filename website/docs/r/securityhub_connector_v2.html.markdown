@@ -175,3 +175,22 @@ Using `terraform import`, import Security Hub V2 connectors using `connector_id`
 ```console
 % terraform import aws_securityhub_connector_v2.example 8ecf045f-5a95-c24d-6769-5d52f6929563
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:GetConnectorV2`
+- `securityhub:ListTagsForResource`
+
+### Write (`apply`)
+
+- `securityhub:CreateConnectorV2`
+- `securityhub:DeleteConnectorV2`
+- `securityhub:GetConnectorV2`
+- `securityhub:ListTagsForResource`
+- `securityhub:TagResource`
+- `securityhub:UntagResource`
+- `securityhub:UpdateConnectorV2`

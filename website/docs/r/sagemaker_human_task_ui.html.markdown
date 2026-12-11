@@ -65,3 +65,21 @@ Using `terraform import`, import SageMaker AI Human Task UIs using the `human_ta
 ```console
 % terraform import aws_sagemaker_human_task_ui.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeHumanTaskUi`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:CreateHumanTaskUi`
+- `sagemaker:DeleteHumanTaskUi`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeHumanTaskUi`
+- `sagemaker:ListTags`

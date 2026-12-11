@@ -79,3 +79,22 @@ Using `terraform import`, import model cards using the `model_card_name`. For ex
 ```console
 % terraform import aws_sagemaker_model_card.example my-model-card
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeModelCard`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:CreateModelCard`
+- `sagemaker:DeleteModelCard`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeModelCard`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateModelCard`

@@ -63,3 +63,17 @@ Using `terraform import`, import `aws_secretsmanager_tag` using the AWS Secrets 
 ```console
 % terraform import aws_secretsmanager_tag.example arn:aws:secretsmanager:us-east-1:123456789012:example-secret,ExampleKey
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `secretsmanager:DescribeSecret`
+
+### Write (`apply`)
+
+- `secretsmanager:DescribeSecret`
+- `secretsmanager:TagResource`
+- `secretsmanager:UntagResource`

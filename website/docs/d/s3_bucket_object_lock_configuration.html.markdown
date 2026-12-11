@@ -51,3 +51,11 @@ The `default_retention` block supports the following:
 * `days` - Default retention period in days.
 * `mode` - Default object lock retention mode. Valid values are `GOVERNANCE` and `COMPLIANCE`.
 * `years` - Default retention period in years.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `s3:GetBucketObjectLockConfiguration`

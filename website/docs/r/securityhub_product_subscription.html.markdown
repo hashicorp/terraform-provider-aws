@@ -118,3 +118,17 @@ Using `terraform import`, import Security Hub product subscriptions using `produ
 ```console
 % terraform import aws_securityhub_product_subscription.example arn:aws:securityhub:eu-west-1::product/alertlogic/althreatmanagement,arn:aws:securityhub:eu-west-1:123456789012:product-subscription/alertlogic/althreatmanagement
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:ListEnabledProductsForImport`
+
+### Write (`apply`)
+
+- `securityhub:DisableImportFindingsForProduct`
+- `securityhub:EnableImportFindingsForProduct`
+- `securityhub:ListEnabledProductsForImport`

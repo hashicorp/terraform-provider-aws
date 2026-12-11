@@ -80,3 +80,17 @@ Using `terraform import`, import S3 Tables Table Bucket Policy using the `table_
 ```console
 % terraform import aws_s3tables_table_bucket_policy.example 'arn:aws:s3tables:us-west-2:123456789012:bucket/example-bucket;example-namespace'
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3tables:GetTableBucketPolicy`
+
+### Write (`apply`)
+
+- `s3tables:DeleteTableBucketPolicy`
+- `s3tables:GetTableBucketPolicy`
+- `s3tables:PutTableBucketPolicy`

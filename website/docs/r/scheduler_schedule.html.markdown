@@ -235,3 +235,19 @@ Using `terraform import`, import schedules using the combination `group_name/nam
 ```console
 % terraform import aws_scheduler_schedule.example my-schedule-group/my-schedule
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `scheduler:GetSchedule`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `scheduler:CreateSchedule`
+- `scheduler:DeleteSchedule`
+- `scheduler:GetSchedule`
+- `scheduler:UpdateSchedule`

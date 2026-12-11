@@ -71,3 +71,20 @@ Using `terraform import`, import SageMaker AI Image Versions using a comma-delim
 ```console
 % terraform import aws_sagemaker_image_version.example example-name,1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeImageVersion`
+- `sagemaker:ListAliases`
+
+### Write (`apply`)
+
+- `sagemaker:CreateImageVersion`
+- `sagemaker:DeleteImageVersion`
+- `sagemaker:DescribeImageVersion`
+- `sagemaker:ListAliases`
+- `sagemaker:UpdateImageVersion`

@@ -83,3 +83,21 @@ Using `terraform import`, import Security Hub V2 accounts using `arn`. For examp
 ```console
 % terraform import aws_securityhub_account_v2.example arn:aws:securityhub:us-west-2:123456789012:hubv2/25054a12-7926-47bc-924f-368e03d43e94
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:DescribeSecurityHubV2`
+- `securityhub:ListTagsForResource`
+
+### Write (`apply`)
+
+- `securityhub:DescribeSecurityHubV2`
+- `securityhub:DisableSecurityHubV2`
+- `securityhub:EnableSecurityHubV2`
+- `securityhub:ListTagsForResource`
+- `securityhub:TagResource`
+- `securityhub:UntagResource`

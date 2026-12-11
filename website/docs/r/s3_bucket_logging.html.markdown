@@ -204,3 +204,16 @@ If the owner (account ID) of the source bucket differs from the account used to 
 ```console
 % terraform import aws_s3_bucket_logging.example bucket-name,123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetBucketLogging`
+
+### Write (`apply`)
+
+- `s3:GetBucketLogging`
+- `s3:PutBucketLogging`

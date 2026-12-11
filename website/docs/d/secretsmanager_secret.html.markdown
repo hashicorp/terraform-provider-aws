@@ -48,3 +48,12 @@ This data source exports the following attributes in addition to the arguments a
 * `policy` - Resource-based policy document that's attached to the secret.
 * `tags` - Tags of the secret.
 * `type` - Type of secret for managed external secrets.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `secretsmanager:DescribeSecret`
+- `secretsmanager:GetResourcePolicy`

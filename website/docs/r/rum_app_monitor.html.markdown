@@ -74,3 +74,20 @@ Using `terraform import`, import CloudWatch RUM App Monitor using the `name`. Fo
 ```console
 % terraform import aws_rum_app_monitor.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rum:GetAppMonitor`
+
+### Write (`apply`)
+
+- `rum:CreateAppMonitor`
+- `rum:DeleteAppMonitor`
+- `rum:GetAppMonitor`
+- `rum:TagResource`
+- `rum:UntagResource`
+- `rum:UpdateAppMonitor`

@@ -47,3 +47,11 @@ This data source exports the following attributes in addition to the arguments a
     * `bucket_region` - Bucket region.
     * `creation_date` - Bucket creation date.
     * `name` - Bucket name.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `s3:ListAllMyBuckets`

@@ -249,3 +249,21 @@ Using `terraform import`, import S3 Storage Lens configurations using the `accou
 ```console
 % terraform import aws_s3control_storage_lens_configuration.example 123456789012:example-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetStorageLensConfiguration`
+- `s3:GetStorageLensConfigurationTagging`
+
+### Write (`apply`)
+
+- `s3:DeleteStorageLensConfiguration`
+- `s3:DeleteStorageLensConfigurationTagging`
+- `s3:GetStorageLensConfiguration`
+- `s3:GetStorageLensConfigurationTagging`
+- `s3:PutStorageLensConfiguration`
+- `s3:PutStorageLensConfigurationTagging`

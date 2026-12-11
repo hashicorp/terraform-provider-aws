@@ -286,3 +286,22 @@ Using `terraform import`, import SageMaker AI Inference Components using the `na
 ```console
 % terraform import aws_sagemaker_inference_component.example my-inference-component
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeInferenceComponent`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:CreateInferenceComponent`
+- `sagemaker:DeleteInferenceComponent`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeInferenceComponent`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateInferenceComponent`

@@ -128,3 +128,19 @@ Using `terraform import`, import `aws_secretsmanager_secret_version` using the s
 ```console
 % terraform import aws_secretsmanager_secret_version.example 'arn:aws:secretsmanager:us-east-1:123456789012:secret:example-123456|xxxxx-xxxxxxx-xxxxxxx-xxxxx'
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `secretsmanager:GetSecretValue`
+- `secretsmanager:ListSecretVersionIds`
+
+### Write (`apply`)
+
+- `secretsmanager:GetSecretValue`
+- `secretsmanager:ListSecretVersionIds`
+- `secretsmanager:PutSecretValue`
+- `secretsmanager:UpdateSecretVersionStage`

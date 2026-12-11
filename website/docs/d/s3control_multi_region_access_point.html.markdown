@@ -50,3 +50,11 @@ This data source exports the following attributes in addition to the arguments a
 * `bucket` - Name of the bucket.
 * `bucket_account_id` - AWS account ID that owns the bucket.
 * `region` - Name of the region.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `s3:GetMultiRegionAccessPoint`

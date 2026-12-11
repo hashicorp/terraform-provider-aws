@@ -106,3 +106,18 @@ This data source exports the following attributes in addition to the arguments a
 * `website_redirect_location` - If the bucket is configured as a website, redirects requests for this object to another object in the same bucket or to an external URL. Amazon S3 stores the value of this header in the object metadata.
 
 -> **Note:** Terraform ignores all leading `/`s in the object's `key` and treats multiple `/`s in the rest of the object's `key` as a single `/`, so values of `/index.html` and `index.html` correspond to the same S3 object as do `first//second///third//` and `first/second/third/`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `s3-object-lambda:GetObject`
+- `s3-object-lambda:GetObjectTagging`
+- `s3:GetObject`
+- `s3:GetObjectLegalHold`
+- `s3:GetObjectRetention`
+- `s3:GetObjectTagging`
+- `s3:GetObjectVersion`
+- `s3:GetObjectVersionTagging`

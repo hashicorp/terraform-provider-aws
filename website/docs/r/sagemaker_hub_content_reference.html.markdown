@@ -112,3 +112,22 @@ Using `terraform import`, import SageMaker AI Hub Content References using `hub_
 ```console
 % terraform import aws_sagemaker_hub_content_reference.example my-hub,my-content-reference
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeHubContent`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:CreateHubContentReference`
+- `sagemaker:DeleteHubContentReference`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeHubContent`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateHubContentReference`

@@ -57,3 +57,11 @@ This data source exports the following attributes in addition to the arguments a
 #### `vpc_configuration` Block
 
 * `vpc_id` - Access point will only allow connections from this VPC.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `s3:ListAccessPoints`

@@ -86,3 +86,22 @@ Using `terraform import`, import EventBridge schema using the `name` and `regist
 ```console
 % terraform import aws_schemas_schema.test name/registry
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `schemas:DescribeSchema`
+- `schemas:ListTagsForResource`
+
+### Write (`apply`)
+
+- `schemas:CreateSchema`
+- `schemas:DeleteSchema`
+- `schemas:DescribeSchema`
+- `schemas:ListTagsForResource`
+- `schemas:TagResource`
+- `schemas:UntagResource`
+- `schemas:UpdateSchema`

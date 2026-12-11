@@ -158,3 +158,16 @@ Using `terraform import`, import S3 bucket inventory configurations using `bucke
 ```console
 % terraform import aws_s3_bucket_inventory.my-bucket-entire-bucket my-bucket:EntireBucket
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetInventoryConfiguration`
+
+### Write (`apply`)
+
+- `s3:GetInventoryConfiguration`
+- `s3:PutInventoryConfiguration`

@@ -155,3 +155,16 @@ If the owner (account ID) of the source bucket differs from the account used to 
 ```console
 % terraform import aws_s3_bucket_server_side_encryption_configuration.example bucket-name,123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetEncryptionConfiguration`
+
+### Write (`apply`)
+
+- `s3:GetEncryptionConfiguration`
+- `s3:PutEncryptionConfiguration`
