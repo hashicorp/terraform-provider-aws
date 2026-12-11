@@ -171,3 +171,19 @@ Using `terraform import`, import Archives using `name`. For example:
 ```console
 % terraform import aws_cloudwatch_event_archive.example example-archive
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `events:DescribeArchive`
+
+### Write (`apply`)
+
+- `events:CreateArchive`
+- `events:DeleteArchive`
+- `events:DescribeArchive`
+- `events:TagResource`
+- `events:UpdateArchive`

@@ -77,3 +77,11 @@ This data source exports the following attributes in addition to the arguments a
 * `storage_gb` - Storage capacity of the instance type.
 * `type` - Amazon EC2 instance type. For example, `m5.xlarge`.
 * `vcpu` - The number of vCPUs available for the instance type.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `elasticmapreduce:ListSupportedInstanceTypes`

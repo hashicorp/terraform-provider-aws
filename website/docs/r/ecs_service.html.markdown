@@ -587,3 +587,26 @@ Using `terraform import`, import ECS services using the `name` together with ECS
 ```console
 % terraform import aws_ecs_service.imported cluster-name/service-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecs:DescribeServices`
+- `ecs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ecs:CreateService`
+- `ecs:DeleteService`
+- `ecs:DescribeServiceDeployments`
+- `ecs:DescribeServices`
+- `ecs:ListServiceDeployments`
+- `ecs:ListTagsForResource`
+- `ecs:StopServiceDeployment`
+- `ecs:TagResource`
+- `ecs:UntagResource`
+- `ecs:UpdateService`
+- `iam:PassRole`

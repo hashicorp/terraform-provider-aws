@@ -48,3 +48,12 @@ This data source exports the following attributes in addition to the arguments a
 * `availability_zone_name` - The name of the Availability Zone (AZ) that the mount target resides in.
 * `availability_zone_id` - The unique and consistent identifier of the Availability Zone (AZ) that the mount target resides in.
 * `owner_id` - AWS account ID that owns the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `elasticfilesystem:DescribeMountTargetSecurityGroups`
+- `elasticfilesystem:DescribeMountTargets`

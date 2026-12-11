@@ -70,3 +70,11 @@ This resource exports the following attributes in addition to the arguments abov
 
 * `arn` - ARN assigned by AWS for this Elastic Beanstalk Application.
 * `tags_all` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Write (`apply`)
+
+- `elasticbeanstalk:DescribeEnvironments`

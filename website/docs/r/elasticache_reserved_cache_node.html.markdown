@@ -87,3 +87,20 @@ Using `terraform import`, import ElastiCache Reserved Cache Node using the `id`.
 ```console
 % terraform import aws_elasticache_reserved_cache_node.example CustomReservationID
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticache:DescribeReservedCacheNodes`
+- `elasticache:ListTagsForResource`
+
+### Write (`apply`)
+
+- `elasticache:AddTagsToResource`
+- `elasticache:DescribeReservedCacheNodes`
+- `elasticache:ListTagsForResource`
+- `elasticache:PurchaseReservedCacheNodesOffering`
+- `elasticache:RemoveTagsFromResource`

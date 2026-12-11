@@ -72,3 +72,21 @@ Using `terraform import`, import EMR studios using the `id`. For example:
 ```console
 % terraform import aws_emr_studio.studio es-123456ABCDEF
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticmapreduce:DescribeStudio`
+
+### Write (`apply`)
+
+- `elasticmapreduce:AddTags`
+- `elasticmapreduce:CreateStudio`
+- `elasticmapreduce:DeleteStudio`
+- `elasticmapreduce:DescribeStudio`
+- `elasticmapreduce:RemoveTags`
+- `elasticmapreduce:UpdateStudio`
+- `iam:PassRole`

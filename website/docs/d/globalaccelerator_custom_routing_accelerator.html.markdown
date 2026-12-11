@@ -60,3 +60,13 @@ This data source exports the following attributes in addition to the arguments a
 
 * `ip_addresses` - List of IP addresses in the IP address set.
 * `ip_family` - Type of IP addresses included in this IP set.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `globalaccelerator:DescribeCustomRoutingAcceleratorAttributes`
+- `globalaccelerator:ListCustomRoutingAccelerators`
+- `globalaccelerator:ListTagsForResource`

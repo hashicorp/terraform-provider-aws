@@ -71,3 +71,17 @@ Using `terraform import`, import EMR Security Configurations using the `name`. F
 ```console
 % terraform import aws_emr_security_configuration.sc example-sc-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticmapreduce:DescribeSecurityConfiguration`
+
+### Write (`apply`)
+
+- `elasticmapreduce:CreateSecurityConfiguration`
+- `elasticmapreduce:DeleteSecurityConfiguration`
+- `elasticmapreduce:DescribeSecurityConfiguration`

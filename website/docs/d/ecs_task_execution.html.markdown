@@ -118,3 +118,13 @@ This data source exports the following attributes in addition to the arguments a
 
 * `id` - Unique identifier, which is a comma-delimited string joining the `cluster` and `task_definition` attributes.
 * `task_arns` - List of the provisioned task ARNs.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ecs:RunTask`
+- `ecs:TagResource`
+- `iam:PassRole`

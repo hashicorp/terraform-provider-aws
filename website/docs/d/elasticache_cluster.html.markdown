@@ -57,3 +57,12 @@ accept connections.
 * `cache_nodes` - List of node objects including `id`, `address`, `port`, `availability_zone` and `outpost_arn`.
    Referenceable e.g., as `${data.aws_elasticache_cluster.bar.cache_nodes.0.address}`
 * `tags` - Tags assigned to the resource
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `elasticache:DescribeCacheClusters`
+- `elasticache:ListTagsForResource`

@@ -348,3 +348,18 @@ Using `terraform import`, import Connections using `name`. For example:
 ```console
 % terraform import aws_cloudwatch_event_connection.example example-connection
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `events:DescribeConnection`
+
+### Write (`apply`)
+
+- `events:CreateConnection`
+- `events:DeleteConnection`
+- `events:DescribeConnection`
+- `events:UpdateConnection`

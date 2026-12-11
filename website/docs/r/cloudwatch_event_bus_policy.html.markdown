@@ -191,3 +191,17 @@ Using `terraform import`, import Bus Policies using `event_bus_name`. For exampl
 ```console
 % terraform import aws_cloudwatch_event_bus_policy.example example-event-bus
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `events:DescribeEventBus`
+
+### Write (`apply`)
+
+- `events:DescribeEventBus`
+- `events:PutPermission`
+- `events:RemovePermission`

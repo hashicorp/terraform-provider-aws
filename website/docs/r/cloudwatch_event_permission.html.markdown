@@ -106,3 +106,17 @@ Using `terraform import`, import Permissions `event_bus_name` and `statement_id`
 ```console
 % terraform import aws_cloudwatch_event_permission.example example-event-bus/DevAccountAccess
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `events:DescribeEventBus`
+
+### Write (`apply`)
+
+- `events:DescribeEventBus`
+- `events:PutPermission`
+- `events:RemovePermission`

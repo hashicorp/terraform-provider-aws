@@ -135,3 +135,22 @@ Using `terraform import`, import Fargate Profiles using `cluster_name` and `farg
 ```console
 % terraform import aws_eks_fargate_profile.example example-cluster:example-profile
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `eks:DescribeFargateProfile`
+- `eks:ListTagsForResource`
+
+### Write (`apply`)
+
+- `eks:CreateFargateProfile`
+- `eks:DeleteFargateProfile`
+- `eks:DescribeFargateProfile`
+- `eks:ListTagsForResource`
+- `eks:TagResource`
+- `eks:UntagResource`
+- `iam:PassRole`

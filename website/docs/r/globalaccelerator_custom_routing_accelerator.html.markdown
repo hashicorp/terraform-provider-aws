@@ -104,3 +104,26 @@ Using `terraform import`, import Global Accelerator custom routing accelerators 
 ```console
 % terraform import aws_globalaccelerator_custom_routing_accelerator.example arn:aws:globalaccelerator::111111111111:accelerator/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `globalaccelerator:DescribeCustomRoutingAccelerator`
+- `globalaccelerator:DescribeCustomRoutingAcceleratorAttributes`
+- `globalaccelerator:ListTagsForResource`
+
+### Write (`apply`)
+
+- `globalaccelerator:CreateCustomRoutingAccelerator`
+- `globalaccelerator:DeleteCustomRoutingAccelerator`
+- `globalaccelerator:DescribeCustomRoutingAccelerator`
+- `globalaccelerator:DescribeCustomRoutingAcceleratorAttributes`
+- `globalaccelerator:ListTagsForResource`
+- `globalaccelerator:TagResource`
+- `globalaccelerator:UntagResource`
+- `globalaccelerator:UpdateAcceleratorAttributes`
+- `globalaccelerator:UpdateCustomRoutingAccelerator`
+- `globalaccelerator:UpdateCustomRoutingAcceleratorAttributes`

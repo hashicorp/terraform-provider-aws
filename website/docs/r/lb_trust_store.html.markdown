@@ -103,3 +103,23 @@ Using `terraform import`, import Target Groups using their ARN. For example:
 ```console
 % terraform import aws_lb_trust_store.example arn:aws:elasticloadbalancing:us-west-2:187416307283:truststore/my-trust-store/20cfe21448b66314
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticloadbalancing:DescribeTags`
+- `elasticloadbalancing:DescribeTrustStores`
+
+### Write (`apply`)
+
+- `elasticloadbalancing:AddTags`
+- `elasticloadbalancing:CreateTrustStore`
+- `elasticloadbalancing:DeleteTrustStore`
+- `elasticloadbalancing:DescribeTags`
+- `elasticloadbalancing:DescribeTrustStoreAssociations`
+- `elasticloadbalancing:DescribeTrustStores`
+- `elasticloadbalancing:ModifyTrustStore`
+- `elasticloadbalancing:RemoveTags`

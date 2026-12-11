@@ -337,3 +337,22 @@ Using `terraform import`, import ECS Daemon Task Definitions using their ARNs. F
 ```console
 % terraform import aws_ecs_daemon_task_definition.example arn:aws:ecs:us-east-1:012345678910:daemon-task-definition/mydaemonfamily:123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecs:DescribeDaemonTaskDefinition`
+- `ecs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ecs:DeleteDaemonTaskDefinition`
+- `ecs:DescribeDaemonTaskDefinition`
+- `ecs:ListTagsForResource`
+- `ecs:RegisterDaemonTaskDefinition`
+- `ecs:TagResource`
+- `ecs:UntagResource`
+- `iam:PassRole`

@@ -178,3 +178,17 @@ Using `terraform import`, import Target Group Attachments using the same format.
 ```console
 % terraform import aws_lb_target_group_attachment.example arn:aws:elasticloadbalancing:us-west-2:123456789012:targetgroup/my-tg/abc123,i-0123456789abcdef0,8080
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticloadbalancing:DescribeTargetHealth`
+
+### Write (`apply`)
+
+- `elasticloadbalancing:DeregisterTargets`
+- `elasticloadbalancing:DescribeTargetHealth`
+- `elasticloadbalancing:RegisterTargets`

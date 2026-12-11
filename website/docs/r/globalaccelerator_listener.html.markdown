@@ -103,3 +103,19 @@ Using `terraform import`, import Global Accelerator listeners using the `id`. Fo
 ```console
 % terraform import aws_globalaccelerator_listener.example arn:aws:globalaccelerator::111111111111:accelerator/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx/listener/xxxxxxxx
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `globalaccelerator:DescribeListener`
+
+### Write (`apply`)
+
+- `globalaccelerator:CreateListener`
+- `globalaccelerator:DeleteListener`
+- `globalaccelerator:DescribeAccelerator`
+- `globalaccelerator:DescribeListener`
+- `globalaccelerator:UpdateListener`

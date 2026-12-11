@@ -55,3 +55,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `id` - Name of the add-on
 * `version` - Version of the EKS add-on.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `eks:DescribeAddonVersions`

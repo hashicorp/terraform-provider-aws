@@ -34,3 +34,12 @@ This data source exports the following attributes in addition to the arguments a
 * `id` - Region of the authorization token.
 * `password` - Password decoded from the authorization token.
 * `user_name` - User name decoded from the authorization token.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ecr-public:GetAuthorizationToken`
+- `sts:GetServiceBearerToken`

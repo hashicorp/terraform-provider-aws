@@ -35,3 +35,11 @@ This data source exports the following attributes in addition to the arguments a
 * `created_by` - Name of the SaaS partner that created the event source
 * `name` - Name of the event source
 * `state` - State of the event source (`ACTIVE` or `PENDING`)
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `events:ListEventSources`

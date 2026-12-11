@@ -146,3 +146,25 @@ Using `terraform import`, import ECS Daemons using the ARN. For example:
 ```console
 % terraform import aws_ecs_daemon.example arn:aws:ecs:us-east-1:123456789012:daemon/example-cluster/example-daemon
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecs:DescribeDaemon`
+- `ecs:DescribeDaemonRevisions`
+- `ecs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ecs:CreateDaemon`
+- `ecs:DeleteDaemon`
+- `ecs:DescribeDaemon`
+- `ecs:DescribeDaemonRevisions`
+- `ecs:ListTagsForResource`
+- `ecs:TagResource`
+- `ecs:UntagResource`
+- `ecs:UpdateDaemon`
+- `iam:PassRole`

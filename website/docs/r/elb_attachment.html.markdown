@@ -38,3 +38,17 @@ This resource supports the following arguments:
 ## Attribute Reference
 
 This resource exports no additional attributes.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticloadbalancing:DescribeLoadBalancers`
+
+### Write (`apply`)
+
+- `elasticloadbalancing:DeregisterInstancesFromLoadBalancer`
+- `elasticloadbalancing:DescribeLoadBalancers`
+- `elasticloadbalancing:RegisterInstancesWithLoadBalancer`

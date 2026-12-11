@@ -85,3 +85,17 @@ Using `terraform import`, import ECR Public Repository Policy using the reposito
 ```console
 % terraform import aws_ecrpublic_repository_policy.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecr-public:GetRepositoryPolicy`
+
+### Write (`apply`)
+
+- `ecr-public:DeleteRepositoryPolicy`
+- `ecr-public:GetRepositoryPolicy`
+- `ecr-public:SetRepositoryPolicy`

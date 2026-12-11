@@ -155,3 +155,11 @@ The following arguments are optional:
 * `file_system_arn` - Full ARN of the S3 Files file system mounted.
 * `root_directory` - Directory within the Amazon S3 Files file system to mount as the root directory.
 * `transit_encryption_port` - Port used for sending encrypted data between the ECS host and the S3 Files file system.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ecs:DescribeTaskDefinition`

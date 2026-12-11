@@ -102,3 +102,21 @@ Using `terraform import`, import Global Accelerator endpoint groups using the `i
 ```console
 % terraform import aws_globalaccelerator_endpoint_group.example arn:aws:globalaccelerator::111111111111:accelerator/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx/listener/xxxxxxx/endpoint-group/xxxxxxxx
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `globalaccelerator:DescribeEndpointGroup`
+- `globalaccelerator:ListCrossAccountResources`
+
+### Write (`apply`)
+
+- `globalaccelerator:CreateEndpointGroup`
+- `globalaccelerator:DeleteEndpointGroup`
+- `globalaccelerator:DescribeAccelerator`
+- `globalaccelerator:DescribeEndpointGroup`
+- `globalaccelerator:ListCrossAccountResources`
+- `globalaccelerator:UpdateEndpointGroup`

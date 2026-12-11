@@ -169,3 +169,23 @@ Using `terraform import`, import FSx ONTAP volume using the `id`. For example:
 ```console
 % terraform import aws_fsx_ontap_volume.example fsvol-12345678abcdef123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `fsx:DescribeVolumes`
+- `fsx:ListTagsForResource`
+
+### Write (`apply`)
+
+- `fsx:BypassSnaplockEnterpriseRetention`
+- `fsx:CreateVolume`
+- `fsx:DeleteVolume`
+- `fsx:DescribeVolumes`
+- `fsx:ListTagsForResource`
+- `fsx:TagResource`
+- `fsx:UntagResource`
+- `fsx:UpdateVolume`

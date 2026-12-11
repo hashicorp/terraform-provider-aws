@@ -154,3 +154,23 @@ resource "aws_fsx_ontap_file_system" "example" {
   }
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `fsx:DescribeFileSystems`
+- `fsx:ListTagsForResource`
+
+### Write (`apply`)
+
+- `fsx:CreateBackup`
+- `fsx:CreateFileSystem`
+- `fsx:DeleteFileSystem`
+- `fsx:DescribeFileSystems`
+- `fsx:ListTagsForResource`
+- `fsx:TagResource`
+- `fsx:UntagResource`
+- `fsx:UpdateFileSystem`

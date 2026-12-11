@@ -115,3 +115,22 @@ Using `terraform import`, import FSx Data Repository Associations using the `id`
 ```console
 % terraform import aws_fsx_data_repository_association.example dra-0b1cfaeca11088b10
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `fsx:DescribeDataRepositoryAssociations`
+- `fsx:ListTagsForResource`
+
+### Write (`apply`)
+
+- `fsx:CreateDataRepositoryAssociation`
+- `fsx:DeleteDataRepositoryAssociation`
+- `fsx:DescribeDataRepositoryAssociations`
+- `fsx:ListTagsForResource`
+- `fsx:TagResource`
+- `fsx:UntagResource`
+- `fsx:UpdateDataRepositoryAssociation`

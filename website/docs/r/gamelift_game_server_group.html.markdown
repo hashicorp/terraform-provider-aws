@@ -198,3 +198,27 @@ Using `terraform import`, import GameLift Game Server Group using the `name`. Fo
 ```console
 % terraform import aws_gamelift_game_server_group.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `autoscaling:DescribeAutoScalingGroups`
+- `autoscaling:DescribePolicies`
+- `gamelift:DescribeGameServerGroup`
+- `gamelift:ListTagsForResource`
+
+### Write (`apply`)
+
+- `autoscaling:DescribeAutoScalingGroups`
+- `autoscaling:DescribePolicies`
+- `gamelift:CreateGameServerGroup`
+- `gamelift:DeleteGameServerGroup`
+- `gamelift:DescribeGameServerGroup`
+- `gamelift:ListTagsForResource`
+- `gamelift:TagResource`
+- `gamelift:UntagResource`
+- `gamelift:UpdateGameServerGroup`
+- `iam:PassRole`

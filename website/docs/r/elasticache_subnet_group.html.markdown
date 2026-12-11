@@ -70,3 +70,22 @@ Using `terraform import`, import ElastiCache Subnet Groups using the `name`. For
 ```console
 % terraform import aws_elasticache_subnet_group.bar tf-test-cache-subnet
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticache:DescribeCacheSubnetGroups`
+- `elasticache:ListTagsForResource`
+
+### Write (`apply`)
+
+- `elasticache:AddTagsToResource`
+- `elasticache:CreateCacheSubnetGroup`
+- `elasticache:DeleteCacheSubnetGroup`
+- `elasticache:DescribeCacheSubnetGroups`
+- `elasticache:ListTagsForResource`
+- `elasticache:ModifyCacheSubnetGroup`
+- `elasticache:RemoveTagsFromResource`

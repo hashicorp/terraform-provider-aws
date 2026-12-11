@@ -359,3 +359,31 @@ Using `terraform import`, import ElastiCache Replication Groups using the `repli
 ```console
 % terraform import aws_elasticache_replication_group.my_replication_group replication-group-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticache:DescribeCacheClusters`
+- `elasticache:DescribeReplicationGroups`
+- `elasticache:ListTagsForResource`
+
+### Write (`apply`)
+
+- `elasticache:AddTagsToResource`
+- `elasticache:CreateReplicationGroup`
+- `elasticache:CreateSnapshot`
+- `elasticache:DecreaseReplicaCount`
+- `elasticache:DeleteCacheParameterGroup`
+- `elasticache:DeleteReplicationGroup`
+- `elasticache:DescribeCacheClusters`
+- `elasticache:DescribeGlobalReplicationGroups`
+- `elasticache:DescribeReplicationGroups`
+- `elasticache:DisassociateGlobalReplicationGroup`
+- `elasticache:IncreaseReplicaCount`
+- `elasticache:ListTagsForResource`
+- `elasticache:ModifyReplicationGroup`
+- `elasticache:ModifyReplicationGroupShardConfiguration`
+- `elasticache:RemoveTagsFromResource`

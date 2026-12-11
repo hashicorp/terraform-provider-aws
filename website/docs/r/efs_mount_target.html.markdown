@@ -109,3 +109,21 @@ Using `terraform import`, import the EFS mount targets using the `id`. For examp
 ```console
 % terraform import aws_efs_mount_target.example fsmt-52a643fb
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticfilesystem:DescribeMountTargetSecurityGroups`
+- `elasticfilesystem:DescribeMountTargets`
+
+### Write (`apply`)
+
+- `ec2:DescribeSubnets`
+- `elasticfilesystem:CreateMountTarget`
+- `elasticfilesystem:DeleteMountTarget`
+- `elasticfilesystem:DescribeMountTargetSecurityGroups`
+- `elasticfilesystem:DescribeMountTargets`
+- `elasticfilesystem:ModifyMountTargetSecurityGroups`

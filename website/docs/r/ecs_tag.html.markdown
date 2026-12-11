@@ -61,3 +61,17 @@ Using `terraform import`, import `aws_ecs_tag` using the ECS resource identifier
 ```console
 % terraform import aws_ecs_tag.example arn:aws:ecs:us-east-1:123456789012:cluster/example,Name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ecs:ListTagsForResource`
+- `ecs:TagResource`
+- `ecs:UntagResource`

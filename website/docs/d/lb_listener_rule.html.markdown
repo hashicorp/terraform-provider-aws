@@ -197,3 +197,12 @@ This data source exports the following attributes in addition to the arguments a
 
 * `regex` - Regular expression to match in the input string.
 * `replace` - Replacement string to use when rewriting the matched input.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `elasticloadbalancing:DescribeRules`
+- `elasticloadbalancing:DescribeTags`

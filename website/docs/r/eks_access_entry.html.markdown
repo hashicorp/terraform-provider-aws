@@ -96,3 +96,23 @@ Using `terraform import`, import Access Entries using `cluster_name` and `princi
 ```console
 % terraform import aws_eks_access_entry.example example-cluster:arn:aws:iam::123456789012:role/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `eks:DescribeAccessEntry`
+- `eks:ListTagsForResource`
+
+### Write (`apply`)
+
+- `eks:CreateAccessEntry`
+- `eks:DeleteAccessEntry`
+- `eks:DescribeAccessEntry`
+- `eks:ListTagsForResource`
+- `eks:TagResource`
+- `eks:UntagResource`
+- `eks:UpdateAccessEntry`
+- `iam:PassRole`

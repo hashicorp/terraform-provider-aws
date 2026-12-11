@@ -58,3 +58,20 @@ This resource exports no additional attributes.
 
 * `update` - (Default `60m`)
 * `delete` - (Default `60m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `es:DescribeDomain`
+- `es:DescribeElasticsearchDomain`
+
+### Write (`apply`)
+
+- `es:DescribeDomain`
+- `es:DescribeElasticsearchDomain`
+- `es:UpdateDomainConfig`
+- `es:UpdateElasticsearchDomainConfig`
+- `iam:PassRole`

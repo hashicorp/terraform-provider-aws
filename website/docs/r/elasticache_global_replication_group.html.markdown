@@ -161,3 +161,25 @@ Using `terraform import`, import ElastiCache Global Replication Groups using the
 ```console
 % terraform import aws_elasticache_global_replication_group.my_global_replication_group okuqm-global-replication-group-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticache:DescribeGlobalReplicationGroups`
+- `elasticache:ListTagsForResource`
+
+### Write (`apply`)
+
+- `elasticache:AddTagsToResource`
+- `elasticache:CreateGlobalReplicationGroup`
+- `elasticache:DecreaseNodeGroupsInGlobalReplicationGroup`
+- `elasticache:DeleteGlobalReplicationGroup`
+- `elasticache:DescribeGlobalReplicationGroups`
+- `elasticache:FailoverGlobalReplicationGroup`
+- `elasticache:IncreaseNodeGroupsInGlobalReplicationGroup`
+- `elasticache:ListTagsForResource`
+- `elasticache:ModifyGlobalReplicationGroup`
+- `elasticache:RemoveTagsFromResource`

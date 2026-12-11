@@ -108,3 +108,11 @@ This data source exports the following attributes in addition to the arguments a
     * `kubernetes_patch_version` - Kubernetes patch version for the cluster version.
     * `release_date` - Release date of the cluster version.
     * `version_status` - Status of the EKS cluster version.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `eks:DescribeClusterVersions`

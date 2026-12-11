@@ -72,3 +72,11 @@ The `disk_iops_configuration` block exports the following attributes:
 
 * `iops` - Total number of SSD IOPS provisioned for the file system.
 * `mode` - Mode for the number of IOPS for the file system.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `fsx:DescribeFileSystems`

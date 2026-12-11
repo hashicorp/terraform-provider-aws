@@ -44,3 +44,11 @@ The following arguments are required:
 This data source exports the following attributes in addition to the arguments above:
 
 * `ids` - List of all SVM IDs found.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `fsx:DescribeStorageVirtualMachines`

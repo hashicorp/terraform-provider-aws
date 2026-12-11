@@ -44,3 +44,11 @@ This data source exports the following attributes in addition to the arguments a
         * `permissions` - POSIX permissions mode
     * `path` - Path exposed as the root directory
 * `tags` - Key-value mapping of resource tags.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `elasticfilesystem:DescribeAccessPoints`
