@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-01T22:49:24.000000+01:00
+custom:
+    Body: Add `change_guardrail`, `change_history_retention_starts_at`, `change_history_status`, `enable_public_dns_fallback` and `hosted_zone_tier` attributes
+    Impact: data-source/aws_route53_zone
