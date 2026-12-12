@@ -205,7 +205,9 @@ func deleteFleetsError(apiObjects []awstypes.DeleteFleetErrorItem) error {
 }
 
 const (
-	flexCostAllocationFailureCodeResourceNotFound = "ResourceNotFound"
+	flexCostAllocationFailureCodeInvalidResource           = "InvalidResource"
+	flexCostAllocationFailureCodeResourceAlreadyAssociated = "ResourceAlreadyAssociated"
+	flexCostAllocationFailureCodeResourceNotFound          = "ResourceNotFound"
 )
 
 func flexCostAllocationOperationFailureError(apiObject awstypes.FlexCostAllocationOperationFailure) error {

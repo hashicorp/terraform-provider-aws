@@ -71,6 +71,7 @@ var (
 	ResourceNetworkInterfacePermission                    = newNetworkInterfacePermissionResource
 	ResourceNetworkInterfaceSGAttachment                  = resourceNetworkInterfaceSGAttachment
 	ResourceNetworkingFlexCostAllocationPolicy            = newNetworkingFlexCostAllocationPolicyResource
+	ResourceNetworkingFlexCostAllocationPolicyAssociation = newNetworkingFlexCostAllocationPolicyAssociationResource
 	ResourceNetworkPerformanceMetricSubscription          = resourceNetworkPerformanceMetricSubscription
 	ResourcePlacementGroup                                = resourcePlacementGroup
 	ResourceRoute                                         = resourceRoute
@@ -213,6 +214,7 @@ var (
 	FindNetworkInterfaceByID                                    = findNetworkInterfaceByID
 	FindNetworkInterfacePermissionByID                          = findNetworkInterfacePermissionByID
 	FindNetworkInterfaceSecurityGroup                           = findNetworkInterfaceSecurityGroup
+	FindNetworkingFlexCostAllocationPolicyAssociationByID       = findNetworkingFlexCostAllocationPolicyAssociationByID
 	FindNetworkingFlexCostAllocationPolicyByID                  = findNetworkingFlexCostAllocationPolicyByID
 	FindNetworkPerformanceMetricSubscriptionByFourPartKey       = findNetworkPerformanceMetricSubscriptionByFourPartKey
 	FindPlacementGroupByName                                    = findPlacementGroupByName
@@ -296,6 +298,7 @@ var (
 	FlattenNetworkInterfacePrivateIPAddresses                   = flattenNetworkInterfacePrivateIPAddresses
 	FlattenSecurityGroups                                       = flattenSecurityGroups
 	FlattenTransitGatewayPeeringAttachmentOptions               = flattenTransitGatewayPeeringAttachmentOptions
+	FlexCostAllocationNetworkResourceScopeTypeFromID            = flexCostAllocationNetworkResourceScopeTypeFromID
 	FlexCostAllocationOperationFailuresError                    = flexCostAllocationOperationFailuresError
 	FlowLogStateUpgradeV0                                       = flowLogStateUpgradeV0
 	IPAMServicePrincipal                                        = ipamServicePrincipal

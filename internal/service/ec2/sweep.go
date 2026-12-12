@@ -401,7 +401,8 @@ func RegisterSweepers() {
 	awsv2.Register("aws_ec2_secondary_network", sweepSecondaryNetworks)
 	awsv2.Register("aws_ec2_secondary_subnet", sweepSecondarySubnets, "aws_ec2_secondary_network")
 
-	awsv2.Register("aws_ec2_networking_flex_cost_allocation_policy", sweepNetworkingFlexCostAllocationPolicies)
+	awsv2.Register("aws_ec2_networking_flex_cost_allocation_policy", sweepNetworkingFlexCostAllocationPolicies, "aws_ec2_networking_flex_cost_allocation_policy_association")
+	awsv2.Register("aws_ec2_networking_flex_cost_allocation_policy_association", sweepNetworkingFlexCostAllocationPolicyAssociations)
 
 	resource.AddTestSweepers("aws_vpn_connection", &resource.Sweeper{
 		Name: "aws_vpn_connection",
@@ -3494,6 +3495,27 @@ func sweepNetworkingFlexCostAllocationPolicies(ctx context.Context, client *conn
 
 		sweepResources = append(sweepResources, framework.NewSweepResource(newNetworkingFlexCostAllocationPolicyResource, client,
 			framework.NewAttribute(names.AttrID, aws.ToString(v.FcaPolicyId))))
+	}
+
+	return sweepResources, nil
+}
+
+func sweepNetworkingFlexCostAllocationPolicyAssociations(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.EC2Client(ctx)
+	var sweepResources []sweep.Sweepable
+
+	input := ec2.DescribeNetworkingFlexCostAllocationPolicyAssociationsInput{
+		Filters: newAttributeFilterList(map[string]string{
+			"managed-by": string(awstypes.ManagedByAccount),
+		}),
+	}
+	for v, err := range listNetworkingFlexCostAllocationPolicyAssociations(ctx, conn, &input) {
+		if err != nil {
+			return nil, err
+		}
+
+		sweepResources = append(sweepResources, framework.NewSweepResource(newNetworkingFlexCostAllocationPolicyAssociationResource, client,
+			framework.NewAttribute(names.AttrID, aws.ToString(v.FcaPolicyAssociationId))))
 	}
 
 	return sweepResources, nil
