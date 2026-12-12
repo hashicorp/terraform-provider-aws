@@ -12,6 +12,7 @@ import (
 	awstypes "github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -145,12 +146,10 @@ func (r *ipamPolicyResource) Read(ctx context.Context, request resource.ReadRequ
 		return
 	}
 
-	smerr.AddEnrich(ctx, &response.Diagnostics, fwflex.Flatten(ctx, policy, &state, fwflex.WithFieldNamePrefix("IpamPolicy")))
+	smerr.AddEnrich(ctx, &response.Diagnostics, r.flatten(ctx, policy, &state))
 	if response.Diagnostics.HasError() {
 		return
 	}
-
-	setTagsOut(ctx, policy.Tags)
 
 	smerr.AddEnrich(ctx, &response.Diagnostics, response.State.Set(ctx, &state))
 }
@@ -183,6 +182,17 @@ func (r *ipamPolicyResource) Delete(ctx context.Context, request resource.Delete
 		smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, policyID)
 		return
 	}
+}
+
+func (r *ipamPolicyResource) flatten(ctx context.Context, policy *awstypes.IpamPolicy, data *ipamPolicyResourceModel) diag.Diagnostics {
+	diags := fwflex.Flatten(ctx, policy, data, fwflex.WithFieldNamePrefix("IpamPolicy"))
+	if diags.HasError() {
+		return diags
+	}
+
+	setTagsOut(ctx, policy.Tags)
+
+	return diags
 }
 
 type ipamPolicyResourceModel struct {
