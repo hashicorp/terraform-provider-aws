@@ -292,8 +292,8 @@ func resourceEBSVolumeUpdate(ctx context.Context, d *schema.ResourceData, meta a
 
 		// "If no throughput value is specified, the existing value is retained."
 		// Not currently correct, so always specify any non-zero throughput value.
-		// Throughput is valid only for gp3 volumes.
-		if v := d.Get(names.AttrThroughput).(int); v > 0 && d.Get(names.AttrType).(string) == string(awstypes.VolumeTypeGp3) {
+		// Throughput is valid only for gp3 and gp3a volumes.
+		if v := d.Get(names.AttrThroughput).(int); v > 0 && volumeTypeSupportsThroughput(awstypes.VolumeType(d.Get(names.AttrType).(string))) {
 			input.Throughput = aws.Int32(int32(v))
 		}
 
@@ -302,9 +302,9 @@ func resourceEBSVolumeUpdate(ctx context.Context, d *schema.ResourceData, meta a
 			input.VolumeType = volumeType
 
 			// Get Iops value because in the ec2.ModifyVolumeInput API,
-			// if you change the volume type to io1, io2, or gp3, the default is 3,000.
+			// if you change the volume type to io1, io2, io2a, gp3, or gp3a, the default is 3,000.
 			// https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifyVolume.html
-			if volumeType == awstypes.VolumeTypeIo1 || volumeType == awstypes.VolumeTypeIo2 || volumeType == awstypes.VolumeTypeGp3 {
+			if volumeTypeSupportsIOPS(volumeType) {
 				input.Iops = aws.Int32(int32(d.Get(names.AttrIOPS).(int)))
 			}
 		}
@@ -390,33 +390,26 @@ func resourceEBSVolumeCustomizeDiff(_ context.Context, diff *schema.ResourceDiff
 	if diff.Id() == "" {
 		// Create.
 
-		// Iops is required for io1 and io2 volumes.
-		// The default for gp3 volumes is 3,000 IOPS.
+		// Iops is required for io1, io2, and io2a volumes.
+		// The default for gp3 and gp3a volumes is 3,000 IOPS.
 		// This parameter is not supported for gp2, st1, sc1, or standard volumes.
 		// Hard validation in place to return an error if IOPs are provided
 		// for an unsupported storage type.
 		// Reference: https://github.com/hashicorp/terraform-provider-aws/issues/12667
-		switch volumeType {
-		case awstypes.VolumeTypeIo1, awstypes.VolumeTypeIo2:
-			if iops == 0 {
-				return fmt.Errorf("'iops' must be set when 'type' is '%s'", volumeType)
-			}
-
-		case awstypes.VolumeTypeGp3:
-
-		default:
-			if iops != 0 {
-				return fmt.Errorf("'iops' must not be set when 'type' is '%s'", volumeType)
-			}
+		if volumeTypeRequiresIOPS(volumeType) && iops == 0 {
+			return fmt.Errorf("'iops' must be set when 'type' is '%s'", volumeType)
+		}
+		if !volumeTypeSupportsIOPS(volumeType) && iops != 0 {
+			return fmt.Errorf("'iops' must not be set when 'type' is '%s'", volumeType)
 		}
 
-		// MultiAttachEnabled is supported with io1 & io2 volumes only.
-		if multiAttachEnabled && volumeType != awstypes.VolumeTypeIo1 && volumeType != awstypes.VolumeTypeIo2 {
+		// MultiAttachEnabled is supported with io1, io2, and io2a volumes only.
+		if multiAttachEnabled && !volumeTypeSupportsMultiAttach(volumeType) {
 			return fmt.Errorf("'multi_attach_enabled' must not be set when 'type' is '%s'", volumeType)
 		}
 
-		// Throughput is valid only for gp3 volumes.
-		if throughput > 0 && volumeType != awstypes.VolumeTypeGp3 {
+		// Throughput is valid only for gp3 and gp3a volumes.
+		if throughput > 0 && !volumeTypeSupportsThroughput(volumeType) {
 			return fmt.Errorf("'throughput' must not be set when 'type' is '%s'", volumeType)
 		}
 
@@ -430,12 +423,48 @@ func resourceEBSVolumeCustomizeDiff(_ context.Context, diff *schema.ResourceDiff
 		// Update.
 
 		// Setting 'iops = 0' is a no-op if the volume type does not require Iops to be specified.
-		if diff.HasChange(names.AttrIOPS) && volumeType != awstypes.VolumeTypeIo1 && volumeType != awstypes.VolumeTypeIo2 && volumeType != awstypes.VolumeTypeGp3 && iops == 0 {
+		if diff.HasChange(names.AttrIOPS) && !volumeTypeSupportsIOPS(volumeType) && iops == 0 {
 			return diff.Clear(names.AttrIOPS)
 		}
 	}
 
 	return nil
+}
+
+func volumeTypeSupportsIOPS(v awstypes.VolumeType) bool {
+	switch v {
+	case awstypes.VolumeTypeGp3, awstypes.VolumeTypeGp3a, awstypes.VolumeTypeIo1, awstypes.VolumeTypeIo2, awstypes.VolumeTypeIo2a:
+		return true
+	default:
+		return false
+	}
+}
+
+func volumeTypeRequiresIOPS(v awstypes.VolumeType) bool {
+	switch v {
+	case awstypes.VolumeTypeIo1, awstypes.VolumeTypeIo2, awstypes.VolumeTypeIo2a:
+		return true
+	default:
+		return false
+	}
+}
+
+func volumeTypeSupportsThroughput(v awstypes.VolumeType) bool {
+	switch v {
+	case awstypes.VolumeTypeGp3, awstypes.VolumeTypeGp3a:
+		return true
+	default:
+		return false
+	}
+}
+
+func volumeTypeSupportsMultiAttach(v awstypes.VolumeType) bool {
+	switch v {
+	case awstypes.VolumeTypeIo1, awstypes.VolumeTypeIo2, awstypes.VolumeTypeIo2a:
+		return true
+	default:
+		return false
+	}
 }
 
 func ebsVolumeARN(ctx context.Context, c *conns.AWSClient, volumeID string) string {

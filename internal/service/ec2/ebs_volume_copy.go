@@ -228,8 +228,8 @@ func (r *ebsVolumeCopyResource) Update(ctx context.Context, req resource.UpdateR
 
 		// "If no throughput value is specified, the existing value is retained."
 		// Not currently correct, so always specify any non-zero throughput value.
-		// Throughput is valid only for gp3 volumes.
-		if v := plan.Throughput.ValueInt32(); v > 0 && plan.VolumeType.ValueEnum() == awstypes.VolumeTypeGp3 {
+		// Throughput is valid only for gp3 and gp3a volumes.
+		if v := plan.Throughput.ValueInt32(); v > 0 && volumeTypeSupportsThroughput(plan.VolumeType.ValueEnum()) {
 			input.Throughput = aws.Int32(v)
 		}
 
@@ -238,13 +238,10 @@ func (r *ebsVolumeCopyResource) Update(ctx context.Context, req resource.UpdateR
 			input.VolumeType = volumeType
 
 			// Get Iops value because in the ec2.ModifyVolumeInput API,
-			// if you change the volume type to io1, io2, or gp3, the default is 3,000.
+			// if you change the volume type to io1, io2, io2a, gp3, or gp3a, the default is 3,000.
 			// https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifyVolume.html
-			switch volumeType {
-			case awstypes.VolumeTypeIo1, awstypes.VolumeTypeIo2, awstypes.VolumeTypeGp3:
-				if !plan.Iops.IsUnknown() && !plan.Iops.IsNull() {
-					input.Iops = plan.Iops.ValueInt32Pointer()
-				}
+			if volumeTypeSupportsIOPS(volumeType) && !plan.Iops.IsUnknown() && !plan.Iops.IsNull() {
+				input.Iops = plan.Iops.ValueInt32Pointer()
 			}
 		}
 
@@ -321,42 +318,28 @@ func (r *ebsVolumeCopyResource) ValidateConfig(ctx context.Context, req resource
 	}
 	volumeType := volumeTypeCfg.ValueEnum()
 
-	if throughput.ValueInt32() > 0 {
-		switch volumeType {
-		case awstypes.VolumeTypeGp3:
-			// Valid only for gp3
-		default:
-			resp.Diagnostics.AddAttributeError(
-				path.Root(names.AttrThroughput),
-				"Invalid Throughput Configuration",
-				fmt.Sprintf("`throughput` must not be set when `volume_type` is %q.", volumeType),
-			)
-		}
+	if throughput.ValueInt32() > 0 && !volumeTypeSupportsThroughput(volumeType) {
+		resp.Diagnostics.AddAttributeError(
+			path.Root(names.AttrThroughput),
+			"Invalid Throughput Configuration",
+			fmt.Sprintf("`throughput` must not be set when `volume_type` is %q.", volumeType),
+		)
 	}
 
-	if iops.ValueInt32() > 0 {
-		switch volumeType {
-		case awstypes.VolumeTypeIo1, awstypes.VolumeTypeIo2, awstypes.VolumeTypeGp3:
-		// Valid only for io1, io2, and gp3
-		default:
-			resp.Diagnostics.AddAttributeError(
-				path.Root(names.AttrIOPS),
-				"Invalid IOPS Configuration",
-				fmt.Sprintf("`iops` must not be set when `volume_type` is %q.", volumeType),
-			)
-		}
+	if iops.ValueInt32() > 0 && !volumeTypeSupportsIOPS(volumeType) {
+		resp.Diagnostics.AddAttributeError(
+			path.Root(names.AttrIOPS),
+			"Invalid IOPS Configuration",
+			fmt.Sprintf("`iops` must not be set when `volume_type` is %q.", volumeType),
+		)
 	}
 
-	if iops.IsNull() || iops.IsUnknown() || iops.ValueInt32() == 0 {
-		switch volumeType {
-		// Required for io1, io2
-		case awstypes.VolumeTypeIo1, awstypes.VolumeTypeIo2:
-			resp.Diagnostics.AddAttributeError(
-				path.Root(names.AttrIOPS),
-				"Missing IOPS Configuration",
-				fmt.Sprintf("`iops` must be set when `volume_type` is %q.", volumeType),
-			)
-		}
+	if (iops.IsNull() || iops.IsUnknown() || iops.ValueInt32() == 0) && volumeTypeRequiresIOPS(volumeType) {
+		resp.Diagnostics.AddAttributeError(
+			path.Root(names.AttrIOPS),
+			"Missing IOPS Configuration",
+			fmt.Sprintf("`iops` must be set when `volume_type` is %q.", volumeType),
+		)
 	}
 }
 
