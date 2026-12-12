@@ -1142,6 +1142,22 @@ func statusIPAM(conn *ec2.Client, id string) retry.StateRefreshFunc {
 	}
 }
 
+func statusIPAMPolicy(conn *ec2.Client, id string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findIPAMPolicyByID(ctx, conn, id)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		return output, string(output.State), nil
+	}
+}
+
 func statusIPAMPool(conn *ec2.Client, id string) retry.StateRefreshFunc {
 	return func(ctx context.Context) (any, string, error) {
 		output, err := findIPAMPoolByID(ctx, conn, id)
