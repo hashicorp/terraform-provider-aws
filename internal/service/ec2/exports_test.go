@@ -329,6 +329,10 @@ var (
 	UpdateTags                                                  = updateTags
 	VPCDHCPOptionsAssociationParseResourceID                    = vpcDHCPOptionsAssociationParseResourceID
 	VPCMigrateState                                             = vpcMigrateState
+	VolumeTypeRequiresIOPS                                      = volumeTypeRequiresIOPS
+	VolumeTypeSupportsIOPS                                      = volumeTypeSupportsIOPS
+	VolumeTypeSupportsMultiAttach                               = volumeTypeSupportsMultiAttach
+	VolumeTypeSupportsThroughput                                = volumeTypeSupportsThroughput
 	VPNGatewayRoutePropagationParseID                           = vpnGatewayRoutePropagationParseID
 	WaitVolumeAttachmentCreated                                 = waitVolumeAttachmentCreated
 	FindGuardDutyVPCEndpoints                                   = findGuardDutyVPCEndpoints

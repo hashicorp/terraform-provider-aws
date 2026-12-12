@@ -1,0 +1,9 @@
+kind: enhancement
+time: 2026-12-12T12:00:00.000000-08:00
+custom:
+  Body: Support `gp3a` and `io2a` volume types for `iops` and `throughput`
+  Impact: |-
+    resource/aws_ebs_volume
+    resource/aws_ebs_volume_copy
+    resource/aws_instance
+  PullRequest: "51822"
