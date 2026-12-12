@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -114,19 +115,18 @@ type listRouteModel struct {
 }
 
 func listRoutes(ctx context.Context, conn *apigatewayv2.Client, input *apigatewayv2.GetRoutesInput) iter.Seq2[*awstypes.Route, error] {
-	return func(yield func(*awstypes.Route, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listRoutePages(ctx, conn, input))
+}
+
+func listRoutePages(ctx context.Context, conn *apigatewayv2.Client, input *apigatewayv2.GetRoutesInput) iter.Seq2[[]awstypes.Route, error] {
+	return func(yield func([]awstypes.Route, error) bool) {
 		var stopped bool
 		err := getRoutesPages(ctx, conn, input, func(page *apigatewayv2.GetRoutesOutput, lastPage bool) bool {
 			if page == nil {
 				return !lastPage
 			}
-			for i := range page.Items {
-				if !yield(&page.Items[i], nil) {
-					stopped = true
-					return false
-				}
-			}
-			return !lastPage
+			stopped = !yield(page.Items, nil)
+			return !stopped && !lastPage
 		})
 		if !stopped && err != nil {
 			yield(nil, fmt.Errorf("listing API Gateway V2 Routes: %w", err))

@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	flex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -98,7 +99,11 @@ func (l *zonalAutoshiftConfigurationListResource) List(ctx context.Context, requ
 }
 
 func listManagedResources(ctx context.Context, conn *arczonalshift.Client, input *arczonalshift.ListManagedResourcesInput) iter.Seq2[*awstypes.ManagedResourceSummary, error] {
-	return func(yield func(*awstypes.ManagedResourceSummary, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listManagedResourcePages(ctx, conn, input))
+}
+
+func listManagedResourcePages(ctx context.Context, conn *arczonalshift.Client, input *arczonalshift.ListManagedResourcesInput) iter.Seq2[[]awstypes.ManagedResourceSummary, error] {
+	return func(yield func([]awstypes.ManagedResourceSummary, error) bool) {
 		pages := arczonalshift.NewListManagedResourcesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -107,10 +112,8 @@ func listManagedResources(ctx context.Context, conn *arczonalshift.Client, input
 				return
 			}
 
-			for i := range page.Items {
-				if !yield(&page.Items[i], nil) {
-					return
-				}
+			if !yield(page.Items, nil) {
+				return
 			}
 		}
 	}

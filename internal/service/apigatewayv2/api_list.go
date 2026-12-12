@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -82,19 +83,18 @@ func (l *apiListResource) List(ctx context.Context, request list.ListRequest, st
 }
 
 func listAPIs(ctx context.Context, conn *apigatewayv2.Client, input *apigatewayv2.GetApisInput) iter.Seq2[*awstypes.Api, error] {
-	return func(yield func(*awstypes.Api, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listAPIPages(ctx, conn, input))
+}
+
+func listAPIPages(ctx context.Context, conn *apigatewayv2.Client, input *apigatewayv2.GetApisInput) iter.Seq2[[]awstypes.Api, error] {
+	return func(yield func([]awstypes.Api, error) bool) {
 		var stopped bool
 		err := getAPIsPages(ctx, conn, input, func(page *apigatewayv2.GetApisOutput, lastPage bool) bool {
 			if page == nil {
 				return !lastPage
 			}
-			for i := range page.Items {
-				if !yield(&page.Items[i], nil) {
-					stopped = true
-					return false
-				}
-			}
-			return !lastPage
+			stopped = !yield(page.Items, nil)
+			return !stopped && !lastPage
 		})
 		if !stopped && err != nil {
 			yield(nil, fmt.Errorf("listing API Gateway V2 APIs: %w", err))

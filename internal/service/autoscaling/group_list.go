@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -86,7 +87,11 @@ func (l *groupListResource) List(ctx context.Context, request list.ListRequest, 
 }
 
 func listGroups(ctx context.Context, conn *autoscaling.Client, input *autoscaling.DescribeAutoScalingGroupsInput) iter.Seq2[*awstypes.AutoScalingGroup, error] {
-	return func(yield func(*awstypes.AutoScalingGroup, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listGroupPages(ctx, conn, input))
+}
+
+func listGroupPages(ctx context.Context, conn *autoscaling.Client, input *autoscaling.DescribeAutoScalingGroupsInput) iter.Seq2[[]awstypes.AutoScalingGroup, error] {
+	return func(yield func([]awstypes.AutoScalingGroup, error) bool) {
 		pages := autoscaling.NewDescribeAutoScalingGroupsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -95,10 +100,8 @@ func listGroups(ctx context.Context, conn *autoscaling.Client, input *autoscalin
 				return
 			}
 
-			for i := range page.AutoScalingGroups {
-				if !yield(&page.AutoScalingGroups[i], nil) {
-					return
-				}
+			if !yield(page.AutoScalingGroups, nil) {
+				return
 			}
 		}
 	}

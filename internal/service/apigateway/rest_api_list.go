@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/verify"
@@ -123,7 +124,11 @@ func listResourceRestAPIFlatten(ctx context.Context, c *conns.AWSClient, d *sche
 }
 
 func listRestAPIs(ctx context.Context, conn *apigateway.Client, input *apigateway.GetRestApisInput) iter.Seq2[*awstypes.RestApi, error] {
-	return func(yield func(*awstypes.RestApi, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listRestAPIPages(ctx, conn, input))
+}
+
+func listRestAPIPages(ctx context.Context, conn *apigateway.Client, input *apigateway.GetRestApisInput) iter.Seq2[[]awstypes.RestApi, error] {
+	return func(yield func([]awstypes.RestApi, error) bool) {
 		pages := apigateway.NewGetRestApisPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -132,10 +137,8 @@ func listRestAPIs(ctx context.Context, conn *apigateway.Client, input *apigatewa
 				return
 			}
 
-			for i := range page.Items {
-				if !yield(&page.Items[i], nil) {
-					return
-				}
+			if !yield(page.Items, nil) {
+				return
 			}
 		}
 	}

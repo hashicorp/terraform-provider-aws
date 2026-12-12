@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -92,7 +93,7 @@ func (l *targetListResource) List(ctx context.Context, request list.ListRequest,
 			rd.Set("scalable_dimension", item.ScalableDimension)
 
 			if request.IncludeResource {
-				if err := resourceTargetFlatten(&item, rd); err != nil {
+				if err := resourceTargetFlatten(item, rd); err != nil {
 					tflog.Error(ctx, "Reading Application Auto Scaling Target", map[string]any{
 						"error": err.Error(),
 					})
@@ -115,20 +116,22 @@ func (l *targetListResource) List(ctx context.Context, request list.ListRequest,
 	}
 }
 
-func listScalableTargetsForList(ctx context.Context, conn *applicationautoscaling.Client, input *applicationautoscaling.DescribeScalableTargetsInput) iter.Seq2[awstypes.ScalableTarget, error] {
-	return func(yield func(awstypes.ScalableTarget, error) bool) {
+func listScalableTargetsForList(ctx context.Context, conn *applicationautoscaling.Client, input *applicationautoscaling.DescribeScalableTargetsInput) iter.Seq2[*awstypes.ScalableTarget, error] {
+	return tfiter.ConcatValuePointersWithError(listScalableTargetPages(ctx, conn, input))
+}
+
+func listScalableTargetPages(ctx context.Context, conn *applicationautoscaling.Client, input *applicationautoscaling.DescribeScalableTargetsInput) iter.Seq2[[]awstypes.ScalableTarget, error] {
+	return func(yield func([]awstypes.ScalableTarget, error) bool) {
 		pages := applicationautoscaling.NewDescribeScalableTargetsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.ScalableTarget{}, fmt.Errorf("listing Application Auto Scaling Scalable Targets: %w", err))
+				yield(nil, fmt.Errorf("listing Application Auto Scaling Scalable Targets: %w", err))
 				return
 			}
 
-			for _, item := range page.ScalableTargets {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.ScalableTargets, nil) {
+				return
 			}
 		}
 	}

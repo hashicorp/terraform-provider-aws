@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -98,7 +99,11 @@ func (l *certificateListResource) List(ctx context.Context, request list.ListReq
 }
 
 func listCertificates(ctx context.Context, conn *acm.Client, input *acm.ListCertificatesInput) iter.Seq2[*awstypes.CertificateSummary, error] {
-	return func(yield func(*awstypes.CertificateSummary, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listCertificatePages(ctx, conn, input))
+}
+
+func listCertificatePages(ctx context.Context, conn *acm.Client, input *acm.ListCertificatesInput) iter.Seq2[[]awstypes.CertificateSummary, error] {
+	return func(yield func([]awstypes.CertificateSummary, error) bool) {
 		pages := acm.NewListCertificatesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -107,10 +112,8 @@ func listCertificates(ctx context.Context, conn *acm.Client, input *acm.ListCert
 				return
 			}
 
-			for i := range page.CertificateSummaryList {
-				if !yield(&page.CertificateSummaryList[i], nil) {
-					return
-				}
+			if !yield(page.CertificateSummaryList, nil) {
+				return
 			}
 		}
 	}
