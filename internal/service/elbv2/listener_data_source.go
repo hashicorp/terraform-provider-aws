@@ -311,6 +311,30 @@ func dataSourceListener() *schema.Resource {
 								Type:     schema.TypeString,
 								Computed: true,
 							},
+							"client_certificate_identity_filter": {
+								Type:     schema.TypeSet,
+								Computed: true,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										names.AttrAction: {
+											Type:     schema.TypeString,
+											Computed: true,
+										},
+										names.AttrField: {
+											Type:     schema.TypeString,
+											Computed: true,
+										},
+										"match_type": {
+											Type:     schema.TypeString,
+											Computed: true,
+										},
+										names.AttrValue: {
+											Type:     schema.TypeString,
+											Computed: true,
+										},
+									},
+								},
+							},
 							"ignore_client_certificate_expiry": {
 								Type:     schema.TypeBool,
 								Computed: true,

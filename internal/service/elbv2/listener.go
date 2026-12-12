@@ -408,6 +408,38 @@ func resourceListener() *schema.Resource {
 								Computed:         true,
 								ValidateDiagFunc: enum.Validate[awstypes.AdvertiseTrustStoreCaNamesEnum](),
 							},
+							"client_certificate_identity_filter": {
+								Type:     schema.TypeSet,
+								Optional: true,
+								MaxItems: 100,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										names.AttrAction: {
+											Type:             schema.TypeString,
+											Required:         true,
+											ValidateDiagFunc: enum.Validate[awstypes.ClientCertificateIdentityFilterAction](),
+										},
+										names.AttrField: {
+											Type:             schema.TypeString,
+											Required:         true,
+											ValidateDiagFunc: enum.Validate[awstypes.ClientCertificateIdentityFilterField](),
+										},
+										"match_type": {
+											Type:             schema.TypeString,
+											Required:         true,
+											ValidateDiagFunc: enum.Validate[awstypes.ClientCertificateIdentityFilterMatchType](),
+										},
+										names.AttrValue: {
+											Type:     schema.TypeString,
+											Required: true,
+											ValidateFunc: validation.All(
+												validation.StringLenBetween(1, 256),
+												lazyvalidation.StringMatch(`^[\x20-\x7E]+$`, "must contain only printable ASCII characters"),
+											),
+										},
+									},
+								},
+							},
 							"ignore_client_certificate_expiry": {
 								Type:     schema.TypeBool,
 								Optional: true,
@@ -810,6 +842,15 @@ func resourceListenerUpdate(ctx context.Context, d *schema.ResourceData, meta an
 
 		if d.HasChange("mutual_authentication") {
 			input.MutualAuthentication = expandMutualAuthenticationAttributes(d.Get("mutual_authentication").([]any))
+
+			// ModifyListener keeps existing filters when ClientCertificateIdentityFilters is omitted;
+			// only an explicit empty list clears them. Application Load Balancers reject the field,
+			// even when empty, so send it only when the listener had filters before.
+			o, n := d.GetChange("mutual_authentication.0.client_certificate_identity_filter")
+			if input.MutualAuthentication != nil && aws.ToString(input.MutualAuthentication.Mode) == mutualAuthenticationVerify &&
+				o.(*schema.Set).Len() > 0 && n.(*schema.Set).Len() == 0 {
+				input.MutualAuthentication.ClientCertificateIdentityFilters = []awstypes.ClientCertificateIdentityFilter{}
+			}
 		}
 
 		if v, ok := d.GetOk(names.AttrPort); ok {
@@ -1459,6 +1500,9 @@ func expandMutualAuthenticationAttributes(tfList []any) *awstypes.MutualAuthenti
 		if v, ok := tfMap["advertise_trust_store_ca_names"].(string); ok && v != "" {
 			apiObject.AdvertiseTrustStoreCaNames = awstypes.AdvertiseTrustStoreCaNamesEnum(v)
 		}
+		if v, ok := tfMap["client_certificate_identity_filter"].(*schema.Set); ok && v.Len() > 0 {
+			apiObject.ClientCertificateIdentityFilters = expandClientCertificateIdentityFilters(v.List())
+		}
 
 		return apiObject
 
@@ -1467,6 +1511,26 @@ func expandMutualAuthenticationAttributes(tfList []any) *awstypes.MutualAuthenti
 			Mode: aws.String(mode),
 		}
 	}
+}
+
+func expandClientCertificateIdentityFilters(tfList []any) []awstypes.ClientCertificateIdentityFilter {
+	var apiObjects []awstypes.ClientCertificateIdentityFilter
+
+	for _, tfMapRaw := range tfList {
+		tfMap, ok := tfMapRaw.(map[string]any)
+		if !ok {
+			continue
+		}
+
+		apiObjects = append(apiObjects, awstypes.ClientCertificateIdentityFilter{
+			Action:    awstypes.ClientCertificateIdentityFilterAction(tfMap[names.AttrAction].(string)),
+			Field:     awstypes.ClientCertificateIdentityFilterField(tfMap[names.AttrField].(string)),
+			MatchType: awstypes.ClientCertificateIdentityFilterMatchType(tfMap["match_type"].(string)),
+			Value:     aws.String(tfMap[names.AttrValue].(string)),
+		})
+	}
+
+	return apiObjects
 }
 
 func expandListenerActionForwardConfigTargetGroups(l []any) []awstypes.TargetGroupTuple {
@@ -1632,8 +1696,9 @@ func flattenMutualAuthenticationAttributes(apiObject *awstypes.MutualAuthenticat
 	switch mode := aws.ToString(apiObject.Mode); mode {
 	case mutualAuthenticationVerify:
 		tfMap := map[string]any{
-			"advertise_trust_store_ca_names": apiObject.AdvertiseTrustStoreCaNames,
-			names.AttrMode:                   mode,
+			"advertise_trust_store_ca_names":     apiObject.AdvertiseTrustStoreCaNames,
+			"client_certificate_identity_filter": flattenClientCertificateIdentityFilters(apiObject.ClientCertificateIdentityFilters),
+			names.AttrMode:                       mode,
 		}
 		if apiObject.IgnoreClientCertificateExpiry != nil {
 			tfMap["ignore_client_certificate_expiry"] = aws.ToBool(apiObject.IgnoreClientCertificateExpiry)
@@ -1800,6 +1865,21 @@ func flattenListenerActionForwardConfigTargetGroupStickinessConfig(config *awsty
 	}
 
 	return []any{m}
+}
+
+func flattenClientCertificateIdentityFilters(apiObjects []awstypes.ClientCertificateIdentityFilter) []any {
+	tfList := make([]any, 0, len(apiObjects))
+
+	for _, apiObject := range apiObjects {
+		tfList = append(tfList, map[string]any{
+			names.AttrAction: apiObject.Action,
+			names.AttrField:  apiObject.Field,
+			"match_type":     apiObject.MatchType,
+			names.AttrValue:  aws.ToString(apiObject.Value),
+		})
+	}
+
+	return tfList
 }
 
 func flattenListenerActionJWTValidationConfig(apiObject *awstypes.JwtValidationActionConfig) []any {
@@ -2146,10 +2226,28 @@ func mutualAuthPlantimeValidate(mutualAuthPath cty.Path, mutualAuth cty.Value, d
 	trustStoreARNPath := mutualAuthPath.GetAttr("trust_store_arn")
 	trustStoreARN := mutualAuth.GetAttr("trust_store_arn")
 
+	filtersPath := mutualAuthPath.GetAttr("client_certificate_identity_filter")
+	filters := mutualAuth.GetAttr("client_certificate_identity_filter")
+
 	switch mode := mode.AsString(); mode {
 	case mutualAuthenticationVerify:
 		if trustStoreARN.IsNull() {
 			*diags = append(*diags, errs.NewAttributeRequiredWhenError(trustStoreARNPath, modePath, mode))
+		}
+
+		if filters.IsNull() {
+			return
+		}
+		it := filters.ElementIterator()
+		for it.Next() {
+			_, filter := it.Element()
+			field, matchType, value := filter.GetAttr(names.AttrField), filter.GetAttr("match_type"), filter.GetAttr(names.AttrValue)
+			if field.IsNull() || matchType.IsNull() || value.IsNull() || field.AsString() != string(awstypes.ClientCertificateIdentityFilterFieldSanUri) {
+				continue
+			}
+			if err := validateSANURIFilterValue(matchType.AsString(), value.AsString()); err != nil {
+				*diags = append(*diags, errs.NewInvalidValueAttributeError(filtersPath, err.Error()))
+			}
 		}
 
 	default:
@@ -2167,6 +2265,10 @@ func mutualAuthPlantimeValidate(mutualAuthPath cty.Path, mutualAuth cty.Value, d
 
 		if !trustStoreARN.IsNull() {
 			*diags = append(*diags, errs.NewAttributeConflictsWhenError(trustStoreARNPath, modePath, mode))
+		}
+
+		if !filters.IsNull() && filters.LengthInt() > 0 {
+			*diags = append(*diags, errs.NewAttributeConflictsWhenError(filtersPath, modePath, mode))
 		}
 	}
 }

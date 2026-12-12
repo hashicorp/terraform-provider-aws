@@ -142,9 +142,17 @@ This data source exports the following attributes in addition to the arguments a
 ### `mutual_authentication` Block
 
 * `advertise_trust_store_ca_names` - Whether trust store CA certificate names are advertised. Valid values are `off` and `on`.
+* `client_certificate_identity_filter` - Client certificate identity filters. Network Load Balancers only. See below.
 * `ignore_client_certificate_expiry` - Whether client certificate expiry is ignored.
 * `mode` - Mutual authentication mode. Valid values are `off`, `passthrough`, and `verify`.
 * `trust_store_arn` - ARN of the elbv2 Trust Store.
+
+#### `client_certificate_identity_filter` Block
+
+* `action` - Action taken when the client certificate matches.
+* `field` - Client certificate field matched.
+* `match_type` - How `value` is matched against the field.
+* `value` - Value matched.
 
 ## Timeouts
 
