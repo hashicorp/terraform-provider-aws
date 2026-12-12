@@ -18,6 +18,7 @@ import (
 	awstypes "github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	awspolicy "github.com/hashicorp/awspolicyequivalence"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -40,6 +41,8 @@ import (
 const (
 	// Maximum amount of time to wait for VPC Endpoint creation.
 	vpcEndpointCreationTimeout = 10 * time.Minute
+
+	privateDNSSpecifiedDomainsAll = "*"
 )
 
 // @SDKResource("aws_vpc_endpoint", name="VPC Endpoint")
@@ -108,14 +111,12 @@ func resourceVPCEndpoint() *schema.Resource {
 								Type:         schema.TypeString,
 								Optional:     true,
 								Computed:     true,
-								ForceNew:     true,
 								ValidateFunc: validation.StringInSlice([]string{"ALL_DOMAINS", "VERIFIED_DOMAINS_ONLY", "VERIFIED_DOMAINS_AND_SPECIFIED_DOMAINS", "SPECIFIED_DOMAINS_ONLY"}, false),
 							},
 							"private_dns_specified_domains": {
 								Type:     schema.TypeSet,
 								Optional: true,
 								Computed: true,
-								ForceNew: true,
 								MinItems: 1,
 								MaxItems: 10,
 								Elem: &schema.Schema{
@@ -244,13 +245,24 @@ func resourceVPCEndpoint() *schema.Resource {
 
 		CustomizeDiff: customdiff.All(
 			func(ctx context.Context, diff *schema.ResourceDiff, meta any) error {
-				if diff.Id() != "" && diff.HasChange("private_dns_enabled") {
-					if v := awstypes.VpcEndpointType(diff.Get("vpc_endpoint_type").(string)); v != awstypes.VpcEndpointTypeInterface {
-						if err := diff.ForceNew("private_dns_enabled"); err != nil {
-							return err
-						}
+				if diff.Id() == "" {
+					return nil
+				}
+
+				// Interface, Resource and ServiceNetwork endpoints apply private DNS changes in place.
+				switch awstypes.VpcEndpointType(diff.Get("vpc_endpoint_type").(string)) {
+				case awstypes.VpcEndpointTypeInterface:
+					return nil
+				case awstypes.VpcEndpointTypeResource, awstypes.VpcEndpointTypeServiceNetwork:
+					return customizeDiffPrivateDNSSpecifiedDomains(diff)
+				}
+
+				if diff.HasChange("private_dns_enabled") {
+					if err := diff.ForceNew("private_dns_enabled"); err != nil {
+						return err
 					}
 				}
+
 				return nil
 			},
 			customdiff.ComputedIf("network_interface_ids", func(_ context.Context, diff *schema.ResourceDiff, meta any) bool {
@@ -425,7 +437,7 @@ func resourceVPCEndpointUpdate(ctx context.Context, d *schema.ResourceData, meta
 				if isAmazonS3VPCEndpoint(d.Get(names.AttrServiceName).(string)) && d.Get("vpc_endpoint_type").(string) == string(awstypes.VpcEndpointTypeInterface) {
 					input.DnsOptions = expandDNSOptionsSpecificationWithPrivateDNSOnly(tfMap)
 				} else {
-					input.DnsOptions = expandDNSOptionsSpecification(tfMap)
+					input.DnsOptions = expandDNSOptionsSpecificationForUpdate(tfMap, d.Get("private_dns_enabled").(bool))
 				}
 			}
 		}
@@ -447,7 +459,7 @@ func resourceVPCEndpointUpdate(ctx context.Context, d *schema.ResourceData, meta
 					if isAmazonS3VPCEndpoint(d.Get(names.AttrServiceName).(string)) && d.Get("vpc_endpoint_type").(string) == string(awstypes.VpcEndpointTypeInterface) {
 						input.DnsOptions = expandDNSOptionsSpecificationWithPrivateDNSOnly(tfMap)
 					} else {
-						input.DnsOptions = expandDNSOptionsSpecification(tfMap)
+						input.DnsOptions = expandDNSOptionsSpecificationForUpdate(tfMap, privateDNSEnabled)
 					}
 				}
 			}
@@ -603,6 +615,67 @@ func expandDNSOptionsSpecification(tfMap map[string]any) *awstypes.DnsOptionsSpe
 	return apiObject
 }
 
+// customizeDiffPrivateDNSSpecifiedDomains plans the private DNS specified domains that the API reports
+// after an in-place private DNS change when they are not configured. The attribute is an Optional and
+// Computed set, so the plan would otherwise keep the previous domains, and SDKv2 keeps a known planned
+// set in state after apply instead of the value read back from the API.
+func customizeDiffPrivateDNSSpecifiedDomains(diff *schema.ResourceDiff) error {
+	if !diff.HasChanges("private_dns_enabled", "dns_options.0.private_dns_preference") {
+		return nil
+	}
+
+	if v := diff.GetRawConfig().GetAttr("dns_options"); v.IsKnown() && !v.IsNull() && v.LengthInt() > 0 {
+		if v := v.Index(cty.NumberIntVal(0)).GetAttr("private_dns_specified_domains"); !v.IsNull() {
+			return nil
+		}
+	}
+
+	tfList, ok := diff.Get("dns_options").([]any)
+	if !ok || len(tfList) == 0 || tfList[0] == nil {
+		return nil
+	}
+	tfMap := tfList[0].(map[string]any)
+
+	domains := []any{}
+	if diff.Get("private_dns_enabled").(bool) {
+		switch tfMap["private_dns_preference"].(string) {
+		case "", "ALL_DOMAINS", "VERIFIED_DOMAINS_ONLY":
+			domains = []any{privateDNSSpecifiedDomainsAll}
+		default:
+			return nil
+		}
+	}
+	tfMap["private_dns_specified_domains"] = domains
+
+	return diff.SetNew("dns_options", tfList)
+}
+
+// expandDNSOptionsSpecificationForUpdate expands DNS options for ModifyVpcEndpoint.
+// private_dns_specified_domains is Optional and Computed, so after an in-place change to a
+// preference that takes no domains, the planned value still holds the previous domains.
+// Send them only with a preference that uses them. The API rejects a preference while private DNS is
+// disabled, so send neither when it is.
+func expandDNSOptionsSpecificationForUpdate(tfMap map[string]any, privateDNSEnabled bool) *awstypes.DnsOptionsSpecification {
+	apiObject := expandDNSOptionsSpecification(tfMap)
+	if apiObject == nil {
+		return nil
+	}
+
+	if !privateDNSEnabled {
+		apiObject.PrivateDnsPreference = nil
+	}
+
+	if v := aws.ToString(apiObject.PrivateDnsPreference); v != "SPECIFIED_DOMAINS_ONLY" && v != "VERIFIED_DOMAINS_AND_SPECIFIED_DOMAINS" {
+		apiObject.PrivateDnsSpecifiedDomains = nil
+	}
+
+	if apiObject.DnsRecordIpType == "" && apiObject.PrivateDnsPreference == nil && apiObject.PrivateDnsSpecifiedDomains == nil {
+		return nil
+	}
+
+	return apiObject
+}
+
 func expandDNSOptionsSpecificationWithPrivateDNSOnly(tfMap map[string]any) *awstypes.DnsOptionsSpecification {
 	if tfMap == nil {
 		return nil
@@ -718,8 +791,14 @@ func flattenDNSOptions(apiObject *awstypes.DnsOptions) map[string]any {
 		tfMap["private_dns_preference"] = aws.ToString(v)
 	}
 
-	if v := apiObject.PrivateDnsSpecifiedDomains; v != nil {
-		tfMap["private_dns_specified_domains"] = flex.FlattenStringValueSet(v)
+	switch aws.ToString(apiObject.PrivateDnsPreference) {
+	case "ALL_DOMAINS", "VERIFIED_DOMAINS_ONLY":
+		// The API reports ["*"] for these preferences after create but [] after ModifyVpcEndpoint.
+		tfMap["private_dns_specified_domains"] = flex.FlattenStringValueSet([]string{privateDNSSpecifiedDomainsAll})
+	default:
+		if v := apiObject.PrivateDnsSpecifiedDomains; v != nil {
+			tfMap["private_dns_specified_domains"] = flex.FlattenStringValueSet(v)
+		}
 	}
 
 	return tfMap
