@@ -975,6 +975,228 @@ func TestAccEC2EBSVolume_finalSnapshot(t *testing.T) {
 	})
 }
 
+func TestVolumeTypeCapabilities(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		volumeType          awstypes.VolumeType
+		requiresIOPS        bool
+		supportsIOPS        bool
+		supportsMultiAttach bool
+		supportsThroughput  bool
+	}{
+		{volumeType: awstypes.VolumeTypeStandard},
+		{volumeType: awstypes.VolumeTypeGp2},
+		{volumeType: awstypes.VolumeTypeGp3, supportsIOPS: true, supportsThroughput: true},
+		{volumeType: awstypes.VolumeTypeGp3a, supportsIOPS: true, supportsThroughput: true},
+		{volumeType: awstypes.VolumeTypeIo1, requiresIOPS: true, supportsIOPS: true, supportsMultiAttach: true},
+		{volumeType: awstypes.VolumeTypeIo2, requiresIOPS: true, supportsIOPS: true, supportsMultiAttach: true},
+		{volumeType: awstypes.VolumeTypeIo2a, requiresIOPS: true, supportsIOPS: true, supportsMultiAttach: true},
+		{volumeType: awstypes.VolumeTypeSc1},
+		{volumeType: awstypes.VolumeTypeSt1},
+		{volumeType: ""},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(string(testCase.volumeType), func(t *testing.T) {
+			t.Parallel()
+
+			if got, want := tfec2.VolumeTypeRequiresIOPS(testCase.volumeType), testCase.requiresIOPS; got != want {
+				t.Errorf("VolumeTypeRequiresIOPS(%q) = %t, want %t", testCase.volumeType, got, want)
+			}
+			if got, want := tfec2.VolumeTypeSupportsIOPS(testCase.volumeType), testCase.supportsIOPS; got != want {
+				t.Errorf("VolumeTypeSupportsIOPS(%q) = %t, want %t", testCase.volumeType, got, want)
+			}
+			if got, want := tfec2.VolumeTypeSupportsMultiAttach(testCase.volumeType), testCase.supportsMultiAttach; got != want {
+				t.Errorf("VolumeTypeSupportsMultiAttach(%q) = %t, want %t", testCase.volumeType, got, want)
+			}
+			if got, want := tfec2.VolumeTypeSupportsThroughput(testCase.volumeType), testCase.supportsThroughput; got != want {
+				t.Errorf("VolumeTypeSupportsThroughput(%q) = %t, want %t", testCase.volumeType, got, want)
+			}
+		})
+	}
+}
+
+func TestAccEC2EBSVolume_GP3A_iopsThroughput(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v awstypes.Volume
+	resourceName := "aws_ebs_volume.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckVolumeDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccEBSVolumeConfig_sizeTypeIOPSThroughput(rName, "4", "gp3a", "1000", "125"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckVolumeExists(ctx, t, resourceName, &v),
+					resource.TestCheckResourceAttr(resourceName, names.AttrIOPS, "1000"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrSize, "4"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrThroughput, "125"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, "gp3a"),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"final_snapshot"},
+			},
+			{
+				Config: testAccEBSVolumeConfig_sizeTypeIOPSThroughput(rName, "4", "gp3a", "2000", "200"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckVolumeExists(ctx, t, resourceName, &v),
+					resource.TestCheckResourceAttr(resourceName, names.AttrIOPS, "2000"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrSize, "4"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrThroughput, "200"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, "gp3a"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccEC2EBSVolume_gp3ToGP3A(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v awstypes.Volume
+	resourceName := "aws_ebs_volume.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckVolumeDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccEBSVolumeConfig_sizeTypeIOPSThroughput(rName, "10", "gp3", "3000", "125"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckVolumeExists(ctx, t, resourceName, &v),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, "gp3"),
+				),
+			},
+			{
+				Config: testAccEBSVolumeConfig_sizeTypeIOPSThroughput(rName, "10", "gp3a", "3000", "125"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckVolumeExists(ctx, t, resourceName, &v),
+					resource.TestCheckResourceAttr(resourceName, names.AttrIOPS, "3000"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrThroughput, "125"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, "gp3a"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccEC2EBSVolume_IO2A_iops(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v awstypes.Volume
+	resourceName := "aws_ebs_volume.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckVolumeDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccEBSVolumeConfig_sizeTypeIOPSThroughput(rName, "4", "io2a", "100", ""),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckVolumeExists(ctx, t, resourceName, &v),
+					resource.TestCheckResourceAttr(resourceName, names.AttrIOPS, "100"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrSize, "4"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrThroughput, "0"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, "io2a"),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"final_snapshot"},
+			},
+			{
+				Config: testAccEBSVolumeConfig_sizeTypeIOPSThroughput(rName, "4", "io2a", "200", ""),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckVolumeExists(ctx, t, resourceName, &v),
+					resource.TestCheckResourceAttr(resourceName, names.AttrIOPS, "200"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, "io2a"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccEC2EBSVolume_IO2A_noIOPS(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckVolumeDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccEBSVolumeConfig_sizeTypeIOPSThroughput(rName, "4", "io2a", "", ""),
+				ExpectError: regexache.MustCompile(`'iops' must be set when 'type' is 'io2a'`),
+			},
+		},
+	})
+}
+
+func TestAccEC2EBSVolume_IO2A_throughput(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckVolumeDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccEBSVolumeConfig_sizeTypeIOPSThroughput(rName, "4", "io2a", "100", "125"),
+				ExpectError: regexache.MustCompile(`'throughput' must not be set when 'type' is 'io2a'`),
+			},
+		},
+	})
+}
+
+func TestAccEC2EBSVolume_multiAttach_io2a(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v awstypes.Volume
+	resourceName := "aws_ebs_volume.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckVolumeDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccEBSVolumeConfig_multiAttach(rName, "io2a"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckVolumeExists(ctx, t, resourceName, &v),
+					resource.TestCheckResourceAttr(resourceName, "multi_attach_enabled", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, names.AttrThroughput, "0"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, "io2a"),
+				),
+			},
+		},
+	})
+}
+
 func testAccCheckVolumeDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		conn := acctest.ProviderMeta(ctx, t).EC2Client(ctx)

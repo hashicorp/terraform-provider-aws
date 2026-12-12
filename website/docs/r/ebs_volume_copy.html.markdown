@@ -35,13 +35,13 @@ resource "aws_ebs_volume_copy" "example" {
 
 This resource supports the following arguments:
 
-- `iops` - (Optional) Provisioned IOPS for the copied volume. Use only with volume types that support provisioned IOPS, such as `gp3`.
+- `iops` - (Optional) Provisioned IOPS for the copied volume. Use only with volume types that support provisioned IOPS, such as `gp3`, `gp3a`, `io1`, `io2` and `io2a`.
 - `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference). This must match the Region of the source EBS volume referenced by `source_volume_id`.
 - `size` - (Optional) Size of the copied volume, in GiB.
 - `source_volume_id` - (Required) ID of the source EBS volume to copy. Changing this value forces replacement of the resource.
 - `tags` - (Optional) A map of tags to assign to the copied volume. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
-- `throughput` - (Optional) Throughput for the copied volume, in MiB/s. Valid only when `volume_type` is `gp3`.
-- `volume_type` - (Optional) Type of the copied EBS volume. Valid values include `gp2`, `gp3`, `io1`, `io2`, `sc1`, `st1`, and `standard`.
+- `throughput` - (Optional) Throughput for the copied volume, in MiB/s. Valid only when `volume_type` is `gp3` or `gp3a`.
+- `volume_type` - (Optional) Type of the copied EBS volume. Valid values include `gp2`, `gp3`, `gp3a`, `io1`, `io2`, `io2a`, `sc1`, `st1`, and `standard`.
 
 ~> **NOTE:** When changing the `size`, `iops` or `type` of a volume, there are [considerations](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html) to be aware of.
 

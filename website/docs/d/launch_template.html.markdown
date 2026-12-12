@@ -100,7 +100,7 @@ This data source exports the following attributes in addition to the arguments a
 * `iops` - Amount of provisioned IOPS.
 * `kms_key_id` - Identifier of the customer managed KMS key used for EBS encryption.
 * `snapshot_id` - Snapshot ID mounted to the volume.
-* `throughput` - Throughput provisioned for a `gp3` volume in MiB/s.
+* `throughput` - Throughput provisioned for a `gp3` or `gp3a` volume in MiB/s.
 * `volume_initialization_rate` - Volume initialization rate in MiB/s.
 * `volume_size` - Size of the volume in gigabytes.
 * `volume_type` - Volume type.
