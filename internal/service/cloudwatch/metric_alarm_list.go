@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -78,7 +79,11 @@ func (l *listResourceMetricAlarm) List(ctx context.Context, request list.ListReq
 }
 
 func listMetricAlarms(ctx context.Context, conn *cloudwatch.Client, input *cloudwatch.DescribeAlarmsInput) iter.Seq2[*awstypes.MetricAlarm, error] {
-	return func(yield func(*awstypes.MetricAlarm, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listMetricAlarmPages(ctx, conn, input))
+}
+
+func listMetricAlarmPages(ctx context.Context, conn *cloudwatch.Client, input *cloudwatch.DescribeAlarmsInput) iter.Seq2[[]awstypes.MetricAlarm, error] {
+	return func(yield func([]awstypes.MetricAlarm, error) bool) {
 		pages := cloudwatch.NewDescribeAlarmsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -87,10 +92,8 @@ func listMetricAlarms(ctx context.Context, conn *cloudwatch.Client, input *cloud
 				return
 			}
 
-			for i := range page.MetricAlarms {
-				if !yield(&page.MetricAlarms[i], nil) {
-					return
-				}
+			if !yield(page.MetricAlarms, nil) {
+				return
 			}
 		}
 	}

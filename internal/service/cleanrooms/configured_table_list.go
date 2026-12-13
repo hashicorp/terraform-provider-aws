@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -82,7 +83,11 @@ func (l *listResourceConfiguredTable) List(ctx context.Context, request list.Lis
 }
 
 func listConfiguredTables(ctx context.Context, conn *cleanrooms.Client, input *cleanrooms.ListConfiguredTablesInput) iter.Seq2[*awstypes.ConfiguredTableSummary, error] {
-	return func(yield func(*awstypes.ConfiguredTableSummary, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listConfiguredTablePages(ctx, conn, input))
+}
+
+func listConfiguredTablePages(ctx context.Context, conn *cleanrooms.Client, input *cleanrooms.ListConfiguredTablesInput) iter.Seq2[[]awstypes.ConfiguredTableSummary, error] {
+	return func(yield func([]awstypes.ConfiguredTableSummary, error) bool) {
 		pages := cleanrooms.NewListConfiguredTablesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -91,10 +96,8 @@ func listConfiguredTables(ctx context.Context, conn *cleanrooms.Client, input *c
 				return
 			}
 
-			for i := range page.ConfiguredTableSummaries {
-				if !yield(&page.ConfiguredTableSummaries[i], nil) {
-					return
-				}
+			if !yield(page.ConfiguredTableSummaries, nil) {
+				return
 			}
 		}
 	}

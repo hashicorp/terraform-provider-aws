@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -85,7 +86,7 @@ func (l *remediationConfigurationListResource) List(ctx context.Context, request
 			rd.Set("config_rule_name", name)
 
 			if request.IncludeResource {
-				if err := resourceRemediationConfigurationFlatten(ctx, &item, rd); err != nil {
+				if err := resourceRemediationConfigurationFlatten(ctx, item, rd); err != nil {
 					tflog.Error(ctx, "Reading Config Remediation Configuration", map[string]any{
 						"error": err.Error(),
 					})
@@ -113,18 +114,20 @@ type listRemediationConfigurationModel struct {
 	ConfigRuleNames fwtypes.ListOfString `tfsdk:"config_rule_names"`
 }
 
-func listRemediationConfigurations(ctx context.Context, conn *configservice.Client, input *configservice.DescribeRemediationConfigurationsInput) iter.Seq2[awstypes.RemediationConfiguration, error] {
-	return func(yield func(awstypes.RemediationConfiguration, error) bool) {
+func listRemediationConfigurations(ctx context.Context, conn *configservice.Client, input *configservice.DescribeRemediationConfigurationsInput) iter.Seq2[*awstypes.RemediationConfiguration, error] {
+	return tfiter.ConcatValuePointersWithError(listRemediationConfigurationPages(ctx, conn, input))
+}
+
+func listRemediationConfigurationPages(ctx context.Context, conn *configservice.Client, input *configservice.DescribeRemediationConfigurationsInput) iter.Seq2[[]awstypes.RemediationConfiguration, error] {
+	return func(yield func([]awstypes.RemediationConfiguration, error) bool) {
 		page, err := conn.DescribeRemediationConfigurations(ctx, input)
 		if err != nil {
-			yield(inttypes.Zero[awstypes.RemediationConfiguration](), fmt.Errorf("listing Config Remediation Configuration resources: %w", err))
+			yield(nil, fmt.Errorf("listing Config Remediation Configuration resources: %w", err))
 			return
 		}
 
-		for _, item := range page.RemediationConfigurations {
-			if !yield(item, nil) {
-				return
-			}
+		if !yield(page.RemediationConfigurations, nil) {
+			return
 		}
 	}
 }

@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/list"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -51,7 +52,7 @@ func (l *integrationListResource) List(ctx context.Context, request list.ListReq
 
 			var data integrationResourceModel
 			l.SetResult(ctx, l.Meta(), request.IncludeResource, &data, &result, func() {
-				smerr.AddEnrich(ctx, &result.Diagnostics, data.flatten(ctx, &item, item.ProviderDetails), smerr.ID, id)
+				smerr.AddEnrich(ctx, &result.Diagnostics, data.flatten(ctx, item, item.ProviderDetails), smerr.ID, id)
 				if result.Diagnostics.HasError() {
 					return
 				}
@@ -71,20 +72,22 @@ func (l *integrationListResource) List(ctx context.Context, request list.ListReq
 	}
 }
 
-func listIntegrations(ctx context.Context, conn *continuum.Client, input *continuum.ListIntegrationsInput) iter.Seq2[awstypes.IntegrationSummary, error] {
-	return func(yield func(awstypes.IntegrationSummary, error) bool) {
+func listIntegrations(ctx context.Context, conn *continuum.Client, input *continuum.ListIntegrationsInput) iter.Seq2[*awstypes.IntegrationSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listIntegrationPages(ctx, conn, input))
+}
+
+func listIntegrationPages(ctx context.Context, conn *continuum.Client, input *continuum.ListIntegrationsInput) iter.Seq2[[]awstypes.IntegrationSummary, error] {
+	return func(yield func([]awstypes.IntegrationSummary, error) bool) {
 		pages := continuum.NewListIntegrationsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.IntegrationSummary{}, smarterr.NewError(err))
+				yield(nil, smarterr.NewError(err))
 				return
 			}
 
-			for _, item := range page.Items {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Items, nil) {
+				return
 			}
 		}
 	}

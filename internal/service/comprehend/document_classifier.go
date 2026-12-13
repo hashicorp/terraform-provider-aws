@@ -32,6 +32,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfec2 "github.com/hashicorp/terraform-provider-aws/internal/service/ec2"
 	tfkms "github.com/hashicorp/terraform-provider-aws/internal/service/kms"
@@ -858,7 +859,11 @@ func documentClassifierLabelSeparators() []string {
 }
 
 func listDocumentClassifiers(ctx context.Context, conn *comprehend.Client, input *comprehend.ListDocumentClassifiersInput) iter.Seq2[*types.DocumentClassifierProperties, error] {
-	return func(yield func(*types.DocumentClassifierProperties, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listDocumentClassifierPages(ctx, conn, input))
+}
+
+func listDocumentClassifierPages(ctx context.Context, conn *comprehend.Client, input *comprehend.ListDocumentClassifiersInput) iter.Seq2[[]types.DocumentClassifierProperties, error] {
+	return func(yield func([]types.DocumentClassifierProperties, error) bool) {
 		pages := comprehend.NewListDocumentClassifiersPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -867,10 +872,8 @@ func listDocumentClassifiers(ctx context.Context, conn *comprehend.Client, input
 				return
 			}
 
-			for i := range page.DocumentClassifierPropertiesList {
-				if !yield(&page.DocumentClassifierPropertiesList[i], nil) {
-					return
-				}
+			if !yield(page.DocumentClassifierPropertiesList, nil) {
+				return
 			}
 		}
 	}
