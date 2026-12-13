@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-13T10:18:10.413439+02:00
+custom:
+    Body: Validate `tags` keys and values at plan time against the characters and lengths that Amazon S3 allows, instead of failing with `InvalidTag` during apply
+    Impact: resource/aws_s3_bucket
