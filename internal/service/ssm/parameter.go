@@ -183,17 +183,19 @@ func resourceParameter() *schema.Resource {
 			customdiff.ForceNewIfChange("tier", func(_ context.Context, old, new, meta any) bool {
 				return awstypes.ParameterTier(old.(string)) == awstypes.ParameterTierAdvanced && awstypes.ParameterTier(new.(string)) == awstypes.ParameterTierStandard
 			}),
-			customdiff.ComputedIf(names.AttrVersion, func(_ context.Context, diff *schema.ResourceDiff, meta any) bool {
-				return diff.HasChange(names.AttrValue) || !diff.NewValueKnown(names.AttrValue) || diff.HasChange(names.AttrDescription)
-			}),
 			customdiff.ComputedIf(names.AttrValue, func(_ context.Context, diff *schema.ResourceDiff, meta any) bool {
-				return diff.HasChange("insecure_value")
+				return diff.HasChange("insecure_value") || isUnknownConfigAttr(diff, "insecure_value")
 			}),
 			customdiff.ComputedIf("insecure_value", func(_ context.Context, diff *schema.ResourceDiff, meta any) bool {
 				if diff.NewValueKnown("insecure_value") {
 					return false
 				}
 				return diff.HasChange(names.AttrValue) || !diff.NewValueKnown(names.AttrValue)
+			}),
+			customdiff.ComputedIf(names.AttrVersion, func(_ context.Context, diff *schema.ResourceDiff, meta any) bool {
+				return diff.HasChange(names.AttrValue) || !diff.NewValueKnown(names.AttrValue) ||
+					diff.HasChange("insecure_value") || isUnknownConfigAttr(diff, "insecure_value") ||
+					diff.HasChange(names.AttrDescription)
 			}),
 			customdiff.ComputedIf("has_value_wo", func(_ context.Context, diff *schema.ResourceDiff, meta any) bool {
 				return diff.HasChange("value_wo_version") || !diff.NewValueKnown("value_wo_version")
@@ -537,4 +539,12 @@ func shouldUpdateParameter(d *schema.ResourceData) bool {
 	// Since the user has not specified a preference, obey lifecycle rules
 	// if it is not a new resource, otherwise overwrite should be set to false.
 	return !d.IsNewResource()
+}
+
+func isUnknownConfigAttr(diff *schema.ResourceDiff, name string) bool {
+	if rawConfig := diff.GetRawConfig(); !rawConfig.IsNull() {
+		v := rawConfig.GetAttr(name)
+		return !v.IsNull() && !v.IsKnown()
+	}
+	return false
 }
