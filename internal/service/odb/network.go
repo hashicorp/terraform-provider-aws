@@ -256,9 +256,12 @@ func (r *resourceNetwork) Schema(ctx context.Context, req resource.SchemaRequest
 				Description: "Specifies the configuration for Amazon KMS access from the ODB network.",
 			},
 			"sts_access": schema.StringAttribute{
-				Optional:    true,
-				Computed:    true,
-				CustomType:  fwtypes.StringEnumType[odbtypes.Access](),
+				Optional:   true,
+				Computed:   true,
+				CustomType: fwtypes.StringEnumType[odbtypes.Access](),
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 				Description: "Specifies the configuration for Amazon STS access from the ODB network.",
 			},
 			"kms_policy_document": schema.StringAttribute{
@@ -790,7 +793,7 @@ func waitForManagedService(ctx context.Context, targetStatus odbtypes.Access, co
 		}
 		return nil, err
 	default:
-		return nil, errors.New("odb network invalid manged service status")
+		return nil, errors.New("odb network invalid managed service status")
 	}
 }
 
@@ -887,11 +890,11 @@ func statusNetwork(conn *odb.Client, id string) retry.StateRefreshFunc {
 	}
 }
 
-func mapManagedServiceStatusToAccessStatus(mangedStatus odbtypes.ManagedResourceStatus) (odbtypes.Access, error) {
-	if mangedStatus == odbtypes.ManagedResourceStatusDisabled {
+func mapManagedServiceStatusToAccessStatus(managedStatus odbtypes.ManagedResourceStatus) (odbtypes.Access, error) {
+	if managedStatus == odbtypes.ManagedResourceStatusDisabled {
 		return odbtypes.AccessDisabled, nil
 	}
-	if mangedStatus == odbtypes.ManagedResourceStatusEnabled {
+	if managedStatus == odbtypes.ManagedResourceStatusEnabled {
 		return odbtypes.AccessEnabled, nil
 	}
 	return "", errors.New("can not convert managed status to access status")
