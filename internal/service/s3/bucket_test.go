@@ -800,6 +800,28 @@ func TestAccS3Bucket_tags_ignoreTags(t *testing.T) {
 	})
 }
 
+func TestAccS3Bucket_tags_invalid(t *testing.T) {
+	ctx := acctest.Context(t)
+	bucketName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             acctest.CheckDestroyNoop,
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccBucketConfig_tags1(bucketName, "Description", "Data bucket (Production)"),
+				ExpectError: regexache.MustCompile(`tag values must be at most 256 characters`),
+			},
+			{
+				Config:      testAccBucketConfig_tags1(bucketName, "Cost,Center", "Finance"),
+				ExpectError: regexache.MustCompile(`tag keys must be 1 to 128 characters`),
+			},
+		},
+	})
+}
+
 // TestAccS3Bucket_tags_fallbackS3API exercises the bucket tagging "fallback" workflow
 //
 // To support ABAC (attribute based access control) in general purpose buckets,
@@ -3190,6 +3212,75 @@ func TestValidBucketName(t *testing.T) {
 	}
 }
 
+func TestBucketTagsValidation(t *testing.T) {
+	t.Parallel()
+
+	validate := tfs3.ResourceBucket().SchemaMap()[names.AttrTags].ValidateDiagFunc
+
+	testCases := map[string]struct {
+		tags      map[string]any
+		expectErr bool
+	}{
+		"allowed punctuation": {
+			tags: map[string]any{"team_a.b:c/d=e+f-g@h": "_.:/=+-@"},
+		},
+		"spaces and non-ASCII letters": {
+			tags: map[string]any{"Équipe données": "Production 本番 2"},
+		},
+		"empty value": {
+			tags: map[string]any{"Key": ""},
+		},
+		"maximum key length": {
+			tags: map[string]any{strings.Repeat("k", 128): "v"},
+		},
+		"maximum key length multibyte": {
+			tags: map[string]any{strings.Repeat("é", 128): "v"},
+		},
+		"maximum value length": {
+			tags: map[string]any{"Key": strings.Repeat("v", 256)},
+		},
+		"maximum value length multibyte": {
+			tags: map[string]any{"Key": strings.Repeat("本", 256)},
+		},
+		// SDKv2 passes an unknown map element to validators as this placeholder.
+		"unknown value placeholder": {
+			tags: map[string]any{"Key": "74D93920-ED26-11E3-AC10-0800200C9A66"},
+		},
+		"parentheses in value": {
+			tags:      map[string]any{"Description": "Data bucket (Production)"},
+			expectErr: true,
+		},
+		"comma in key": {
+			tags:      map[string]any{"a,b": "v"},
+			expectErr: true,
+		},
+		"empty key": {
+			tags:      map[string]any{"": "v"},
+			expectErr: true,
+		},
+		"key too long": {
+			tags:      map[string]any{strings.Repeat("k", 129): "v"},
+			expectErr: true,
+		},
+		"value too long": {
+			tags:      map[string]any{"Key": strings.Repeat("v", 257)},
+			expectErr: true,
+		},
+	}
+
+	for name, tc := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			diags := validate(tc.tags, nil)
+
+			if got := diags.HasError(); got != tc.expectErr {
+				t.Errorf("HasError() = %t, want %t: %v", got, tc.expectErr, diags)
+			}
+		})
+	}
+}
+
 func TestBucketRegionalDomainName(t *testing.T) {
 	t.Parallel()
 
@@ -5065,6 +5156,18 @@ resource "aws_s3_bucket" "test" {
   }
 }
 `, bucketName)
+}
+
+func testAccBucketConfig_tags1(bucketName, tagKey1, tagValue1 string) string {
+	return fmt.Sprintf(`
+resource "aws_s3_bucket" "test" {
+  bucket = %[1]q
+
+  tags = {
+    %[2]q = %[3]q
+  }
+}
+`, bucketName, tagKey1, tagValue1)
 }
 
 func testAccBucketConfig_updatedTags(bucketName string) string {
