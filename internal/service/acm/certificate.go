@@ -181,13 +181,14 @@ func resourceCertificate() *schema.Resource {
 					Optional:     true,
 					Sensitive:    true,
 					ExactlyOneOf: []string{names.AttrDomainName, names.AttrPrivateKey, "private_key_wo"},
+					RequiredWith: []string{"certificate_body"},
 				},
 				"private_key_wo": {
 					Type:         schema.TypeString,
 					Optional:     true,
 					WriteOnly:    true,
 					ExactlyOneOf: []string{names.AttrDomainName, names.AttrPrivateKey, "private_key_wo"},
-					RequiredWith: []string{"private_key_wo_version"},
+					RequiredWith: []string{"certificate_body", "private_key_wo_version"},
 				},
 				"private_key_wo_version": {
 					Type:         schema.TypeInt,
