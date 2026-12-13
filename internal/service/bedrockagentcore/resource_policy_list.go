@@ -17,9 +17,9 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -120,58 +120,64 @@ func (l *resourcePolicyListResource) yieldResourcePolicy(ctx context.Context, co
 	return yield(result)
 }
 
-func listAgentRuntimesForPolicies(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListAgentRuntimesInput) iter.Seq2[awstypes.AgentRuntime, error] {
-	return func(yield func(awstypes.AgentRuntime, error) bool) {
+func listAgentRuntimesForPolicies(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListAgentRuntimesInput) iter.Seq2[*awstypes.AgentRuntime, error] {
+	return tfiter.ConcatValuePointersWithError(listAgentRuntimePages(ctx, conn, input))
+}
+
+func listAgentRuntimePages(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListAgentRuntimesInput) iter.Seq2[[]awstypes.AgentRuntime, error] {
+	return func(yield func([]awstypes.AgentRuntime, error) bool) {
 		pages := bedrockagentcorecontrol.NewListAgentRuntimesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(inttypes.Zero[awstypes.AgentRuntime](), fmt.Errorf("listing Bedrock AgentCore Agent Runtimes for resource policies: %w", err))
+				yield(nil, fmt.Errorf("listing Bedrock AgentCore Agent Runtimes for resource policies: %w", err))
 				return
 			}
 
-			for _, item := range page.AgentRuntimes {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.AgentRuntimes, nil) {
+				return
 			}
 		}
 	}
 }
 
-func listAgentRuntimeEndpointsForPolicies(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListAgentRuntimeEndpointsInput) iter.Seq2[awstypes.AgentRuntimeEndpoint, error] {
-	return func(yield func(awstypes.AgentRuntimeEndpoint, error) bool) {
+func listAgentRuntimeEndpointsForPolicies(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListAgentRuntimeEndpointsInput) iter.Seq2[*awstypes.AgentRuntimeEndpoint, error] {
+	return tfiter.ConcatValuePointersWithError(listAgentRuntimeEndpointPages(ctx, conn, input))
+}
+
+func listAgentRuntimeEndpointPages(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListAgentRuntimeEndpointsInput) iter.Seq2[[]awstypes.AgentRuntimeEndpoint, error] {
+	return func(yield func([]awstypes.AgentRuntimeEndpoint, error) bool) {
 		pages := bedrockagentcorecontrol.NewListAgentRuntimeEndpointsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(inttypes.Zero[awstypes.AgentRuntimeEndpoint](), fmt.Errorf("listing Bedrock AgentCore Agent Runtime Endpoints for resource policies: %w", err))
+				yield(nil, fmt.Errorf("listing Bedrock AgentCore Agent Runtime Endpoints for resource policies: %w", err))
 				return
 			}
 
-			for _, item := range page.RuntimeEndpoints {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.RuntimeEndpoints, nil) {
+				return
 			}
 		}
 	}
 }
 
-func listGatewaysForPolicies(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListGatewaysInput) iter.Seq2[awstypes.GatewaySummary, error] {
-	return func(yield func(awstypes.GatewaySummary, error) bool) {
+func listGatewaysForPolicies(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListGatewaysInput) iter.Seq2[*awstypes.GatewaySummary, error] {
+	return tfiter.ConcatValuePointersWithError(listGatewayPages(ctx, conn, input))
+}
+
+func listGatewayPages(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListGatewaysInput) iter.Seq2[[]awstypes.GatewaySummary, error] {
+	return func(yield func([]awstypes.GatewaySummary, error) bool) {
 		pages := bedrockagentcorecontrol.NewListGatewaysPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(inttypes.Zero[awstypes.GatewaySummary](), fmt.Errorf("listing Bedrock AgentCore Gateways for resource policies: %w", err))
+				yield(nil, fmt.Errorf("listing Bedrock AgentCore Gateways for resource policies: %w", err))
 				return
 			}
 
-			for _, item := range page.Items {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Items, nil) {
+				return
 			}
 		}
 	}

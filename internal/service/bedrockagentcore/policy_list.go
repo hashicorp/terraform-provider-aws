@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -101,7 +102,11 @@ type listPolicyModel struct {
 }
 
 func listPolicies(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListPoliciesInput) iter.Seq2[*awstypes.Policy, error] {
-	return func(yield func(*awstypes.Policy, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listPolicyPages(ctx, conn, input))
+}
+
+func listPolicyPages(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListPoliciesInput) iter.Seq2[[]awstypes.Policy, error] {
+	return func(yield func([]awstypes.Policy, error) bool) {
 		pages := bedrockagentcorecontrol.NewListPoliciesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -110,10 +115,8 @@ func listPolicies(ctx context.Context, conn *bedrockagentcorecontrol.Client, inp
 				return
 			}
 
-			for i := range page.Policies {
-				if !yield(&page.Policies[i], nil) {
-					return
-				}
+			if !yield(page.Policies, nil) {
+				return
 			}
 		}
 	}

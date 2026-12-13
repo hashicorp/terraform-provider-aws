@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -84,7 +85,11 @@ func (l *modelInvocationJobListResource) List(ctx context.Context, request list.
 }
 
 func listModelInvocationJobs(ctx context.Context, conn *bedrock.Client, input *bedrock.ListModelInvocationJobsInput) iter.Seq2[*awstypes.ModelInvocationJobSummary, error] {
-	return func(yield func(*awstypes.ModelInvocationJobSummary, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listModelInvocationJobPages(ctx, conn, input))
+}
+
+func listModelInvocationJobPages(ctx context.Context, conn *bedrock.Client, input *bedrock.ListModelInvocationJobsInput) iter.Seq2[[]awstypes.ModelInvocationJobSummary, error] {
+	return func(yield func([]awstypes.ModelInvocationJobSummary, error) bool) {
 		pages := bedrock.NewListModelInvocationJobsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -93,10 +98,8 @@ func listModelInvocationJobs(ctx context.Context, conn *bedrock.Client, input *b
 				return
 			}
 
-			for i := range page.InvocationJobSummaries {
-				if !yield(&page.InvocationJobSummaries[i], nil) {
-					return
-				}
+			if !yield(page.InvocationJobSummaries, nil) {
+				return
 			}
 		}
 	}

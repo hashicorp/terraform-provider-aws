@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -104,7 +105,11 @@ type listGatewayRuleModel struct {
 }
 
 func listGatewayRules(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListGatewayRulesInput) iter.Seq2[*awstypes.GatewayRuleDetail, error] {
-	return func(yield func(*awstypes.GatewayRuleDetail, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listGatewayRulePages(ctx, conn, input))
+}
+
+func listGatewayRulePages(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListGatewayRulesInput) iter.Seq2[[]awstypes.GatewayRuleDetail, error] {
+	return func(yield func([]awstypes.GatewayRuleDetail, error) bool) {
 		pages := bedrockagentcorecontrol.NewListGatewayRulesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -113,10 +118,8 @@ func listGatewayRules(ctx context.Context, conn *bedrockagentcorecontrol.Client,
 				return
 			}
 
-			for i := range page.GatewayRules {
-				if !yield(&page.GatewayRules[i], nil) {
-					return
-				}
+			if !yield(page.GatewayRules, nil) {
+				return
 			}
 		}
 	}

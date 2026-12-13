@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -100,20 +101,22 @@ func (l *selectionListResource) List(ctx context.Context, request list.ListReque
 	}
 }
 
-func listSelections(ctx context.Context, conn *backup.Client, input *backup.ListBackupSelectionsInput) iter.Seq2[awstypes.BackupSelectionsListMember, error] {
-	return func(yield func(awstypes.BackupSelectionsListMember, error) bool) {
+func listSelections(ctx context.Context, conn *backup.Client, input *backup.ListBackupSelectionsInput) iter.Seq2[*awstypes.BackupSelectionsListMember, error] {
+	return tfiter.ConcatValuePointersWithError(listSelectionPages(ctx, conn, input))
+}
+
+func listSelectionPages(ctx context.Context, conn *backup.Client, input *backup.ListBackupSelectionsInput) iter.Seq2[[]awstypes.BackupSelectionsListMember, error] {
+	return func(yield func([]awstypes.BackupSelectionsListMember, error) bool) {
 		pages := backup.NewListBackupSelectionsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.BackupSelectionsListMember{}, fmt.Errorf("listing Backup Selections: %w", err))
+				yield(nil, fmt.Errorf("listing Backup Selections: %w", err))
 				return
 			}
 
-			for _, item := range page.BackupSelectionsList {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.BackupSelectionsList, nil) {
+				return
 			}
 		}
 	}

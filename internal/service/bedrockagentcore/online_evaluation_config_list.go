@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
@@ -88,7 +89,11 @@ func (l *onlineEvaluationConfigListResource) List(ctx context.Context, request l
 }
 
 func listOnlineEvaluationConfigs(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListOnlineEvaluationConfigsInput) iter.Seq2[*awstypes.OnlineEvaluationConfigSummary, error] {
-	return func(yield func(*awstypes.OnlineEvaluationConfigSummary, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listOnlineEvaluationConfigPages(ctx, conn, input))
+}
+
+func listOnlineEvaluationConfigPages(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListOnlineEvaluationConfigsInput) iter.Seq2[[]awstypes.OnlineEvaluationConfigSummary, error] {
+	return func(yield func([]awstypes.OnlineEvaluationConfigSummary, error) bool) {
 		pages := bedrockagentcorecontrol.NewListOnlineEvaluationConfigsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -97,10 +102,8 @@ func listOnlineEvaluationConfigs(ctx context.Context, conn *bedrockagentcorecont
 				return
 			}
 
-			for i := range page.OnlineEvaluationConfigs {
-				if !yield(&page.OnlineEvaluationConfigs[i], nil) {
-					return
-				}
+			if !yield(page.OnlineEvaluationConfigs, nil) {
+				return
 			}
 		}
 	}

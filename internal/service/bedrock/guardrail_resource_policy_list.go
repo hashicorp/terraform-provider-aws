@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
@@ -90,20 +91,22 @@ func (l *guardrailResourcePolicyListResource) List(ctx context.Context, request 
 	}
 }
 
-func listGuardrails(ctx context.Context, conn *bedrock.Client, input *bedrock.ListGuardrailsInput) iter.Seq2[awstypes.GuardrailSummary, error] {
-	return func(yield func(awstypes.GuardrailSummary, error) bool) {
+func listGuardrails(ctx context.Context, conn *bedrock.Client, input *bedrock.ListGuardrailsInput) iter.Seq2[*awstypes.GuardrailSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listGuardrailPages(ctx, conn, input))
+}
+
+func listGuardrailPages(ctx context.Context, conn *bedrock.Client, input *bedrock.ListGuardrailsInput) iter.Seq2[[]awstypes.GuardrailSummary, error] {
+	return func(yield func([]awstypes.GuardrailSummary, error) bool) {
 		pages := bedrock.NewListGuardrailsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.GuardrailSummary{}, fmt.Errorf("listing Bedrock Guardrails: %w", err))
+				yield(nil, fmt.Errorf("listing Bedrock Guardrails: %w", err))
 				return
 			}
 
-			for _, item := range page.Guardrails {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Guardrails, nil) {
+				return
 			}
 		}
 	}
