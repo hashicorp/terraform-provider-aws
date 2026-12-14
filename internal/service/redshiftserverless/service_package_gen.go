@@ -31,6 +31,16 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 			Name:     "Custom Domain Association",
 			Region:   inttypes.ResourceRegionDefault(),
 		},
+		{
+			Factory:  newExpressConfigurationResource,
+			TypeName: "aws_redshiftserverless_express_configuration",
+			Name:     "Express Configuration",
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalSingletonIdentity(inttypes.WithIdentityDuplicateAttrs(names.AttrID)),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+			},
+		},
 	}
 }
 
