@@ -192,12 +192,12 @@ func TestAccEC2ApplicationStatusCheckAssociation_replaceTarget(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccApplicationStatusCheckAssociationConfig_tag("Environment", "production"),
+				Config: testAccApplicationStatusCheckAssociationConfig_tag("Environment", rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckApplicationStatusCheckAssociationExists(ctx, t, resourceName),
 					testAccCheckApplicationStatusCheckAssociationNotFound(ctx, t, resourceName, "", "Name", rName),
 					resource.TestCheckResourceAttr(resourceName, "target_tag_key", "Environment"),
-					resource.TestCheckResourceAttr(resourceName, "target_tag_value", "production"),
+					resource.TestCheckResourceAttr(resourceName, "target_tag_value", rName),
 				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{

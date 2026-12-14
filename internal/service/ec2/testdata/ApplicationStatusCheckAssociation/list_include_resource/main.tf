@@ -9,5 +9,11 @@ resource "aws_ec2_application_status_check" "test" {
 resource "aws_ec2_application_status_check_association" "test" {
   application_status_check_id = aws_ec2_application_status_check.test.id
   target_tag_key              = "Environment"
-  target_tag_value            = "production"
+  target_tag_value            = var.rName
+}
+
+variable "rName" {
+  description = "Unique tag value for the test"
+  type        = string
+  nullable    = false
 }

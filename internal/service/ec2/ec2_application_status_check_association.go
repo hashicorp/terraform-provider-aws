@@ -154,14 +154,18 @@ func (r *applicationStatusCheckAssociationResource) Create(ctx context.Context, 
 }
 
 func (r *applicationStatusCheckAssociationResource) Read(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {
-	conn := r.Meta().EC2Client(ctx)
-
 	var state applicationStatusCheckAssociationResourceModel
 	smerr.AddEnrich(ctx, &response.Diagnostics, request.State.Get(ctx, &state))
 	if response.Diagnostics.HasError() {
 		return
 	}
 
+	if err := state.validateTarget(); err != nil {
+		smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, state.ApplicationStatusCheckID.String())
+		return
+	}
+
+	conn := r.Meta().EC2Client(ctx)
 	output, err := findApplicationStatusCheckAssociationByKey(
 		ctx,
 		conn,
@@ -246,22 +250,28 @@ type applicationStatusCheckAssociationResourceModel struct {
 	TargetTagValue           types.String `tfsdk:"target_tag_value"`
 }
 
-func expandApplicationStatusCheckAssociationTarget(data applicationStatusCheckAssociationResourceModel) ([]string, []awstypes.CustomTagKeyValueRequestPair, error) {
-	instanceID := data.InstanceID.ValueString()
-	tagKey := data.TargetTagKey.ValueString()
-	tagValue := data.TargetTagValue.ValueString()
-
-	switch {
-	case instanceID != "" && tagKey == "" && data.TargetTagValue.IsNull():
-		return []string{instanceID}, nil, nil
-	case instanceID == "" && tagKey != "" && !data.TargetTagValue.IsNull():
-		return nil, []awstypes.CustomTagKeyValueRequestPair{{
-			Key:   aws.String(tagKey),
-			Value: aws.String(tagValue),
-		}}, nil
-	default:
-		return nil, nil, errors.New("exactly one application status check association target must be specified: instance_id or target_tag_key with target_tag_value")
+func (data applicationStatusCheckAssociationResourceModel) validateTarget() error {
+	if data.InstanceID.ValueString() != "" && data.TargetTagKey.IsNull() && data.TargetTagValue.IsNull() {
+		return nil
 	}
+	if data.InstanceID.IsNull() && data.TargetTagKey.ValueString() != "" && !data.TargetTagValue.IsNull() {
+		return nil
+	}
+	return errors.New("exactly one application status check association target must be specified: instance_id or target_tag_key with target_tag_value")
+}
+
+func expandApplicationStatusCheckAssociationTarget(data applicationStatusCheckAssociationResourceModel) ([]string, []awstypes.CustomTagKeyValueRequestPair, error) {
+	if err := data.validateTarget(); err != nil {
+		return nil, nil, err
+	}
+	if !data.InstanceID.IsNull() {
+		return []string{data.InstanceID.ValueString()}, nil, nil
+	}
+
+	return nil, []awstypes.CustomTagKeyValueRequestPair{{
+		Key:   data.TargetTagKey.ValueStringPointer(),
+		Value: data.TargetTagValue.ValueStringPointer(),
+	}}, nil
 }
 
 func flattenApplicationStatusCheckAssociation(apiObject *awstypes.ApplicationStatusCheckAssociationObject, data *applicationStatusCheckAssociationResourceModel) {

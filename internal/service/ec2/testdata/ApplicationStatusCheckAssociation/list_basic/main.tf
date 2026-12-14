@@ -13,11 +13,17 @@ resource "aws_ec2_application_status_check_association" "test" {
 
   application_status_check_id = aws_ec2_application_status_check.test[count.index].id
   target_tag_key              = "Environment"
-  target_tag_value            = "production"
+  target_tag_value            = var.rName
 }
 
 variable "resource_count" {
   description = "Number of resources to create"
   type        = number
+  nullable    = false
+}
+
+variable "rName" {
+  description = "Unique tag value for the test"
+  type        = string
   nullable    = false
 }

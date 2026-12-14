@@ -129,6 +129,19 @@ func TestExpandApplicationStatusCheckAssociationTarget(t *testing.T) {
 			},
 			wantTagKey: "Environment",
 		},
+		"missing tag value": {
+			model: applicationStatusCheckAssociationResourceModel{
+				TargetTagKey: types.StringValue("Environment"),
+			},
+			wantErr: true,
+		},
+		"instance with tag value": {
+			model: applicationStatusCheckAssociationResourceModel{
+				InstanceID:     types.StringValue("i-0123456789abcdef0"),
+				TargetTagValue: types.StringValue("unexpected"),
+			},
+			wantErr: true,
+		},
 		"no target": {
 			model: applicationStatusCheckAssociationResourceModel{
 				InstanceID:     types.StringNull(),
@@ -165,7 +178,7 @@ func TestExpandApplicationStatusCheckAssociationTarget(t *testing.T) {
 				if len(instances) != 1 || instances[0] != testCase.wantInstance || len(tags) != 0 {
 					t.Fatalf("instances = %#v, tags = %#v", instances, tags)
 				}
-			} else if len(instances) != 0 || len(tags) != 1 || aws.ToString(tags[0].Key) != testCase.wantTagKey || aws.ToString(tags[0].Value) != testCase.wantTagValue {
+			} else if len(instances) != 0 || len(tags) != 1 || aws.ToString(tags[0].Key) != testCase.wantTagKey || tags[0].Value == nil || *tags[0].Value != testCase.wantTagValue {
 				t.Fatalf("instances = %#v, tags = %#v", instances, tags)
 			}
 		})
