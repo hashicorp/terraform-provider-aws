@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-14T09:26:39.000000Z
+custom:
+    Body: Add `permission_type` argument
+    Impact: resource/aws_vpc_endpoint_service_allowed_principal
+    PullRequest: ""

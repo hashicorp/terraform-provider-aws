@@ -11,11 +11,7 @@ description: |-
 Provides a VPC Endpoint Service resource.
 Service consumers can create an _Interface_ [VPC Endpoint](vpc_endpoint.html) to connect to the service.
 
-~> **NOTE on VPC Endpoint Services and VPC Endpoint Service Allowed Principals:** Terraform provides
-both a standalone [VPC Endpoint Service Allowed Principal](vpc_endpoint_service_allowed_principal.html) resource
-and a VPC Endpoint Service resource with an `allowed_principals` attribute. Do not use the same principal ARN in both
-a VPC Endpoint Service resource and a VPC Endpoint Service Allowed Principal resource. Doing so will cause a conflict
-and will overwrite the association.
+~> **NOTE on VPC Endpoint Services and VPC Endpoint Service Allowed Principals:** Terraform provides both a standalone [VPC Endpoint Service Allowed Principal](vpc_endpoint_service_allowed_principal.html) resource and a VPC Endpoint Service resource with `allowed_principals` and `allowed_transit_gateway_attachment_principals` attributes. For each permission type, use either the attribute or the standalone resource, not both. Doing so will cause a conflict and will overwrite the association.
 
 ## Example Usage
 
@@ -37,12 +33,31 @@ resource "aws_vpc_endpoint_service" "example" {
 }
 ```
 
+### Transit Gateway Attachment Permissions
+
+```terraform
+resource "aws_vpc_endpoint_service" "example" {
+  acceptance_required        = true
+  gateway_load_balancer_arns = [aws_lb.example.arn]
+
+  allowed_principals = [
+    "arn:aws:iam::222222222222:root",
+  ]
+
+  allowed_transit_gateway_attachment_principals = [
+    "arn:aws:iam::222222222222:root",
+    "arn:aws:iam::333333333333:root",
+  ]
+}
+```
+
 ## Argument Reference
 
 This resource supports the following arguments:
 
 * `acceptance_required` - (Required) Whether or not VPC endpoint connection requests to the service must be accepted by the service owner - `true` or `false`.
-* `allowed_principals` - (Optional) ARNs of one or more principals allowed to discover the endpoint service.
+* `allowed_principals` - (Optional) ARNs of one or more principals allowed to discover the endpoint service and create VPC endpoints to it (`vpc-endpoint` permission).
+* `allowed_transit_gateway_attachment_principals` - (Optional) ARNs of one or more AWS accounts (`arn:aws:iam::<account-id>:root`) allowed to create Transit Gateway attachments to the endpoint service (`transit-gateway-attachment` permission). Gateway Load Balancer endpoint services only.
 * `gateway_load_balancer_arns` - (Optional) ARNs of one or more Gateway Load Balancers for the endpoint service.
 * `network_load_balancer_arns` - (Optional) ARNs of one or more Network Load Balancers for the endpoint service.
 * `private_dns_name` - (Optional) Private DNS name for the service.
