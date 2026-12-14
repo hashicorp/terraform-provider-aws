@@ -480,17 +480,18 @@ func (r *dbInstanceResource) ModifyPlan(ctx context.Context, req resource.Modify
 
 	// Arguments that are required for a normal create but are inherited from the backup on restore.
 	requiredUnlessRestore := []struct {
-		val  attr.Value
-		path string
+		val        attr.Value
+		path       string
+		createOnly bool
 	}{
-		{config.AllocatedStorage, names.AttrAllocatedStorage},
-		{config.Bucket, names.AttrBucket},
-		{config.DBInstanceType, "db_instance_type"},
-		{config.Organization, "organization"},
-		{config.Password, names.AttrPassword},
-		{config.Username, names.AttrUsername},
-		{config.VPCSecurityGroupIDs, names.AttrVPCSecurityGroupIDs},
-		{config.VPCSubnetIDs, "vpc_subnet_ids"},
+		{config.AllocatedStorage, names.AttrAllocatedStorage, false},
+		{config.Bucket, names.AttrBucket, true},
+		{config.DBInstanceType, "db_instance_type", false},
+		{config.Organization, "organization", true},
+		{config.Password, names.AttrPassword, true},
+		{config.Username, names.AttrUsername, true},
+		{config.VPCSecurityGroupIDs, names.AttrVPCSecurityGroupIDs, false},
+		{config.VPCSubnetIDs, "vpc_subnet_ids", false},
 	}
 
 	if !isRestore {
@@ -503,6 +504,16 @@ func (r *dbInstanceResource) ModifyPlan(ctx context.Context, req resource.Modify
 		for _, f := range requiredUnlessRestore {
 			// Unknown values (e.g. from other resources' attributes) are resolved before apply.
 			if f.val.IsNull() {
+				if f.createOnly {
+					unset, d := isUnsetInPriorState(ctx, req.State, path.Root(f.path))
+					resp.Diagnostics.Append(d...)
+					if d.HasError() {
+						return
+					}
+					if unset {
+						continue
+					}
+				}
 				resp.Diagnostics.AddAttributeError(
 					path.Root(f.path),
 					"Missing Required Argument",
