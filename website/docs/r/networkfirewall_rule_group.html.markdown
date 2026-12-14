@@ -166,6 +166,35 @@ resource "aws_networkfirewall_rule_group" "example" {
 }
 ```
 
+### Stateful Inspection using context sets
+
+Context sets let rules match traffic by resource ID instead of IP address. Network Firewall resolves the IDs from the context store associated with the firewall's transit gateway.
+
+```terraform
+resource "aws_networkfirewall_rule_group" "example" {
+  capacity = 100
+  name     = "example"
+  type     = "STATEFUL"
+
+  rule_group {
+    rule_variables {
+      context_sets {
+        key = "APP_NETWORKS"
+        context_set {
+          definition = [aws_vpc.app.id, aws_subnet.app.id]
+        }
+      }
+    }
+
+    rules_source {
+      rules_string = <<-EOT
+        drop tcp $APP_NETWORKS any -> any 22 (msg:"block SSH from app networks"; sid:1; rev:1;)
+      EOT
+    }
+  }
+}
+```
+
 ### Stateless Inspection with a Custom Action
 
 ```terraform
@@ -357,9 +386,25 @@ The `ip_set_reference` configuration block supports the following argument:
 
 The `rule_variables` block supports the following arguments:
 
+* `context_sets` - (Optional) Set of configuration blocks that define resource context information. Maximum of 100. See [`context_sets`](#context_sets-block) below for details.
+
 * `ip_sets` - (Optional) Set of configuration blocks that define IP address information. See [`ip_sets`](#ip_sets-block) below for details.
 
 * `port_sets` - (Optional) Set of configuration blocks that define port range information. See [`port_sets`](#port_sets-block) below for details.
+
+### `context_sets` Block
+
+The `context_sets` block supports the following arguments:
+
+* `context_set` - (Required) Configuration block that defines a set of resource IDs. See [`context_set`](#context_set-block) below for details.
+
+* `key` - (Required) Unique alphanumeric string to identify the `context_set`. Reference it in Suricata rules as `$key`. The same key can't also be used in `ip_sets` or `port_sets`.
+
+### `context_set` Block
+
+The `context_set` configuration block supports the following argument:
+
+* `definition` - (Required) Set of 1 to 1,000 resource IDs: VPC (`vpc-`), subnet (`subnet-`), security group (`sg-`) or transit gateway attachment (`tgw-attach-`) IDs. Network Firewall resolves them through the context store associated with the firewall's transit gateway. Duplicate IDs are collapsed.
 
 ### `ip_sets` Block
 

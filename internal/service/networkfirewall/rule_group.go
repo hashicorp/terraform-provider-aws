@@ -360,6 +360,43 @@ func resourceRuleGroup() *schema.Resource {
 								MaxItems: 1,
 								Elem: &schema.Resource{
 									Schema: map[string]*schema.Schema{
+										"context_sets": {
+											Type:     schema.TypeSet,
+											Optional: true,
+											MaxItems: 100,
+											Elem: &schema.Resource{
+												Schema: map[string]*schema.Schema{
+													"context_set": {
+														Type:     schema.TypeList,
+														Required: true,
+														MaxItems: 1,
+														Elem: &schema.Resource{
+															Schema: map[string]*schema.Schema{
+																"definition": {
+																	Type:     schema.TypeSet,
+																	Required: true,
+																	MinItems: 1,
+																	MaxItems: 1000,
+																	Elem: &schema.Schema{
+																		Type:         schema.TypeString,
+																		ValidateFunc: validation.StringLenBetween(1, 64),
+																	},
+																},
+															},
+														},
+													},
+													names.AttrKey: {
+														Type:     schema.TypeString,
+														Required: true,
+														ValidateFunc: validation.All(
+															validation.StringLenBetween(1, 32),
+															lazyvalidation.StringMatch(`^[A-Za-z]`, "must begin with alphabetic character"),
+															lazyvalidation.StringMatch(`^[0-9A-Za-z_]+$`, "must contain only alphanumeric and underscore characters"),
+														),
+													},
+												},
+											},
+										},
 										"ip_sets": {
 											Type:     schema.TypeSet,
 											Optional: true,
@@ -828,6 +865,9 @@ func expandRuleGroup(tfMap map[string]any) *awstypes.RuleGroup {
 		if tfMap, ok := v[0].(map[string]any); ok {
 			ruleVariables := &awstypes.RuleVariables{}
 
+			if v, ok := tfMap["context_sets"].(*schema.Set); ok && v.Len() > 0 {
+				ruleVariables.ContextSets = expandContextSets(v.List())
+			}
 			if v, ok := tfMap["ip_sets"].(*schema.Set); ok && v.Len() > 0 {
 				ruleVariables.IPSets = expandIPSets(v.List())
 			}
@@ -903,6 +943,36 @@ func expandIPSetReferences(tfList []any) map[string]awstypes.IPSetReference {
 
 	return apiObject
 }
+
+func expandContextSets(tfList []any) map[string]awstypes.ContextSet {
+	if len(tfList) == 0 || tfList[0] == nil {
+		return nil
+	}
+
+	apiObject := make(map[string]awstypes.ContextSet)
+
+	for _, tfMapRaw := range tfList {
+		tfMap, ok := tfMapRaw.(map[string]any)
+		if !ok {
+			continue
+		}
+
+		if k, ok := tfMap[names.AttrKey].(string); ok && k != "" {
+			if v, ok := tfMap["context_set"].([]any); ok && len(v) > 0 && v[0] != nil {
+				if tfMap, ok := v[0].(map[string]any); ok {
+					if v, ok := tfMap["definition"].(*schema.Set); ok && v.Len() > 0 {
+						apiObject[k] = awstypes.ContextSet{
+							Definition: flex.ExpandStringValueSet(v),
+						}
+					}
+				}
+			}
+		}
+	}
+
+	return apiObject
+}
+
 func expandPortSets(tfList []any) map[string]awstypes.PortSet {
 	if len(tfList) == 0 || tfList[0] == nil {
 		return nil
@@ -1183,8 +1253,40 @@ func flattenRuleVariables(apiObject *awstypes.RuleVariables) []any {
 	}
 
 	tfMap := map[string]any{
-		"ip_sets":   flattenIPSets(apiObject.IPSets),
-		"port_sets": flattenPortSets(apiObject.PortSets),
+		"context_sets": flattenContextSets(apiObject.ContextSets),
+		"ip_sets":      flattenIPSets(apiObject.IPSets),
+		"port_sets":    flattenPortSets(apiObject.PortSets),
+	}
+
+	return []any{tfMap}
+}
+
+func flattenContextSets(apiObject map[string]awstypes.ContextSet) []any {
+	if apiObject == nil {
+		return []any{}
+	}
+
+	tfList := make([]any, 0, len(apiObject))
+
+	for k, v := range apiObject {
+		tfMap := map[string]any{
+			"context_set": flattenContextSet(&v),
+			names.AttrKey: k,
+		}
+
+		tfList = append(tfList, tfMap)
+	}
+
+	return tfList
+}
+
+func flattenContextSet(apiObject *awstypes.ContextSet) []any {
+	if apiObject == nil {
+		return []any{}
+	}
+
+	tfMap := map[string]any{
+		"definition": apiObject.Definition,
 	}
 
 	return []any{tfMap}

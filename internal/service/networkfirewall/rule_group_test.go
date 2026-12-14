@@ -665,6 +665,76 @@ func TestAccNetworkFirewallRuleGroup_rulesSourceAndRuleVariables(t *testing.T) {
 	})
 }
 
+func TestAccNetworkFirewallRuleGroup_contextSets(t *testing.T) {
+	ctx := acctest.Context(t)
+	var ruleGroup networkfirewall.DescribeRuleGroupOutput
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_networkfirewall_rule_group.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccPreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.NetworkFirewallServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckRuleGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccRuleGroupConfig_contextSets(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckRuleGroupExists(ctx, t, resourceName, &ruleGroup),
+					resource.TestCheckResourceAttr(resourceName, "rule_group.0.rule_variables.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "rule_group.0.rule_variables.0.context_sets.#", "2"),
+					resource.TestCheckResourceAttr(resourceName, "rule_group.0.rule_variables.0.ip_sets.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "rule_group.0.rule_variables.0.port_sets.#", "0"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "rule_group.0.rule_variables.0.context_sets.*", map[string]string{
+						names.AttrKey:                "APP_NETWORKS",
+						"context_set.#":              "1",
+						"context_set.0.definition.#": "2",
+					}),
+					resource.TestCheckTypeSetElemAttr(resourceName, "rule_group.0.rule_variables.0.context_sets.*.context_set.0.definition.*", "vpc-0123456789abcdef0"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "rule_group.0.rule_variables.0.context_sets.*.context_set.0.definition.*", "subnet-0123456789abcdef0"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "rule_group.0.rule_variables.0.context_sets.*", map[string]string{
+						names.AttrKey:                "APP_SECURITY_GROUPS",
+						"context_set.#":              "1",
+						"context_set.0.definition.#": "1",
+					}),
+					resource.TestCheckTypeSetElemAttr(resourceName, "rule_group.0.rule_variables.0.context_sets.*.context_set.0.definition.*", "sg-0123456789abcdef0"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccRuleGroupConfig_contextSetsUpdated(rName),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckRuleGroupExists(ctx, t, resourceName, &ruleGroup),
+					resource.TestCheckResourceAttr(resourceName, "rule_group.0.rule_variables.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "rule_group.0.rule_variables.0.context_sets.#", "1"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "rule_group.0.rule_variables.0.context_sets.*", map[string]string{
+						names.AttrKey:                "APP_NETWORKS",
+						"context_set.#":              "1",
+						"context_set.0.definition.#": "3",
+					}),
+					resource.TestCheckTypeSetElemAttr(resourceName, "rule_group.0.rule_variables.0.context_sets.*.context_set.0.definition.*", "vpc-0123456789abcdef0"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "rule_group.0.rule_variables.0.context_sets.*.context_set.0.definition.*", "subnet-0123456789abcdef0"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "rule_group.0.rule_variables.0.context_sets.*.context_set.0.definition.*", "tgw-attach-0123456789abcdef0"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
 // TestAccNetworkFirewallRuleGroup_updateStatefulRule validates
 // in-place updates to a single stateful_rule configuration block
 func TestAccNetworkFirewallRuleGroup_updateStatefulRule(t *testing.T) {
@@ -1400,6 +1470,68 @@ resource "aws_networkfirewall_rule_group" "test" {
         target_types         = ["HTTP_HOST"]
         targets              = ["test.example.com"]
       }
+    }
+  }
+}
+`, rName)
+}
+
+func testAccRuleGroupConfig_contextSets(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_networkfirewall_rule_group" "test" {
+  capacity = 100
+  name     = %[1]q
+  type     = "STATEFUL"
+
+  rule_group {
+    rule_variables {
+      context_sets {
+        key = "APP_NETWORKS"
+        context_set {
+          definition = ["vpc-0123456789abcdef0", "subnet-0123456789abcdef0"]
+        }
+      }
+
+      context_sets {
+        key = "APP_SECURITY_GROUPS"
+        context_set {
+          definition = ["sg-0123456789abcdef0"]
+        }
+      }
+    }
+
+    rules_source {
+      rules_string = <<-EOT
+        drop tcp $APP_NETWORKS any -> any 22 (msg:"block SSH from app networks"; sid:1; rev:1;)
+        drop tcp $APP_SECURITY_GROUPS any -> any 3389 (msg:"block RDP from app security groups"; sid:2; rev:1;)
+      EOT
+    }
+  }
+}
+`, rName)
+}
+
+func testAccRuleGroupConfig_contextSetsUpdated(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_networkfirewall_rule_group" "test" {
+  capacity = 100
+  name     = %[1]q
+  type     = "STATEFUL"
+
+  rule_group {
+    rule_variables {
+      context_sets {
+        key = "APP_NETWORKS"
+        context_set {
+          definition = ["vpc-0123456789abcdef0", "subnet-0123456789abcdef0", "tgw-attach-0123456789abcdef0"]
+        }
+      }
+    }
+
+    rules_source {
+      rules_string = <<-EOT
+        drop tcp $APP_NETWORKS any -> any 22 (msg:"block SSH from app networks"; sid:1; rev:1;)
+      EOT
     }
   }
 }

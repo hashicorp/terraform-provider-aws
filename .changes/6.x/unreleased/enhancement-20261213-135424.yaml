@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-13T13:54:24.000000Z
+custom:
+    Body: Add `rule_group.rule_variables.context_sets` argument
+    Impact: resource/aws_networkfirewall_rule_group
+    PullRequest: ""
