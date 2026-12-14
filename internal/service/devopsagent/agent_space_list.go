@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 )
@@ -49,7 +50,7 @@ func (l *agentSpaceListResource) List(ctx context.Context, request list.ListRequ
 
 			l.SetResult(ctx, l.Meta(), request.IncludeResource, &data, &result, func() {
 				if request.IncludeResource {
-					smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, &item, &data), smerr.ID, id)
+					smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, item, &data), smerr.ID, id)
 					if result.Diagnostics.HasError() {
 						return
 					}
@@ -67,20 +68,22 @@ func (l *agentSpaceListResource) List(ctx context.Context, request list.ListRequ
 	}
 }
 
-func listAgentSpaces(ctx context.Context, conn *devopsagent.Client, input *devopsagent.ListAgentSpacesInput) iter.Seq2[awstypes.AgentSpace, error] {
-	return func(yield func(awstypes.AgentSpace, error) bool) {
+func listAgentSpaces(ctx context.Context, conn *devopsagent.Client, input *devopsagent.ListAgentSpacesInput) iter.Seq2[*awstypes.AgentSpace, error] {
+	return tfiter.ConcatValuePointersWithError(listAgentSpacePages(ctx, conn, input))
+}
+
+func listAgentSpacePages(ctx context.Context, conn *devopsagent.Client, input *devopsagent.ListAgentSpacesInput) iter.Seq2[[]awstypes.AgentSpace, error] {
+	return func(yield func([]awstypes.AgentSpace, error) bool) {
 		pages := devopsagent.NewListAgentSpacesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.AgentSpace{}, smarterr.NewError(err))
+				yield(nil, smarterr.NewError(err))
 				return
 			}
 
-			for _, item := range page.AgentSpaces {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.AgentSpaces, nil) {
+				return
 			}
 		}
 	}

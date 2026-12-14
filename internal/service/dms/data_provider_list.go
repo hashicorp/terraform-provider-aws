@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
@@ -66,7 +67,7 @@ func (l *dataProviderListResource) List(ctx context.Context, request list.ListRe
 			result := request.NewListResult(ctx)
 			var data dataProviderResourceModel
 			l.SetResult(ctx, l.Meta(), request.IncludeResource, &data, &result, func() {
-				smerr.AddEnrich(ctx, &result.Diagnostics, fwflex.Flatten(ctx, &item, &data, fwflex.WithFieldNamePrefix("DataProvider")))
+				smerr.AddEnrich(ctx, &result.Diagnostics, fwflex.Flatten(ctx, item, &data, fwflex.WithFieldNamePrefix("DataProvider")))
 				if result.Diagnostics.HasError() {
 					return
 				}
@@ -87,19 +88,21 @@ func (l *dataProviderListResource) List(ctx context.Context, request list.ListRe
 	}
 }
 
-func listDataProviders(ctx context.Context, conn *databasemigrationservice.Client, input *databasemigrationservice.DescribeDataProvidersInput) iter.Seq2[awstypes.DataProvider, error] {
-	return func(yield func(awstypes.DataProvider, error) bool) {
+func listDataProviders(ctx context.Context, conn *databasemigrationservice.Client, input *databasemigrationservice.DescribeDataProvidersInput) iter.Seq2[*awstypes.DataProvider, error] {
+	return tfiter.ConcatValuePointersWithError(listDataProviderPages(ctx, conn, input))
+}
+
+func listDataProviderPages(ctx context.Context, conn *databasemigrationservice.Client, input *databasemigrationservice.DescribeDataProvidersInput) iter.Seq2[[]awstypes.DataProvider, error] {
+	return func(yield func([]awstypes.DataProvider, error) bool) {
 		pages := databasemigrationservice.NewDescribeDataProvidersPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.DataProvider{}, smarterr.NewError(err))
+				yield(nil, smarterr.NewError(err))
 				return
 			}
-			for _, item := range page.DataProviders {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.DataProviders, nil) {
+				return
 			}
 		}
 	}

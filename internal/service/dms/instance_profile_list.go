@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 )
 
@@ -90,20 +91,22 @@ func (l *listResourceInstanceProfile) List(ctx context.Context, request list.Lis
 	}
 }
 
-func listInstanceProfiles(ctx context.Context, conn *databasemigrationservice.Client, input *databasemigrationservice.DescribeInstanceProfilesInput) iter.Seq2[awstypes.InstanceProfile, error] {
-	return func(yield func(awstypes.InstanceProfile, error) bool) {
+func listInstanceProfiles(ctx context.Context, conn *databasemigrationservice.Client, input *databasemigrationservice.DescribeInstanceProfilesInput) iter.Seq2[*awstypes.InstanceProfile, error] {
+	return tfiter.ConcatValuePointersWithError(listInstanceProfilePages(ctx, conn, input))
+}
+
+func listInstanceProfilePages(ctx context.Context, conn *databasemigrationservice.Client, input *databasemigrationservice.DescribeInstanceProfilesInput) iter.Seq2[[]awstypes.InstanceProfile, error] {
+	return func(yield func([]awstypes.InstanceProfile, error) bool) {
 		pages := databasemigrationservice.NewDescribeInstanceProfilesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.InstanceProfile{}, fmt.Errorf("listing DMS (Database Migration) Instance Profiles: %w", err))
+				yield(nil, fmt.Errorf("listing DMS (Database Migration) Instance Profiles: %w", err))
 				return
 			}
 
-			for _, item := range page.InstanceProfiles {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.InstanceProfiles, nil) {
+				return
 			}
 		}
 	}

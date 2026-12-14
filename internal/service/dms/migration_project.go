@@ -316,7 +316,7 @@ func findMigrationProjectByARN(ctx context.Context, conn *databasemigrationservi
 }
 
 func findMigrationProject(ctx context.Context, conn *databasemigrationservice.Client, input *databasemigrationservice.DescribeMigrationProjectsInput) (*awstypes.MigrationProject, error) {
-	var output []awstypes.MigrationProject
+	var output []*awstypes.MigrationProject
 	for item, err := range listMigrationProjects(ctx, conn, input) {
 		if errs.IsA[*awstypes.ResourceNotFoundFault](err) {
 			return nil, smarterr.NewError(&retry.NotFoundError{LastError: err})
@@ -327,7 +327,7 @@ func findMigrationProject(ctx context.Context, conn *databasemigrationservice.Cl
 		output = append(output, item)
 	}
 
-	return smarterr.Assert(tfresource.AssertSingleValueResult(output))
+	return smarterr.Assert(tfresource.AssertSinglePointerResult(output))
 }
 
 type migrationProjectResourceModel struct {
