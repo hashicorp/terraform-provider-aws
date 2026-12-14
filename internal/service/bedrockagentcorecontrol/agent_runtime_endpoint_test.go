@@ -25,7 +25,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccBedrockAgentCoreAgentRuntimeEndpoint_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntimeEndpoint_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var agentruntimeendpoint bedrockagentcorecontrol.GetAgentRuntimeEndpointOutput
 	rName := strings.ReplaceAll(acctest.RandomWithPrefix(t, acctest.ResourcePrefix), "-", "_")
@@ -71,7 +71,7 @@ func TestAccBedrockAgentCoreAgentRuntimeEndpoint_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntimeEndpoint_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntimeEndpoint_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var agentruntimeendpoint bedrockagentcorecontrol.GetAgentRuntimeEndpointOutput
 	rName := strings.ReplaceAll(acctest.RandomWithPrefix(t, acctest.ResourcePrefix), "-", "_")
@@ -108,7 +108,7 @@ func TestAccBedrockAgentCoreAgentRuntimeEndpoint_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntimeEndpoint_update(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntimeEndpoint_update(t *testing.T) {
 	ctx := acctest.Context(t)
 	var agentruntimeendpoint bedrockagentcorecontrol.GetAgentRuntimeEndpointOutput
 	rName := strings.ReplaceAll(acctest.RandomWithPrefix(t, acctest.ResourcePrefix), "-", "_")

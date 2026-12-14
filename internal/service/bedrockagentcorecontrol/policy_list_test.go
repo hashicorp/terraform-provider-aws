@@ -22,7 +22,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccBedrockAgentCorePolicy_List_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlPolicy_List_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName1 := "aws_bedrockagentcore_policy.test[0]"
 	resourceName2 := "aws_bedrockagentcore_policy.test[1]"
@@ -77,7 +77,7 @@ func TestAccBedrockAgentCorePolicy_List_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCorePolicy_List_includeResource(t *testing.T) {
+func TestAccBedrockAgentCoreControlPolicy_List_includeResource(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName1 := "aws_bedrockagentcore_policy.test[0]"
 	rName := randomWithPrefixAndUnderscore(t)
@@ -133,7 +133,7 @@ func TestAccBedrockAgentCorePolicy_List_includeResource(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCorePolicy_List_regionOverride(t *testing.T) {
+func TestAccBedrockAgentCoreControlPolicy_List_regionOverride(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName1 := "aws_bedrockagentcore_policy.test[0]"
 	resourceName2 := "aws_bedrockagentcore_policy.test[1]"

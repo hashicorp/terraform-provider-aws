@@ -22,7 +22,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccBedrockAgentCoreResourcePolicy_List_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlResourcePolicy_List_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName1 := "aws_bedrockagentcore_resource_policy.test[0]"
@@ -79,7 +79,7 @@ func TestAccBedrockAgentCoreResourcePolicy_List_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreResourcePolicy_List_includeResource(t *testing.T) {
+func TestAccBedrockAgentCoreControlResourcePolicy_List_includeResource(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName1 := "aws_bedrockagentcore_resource_policy.test[0]"

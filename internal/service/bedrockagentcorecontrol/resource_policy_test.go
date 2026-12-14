@@ -30,7 +30,7 @@ func randomWithPrefixAndUnderscore(t *testing.T) string {
 	return strings.ReplaceAll(acctest.RandomWithPrefix(t, acctest.ResourcePrefix), "-", "_")
 }
 
-func TestAccBedrockAgentCoreResourcePolicy_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlResourcePolicy_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	if testing.Short() {
 		t.Skip("skipping long-running test in short mode")
@@ -68,7 +68,7 @@ func TestAccBedrockAgentCoreResourcePolicy_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreResourcePolicy_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlResourcePolicy_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	if testing.Short() {
 		t.Skip("skipping long-running test in short mode")
@@ -107,7 +107,7 @@ func TestAccBedrockAgentCoreResourcePolicy_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreResourcePolicy_Policy_endpoint(t *testing.T) {
+func TestAccBedrockAgentCoreControlResourcePolicy_Policy_endpoint(t *testing.T) {
 	ctx := acctest.Context(t)
 	if testing.Short() {
 		t.Skip("skipping long-running test in short mode")
@@ -145,7 +145,7 @@ func TestAccBedrockAgentCoreResourcePolicy_Policy_endpoint(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreResourcePolicy_Policy_gateway(t *testing.T) {
+func TestAccBedrockAgentCoreControlResourcePolicy_Policy_gateway(t *testing.T) {
 	ctx := acctest.Context(t)
 	if testing.Short() {
 		t.Skip("skipping long-running test in short mode")

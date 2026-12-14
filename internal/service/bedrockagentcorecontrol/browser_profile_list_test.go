@@ -20,7 +20,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccBedrockAgentCoreBrowserProfile_List_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlBrowserProfile_List_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName1 := "aws_bedrockagentcore_browser_profile.test[0]"
 	resourceName2 := "aws_bedrockagentcore_browser_profile.test[1]"
@@ -78,7 +78,7 @@ func TestAccBedrockAgentCoreBrowserProfile_List_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreBrowserProfile_List_includeResource(t *testing.T) {
+func TestAccBedrockAgentCoreControlBrowserProfile_List_includeResource(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName1 := "aws_bedrockagentcore_browser_profile.test[0]"
 	rName := testAccRandomBrowserProfileName(t)
@@ -143,7 +143,7 @@ func TestAccBedrockAgentCoreBrowserProfile_List_includeResource(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreBrowserProfile_List_regionOverride(t *testing.T) {
+func TestAccBedrockAgentCoreControlBrowserProfile_List_regionOverride(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName1 := "aws_bedrockagentcore_browser_profile.test[0]"
 	resourceName2 := "aws_bedrockagentcore_browser_profile.test[1]"

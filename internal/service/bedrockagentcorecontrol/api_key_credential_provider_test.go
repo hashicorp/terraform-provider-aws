@@ -29,7 +29,7 @@ func checkAPIKeyCredentialProviderARN(name string) knownvalue.Check {
 	return tfknownvalue.RegionalARNRegexp("bedrock-agentcore", regexache.MustCompile(`token-vault/default/apikeycredentialprovider/`+name))
 }
 
-func TestAccBedrockAgentCoreAPIKeyCredentialProvider_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlAPIKeyCredentialProvider_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var p bedrockagentcorecontrol.GetApiKeyCredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -108,7 +108,7 @@ func TestAccBedrockAgentCoreAPIKeyCredentialProvider_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreAPIKeyCredentialProvider_writeOnly(t *testing.T) {
+func TestAccBedrockAgentCoreControlAPIKeyCredentialProvider_writeOnly(t *testing.T) {
 	ctx := acctest.Context(t)
 	var p bedrockagentcorecontrol.GetApiKeyCredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -194,7 +194,7 @@ func TestAccBedrockAgentCoreAPIKeyCredentialProvider_writeOnly(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreAPIKeyCredentialProvider_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlAPIKeyCredentialProvider_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var p bedrockagentcorecontrol.GetApiKeyCredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -233,7 +233,7 @@ func TestAccBedrockAgentCoreAPIKeyCredentialProvider_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreAPIKeyCredentialProvider_externalSecret(t *testing.T) {
+func TestAccBedrockAgentCoreControlAPIKeyCredentialProvider_externalSecret(t *testing.T) {
 	ctx := acctest.Context(t)
 	var p bedrockagentcorecontrol.GetApiKeyCredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -307,7 +307,7 @@ func TestAccBedrockAgentCoreAPIKeyCredentialProvider_externalSecret(t *testing.T
 	})
 }
 
-func TestAccBedrockAgentCoreAPIKeyCredentialProvider_switchSecretSource(t *testing.T) {
+func TestAccBedrockAgentCoreControlAPIKeyCredentialProvider_switchSecretSource(t *testing.T) {
 	ctx := acctest.Context(t)
 	var p bedrockagentcorecontrol.GetApiKeyCredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)

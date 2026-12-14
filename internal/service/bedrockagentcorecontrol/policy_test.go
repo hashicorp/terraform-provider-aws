@@ -23,7 +23,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccBedrockAgentCorePolicy_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlPolicy_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := randomWithPrefixAndUnderscore(t)
 	resourceName := "aws_bedrockagentcore_policy.test"
@@ -60,7 +60,7 @@ func TestAccBedrockAgentCorePolicy_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCorePolicy_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlPolicy_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := randomWithPrefixAndUnderscore(t)
 	resourceName := "aws_bedrockagentcore_policy.test"
@@ -97,7 +97,7 @@ func TestAccBedrockAgentCorePolicy_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCorePolicy_description(t *testing.T) {
+func TestAccBedrockAgentCoreControlPolicy_description(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := randomWithPrefixAndUnderscore(t)
 	resourceName := "aws_bedrockagentcore_policy.test"
@@ -153,7 +153,7 @@ func TestAccBedrockAgentCorePolicy_description(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCorePolicy_cedarStatementUpdate(t *testing.T) {
+func TestAccBedrockAgentCoreControlPolicy_cedarStatementUpdate(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := randomWithPrefixAndUnderscore(t)
 	resourceName := "aws_bedrockagentcore_policy.test"

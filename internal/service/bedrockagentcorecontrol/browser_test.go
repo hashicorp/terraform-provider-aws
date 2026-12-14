@@ -29,7 +29,7 @@ func testAccRandomBrowserName(t *testing.T) string {
 	return strings.ReplaceAll(acctest.RandomWithPrefix(t, acctest.ResourcePrefix), "-", "_")
 }
 
-func TestAccBedrockAgentCoreBrowser_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlBrowser_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var browser bedrockagentcorecontrol.GetBrowserOutput
 	rName := testAccRandomBrowserName(t)
@@ -76,7 +76,7 @@ func TestAccBedrockAgentCoreBrowser_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreBrowser_role_recording(t *testing.T) {
+func TestAccBedrockAgentCoreControlBrowser_role_recording(t *testing.T) {
 	ctx := acctest.Context(t)
 	var browser bedrockagentcorecontrol.GetBrowserOutput
 	rName := testAccRandomBrowserName(t)
@@ -114,7 +114,7 @@ func TestAccBedrockAgentCoreBrowser_role_recording(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreBrowser_browserSigning(t *testing.T) {
+func TestAccBedrockAgentCoreControlBrowser_browserSigning(t *testing.T) {
 	ctx := acctest.Context(t)
 	var browser bedrockagentcorecontrol.GetBrowserOutput
 	rName := testAccRandomBrowserName(t)
@@ -157,7 +157,7 @@ func TestAccBedrockAgentCoreBrowser_browserSigning(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreBrowser_enterprisePolicies(t *testing.T) {
+func TestAccBedrockAgentCoreControlBrowser_enterprisePolicies(t *testing.T) {
 	acctest.Skip(t, "ValidationException: Access denied to S3 object")
 	ctx := acctest.Context(t)
 	var browser bedrockagentcorecontrol.GetBrowserOutput
@@ -205,7 +205,7 @@ func TestAccBedrockAgentCoreBrowser_enterprisePolicies(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreBrowser_certificates(t *testing.T) {
+func TestAccBedrockAgentCoreControlBrowser_certificates(t *testing.T) {
 	ctx := acctest.Context(t)
 	var browser bedrockagentcorecontrol.GetBrowserOutput
 	rName := testAccRandomBrowserName(t)
@@ -255,7 +255,7 @@ func TestAccBedrockAgentCoreBrowser_certificates(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreBrowser_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlBrowser_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var browser bedrockagentcorecontrol.GetBrowserOutput
 	rName := testAccRandomBrowserName(t)
@@ -291,7 +291,7 @@ func TestAccBedrockAgentCoreBrowser_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreBrowser_networkConfiguration_vpc(t *testing.T) {
+func TestAccBedrockAgentCoreControlBrowser_networkConfiguration_vpc(t *testing.T) {
 	acctest.Skip(t, "ENIs of type \"agentic_ai\" remain")
 	ctx := acctest.Context(t)
 	var browser bedrockagentcorecontrol.GetBrowserOutput

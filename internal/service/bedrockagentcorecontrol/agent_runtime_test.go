@@ -159,7 +159,7 @@ func testAccRandomAgentRuntimeName(t *testing.T) string {
 	return strings.ReplaceAll(acctest.RandomWithPrefix(t, acctest.ResourcePrefix), "-", "_")
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
 	rName := testAccRandomAgentRuntimeName(t)
@@ -256,7 +256,7 @@ func TestAccBedrockAgentCoreAgentRuntime_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
 	rName := testAccRandomAgentRuntimeName(t)
@@ -293,7 +293,7 @@ func TestAccBedrockAgentCoreAgentRuntime_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_description(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_description(t *testing.T) {
 	ctx := acctest.Context(t)
 	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
 	rName := testAccRandomAgentRuntimeName(t)
@@ -350,7 +350,7 @@ func TestAccBedrockAgentCoreAgentRuntime_description(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_platformVersion_V1ToV2(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_platformVersion_V1ToV2(t *testing.T) {
 	ctx := acctest.Context(t)
 	if testing.Short() {
 		t.Skip("skipping long-running test in short mode")
@@ -419,7 +419,7 @@ func TestAccBedrockAgentCoreAgentRuntime_platformVersion_V1ToV2(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_platformVersion_defaultToV1(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_platformVersion_defaultToV1(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
@@ -483,7 +483,7 @@ func TestAccBedrockAgentCoreAgentRuntime_platformVersion_defaultToV1(t *testing.
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_platformVersion_defaultToV2(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_platformVersion_defaultToV2(t *testing.T) {
 	ctx := acctest.Context(t)
 	if testing.Short() {
 		t.Skip("skipping long-running test in short mode")
@@ -552,7 +552,7 @@ func TestAccBedrockAgentCoreAgentRuntime_platformVersion_defaultToV2(t *testing.
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_platformVersion_V2ToV1(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_platformVersion_V2ToV1(t *testing.T) {
 	ctx := acctest.Context(t)
 	if testing.Short() {
 		t.Skip("skipping long-running test in short mode")
@@ -621,7 +621,7 @@ func TestAccBedrockAgentCoreAgentRuntime_platformVersion_V2ToV1(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_platformVersion_V1_remove(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_platformVersion_V1_remove(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
@@ -682,7 +682,7 @@ func TestAccBedrockAgentCoreAgentRuntime_platformVersion_V1_remove(t *testing.T)
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_platformVersion_V2_remove(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_platformVersion_V2_remove(t *testing.T) {
 	ctx := acctest.Context(t)
 	if testing.Short() {
 		t.Skip("skipping long-running test in short mode")
@@ -748,7 +748,7 @@ func TestAccBedrockAgentCoreAgentRuntime_platformVersion_V2_remove(t *testing.T)
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_environmentVariables(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_environmentVariables(t *testing.T) {
 	ctx := acctest.Context(t)
 	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
 	rName := testAccRandomAgentRuntimeName(t)
@@ -808,7 +808,7 @@ func TestAccBedrockAgentCoreAgentRuntime_environmentVariables(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_filesystemSessionStorage(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_filesystemSessionStorage(t *testing.T) {
 	ctx := acctest.Context(t)
 	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
 	rName := testAccRandomAgentRuntimeName(t)
@@ -877,7 +877,7 @@ func TestAccBedrockAgentCoreAgentRuntime_filesystemSessionStorage(t *testing.T) 
 // 8 hours to complete. Re-introduce these tests when AgentCore's ENI drain
 // SLA improves or when the Delete path awaits it.
 
-func TestAccBedrockAgentCoreAgentRuntime_authorizerConfiguration(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_authorizerConfiguration(t *testing.T) {
 	ctx := acctest.Context(t)
 	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
 	rName := testAccRandomAgentRuntimeName(t)
@@ -981,7 +981,7 @@ func TestAccBedrockAgentCoreAgentRuntime_authorizerConfiguration(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_authorizerConfigurationCustomClaim(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_authorizerConfigurationCustomClaim(t *testing.T) {
 	ctx := acctest.Context(t)
 	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
 	rName := testAccRandomAgentRuntimeName(t)
@@ -1208,7 +1208,7 @@ func TestAccBedrockAgentCoreAgentRuntime_authorizerConfigurationCustomClaim(t *t
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_protocolConfiguration(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_protocolConfiguration(t *testing.T) {
 	ctx := acctest.Context(t)
 	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
 	rName := testAccRandomAgentRuntimeName(t)
@@ -1291,7 +1291,7 @@ func TestAccBedrockAgentCoreAgentRuntime_protocolConfiguration(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_artifactContainer(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_artifactContainer(t *testing.T) {
 	ctx := acctest.Context(t)
 	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
 	rName := testAccRandomAgentRuntimeName(t)
@@ -1367,7 +1367,7 @@ func TestAccBedrockAgentCoreAgentRuntime_artifactContainer(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_artifactCode(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_artifactCode(t *testing.T) {
 	ctx := acctest.Context(t)
 	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
 	rName := testAccRandomAgentRuntimeName(t)
@@ -1471,7 +1471,7 @@ func TestAccBedrockAgentCoreAgentRuntime_artifactCode(t *testing.T) {
 }
 
 // Ensure that changing the artifact type forces a new resource.
-func TestAccBedrockAgentCoreAgentRuntime_artifactTypeChanged(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_artifactTypeChanged(t *testing.T) {
 	ctx := acctest.Context(t)
 	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
 	rName := testAccRandomAgentRuntimeName(t)
@@ -1580,7 +1580,7 @@ func TestAccBedrockAgentCoreAgentRuntime_artifactTypeChanged(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreAgentRuntime_authorizer_privateEndpointOverrides(t *testing.T) {
+func TestAccBedrockAgentCoreControlAgentRuntime_authorizer_privateEndpointOverrides(t *testing.T) {
 	ctx := acctest.Context(t)
 	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
 	rName := testAccRandomAgentRuntimeName(t)

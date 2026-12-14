@@ -36,7 +36,7 @@ func checkBrowserProfileARNAlternateRegion(name string) knownvalue.Check {
 	return tfknownvalue.RegionalARNAlternateRegionRegexp("bedrock-agentcore", regexache.MustCompile(`browser-profile/`+name+`-[a-zA-Z0-9]{10}`))
 }
 
-func TestAccBedrockAgentCoreBrowserProfile_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlBrowserProfile_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var browserProfile bedrockagentcorecontrol.GetBrowserProfileOutput
 	rName := testAccRandomBrowserProfileName(t)
@@ -79,7 +79,7 @@ func TestAccBedrockAgentCoreBrowserProfile_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreBrowserProfile_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlBrowserProfile_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var browserProfile bedrockagentcorecontrol.GetBrowserProfileOutput
 	rName := testAccRandomBrowserProfileName(t)
@@ -115,7 +115,7 @@ func TestAccBedrockAgentCoreBrowserProfile_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreBrowserProfile_description(t *testing.T) {
+func TestAccBedrockAgentCoreControlBrowserProfile_description(t *testing.T) {
 	ctx := acctest.Context(t)
 	var browserProfile bedrockagentcorecontrol.GetBrowserProfileOutput
 	rName := testAccRandomBrowserProfileName(t)

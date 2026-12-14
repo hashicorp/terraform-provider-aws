@@ -24,7 +24,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccBedrockAgentCoreCodeInterpreter_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlCodeInterpreter_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var codeInterpreter bedrockagentcorecontrol.GetCodeInterpreterOutput
 	rName := strings.ReplaceAll(acctest.RandomWithPrefix(t, acctest.ResourcePrefix), "-", "_")
@@ -67,7 +67,7 @@ func TestAccBedrockAgentCoreCodeInterpreter_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreCodeInterpreter_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlCodeInterpreter_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var codeinterpreter bedrockagentcorecontrol.GetCodeInterpreterOutput
 	rName := strings.ReplaceAll(acctest.RandomWithPrefix(t, acctest.ResourcePrefix), "-", "_")
@@ -103,7 +103,7 @@ func TestAccBedrockAgentCoreCodeInterpreter_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreCodeInterpreter_certificates(t *testing.T) {
+func TestAccBedrockAgentCoreControlCodeInterpreter_certificates(t *testing.T) {
 	ctx := acctest.Context(t)
 	var codeInterpreter bedrockagentcorecontrol.GetCodeInterpreterOutput
 	rName := strings.ReplaceAll(acctest.RandomWithPrefix(t, acctest.ResourcePrefix), "-", "_")
@@ -150,7 +150,7 @@ func TestAccBedrockAgentCoreCodeInterpreter_certificates(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreCodeInterpreter_full(t *testing.T) {
+func TestAccBedrockAgentCoreControlCodeInterpreter_full(t *testing.T) {
 	ctx := acctest.Context(t)
 	var codeInterpreter bedrockagentcorecontrol.GetCodeInterpreterOutput
 	rName := strings.ReplaceAll(acctest.RandomWithPrefix(t, acctest.ResourcePrefix), "-", "_")
