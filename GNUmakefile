@@ -6,6 +6,7 @@ BASE_REF                     ?= main
 GOFMT                        ?= $(shell $(GO_VER) env GOROOT 2>/dev/null)/bin/gofmt
 GO_VER                       ?= $(shell echo go`cat .go-version | xargs`)
 GOVULNCHECK_ARGS             ?=
+INJECTR_ARGS                 ?=
 P                            ?= 20
 PKG_NAME                     ?= internal
 SEMGREP_ARGS                 ?= --error
@@ -60,7 +61,7 @@ export GOTOOLCHAIN
 # work too.
 AUTODETECT_PKG := $(and $(filter undefined,$(origin PKG)),$(filter undefined,$(origin K)),$(filter-out undefined,$(origin T)))
 ifneq ($(AUTODETECT_PKG),)
-  AUTO_DIRS := $(shell seg=$$(printf '%s' '$(T)' | cut -d/ -f1); grep -rHE '^func Test' --include='*_test.go' internal 2>/dev/null | awk -F: -v re="$$seg" '{ fn=$$2; sub("^func ","",fn); sub("[^A-Za-z0-9_].*","",fn); if (fn ~ re) { d=$$1; sub("/[^/]*$$","",d); print d } }' | sort -u)
+  AUTO_DIRS := $(shell seg=$$(printf '%s' '$(T)' | cut -d/ -f1); grep -rHE '^func Test' --include='*_test.go' --exclude-dir=testdata internal 2>/dev/null | awk -F: -v re="$$seg" '{ fn=$$2; sub("^func ","",fn); sub("[^A-Za-z0-9_].*","",fn); if (fn ~ re) { d=$$1; sub("/[^/]*$$","",d); print d } }' | sort -u)
   ifeq ($(words $(AUTO_DIRS)),0)
     $(error make: no test matching T='$(T)' found under internal/ (check the test name/regex). Scope it yourself with PKG=<service> or K=<service>, or use TESTS instead of T to skip autodetection)
   else
@@ -513,6 +514,9 @@ help: ## Display this help
 import-lint: ## [CI] Provider Checks / import-lint
 	@echo "make: Provider Checks / import-lint..."
 	@impi --local . --scheme stdThirdPartyLocal $(TEST)
+
+injectr: ## Generate IAM permissions and optionally inject them into registry documentation
+	@injectr $(INJECTR_ARGS)
 
 install: build ## build
 
@@ -1170,6 +1174,7 @@ tflint-init: ## Initialize tflint
 tools: prereq-go ## Install tools
 	@echo "make: Installing tools..."
 	cd .ci/providerlint && $(GO_VER) install .
+	cd tools/injectr && $(GO_VER) install .
 	cd .ci/tools && $(GO_VER) install github.com/YakDriver/copyplop
 	cd .ci/tools && $(GO_VER) install github.com/YakDriver/swissshepherd
 	cd .ci/tools && $(GO_VER) install github.com/golangci/misspell/cmd/misspell
@@ -1389,6 +1394,7 @@ yamllint: ## [CI] YAML Linting / yamllint
 	govulncheck \
 	help \
 	import-lint \
+	injectr \
 	install \
 	lint \
 	lint-fix \

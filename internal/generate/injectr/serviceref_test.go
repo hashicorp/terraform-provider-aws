@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package serviceref
+package injectr
 
 import (
 	"errors"
@@ -18,6 +18,48 @@ import (
 	"testing"
 	"time"
 )
+
+func TestLoadServiceRefsErrors(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+	files := map[string]string{
+		"good.json":   `{"Name": "good"}`,
+		"bad.json":    `{`,
+		"noname.json": `{}`,
+		"ignored.txt": `not json`,
+		"dupe-a.json": `{"Name": "dupe"}`,
+		"dupe-b.json": `{"Name": "dupe"}`,
+	}
+	for name, content := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	refs, err := LoadServiceRefs(dir)
+	if err == nil {
+		t.Fatal("expected error")
+	}
+	// Valid files still load alongside the errors.
+	if got, want := slices.Sorted(maps.Keys(refs)), []string{"dupe", "good"}; !slices.Equal(got, want) {
+		t.Errorf("services = %v, want %v", got, want)
+	}
+
+	if _, err := LoadServiceRefs(filepath.Join(dir, "missing")); err == nil {
+		t.Error("expected error for missing dir")
+	}
+}
+
+func BenchmarkLoadServiceRefs(b *testing.B) {
+	skipWithoutRealData(b, realServiceDataDir)
+
+	for b.Loop() {
+		if _, err := LoadServiceRefs(realServiceDataDir); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
 
 // useServer starts an HTTPS test server serving responses, keyed by path, and
 // points httpClient at it for the rest of the test. "HOST" in a response body
@@ -41,7 +83,9 @@ func useServer(t *testing.T, timeout time.Duration, responses map[string]respons
 			return
 		}
 		w.WriteHeader(resp.status)
-		fmt.Fprint(w, strings.ReplaceAll(resp.body, "HOST", r.Host))
+		if _, err := fmt.Fprint(w, strings.ReplaceAll(resp.body, "HOST", r.Host)); err != nil {
+			t.Errorf("writing response: %s", err)
+		}
 	}))
 	t.Cleanup(srv.Close)
 	useClient(t, srv.Client(), timeout)
@@ -113,7 +157,7 @@ func TestGetServiceRefTraversal(t *testing.T) {
 	root := t.TempDir()
 	dir := filepath.Join(root, "service-data")
 
-	if err := GetServiceRef(ServiceURL{Service: "../escape", URL: "https://example.com/escape.json"}, dir); err == nil {
+	if err := GetServiceRef(ServiceURL{Service: "../escape", URL: "https://example.com/escape.json"}, dir, testLogger); err == nil {
 		t.Fatal("expected error")
 	}
 	if entries, _ := os.ReadDir(root); len(entries) != 0 {
@@ -121,14 +165,16 @@ func TestGetServiceRefTraversal(t *testing.T) {
 	}
 }
 
-func TestFetchTimeout(t *testing.T) {
+func TestFetchTimeout(t *testing.T) { //nolint:paralleltest // useClient replaces the package-level httpClient
 	stall := make(chan struct{})
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Send the headers and part of the body, then stall until the test ends.
 		// Returning on r.Context() races: the client's TLS close_notify cancels
 		// it, and the body could then end cleanly before the client closes.
 		w.WriteHeader(http.StatusOK)
-		fmt.Fprint(w, "[")
+		if _, err := fmt.Fprint(w, "["); err != nil {
+			t.Errorf("writing response: %s", err)
+		}
 		w.(http.Flusher).Flush()
 		<-stall
 	}))
@@ -145,7 +191,7 @@ func TestFetchTimeout(t *testing.T) {
 	}
 }
 
-func TestSyncServiceRefs(t *testing.T) {
+func TestSyncServiceRefs(t *testing.T) { //nolint:paralleltest // useServer replaces the package-level httpClient
 	const (
 		s3Old = `{"Name": "s3", "Version": "old"}`
 		s3New = `{"Name": "s3", "Version": "new"}`
@@ -303,7 +349,7 @@ func TestSyncServiceRefs(t *testing.T) {
 		}
 	}
 
-	for name, tc := range testCases {
+	for name, tc := range testCases { //nolint:paralleltest // useServer replaces the package-level httpClient
 		t.Run(name, func(t *testing.T) {
 			srv, requested := useServer(t, 5*time.Second, tc.remote)
 			host := strings.TrimPrefix(srv.URL, "https://")
@@ -318,7 +364,7 @@ func TestSyncServiceRefs(t *testing.T) {
 				writeFile(t, indexPath, strings.ReplaceAll(tc.index, "HOST", host))
 			}
 
-			err := syncServiceRefs(srv.URL+"/index", dir, indexPath)
+			err := syncServiceRefs(srv.URL+"/index", dir, indexPath, testLogger)
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("err = %v, wantErr %t", err, tc.wantErr)
 			}
@@ -364,17 +410,6 @@ func TestSyncServiceRefs(t *testing.T) {
 				t.Errorf("requested %v, want %v", gotRequests, tc.wantRequests)
 			}
 		})
-	}
-}
-
-func writeFile(t *testing.T, path, content string) {
-	t.Helper()
-
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
-		t.Fatal(err)
 	}
 }
 
