@@ -4,11 +4,14 @@
 package wafv2
 
 import (
+	"fmt"
+	"reflect"
 	"slices"
 	"testing"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/wafv2/types"
+	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
 )
 
 const testShieldMitigationRuleName = "ShieldMitigationRuleGroup_123456789012_d2b7c2a5-6f3e-4b8e-9c1d-0a1b2c3d4e5f_example"
@@ -207,5 +210,108 @@ func TestAppendShieldRules(t *testing.T) {
 				t.Errorf("appendShieldRules() = %v, want %v", got, testCase.want)
 			}
 		})
+	}
+}
+
+// testShieldRulesJSON is the pair of rules that Shield Advanced automatic application layer DDoS mitigation added
+// to a web ACL, as returned by GetWebACL (account IDs and rule group IDs replaced).
+// See https://github.com/hashicorp/terraform-provider-aws/pull/50830#issuecomment-7702904911.
+const testShieldRulesJSON = `[
+  {
+    "Name": %[1]q,
+    "Priority": 10000000,
+    "Statement": {
+      "RuleGroupReferenceStatement": {
+        "ARN": %[2]q
+      }
+    },
+    "VisibilityConfig": {
+      "SampledRequestsEnabled": false,
+      "CloudWatchMetricsEnabled": true,
+      "MetricName": %[1]q
+    },
+    "OverrideAction": {
+      "None": {}
+    }
+  },
+  {
+    "Name": "AWSManagedRulesAntiDDoSRuleSet",
+    "Priority": 10000001,
+    "Statement": {
+      "ManagedRuleGroupStatement": {
+        "VendorName": "AWS",
+        "Name": "AWSManagedRulesAntiDDoSRuleSet",
+        "ManagedRuleGroupConfigs": [
+          {
+            "AWSManagedRulesAntiDDoSRuleSet": {
+              "ClientSideActionConfig": {
+                "Challenge": {
+                  "UsageOfAction": "DISABLED",
+                  "Sensitivity": "HIGH",
+                  "ExemptUriRegularExpressions": [
+                    {
+                      "RegexString": "\\/api\\/|\\.(acc|avi|css|gif|ico|jpe?g|js|json|mp[34]|ogg|otf|pdf|png|tiff?|ttf|webm|webp|woff2?|xml)$"
+                    }
+                  ]
+                }
+              },
+              "SensitivityToBlock": "LOW"
+            }
+          }
+        ],
+        "RuleActionOverrides": [
+          {
+            "Name": "DDoSRequests",
+            "ActionToUse": {
+              "Count": {}
+            }
+          }
+        ]
+      }
+    },
+    "VisibilityConfig": {
+      "SampledRequestsEnabled": false,
+      "CloudWatchMetricsEnabled": true,
+      "MetricName": "AWSManagedRulesAntiDDoSRuleSet"
+    },
+    "OverrideAction": {
+      "None": {}
+    }
+  }
+]`
+
+// TestShieldRulesFromGetWebACL checks the Shield rules as a user's web ACL returned them: both are recognized,
+// neither shows up in the web ACL's rules, and an update sends both back unchanged.
+func TestShieldRulesFromGetWebACL(t *testing.T) {
+	t.Parallel()
+
+	const mitigationRuleName = "ShieldMitigationRuleGroup_111111111111_2219417c-ab12-4d4c-ab12-5ead55083436_4279684c-ab12-4830-9133-5cfe87dfa61f"
+	ruleGroupARN := fmt.Sprintf("arn:%s:wafv2:%s:222222222222:global/rulegroup/%s/cc90828f-b2ae-4fd4-b7dd-dd306a94237e", endpoints.AwsPartitionID, endpoints.UsEast1RegionID, mitigationRuleName)
+
+	shieldRules, err := expandWebACLRulesJSON(fmt.Sprintf(testShieldRulesJSON, mitigationRuleName, ruleGroupARN))
+	if err != nil {
+		t.Fatalf("decoding rules: %s", err)
+	}
+
+	customer := testShieldRuleGroupReferenceRule("rule-1", 1)
+	remoteRules := append([]awstypes.Rule{customer}, shieldRules...)
+
+	if got, want := testRuleNames(findShieldRule(remoteRules)), []string{mitigationRuleName, shieldAntiDDoSRuleName}; !slices.Equal(got, want) {
+		t.Errorf("findShieldRule() = %v, want %v", got, want)
+	}
+
+	if got, want := testRuleNames(filterWebACLRules(remoteRules, []awstypes.Rule{customer})), []string{"rule-1"}; !slices.Equal(got, want) {
+		t.Errorf("filterWebACLRules() = %v, want %v", got, want)
+	}
+
+	got := appendShieldRules([]awstypes.Rule{customer}, remoteRules)
+	if !reflect.DeepEqual(got, remoteRules) {
+		t.Fatalf("appendShieldRules() = %v, want the rules from GetWebACL unchanged: %v", testRuleNames(got), testRuleNames(remoteRules))
+	}
+
+	// The rule sent back on update keeps the Anti-DDoS configuration that Shield set.
+	challenge := got[2].Statement.ManagedRuleGroupStatement.ManagedRuleGroupConfigs[0].AWSManagedRulesAntiDDoSRuleSet.ClientSideActionConfig.Challenge
+	if challenge.Sensitivity != awstypes.SensitivityToActHigh || len(challenge.ExemptUriRegularExpressions) != 1 {
+		t.Errorf("appendShieldRules() Challenge = %+v, want Sensitivity HIGH and one exempt URI regular expression", challenge)
 	}
 }
