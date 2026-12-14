@@ -51,7 +51,7 @@ func (l *collectionGroupListResource) List(ctx context.Context, request list.Lis
 			}
 
 			collectionGroupID := aws.ToString(item.Id)
-			ctx = tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrID), collectionGroupID)
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrID), collectionGroupID)
 
 			var collectionGroup *awstypes.CollectionGroupDetail
 			if request.IncludeResource {

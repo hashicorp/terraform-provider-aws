@@ -75,7 +75,7 @@ func (l *lifecyclePolicyListResource) List(ctx context.Context, request list.Lis
 			}
 
 			name := aws.ToString(item.Name)
-			ctx = tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), name)
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), name)
 
 			var policy *awstypes.LifecyclePolicyDetail
 			if request.IncludeResource {
