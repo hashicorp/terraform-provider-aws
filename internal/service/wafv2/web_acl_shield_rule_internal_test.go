@@ -309,9 +309,47 @@ func TestShieldRulesFromGetWebACL(t *testing.T) {
 		t.Fatalf("appendShieldRules() = %v, want the rules from GetWebACL unchanged: %v", testRuleNames(got), testRuleNames(remoteRules))
 	}
 
-	// The rule sent back on update keeps the Anti-DDoS configuration that Shield set.
-	challenge := got[2].Statement.ManagedRuleGroupStatement.ManagedRuleGroupConfigs[0].AWSManagedRulesAntiDDoSRuleSet.ClientSideActionConfig.Challenge
-	if challenge.Sensitivity != awstypes.SensitivityToActHigh || len(challenge.ExemptUriRegularExpressions) != 1 {
-		t.Errorf("appendShieldRules() Challenge = %+v, want Sensitivity HIGH and one exempt URI regular expression", challenge)
+	// The Anti-DDoS configuration that Shield set is decoded, and the rule sent back on update keeps it.
+	testCheckShieldAntiDDoSRuleConfig(t, "decoded", shieldRules[1])
+	testCheckShieldAntiDDoSRuleConfig(t, "sent on update", got[2])
+}
+
+// testShieldAntiDDoSExemptURIRegex is the exempt URI regular expression in testShieldRulesJSON, once decoded.
+const testShieldAntiDDoSExemptURIRegex = `\/api\/|\.(acc|avi|css|gif|ico|jpe?g|js|json|mp[34]|ogg|otf|pdf|png|tiff?|ttf|webm|webp|woff2?|xml)$`
+
+// testCheckShieldAntiDDoSRuleConfig checks each AWSManagedRulesAntiDDoSRuleSet setting of testShieldRulesJSON on rule.
+func testCheckShieldAntiDDoSRuleConfig(t *testing.T, which string, rule awstypes.Rule) {
+	t.Helper()
+
+	if aws.ToString(rule.Name) != shieldAntiDDoSRuleName {
+		t.Fatalf("%s rule name = %q, want %q", which, aws.ToString(rule.Name), shieldAntiDDoSRuleName)
+	}
+	if rule.Statement == nil || rule.Statement.ManagedRuleGroupStatement == nil || len(rule.Statement.ManagedRuleGroupStatement.ManagedRuleGroupConfigs) != 1 {
+		t.Fatalf("%s rule: want a managed rule group statement with one managed rule group config", which)
+	}
+	config := rule.Statement.ManagedRuleGroupStatement.ManagedRuleGroupConfigs[0].AWSManagedRulesAntiDDoSRuleSet
+	if config == nil {
+		t.Fatalf("%s rule: AWSManagedRulesAntiDDoSRuleSet is nil", which)
+	}
+
+	if got, want := config.SensitivityToBlock, awstypes.SensitivityToActLow; got != want {
+		t.Errorf("%s rule SensitivityToBlock = %q, want %q", which, got, want)
+	}
+
+	if config.ClientSideActionConfig == nil || config.ClientSideActionConfig.Challenge == nil {
+		t.Fatalf("%s rule: ClientSideActionConfig.Challenge is nil", which)
+	}
+	challenge := config.ClientSideActionConfig.Challenge
+	if got, want := challenge.UsageOfAction, awstypes.UsageOfActionDisabled; got != want {
+		t.Errorf("%s rule Challenge.UsageOfAction = %q, want %q", which, got, want)
+	}
+	if got, want := challenge.Sensitivity, awstypes.SensitivityToActHigh; got != want {
+		t.Errorf("%s rule Challenge.Sensitivity = %q, want %q", which, got, want)
+	}
+	if got, want := len(challenge.ExemptUriRegularExpressions), 1; got != want {
+		t.Fatalf("%s rule Challenge.ExemptUriRegularExpressions has %d elements, want %d", which, got, want)
+	}
+	if got, want := aws.ToString(challenge.ExemptUriRegularExpressions[0].RegexString), testShieldAntiDDoSExemptURIRegex; got != want {
+		t.Errorf("%s rule Challenge.ExemptUriRegularExpressions[0].RegexString = %q, want %q", which, got, want)
 	}
 }
