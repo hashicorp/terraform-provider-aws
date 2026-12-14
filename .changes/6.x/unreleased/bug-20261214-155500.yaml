@@ -4,4 +4,4 @@ custom:
   Body: Preserves the configured `policy` in state when it is equivalent to the policy normalized by API Gateway, fixing `Provider produced inconsistent final plan` errors for values derived from `policy`
   Impact: |-
     resource/aws_api_gateway_rest_api_policy
-  PullRequest: "51856"
+  PullRequest: "51865"
