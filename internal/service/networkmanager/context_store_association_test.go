@@ -26,6 +26,7 @@ func TestAccNetworkManagerContextStoreAssociation_serial(t *testing.T) {
 		acctest.CtDisappears: testAccContextStoreAssociation_disappears,
 		"crossRegion":        testAccContextStoreAssociation_crossRegion,
 		"identity":           testAccNetworkManagerContextStoreAssociation_identitySerial,
+		"list":               testAccContextStoreAssociation_listSerial,
 	}
 
 	acctest.RunSerialTests1Level(t, testCases, 0)
