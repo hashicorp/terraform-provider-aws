@@ -230,13 +230,15 @@ func identityProviderCreateResourceID(userPoolID, providerName string) string {
 }
 
 func identityProviderParseResourceID(id string) (string, string, error) {
-	parts := strings.Split(id, identityProviderResourceIDSeparator)
+	// Split at the first separator only: user pool IDs never contain ":",
+	// but provider names may (e.g. "IAM:DE").
+	userPoolID, providerName, found := strings.Cut(id, identityProviderResourceIDSeparator)
 
-	if len(parts) == 2 && parts[0] != "" && parts[1] != "" {
-		return parts[0], parts[1], nil
+	if !found || userPoolID == "" || providerName == "" {
+		return "", "", fmt.Errorf("unexpected format for ID (%[1]s), expected UserPoolID%[2]sProviderName", id, identityProviderResourceIDSeparator)
 	}
 
-	return "", "", fmt.Errorf("unexpected format for ID (%[1]s), expected UserPoolID%[2]sProviderName", id, identityProviderResourceIDSeparator)
+	return userPoolID, providerName, nil
 }
 
 func findIdentityProviderByTwoPartKey(ctx context.Context, conn *cognitoidentityprovider.Client, userPoolID, providerName string) (*awstypes.IdentityProviderType, error) {
