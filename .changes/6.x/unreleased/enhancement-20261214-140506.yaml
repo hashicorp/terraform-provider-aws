@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-14T14:05:06.665117+01:00
+custom:
+    Body: Add `storage_lens_configuration.int_access_tiers` argument
+    Impact: resource/aws_s3control_storage_lens_configuration
+    PullRequest: "51714"
