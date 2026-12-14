@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -137,7 +138,11 @@ func (l *vpcEndpointListResource) List(ctx context.Context, request list.ListReq
 }
 
 func listVPCEndpoints(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVpcEndpointsInput) iter.Seq2[*awstypes.VpcEndpoint, error] {
-	return func(yield func(*awstypes.VpcEndpoint, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listVPCEndpointPages(ctx, conn, input))
+}
+
+func listVPCEndpointPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVpcEndpointsInput) iter.Seq2[[]awstypes.VpcEndpoint, error] {
+	return func(yield func([]awstypes.VpcEndpoint, error) bool) {
 		pages := ec2.NewDescribeVpcEndpointsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -146,10 +151,8 @@ func listVPCEndpoints(ctx context.Context, conn *ec2.Client, input *ec2.Describe
 				return
 			}
 
-			for i := range page.VpcEndpoints {
-				if !yield(&page.VpcEndpoints[i], nil) {
-					return
-				}
+			if !yield(page.VpcEndpoints, nil) {
+				return
 			}
 		}
 	}

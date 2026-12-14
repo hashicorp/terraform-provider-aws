@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -125,7 +126,11 @@ func (l *ebsVolumeListResource) List(ctx context.Context, request list.ListReque
 }
 
 func listEBSVolumes(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVolumesInput) iter.Seq2[*awstypes.Volume, error] {
-	return func(yield func(*awstypes.Volume, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listEBSVolumePages(ctx, conn, input))
+}
+
+func listEBSVolumePages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVolumesInput) iter.Seq2[[]awstypes.Volume, error] {
+	return func(yield func([]awstypes.Volume, error) bool) {
 		pages := ec2.NewDescribeVolumesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -134,10 +139,8 @@ func listEBSVolumes(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVo
 				return
 			}
 
-			for i := range page.Volumes {
-				if !yield(&page.Volumes[i], nil) {
-					return
-				}
+			if !yield(page.Volumes, nil) {
+				return
 			}
 		}
 	}

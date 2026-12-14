@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -77,17 +78,17 @@ func (l *eipListResource) List(ctx context.Context, request list.ListRequest, st
 }
 
 func listEIPs(ctx context.Context, conn *ec2.Client, input *ec2.DescribeAddressesInput) iter.Seq2[*awstypes.Address, error] {
-	return func(yield func(*awstypes.Address, error) bool) {
+	return tfiter.ConcatValuesWithError(listEIPPages(ctx, conn, input))
+}
+
+func listEIPPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeAddressesInput) iter.Seq2[[]*awstypes.Address, error] {
+	return func(yield func([]*awstypes.Address, error) bool) {
 		items, err := findEIPs(ctx, conn, input)
 		if err != nil {
 			yield(nil, fmt.Errorf("listing EC2 EIPs: %w", err))
 			return
 		}
 
-		for i := range items {
-			if !yield(items[i], nil) {
-				return
-			}
-		}
+		yield(items, nil)
 	}
 }

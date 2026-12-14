@@ -21,6 +21,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -141,7 +142,11 @@ func (l *natGatewayListResource) List(ctx context.Context, request list.ListRequ
 }
 
 func listNATGateways(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNatGatewaysInput) iter.Seq2[*awstypes.NatGateway, error] {
-	return func(yield func(*awstypes.NatGateway, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listNATGatewayPages(ctx, conn, input))
+}
+
+func listNATGatewayPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNatGatewaysInput) iter.Seq2[[]awstypes.NatGateway, error] {
+	return func(yield func([]awstypes.NatGateway, error) bool) {
 		pages := ec2.NewDescribeNatGatewaysPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -150,10 +155,8 @@ func listNATGateways(ctx context.Context, conn *ec2.Client, input *ec2.DescribeN
 				return
 			}
 
-			for i := range page.NatGateways {
-				if !yield(&page.NatGateways[i], nil) {
-					return
-				}
+			if !yield(page.NatGateways, nil) {
+				return
 			}
 		}
 	}

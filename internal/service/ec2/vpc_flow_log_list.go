@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -38,7 +39,7 @@ func (l *flowLogListResource) List(ctx context.Context, request list.ListRequest
 
 	stream.Results = func(yield func(list.ListResult) bool) {
 		input := &ec2.DescribeFlowLogsInput{}
-		for item, err := range listFlowLogsPages(ctx, conn, input) {
+		for item, err := range listFlowLogs(ctx, conn, input) {
 			if err != nil {
 				result := fwdiag.NewListResultErrorDiagnostic(err)
 				yield(result)
@@ -77,8 +78,12 @@ func (l *flowLogListResource) List(ctx context.Context, request list.ListRequest
 	}
 }
 
-func listFlowLogsPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeFlowLogsInput) iter.Seq2[*awstypes.FlowLog, error] {
-	return func(yield func(*awstypes.FlowLog, error) bool) {
+func listFlowLogs(ctx context.Context, conn *ec2.Client, input *ec2.DescribeFlowLogsInput) iter.Seq2[*awstypes.FlowLog, error] {
+	return tfiter.ConcatValuePointersWithError(listFlowLogPages(ctx, conn, input))
+}
+
+func listFlowLogPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeFlowLogsInput) iter.Seq2[[]awstypes.FlowLog, error] {
+	return func(yield func([]awstypes.FlowLog, error) bool) {
 		pages := ec2.NewDescribeFlowLogsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -87,10 +92,8 @@ func listFlowLogsPages(ctx context.Context, conn *ec2.Client, input *ec2.Describ
 				return
 			}
 
-			for i := range page.FlowLogs {
-				if !yield(&page.FlowLogs[i], nil) {
-					return
-				}
+			if !yield(page.FlowLogs, nil) {
+				return
 			}
 		}
 	}

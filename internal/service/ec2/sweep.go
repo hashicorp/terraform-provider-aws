@@ -937,7 +937,7 @@ func sweepFlowLogs(region string) error {
 	input := ec2.DescribeFlowLogsInput{}
 	var sweepResources []sweep.Sweepable
 
-	for flowLog, err := range listFlowLogsPages(ctx, conn, &input) {
+	for flowLog, err := range listFlowLogs(ctx, conn, &input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping Flow Log sweep for %s: %s", region, err)
 			return nil

@@ -445,7 +445,11 @@ func findInstance(ctx context.Context, conn *ec2.Client, input *ec2.DescribeInst
 
 // DescribeInstances is an "All-Or-Some" call.
 func listInstances(ctx context.Context, conn *ec2.Client, input *ec2.DescribeInstancesInput) iter.Seq2[*awstypes.Instance, error] {
-	return func(yield func(*awstypes.Instance, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listInstancePages(ctx, conn, input))
+}
+
+func listInstancePages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeInstancesInput) iter.Seq2[[]awstypes.Instance, error] {
+	return func(yield func([]awstypes.Instance, error) bool) {
 		pages := ec2.NewDescribeInstancesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -463,10 +467,8 @@ func listInstances(ctx context.Context, conn *ec2.Client, input *ec2.DescribeIns
 			}
 
 			for i := range page.Reservations {
-				for j := range page.Reservations[i].Instances {
-					if !yield(&page.Reservations[i].Instances[j], nil) {
-						return
-					}
+				if !yield(page.Reservations[i].Instances, nil) {
+					return
 				}
 			}
 		}

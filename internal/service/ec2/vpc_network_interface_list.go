@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -123,7 +124,11 @@ func (l *networkInterfaceListResource) List(ctx context.Context, request list.Li
 }
 
 func listNetworkInterfaces(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNetworkInterfacesInput) iter.Seq2[*awstypes.NetworkInterface, error] {
-	return func(yield func(*awstypes.NetworkInterface, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listNetworkInterfacePages(ctx, conn, input))
+}
+
+func listNetworkInterfacePages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNetworkInterfacesInput) iter.Seq2[[]awstypes.NetworkInterface, error] {
+	return func(yield func([]awstypes.NetworkInterface, error) bool) {
 		pages := ec2.NewDescribeNetworkInterfacesPaginator(conn, input, func(o *ec2.DescribeNetworkInterfacesPaginatorOptions) {
 			// MaxResults cannot be combined with NetworkInterfaceIds.
 			if o.Limit == 0 && len(input.NetworkInterfaceIds) == 0 {
@@ -137,10 +142,8 @@ func listNetworkInterfaces(ctx context.Context, conn *ec2.Client, input *ec2.Des
 				return
 			}
 
-			for i := range page.NetworkInterfaces {
-				if !yield(&page.NetworkInterfaces[i], nil) {
-					return
-				}
+			if !yield(page.NetworkInterfaces, nil) {
+				return
 			}
 		}
 	}

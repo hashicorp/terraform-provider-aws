@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -108,7 +109,11 @@ func (l *secondarySubnetListResource) List(ctx context.Context, request list.Lis
 }
 
 func listSecondarySubnets(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondarySubnetsInput) iter.Seq2[*awstypes.SecondarySubnet, error] {
-	return func(yield func(*awstypes.SecondarySubnet, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listSecondarySubnetPages(ctx, conn, input))
+}
+
+func listSecondarySubnetPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondarySubnetsInput) iter.Seq2[[]awstypes.SecondarySubnet, error] {
+	return func(yield func([]awstypes.SecondarySubnet, error) bool) {
 		pages := ec2.NewDescribeSecondarySubnetsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -117,10 +122,8 @@ func listSecondarySubnets(ctx context.Context, conn *ec2.Client, input *ec2.Desc
 				return
 			}
 
-			for i := range page.SecondarySubnets {
-				if !yield(&page.SecondarySubnets[i], nil) {
-					return
-				}
+			if !yield(page.SecondarySubnets, nil) {
+				return
 			}
 		}
 	}

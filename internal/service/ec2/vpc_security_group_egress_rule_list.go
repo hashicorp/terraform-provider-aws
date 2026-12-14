@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -132,7 +133,13 @@ func (l *listResourceSecurityGroupEgressRule) List(ctx context.Context, request 
 }
 
 func listSecurityGroupEgressRules(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecurityGroupRulesInput) iter.Seq2[*awstypes.SecurityGroupRule, error] {
-	return func(yield func(*awstypes.SecurityGroupRule, error) bool) {
+	return tfiter.FilterWithError(tfiter.ConcatValuePointersWithError(listSecurityGroupEgressRulePages(ctx, conn, input)), func(rule *awstypes.SecurityGroupRule) bool {
+		return aws.ToBool(rule.IsEgress)
+	})
+}
+
+func listSecurityGroupEgressRulePages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecurityGroupRulesInput) iter.Seq2[[]awstypes.SecurityGroupRule, error] {
+	return func(yield func([]awstypes.SecurityGroupRule, error) bool) {
 		pages := ec2.NewDescribeSecurityGroupRulesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -141,15 +148,8 @@ func listSecurityGroupEgressRules(ctx context.Context, conn *ec2.Client, input *
 				return
 			}
 
-			for i := range page.SecurityGroupRules {
-				rule := &page.SecurityGroupRules[i]
-				if !aws.ToBool(rule.IsEgress) {
-					continue
-				}
-
-				if !yield(rule, nil) {
-					return
-				}
+			if !yield(page.SecurityGroupRules, nil) {
+				return
 			}
 		}
 	}

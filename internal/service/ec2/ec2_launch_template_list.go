@@ -20,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -139,20 +140,22 @@ func (l *launchTemplateListResource) List(ctx context.Context, request list.List
 	}
 }
 
-func listLaunchTemplates(ctx context.Context, conn *ec2.Client, input *ec2.DescribeLaunchTemplatesInput) iter.Seq2[awstypes.LaunchTemplate, error] {
-	return func(yield func(awstypes.LaunchTemplate, error) bool) {
+func listLaunchTemplates(ctx context.Context, conn *ec2.Client, input *ec2.DescribeLaunchTemplatesInput) iter.Seq2[*awstypes.LaunchTemplate, error] {
+	return tfiter.ConcatValuePointersWithError(listLaunchTemplatePages(ctx, conn, input))
+}
+
+func listLaunchTemplatePages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeLaunchTemplatesInput) iter.Seq2[[]awstypes.LaunchTemplate, error] {
+	return func(yield func([]awstypes.LaunchTemplate, error) bool) {
 		pages := ec2.NewDescribeLaunchTemplatesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(inttypes.Zero[awstypes.LaunchTemplate](), fmt.Errorf("listing EC2 Launch Template resources: %w", err))
+				yield(nil, fmt.Errorf("listing EC2 Launch Template resources: %w", err))
 				return
 			}
 
-			for _, item := range page.LaunchTemplates {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.LaunchTemplates, nil) {
+				return
 			}
 		}
 	}

@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -112,17 +113,17 @@ type listEBSVolumeAttachmentModel struct {
 }
 
 func listEBSVolumeAttachments(ctx context.Context, conn *ec2.Client, instanceID string) iter.Seq2[*awstypes.VolumeAttachment, error] {
-	return func(yield func(*awstypes.VolumeAttachment, error) bool) {
+	return tfiter.ConcatValuesWithError(listEBSVolumeAttachmentPages(ctx, conn, instanceID))
+}
+
+func listEBSVolumeAttachmentPages(ctx context.Context, conn *ec2.Client, instanceID string) iter.Seq2[[]*awstypes.VolumeAttachment, error] {
+	return func(yield func([]*awstypes.VolumeAttachment, error) bool) {
 		attachments, err := findVolumeAttachments(ctx, conn, instanceID)
 		if err != nil {
 			yield(nil, fmt.Errorf("listing EC2 EBS Volume Attachment resources for instance (%s): %w", instanceID, err))
 			return
 		}
 
-		for _, attachment := range attachments {
-			if !yield(attachment, nil) {
-				return
-			}
-		}
+		yield(attachments, nil)
 	}
 }

@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -140,7 +141,11 @@ func (l *listResourceSecurityGroup) List(ctx context.Context, request list.ListR
 }
 
 func listSecurityGroups(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecurityGroupsInput) iter.Seq2[*awstypes.SecurityGroup, error] {
-	return func(yield func(*awstypes.SecurityGroup, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listSecurityGroupPages(ctx, conn, input))
+}
+
+func listSecurityGroupPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecurityGroupsInput) iter.Seq2[[]awstypes.SecurityGroup, error] {
+	return func(yield func([]awstypes.SecurityGroup, error) bool) {
 		pages := ec2.NewDescribeSecurityGroupsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -149,10 +154,8 @@ func listSecurityGroups(ctx context.Context, conn *ec2.Client, input *ec2.Descri
 				return
 			}
 
-			for i := range page.SecurityGroups {
-				if !yield(&page.SecurityGroups[i], nil) {
-					return
-				}
+			if !yield(page.SecurityGroups, nil) {
+				return
 			}
 		}
 	}

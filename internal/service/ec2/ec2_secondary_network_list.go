@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 )
 
 // @FrameworkListResource("aws_ec2_secondary_network")
@@ -67,7 +68,11 @@ func (r *secondaryNetworkListResource) List(ctx context.Context, request list.Li
 }
 
 func listSecondaryNetworks(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondaryNetworksInput) iter.Seq2[*awstypes.SecondaryNetwork, error] {
-	return func(yield func(*awstypes.SecondaryNetwork, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listSecondaryNetworkPages(ctx, conn, input))
+}
+
+func listSecondaryNetworkPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondaryNetworksInput) iter.Seq2[[]awstypes.SecondaryNetwork, error] {
+	return func(yield func([]awstypes.SecondaryNetwork, error) bool) {
 		pages := ec2.NewDescribeSecondaryNetworksPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -76,10 +81,8 @@ func listSecondaryNetworks(ctx context.Context, conn *ec2.Client, input *ec2.Des
 				return
 			}
 
-			for i := range page.SecondaryNetworks {
-				if !yield(&page.SecondaryNetworks[i], nil) {
-					return
-				}
+			if !yield(page.SecondaryNetworks, nil) {
+				return
 			}
 		}
 	}

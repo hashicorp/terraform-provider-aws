@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -149,7 +150,11 @@ func (l *routeTableListResource) List(ctx context.Context, request list.ListRequ
 }
 
 func listRouteTables(ctx context.Context, conn *ec2.Client, input *ec2.DescribeRouteTablesInput) iter.Seq2[*awstypes.RouteTable, error] {
-	return func(yield func(*awstypes.RouteTable, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listRouteTablePages(ctx, conn, input))
+}
+
+func listRouteTablePages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeRouteTablesInput) iter.Seq2[[]awstypes.RouteTable, error] {
+	return func(yield func([]awstypes.RouteTable, error) bool) {
 		pages := ec2.NewDescribeRouteTablesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -158,10 +163,8 @@ func listRouteTables(ctx context.Context, conn *ec2.Client, input *ec2.DescribeR
 				return
 			}
 
-			for i := range page.RouteTables {
-				if !yield(&page.RouteTables[i], nil) {
-					return
-				}
+			if !yield(page.RouteTables, nil) {
+				return
 			}
 		}
 	}

@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -98,7 +99,7 @@ func (l *networkACLListResource) List(ctx context.Context, request list.ListRequ
 			rd.SetId(id)
 
 			if request.IncludeResource {
-				if diags := resourceNetworkACLFlatten(ctx, awsClient, rd, &networkACL); diags.HasError() {
+				if diags := resourceNetworkACLFlatten(ctx, awsClient, rd, networkACL); diags.HasError() {
 					tflog.Error(ctx, "Flattening EC2 Network ACL", map[string]any{
 						"diags": diags,
 					})
@@ -121,20 +122,22 @@ func (l *networkACLListResource) List(ctx context.Context, request list.ListRequ
 	}
 }
 
-func listNetworkACLs(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNetworkAclsInput) iter.Seq2[awstypes.NetworkAcl, error] {
-	return func(yield func(awstypes.NetworkAcl, error) bool) {
+func listNetworkACLs(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNetworkAclsInput) iter.Seq2[*awstypes.NetworkAcl, error] {
+	return tfiter.ConcatValuePointersWithError(listNetworkACLPages(ctx, conn, input))
+}
+
+func listNetworkACLPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNetworkAclsInput) iter.Seq2[[]awstypes.NetworkAcl, error] {
+	return func(yield func([]awstypes.NetworkAcl, error) bool) {
 		pages := ec2.NewDescribeNetworkAclsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.NetworkAcl{}, fmt.Errorf("listing EC2 Network ACLs: %w", err))
+				yield(nil, fmt.Errorf("listing EC2 Network ACLs: %w", err))
 				return
 			}
 
-			for _, networkACL := range page.NetworkAcls {
-				if !yield(networkACL, nil) {
-					return
-				}
+			if !yield(page.NetworkAcls, nil) {
+				return
 			}
 		}
 	}
