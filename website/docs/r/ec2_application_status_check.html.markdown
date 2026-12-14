@@ -68,6 +68,8 @@ The following arguments are optional:
 
 ### `health_check_path` Block
 
+Removing all `health_check_path` blocks forces replacement of the resource.
+
 The `health_check_path` block supports the following arguments:
 
 * `destination` - (Required) One or more destination network locations. See [`destination` Block](#destination-block) below.
