@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -85,19 +86,21 @@ func (l *clusterListResource) List(ctx context.Context, request list.ListRequest
 }
 
 func listClusters(ctx context.Context, conn *eks.Client, input *eks.ListClustersInput) iter.Seq2[string, error] {
-	return func(yield func(string, error) bool) {
+	return tfiter.ConcatValuesWithError(listClusterPages(ctx, conn, input))
+}
+
+func listClusterPages(ctx context.Context, conn *eks.Client, input *eks.ListClustersInput) iter.Seq2[[]string, error] {
+	return func(yield func([]string, error) bool) {
 		pages := eks.NewListClustersPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(inttypes.Zero[string](), fmt.Errorf("listing EKS Clusters: %w", err))
+				yield(nil, fmt.Errorf("listing EKS Clusters: %w", err))
 				return
 			}
 
-			for _, item := range page.Clusters {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Clusters, nil) {
+				return
 			}
 		}
 	}

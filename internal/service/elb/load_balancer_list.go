@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
@@ -92,7 +93,11 @@ func (l *listResourceLoadBalancer) List(ctx context.Context, request list.ListRe
 }
 
 func listLoadBalancers(ctx context.Context, conn *elasticloadbalancing.Client, input *elasticloadbalancing.DescribeLoadBalancersInput) iter.Seq2[*awstypes.LoadBalancerDescription, error] {
-	return func(yield func(*awstypes.LoadBalancerDescription, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listLoadBalancerPages(ctx, conn, input))
+}
+
+func listLoadBalancerPages(ctx context.Context, conn *elasticloadbalancing.Client, input *elasticloadbalancing.DescribeLoadBalancersInput) iter.Seq2[[]awstypes.LoadBalancerDescription, error] {
+	return func(yield func([]awstypes.LoadBalancerDescription, error) bool) {
 		pages := elasticloadbalancing.NewDescribeLoadBalancersPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -101,10 +106,8 @@ func listLoadBalancers(ctx context.Context, conn *elasticloadbalancing.Client, i
 				return
 			}
 
-			for i := range page.LoadBalancerDescriptions {
-				if !yield(&page.LoadBalancerDescriptions[i], nil) {
-					return
-				}
+			if !yield(page.LoadBalancerDescriptions, nil) {
+				return
 			}
 		}
 	}

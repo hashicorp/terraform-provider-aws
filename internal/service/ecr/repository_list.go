@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -54,7 +55,7 @@ func (l *repositoryListResource) List(ctx context.Context, request list.ListRequ
 			rd := l.ResourceData()
 			rd.SetId(name)
 
-			resourceRepositoryFlatten(ctx, rd, &item)
+			resourceRepositoryFlatten(ctx, rd, item)
 
 			result.DisplayName = name
 
@@ -71,20 +72,22 @@ func (l *repositoryListResource) List(ctx context.Context, request list.ListRequ
 	}
 }
 
-func listRepositories(ctx context.Context, conn *ecr.Client, input *ecr.DescribeRepositoriesInput) iter.Seq2[awstypes.Repository, error] {
-	return func(yield func(awstypes.Repository, error) bool) {
+func listRepositories(ctx context.Context, conn *ecr.Client, input *ecr.DescribeRepositoriesInput) iter.Seq2[*awstypes.Repository, error] {
+	return tfiter.ConcatValuePointersWithError(listRepositoryPages(ctx, conn, input))
+}
+
+func listRepositoryPages(ctx context.Context, conn *ecr.Client, input *ecr.DescribeRepositoriesInput) iter.Seq2[[]awstypes.Repository, error] {
+	return func(yield func([]awstypes.Repository, error) bool) {
 		pages := ecr.NewDescribeRepositoriesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.Repository{}, fmt.Errorf("listing ECR Repository resources: %w", err))
+				yield(nil, fmt.Errorf("listing ECR Repository resources: %w", err))
 				return
 			}
 
-			for _, item := range page.Repositories {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Repositories, nil) {
+				return
 			}
 		}
 	}

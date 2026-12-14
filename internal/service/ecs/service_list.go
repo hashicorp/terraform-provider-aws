@@ -20,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -131,19 +132,21 @@ type listServiceModel struct {
 }
 
 func listServices(ctx context.Context, conn *ecs.Client, input *ecs.ListServicesInput) iter.Seq2[string, error] {
-	return func(yield func(string, error) bool) {
+	return tfiter.ConcatValuesWithError(listServicePages(ctx, conn, input))
+}
+
+func listServicePages(ctx context.Context, conn *ecs.Client, input *ecs.ListServicesInput) iter.Seq2[[]string, error] {
+	return func(yield func([]string, error) bool) {
 		pages := newListRegularServicesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield("", fmt.Errorf("listing ECS (Elastic Container) Service resources: %w", err))
+				yield(nil, fmt.Errorf("listing ECS (Elastic Container) Service resources: %w", err))
 				return
 			}
 
-			for _, arnStr := range page.ServiceArns {
-				if !yield(arnStr, nil) {
-					return
-				}
+			if !yield(page.ServiceArns, nil) {
+				return
 			}
 		}
 	}

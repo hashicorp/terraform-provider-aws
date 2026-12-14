@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
@@ -89,19 +90,21 @@ func (l *listResourceCluster) List(ctx context.Context, request list.ListRequest
 }
 
 func listClusterARNs(ctx context.Context, conn *ecs.Client, input *ecs.ListClustersInput) iter.Seq2[string, error] {
-	return func(yield func(string, error) bool) {
+	return tfiter.ConcatValuesWithError(listClusterARNPages(ctx, conn, input))
+}
+
+func listClusterARNPages(ctx context.Context, conn *ecs.Client, input *ecs.ListClustersInput) iter.Seq2[[]string, error] {
+	return func(yield func([]string, error) bool) {
 		pages := ecs.NewListClustersPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield("", fmt.Errorf("listing ECS (Elastic Container) Cluster resources: %w", err))
+				yield(nil, fmt.Errorf("listing ECS (Elastic Container) Cluster resources: %w", err))
 				return
 			}
 
-			for _, arnStr := range page.ClusterArns {
-				if !yield(arnStr, nil) {
-					return
-				}
+			if !yield(page.ClusterArns, nil) {
+				return
 			}
 		}
 	}

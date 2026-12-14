@@ -93,7 +93,7 @@ func (l *listenerRuleListResource) List(ctx context.Context, request list.ListRe
 			if request.IncludeResource {
 				setTagsOut(ctx, item.tags)
 				rd.Set("listener_arn", listenerARN)
-				if err := resourceListenerRuleFlatten(ctx, &item.rule, rd); err != nil {
+				if err := resourceListenerRuleFlatten(ctx, item.rule, rd); err != nil {
 					tflog.Error(ctx, "Reading ELB Listener Rule", map[string]any{
 						"error": err.Error(),
 					})
@@ -127,23 +127,21 @@ type listListenerRuleModel struct {
 }
 
 type listenerRuleResult struct {
-	rule awstypes.Rule
+	rule *awstypes.Rule
 	tags []awstypes.Tag
 }
 
 func listListenerRules(ctx context.Context, conn *elasticloadbalancingv2.Client, input *elasticloadbalancingv2.DescribeRulesInput) iter.Seq2[listenerRuleResult, error] {
 	return func(yield func(listenerRuleResult, error) bool) {
-		pages := elasticloadbalancingv2.NewDescribeRulesPaginator(conn, input)
-		for pages.HasMorePages() {
-			page, err := pages.NextPage(ctx)
+		for rules, err := range listListenerRulePages(ctx, conn, input) {
 			if err != nil {
-				yield(listenerRuleResult{}, fmt.Errorf("listing ELB Listener Rule resources: %w", err))
+				yield(listenerRuleResult{}, err)
 				return
 			}
 
-			ruleARNs := make([]string, len(page.Rules))
-			for i, rule := range page.Rules {
-				ruleARNs[i] = aws.ToString(rule.RuleArn)
+			ruleARNs := make([]string, len(rules))
+			for i := range rules {
+				ruleARNs[i] = aws.ToString(rules[i].RuleArn)
 			}
 
 			tags, err := batchListTags(ctx, conn, ruleARNs)
@@ -152,7 +150,8 @@ func listListenerRules(ctx context.Context, conn *elasticloadbalancingv2.Client,
 				return
 			}
 
-			for _, item := range page.Rules {
+			for i := range rules {
+				item := &rules[i]
 				if aws.ToBool(item.IsDefault) {
 					continue
 				}
@@ -163,6 +162,23 @@ func listListenerRules(ctx context.Context, conn *elasticloadbalancingv2.Client,
 				if !yield(v, nil) {
 					return
 				}
+			}
+		}
+	}
+}
+
+func listListenerRulePages(ctx context.Context, conn *elasticloadbalancingv2.Client, input *elasticloadbalancingv2.DescribeRulesInput) iter.Seq2[[]awstypes.Rule, error] {
+	return func(yield func([]awstypes.Rule, error) bool) {
+		pages := elasticloadbalancingv2.NewDescribeRulesPaginator(conn, input)
+		for pages.HasMorePages() {
+			page, err := pages.NextPage(ctx)
+			if err != nil {
+				yield(nil, fmt.Errorf("listing ELB Listener Rule resources: %w", err))
+				return
+			}
+
+			if !yield(page.Rules, nil) {
+				return
 			}
 		}
 	}

@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -91,19 +92,21 @@ func (l *listResourceTaskDefinition) List(ctx context.Context, request list.List
 }
 
 func listTaskDefinitions(ctx context.Context, conn *ecs.Client, input *ecs.ListTaskDefinitionsInput) iter.Seq2[string, error] {
-	return func(yield func(string, error) bool) {
+	return tfiter.ConcatValuesWithError(listTaskDefinitionPages(ctx, conn, input))
+}
+
+func listTaskDefinitionPages(ctx context.Context, conn *ecs.Client, input *ecs.ListTaskDefinitionsInput) iter.Seq2[[]string, error] {
+	return func(yield func([]string, error) bool) {
 		pages := ecs.NewListTaskDefinitionsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield("", fmt.Errorf("listing ECS (Elastic Container) Task Definition resources: %w", err))
+				yield(nil, fmt.Errorf("listing ECS (Elastic Container) Task Definition resources: %w", err))
 				return
 			}
 
-			for _, arnStr := range page.TaskDefinitionArns {
-				if !yield(arnStr, nil) {
-					return
-				}
+			if !yield(page.TaskDefinitionArns, nil) {
+				return
 			}
 		}
 	}

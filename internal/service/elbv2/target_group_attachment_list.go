@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -112,19 +113,19 @@ func (l *targetGroupAttachmentListResource) List(ctx context.Context, request li
 	}
 }
 
-func listTargetGroupAttachments(ctx context.Context, conn *elasticloadbalancingv2.Client, input *elasticloadbalancingv2.DescribeTargetHealthInput) iter.Seq2[awstypes.TargetHealthDescription, error] {
-	return func(yield func(awstypes.TargetHealthDescription, error) bool) {
+func listTargetGroupAttachments(ctx context.Context, conn *elasticloadbalancingv2.Client, input *elasticloadbalancingv2.DescribeTargetHealthInput) iter.Seq2[*awstypes.TargetHealthDescription, error] {
+	return tfiter.ConcatValuePointersWithError(listTargetGroupAttachmentPages(ctx, conn, input))
+}
+
+func listTargetGroupAttachmentPages(ctx context.Context, conn *elasticloadbalancingv2.Client, input *elasticloadbalancingv2.DescribeTargetHealthInput) iter.Seq2[[]awstypes.TargetHealthDescription, error] {
+	return func(yield func([]awstypes.TargetHealthDescription, error) bool) {
 		output, err := conn.DescribeTargetHealth(ctx, input)
 		if err != nil {
-			yield(awstypes.TargetHealthDescription{}, fmt.Errorf("listing ELB Target Group Attachment resources for target group (%s): %w", aws.ToString(input.TargetGroupArn), err))
+			yield(nil, fmt.Errorf("listing ELB Target Group Attachment resources for target group (%s): %w", aws.ToString(input.TargetGroupArn), err))
 			return
 		}
 
-		for _, item := range output.TargetHealthDescriptions {
-			if !yield(item, nil) {
-				return
-			}
-		}
+		yield(output.TargetHealthDescriptions, nil)
 	}
 }
 
