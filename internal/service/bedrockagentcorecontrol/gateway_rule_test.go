@@ -25,7 +25,7 @@ func testAccGatewayRuleImportStateIDFunc(resourceName string) resource.ImportSta
 	return acctest.AttrsImportStateIdFunc(resourceName, ",", "gateway_identifier", "rule_id")
 }
 
-func TestAccBedrockAgentCoreGatewayRule_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayRule_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayRule bedrockagentcorecontrol.GetGatewayRuleOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -67,7 +67,7 @@ func TestAccBedrockAgentCoreGatewayRule_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayRule_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayRule_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayRule bedrockagentcorecontrol.GetGatewayRuleOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -101,7 +101,7 @@ func TestAccBedrockAgentCoreGatewayRule_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayRule_update(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayRule_update(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayRule bedrockagentcorecontrol.GetGatewayRuleOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -183,7 +183,7 @@ func TestAccBedrockAgentCoreGatewayRule_update(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayRule_matchPrincipals(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayRule_matchPrincipals(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayRule bedrockagentcorecontrol.GetGatewayRuleOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -216,7 +216,7 @@ func TestAccBedrockAgentCoreGatewayRule_matchPrincipals(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayRule_weightedRoute(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayRule_weightedRoute(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayRule bedrockagentcorecontrol.GetGatewayRuleOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -248,7 +248,7 @@ func TestAccBedrockAgentCoreGatewayRule_weightedRoute(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayRule_weightedRouteMetadataClear(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayRule_weightedRouteMetadataClear(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayRule bedrockagentcorecontrol.GetGatewayRuleOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -297,7 +297,7 @@ func TestAccBedrockAgentCoreGatewayRule_weightedRouteMetadataClear(t *testing.T)
 // union arm, which no other test configures — the custom conditionModel Flatten
 // dispatch to matchPathsModel (gateway_rule.go ~985-993) and the matchPathsModel
 // AutoFlex round-trip are otherwise unreachable.
-func TestAccBedrockAgentCoreGatewayRule_matchPaths(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayRule_matchPaths(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayRule bedrockagentcorecontrol.GetGatewayRuleOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -351,7 +351,7 @@ func TestAccBedrockAgentCoreGatewayRule_matchPaths(t *testing.T) {
 // RequiresReplace, so this must PATCH via UpdateGatewayRule (gateway_rule.go
 // Update ~528-562) rather than replacing the resource. This path is untested
 // by the existing _update test, which only mutates condition/priority.
-func TestAccBedrockAgentCoreGatewayRule_actionUpdate(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayRule_actionUpdate(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayRule bedrockagentcorecontrol.GetGatewayRuleOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -412,7 +412,7 @@ func TestAccBedrockAgentCoreGatewayRule_actionUpdate(t *testing.T) {
 // entry, so an ordering/round-trip bug in that custom loop would be invisible.
 // Asserting both entries in order (ListExact, not ListSizeExact) is what
 // catches reordering.
-func TestAccBedrockAgentCoreGatewayRule_matchPrincipalsMulti(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayRule_matchPrincipalsMulti(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayRule bedrockagentcorecontrol.GetGatewayRuleOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)

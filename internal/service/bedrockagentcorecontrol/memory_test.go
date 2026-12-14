@@ -26,7 +26,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccBedrockAgentCoreMemory_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemory_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.Memory
 	rName := randomWithPrefixAndUnderscore(t)
@@ -67,7 +67,7 @@ func TestAccBedrockAgentCoreMemory_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreMemory_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemory_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.Memory
 	rName := randomWithPrefixAndUnderscore(t)
@@ -103,7 +103,7 @@ func TestAccBedrockAgentCoreMemory_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreMemory_description(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemory_description(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.Memory
 	rName := randomWithPrefixAndUnderscore(t)
@@ -156,7 +156,7 @@ func TestAccBedrockAgentCoreMemory_description(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreMemory_memoryExecutionRole(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemory_memoryExecutionRole(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.Memory
 	rName := randomWithPrefixAndUnderscore(t)
@@ -195,7 +195,7 @@ func TestAccBedrockAgentCoreMemory_memoryExecutionRole(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreMemory_indexedKeys(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemory_indexedKeys(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.Memory
 	rName := randomWithPrefixAndUnderscore(t)
@@ -331,7 +331,7 @@ func TestAccBedrockAgentCoreMemory_indexedKeys(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreMemory_streamDeliveryResources(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemory_streamDeliveryResources(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.Memory
 	rName := randomWithPrefixAndUnderscore(t)

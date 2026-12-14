@@ -20,7 +20,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccBedrockAgentCoreOnlineEvaluationConfig_List_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlOnlineEvaluationConfig_List_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName1 := "aws_bedrockagentcore_online_evaluation_config.test[0]"
 	resourceName2 := "aws_bedrockagentcore_online_evaluation_config.test[1]"
@@ -75,7 +75,7 @@ func TestAccBedrockAgentCoreOnlineEvaluationConfig_List_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreOnlineEvaluationConfig_List_includeResource(t *testing.T) {
+func TestAccBedrockAgentCoreControlOnlineEvaluationConfig_List_includeResource(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName1 := "aws_bedrockagentcore_online_evaluation_config.test[0]"
 	rName := testAccRandomOnlineEvaluationConfigName(t)
@@ -138,7 +138,7 @@ func TestAccBedrockAgentCoreOnlineEvaluationConfig_List_includeResource(t *testi
 	})
 }
 
-func TestAccBedrockAgentCoreOnlineEvaluationConfig_List_regionOverride(t *testing.T) {
+func TestAccBedrockAgentCoreControlOnlineEvaluationConfig_List_regionOverride(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName1 := "aws_bedrockagentcore_online_evaluation_config.test[0]"
 	resourceName2 := "aws_bedrockagentcore_online_evaluation_config.test[1]"

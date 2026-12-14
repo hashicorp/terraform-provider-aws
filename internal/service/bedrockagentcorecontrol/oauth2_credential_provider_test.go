@@ -29,7 +29,7 @@ func checkOAuth2CredentialProviderARN(name string) knownvalue.Check {
 	return tfknownvalue.RegionalARNRegexp("bedrock-agentcore", regexache.MustCompile(`token-vault/default/oauth2credentialprovider/`+name))
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -111,7 +111,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -150,7 +150,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_atlassian(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_atlassian(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -225,7 +225,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_atlassian(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_google(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_google(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -300,7 +300,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_google(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_included(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_included(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -378,7 +378,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_included(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_includedIssuer(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_includedIssuer(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -456,7 +456,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_includedIssuer(t *testing.T
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_linkedin(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_linkedin(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -531,7 +531,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_linkedin(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_microsoft(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_microsoft(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -609,7 +609,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_microsoft(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_microsoftTenantID(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_microsoftTenantID(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -690,7 +690,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_microsoftTenantID(t *testin
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_salesforce(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_salesforce(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -765,7 +765,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_salesforce(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_slack(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_slack(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -840,7 +840,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_slack(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_customDiscoveryURL(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_customDiscoveryURL(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -943,7 +943,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_customDiscoveryURL(t *testi
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_customAuthorizationServerMetadata(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_customAuthorizationServerMetadata(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1013,7 +1013,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_customAuthorizationServerMe
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_clientSecretSourceExternal(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_clientSecretSourceExternal(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1082,7 +1082,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_clientSecretSourceExternal(
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_customTokenEndpointAuthMethods(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_customTokenEndpointAuthMethods(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1190,7 +1190,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_customTokenEndpointAuthMeth
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_customOnBehalfOfTokenExchange(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_customOnBehalfOfTokenExchange(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1263,7 +1263,7 @@ func TestAccBedrockAgentCoreOAuth2CredentialProvider_customOnBehalfOfTokenExchan
 	})
 }
 
-func TestAccBedrockAgentCoreOAuth2CredentialProvider_privateEndpoint(t *testing.T) {
+func TestAccBedrockAgentCoreControlOAuth2CredentialProvider_privateEndpoint(t *testing.T) {
 	ctx := acctest.Context(t)
 	var oauth2credentialprovider bedrockagentcorecontrol.GetOauth2CredentialProviderOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)

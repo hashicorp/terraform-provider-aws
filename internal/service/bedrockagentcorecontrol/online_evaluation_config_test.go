@@ -50,7 +50,7 @@ func checkOnlineEvaluationConfigARNAlternateRegion(name string) knownvalue.Check
 	return tfknownvalue.RegionalARNAlternateRegionRegexp("bedrock-agentcore", regexache.MustCompile(`online-evaluation-config/`+name+`-[a-zA-Z0-9]{10}`))
 }
 
-func TestAccBedrockAgentCoreOnlineEvaluationConfig_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlOnlineEvaluationConfig_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var v bedrockagentcorecontrol.GetOnlineEvaluationConfigOutput
 	rName := testAccRandomOnlineEvaluationConfigName(t)
@@ -104,7 +104,7 @@ func TestAccBedrockAgentCoreOnlineEvaluationConfig_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreOnlineEvaluationConfig_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlOnlineEvaluationConfig_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var v bedrockagentcorecontrol.GetOnlineEvaluationConfigOutput
 	rName := testAccRandomOnlineEvaluationConfigName(t)
@@ -143,7 +143,7 @@ func TestAccBedrockAgentCoreOnlineEvaluationConfig_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreOnlineEvaluationConfig_update(t *testing.T) {
+func TestAccBedrockAgentCoreControlOnlineEvaluationConfig_update(t *testing.T) {
 	ctx := acctest.Context(t)
 	var v bedrockagentcorecontrol.GetOnlineEvaluationConfigOutput
 	rName := testAccRandomOnlineEvaluationConfigName(t)
@@ -191,7 +191,7 @@ func TestAccBedrockAgentCoreOnlineEvaluationConfig_update(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreOnlineEvaluationConfig_executionStatus(t *testing.T) {
+func TestAccBedrockAgentCoreControlOnlineEvaluationConfig_executionStatus(t *testing.T) {
 	ctx := acctest.Context(t)
 	var v bedrockagentcorecontrol.GetOnlineEvaluationConfigOutput
 	rName := testAccRandomOnlineEvaluationConfigName(t)
@@ -248,7 +248,7 @@ func TestAccBedrockAgentCoreOnlineEvaluationConfig_executionStatus(t *testing.T)
 	})
 }
 
-func TestAccBedrockAgentCoreOnlineEvaluationConfig_filters(t *testing.T) {
+func TestAccBedrockAgentCoreControlOnlineEvaluationConfig_filters(t *testing.T) {
 	ctx := acctest.Context(t)
 	var v bedrockagentcorecontrol.GetOnlineEvaluationConfigOutput
 	rName := testAccRandomOnlineEvaluationConfigName(t)

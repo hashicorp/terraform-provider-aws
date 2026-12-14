@@ -20,7 +20,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccBedrockAgentCoreGatewayRule_List_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayRule_List_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName1 := "aws_bedrockagentcore_gateway_rule.test[0]"
 	resourceName2 := "aws_bedrockagentcore_gateway_rule.test[1]"
@@ -75,7 +75,7 @@ func TestAccBedrockAgentCoreGatewayRule_List_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayRule_List_includeResource(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayRule_List_includeResource(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName1 := "aws_bedrockagentcore_gateway_rule.test[0]"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
