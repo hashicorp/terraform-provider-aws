@@ -46,7 +46,7 @@ func (l *ebsEncryptionByDefaultListResource) List(ctx context.Context, request l
 		}
 
 		region := awsClient.Region(ctx)
-		ctx = tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrRegion), region)
+		ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrRegion), region)
 
 		result := request.NewListResult(ctx)
 		rd := l.ResourceData()
