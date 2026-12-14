@@ -78,6 +78,14 @@ func TestAccDirectConnectPrivateVirtualInterface_basic(t *testing.T) {
 				),
 			},
 			{
+				Config: testAccPrivateVirtualInterfaceConfig_mtu(connectionID, rName, bgpAsn, vlan, 8500),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckPrivateVirtualInterfaceExists(ctx, t, resourceName, &vif),
+					resource.TestCheckResourceAttr(resourceName, "jumbo_frame_capable", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "mtu", "8500"),
+				),
+			},
+			{
 				ResourceName:      resourceName,
 				ImportState:       true,
 				ImportStateVerify: true,
@@ -323,6 +331,20 @@ resource "aws_dx_private_virtual_interface" "test" {
   vpn_gateway_id = aws_vpn_gateway.test.id
 }
 `, cid, rName, bgpAsn, vlan))
+}
+
+func testAccPrivateVirtualInterfaceConfig_mtu(cid, rName string, bgpAsn, vlan, mtu int) string {
+	return acctest.ConfigCompose(testAccPrivateVirtualInterfaceConfig_vpnGateway(rName), fmt.Sprintf(`
+resource "aws_dx_private_virtual_interface" "test" {
+  address_family = "ipv4"
+  bgp_asn        = %[3]d
+  connection_id  = %[1]q
+  mtu            = %[5]d
+  name           = %[2]q
+  vlan           = %[4]d
+  vpn_gateway_id = aws_vpn_gateway.test.id
+}
+`, cid, rName, bgpAsn, vlan, mtu))
 }
 
 func testAccPrivateVirtualInterfaceConfig_tags(cid, rName string, bgpAsn, vlan int) string {
