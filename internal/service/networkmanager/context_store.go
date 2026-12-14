@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -160,7 +161,7 @@ func (r *contextStoreResource) Read(ctx context.Context, req resource.ReadReques
 		return
 	}
 
-	smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Flatten(ctx, out, &state, fwflex.WithFieldNamePrefix("ContextStore")))
+	smerr.AddEnrich(ctx, &resp.Diagnostics, r.flatten(ctx, out, &state))
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -240,6 +241,10 @@ func (r *contextStoreResource) Delete(ctx context.Context, req resource.DeleteRe
 		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, id)
 		return
 	}
+}
+
+func (r *contextStoreResource) flatten(ctx context.Context, contextStore *awstypes.ContextStore, data *contextStoreResourceModel) diag.Diagnostics {
+	return fwflex.Flatten(ctx, contextStore, data, fwflex.WithFieldNamePrefix("ContextStore"))
 }
 
 // findContextStoreByID treats a store in the DELETED state as not found:

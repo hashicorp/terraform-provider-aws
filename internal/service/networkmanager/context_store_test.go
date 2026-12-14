@@ -30,6 +30,7 @@ func TestAccNetworkManagerContextStore_serial(t *testing.T) {
 		acctest.CtDisappears: testAccContextStore_disappears,
 		"description":        testAccContextStore_description,
 		"identity":           testAccNetworkManagerContextStore_identitySerial,
+		"list":               testAccContextStore_listSerial,
 		"tags":               testAccNetworkManagerContextStore_tagsSerial,
 	}
 

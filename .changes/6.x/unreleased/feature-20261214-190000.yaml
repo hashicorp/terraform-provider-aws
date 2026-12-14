@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-14T19:00:00.000000+01:00
+custom:
+  Name: aws_networkmanager_context_store
+  NewType: New List Resource
+  PullRequest: ""
