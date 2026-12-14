@@ -80,6 +80,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/service/configservice"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/connect"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/connectcases"
+	"github.com/hashicorp/terraform-provider-aws/internal/service/context"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/continuum"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/controltower"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/costoptimizationhub"
@@ -366,6 +367,7 @@ func servicePackages(ctx context.Context) []conns.ServicePackage {
 		configservice.ServicePackage(ctx),
 		connect.ServicePackage(ctx),
 		connectcases.ServicePackage(ctx),
+		context.ServicePackage(ctx),
 		continuum.ServicePackage(ctx),
 		controltower.ServicePackage(ctx),
 		costoptimizationhub.ServicePackage(ctx),
