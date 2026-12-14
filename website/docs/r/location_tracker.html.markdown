@@ -22,24 +22,24 @@ resource "aws_location_tracker" "example" {
 
 The following arguments are required:
 
-* `tracker_name` - (Required) The name of the tracker resource.
+* `tracker_name` - (Required) Name of the tracker resource.
 
 The following arguments are optional:
 
+* `description` - (Optional) Optional description for the tracker resource.
+* `kms_key_id` - (Optional) Key identifier for an AWS KMS customer managed key assigned to the Amazon Location resource.
+* `position_filtering` - (Optional) Position filtering method of the tracker resource. Valid values: `TimeBased`, `DistanceBased`, `AccuracyBased`. Default: `TimeBased`.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `description` - (Optional) The optional description for the tracker resource.
-* `kms_key_id` - (Optional) A key identifier for an AWS KMS customer managed key assigned to the Amazon Location resource.
-* `position_filtering` - (Optional) The position filtering method of the tracker resource. Valid values: `TimeBased`, `DistanceBased`, `AccuracyBased`. Default: `TimeBased`.
 * `tags` - (Optional) Key-value tags for the tracker. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 
 ## Attribute Reference
 
 This resource exports the following attributes in addition to the arguments above:
 
-* `create_time` - The timestamp for when the tracker resource was created in ISO 8601 format.
-* `tags_all` - A map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
+* `create_time` - Timestamp for when the tracker resource was created in ISO 8601 format.
+* `tags_all` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
 * `tracker_arn` - ARN for the tracker resource. Used when you need to specify a resource across all AWS.
-* `update_time` - The timestamp for when the tracker resource was last updated in ISO 8601 format.
+* `update_time` - Timestamp for when the tracker resource was last updated in ISO 8601 format.
 
 ## Import
 

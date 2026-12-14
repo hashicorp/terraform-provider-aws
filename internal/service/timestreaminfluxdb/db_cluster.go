@@ -16,6 +16,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb/types"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
+	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int32validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
@@ -28,11 +29,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int32planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
@@ -73,6 +77,10 @@ func (r *dbClusterResource) Schema(ctx context.Context, req resource.SchemaReque
 		Attributes: map[string]schema.Attribute{
 			names.AttrAllocatedStorage: schema.Int64Attribute{
 				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.Int64{
+					int64planmodifier.UseStateForUnknown(),
+				},
 				Validators: []validator.Int64{
 					int64validator.Between(20, 16384),
 				},
@@ -100,9 +108,13 @@ func (r *dbClusterResource) Schema(ctx context.Context, req resource.SchemaReque
 				CustomType: fwtypes.StringEnumType[awstypes.DbInstanceType](),
 				Optional:   true,
 				Computed:   true,
-				Description: `The Timestream for InfluxDB DB instance type to run InfluxDB on. Not needed when
-					deployment_configuration defines the cluster topology, as the instance type is then
-					specified per node group.`,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+				Description: `The Timestream for InfluxDB DB instance type to run InfluxDB on.
+					Required unless the restore block is configured, in which case it is inherited from the backup,
+					or deployment_configuration defines the cluster topology, in which case each node group sets
+					its own instance type.`,
 			},
 			"db_parameter_group_identifier": schema.StringAttribute{
 				Optional: true,
@@ -264,6 +276,13 @@ func (r *dbClusterResource) Schema(ctx context.Context, req resource.SchemaReque
 				Description: `The endpoint used to connect to the Timestream for InfluxDB cluster for 
 					read-only operations.`,
 			},
+			"restored_from_db_backup_id": schema.StringAttribute{
+				Computed: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+				Description: `The identifier of the backup that the DB cluster was restored from. Retained after the restore block is removed.`,
+			},
 			names.AttrTags:    tftags.TagsAttribute(),
 			names.AttrTagsAll: tftags.TagsAttributeComputedOnly(),
 			names.AttrUsername: schema.StringAttribute{
@@ -283,9 +302,11 @@ func (r *dbClusterResource) Schema(ctx context.Context, req resource.SchemaReque
 			},
 			names.AttrVPCSecurityGroupIDs: schema.SetAttribute{
 				CustomType: fwtypes.SetOfStringType,
-				Required:   true,
+				Optional:   true,
+				Computed:   true,
 				PlanModifiers: []planmodifier.Set{
 					setplanmodifier.RequiresReplace(),
+					setplanmodifier.UseStateForUnknown(),
 				},
 				Validators: []validator.Set{
 					setvalidator.SizeBetween(1, 5),
@@ -298,9 +319,11 @@ func (r *dbClusterResource) Schema(ctx context.Context, req resource.SchemaReque
 			},
 			"vpc_subnet_ids": schema.SetAttribute{
 				CustomType: fwtypes.SetOfStringType,
-				Required:   true,
+				Optional:   true,
+				Computed:   true,
 				PlanModifiers: []planmodifier.Set{
 					setplanmodifier.RequiresReplace(),
+					setplanmodifier.UseStateForUnknown(),
 				},
 				Validators: []validator.Set{
 					setvalidator.SizeBetween(1, 3),
@@ -439,6 +462,74 @@ func (r *dbClusterResource) Schema(ctx context.Context, req resource.SchemaReque
 					},
 				},
 			},
+			"db_backup_configuration": schema.SetNestedBlock{
+				CustomType: fwtypes.NewSetNestedObjectTypeOf[dbBackupConfigurationModel](ctx),
+				Validators: []validator.Set{
+					setvalidator.SizeAtMost(4),
+				},
+				Description: `Automated backup schedules for the DB cluster. Up to four backup configurations are supported.`,
+				NestedObject: schema.NestedBlockObject{
+					Validators: []validator.Object{
+						dbBackupConfigurationCustomScheduleValidator{},
+					},
+					Attributes: map[string]schema.Attribute{
+						"custom_schedule": schema.StringAttribute{
+							Optional:    true,
+							Description: `A cron expression defining the backup schedule. Required when type is CUSTOM_SCHEDULE.`,
+						},
+						names.AttrEnabled: schema.BoolAttribute{
+							Required:    true,
+							Description: `Whether this automated backup configuration is enabled.`,
+						},
+						"retention_days": schema.Int32Attribute{
+							Required: true,
+							Validators: []validator.Int32{
+								int32validator.Between(1, 365),
+							},
+							Description: `The number of days to retain automated backups. Valid values are 1 to 365.`,
+						},
+						names.AttrType: schema.StringAttribute{
+							CustomType:  fwtypes.StringEnumType[awstypes.AutomatedDbBackupType](),
+							Required:    true,
+							Description: `The automated backup schedule type. Valid values are HOURLY, DAILY, WEEKLY, MONTHLY, CUSTOM_SCHEDULE, and CONTINUOUS.`,
+						},
+					},
+				},
+			},
+			"restore": schema.ListNestedBlock{
+				CustomType: fwtypes.NewListNestedObjectTypeOf[restoreModel](ctx),
+				Validators: []validator.List{
+					listvalidator.SizeAtMost(1),
+				},
+				Description: `Restore the DB cluster from an existing backup instead of creating a new one. This block can only be set at creation time.`,
+				NestedObject: schema.NestedBlockObject{
+					Attributes: map[string]schema.Attribute{
+						"restore_mode": schema.StringAttribute{
+							CustomType: fwtypes.StringEnumType[awstypes.RestoreMode](),
+							Optional:   true,
+							PlanModifiers: []planmodifier.String{
+								stringplanmodifier.RequiresReplace(),
+							},
+							Description: `Whether to restore to a new resource (NEW_RESOURCE, the default) or replace an existing resource (REPLACE_EXISTING).`,
+						},
+						"restore_to_time": schema.StringAttribute{
+							CustomType: timetypes.RFC3339Type{},
+							Optional:   true,
+							PlanModifiers: []planmodifier.String{
+								stringplanmodifier.RequiresReplace(),
+							},
+							Description: `The point in time to restore to, in RFC3339 format. Only applies to CONTINUOUS backups.`,
+						},
+						"source_db_backup_id": schema.StringAttribute{
+							Required: true,
+							PlanModifiers: []planmodifier.String{
+								stringplanmodifier.RequiresReplace(),
+							},
+							Description: `The identifier of the backup to restore from.`,
+						},
+					},
+				},
+			},
 			names.AttrTimeouts: timeouts.Block(ctx, timeouts.Opts{
 				Create: true,
 				Update: true,
@@ -475,23 +566,44 @@ func (r *dbClusterResource) Create(ctx context.Context, req resource.CreateReque
 	conn := r.Meta().TimestreamInfluxDBClient(ctx)
 
 	name := fwflex.StringValueFromFramework(ctx, plan.Name)
-	var input timestreaminfluxdb.CreateDbClusterInput
-	resp.Diagnostics.Append(fwflex.Expand(ctx, plan, &input)...)
-	if resp.Diagnostics.HasError() {
-		return
+
+	var clusterID string
+	if !plan.Restore.IsNull() {
+		id, d := r.createFromRestore(ctx, conn, plan)
+		resp.Diagnostics.Append(d...)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		clusterID = id
+	} else {
+		var input timestreaminfluxdb.CreateDbClusterInput
+		resp.Diagnostics.Append(fwflex.Expand(ctx, plan, &input)...)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+
+		input.Tags = getTagsIn(ctx)
+
+		out, err := conn.CreateDbCluster(ctx, &input)
+		if err != nil {
+			resp.Diagnostics.AddError(fmt.Sprintf("creating Timestream InfluxDB DB Cluster (%s)", name), err.Error())
+			return
+		}
+
+		clusterID = aws.ToString(out.DbClusterId)
 	}
 
-	input.Tags = getTagsIn(ctx)
-
-	out, err := conn.CreateDbCluster(ctx, &input)
-	if err != nil {
-		resp.Diagnostics.AddError(fmt.Sprintf("creating Timestream InfluxDB DB Cluster (%s)", name), err.Error())
-		return
-	}
-
-	clusterID := aws.ToString(out.DbClusterId)
 	state := plan
 	state.ID = fwflex.StringValueToFramework(ctx, clusterID)
+	state.RestoredFromDBBackupID = types.StringNull()
+	if !plan.Restore.IsNull() {
+		restore, d := plan.Restore.ToPtr(ctx)
+		resp.Diagnostics.Append(d...)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		state.RestoredFromDBBackupID = restore.SourceDBBackupID
+	}
 
 	output, err := waitDBClusterCreated(ctx, conn, clusterID, r.CreateTimeout(ctx, plan.Timeouts))
 	if err != nil {
@@ -506,6 +618,56 @@ func (r *dbClusterResource) Create(ctx context.Context, req resource.CreateReque
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+}
+
+// createFromRestore restores a DB cluster from a backup and returns the restored resource's id.
+func (r *dbClusterResource) createFromRestore(ctx context.Context, conn *timestreaminfluxdb.Client, plan dbClusterResourceModel) (string, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	restore, d := plan.Restore.ToPtr(ctx)
+	diags.Append(d...)
+	if diags.HasError() {
+		return "", diags
+	}
+
+	if restore.RestoreMode.ValueEnum() == awstypes.RestoreModeReplaceExisting {
+		diags.AddError(
+			"Unsupported Restore Mode",
+			"restore_mode REPLACE_EXISTING is not yet supported; use NEW_RESOURCE.",
+		)
+		return "", diags
+	}
+
+	var input timestreaminfluxdb.RestoreFromDbBackupInput
+	diags.Append(fwflex.Expand(ctx, plan, &input)...)
+	if diags.HasError() {
+		return "", diags
+	}
+
+	input.DbBackupId = restore.SourceDBBackupID.ValueStringPointer()
+	if !restore.RestoreMode.IsNull() {
+		input.RestoreMode = restore.RestoreMode.ValueEnum()
+	}
+	if !restore.RestoreToTime.IsNull() {
+		t, d := restore.RestoreToTime.ValueRFC3339Time()
+		diags.Append(d...)
+		if diags.HasError() {
+			return "", diags
+		}
+		input.RestoreToTime = aws.Time(t)
+	}
+	input.Tags = getTagsIn(ctx)
+
+	out, err := conn.RestoreFromDbBackup(ctx, &input)
+	if err != nil {
+		diags.AddError(
+			fmt.Sprintf("restoring Timestream InfluxDB DB Cluster (%s)", fwflex.StringValueFromFramework(ctx, plan.Name)),
+			err.Error(),
+		)
+		return "", diags
+	}
+
+	return aws.ToString(out.RestoredDbResourceId), diags
 }
 
 func (r *dbClusterResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -548,7 +710,8 @@ func (r *dbClusterResource) Update(ctx context.Context, req resource.UpdateReque
 
 	conn := r.Meta().TimestreamInfluxDBClient(ctx)
 
-	diff, d := fwflex.Diff(ctx, plan, state)
+	// Removing the restore block after creation is a no-op.
+	diff, d := fwflex.Diff(ctx, plan, state, fwflex.WithIgnoredField("Restore"), fwflex.WithIgnoredField("RestoredFromDBBackupID"))
 	resp.Diagnostics.Append(d...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -606,7 +769,13 @@ func (r *dbClusterResource) Delete(ctx context.Context, req resource.DeleteReque
 		DbClusterId: aws.String(clusterID),
 	}
 
-	_, err := conn.DeleteDbCluster(ctx, &input)
+	// Applying db_backup_configuration starts a background update action that outlives the AVAILABLE
+	// status, and the service rejects deletion with a ValidationException until it finishes.
+	deleteTimeout := r.DeleteTimeout(ctx, state.Timeouts)
+	_, err := tfresource.RetryWhenAWSErrMessageContains(ctx, deleteTimeout, func(ctx context.Context) (*timestreaminfluxdb.DeleteDbClusterOutput, error) {
+		return conn.DeleteDbCluster(ctx, &input)
+	}, "ValidationException", "in progress")
+
 	if errs.IsA[*awstypes.ResourceNotFoundException](err) {
 		return
 	}
@@ -615,7 +784,7 @@ func (r *dbClusterResource) Delete(ctx context.Context, req resource.DeleteReque
 		return
 	}
 
-	if _, err := waitDBClusterDeleted(ctx, conn, state.ID.ValueString(), r.DeleteTimeout(ctx, state.Timeouts)); err != nil {
+	if _, err := waitDBClusterDeleted(ctx, conn, state.ID.ValueString(), deleteTimeout); err != nil {
 		resp.Diagnostics.AddError(fmt.Sprintf("waiting for Timestream InfluxDB DB Cluster (%s) delete", clusterID), err.Error())
 		return
 	}
@@ -702,37 +871,96 @@ func validateNodeGroupsAreDistinct(ctx context.Context, deploymentConfiguration 
 }
 
 func (r *dbClusterResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	if req.Plan.Raw.IsNull() {
+	if req.Plan.Raw.IsNull() || req.Config.Raw.IsNull() {
 		// Resource deletion.
 		return
 	}
 
+	// Read the configuration, not the plan: Optional+Computed arguments carry state values post-apply.
 	var data dbClusterResourceModel
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
+	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	// Read the configuration, not the plan, to distinguish a value the practitioner set from
-	// one the provider computed.
-	var config dbClusterResourceModel
-	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
-	if resp.Diagnostics.HasError() {
+	if data.Restore.IsUnknown() {
 		return
+	}
+
+	// When restoring, configuration is inherited from the backup, so skip the V2/V3 enforcement.
+	if !data.Restore.IsNull() {
+		creating, diags := isCreatingFromRestore(ctx, req.State, data.Restore)
+		resp.Diagnostics.Append(diags...)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+
+		inheritedFromBackup := []struct {
+			val  attr.Value
+			path string
+		}{
+			{data.AllocatedStorage, names.AttrAllocatedStorage},
+			{data.Bucket, names.AttrBucket},
+			{data.DBStorageType, "db_storage_type"},
+			{data.Organization, "organization"},
+			{data.Password, names.AttrPassword},
+			{data.Username, names.AttrUsername},
+		}
+		// db_instance_type can be updated in place once the restored DB cluster exists.
+		if creating {
+			inheritedFromBackup = append(inheritedFromBackup, struct {
+				val  attr.Value
+				path string
+			}{data.DBInstanceType, "db_instance_type"})
+		}
+		for _, f := range inheritedFromBackup {
+			if !isNullOrUnknownValue(f.val) {
+				resp.Diagnostics.AddAttributeError(
+					path.Root(f.path),
+					"Invalid Argument Combination",
+					fmt.Sprintf("%q must not be set when the restore block is configured; it is inherited from the backup.", f.path),
+				)
+			}
+		}
+		return
+	}
+
+	removed, diags := isRestoreRemoved(ctx, req.State, data.Bucket, data.Organization, data.Password, data.Username)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() || removed {
+		return
+	}
+
+	// The VPC id sets are always required for a normal (non-restore) create.
+	alwaysRequired := []struct {
+		val  attr.Value
+		path string
+	}{
+		{data.VPCSecurityGroupIDs, names.AttrVPCSecurityGroupIDs},
+		{data.VPCSubnetIDs, "vpc_subnet_ids"},
+	}
+	for _, f := range alwaysRequired {
+		// Unknown values (e.g. from other resources' attributes) are resolved before apply.
+		if f.val.IsNull() {
+			resp.Diagnostics.AddAttributeError(
+				path.Root(f.path),
+				"Missing Required Argument",
+				fmt.Sprintf("%q is required unless the restore block is configured.", f.path),
+			)
+		}
 	}
 
 	isCreate := req.State.Raw.IsNull()
-	hasDeploymentConfiguration := !isNullOrUnknownValue(config.DeploymentConfiguration)
-	hasDBInstanceType := !isNullOrUnknownValue(config.DBInstanceType)
+	hasDeploymentConfiguration := !isNullOrUnknownValue(data.DeploymentConfiguration)
 
 	switch {
-	case isCreate && !hasDeploymentConfiguration && !hasDBInstanceType:
+	case data.DBInstanceType.IsNull() && data.DeploymentConfiguration.IsNull():
 		resp.Diagnostics.AddAttributeError(
 			path.Root("db_instance_type"),
-			"Missing Required Configuration",
-			"db_instance_type is required unless deployment_configuration defines the cluster topology",
+			"Missing Required Argument",
+			`"db_instance_type" is required unless the restore block or deployment_configuration is configured.`,
 		)
-	case !isCreate && hasDeploymentConfiguration && hasDBInstanceType:
+	case !isCreate && hasDeploymentConfiguration && !isNullOrUnknownValue(data.DBInstanceType):
 		// CreateDbCluster accepts both, but UpdateDbCluster rejects the combination.
 		resp.Diagnostics.AddAttributeError(
 			path.Root("db_instance_type"),
@@ -740,9 +968,6 @@ func (r *dbClusterResource) ModifyPlan(ctx context.Context, req resource.ModifyP
 			"db_instance_type cannot be updated together with deployment_configuration. "+
 				"Specify per-node-group instance types within deployment_configuration instead.",
 		)
-	}
-	if resp.Diagnostics.HasError() {
-		return
 	}
 
 	// A deployment configuration is only valid for InfluxDB V3 Enterprise clusters, so it
@@ -790,7 +1015,7 @@ func (r *dbClusterResource) ModifyPlan(ctx context.Context, req resource.ModifyP
 		}
 	} else {
 		for _, v := range v2Fields {
-			if isNullOrUnknownValue(v.val) {
+			if v.val.IsNull() {
 				if rootAttributeName := v.path; rootAttributeName == "deployment_type" {
 					resp.Plan.SetAttribute(ctx, path.Root(rootAttributeName), fwtypes.StringEnumValue(awstypes.ClusterDeploymentTypeMultiNodeReadReplicas))
 				} else {
@@ -812,16 +1037,12 @@ func (r *dbClusterResource) ModifyPlan(ctx context.Context, req resource.ModifyP
 		}
 	}
 
-	if !hasDeploymentConfiguration {
+	if !hasDeploymentConfiguration || resp.Diagnostics.HasError() {
 		return
 	}
 
-	resp.Diagnostics.Append(validateNodeGroupsAreDistinct(ctx, config.DeploymentConfiguration)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	if isCreate {
+	resp.Diagnostics.Append(validateNodeGroupsAreDistinct(ctx, data.DeploymentConfiguration)...)
+	if resp.Diagnostics.HasError() || isCreate {
 		return
 	}
 
@@ -841,7 +1062,7 @@ func (r *dbClusterResource) ModifyPlan(ctx context.Context, req resource.ModifyP
 
 func waitDBClusterCreated(ctx context.Context, conn *timestreaminfluxdb.Client, id string, timeout time.Duration) (*timestreaminfluxdb.GetDbClusterOutput, error) {
 	stateConf := &retry.StateChangeConf{
-		Pending:                   enum.Slice(awstypes.ClusterStatusCreating, awstypes.ClusterStatusPartiallyAvailable),
+		Pending:                   enum.Slice(awstypes.ClusterStatusCreating, awstypes.ClusterStatusRestoring, awstypes.ClusterStatusPartiallyAvailable),
 		Target:                    enum.Slice(awstypes.ClusterStatusAvailable),
 		Refresh:                   statusDBCluster(conn, id),
 		Timeout:                   timeout,
@@ -965,6 +1186,7 @@ type dbClusterResourceModel struct {
 	AllocatedStorage              types.Int64                                                    `tfsdk:"allocated_storage"`
 	ARN                           types.String                                                   `tfsdk:"arn"`
 	Bucket                        types.String                                                   `tfsdk:"bucket"`
+	DBBackupConfigurations        fwtypes.SetNestedObjectValueOf[dbBackupConfigurationModel]     `tfsdk:"db_backup_configuration"`
 	DBInstanceType                fwtypes.StringEnum[awstypes.DbInstanceType]                    `tfsdk:"db_instance_type"`
 	DBParameterGroupIdentifier    types.String                                                   `tfsdk:"db_parameter_group_identifier"`
 	DBStorageType                 fwtypes.StringEnum[awstypes.DbStorageType]                     `tfsdk:"db_storage_type"`
@@ -984,6 +1206,8 @@ type dbClusterResourceModel struct {
 	Port                          types.Int32                                                    `tfsdk:"port"`
 	PubliclyAccessible            types.Bool                                                     `tfsdk:"publicly_accessible"`
 	ReaderEndpoint                types.String                                                   `tfsdk:"reader_endpoint"`
+	Restore                       fwtypes.ListNestedObjectValueOf[restoreModel]                  `tfsdk:"restore"`
+	RestoredFromDBBackupID        types.String                                                   `tfsdk:"restored_from_db_backup_id"`
 	Tags                          tftags.Map                                                     `tfsdk:"tags"`
 	TagsAll                       tftags.Map                                                     `tfsdk:"tags_all"`
 	Timeouts                      timeouts.Value                                                 `tfsdk:"timeouts"`
@@ -1004,6 +1228,99 @@ type s3ConfigurationModel struct {
 type maintenanceScheduleModel struct {
 	PreferredMaintenanceWindow types.String `tfsdk:"preferred_maintenance_window"`
 	Timezone                   types.String `tfsdk:"timezone"`
+}
+
+// dbBackupConfigurationModel is shared by the DB instance and DB cluster resources; the output-only NextAutomatedBackupTime field is omitted to avoid set plan churn.
+type dbBackupConfigurationModel struct {
+	CustomSchedule types.String                                       `tfsdk:"custom_schedule"`
+	Enabled        types.Bool                                         `tfsdk:"enabled"`
+	RetentionDays  types.Int32                                        `tfsdk:"retention_days"`
+	Type           fwtypes.StringEnum[awstypes.AutomatedDbBackupType] `tfsdk:"type"`
+}
+
+// restoreModel is shared by the DB instance and DB cluster resources and maps a subset of RestoreFromDbBackupInput.
+type restoreModel struct {
+	RestoreMode      fwtypes.StringEnum[awstypes.RestoreMode] `tfsdk:"restore_mode"`
+	RestoreToTime    timetypes.RFC3339                        `tfsdk:"restore_to_time"`
+	SourceDBBackupID types.String                             `tfsdk:"source_db_backup_id"`
+}
+
+// dbBackupConfigurationCustomScheduleValidator requires custom_schedule exactly when type is CUSTOM_SCHEDULE.
+type dbBackupConfigurationCustomScheduleValidator struct{}
+
+func (dbBackupConfigurationCustomScheduleValidator) Description(_ context.Context) string {
+	return "custom_schedule must be set when type is CUSTOM_SCHEDULE, and must not be set otherwise"
+}
+
+func (v dbBackupConfigurationCustomScheduleValidator) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+
+func (dbBackupConfigurationCustomScheduleValidator) ValidateObject(ctx context.Context, req validator.ObjectRequest, resp *validator.ObjectResponse) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+
+	var data dbBackupConfigurationModel
+	resp.Diagnostics.Append(req.ConfigValue.As(ctx, &data, basetypes.ObjectAsOptions{})...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if data.Type.IsUnknown() || data.CustomSchedule.IsUnknown() {
+		return
+	}
+
+	isCustomSchedule := data.Type.ValueEnum() == awstypes.AutomatedDbBackupTypeCustomSchedule
+	hasCustomSchedule := !data.CustomSchedule.IsNull() && data.CustomSchedule.ValueString() != ""
+
+	switch {
+	case isCustomSchedule && !hasCustomSchedule:
+		resp.Diagnostics.AddAttributeError(
+			req.Path.AtName("custom_schedule"),
+			"Missing Required Configuration",
+			"custom_schedule is required when type is CUSTOM_SCHEDULE",
+		)
+	case !isCustomSchedule && hasCustomSchedule:
+		resp.Diagnostics.AddAttributeError(
+			req.Path.AtName("custom_schedule"),
+			"Invalid Configuration",
+			"custom_schedule can only be set when type is CUSTOM_SCHEDULE",
+		)
+	}
+}
+
+// isCreatingFromRestore reports whether the plan creates the resource from its restore block.
+// That is the case for a new resource, or when the restore block differs from state, which forces replacement.
+func isCreatingFromRestore(ctx context.Context, state tfsdk.State, configRestore fwtypes.ListNestedObjectValueOf[restoreModel]) (bool, diag.Diagnostics) {
+	if state.Raw.IsNull() {
+		return true, nil
+	}
+
+	var stateRestore fwtypes.ListNestedObjectValueOf[restoreModel]
+	diags := state.GetAttribute(ctx, path.Root("restore"), &stateRestore)
+	if diags.HasError() {
+		return false, diags
+	}
+
+	return !configRestore.Equal(stateRestore), diags
+}
+
+// isRestoreRemoved reports whether the resource was restored from a backup and its restore block has since been removed.
+// Removing the block is a no-op, unless any of the initial InfluxDB arguments are now set: that means a normal create
+// (they force replacement), so the usual required-argument checks apply.
+func isRestoreRemoved(ctx context.Context, state tfsdk.State, initialArgs ...attr.Value) (bool, diag.Diagnostics) {
+	if state.Raw.IsNull() {
+		return false, nil
+	}
+
+	var restoredFrom types.String
+	diags := state.GetAttribute(ctx, path.Root("restored_from_db_backup_id"), &restoredFrom)
+	if diags.HasError() || restoredFrom.IsNull() {
+		return false, diags
+	}
+
+	return !slices.ContainsFunc(initialArgs, func(v attr.Value) bool { return !v.IsNull() }), diags
 }
 
 type deploymentConfigurationModel struct {

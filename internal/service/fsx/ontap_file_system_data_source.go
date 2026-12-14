@@ -216,10 +216,11 @@ func dataSourceONTAPFileSystemRead(ctx context.Context, d *schema.ResourceData, 
 	d.Set("storage_capacity", filesystem.StorageCapacity)
 	d.Set(names.AttrStorageType, filesystem.StorageType)
 	d.Set(names.AttrSubnetIDs, filesystem.SubnetIds)
-	if ontapConfig.DeploymentType == awstypes.OntapDeploymentTypeSingleAz2 {
+	switch ontapConfig.DeploymentType {
+	case awstypes.OntapDeploymentTypeSingleAz2, awstypes.OntapDeploymentTypeSingleAz3:
 		d.Set("throughput_capacity", nil)
 		d.Set("throughput_capacity_per_ha_pair", ontapConfig.ThroughputCapacityPerHAPair)
-	} else {
+	default:
 		d.Set("throughput_capacity", ontapConfig.ThroughputCapacity)
 		d.Set("throughput_capacity_per_ha_pair", ontapConfig.ThroughputCapacityPerHAPair)
 	}

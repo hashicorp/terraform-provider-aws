@@ -7,7 +7,7 @@ package iam
 
 import (
 	"context"
-	"crypto/sha1" // nosemgrep: go/sast/internal/crypto/sha1 -- SHA1 used for backward compatibility with provider v3.0.0 state normalization, not cryptographic security
+	"crypto/sha1" //nolint:gosec // SHA1 used for diff detection, not cryptographic security
 	"encoding/hex"
 	"log"
 	"strings"
@@ -327,7 +327,7 @@ func normalizeCert(cert any) string {
 		return ""
 	}
 
-	cleanVal := sha1.Sum(stripCR([]byte(strings.TrimSpace(rawCert)))) // nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-sha1 -- SHA1 used for backward compatibility with provider v3.0.0 state normalization, not cryptographic security
+	cleanVal := sha1.Sum(stripCR([]byte(strings.TrimSpace(rawCert)))) //nolint:gosec // SHA1 used for diff detection, not cryptographic security
 	return hex.EncodeToString(cleanVal[:])
 }
 

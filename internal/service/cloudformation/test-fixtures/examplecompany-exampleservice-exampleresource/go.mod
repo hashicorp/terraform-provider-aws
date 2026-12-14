@@ -1,6 +1,6 @@
 module exampleresource
 
-go 1.27.4
+go 1.27.5
 
 require github.com/aws-cloudformation/cloudformation-cli-go-plugin v1.2.0
 

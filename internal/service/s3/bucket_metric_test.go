@@ -914,7 +914,7 @@ func testAccCheckBucketMetricsExistsConfig(ctx context.Context, t *testing.T, n 
 }
 
 func generateARN(partition, region, resource string) string {
-	randAccount := fmt.Sprintf("%012d", rand.Intn(1e12))
+	randAccount := fmt.Sprintf("%012d", rand.Intn(1e12)) //nolint:gosec // Weak RNG OK for tests
 	return "arn:" + partition + ":" + region + ":" + randAccount + ":" + resource
 }
 

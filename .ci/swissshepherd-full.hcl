@@ -38,6 +38,7 @@ type "resource" {
   section "attributes" { required = true }
   section "timeouts" {}
   section "import" {}
+  section "iam_permissions" { heading_text = "IAM Permissions" }
   section "signature" { forbidden = true }
 
   frontmatter_require = ["description", "page_title"]
@@ -68,6 +69,7 @@ type "data_source" {
   section "attributes" { required = true }
   section "timeouts" {}
   section "import" { forbidden = true }
+  section "iam_permissions" { heading_text = "IAM Permissions" }
   section "signature" { forbidden = true }
 
   frontmatter_require = ["description", "page_title"]

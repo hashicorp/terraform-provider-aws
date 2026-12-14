@@ -172,6 +172,61 @@ resource "aws_arcregionswitch_plan" "complex" {
 }
 ```
 
+### Post-Recovery Workflow
+
+```terraform
+resource "aws_arcregionswitch_plan" "post_recovery" {
+  name                         = "post-recovery-plan"
+  execution_role               = aws_iam_role.example.arn
+  recovery_approach            = "activePassive"
+  regions                      = ["us-east-1", "us-west-2"]
+  primary_region               = "us-east-1"
+  service_quota_checks_enabled = true
+
+  workflow {
+    workflow_target_action = "activate"
+    workflow_target_region = "us-west-2"
+
+    step {
+      name                 = "ec2-scaling"
+      execution_block_type = "EC2AutoScaling"
+
+      ec2_asg_capacity_increase_config {
+        asg {
+          arn = aws_autoscaling_group.example.arn
+        }
+        capacity_monitoring_approach  = "sampledMaxInLast24Hours"
+        target_percent                = 100
+        wait_elb_target_group_healthy = "enabled"
+      }
+    }
+  }
+
+  # A postRecovery workflow runs after a recovery to restore the original
+  # configuration, for example re-creating cross-region read replicas.
+  workflow {
+    workflow_target_action = "postRecovery"
+    workflow_description   = "Restore cross-region read replicas after recovery"
+
+    step {
+      name                 = "post-recovery-lambda"
+      execution_block_type = "CustomActionLambda"
+
+      custom_action_lambda_config {
+        region_to_run          = "activeRegion"
+        retry_interval_minutes = 5.0
+        timeout_minutes        = 30
+
+        lambda {
+          arn     = aws_lambda_function.example.arn
+          payload = jsonencode({ action = "post-recovery" })
+        }
+      }
+    }
+  }
+}
+```
+
 ## Argument Reference
 
 The following arguments are required:
@@ -190,6 +245,7 @@ The following arguments are optional:
 * `recovery_time_objective_minutes` - (Optional) Recovery time objective in minutes.
 * `region` - (Optional, **Deprecated**) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `report_configuration` - (Optional) Configuration for automated execution reports. See [`report_configuration` Block](#report_configuration-block) for details.
+* `service_quota_checks_enabled` - (Optional) Whether to enable service quota checks for the plan.
 * `tags` - (Optional) Map of tags to assign to the resource. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 * `triggers` - (Optional) Triggers that can initiate the plan execution. See [`triggers` Block](#triggers-block) for details.
 
@@ -197,7 +253,7 @@ The following arguments are optional:
 
 * `step` - (Optional) Steps in the workflow. See [`workflow.step` Block](#workflowstep-block) for details.
 * `workflow_description` - (Optional) Description of the workflow.
-* `workflow_target_action` - (Required) Action to perform. Valid values: `activate`, `deactivate`.
+* `workflow_target_action` - (Required) Action to perform. Valid values: `activate`, `deactivate`, `postRecovery`.
 * `workflow_target_region` - (Optional) Target region for the workflow.
 
 ### `workflow.step` Block
@@ -212,7 +268,7 @@ The following arguments are optional:
 * `ecs_capacity_increase_config` - (Optional) Configuration for ECS service capacity increase. See [`ecs_capacity_increase_config` Block](#ecs_capacity_increase_config-block) for details.
 * `eks_resource_scaling_config` - (Optional) Configuration for EKS resource scaling. See [`eks_resource_scaling_config` Block](#eks_resource_scaling_config-block) for details.
 * `execution_approval_config` - (Optional) Configuration for manual approval steps. See [`execution_approval_config` Block](#execution_approval_config-block) for details.
-* `execution_block_type` - (Required) Type of execution block. Valid values: `ARCRegionSwitchPlan`, `ARCRoutingControl`, `AuroraGlobalDatabase`, `CustomActionLambda`, `DocumentDb`, `EC2AutoScaling`, `ECSServiceScaling`, `EKSResourceScaling`, `ManualApproval`, `Parallel`, `RdsCreateCrossRegionReplica`, `RdsPromoteReadReplica`, `RdsSwitchoverReadReplica`, `Route53HealthCheck`.
+* `execution_block_type` - (Required) Type of execution block. Valid values: `ARCRegionSwitchPlan`, `ARCRoutingControl`, `AuroraGlobalDatabase`, `AuroraProvisionedScaling`, `AuroraServerlessScaling`, `CustomActionLambda`, `DocumentDb`, `EC2AutoScaling`, `ECSServiceScaling`, `EKSResourceScaling`, `LambdaEventSourceMapping`, `ManualApproval`, `NeptuneGlobalDatabase`, `Parallel`, `RdsCreateCrossRegionReplica`, `RdsPromoteReadReplica`, `RdsSwitchoverReadReplica`, `Route53HealthCheck`, `SSMSendCommand`.
 * `global_aurora_config` - (Optional) Configuration for Aurora Global Database operations. See [`global_aurora_config` Block](#global_aurora_config-block) for details.
 * `lambda_event_source_mapping_config` - (Optional) Configuration for Lambda event source mapping operations. See [`lambda_event_source_mapping_config` Block](#lambda_event_source_mapping_config-block) for details.
 * `name` - (Required) Name of the step.
@@ -223,6 +279,7 @@ The following arguments are optional:
 * `rds_switchover_read_replica_config` - (Optional) Configuration for switching over RDS read replicas. See [`rds_switchover_read_replica_config` Block](#rds_switchover_read_replica_config-block) for details.
 * `region_switch_plan_config` - (Optional) Configuration for executing a nested region switch plan. See [`region_switch_plan_config` Block](#region_switch_plan_config-block) for details.
 * `route53_health_check_config` - (Optional) Configuration for Route53 health check operations. See [`route53_health_check_config` Block](#route53_health_check_config-block) for details.
+* `ssm_send_command_config` - (Optional) Configuration for running an AWS Systems Manager document with SendCommand. See [`ssm_send_command_config` Block](#ssm_send_command_config-block) for details.
 
 ### `arc_routing_control_config` Block
 
@@ -254,6 +311,7 @@ The following arguments are optional:
 * `arn` - (Required) ARN of the Lambda function.
 * `cross_account_role` - (Optional) ARN of the cross-account role to assume.
 * `external_id` - (Optional) External ID for cross-account role assumption.
+* `payload` - (Optional, Sensitive) Custom payload passed to the Lambda invocation.
 
 ### `workflow.step.custom_action_lambda_config.ungraceful` Block
 
@@ -280,6 +338,7 @@ The following arguments are optional:
 * `target_percent` - (Optional) Target capacity percentage.
 * `timeout_minutes` - (Optional) Timeout in minutes.
 * `ungraceful` - (Optional) Ungraceful behavior configuration. See [`workflow.step.ec2_asg_capacity_increase_config.ungraceful` Block](#workflowstepec2_asg_capacity_increase_configungraceful-block) for details.
+* `wait_elb_target_group_healthy` - (Optional) Whether the step waits for instances to be healthy in the Auto Scaling group's ELB target groups before completing. Valid values: `enabled`, `disabled`.
 
 ### `asg` Block
 
@@ -298,6 +357,7 @@ The following arguments are optional:
 * `target_percent` - (Optional) Target capacity percentage.
 * `timeout_minutes` - (Optional) Timeout in minutes.
 * `ungraceful` - (Optional) Ungraceful behavior configuration. See [`workflow.step.ecs_capacity_increase_config.ungraceful` Block](#workflowstepecs_capacity_increase_configungraceful-block) for details.
+* `wait_elb_target_group_healthy` - (Optional) Whether the step waits for tasks to be healthy in the service's ELB target groups before completing. Valid values: `enabled`, `disabled`.
 
 ### `service` Block
 
@@ -402,6 +462,32 @@ The following arguments are optional:
 
 * `behavior` - (Required) Ungraceful behavior.
 
+### `ssm_send_command_config` Block
+
+* `region_document` - (Required) Systems Manager document and target configuration per Region. Specify one or two blocks, each with a unique `region`. See [`region_document` Block](#region_document-block) for details.
+* `retry_interval_minutes` - (Required) How often, in minutes, to retry the command if it returns a failure.
+* `timeout_minutes` - (Optional) Timeout in minutes. Defaults to `60`.
+* `ungraceful` - (Optional) Ungraceful behavior configuration. See [`workflow.step.ssm_send_command_config.ungraceful` Block](#workflowstepssm_send_command_configungraceful-block) for details.
+
+### `region_document` Block
+
+* `cross_account_role` - (Optional) ARN of the cross-account role to assume.
+* `document_arn` - (Required) ARN of the Systems Manager document to run.
+* `document_version` - (Optional) Systems Manager document version to run. Valid values: `$LATEST`, `$DEFAULT`, or a version number. When omitted, the document's default version is used.
+* `external_id` - (Optional) External ID for cross-account role assumption.
+* `parameters` - (Optional) Map of Systems Manager document parameter names to lists of values.
+* `region` - (Required) AWS Region. Each `region_document` must use a different Region.
+* `target` - (Required) SendCommand targets that resolve to managed nodes. Specify between one and five blocks. See [`target` Block](#target-block) for details.
+
+### `target` Block
+
+* `key` - (Required) Target key, such as `InstanceIds` or `tag:<TagKey>`.
+* `values` - (Required) Values matched by the target key.
+
+### `workflow.step.ssm_send_command_config.ungraceful` Block
+
+* `behavior` - (Required) Ungraceful behavior. Valid value: `skip`.
+
 ### `neptune_global_database_config` Block
 
 * `behavior` - (Required) Behavior for global database operations.
@@ -464,7 +550,7 @@ The following arguments are optional:
 * `ecs_capacity_increase_config` - (Optional) Configuration for ECS service capacity increase. See [`ecs_capacity_increase_config` Block](#ecs_capacity_increase_config-block) for details.
 * `eks_resource_scaling_config` - (Optional) Configuration for EKS resource scaling. See [`eks_resource_scaling_config` Block](#eks_resource_scaling_config-block) for details.
 * `execution_approval_config` - (Optional) Configuration for manual approval steps. See [`execution_approval_config` Block](#execution_approval_config-block) for details.
-* `execution_block_type` - (Required) Type of execution block. Valid values: `ARCRegionSwitchPlan`, `ARCRoutingControl`, `AuroraGlobalDatabase`, `CustomActionLambda`, `DocumentDb`, `EC2AutoScaling`, `ECSServiceScaling`, `EKSResourceScaling`, `ManualApproval`, `Parallel`, `RdsCreateCrossRegionReplica`, `RdsPromoteReadReplica`, `RdsSwitchoverReadReplica`, `Route53HealthCheck`.
+* `execution_block_type` - (Required) Type of execution block. Valid values: `ARCRegionSwitchPlan`, `ARCRoutingControl`, `AuroraGlobalDatabase`, `AuroraProvisionedScaling`, `AuroraServerlessScaling`, `CustomActionLambda`, `DocumentDb`, `EC2AutoScaling`, `ECSServiceScaling`, `EKSResourceScaling`, `LambdaEventSourceMapping`, `ManualApproval`, `NeptuneGlobalDatabase`, `Parallel`, `RdsCreateCrossRegionReplica`, `RdsPromoteReadReplica`, `RdsSwitchoverReadReplica`, `Route53HealthCheck`, `SSMSendCommand`.
 * `global_aurora_config` - (Optional) Configuration for Aurora Global Database operations. See [`global_aurora_config` Block](#global_aurora_config-block) for details.
 * `lambda_event_source_mapping_config` - (Optional) Configuration for Lambda event source mapping operations. See [`lambda_event_source_mapping_config` Block](#lambda_event_source_mapping_config-block) for details.
 * `name` - (Required) Name of the step.
@@ -474,6 +560,7 @@ The following arguments are optional:
 * `rds_switchover_read_replica_config` - (Optional) Configuration for switching over RDS read replicas. See [`rds_switchover_read_replica_config` Block](#rds_switchover_read_replica_config-block) for details.
 * `region_switch_plan_config` - (Optional) Configuration for executing a nested region switch plan. See [`region_switch_plan_config` Block](#region_switch_plan_config-block) for details.
 * `route53_health_check_config` - (Optional) Configuration for Route53 health check operations. See [`route53_health_check_config` Block](#route53_health_check_config-block) for details.
+* `ssm_send_command_config` - (Optional) Configuration for running an AWS Systems Manager document with SendCommand. See [`ssm_send_command_config` Block](#ssm_send_command_config-block) for details.
 
 ### `route53_health_check_config` Block
 
@@ -558,6 +645,10 @@ The following arguments are optional:
 ### `workflow.step.parallel_config.step.rds_switchover_read_replica_config.ungraceful` Block
 
 * `ungraceful` - (Required) Ungraceful behavior. Valid values: `promoteReadReplica`.
+
+### `workflow.step.parallel_config.step.ssm_send_command_config.ungraceful` Block
+
+* `behavior` - (Required) Ungraceful behavior. Valid value: `skip`.
 
 ## Attribute Reference
 

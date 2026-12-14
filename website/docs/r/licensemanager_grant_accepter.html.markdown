@@ -22,23 +22,22 @@ resource "aws_licensemanager_grant_accepter" "test" {
 
 This resource supports the following arguments:
 
+* `grant_arn` - (Required) ARN of the grant to accept.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `grant_arn` - (Required) The ARN of the grant to accept.
 
 ## Attribute Reference
 
 This resource exports the following attributes in addition to the arguments above:
 
-* `id` - The grant ARN (Same as `arn`).
-* `arn` - The grant ARN.
-* `name` - The Name of the grant.
-* `allowed_operations` - A list of the allowed operations for the grant.
-* `license_arn` - The ARN of the license for the grant.
-* `principal` - The target account for the grant.
-* `home_region` - The home region for the license.
-* `parent_arn` - The parent ARN.
-* `status` - The grant status.
-* `version` - The grant version.
+* `allowed_operations` - List of the allowed operations for the grant.
+* `home_region` - Home region for the license.
+* `id` - Grant ARN.
+* `license_arn` - ARN of the license for the grant.
+* `name` - Name of the grant.
+* `parent_arn` - Parent ARN.
+* `principal` - Target account for the grant.
+* `status` - Grant status.
+* `version` - Grant version.
 
 ## Import
 

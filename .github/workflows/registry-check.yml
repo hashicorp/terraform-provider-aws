@@ -114,6 +114,8 @@ jobs:
           payload: |
             {
               "channel": "${{ secrets.SLACK_CHANNEL }}",
+              "unfurl_links": false,
+              "unfurl_media": false,
               "text": "Testing Provider Initialization",
               "blocks": ${{ fromJSON(steps.parent.outputs.initial-message-blocks) }}
             }

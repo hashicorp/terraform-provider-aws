@@ -5,43 +5,75 @@ package main
 
 import (
 	"flag"
-	"log"
+	"io"
+	"log/slog"
+	"os"
 	"strings"
+
+	"github.com/hashicorp/terraform-provider-aws/internal/generate/injectr"
 )
 
 func main() {
-	serviceDataDir := flag.String("out", "service-data", "directory to write service reference files to")
-	serviceIndexFile := flag.String("index", "service-urls-cache.json", "file to write the service name to URL index to")
-	sdkMapFile := flag.String("sdkmap", "../../sdkmap.json", "sdkmap output to read")
-	permissionsMapFile := flag.String("permissions-map", "../../permissions_map.json", "file to write the sdkmap output with IAM permissions to")
+	root := flag.String("root", ".", "path to the root of the terraform-provider-aws repository")
+	serviceRefDir := flag.String("serviceref-dir", "tools/injectr/service-data", "directory to write service reference files to")
+	serviceRefIndexFile := flag.String("serviceref-index-file", "tools/injectr/service-urls-cache.json", "file to write the service name to URL index to")
+	permissionsFile := flag.String("permissions-file", "permissions_map.json", "file to write the permissions map to")
 	skipSync := flag.Bool("skip-sync", false, "use the existing service reference files without checking for updates")
-	skipGenerate := flag.Bool("skip-generate", false, "use the existing permissions map without regenerating it")
+	verbose := flag.Bool("verbose", false, "show warnings, progress, statistics, and individual documentation changes")
 
-	var insert InsertOptions
-	flag.StringVar(&insert.Root, "root", "../..", "path to the root of the terraform-provider-aws repository")
-	flag.Var((*stringList)(&insert.Files), "insert-file", "comma-separated documentation files, relative to -root, to add IAM permissions to")
-	flag.Var((*stringList)(&insert.Services), "insert-service", "comma-separated service packages to add IAM permissions to, e.g. s3,sqs")
-	flag.BoolVar(&insert.All, "insert-all", false, "add IAM permissions to the documentation of every resource and data source")
+	var insert injectr.InsertOptions
+	flag.Var((*stringList)(&insert.Files), "file", "comma-separated documentation files, relative to -root, to add IAM permissions to")
+	flag.Var((*stringList)(&insert.Services), "service", "comma-separated service packages to add IAM permissions to, e.g. s3,sqs")
+	flag.BoolVar(&insert.All, "all", false, "add IAM permissions to the documentation of every resource and data source")
 	flag.BoolVar(&insert.DryRun, "dry-run", false, "report documentation changes without writing them")
 	flag.Parse()
+	insert.Root = *root
+
+	logger := newLogger(os.Stderr, *verbose)
+	slog.SetDefault(logger)
+
+	m, err := injectr.MapSDKCalls(*root, logger)
+	if err != nil {
+		logAndExit(err)
+	}
 
 	if !*skipSync {
-		if err := SyncServiceRefs(*serviceDataDir, *serviceIndexFile); err != nil {
-			log.Fatal(err)
+		if err := injectr.SyncServiceRefs(*serviceRefDir, *serviceRefIndexFile, logger); err != nil {
+			logAndExit(err)
 		}
 	}
 
-	if !*skipGenerate {
-		if err := GeneratePermissionsMap(*serviceDataDir, *sdkMapFile, *permissionsMapFile); err != nil {
-			log.Fatal(err)
-		}
+	if err := injectr.GeneratePermissionsMap(*serviceRefDir, m, *permissionsFile, logger); err != nil {
+		logAndExit(err)
 	}
 
-	if insert.Enabled() {
-		if err := InsertIAMPermissions(*permissionsMapFile, insert); err != nil {
-			log.Fatal(err)
+	if insert.Enabled() || insert.DryRun {
+		if err := injectr.InsertIAMPermissions(m, insert, logger, os.Stdout); err != nil {
+			logAndExit(err)
 		}
 	}
+}
+
+func logAndExit(err error) {
+	slog.Error(err.Error())
+	os.Exit(1)
+}
+
+func newLogger(out io.Writer, verbose bool) *slog.Logger {
+	level := slog.LevelError
+	if verbose {
+		level = slog.LevelDebug
+	}
+	handler := slog.NewTextHandler(out, &slog.HandlerOptions{
+		Level: level,
+		ReplaceAttr: func(_ []string, attr slog.Attr) slog.Attr {
+			if attr.Key == slog.TimeKey {
+				return slog.Attr{}
+			}
+			return attr
+		},
+	})
+	return slog.New(handler)
 }
 
 // stringList is a flag holding a comma-separated list, e.g. "s3,sqs".

@@ -39,15 +39,15 @@ resource "aws_lb_listener_certificate" "example" {
 
 This resource supports the following arguments:
 
+* `certificate_arn` - (Required, Forces New Resource) ARN of the certificate to attach to the listener.
+* `listener_arn` - (Required, Forces New Resource) ARN of the listener to which to attach the certificate.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `listener_arn` - (Required, Forces New Resource) The ARN of the listener to which to attach the certificate.
-* `certificate_arn` - (Required, Forces New Resource) The ARN of the certificate to attach to the listener.
 
 ## Attribute Reference
 
 This resource exports the following attributes in addition to the arguments above:
 
-* `id` - The `listener_arn` and `certificate_arn` separated by a `_`.
+* `id` - `listener_arn` and `certificate_arn` separated by a `_`.
 
 ## Import
 

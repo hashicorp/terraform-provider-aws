@@ -56,6 +56,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/service/codestarnotifications"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/cognitoidentity"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/cognitoidp"
+	"github.com/hashicorp/terraform-provider-aws/internal/service/comprehend"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/configservice"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/connect"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/continuum"
@@ -264,6 +265,7 @@ func registerSweepers() {
 	codestarnotifications.RegisterSweepers()
 	cognitoidentity.RegisterSweepers()
 	cognitoidp.RegisterSweepers()
+	comprehend.RegisterSweepers()
 	configservice.RegisterSweepers()
 	connect.RegisterSweepers()
 	continuum.RegisterSweepers()

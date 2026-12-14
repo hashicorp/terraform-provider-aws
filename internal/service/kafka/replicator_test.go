@@ -1151,16 +1151,19 @@ const propertyTestIterations = 200
 
 // randKafkaString returns a non-empty pseudo-random string for round-trip generators. // nosemgrep:ci.kafka-in-func-name
 func randKafkaString(prefix string) string { // nosemgrep:ci.kafka-in-func-name
+	//nolint:gosec // Weak RNG OK for tests
 	return fmt.Sprintf("%s-%d", prefix, rand.IntN(1_000_000))
 }
 
 // randKafkaARN returns a non-empty pseudo-random ARN-shaped string. // nosemgrep:ci.kafka-in-func-name
 func randKafkaARN(prefix string) string { // nosemgrep:ci.kafka-in-func-name
+	//nolint:gosec // Weak RNG OK for tests
 	return fmt.Sprintf("arn:aws:secretsmanager:us-east-1:123456789012:secret:%s-%d", prefix, rand.IntN(1_000_000)) //lintignore:AWSAT003,AWSAT005
 }
 
 // randKafkaClusterARN returns a pseudo-random MSK cluster ARN. // nosemgrep:ci.kafka-in-func-name
 func randKafkaClusterARN(prefix string) string { // nosemgrep:ci.kafka-in-func-name
+	//nolint:gosec // Weak RNG OK for tests
 	return fmt.Sprintf("arn:aws:kafka:us-east-1:123456789012:cluster/%s/%d-1", prefix, rand.IntN(1_000_000)) //lintignore:AWSAT003,AWSAT005
 }
 
@@ -1198,7 +1201,7 @@ func TestReplicatorClientAuthenticationRoundTrip(t *testing.T) {
 		tfMap := map[string]any{}
 
 		// kind: 0 = mTLS only, 1 = SASL/SCRAM only, 2 = both.
-		kind := rand.IntN(3)
+		kind := rand.IntN(3) //nolint:gosec // Weak RNG OK for tests
 		if kind == 0 || kind == 2 {
 			tfMap["mtls"] = []any{map[string]any{
 				"secret_arn": randKafkaARN("mtls"),
@@ -1206,7 +1209,7 @@ func TestReplicatorClientAuthenticationRoundTrip(t *testing.T) {
 		}
 		if kind == 1 || kind == 2 {
 			tfMap["sasl_scram"] = []any{map[string]any{
-				"mechanism":  mechanisms[rand.IntN(len(mechanisms))],
+				"mechanism":  mechanisms[rand.IntN(len(mechanisms))], //nolint:gosec // Weak RNG OK for tests
 				"secret_arn": randKafkaARN("sasl"),
 			}}
 		}
@@ -1267,7 +1270,7 @@ func TestReplicatorKafkaClusterKindMutualExclusivity(t *testing.T) { // nosemgre
 			entry := map[string]any{}
 
 			// kind: 0 = amazon only, 1 = apache only, 2 = both, 3 = neither.
-			switch rand.IntN(4) {
+			switch rand.IntN(4) { //nolint:gosec // Weak RNG OK for tests
 			case 0:
 				entry["amazon_msk_cluster"] = amazonBlock()
 				validEntries++
@@ -1314,7 +1317,7 @@ func TestReplicatorKafkaClusterIdentifier(t *testing.T) { // nosemgrep:ci.kafka-
 		)
 
 		// kind: 0 = amazon, 1 = apache, 2 = neither.
-		switch rand.IntN(3) {
+		switch rand.IntN(3) { //nolint:gosec // Weak RNG OK for tests
 		case 0:
 			desc.AmazonMskCluster = &awstypes.AmazonMskCluster{MskClusterArn: aws.String(clusterARN)}
 			wantARN = aws.String(clusterARN)
@@ -1359,7 +1362,7 @@ func TestReplicatorUpdateReplicationInfoInput(t *testing.T) {
 		)
 
 		// kind: 0 = Amazon MSK, referenced by ARN; 1 = Apache Kafka, referenced by ID.
-		if rand.IntN(2) == 0 {
+		if rand.IntN(2) == 0 { //nolint:gosec // Weak RNG OK for tests
 			v := randKafkaClusterARN(names.AttrSource)
 			tfMap["source_kafka_cluster_arn"], wantSourceARN = v, aws.String(v)
 		} else {
@@ -1367,7 +1370,7 @@ func TestReplicatorUpdateReplicationInfoInput(t *testing.T) {
 			tfMap["source_kafka_cluster_id"], wantSourceID = v, aws.String(v)
 		}
 
-		if rand.IntN(2) == 0 {
+		if rand.IntN(2) == 0 { //nolint:gosec // Weak RNG OK for tests
 			v := randKafkaClusterARN(names.AttrTarget)
 			tfMap["target_kafka_cluster_arn"], wantTargetARN = v, aws.String(v)
 		} else {

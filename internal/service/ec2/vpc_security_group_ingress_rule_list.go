@@ -15,9 +15,11 @@ import (
 	listschema "github.com/hashicorp/terraform-plugin-framework/list/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -87,13 +89,14 @@ func (l *listResourceSecurityGroupIngressRule) List(ctx context.Context, request
 		return
 	}
 
+	tflog.Info(ctx, "Listing resources")
+
 	stream.Results = func(yield func(list.ListResult) bool) {
 		for rule, err := range listSecurityGroupIngressRules(ctx, conn, &input) {
 			if err != nil {
-				tflog.Error(ctx, "Listing resources", map[string]any{
-					"error": err.Error(),
-				})
-				continue
+				result := fwdiag.NewListResultErrorDiagnostic(err)
+				yield(result)
+				return
 			}
 
 			ruleID := aws.ToString(rule.SecurityGroupRuleId)
@@ -102,32 +105,23 @@ func (l *listResourceSecurityGroupIngressRule) List(ctx context.Context, request
 				continue
 			}
 
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrID), ruleID)
 			result := request.NewListResult(ctx)
 			var data securityGroupRuleResourceModel
 			l.SetResult(ctx, awsClient, request.IncludeResource, &data, &result, func() {
 				data.ID = fwflex.StringToFramework(ctx, rule.SecurityGroupRuleId)
-				data.ARN = l.securityGroupRuleARN(ctx, ruleID)
-				data.CIDRIPv4 = fwflex.StringToFramework(ctx, rule.CidrIpv4)
-				data.CIDRIPv6 = fwflex.StringToFramework(ctx, rule.CidrIpv6)
-				data.Description = fwflex.StringToFramework(ctx, rule.Description)
-				data.FromPort = fwflex.Int32ToFrameworkInt64(ctx, rule.FromPort)
-				data.IPProtocol = fwflex.StringToFrameworkValuable[ipProtocol](ctx, rule.IpProtocol)
-				data.PrefixListID = fwflex.StringToFramework(ctx, rule.PrefixListId)
-				data.ReferencedSecurityGroupID = flattenReferencedSecurityGroup(ctx, rule.ReferencedGroupInfo, awsClient.AccountID(ctx))
-				data.SecurityGroupID = fwflex.StringToFramework(ctx, rule.GroupId)
-				data.SecurityGroupRuleID = fwflex.StringToFramework(ctx, rule.SecurityGroupRuleId)
-				data.ToPort = fwflex.Int32ToFrameworkInt64(ctx, rule.ToPort)
+				l.flatten(ctx, &data, &rule)
 
-				setTagsOut(ctx, rule.Tags)
-				result.DisplayName = ruleID
+				if v, ok := keyValueTags(ctx, rule.Tags)["Name"]; ok {
+					result.DisplayName = fmt.Sprintf("%s (%s)", v.ValueString(), ruleID)
+				} else {
+					result.DisplayName = ruleID
+				}
 			})
 
 			if result.Diagnostics.HasError() {
-				tflog.Error(ctx, "Setting result", map[string]any{
-					names.AttrID: ruleID,
-					"diags":      result.Diagnostics,
-				})
-				continue
+				yield(result)
+				return
 			}
 
 			if !yield(result) {

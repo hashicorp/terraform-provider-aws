@@ -37,22 +37,14 @@ resource "aws_lb_cookie_stickiness_policy" "foo" {
 
 This resource supports the following arguments:
 
+* `cookie_expiration_period` - (Optional) Time period after which the session cookie should be considered stale, expressed in seconds.
+* `lb_port` - (Required) Load balancer port to which the policy should be applied. This must be an active listener on the load balancer.
+* `load_balancer` - (Required) Load balancer to which the policy should be attached.
+* `name` - (Required) Name of the stickiness policy.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `name` - (Required) The name of the stickiness policy.
-* `load_balancer` - (Required) The load balancer to which the policy
-  should be attached.
-* `lb_port` - (Required) The load balancer port to which the policy
-  should be applied. This must be an active listener on the load
-balancer.
-* `cookie_expiration_period` - (Optional) The time period after which
-  the session cookie should be considered stale, expressed in seconds.
 
 ## Attribute Reference
 
 This resource exports the following attributes in addition to the arguments above:
 
-* `id` - The ID of the policy.
-* `name` - The name of the stickiness policy.
-* `load_balancer` - The load balancer to which the policy is attached.
-* `lb_port` - The load balancer port to which the policy is applied.
-* `cookie_expiration_period` - The time period after which the session cookie is considered stale, expressed in seconds.
+* `id` - ID of the policy.

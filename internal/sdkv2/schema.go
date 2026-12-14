@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -88,8 +89,8 @@ func WarnShouldBeComputedOnlyRawConfig(name string) schema.ValidateRawResourceCo
 func shouldBeComputedOnlyWarning(path cty.Path) diag.Diagnostic {
 	return diag.Diagnostic{
 		Severity:      diag.Warning,
-		Summary:       "Argument is computed",
-		Detail:        "This attribute is meant to be set only by the provider. The provider accepted a configured value by mistake, and configuring it isn't supported. Remove it from your configuration. A future version of the provider will reject it.",
+		Summary:       errs.ShouldBeComputedOnlySummary,
+		Detail:        errs.ShouldBeComputedOnlyDetail,
 		AttributePath: path,
 	}
 }
