@@ -325,8 +325,8 @@ github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.17 h1:XZfRtvaY
 github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.17/go.mod h1:zzPqABjahohBaTPWgnHMKEZkvSHJlNgoAbLPtOrxZhM=
 github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.20.17 h1:Zs0Gv0644yw0LGO/1rWB5MyV+GzFnrYH/efYtdJVgyc=
 github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.20.17/go.mod h1:3ri6+tYetbuEX+LFqxDQNUmRHaCMUrQ8QLkUelNhg3w=
-github.com/aws/aws-sdk-go-v2/service/internetmonitor v1.36.0 h1:y8v4on5NrWEh5B3ZPPr9YmHPLLWbje+y2I7cu+JYS7Q=
-github.com/aws/aws-sdk-go-v2/service/internetmonitor v1.36.0/go.mod h1:zZLZ2FHr/a4yi80eHS6MrXlWVgqv0Zzry+OYbvt22do=
+github.com/aws/aws-sdk-go-v2/service/internetmonitor v1.37.0 h1:x68EEAMgrgVrlZPaj0pbgS2RHW/LO6p6jIPIM2BAkCo=
+github.com/aws/aws-sdk-go-v2/service/internetmonitor v1.37.0/go.mod h1:Jq1CrDm7zTjG2ivHKgBuFDy91gEoijOwQb8iImJekj4=
 github.com/aws/aws-sdk-go-v2/service/invoicing v1.27.0 h1:UMIjz3moJX/G0AeTwGhRoxZnPlaDW1PkpCe0Uz0Chk0=
 github.com/aws/aws-sdk-go-v2/service/invoicing v1.27.0/go.mod h1:RFIkDT3KOJfilBFaP9KDkVtKr48uhPD3cxo72gMmCGk=
 github.com/aws/aws-sdk-go-v2/service/iot v1.85.0 h1:QPiGv1zObvRzjqvswK886cPZzyQWPj7xtBoSc+vNLcg=
