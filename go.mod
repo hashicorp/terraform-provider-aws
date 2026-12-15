@@ -122,7 +122,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/elasticache v1.68.0
 	github.com/aws/aws-sdk-go-v2/service/elasticbeanstalk v1.47.0
 	github.com/aws/aws-sdk-go-v2/service/elasticloadbalancing v1.44.0
-	github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2 v1.66.0
+	github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2 v1.68.0
 	github.com/aws/aws-sdk-go-v2/service/elasticsearchservice v1.54.0
 	github.com/aws/aws-sdk-go-v2/service/elastictranscoder v1.33.0
 	github.com/aws/aws-sdk-go-v2/service/emr v1.73.0
