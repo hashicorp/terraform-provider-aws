@@ -78,6 +78,14 @@ func resourceFirewall() *schema.Resource {
 						},
 					},
 				},
+				"context_store_id": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"context_store_owner_account_id": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
 				"delete_protection": {
 					Type:     schema.TypeBool,
 					Optional: true,
@@ -110,6 +118,22 @@ func resourceFirewall() *schema.Resource {
 					Computed: true,
 					Elem: &schema.Resource{
 						Schema: map[string]*schema.Schema{
+							"context_store_sync_state": {
+								Type:     schema.TypeList,
+								Computed: true,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										names.AttrStatusMessage: {
+											Type:     schema.TypeString,
+											Computed: true,
+										},
+										"sync_status": {
+											Type:     schema.TypeString,
+											Computed: true,
+										},
+									},
+								},
+							},
 							"sync_states": {
 								Type:     schema.TypeSet,
 								Computed: true,
@@ -302,6 +326,8 @@ func resourceFirewallRead(ctx context.Context, d *schema.ResourceData, meta any)
 	d.Set(names.AttrARN, firewall.FirewallArn)
 	d.Set("availability_zone_change_protection", firewall.AvailabilityZoneChangeProtection)
 	d.Set("availability_zone_mapping", flattenAvailabilityZoneMapping(firewall.AvailabilityZoneMappings))
+	d.Set("context_store_id", firewall.ContextStoreId)
+	d.Set("context_store_owner_account_id", firewall.ContextStoreOwnerAccountId)
 	d.Set("delete_protection", firewall.DeleteProtection)
 	d.Set(names.AttrDescription, firewall.Description)
 	d.Set("enabled_analysis_types", firewall.EnabledAnalysisTypes)
@@ -775,8 +801,22 @@ func flattenFirewallStatus(apiObject *awstypes.FirewallStatus) []any {
 	}
 
 	tfMap := map[string]any{
+		"context_store_sync_state":               flattenContextStoreSyncState(apiObject.ContextStoreSyncState),
 		"sync_states":                            flattenSyncStates(apiObject.SyncStates),
 		"transit_gateway_attachment_sync_states": flattenTransitGatewayAttachmentSyncState(apiObject.TransitGatewayAttachmentSyncState),
+	}
+
+	return []any{tfMap}
+}
+
+func flattenContextStoreSyncState(apiObject *awstypes.ContextStoreSyncState) []any {
+	if apiObject == nil {
+		return nil
+	}
+
+	tfMap := map[string]any{
+		names.AttrStatusMessage: aws.ToString(apiObject.StatusMessage),
+		"sync_status":           apiObject.SyncStatus,
 	}
 
 	return []any{tfMap}

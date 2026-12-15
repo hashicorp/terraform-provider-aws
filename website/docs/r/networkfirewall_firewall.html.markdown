@@ -185,7 +185,12 @@ The `subnet_mapping` block supports the following arguments:
 This resource exports the following attributes in addition to the arguments above:
 
 * `arn` - ARN that identifies the firewall.
+* `context_store_id` - ID of the Network Manager [context store](https://docs.aws.amazon.com/network-manager/latest/tgwnm/context-stores.html) that the firewall reads resource context from. Set after Network Firewall discovers the context store associated with the firewall's transit gateway, for example with `aws_networkmanager_context_store_association`. The store owner account needs the `NetworkFirewallContextStoreReadOnly` IAM role (see [Setting up context-aware rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/context-aware-rules-setup.html)).
+* `context_store_owner_account_id` - AWS account ID that owns the context store.
 * `firewall_status` - Nested list of information about the current status of the firewall.
+    * `context_store_sync_state` - Status of the firewall's sync with its context store. May be empty even when the firewall has discovered a context store.
+        * `status_message` - Message providing additional information about the sync status.
+        * `sync_status` - Sync status. Valid values: `SYNCING`, `PARTIALLY_RESOLVED`, `FULLY_RESOLVED`, `SYNC_FAILED`, `UNRESOLVED`. See [Context store sync state](https://docs.aws.amazon.com/network-firewall/latest/developerguide/troubleshooting-context-aware-rules.html#troubleshoot-context-sync-state).
     * `sync_states` - Set of subnets configured for use by the firewall.
         * `attachment` - Nested list describing the attachment status of the firewall's association with a single VPC subnet.
             * `endpoint_id` - Identifier of the firewall endpoint that AWS Network Firewall has instantiated in the subnet. You use this to identify the firewall endpoint in the VPC route tables, when you redirect the VPC traffic through the endpoint.

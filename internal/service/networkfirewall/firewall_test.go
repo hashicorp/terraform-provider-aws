@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -17,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
+	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfnetworkfirewall "github.com/hashicorp/terraform-provider-aws/internal/service/networkfirewall"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -466,6 +468,9 @@ func TestAccNetworkFirewallFirewall_transitGatewayAttachment_basic(t *testing.T)
 				Config: testAccFirewallConfig_transitGatewayAttachment(rName, false, 0, 1),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckFirewallExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "context_store_id", ""),
+					resource.TestCheckResourceAttr(resourceName, "context_store_owner_account_id", ""),
+					resource.TestCheckResourceAttr(resourceName, "firewall_status.0.context_store_sync_state.#", "0"),
 					resource.TestCheckTypeSetElemAttrPair(resourceName, names.AttrTransitGatewayID, transitGatewayResourceName, names.AttrID),
 				),
 			},
@@ -473,6 +478,55 @@ func TestAccNetworkFirewallFirewall_transitGatewayAttachment_basic(t *testing.T)
 				ResourceName:      resourceName,
 				ImportState:       true,
 				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// Serialized: the IAM role that Network Firewall uses to read the context store has a fixed, account-wide name.
+func TestAccNetworkFirewallFirewall_contextStoreSerial(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]func(t *testing.T){
+		"resource":   testAccFirewall_transitGatewayAttachment_contextStore,
+		"dataSource": testAccFirewallDataSource_transitGatewayAttachment_contextStore,
+	}
+
+	acctest.RunSerialTests1Level(t, testCases, 0)
+}
+
+func testAccFirewall_transitGatewayAttachment_contextStore(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_networkfirewall_firewall.test"
+	contextStoreResourceName := "aws_networkmanager_context_store.test"
+
+	acctest.Test(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccPreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.NetworkFirewallServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckFirewallDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccFirewallConfig_transitGatewayAttachmentContextStore(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckFirewallExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttrPair(resourceName, "context_store_id", contextStoreResourceName, names.AttrID),
+					acctest.CheckResourceAttrAccountID(ctx, resourceName, "context_store_owner_account_id"),
+					testAccCheckFirewallContextStoreSyncState(resourceName),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+				// The sync state can change, appear or disappear between apply and import.
+				ImportStateVerifyIgnore: []string{
+					"firewall_status.0.context_store_sync_state",
+				},
 			},
 		},
 	})
@@ -904,4 +958,102 @@ resource "aws_networkfirewall_firewall" "test" {
   }
 }
 `, rName, changeProtection, availabilityZoneStartIndex, availabilityZoneEndIndex))
+}
+
+// testAccCheckFirewallContextStoreSyncState checks the context store sync state only when the service returns one:
+// a healthy firewall might not report a sync state.
+func testAccCheckFirewallContextStoreSyncState(n string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		rs, ok := s.RootModule().Resources[n]
+		if !ok {
+			return fmt.Errorf("Not found: %s", n)
+		}
+
+		attrs := rs.Primary.Attributes
+		switch count := attrs["firewall_status.0.context_store_sync_state.#"]; count {
+		case "", "0":
+			return nil
+		case "1":
+		default:
+			return fmt.Errorf("%s: expected at most 1 context_store_sync_state, got %s", n, count)
+		}
+
+		syncStatus := attrs["firewall_status.0.context_store_sync_state.0.sync_status"]
+		if !slices.Contains(enum.Values[awstypes.ContextStoreSyncStatus](), syncStatus) {
+			return fmt.Errorf("%s: unexpected context_store_sync_state.0.sync_status %q", n, syncStatus)
+		}
+
+		return nil
+	}
+}
+
+func testAccFirewallConfig_transitGatewayAttachmentContextStore(rName string) string {
+	return acctest.ConfigCompose(testAccFirewallConfig_baseTGW(rName), fmt.Sprintf(`
+resource "aws_networkmanager_global_network" "test" {
+  tags = {
+    Name = %[1]q
+  }
+}
+
+resource "aws_networkmanager_transit_gateway_registration" "test" {
+  global_network_id   = aws_networkmanager_global_network.test.id
+  transit_gateway_arn = aws_ec2_transit_gateway.test.arn
+}
+
+resource "aws_networkmanager_context_store" "test" {
+  global_network_id = aws_networkmanager_global_network.test.id
+}
+
+resource "aws_networkmanager_context_store_association" "test" {
+  context_store_id    = aws_networkmanager_context_store.test.id
+  transit_gateway_arn = aws_networkmanager_transit_gateway_registration.test.transit_gateway_arn
+}
+
+# Network Firewall reads the context store through a role with this fixed name.
+resource "aws_iam_role" "test" {
+  name = "NetworkFirewallContextStoreReadOnly"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "network-firewall.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "test" {
+  role = aws_iam_role.test.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "networkmanager:GetContextStoreAssociation",
+        "networkmanager:GetContextVersion",
+        "networkmanager:ListContexts",
+        "networkmanager:ListContextChanges",
+      ]
+      Resource = "*"
+    }]
+  })
+}
+
+resource "aws_networkfirewall_firewall" "test" {
+  name                = %[1]q
+  firewall_policy_arn = aws_networkfirewall_firewall_policy.test.arn
+  transit_gateway_id  = aws_ec2_transit_gateway.test.id
+
+  availability_zone_mapping {
+    availability_zone_id = data.aws_availability_zones.available.zone_ids[0]
+  }
+
+  depends_on = [
+    aws_iam_role_policy.test,
+    aws_networkmanager_context_store_association.test,
+  ]
+}
+`, rName))
 }
