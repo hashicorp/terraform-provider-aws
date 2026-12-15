@@ -324,7 +324,12 @@ func (r *transitGatewayNetworkFunctionAttachmentResource) Delete(ctx context.Con
 			return
 		}
 
-		if findErr == nil && attachment.State == awstypes.TransitGatewayAttachmentStateDeleting {
+		if findErr != nil {
+			response.Diagnostics.AddError(fmt.Sprintf("reading EC2 Transit Gateway Network Function Attachment (%s)", id), findErr.Error())
+			return
+		}
+
+		if attachment.State == awstypes.TransitGatewayAttachmentStateDeleting {
 			err = nil
 		}
 	}
