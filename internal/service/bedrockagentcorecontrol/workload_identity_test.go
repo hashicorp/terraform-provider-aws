@@ -23,7 +23,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccBedrockAgentCoreWorkloadIdentity_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlWorkloadIdentity_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var w bedrockagentcorecontrol.GetWorkloadIdentityOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -65,7 +65,7 @@ func TestAccBedrockAgentCoreWorkloadIdentity_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreWorkloadIdentity_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlWorkloadIdentity_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var w bedrockagentcorecontrol.GetWorkloadIdentityOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -101,7 +101,7 @@ func TestAccBedrockAgentCoreWorkloadIdentity_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreWorkloadIdentity_update(t *testing.T) {
+func TestAccBedrockAgentCoreControlWorkloadIdentity_update(t *testing.T) {
 	ctx := acctest.Context(t)
 	var w bedrockagentcorecontrol.GetWorkloadIdentityOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)

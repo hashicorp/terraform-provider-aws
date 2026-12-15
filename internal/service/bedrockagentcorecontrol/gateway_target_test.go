@@ -373,7 +373,7 @@ func TestBedrockAgentCoreGatewayTargetPrivateEndpointAutoFlexFlatten(t *testing.
 	}
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -450,7 +450,7 @@ func TestAccBedrockAgentCoreGatewayTarget_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -488,7 +488,7 @@ func TestAccBedrockAgentCoreGatewayTarget_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_targetConfiguration(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_targetConfiguration(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget, gatewayTargetPrev bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -621,7 +621,7 @@ func TestAccBedrockAgentCoreGatewayTarget_targetConfiguration(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationMCPServer(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_targetConfigurationMCPServer(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -673,7 +673,7 @@ func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationMCPServer(t *testin
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationMCPServerListingMode(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_targetConfigurationMCPServerListingMode(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -719,7 +719,7 @@ func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationMCPServerListingMod
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationMCPServerToolSchema(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_targetConfigurationMCPServerToolSchema(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -756,7 +756,7 @@ func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationMCPServerToolSchema
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationAPIGateway(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_targetConfigurationAPIGateway(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -852,7 +852,7 @@ func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationAPIGateway(t *testi
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationHTTPServer(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_targetConfigurationHTTPServer(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -895,7 +895,7 @@ func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationHTTPServer(t *testi
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_credentialProvider(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_credentialProvider(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget, gatewayTargetPrev bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1008,7 +1008,7 @@ func TestAccBedrockAgentCoreGatewayTarget_credentialProvider(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_credentialProvider_invalid(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_credentialProvider_invalid(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
@@ -1034,7 +1034,7 @@ func TestAccBedrockAgentCoreGatewayTarget_credentialProvider_invalid(t *testing.
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_credentialProviderGatewayIAMRoleSigV4(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_credentialProviderGatewayIAMRoleSigV4(t *testing.T) {
 	// https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-MCPservers.html#gateway-target-MCPservers-considerations.
 	acctest.Skip(t, "Requires a running MCP server hosted behind an AWS service that natively supports IAM authentication")
 	ctx := acctest.Context(t)
@@ -1089,7 +1089,7 @@ func TestAccBedrockAgentCoreGatewayTarget_credentialProviderGatewayIAMRoleSigV4(
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_callerIAMCredentials(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_callerIAMCredentials(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1132,7 +1132,7 @@ func TestAccBedrockAgentCoreGatewayTarget_callerIAMCredentials(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_jwtPassthrough(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_jwtPassthrough(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1173,7 +1173,7 @@ func TestAccBedrockAgentCoreGatewayTarget_jwtPassthrough(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_metadataConfiguration(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_metadataConfiguration(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1244,7 +1244,7 @@ func TestAccBedrockAgentCoreGatewayTarget_metadataConfiguration(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_metadataConfiguration_policySessionHeader(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_metadataConfiguration_policySessionHeader(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1316,7 +1316,7 @@ func TestAccBedrockAgentCoreGatewayTarget_metadataConfiguration_policySessionHea
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_metadataConfiguration_invalidHeaders(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_metadataConfiguration_invalidHeaders(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
@@ -1362,7 +1362,7 @@ func TestAccBedrockAgentCoreGatewayTarget_metadataConfiguration_invalidHeaders(t
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_privateEndpointManagedVPC(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_privateEndpointManagedVPC(t *testing.T) {
 	acctest.Skip(t, "Requires a running MCP server in a VPC")
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
@@ -1400,7 +1400,7 @@ func TestAccBedrockAgentCoreGatewayTarget_privateEndpointManagedVPC(t *testing.T
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_privateEndpointSelfManagedLattice(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_privateEndpointSelfManagedLattice(t *testing.T) {
 	acctest.Skip(t, "Requires a running MCP server in a VPC")
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
@@ -1429,7 +1429,7 @@ func TestAccBedrockAgentCoreGatewayTarget_privateEndpointSelfManagedLattice(t *t
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_privateEndpointWithRoutingDomain(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_privateEndpointWithRoutingDomain(t *testing.T) {
 	acctest.Skip(t, "Requires a running MCP server in a VPC")
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
@@ -1460,7 +1460,7 @@ func TestAccBedrockAgentCoreGatewayTarget_privateEndpointWithRoutingDomain(t *te
 // mcp_tool_schema/resource_priority validators reject out-of-range priorities, an
 // empty inline payload, and an s3 source without a uri at plan time. These
 // previously passed validation and failed mid-apply with raw API ValidationExceptions.
-func TestAccBedrockAgentCoreGatewayTarget_mcpToolSchemaValidation(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_mcpToolSchemaValidation(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
@@ -1493,7 +1493,7 @@ func TestAccBedrockAgentCoreGatewayTarget_mcpToolSchemaValidation(t *testing.T) 
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationConnectorWebSearch(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_targetConfigurationConnectorWebSearch(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1561,7 +1561,7 @@ func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationConnectorWebSearch(
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationConnectorBedrockKnowledgeBases(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_targetConfigurationConnectorBedrockKnowledgeBases(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1702,7 +1702,7 @@ func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationConnectorBedrockKno
 // requires at least one provider, both at plan time. Previously setting multiple mcp
 // members silently dropped all but the first (perpetual diff) and an empty
 // credential_provider_configuration {} only failed at apply.
-func TestAccBedrockAgentCoreGatewayTarget_mcpAndCredentialValidation(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_mcpAndCredentialValidation(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
@@ -1735,7 +1735,7 @@ func TestAccBedrockAgentCoreGatewayTarget_mcpAndCredentialValidation(t *testing.
 // removing the optional description on update converges to an empty plan.
 // description is plain Optional (not Computed), so the set->unset transition
 // must leave no perpetual diff or "inconsistent result after apply".
-func TestAccBedrockAgentCoreGatewayTarget_descriptionClearing(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_descriptionClearing(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1781,7 +1781,7 @@ func TestAccBedrockAgentCoreGatewayTarget_descriptionClearing(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationHTTPPassthrough(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_targetConfigurationHTTPPassthrough(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1915,7 +1915,7 @@ func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationHTTPPassthrough(t *
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationHTTPAgentCoreRuntimeBasic(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_targetConfigurationHTTPAgentCoreRuntimeBasic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -2002,7 +2002,7 @@ func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationHTTPAgentCoreRuntim
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationHTTPAgentCoreRuntimeSchema(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_targetConfigurationHTTPAgentCoreRuntimeSchema(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -2103,7 +2103,7 @@ func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationHTTPAgentCoreRuntim
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationInferenceConnector(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_targetConfigurationInferenceConnector(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -2192,7 +2192,7 @@ func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationInferenceConnector(
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationInferenceProviderBasic(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_targetConfigurationInferenceProviderBasic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -2281,7 +2281,7 @@ func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationInferenceProviderBa
 	})
 }
 
-func TestAccBedrockAgentCoreGatewayTarget_targetConfigurationInferenceProviderAll(t *testing.T) {
+func TestAccBedrockAgentCoreControlGatewayTarget_targetConfigurationInferenceProviderAll(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gatewayTarget bedrockagentcorecontrol.GetGatewayTargetOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)

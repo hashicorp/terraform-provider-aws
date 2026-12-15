@@ -47,7 +47,7 @@ func checkHarnessARNAlternateRegion(name string) knownvalue.Check {
 	return tfknownvalue.RegionalARNAlternateRegionRegexp("bedrock-agentcore", regexache.MustCompile(`harness/`+name+`-[a-zA-Z0-9]{10}`))
 }
 
-func TestAccBedrockAgentCoreHarness_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -186,7 +186,7 @@ func TestAccBedrockAgentCoreHarness_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -225,7 +225,7 @@ func TestAccBedrockAgentCoreHarness_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_update_systemPrompt(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_update_systemPrompt(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -286,7 +286,7 @@ func TestAccBedrockAgentCoreHarness_update_systemPrompt(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_update_allowedTools(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_update_allowedTools(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -336,7 +336,7 @@ func TestAccBedrockAgentCoreHarness_update_allowedTools(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_update_limits(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_update_limits(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -386,7 +386,7 @@ func TestAccBedrockAgentCoreHarness_update_limits(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_model(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_model(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -706,7 +706,7 @@ func TestAccBedrockAgentCoreHarness_model(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_skill(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_skill(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -854,7 +854,7 @@ func TestAccBedrockAgentCoreHarness_skill(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_truncation_slidingWindow(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_truncation_slidingWindow(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -904,7 +904,7 @@ func TestAccBedrockAgentCoreHarness_truncation_slidingWindow(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_truncation_summarization(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_truncation_summarization(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -943,7 +943,7 @@ func TestAccBedrockAgentCoreHarness_truncation_summarization(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_tools_inlineFunction(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_tools_inlineFunction(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -982,7 +982,7 @@ func TestAccBedrockAgentCoreHarness_tools_inlineFunction(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_environmentVariables(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_environmentVariables(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -1050,7 +1050,7 @@ func TestAccBedrockAgentCoreHarness_environmentVariables(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Memory_agentCoreMemoryConfiguration_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Memory_agentCoreMemoryConfiguration_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -1117,7 +1117,7 @@ func TestAccBedrockAgentCoreHarness_Memory_agentCoreMemoryConfiguration_basic(t 
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Memory_agentCoreMemoryConfiguration_options(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Memory_agentCoreMemoryConfiguration_options(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -1206,7 +1206,7 @@ func TestAccBedrockAgentCoreHarness_Memory_agentCoreMemoryConfiguration_options(
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Memory_agentCoreMemoryConfiguration_addRetrievalConfig(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Memory_agentCoreMemoryConfiguration_addRetrievalConfig(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -1276,7 +1276,7 @@ func TestAccBedrockAgentCoreHarness_Memory_agentCoreMemoryConfiguration_addRetri
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Memory_agentCoreMemoryConfiguration_removeRetrievalConfig(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Memory_agentCoreMemoryConfiguration_removeRetrievalConfig(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -1339,7 +1339,7 @@ func TestAccBedrockAgentCoreHarness_Memory_agentCoreMemoryConfiguration_removeRe
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Memory_managedMemoryConfiguration_empty(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Memory_managedMemoryConfiguration_empty(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -1410,7 +1410,7 @@ func TestAccBedrockAgentCoreHarness_Memory_managedMemoryConfiguration_empty(t *t
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Memory_managedMemoryConfiguration_update(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Memory_managedMemoryConfiguration_update(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -1481,7 +1481,7 @@ func TestAccBedrockAgentCoreHarness_Memory_managedMemoryConfiguration_update(t *
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Memory_managedMemoryConfiguration_encryptionKey(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Memory_managedMemoryConfiguration_encryptionKey(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -1532,7 +1532,7 @@ func TestAccBedrockAgentCoreHarness_Memory_managedMemoryConfiguration_encryption
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Memory_disabled(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Memory_disabled(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -1587,7 +1587,7 @@ func TestAccBedrockAgentCoreHarness_Memory_disabled(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Memory_changeType(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Memory_changeType(t *testing.T) {
 	t.Parallel()
 
 	testcases := []struct {
@@ -1660,7 +1660,7 @@ func TestAccBedrockAgentCoreHarness_Memory_changeType(t *testing.T) {
 	}
 }
 
-func TestAccBedrockAgentCoreHarness_environmentArtifact(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_environmentArtifact(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -1710,7 +1710,7 @@ func TestAccBedrockAgentCoreHarness_environmentArtifact(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_authorizerConfiguration(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_authorizerConfiguration(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -1760,7 +1760,7 @@ func TestAccBedrockAgentCoreHarness_authorizerConfiguration(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Environment_Network_VPC(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Environment_Network_VPC(t *testing.T) {
 	t.Skip("Tests with VPC network mode are failing due to a lingering ENI issue.")
 
 	ctx := acctest.Context(t)
@@ -1829,7 +1829,7 @@ func TestAccBedrockAgentCoreHarness_Environment_Network_VPC(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Environment_Network_Public(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Environment_Network_Public(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -1890,7 +1890,7 @@ func TestAccBedrockAgentCoreHarness_Environment_Network_Public(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Environment_lifecycleConfiguration(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Environment_lifecycleConfiguration(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -1956,7 +1956,7 @@ func TestAccBedrockAgentCoreHarness_Environment_lifecycleConfiguration(t *testin
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_sessionStorage(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Environment_FilesystemConfiguration_sessionStorage(t *testing.T) {
 	t.Skip("Tests with VPC network mode are failing due to a lingering ENI issue.")
 
 	ctx := acctest.Context(t)
@@ -2034,7 +2034,7 @@ func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_sessionS
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Environment_addEnvironment(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Environment_addEnvironment(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -2155,7 +2155,7 @@ func TestAccBedrockAgentCoreHarness_Environment_addEnvironment(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Environment_removeEnvironment(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Environment_removeEnvironment(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
 	rName := randomWithPrefixAndUnderscore(t)
@@ -2276,7 +2276,7 @@ func TestAccBedrockAgentCoreHarness_Environment_removeEnvironment(t *testing.T) 
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_s3FilesAccessPoint(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Environment_FilesystemConfiguration_s3FilesAccessPoint(t *testing.T) {
 	t.Skip("Tests with VPC network mode are failing due to a lingering ENI issue.")
 
 	ctx := acctest.Context(t)
@@ -2332,7 +2332,7 @@ func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_s3FilesA
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_efsAccessPoint(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Environment_FilesystemConfiguration_efsAccessPoint(t *testing.T) {
 	t.Skip("Tests with VPC network mode are failing due to a lingering ENI issue.")
 
 	ctx := acctest.Context(t)
@@ -2388,7 +2388,7 @@ func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_efsAcces
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_multiple(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Environment_FilesystemConfiguration_multiple(t *testing.T) {
 	t.Skip("Tests with VPC network mode are failing due to a lingering ENI issue.")
 
 	ctx := acctest.Context(t)
@@ -2456,7 +2456,7 @@ func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_multiple
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_addFilesystem(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Environment_FilesystemConfiguration_addFilesystem(t *testing.T) {
 	t.Skip("Tests with VPC network mode are failing due to a lingering ENI issue.")
 
 	ctx := acctest.Context(t)
@@ -2524,7 +2524,7 @@ func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_addFiles
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_removeFilesystem(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Environment_FilesystemConfiguration_removeFilesystem(t *testing.T) {
 	t.Skip("Tests with VPC network mode are failing due to a lingering ENI issue.")
 
 	ctx := acctest.Context(t)
@@ -2592,7 +2592,7 @@ func TestAccBedrockAgentCoreHarness_Environment_FilesystemConfiguration_removeFi
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Environment_Network_updatePublicToVPC(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Environment_Network_updatePublicToVPC(t *testing.T) {
 	t.Skip("Tests with VPC network mode are failing due to a lingering ENI issue.")
 
 	ctx := acctest.Context(t)
@@ -2704,7 +2704,7 @@ func TestAccBedrockAgentCoreHarness_Environment_Network_updatePublicToVPC(t *tes
 	})
 }
 
-func TestAccBedrockAgentCoreHarness_Environment_Network_updateVPCToPublic(t *testing.T) {
+func TestAccBedrockAgentCoreControlHarness_Environment_Network_updateVPCToPublic(t *testing.T) {
 	t.Skip("Tests with VPC network mode are failing due to a lingering ENI issue.")
 
 	ctx := acctest.Context(t)

@@ -2033,7 +2033,7 @@ func TestMemoryStrategyResourceModelFlatten(t *testing.T) {
 	}
 }
 
-func TestAccBedrockAgentCoreMemoryStrategy_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemoryStrategy_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.MemoryStrategy
 	rName := randomWithPrefixAndUnderscore(t)
@@ -2093,7 +2093,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreMemoryStrategy_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemoryStrategy_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.MemoryStrategy
 	rName := randomWithPrefixAndUnderscore(t)
@@ -2132,7 +2132,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreMemoryStrategy_multipleStrategies(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemoryStrategy_multipleStrategies(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m1, m2 awstypes.MemoryStrategy
 	rName := randomWithPrefixAndUnderscore(t)
@@ -2174,7 +2174,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_multipleStrategies(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreMemoryStrategy_namespacesToNamespaceTemplates(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemoryStrategy_namespacesToNamespaceTemplates(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.MemoryStrategy
 	rName := randomWithPrefixAndUnderscore(t)
@@ -2253,7 +2253,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_namespacesToNamespaceTemplates(t *tes
 	})
 }
 
-func TestAccBedrockAgentCoreMemoryStrategy_namespaceTemplatesToNamespaces(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemoryStrategy_namespaceTemplatesToNamespaces(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.MemoryStrategy
 	rName := randomWithPrefixAndUnderscore(t)
@@ -2332,7 +2332,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_namespaceTemplatesToNamespaces(t *tes
 	})
 }
 
-func TestAccBedrockAgentCoreMemoryStrategy_standard(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemoryStrategy_standard(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.MemoryStrategy
 	rName := randomWithPrefixAndUnderscore(t)
@@ -2514,7 +2514,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_standard(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreMemoryStrategy_custom(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemoryStrategy_custom(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.MemoryStrategy
 	rName := randomWithPrefixAndUnderscore(t)
@@ -2679,7 +2679,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_custom(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreMemoryStrategy_episodicBuiltin(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemoryStrategy_episodicBuiltin(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.MemoryStrategy
 	rName := randomWithPrefixAndUnderscore(t)
@@ -2773,7 +2773,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_episodicBuiltin(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreMemoryStrategy_episodicBuiltinReflectionConfiguration(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemoryStrategy_episodicBuiltinReflectionConfiguration(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.MemoryStrategy
 	rName := randomWithPrefixAndUnderscore(t)
@@ -2879,7 +2879,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_episodicBuiltinReflectionConfiguratio
 	})
 }
 
-func TestAccBedrockAgentCoreMemoryStrategy_episodicOverride(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemoryStrategy_episodicOverride(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.MemoryStrategy
 	rName := randomWithPrefixAndUnderscore(t)
@@ -3006,7 +3006,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_episodicOverride(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreMemoryStrategy_selfManaged(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemoryStrategy_selfManaged(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.MemoryStrategy
 	rName := randomWithPrefixAndUnderscore(t)
@@ -3127,7 +3127,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_selfManaged(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreMemoryStrategy_selfManagedTriggerConditions(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemoryStrategy_selfManagedTriggerConditions(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.MemoryStrategy
 	rName := randomWithPrefixAndUnderscore(t)
@@ -3231,7 +3231,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_selfManagedTriggerConditions(t *testi
 	})
 }
 
-func TestAccBedrockAgentCoreMemoryStrategy_summarizationMemoryRecordSchemaBasic(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemoryStrategy_summarizationMemoryRecordSchemaBasic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.MemoryStrategy
 	rName := randomWithPrefixAndUnderscore(t)
@@ -3341,7 +3341,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_summarizationMemoryRecordSchemaBasic(
 	})
 }
 
-func TestAccBedrockAgentCoreMemoryStrategy_semanticMemoryRecordSchema(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemoryStrategy_semanticMemoryRecordSchema(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.MemoryStrategy
 	rName := randomWithPrefixAndUnderscore(t)
@@ -3487,7 +3487,7 @@ func TestAccBedrockAgentCoreMemoryStrategy_semanticMemoryRecordSchema(t *testing
 	})
 }
 
-func TestAccBedrockAgentCoreMemoryStrategy_userPreferenceMemoryRecordSchema(t *testing.T) {
+func TestAccBedrockAgentCoreControlMemoryStrategy_userPreferenceMemoryRecordSchema(t *testing.T) {
 	ctx := acctest.Context(t)
 	var m awstypes.MemoryStrategy
 	rName := randomWithPrefixAndUnderscore(t)
