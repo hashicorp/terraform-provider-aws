@@ -178,7 +178,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/lightsail v1.74.0
 	github.com/aws/aws-sdk-go-v2/service/location v1.62.0
 	github.com/aws/aws-sdk-go-v2/service/m2 v1.37.0
-	github.com/aws/aws-sdk-go-v2/service/macie2 v1.61.0
+	github.com/aws/aws-sdk-go-v2/service/macie2 v1.62.0
 	github.com/aws/aws-sdk-go-v2/service/mailmanager v1.28.0
 	github.com/aws/aws-sdk-go-v2/service/mediaconnect v1.65.0
 	github.com/aws/aws-sdk-go-v2/service/mediaconvert v1.110.0
