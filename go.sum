@@ -239,8 +239,8 @@ github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.0 h1:xZZKX8zkdOhvUTJbJZygO+/
 github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.0/go.mod h1:4OrI1gWXkKW43iRHCK/iXIu4IppN9NqfWI4mCvUKGN8=
 github.com/aws/aws-sdk-go-v2/service/ec2 v1.355.0 h1:8nrubS/S9hWn4HIHVAWFNbnk1jabQ0rc/kaQ4MVbfD8=
 github.com/aws/aws-sdk-go-v2/service/ec2 v1.355.0/go.mod h1:1ZXWJt6IOSQqgSBFWPYRW1+3+zawhCgdFiTkKGwJj2Y=
-github.com/aws/aws-sdk-go-v2/service/ecr v1.71.0 h1:Up/2+AmSGFV0EL41E1pGm//U//6+f62nWMZnKZRaIrA=
-github.com/aws/aws-sdk-go-v2/service/ecr v1.71.0/go.mod h1:9bAXbM222Usx1Dtjbx2Zht4UB9SwH11vPt1sK5ZJ14w=
+github.com/aws/aws-sdk-go-v2/service/ecr v1.72.0 h1:D5f+brZrAm9CLoaFlVWgD0Puv5w4YWLC5pFeyWPxTAY=
+github.com/aws/aws-sdk-go-v2/service/ecr v1.72.0/go.mod h1:8A074gs1S0SBk0aUWdR5BdvFleEa2ZeT7oM4vOhj4XA=
 github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.49.0 h1:52ne6Tq576/ZNW/rCjqmeKqjo48//ygH+Doh1rpu+fE=
 github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.49.0/go.mod h1:9SMjoMpO8u4maauEQWGdB1IDRUMaricl3Q+Liqp67Co=
 github.com/aws/aws-sdk-go-v2/service/ecs v1.107.0 h1:osB1oD6zOAo6LwAqii+gSYSp6INENf8zcIzes/kS7xU=
