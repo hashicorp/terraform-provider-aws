@@ -320,6 +320,14 @@ func sweepHumanTaskUIs(ctx context.Context, client *conns.AWSClient) ([]sweep.Sw
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 
+		// The SageMaker API returns a ThrottlingException in unsupported regions
+		if tfawserr.ErrCodeEquals(err, "ThrottlingException") {
+			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+				"skip_reason": "Unsupported region",
+				"error":       err.Error(),
+			})
+			return sweepResources, nil
+		}
 		if err != nil {
 			return nil, err
 		}
