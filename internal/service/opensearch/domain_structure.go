@@ -113,6 +113,46 @@ func expandAIMLOptionsInput(tfMap map[string]any) *awstypes.AIMLOptionsInput {
 	return apiObject
 }
 
+func expandAIMLOptionsInputForUpdate(oldTFMap, newTFMap map[string]any) *awstypes.AIMLOptionsInput {
+	apiObject := expandAIMLOptionsInput(newTFMap)
+	if apiObject == nil {
+		return nil
+	}
+
+	// Omit unchanged S3VectorsEngine values. The API rejects false on non-optimized
+	// instances, while omitting the field preserves the current setting.
+	if apiObject.S3VectorsEngine != nil && aws.ToBool(apiObject.S3VectorsEngine.Enabled) == s3VectorsEngineEnabled(oldTFMap) {
+		apiObject.S3VectorsEngine = nil
+	}
+
+	if apiObject.NaturalLanguageQueryGenerationOptions == nil &&
+		apiObject.S3VectorsEngine == nil &&
+		apiObject.ServerlessVectorAcceleration == nil {
+		return nil
+	}
+
+	return apiObject
+}
+
+func s3VectorsEngineEnabled(tfMap map[string]any) bool {
+	if tfMap == nil {
+		return false
+	}
+
+	blocks, ok := tfMap["s3_vectors_engine"].([]any)
+	if !ok || len(blocks) == 0 || blocks[0] == nil {
+		return false
+	}
+
+	block, ok := blocks[0].(map[string]any)
+	if !ok {
+		return false
+	}
+
+	enabled, ok := block[names.AttrEnabled].(bool)
+	return ok && enabled
+}
+
 func expandNaturalLanguageQueryGenerationOptionsInput(tfMap map[string]any) *awstypes.NaturalLanguageQueryGenerationOptionsInput {
 	if tfMap == nil {
 		return nil

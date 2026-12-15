@@ -1261,9 +1261,15 @@ func resourceDomainUpdate(ctx context.Context, d *schema.ResourceData, meta any)
 		}
 
 		if d.HasChange("aiml_options") {
-			if v, ok := d.GetOk("aiml_options"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
-				input.AIMLOptions = expandAIMLOptionsInput(v.([]any)[0].(map[string]any))
+			oldRaw, newRaw := d.GetChange("aiml_options")
+			var oldMap, newMap map[string]any
+			if v, ok := oldRaw.([]any); ok && len(v) > 0 && v[0] != nil {
+				oldMap = v[0].(map[string]any)
 			}
+			if v, ok := newRaw.([]any); ok && len(v) > 0 && v[0] != nil {
+				newMap = v[0].(map[string]any)
+			}
+			input.AIMLOptions = expandAIMLOptionsInputForUpdate(oldMap, newMap)
 		}
 
 		if d.HasChange("auto_tune_options") {
