@@ -214,7 +214,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.27.0
 	github.com/aws/aws-sdk-go-v2/service/pcs v1.38.0
 	github.com/aws/aws-sdk-go-v2/service/pinpoint v1.50.0
-	github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.43.0
+	github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.44.0
 	github.com/aws/aws-sdk-go-v2/service/pipes v1.33.0
 	github.com/aws/aws-sdk-go-v2/service/polly v1.70.0
 	github.com/aws/aws-sdk-go-v2/service/pricing v1.52.0
