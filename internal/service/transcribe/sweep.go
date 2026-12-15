@@ -28,13 +28,7 @@ func RegisterSweepers() {
 
 	awsv2.Register("aws_transcribe_medical_vocabulary", sweepMedicalVocabularies, "aws_s3_bucket")
 
-	resource.AddTestSweepers("aws_transcribe_vocabulary", &resource.Sweeper{
-		Name: "aws_transcribe_vocabulary",
-		F:    sweepVocabularies,
-		Dependencies: []string{
-			"aws_s3_bucket",
-		},
-	})
+	awsv2.Register("aws_transcribe_vocabulary", sweepVocabularies, "aws_s3_bucket")
 
 	resource.AddTestSweepers("aws_transcribe_vocabulary_filter", &resource.Sweeper{
 		Name: "aws_transcribe_vocabulary_filter",
@@ -115,58 +109,36 @@ func sweepMedicalVocabularies(ctx context.Context, client *conns.AWSClient) ([]s
 	return sweepResources, nil
 }
 
-func sweepVocabularies(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("getting client: %w", err)
-	}
-
+func sweepVocabularies(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.TranscribeClient(ctx)
-	sweepResources := make([]sweep.Sweepable, 0)
-	in := &transcribe.ListVocabulariesInput{}
+	var sweepResources []sweep.Sweepable
 
-	for {
-		out, err := conn.ListVocabularies(ctx, in)
+	pages := transcribe.NewListVocabulariesPaginator(conn, &transcribe.ListVocabulariesInput{})
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+
 		// The Transcribe API closes the connection without a response in unsupported regions
 		if errors.Is(err, io.EOF) {
 			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
 				"skip_reason": "No response",
 				"error":       err.Error(),
 			})
-			return nil
-		}
-
-		if awsv2.SkipSweepError(err) {
-			log.Printf("[WARN] Skipping Transcribe Vocabularies sweep for %s: %s", region, err)
-			return nil
+			return sweepResources, nil
 		}
 		if err != nil {
-			return fmt.Errorf("error retrieving Transcribe Vocabularies: %w", err)
+			return nil, err
 		}
 
-		for _, vocab := range out.Vocabularies {
-			name := aws.ToString(vocab.VocabularyName)
-			log.Printf("[INFO] Deleting Transcribe Vocabularies: %s", name)
-
+		for _, v := range page.Vocabularies {
 			r := ResourceVocabulary()
 			d := r.Data(nil)
-			d.SetId(name)
+			d.SetId(aws.ToString(v.VocabularyName))
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
-
-		if aws.ToString(out.NextToken) == "" {
-			break
-		}
-		in.NextToken = out.NextToken
 	}
 
-	if err := sweep.SweepOrchestrator(ctx, sweepResources); err != nil {
-		return fmt.Errorf("error sweeping Transcribe Vocabularies for %s: %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }
 
 func sweepVocabularyFilters(region string) error {
