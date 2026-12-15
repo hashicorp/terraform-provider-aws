@@ -170,7 +170,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/lambda v1.121.0
 	github.com/aws/aws-sdk-go-v2/service/lambdacore v1.16.0
 	github.com/aws/aws-sdk-go-v2/service/lambdamicrovms v1.15.0
-	github.com/aws/aws-sdk-go-v2/service/lambdaweb v1.3.0
+	github.com/aws/aws-sdk-go-v2/service/lambdaweb v1.4.0
 	github.com/aws/aws-sdk-go-v2/service/launchwizard v1.25.0
 	github.com/aws/aws-sdk-go-v2/service/lexmodelbuildingservice v1.45.0
 	github.com/aws/aws-sdk-go-v2/service/lexmodelsv2 v1.73.0
