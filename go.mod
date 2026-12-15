@@ -34,7 +34,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/applicationinsights v1.46.0
 	github.com/aws/aws-sdk-go-v2/service/applicationsignals v1.36.0
 	github.com/aws/aws-sdk-go-v2/service/appmesh v1.46.0
-	github.com/aws/aws-sdk-go-v2/service/apprunner v1.49.0
+	github.com/aws/aws-sdk-go-v2/service/apprunner v1.50.0
 	github.com/aws/aws-sdk-go-v2/service/appstream v1.77.0
 	github.com/aws/aws-sdk-go-v2/service/appsync v1.63.0
 	github.com/aws/aws-sdk-go-v2/service/arcregionswitch v1.24.0
