@@ -39,6 +39,7 @@ const associationPropagationTimeout = 2 * time.Minute
 // @ImportIDHandler("associationImportID")
 // @Testing(hasNoPreExistingResource=true, importStateIdFunc="testAccAssociationImportStateID", importStateIdAttribute="association_id")
 // @Testing(identityRegionOverrideTest=false)
+// @Testing(generator=false)
 // @Testing(requireEnvVarValue="DEVOPSAGENT_CONSTELLATION_AGENT_SPACE_ID")
 // @Testing(requireEnvVarValue="DEVOPSAGENT_CONSTELLATION_SERVICE_ID")
 // @Testing(requireEnvVarValue="DEVOPSAGENT_CONSTELLATION_TARGET_AGENT_SPACE_ARN")
