@@ -567,8 +567,8 @@ github.com/aws/aws-sdk-go-v2/service/ssmcontacts v1.43.0 h1:TS4MHMZZohGLlt/BeKze
 github.com/aws/aws-sdk-go-v2/service/ssmcontacts v1.43.0/go.mod h1:bxjNUoFNb/iumIGcY6solLe8L4t/38rDSmjeAjNhC3s=
 github.com/aws/aws-sdk-go-v2/service/ssmincidents v1.50.0 h1:8pkoKJQdOD0QrNsbwqDNQ1p9szyXnXDagRA4RBrl2g0=
 github.com/aws/aws-sdk-go-v2/service/ssmincidents v1.50.0/go.mod h1:Tvygfg9mANzZnszoU7A2ZsJlCtqTjQ/YxZdRgpVPj8o=
-github.com/aws/aws-sdk-go-v2/service/ssmquicksetup v1.18.0 h1:kC4dKOKm+HG9R+0w8L0c11f3E6uA28/g8ckdBOv8oxQ=
-github.com/aws/aws-sdk-go-v2/service/ssmquicksetup v1.18.0/go.mod h1:uwOs7KTtvrqgvfY09xj3eIdylKhNM6KH6lRlcjownxE=
+github.com/aws/aws-sdk-go-v2/service/ssmquicksetup v1.19.0 h1:93EjpmfBygiY347IeXimMlux1ooj+cxf+hf5xS7lryo=
+github.com/aws/aws-sdk-go-v2/service/ssmquicksetup v1.19.0/go.mod h1:90VF1HQahYrdjlUrQW5DvpJt/8C5UrfRVHC4/BCBO1I=
 github.com/aws/aws-sdk-go-v2/service/ssmsap v1.36.0 h1:951JEfZqxmOK2o2/PrOGfb4hK0Pki44WSgvx34d7+Mo=
 github.com/aws/aws-sdk-go-v2/service/ssmsap v1.36.0/go.mod h1:W+p6+oAtwL2Jkw7m+XppNK5uC6X1XsIprI53AWFD42I=
 github.com/aws/aws-sdk-go-v2/service/sso v1.41.0 h1:cAlsgaEuCDICSBkqGTaCqpdNEqFGCpoXGh9fN40lvlw=
