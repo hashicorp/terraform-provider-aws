@@ -601,8 +601,8 @@ github.com/aws/aws-sdk-go-v2/service/uxc v1.11.0 h1:gqvB2q9CyQLt2jocuMmnowoQ1ara
 github.com/aws/aws-sdk-go-v2/service/uxc v1.11.0/go.mod h1:y5mI5oM1WcyKtP8U6ZuJuqc9PjmYLRYqUTuDMfuQiU0=
 github.com/aws/aws-sdk-go-v2/service/verifiedpermissions v1.46.0 h1:DwWDxsBHHSW0qriYizw3oo90ixfT53RLDFW/wk11GVE=
 github.com/aws/aws-sdk-go-v2/service/verifiedpermissions v1.46.0/go.mod h1:DSPcdrFZPLJFXT7kp6lbKP4uNCOu6E5LPMXFFyN2PnE=
-github.com/aws/aws-sdk-go-v2/service/vpclattice v1.35.0 h1:QYi8wv37aWpWg1SAw4tmuiyBZbvW3IjFoPfqvY7olzo=
-github.com/aws/aws-sdk-go-v2/service/vpclattice v1.35.0/go.mod h1:yW2mZTCR17MUrh/imyoVeYodaf/M3g1cRfkwJWwv46g=
+github.com/aws/aws-sdk-go-v2/service/vpclattice v1.36.0 h1:QkgdPxdBcZ0lwZcx11laVSZytTviSffJw2HAEhoGWuQ=
+github.com/aws/aws-sdk-go-v2/service/vpclattice v1.36.0/go.mod h1:sdf9OlnYZDeKS6Iu/m8uBQnCtECPBxY4EK2hlfqkKjs=
 github.com/aws/aws-sdk-go-v2/service/waf v1.41.0 h1:7v9+NaCaph9OBXyp7B291mXcb1O/ilvRnHz6kFs/qGw=
 github.com/aws/aws-sdk-go-v2/service/waf v1.41.0/go.mod h1:WmZN8HxGopSB3RUKNiPgVe90LPPz72JVb15Z6e/CVgM=
 github.com/aws/aws-sdk-go-v2/service/wafregional v1.41.0 h1:lG9/amw9gJC8bSRSxCWqPeVsY0RAW7NFVUyMLre7mZU=
