@@ -75,7 +75,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/codecommit v1.46.0
 	github.com/aws/aws-sdk-go-v2/service/codeconnections v1.24.0
 	github.com/aws/aws-sdk-go-v2/service/codedeploy v1.49.0
-	github.com/aws/aws-sdk-go-v2/service/codeguruprofiler v1.39.0
+	github.com/aws/aws-sdk-go-v2/service/codeguruprofiler v1.40.0
 	github.com/aws/aws-sdk-go-v2/service/codegurureviewer v1.44.0
 	github.com/aws/aws-sdk-go-v2/service/codepipeline v1.58.0
 	github.com/aws/aws-sdk-go-v2/service/codestarconnections v1.45.0
