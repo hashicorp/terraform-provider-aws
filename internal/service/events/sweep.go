@@ -103,6 +103,7 @@ func sweepBuses(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable
 				tflog.Info(ctx, "Skipping resource", map[string]any{
 					names.AttrName: name,
 				})
+				continue
 			}
 
 			r := resourceBus()
