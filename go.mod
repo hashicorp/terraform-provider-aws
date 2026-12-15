@@ -148,7 +148,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/healthlake v1.56.0
 	github.com/aws/aws-sdk-go-v2/service/iam v1.72.0
 	github.com/aws/aws-sdk-go-v2/service/identitystore v1.52.0
-	github.com/aws/aws-sdk-go-v2/service/imagebuilder v1.71.0
+	github.com/aws/aws-sdk-go-v2/service/imagebuilder v1.72.0
 	github.com/aws/aws-sdk-go-v2/service/inspector v1.40.0
 	github.com/aws/aws-sdk-go-v2/service/inspector2 v1.66.0
 	github.com/aws/aws-sdk-go-v2/service/interconnect v1.10.0
