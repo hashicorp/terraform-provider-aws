@@ -7,6 +7,8 @@ package cloudfront
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"log"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -35,6 +37,8 @@ func resourceCachePolicy() *schema.Resource {
 		Importer: &schema.ResourceImporter{
 			StateContext: schema.ImportStatePassthroughContext,
 		},
+
+		CustomizeDiff: resourceCachePolicyCustomizeDiff,
 
 		SchemaFunc: func() map[string]*schema.Schema {
 			return map[string]*schema.Schema{
@@ -583,4 +587,76 @@ func flattenQueryStringNames(apiObject *awstypes.QueryStringNames) map[string]an
 // See https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazoncloudfront.html#amazoncloudfront-resources-for-iam-policies.
 func cachePolicyARN(ctx context.Context, c *conns.AWSClient, id string) string {
 	return c.GlobalARN(ctx, "cloudfront", "cache-policy/"+id)
+}
+
+// cachePolicyDiffer is the subset of *schema.ResourceDiff used by validateCachePolicyZeroTTLs.
+type cachePolicyDiffer interface {
+	Get(key string) any
+	GetOk(key string) (any, bool)
+	NewValueKnown(key string) bool
+}
+
+func resourceCachePolicyCustomizeDiff(_ context.Context, d *schema.ResourceDiff, _ any) error {
+	return validateCachePolicyZeroTTLs(d)
+}
+
+func validateCachePolicyZeroTTLs(d cachePolicyDiffer) error {
+	if !d.NewValueKnown("min_ttl") || !d.NewValueKnown("default_ttl") || !d.NewValueKnown("max_ttl") {
+		return nil
+	}
+
+	if d.Get("min_ttl").(int) != 0 || d.Get("default_ttl").(int) != 0 || d.Get("max_ttl").(int) != 0 {
+		return nil
+	}
+
+	v, ok := d.GetOk("parameters_in_cache_key_and_forwarded_to_origin")
+	if !ok {
+		return nil
+	}
+
+	tfList, ok := v.([]any)
+	if !ok || len(tfList) == 0 || tfList[0] == nil {
+		return nil
+	}
+
+	tfMap, ok := tfList[0].(map[string]any)
+	if !ok {
+		return nil
+	}
+
+	params := expandParametersInCacheKeyAndForwardedToOrigin(tfMap)
+
+	const (
+		paramsPrefix = "parameters_in_cache_key_and_forwarded_to_origin.0."
+		zeroTTLs     = "min_ttl, default_ttl, and max_ttl are all 0"
+	)
+	var errs []error
+
+	if key := paramsPrefix + "enable_accept_encoding_brotli"; d.NewValueKnown(key) && aws.ToBool(params.EnableAcceptEncodingBrotli) {
+		errs = append(errs, fmt.Errorf("%s cannot be true when %s", key, zeroTTLs))
+	}
+
+	if key := paramsPrefix + "enable_accept_encoding_gzip"; d.NewValueKnown(key) && aws.ToBool(params.EnableAcceptEncodingGzip) {
+		errs = append(errs, fmt.Errorf("%s cannot be true when %s", key, zeroTTLs))
+	}
+
+	if key := paramsPrefix + "cookies_config.0.cookie_behavior"; d.NewValueKnown(key) && params.CookiesConfig != nil {
+		if behavior := params.CookiesConfig.CookieBehavior; behavior != "" && behavior != awstypes.CachePolicyCookieBehaviorNone {
+			errs = append(errs, fmt.Errorf("%s must be %q when %s, got %q", key, awstypes.CachePolicyCookieBehaviorNone, zeroTTLs, behavior))
+		}
+	}
+
+	if key := paramsPrefix + "headers_config.0.header_behavior"; d.NewValueKnown(key) && params.HeadersConfig != nil {
+		if behavior := params.HeadersConfig.HeaderBehavior; behavior != "" && behavior != awstypes.CachePolicyHeaderBehaviorNone {
+			errs = append(errs, fmt.Errorf("%s must be %q when %s, got %q", key, awstypes.CachePolicyHeaderBehaviorNone, zeroTTLs, behavior))
+		}
+	}
+
+	if key := paramsPrefix + "query_strings_config.0.query_string_behavior"; d.NewValueKnown(key) && params.QueryStringsConfig != nil {
+		if behavior := params.QueryStringsConfig.QueryStringBehavior; behavior != "" && behavior != awstypes.CachePolicyQueryStringBehaviorNone {
+			errs = append(errs, fmt.Errorf("%s must be %q when %s, got %q", key, awstypes.CachePolicyQueryStringBehaviorNone, zeroTTLs, behavior))
+		}
+	}
+
+	return errors.Join(errs...)
 }
