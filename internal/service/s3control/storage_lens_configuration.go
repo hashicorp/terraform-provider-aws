@@ -781,26 +781,40 @@ func storageLensConfigurationUpdateTags(ctx context.Context, conn *s3control.Cli
 
 // The service treats a metrics group that is present as enabled and has no way to store a disabled one,
 // so a group with enabled = false is not sent and reads back as absent.
-func suppressDisabledMetrics(k, old, new string, d *schema.ResourceData) bool {
-	if strings.HasSuffix(k, ".#") {
-		return old == "0" && new == "1" && !d.Get(strings.TrimSuffix(k, ".#")+".0."+names.AttrEnabled).(bool)
+func suppressDisabledMetrics(key, state, proposed string, d *schema.ResourceData) bool {
+	if strings.HasSuffix(key, ".#") {
+		groupPath := strings.TrimSuffix(key, ".#")
+		groupMissingFromState := state == "0"
+		groupInConfig := proposed == "1"
+		groupEnabled := d.Get(groupPath + ".0." + names.AttrEnabled).(bool)
+
+		return groupMissingFromState && groupInConfig && !groupEnabled
 	}
 
-	return old == "" && new == "false"
+	enabledMissingFromState := state == ""
+	enabledFalseInConfig := proposed == "false"
+
+	return enabledMissingFromState && enabledFalseInConfig
 }
 
 // A prefix level is only sent when its storage metrics are enabled, so a disabled one reads back as absent.
-func suppressDisabledPrefixLevel(k, old, new string, d *schema.ResourceData) bool {
-	prefixLevel := k[:strings.Index(k, "prefix_level")+len("prefix_level")]
-	if d.Get(prefixLevel + ".0.storage_metrics.0." + names.AttrEnabled).(bool) {
+func suppressDisabledPrefixLevel(key, state, proposed string, d *schema.ResourceData) bool {
+	prefixLevelPath := key[:strings.Index(key, "prefix_level")+len("prefix_level")]
+	storageMetricsEnabled := d.Get(prefixLevelPath + ".0.storage_metrics.0." + names.AttrEnabled).(bool)
+	if storageMetricsEnabled {
 		return false
 	}
 
-	if strings.HasSuffix(k, ".#") {
-		return old == "0" && new == "1"
+	if strings.HasSuffix(key, ".#") {
+		blockMissingFromState := state == "0"
+		blockInConfig := proposed == "1"
+
+		return blockMissingFromState && blockInConfig
 	}
 
-	return old == ""
+	valueMissingFromState := state == ""
+
+	return valueMissingFromState
 }
 
 func expandStorageLensConfiguration(tfMap map[string]any) *types.StorageLensConfiguration {
