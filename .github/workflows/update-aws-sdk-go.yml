@@ -9,6 +9,7 @@ on:
   #   - cron: "0 9 * * MON"
 
 permissions:
+  contents: read        # required for checkout
   issues: read          # required to find related open issues
 
 concurrency:
