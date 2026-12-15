@@ -4,6 +4,7 @@
 package transcribe
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -14,19 +15,16 @@ import (
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
 )
 
 func RegisterSweepers() {
-	resource.AddTestSweepers("aws_transcribe_language_model", &resource.Sweeper{
-		Name: "aws_transcribe_language_model",
-		F:    sweepLanguageModels,
-		Dependencies: []string{
-			"aws_s3_bucket",
-			"aws_iam_role",
-		},
-	})
+	awsv2.Register("aws_transcribe_language_model", sweepLanguageModels,
+		"aws_s3_bucket",
+		"aws_iam_role",
+	)
 
 	resource.AddTestSweepers("aws_transcribe_medical_vocabulary", &resource.Sweeper{
 		Name: "aws_transcribe_medical_vocabulary",
@@ -53,19 +51,11 @@ func RegisterSweepers() {
 	})
 }
 
-func sweepLanguageModels(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("getting client: %w", err)
-	}
-
+func sweepLanguageModels(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.TranscribeClient(ctx)
-	sweepResources := make([]sweep.Sweepable, 0)
-	in := &transcribe.ListLanguageModelsInput{}
+	var sweepResources []sweep.Sweepable
 
-	pages := transcribe.NewListLanguageModelsPaginator(conn, in)
-
+	pages := transcribe.NewListLanguageModelsPaginator(conn, &transcribe.ListLanguageModelsInput{})
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 
@@ -75,42 +65,28 @@ func sweepLanguageModels(region string) error {
 				"skip_reason": "No response",
 				"error":       err.Error(),
 			})
-			return nil
+			return sweepResources, nil
 		}
-
 		if tfawserr.ErrMessageContains(err, "BadRequestException", "isn't authorized") {
 			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
 				"error": err.Error(),
 			})
-			return nil
+			return sweepResources, nil
 		}
-
-		if awsv2.SkipSweepError(err) {
-			log.Printf("[WARN] Skipping Transcribe Language Models sweep for %s: %s", region, err)
-			return nil
-		}
-
 		if err != nil {
-			return fmt.Errorf("error retrieving Transcribe Language Models: %w", err)
+			return nil, err
 		}
 
-		for _, model := range page.Models {
-			name := aws.ToString(model.ModelName)
-			log.Printf("[INFO] Deleting Transcribe Language Model: %s", name)
-
+		for _, v := range page.Models {
 			r := ResourceLanguageModel()
 			d := r.Data(nil)
-			d.SetId(name)
+			d.SetId(aws.ToString(v.ModelName))
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
 	}
 
-	if err := sweep.SweepOrchestrator(ctx, sweepResources); err != nil {
-		return fmt.Errorf("error sweeping Transcribe Language Models for %s: %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }
 
 func sweepMedicalVocabularies(region string) error {
