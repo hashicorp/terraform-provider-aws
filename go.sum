@@ -143,8 +143,8 @@ github.com/aws/aws-sdk-go-v2/service/cloudsearch v1.43.0 h1:WxQjPiE9l6kNhqRMlEKG
 github.com/aws/aws-sdk-go-v2/service/cloudsearch v1.43.0/go.mod h1:UwNC7h/biBtfPW7RBh30qyHNmcmJeztsrT+rm9mkLZ8=
 github.com/aws/aws-sdk-go-v2/service/cloudtrail v1.67.0 h1:3aFvdiIfacoHoMzwxqSh3p+FObXnmN/N9tKNcgt/6O8=
 github.com/aws/aws-sdk-go-v2/service/cloudtrail v1.67.0/go.mod h1:j2jZqy6ES+30OO0OS6xzxE11hHybJ83xHCVEKLz293k=
-github.com/aws/aws-sdk-go-v2/service/cloudwatch v1.78.0 h1:fjuGTm2cVd5Jgalz6SreL+db6xm1EwTwf5+q0+kAo50=
-github.com/aws/aws-sdk-go-v2/service/cloudwatch v1.78.0/go.mod h1:Pl3GgqZ3E1cnM6kqvLJjrW00XTcn7o3WI19FdTgg29k=
+github.com/aws/aws-sdk-go-v2/service/cloudwatch v1.79.0 h1:ORjDcn3/BmFXXv5JF53OT5xzElYM8kUetUh8I/GfAvg=
+github.com/aws/aws-sdk-go-v2/service/cloudwatch v1.79.0/go.mod h1:SzrXlTsKF6IU6RnSwny0rP38HrxEAq/ztrbbAZ9NcNw=
 github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs v1.93.0 h1:4Q4ULD/CAulhftu6R/GRIsM5VcZsn6mhLEMCDKQHj9s=
 github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs v1.93.0/go.mod h1:pkyB5CVVlsUQizrg4YNkjXObLvvFfesHGSBU8l30OYo=
 github.com/aws/aws-sdk-go-v2/service/cloudwatchomni v1.7.0 h1:m2NOQlnGOQShBy1WnfKplytt+IcLHLg7FX0EL0xjt3s=
