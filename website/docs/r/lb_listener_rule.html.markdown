@@ -386,6 +386,7 @@ Authenticate Cognito Blocks (for `authenticate_cognito`) supports the following:
 #### `authenticate_oidc` Block
 
 Authenticate OIDC Blocks (for `authenticate_oidc`) supports the following:
+
 * `authentication_request_extra_params` - (Optional) The query parameters to include in the redirect request to the authorization endpoint. Max: 10.
 * `authorization_endpoint` - (Required) The authorization endpoint of the IdP.
 * `client_id` - (Required) The OAuth 2.0 client identifier.
