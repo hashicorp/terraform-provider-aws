@@ -66,67 +66,42 @@ resource "aws_lakeformation_resource_lf_tags" "example" {
 
 The following arguments are required:
 
-* `lf_tag` - (Required) Set of LF-tags to attach to the resource. See below.
-
-Exactly one of the following is required:
-
-* `database` - (Optional) Configuration block for a database resource. See below.
-* `table` - (Optional) Configuration block for a table resource. See below.
-* `table_with_columns` - (Optional) Configuration block for a table with columns resource. See below.
+* `lf_tag` - (Required) Set of LF-tags to attach to the resource. See [`lf_tag` Block](#lf_tag-block) below.
 
 The following arguments are optional:
 
-* `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `catalog_id` - (Optional) Identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment.
+* `database` - (Optional) Configuration block for a database resource. Exactly one of `database`, `table`, or `table_with_columns` is required. See [`database` Block](#database-block) below.
+* `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
+* `table` - (Optional) Configuration block for a table resource. Exactly one of `database`, `table`, or `table_with_columns` is required. See [`table` Block](#table-block) below.
+* `table_with_columns` - (Optional) Configuration block for a table with columns resource. Exactly one of `database`, `table`, or `table_with_columns` is required. See [`table_with_columns` Block](#table_with_columns-block) below.
 
-### lf_tag
+### `lf_tag` Block
 
-The following arguments are required:
-
+* `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
 * `key` - (Required) Key name for an existing LF-tag.
 * `value` - (Required) Value from the possible values for the LF-tag.
 
-The following argument is optional:
+### `database` Block
 
 * `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
-
-### database
-
-The following argument is required:
-
 * `name` - (Required) Name of the database resource. Unique to the Data Catalog.
 
-The following argument is optional:
+### `table` Block
 
 * `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
-
-### table
-
-The following argument is required:
-
 * `database_name` - (Required) Name of the database for the table. Unique to a Data Catalog.
-* `name` - (Required, at least one of `name` or `wildcard`) Name of the table.
-* `wildcard` - (Required, at least one of `name` or `wildcard`) Whether to use a wildcard representing every table under a database. Defaults to `false`.
+* `name` - (Optional) Name of the table. At least one of `name` or `wildcard` is required.
+* `wildcard` - (Optional) Whether to use a wildcard representing every table under a database. At least one of `name` or `wildcard` is required. Defaults to `false`.
 
-The following arguments are optional:
+### `table_with_columns` Block
 
-* `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
-
-### table_with_columns
-
-The following arguments are required:
-
-* `column_names` - (Required, at least one of `column_names` or `wildcard`) Set of column names for the table.
+* `column_names` - (Optional) Set of column names for the table. At least one of `column_names` or `wildcard` is required.
 * `database_name` - (Required) Name of the database for the table with columns resource. Unique to the Data Catalog.
-* `name` - (Required) Name of the table resource.
-* `wildcard` - (Required, at least one of `column_names` or `wildcard`) Whether to use a column wildcard. If `excluded_column_names` is included, `wildcard` must be set to `true` to avoid Terraform reporting a difference.
-
-The following arguments are optional:
-
-* `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
 * `excluded_column_names` - (Optional) Set of column names for the table to exclude. If `excluded_column_names` is included, `wildcard` must be set to `true` to avoid Terraform reporting a difference.
+* `name` - (Required) Name of the table resource.
+* `wildcard` - (Optional) Whether to use a column wildcard. If `excluded_column_names` is included, `wildcard` must be set to `true` to avoid Terraform reporting a difference. At least one of `column_names` or `wildcard` is required.
 
 ## Attribute Reference
 

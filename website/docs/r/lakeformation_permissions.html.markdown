@@ -173,102 +173,71 @@ The following arguments are required:
 
 ~> **NOTE:** We highly recommend that the `principal` _NOT_ be a Lake Formation administrator (granted using `aws_lakeformation_data_lake_settings`). The entity (e.g., IAM role) running Terraform will most likely need to be a Lake Formation administrator. As such, the entity will have implicit permissions and does not need permissions granted through this resource.
 
-One of the following is required:
+~> **NOTE:** Exactly one of `catalog_resource`, `data_cells_filter`, `data_location`, `database`, `lf_tag`, `lf_tag_policy`, `table`, or `table_with_columns` must be specified.
 
+The following arguments are optional:
+
+* `catalog_id` - (Optional) Identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment.
 * `catalog_resource` - (Optional) Whether the permissions are to be granted for the Data Catalog. Defaults to `false`.
 * `data_cells_filter` - (Optional) Configuration block for a data cells filter resource. Detailed below.
 * `data_location` - (Optional) Configuration block for a data location resource. Detailed below.
 * `database` - (Optional) Configuration block for a database resource. Detailed below.
 * `lf_tag` - (Optional) Configuration block for an LF-tag resource. Detailed below.
 * `lf_tag_policy` - (Optional) Configuration block for an LF-tag policy resource. Detailed below.
+* `permissions_with_grant_option` - (Optional) Subset of `permissions` which the principal can pass.
+* `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `table` - (Optional) Configuration block for a table resource. Detailed below.
 * `table_with_columns` - (Optional) Configuration block for a table with columns resource. Detailed below.
 
-The following arguments are optional:
+### `data_cells_filter` Block
 
-* `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `catalog_id` - (Optional) Identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment.
-* `permissions_with_grant_option` - (Optional) Subset of `permissions` which the principal can pass.
+* `database_name` - (Required) Name of the database.
+* `name` - (Required) Name of the data cells filter.
+* `table_catalog_id` - (Required) ID of the Data Catalog.
+* `table_name` - (Required) Name of the table.
 
-### data_cells_filter
-
-* `database_name` - (Required) The name of the database.
-* `name` - (Required) The name of the data cells filter.
-* `table_catalog_id` - (Required) The ID of the Data Catalog.
-* `table_name` - (Required) The name of the table.
-
-### data_location
-
-The following argument is required:
+### `data_location` Block
 
 * `arn` - (Required) ARN that uniquely identifies the data location resource.
-
-The following argument is optional:
-
 * `catalog_id` - (Optional) Identifier for the Data Catalog where the location is registered with Lake Formation. By default, it is the account ID of the caller.
 
-### database
+### `database` Block
 
-The following argument is required:
-
+* `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
 * `name` - (Required) Name of the database resource. Unique to the Data Catalog.
 
-The following argument is optional:
+### `lf_tag` Block
 
 * `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
+* `key` - (Required) Key-name for the tag.
+* `values` - (Required) List of possible values an attribute can take.
 
-### lf_tag
-
-The following arguments are required:
-
-* `key` - (Required) The key-name for the tag.
-* `values` - (Required) A list of possible values an attribute can take.
-
-The following argument is optional:
+### `lf_tag_policy` Block
 
 * `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
+* `expression` - (Required) List of tag conditions that apply to the resource's tag policy. Configuration block for tag conditions that apply to the policy. See [`expression` Block](#expression-block) below.
+* `resource_type` - (Required) Resource type for which the tag policy applies. Valid values are `DATABASE` and `TABLE`.
 
-### lf_tag_policy
+#### `expression` Block
 
-The following arguments are required:
+* `key` - (Required) Key-name of an LF-Tag.
+* `values` - (Required) List of possible values of an LF-Tag.
 
-* `resource_type` - (Required) The resource type for which the tag policy applies. Valid values are `DATABASE` and `TABLE`.
-* `expression` - (Required) A list of tag conditions that apply to the resource's tag policy. Configuration block for tag conditions that apply to the policy. See [`expression`](#expression) below.
-
-The following argument is optional:
+### `table` Block
 
 * `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
-
-#### expression
-
-* `key` - (Required) The key-name of an LF-Tag.
-* `values` - (Required) A list of possible values of an LF-Tag.
-
-### table
-
-The following argument is required:
-
 * `database_name` - (Required) Name of the database for the table. Unique to a Data Catalog.
-* `name` - (Required, at least one of `name` or `wildcard`) Name of the table.
-* `wildcard` - (Required, at least one of `name` or `wildcard`) Whether to use a wildcard representing every table under a database. Defaults to `false`.
+* `name` - (Optional) Name of the table. At least one of `name` or `wildcard` is required.
+* `wildcard` - (Optional) Whether to use a wildcard representing every table under a database. At least one of `name` or `wildcard` is required. Defaults to `false`.
 
-The following arguments are optional:
+### `table_with_columns` Block
 
 * `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
-
-### table_with_columns
-
-The following arguments are required:
-
-* `column_names` - (Required, at least one of `column_names` or `wildcard`) Set of column names for the table.
+* `column_names` - (Optional) Set of column names for the table. At least one of `column_names` or `wildcard` is required.
 * `database_name` - (Required) Name of the database for the table with columns resource. Unique to the Data Catalog.
-* `name` - (Required) Name of the table resource.
-* `wildcard` - (Required, at least one of `column_names` or `wildcard`) Whether to use a column wildcard. If `excluded_column_names` is included, `wildcard` must be set to `true` to avoid Terraform reporting a difference.
-
-The following arguments are optional:
-
-* `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
 * `excluded_column_names` - (Optional) Set of column names for the table to exclude. If `excluded_column_names` is included, `wildcard` must be set to `true` to avoid Terraform reporting a difference.
+* `name` - (Required) Name of the table resource.
+* `wildcard` - (Optional) Whether to use a column wildcard. If `excluded_column_names` is included, `wildcard` must be set to `true` to avoid Terraform reporting a difference. At least one of `column_names` or `wildcard` is required.
 
 ## Attribute Reference
 

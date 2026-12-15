@@ -80,87 +80,68 @@ The following arguments are required:
 
 * `bot_id` - (Required) Identifier of the bot associated with this slot type.
 * `bot_version` - (Required) Version of the bot associated with this slot type.
-* `locale_id` - (Required) Identifier of the language and locale where this slot type is used.
-All of the bots, slot types, and slots used by the intent must have the same locale.
+* `locale_id` - (Required) Identifier of the language and locale where this slot type is used. All of the bots, slot types, and slots used by the intent must have the same locale.
 * `name` - (Required) Name of the slot type.
 
 The following arguments are optional:
 
-* `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
+* `composite_slot_type_setting` - (Optional) Specifications for a composite slot type. See the [`composite_slot_type_setting`](#composite_slot_type_setting-block) block below.
 * `description` - (Optional) Description of the slot type.
-* `composite_slot_type_setting` - (Optional) Specifications for a composite slot type.
-See [`composite_slot_type_setting` argument reference](#composite_slot_type_setting-argument-reference) below.
-* `external_source_setting` - (Optional) Type of external information used to create the slot type.
-See [`external_source_setting` argument reference](#external_source_setting-argument-reference) below.
-* `parent_slot_type_signature` - (Optional) Built-in slot type used as a parent of this slot type.
-When you define a parent slot type, the new slot type has the configuration of the parent slot type.
-Only `AMAZON.AlphaNumeric` is supported.
-* `slot_type_values` - (Optional) List of SlotTypeValue objects that defines the values that the slot type can take.
-Each value can have a list of synonyms, additional values that help train the machine learning model about the values that it resolves for a slot.
-See [`slot_type_values` argument reference](#slot_type_values-argument-reference) below.
-* `value_selection_setting` - (Optional) Determines the strategy that Amazon Lex uses to select a value from the list of possible values.
-See [`value_selection_setting` argument reference](#value_selection_setting-argument-reference) below.
+* `external_source_setting` - (Optional) Type of external information used to create the slot type. See the [`external_source_setting`](#external_source_setting-block) block below.
+* `parent_slot_type_signature` - (Optional) Built-in slot type used as a parent of this slot type. When you define a parent slot type, the new slot type has the configuration of the parent slot type. Only `AMAZON.AlphaNumeric` is supported.
+* `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
+* `slot_type_values` - (Optional) List of SlotTypeValue objects that defines the values that the slot type can take. Each value can have a list of synonyms, additional values that help train the machine learning model about the values that it resolves for a slot. See the [`slot_type_values`](#slot_type_values-block) block below.
+* `value_selection_setting` - (Optional) Strategy that Amazon Lex uses to select a value from the list of possible values. See the [`value_selection_setting`](#value_selection_setting-block) block below.
 
-### `composite_slot_type_setting` Argument Reference
+### `composite_slot_type_setting` Block
 
-* `sub_slots` - (Optional) Sub slots in the composite slot.
-See [`sub_slots` argument reference](#sub_slots-argument-reference) below.
+* `sub_slots` - (Optional) Sub slots in the composite slot. See the [`sub_slots`](#sub_slots-block) block below.
 
-#### `sub_slots` Argument Reference
+### `sub_slots` Block
 
 * `name` - (Required) Name of a constituent sub slot inside a composite slot.
-* `slot_type_id` - (Required) Unique identifier assigned to a slot type.
-This refers to either a built-in slot type or the unique `slot_type_id` of a custom slot type.
+* `slot_type_id` - (Required) Unique identifier assigned to a slot type. This refers to either a built-in slot type or the unique `slot_type_id` of a custom slot type.
 
-### `external_source_setting` Argument Reference
+### `external_source_setting` Block
 
-*`grammar_slot_type_setting` - (Optional) Settings required for a slot type based on a grammar that you provide.
-See [`grammar_slot_type_setting` argument reference](#grammar_slot_type_setting-argument-reference) below.
+* `grammar_slot_type_setting` - (Optional) Settings required for a slot type based on a grammar that you provide. See the [`grammar_slot_type_setting`](#grammar_slot_type_setting-block) block below.
 
-#### `grammar_slot_type_setting` Argument Reference
+### `grammar_slot_type_setting` Block
 
-* `source` - (Optional) Source of the grammar used to create the slot type.
-See [`source` argument reference](#source-argument-reference) below.
+* `source` - (Optional) Source of the grammar used to create the slot type. See the [`source`](#source-block) block below.
 
-#### `source` Argument Reference
+### `source` Block
 
+* `kms_key_arn` - (Required) KMS key required to decrypt the contents of the grammar, if any.
 * `s3_bucket_name` - (Required) Name of the Amazon S3 bucket that contains the grammar source.
 * `s3_object_key` - (Required) Path to the grammar in the Amazon S3 bucket.
-* `kms_key_arn` - (Optional) KMS key required to decrypt the contents of the grammar, if any.
 
-### `slot_type_values` Argument Reference
+### `slot_type_values` Block
 
-* `sample_value` - (Optional) Value of the slot type entry.
-See [`sample_value` argument reference](#sample_value-argument-reference) below.
-* `synonyms` - (Optional) A list of additional values related to the slot type entry.
-See [`synonyms` argument reference](#synonyms-argument-reference) below.
+* `sample_value` - (Optional) Value of the slot type entry. See the [`sample_value`](#sample_value-block) block below.
+* `synonyms` - (Optional) List of additional values related to the slot type entry. See the [`synonyms`](#synonyms-block) block below.
 
-#### `sample_value` Argument Reference
+### `sample_value` Block
 
 * `value` - (Required) Value that can be used for a slot type.
 
-#### `synonyms` Argument Reference
+### `synonyms` Block
 
 * `value` - (Required) Value that can be used for a slot type.
 
-### `value_selection_setting` Argument Reference
+### `value_selection_setting` Block
 
-* `resolution_strategy` - (Required) Determines the slot resolution strategy that Amazon Lex uses to return slot type values.
-Valid values are `OriginalValue`, `TopResolution`, and `Concatenation`.
-* `advanced_recognition_setting` - (Optional) Provides settings that enable advanced recognition settings for slot values.
-You can use this to enable using slot values as a custom vocabulary for recognizing user utterances.
-See [`advanced_recognition_setting` argument reference](#advanced_recognition_setting-argument-reference) below.
-* `regex_filter` - (Optional) Used to validate the value of the slot.
-See [`regex_filter` argument reference](#regex_filter-argument-reference) below.
+* `advanced_recognition_setting` - (Optional) Provides settings that enable advanced recognition settings for slot values. You can use this to enable using slot values as a custom vocabulary for recognizing user utterances. See the [`advanced_recognition_setting`](#advanced_recognition_setting-block) block below.
+* `regex_filter` - (Optional) Regular expression used to validate the value of the slot. See the [`regex_filter`](#regex_filter-block) block below.
+* `resolution_strategy` - (Required) Slot resolution strategy that Amazon Lex uses to return slot type values. Valid values are `OriginalValue`, `TopResolution`, and `Concatenation`.
 
-#### `advanced_recognition_setting` Argument Reference
+### `advanced_recognition_setting` Block
 
-* `audio_recognition_strategy` - (Optional) Enables using the slot values as a custom vocabulary for recognizing user utterances.
-Valid value is `UseSlotValuesAsCustomVocabulary`.
+* `audio_recognition_strategy` - (Optional) Enables using the slot values as a custom vocabulary for recognizing user utterances. Valid value is `UseSlotValuesAsCustomVocabulary`.
 
-#### `regex_filter` Argument Reference
+### `regex_filter` Block
 
-* `pattern` - (Required) A regular expression used to validate the value of a slot.
+* `pattern` - (Required) Regular expression used to validate the value of a slot.
 
 ## Attribute Reference
 

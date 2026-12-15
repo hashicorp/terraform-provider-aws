@@ -10,7 +10,6 @@ import (
 	"github.com/YakDriver/regexache"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
-	"github.com/hashicorp/terraform-provider-aws/internal/verify"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -19,6 +18,10 @@ func TestAccARCRegionSwitchRoute53HealthChecksDataSource_basic(t *testing.T) {
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	dataSourceName := "data.aws_arcregionswitch_route53_health_checks.test"
 	resourceName := "aws_arcregionswitch_plan.test"
+
+	// Route 53 health check IDs are UUID-shaped but not always valid RFC 4122
+	// UUIDs, so verify.UUIDRegexPattern is too strict here.
+	healthCheckIDRegex := regexache.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 
 	zoneName := acctest.RandomDomain(t)
 	recordName := zoneName.RandomSubdomain(t)
@@ -37,17 +40,24 @@ func TestAccARCRegionSwitchRoute53HealthChecksDataSource_basic(t *testing.T) {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttrPair(dataSourceName, "plan_arn", resourceName, names.AttrARN),
 					resource.TestCheckResourceAttr(dataSourceName, "health_checks.#", "2"),
-					resource.TestMatchResourceAttr(dataSourceName, "health_checks.0.health_check_id", regexache.MustCompile("^"+verify.UUIDRegexPattern+"$")),
+					resource.TestMatchResourceAttr(dataSourceName, "health_checks.0.health_check_id", healthCheckIDRegex),
 					resource.TestCheckResourceAttrPair(dataSourceName, "health_checks.0.hosted_zone_id", "aws_route53_zone.test", "zone_id"),
 					resource.TestCheckResourceAttrPair(dataSourceName, "health_checks.0.record_name", "aws_route53_record.test", names.AttrName),
-					resource.TestCheckResourceAttr(dataSourceName, "health_checks.0.region", acctest.Region()),
 					resource.TestCheckResourceAttrSet(dataSourceName, "health_checks.0.status"),
 
-					resource.TestMatchResourceAttr(dataSourceName, "health_checks.1.health_check_id", regexache.MustCompile("^"+verify.UUIDRegexPattern+"$")),
+					resource.TestMatchResourceAttr(dataSourceName, "health_checks.1.health_check_id", healthCheckIDRegex),
 					resource.TestCheckResourceAttrPair(dataSourceName, "health_checks.1.hosted_zone_id", "aws_route53_zone.test", "zone_id"),
 					resource.TestCheckResourceAttrPair(dataSourceName, "health_checks.1.record_name", "aws_route53_record.test", names.AttrName),
-					resource.TestCheckResourceAttr(dataSourceName, "health_checks.1.region", acctest.AlternateRegion()),
 					resource.TestCheckResourceAttrSet(dataSourceName, "health_checks.1.status"),
+
+					// ListRoute53HealthChecks does not guarantee ordering, so match on
+					// region rather than index.
+					resource.TestCheckTypeSetElemNestedAttrs(dataSourceName, "health_checks.*", map[string]string{
+						names.AttrRegion: acctest.Region(),
+					}),
+					resource.TestCheckTypeSetElemNestedAttrs(dataSourceName, "health_checks.*", map[string]string{
+						names.AttrRegion: acctest.AlternateRegion(),
+					}),
 				),
 			},
 		},

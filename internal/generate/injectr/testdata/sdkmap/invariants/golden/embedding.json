@@ -1,0 +1,82 @@
+{
+  "resources": [
+    {
+      "service": "embedding",
+      "resource_type": "aws_embedding_cycle",
+      "plugin_type": "Framework",
+      "expr": "newCycleResource",
+      "location": "internal/service/embedding/embedding.go:77"
+    },
+    {
+      "service": "embedding",
+      "resource_type": "aws_embedding_interface",
+      "plugin_type": "Framework",
+      "expr": "newInterfaceResource",
+      "location": "internal/service/embedding/embedding.go:92",
+      "create": {
+        "expr": "(*interfaceResource).Create",
+        "location": "internal/service/embedding/embedding.go:104",
+        "sdk_calls": [
+          "invariants.CreateImpl"
+        ]
+      }
+    },
+    {
+      "service": "embedding",
+      "resource_type": "aws_embedding_multi_level",
+      "plugin_type": "Framework",
+      "expr": "newMultiLevelResource",
+      "location": "internal/service/embedding/embedding.go:39",
+      "create": {
+        "expr": "(*base).Create",
+        "location": "internal/service/embedding/embedding.go:15",
+        "sdk_calls": [
+          "invariants.CreateBase"
+        ]
+      },
+      "read": {
+        "expr": "(*multiLevelResource).Read",
+        "location": "internal/service/embedding/embedding.go:51",
+        "sdk_calls": [
+          "invariants.GetMultiLevel"
+        ]
+      }
+    },
+    {
+      "service": "embedding",
+      "resource_type": "aws_embedding_pointer",
+      "plugin_type": "Framework",
+      "expr": "newPointerResource",
+      "location": "internal/service/embedding/embedding.go:28",
+      "create": {
+        "expr": "(*base).Create",
+        "location": "internal/service/embedding/embedding.go:15",
+        "sdk_calls": [
+          "invariants.CreateBase"
+        ]
+      },
+      "read": {
+        "expr": "(*base).Read",
+        "location": "internal/service/embedding/embedding.go:20",
+        "sdk_calls": [
+          "invariants.GetBase"
+        ]
+      }
+    },
+    {
+      "service": "embedding",
+      "resource_type": "aws_embedding_type_parameters",
+      "plugin_type": "Framework",
+      "expr": "newTypeParametersResource",
+      "location": "internal/service/embedding/embedding.go:59",
+      "delete": {
+        "expr": "(*pair[K, V]).Delete",
+        "location": "internal/service/embedding/embedding.go:65",
+        "sdk_calls": [
+          "invariants.DeletePair"
+        ]
+      }
+    }
+  ],
+  "dataSources": []
+}

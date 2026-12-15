@@ -12,3 +12,7 @@ var (
 	ResourceCertificate           = resourceCertificate
 	ResourceCertificateValidation = resourceCertificateValidation
 )
+
+const (
+	CertificateRenewalTimeout = certificateRenewalTimeout
+)

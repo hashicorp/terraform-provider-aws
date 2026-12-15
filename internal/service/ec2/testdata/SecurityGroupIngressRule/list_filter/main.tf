@@ -12,7 +12,7 @@ resource "aws_security_group" "not_expected" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "expected" {
-  count = 2
+  count = var.resource_count
 
   security_group_id = aws_security_group.expected.id
   cidr_ipv4         = "10.0.${count.index}.0/24"
@@ -22,7 +22,7 @@ resource "aws_vpc_security_group_ingress_rule" "expected" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "not_expected" {
-  count = 2
+  count = var.resource_count
 
   security_group_id = aws_security_group.not_expected.id
   cidr_ipv4         = "10.1.${count.index}.0/24"
@@ -38,5 +38,11 @@ resource "aws_vpc" "test" {
 variable "rName" {
   description = "Name for resource"
   type        = string
+  nullable    = false
+}
+
+variable "resource_count" {
+  description = "Number of resources to create"
+  type        = number
   nullable    = false
 }

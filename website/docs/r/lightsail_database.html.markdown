@@ -100,8 +100,8 @@ resource "aws_lightsail_database" "example" {
 
 The following arguments are required:
 
-* `blueprint_id` - (Required) Blueprint ID for your database. A blueprint describes the major engine version of a database. You can get a list of database blueprints IDs by using the AWS CLI command: `aws lightsail get-relational-database-blueprints`
-* `bundle_id` - (Required) Bundle ID for your database. A bundle describes the performance specifications for your database (see list below). You can get a list of database bundle IDs by using the AWS CLI command: `aws lightsail get-relational-database-bundles`.
+* `blueprint_id` - (Required) Blueprint ID for your database. A blueprint describes the major engine version of a database. You can get a list of database blueprint IDs by using the AWS CLI command: `aws lightsail get-relational-database-blueprints`. A blueprint ID starts with a prefix of the engine type and ends with a suffix of the engine version, for example `mysql_8_0` or `postgres_12`.
+* `bundle_id` - (Required) Bundle ID for your database. A bundle describes the performance specifications for your database. You can get a list of database bundle IDs by using the AWS CLI command: `aws lightsail get-relational-database-bundles`. A bundle ID starts with one of the size prefixes `micro_`, `small_`, `medium_`, or `large_`, may contain the infix `ha_` to use the high availability option, and ends with the suffix `1_0`, for example `small_1_0`, `small_ha_1_0`, `large_1_0`, or `large_ha_1_0`.
 * `master_database_name` - (Required) Name of the master database created when the Lightsail database resource is created.
 * `master_password` - (Required, Sensitive) Password for the master user of your database. The password can include any printable ASCII character except "/", """, or "@".
 * `master_username` - (Required) Master user name for your database.
@@ -112,60 +112,13 @@ The following arguments are optional:
 * `apply_immediately` - (Optional) Whether to apply changes immediately. When false, applies changes during the preferred maintenance window. Some changes may cause an outage.
 * `availability_zone` - (Optional) Availability Zone in which to create your database. Use the us-east-2a case-sensitive format.
 * `backup_retention_enabled` - (Optional) Whether to enable automated backup retention for your database. When false, disables automated backup retention for your database. Disabling backup retention deletes all automated database backups. Before disabling this, you may want to create a snapshot of your database.
-* `final_snapshot_name` - (Required unless `skip_final_snapshot = true`) Name of the database snapshot created if skip final snapshot is false, which is the default value for that parameter.
+* `final_snapshot_name` - (Optional) Name of the database snapshot created if a final snapshot is taken. Required unless `skip_final_snapshot` is `true`.
 * `preferred_backup_window` - (Optional) Daily time range during which automated backups are created for your database if automated backups are enabled. Must be in the hh24:mi-hh24:mi format. Example: `16:00-16:30`. Specified in Coordinated Universal Time (UTC).
 * `preferred_maintenance_window` - (Optional) Weekly time range during which system maintenance can occur on your database. Must be in the ddd:hh24:mi-ddd:hh24:mi format. Specified in Coordinated Universal Time (UTC). Example: `Tue:17:00-Tue:17:30`
 * `publicly_accessible` - (Optional) Whether the database is accessible to resources outside of your Lightsail account. A value of true specifies a database that is available to resources outside of your Lightsail account. A value of false specifies a database that is available only to your Lightsail resources in the same region as your database.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `skip_final_snapshot` - (Optional) Whether a final database snapshot is created before your database is deleted. If true is specified, no database snapshot is created. If false is specified, a database snapshot is created before your database is deleted. You must specify the final relational database snapshot name parameter if the skip final snapshot parameter is false.
 * `tags` - (Optional) Map of tags to assign to the resource. To create a key-only tag, use an empty string as the value. If configured with a provider `default_tags` configuration block present, tags with matching keys will overwrite those defined at the provider-level.
-
-### Blueprint IDs
-
-A list of all available Lightsail Blueprints for Relational Databases the [aws lightsail get-relational-database-blueprints](https://docs.aws.amazon.com/cli/latest/reference/lightsail/get-relational-database-blueprints.html) aws cli command.
-
-### Examples
-
-- `mysql_8_0`
-- `postgres_12`
-
-### Prefix
-
-A Blueprint ID starts with a prefix of the engine type.
-
-### Suffix
-
-A Blueprint ID has a suffix of the engine version.
-
-### Bundles
-
-A list of all available Lightsail Bundles for Relational Databases the [aws lightsail get-relational-database-bundles](https://docs.aws.amazon.com/cli/latest/reference/lightsail/get-relational-database-bundles.html) aws cli command.
-
-### Examples
-
-- `small_1_0`
-- `small_ha_1_0`
-- `large_1_0`
-- `large_ha_1_0`
-
-### Prefix
-
-A Bundle ID starts with one of the below size prefixes:
-
-- `micro_`
-- `small_`
-- `medium_`
-- `large_`
-
-### Infixes (Optional for HA Database)
-
-A Bundle ID can have the following infix added in order to use the HA option of the selected bundle.
-
-- `ha_`
-
-### Suffix
-
-A Bundle ID ends with one of the following suffix: `1_0`
 
 ## Attribute Reference
 
