@@ -517,8 +517,8 @@ github.com/aws/aws-sdk-go-v2/service/s3outposts v1.45.0 h1:1cMXBzUQxgbdhNRqFgw2m
 github.com/aws/aws-sdk-go-v2/service/s3outposts v1.45.0/go.mod h1:jK0Fh9P9x591LjzMy1Ngbk9myPvRByRZsA3nYj2sVLU=
 github.com/aws/aws-sdk-go-v2/service/s3tables v1.31.0 h1:hzN4rWB6MZbN38p3pMvdiNlxrTEYmxEhz1d1bQTnNss=
 github.com/aws/aws-sdk-go-v2/service/s3tables v1.31.0/go.mod h1:5rKO8vQQ21OiIlByIwPIPuFm3zZyRLVTXmDt8l5pJgI=
-github.com/aws/aws-sdk-go-v2/service/s3vectors v1.19.0 h1:GbQSyiCAnWjDloMmKoPOX9H7luEFmwGkZfKeaUmqKHI=
-github.com/aws/aws-sdk-go-v2/service/s3vectors v1.19.0/go.mod h1:2AtMpTMugN42qn0NyqF3tcFVZN3EOU/Br5FhAKWc+GA=
+github.com/aws/aws-sdk-go-v2/service/s3vectors v1.21.0 h1:KmSUj10fq5F44FqscCUb+u0XVI60pRyy4pBFIEuGPBQ=
+github.com/aws/aws-sdk-go-v2/service/s3vectors v1.21.0/go.mod h1:dc2/Ej7dUAz7cZNhXOdZqN/4rL2zyFdoO97JDovYMAQ=
 github.com/aws/aws-sdk-go-v2/service/sagemaker v1.297.0 h1:CWp6cWhzSRKIOy/5y95B9G5cpL2k+SFj72JqALzavsA=
 github.com/aws/aws-sdk-go-v2/service/sagemaker v1.297.0/go.mod h1:SZ/XxgP0odR1HWEtais7/Fbn5k2P4V1szJ0BTXa3HZs=
 github.com/aws/aws-sdk-go-v2/service/savingsplans v1.42.0 h1:l1cucO1QRZBs8lhulGyRXQCegt1fQHCWJ4mo9pgkFao=
