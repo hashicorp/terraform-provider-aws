@@ -457,8 +457,8 @@ github.com/aws/aws-sdk-go-v2/service/polly v1.71.0 h1:cgVKTlf9kiH+1TZoV4z8A8XW8S
 github.com/aws/aws-sdk-go-v2/service/polly v1.71.0/go.mod h1:dGxh5Fcjvduo2AR3OwIBennl2lEZJPUbFSXgqDuZRJ4=
 github.com/aws/aws-sdk-go-v2/service/pricing v1.53.0 h1:vjcQCYLc2XJ5AppBU1CZ5o2sB8zdr/eF/sX+HfihmL4=
 github.com/aws/aws-sdk-go-v2/service/pricing v1.53.0/go.mod h1:y9OPrZZQ1mdxL7aX6ziPZpQHwZENldp/JH9lHdHUPEs=
-github.com/aws/aws-sdk-go-v2/service/pricingplanmanager v1.6.0 h1:vTFVuhZtMsQ7nO0emDP1Ic1BDFMqXhKCcXzEwmKzWWg=
-github.com/aws/aws-sdk-go-v2/service/pricingplanmanager v1.6.0/go.mod h1:fZLbCHhIHAb89RvqeiXZtlhVcr47lmz53atMXJ1wsRs=
+github.com/aws/aws-sdk-go-v2/service/pricingplanmanager v1.7.0 h1:vaPb9nYKAE3p1QXNL0IosGJqPugiY9c/tpSmuQEG1UQ=
+github.com/aws/aws-sdk-go-v2/service/pricingplanmanager v1.7.0/go.mod h1:icPSUrqwHW1ZwqFykJMhnHdzwMTxSiZ7O1iSlESkZng=
 github.com/aws/aws-sdk-go-v2/service/qbusiness v1.44.0 h1:8kY+wQKJf1P9aZTJysffsIjDCetDBakaVYBQtPGUCL4=
 github.com/aws/aws-sdk-go-v2/service/qbusiness v1.44.0/go.mod h1:KFTcyMD1SGg2HCLBAoAyFkUAYWkyvDCQSVHcnvYkNQE=
 github.com/aws/aws-sdk-go-v2/service/qldb v1.32.2 h1:tSctQisNHgXnDmyoOdLXkSQmHYo5yPQuvYK+4c4QiNI=
