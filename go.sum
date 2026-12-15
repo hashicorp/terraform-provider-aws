@@ -561,8 +561,8 @@ github.com/aws/aws-sdk-go-v2/service/sns v1.50.0 h1:LRDehuLQFsfi5ImXsvDNDn5ZwLYC
 github.com/aws/aws-sdk-go-v2/service/sns v1.50.0/go.mod h1:5jM0ZbbByY2Q/73DnS4ffnI0nj9FuRAWLx3z9IXRQAw=
 github.com/aws/aws-sdk-go-v2/service/sqs v1.55.0 h1:hHcE6ex0r30dO2kSyonTXN6B5iGCcmuGtgyiCw9Zens=
 github.com/aws/aws-sdk-go-v2/service/sqs v1.55.0/go.mod h1:eyKaYz4f0EiXF9HnX7iYMFKtQhYxdxH6aWZ+ZodRC5k=
-github.com/aws/aws-sdk-go-v2/service/ssm v1.85.0 h1:lizmNMfJ/ONzB7GqbggonbYXFrG+878prCGFJL1K2XE=
-github.com/aws/aws-sdk-go-v2/service/ssm v1.85.0/go.mod h1:FOWMIP9/T+Xa5Qb1dkqiarXbNOEFscuoI6COCAx/Y08=
+github.com/aws/aws-sdk-go-v2/service/ssm v1.86.0 h1:knXMnbQ6ayrsXlxdqhCuaOLIAc371owWu9Y2vTP045c=
+github.com/aws/aws-sdk-go-v2/service/ssm v1.86.0/go.mod h1:ZWeTTzxp8o5xOTDvZAglpTLOrcPxi/2vw6YcU/BnDvo=
 github.com/aws/aws-sdk-go-v2/service/ssmcontacts v1.42.0 h1:yXv1jCBe0TeOS44hnne/D1W+OWyG5Tq0JTD7RrNsfHU=
 github.com/aws/aws-sdk-go-v2/service/ssmcontacts v1.42.0/go.mod h1:0Qm6M5S7wwWFS3ZhK+LIGBXD+BA5eOKTagYmoOfShRY=
 github.com/aws/aws-sdk-go-v2/service/ssmincidents v1.49.0 h1:GjGi+pVeYzIP4vFeAyucAbRQo6eERmZT1F9azJF20DY=
