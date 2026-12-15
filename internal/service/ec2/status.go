@@ -884,6 +884,22 @@ func statusVPCEndpointConnectionVPCEndpoint(conn *ec2.Client, serviceID, vpcEndp
 	}
 }
 
+func statusVPCEndpointConnectionsTransitGatewayAttachment(conn *ec2.Client, serviceID, transitGatewayAttachmentID string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findVPCEndpointConnectionsByServiceIDAndTransitGatewayAttachmentID(ctx, conn, serviceID, transitGatewayAttachmentID)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		return output, vpcEndpointConnectionsState(output), nil
+	}
+}
+
 func statusVPCEndpointServicePrivateDNSNameConfiguration(conn *ec2.Client, id string) retry.StateRefreshFunc {
 	return func(ctx context.Context) (any, string, error) {
 		output, err := findVPCEndpointServicePrivateDNSNameConfigurationByID(ctx, conn, id)

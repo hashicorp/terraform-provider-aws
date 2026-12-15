@@ -3462,6 +3462,38 @@ func findVPCEndpointConnectionByServiceIDAndVPCEndpointID(ctx context.Context, c
 	return output, nil
 }
 
+// findVPCEndpointConnectionsByServiceIDAndTransitGatewayAttachmentID returns the connections between a
+// VPC endpoint service and a Transit Gateway network function attachment. The service has one connection
+// per Availability Zone of the attachment. Deleting, deleted and rejected connections are ignored.
+func findVPCEndpointConnectionsByServiceIDAndTransitGatewayAttachmentID(ctx context.Context, conn *ec2.Client, serviceID, transitGatewayAttachmentID string) ([]awstypes.VpcEndpointConnection, error) {
+	input := ec2.DescribeVpcEndpointConnectionsInput{
+		Filters: newAttributeFilterList(map[string]string{
+			"service-id":                    serviceID,
+			"transit-gateway-attachment-id": transitGatewayAttachmentID,
+		}),
+	}
+
+	vpcEndpointConnections, err := findVPCEndpointConnections(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	output := tfslices.Filter(vpcEndpointConnections, func(v awstypes.VpcEndpointConnection) bool {
+		if aws.ToString(v.TransitGatewayAttachmentId) != transitGatewayAttachmentID {
+			return false
+		}
+		state := string(v.VpcEndpointState)
+		return !strings.EqualFold(state, vpcEndpointStateDeleted) && !strings.EqualFold(state, vpcEndpointStateDeleting) && !strings.EqualFold(state, vpcEndpointStateRejected)
+	})
+
+	if len(output) == 0 {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	return output, nil
+}
+
 func findVPCEndpointConnectionNotification(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVpcEndpointConnectionNotificationsInput) (*awstypes.ConnectionNotification, error) {
 	output, err := findVPCEndpointConnectionNotifications(ctx, conn, input)
 

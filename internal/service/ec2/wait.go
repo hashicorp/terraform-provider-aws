@@ -3407,6 +3407,28 @@ func waitVPCEndpointConnectionAccepted(ctx context.Context, conn *ec2.Client, se
 	return nil, err
 }
 
+func waitVPCEndpointConnectionsTransitGatewayAttachmentAccepted(ctx context.Context, conn *ec2.Client, serviceID, transitGatewayAttachmentID string, timeout time.Duration) ([]awstypes.VpcEndpointConnection, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending:    []string{vpcEndpointStatePendingAcceptance, vpcEndpointStatePending},
+		Target:     []string{vpcEndpointStateAvailable},
+		Refresh:    statusVPCEndpointConnectionsTransitGatewayAttachment(conn, serviceID, transitGatewayAttachmentID),
+		Timeout:    timeout,
+		Delay:      5 * time.Second,
+		MinTimeout: 5 * time.Second,
+		// The connections exist before they are accepted, so missing (deleted or rejected)
+		// connections are final.
+		NotFoundChecks: 1,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.([]awstypes.VpcEndpointConnection); ok {
+		return output, err
+	}
+
+	return nil, err
+}
+
 func waitVPCEndpointDeleted(ctx context.Context, conn *ec2.Client, vpcEndpointID string, timeout time.Duration) error {
 	stateConf := &retry.StateChangeConf{
 		Pending:                   enum.Slice(vpcEndpointStateDeleting, vpcEndpointStateDeleted),

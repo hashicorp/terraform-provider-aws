@@ -343,3 +343,5 @@ type (
 	IPProtocol      = ipProtocol
 	TunnelInfo      = tunnelInfo
 )
+
+var FindVPCEndpointConnectionsByServiceIDAndTransitGatewayAttachmentID = findVPCEndpointConnectionsByServiceIDAndTransitGatewayAttachmentID

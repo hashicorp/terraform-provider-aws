@@ -262,6 +262,20 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 			},
 		},
 		{
+			Factory:  newTransitGatewayNetworkFunctionAttachmentAccepterResource,
+			TypeName: "aws_ec2_transit_gateway_network_function_attachment_accepter",
+			Name:     "Transit Gateway Network Function Attachment Accepter",
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalParameterizedIdentity([]inttypes.IdentityAttribute{
+				inttypes.StringIdentityAttribute("vpc_endpoint_service_id", true),
+				inttypes.StringIdentityAttribute(names.AttrTransitGatewayAttachmentID, true),
+			}),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+				ImportID:      transitGatewayNetworkFunctionAttachmentAccepterImportID{},
+			},
+		},
+		{
 			Factory:  newTransitGatewayPolicyTableEntryResource,
 			TypeName: "aws_ec2_transit_gateway_policy_table_entry",
 			Name:     "Transit Gateway Policy Table Entry",

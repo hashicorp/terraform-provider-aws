@@ -130,6 +130,12 @@ func TestAccTransitGateway_serial(t *testing.T) {
 			"availabilityZones":   testAccTransitGatewayNetworkFunctionAttachment_availabilityZones,
 			"Identity":            testAccTransitGatewayNetworkFunctionAttachment_identity,
 		},
+		"NetworkFunctionAttachmentAccepter": {
+			acctest.CtBasic:        testAccTransitGatewayNetworkFunctionAttachmentAccepter_basic,
+			"disappearsAttachment": testAccTransitGatewayNetworkFunctionAttachmentAccepter_disappearsAttachment,
+			"crossAccount":         testAccTransitGatewayNetworkFunctionAttachmentAccepter_crossAccount,
+			"Identity":             testAccTransitGatewayNetworkFunctionAttachmentAccepter_identity,
+		},
 		"MeteringPolicyEntry": {
 			acctest.CtBasic:      testAccTransitGatewayMeteringPolicyEntry_basic,
 			acctest.CtDisappears: testAccTransitGatewayMeteringPolicyEntry_disappears,
