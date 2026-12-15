@@ -443,8 +443,8 @@ github.com/aws/aws-sdk-go-v2/service/outposts v1.76.0 h1:2T2uFma3dBSF+oSm8wfiHA/
 github.com/aws/aws-sdk-go-v2/service/outposts v1.76.0/go.mod h1:DXuITBRGUaHyVYru4LEzz73P8Eon+uzQqALfrygvjL8=
 github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.41.0 h1:ZSBtJ9jJhzabVKxcRSvf8gp2WeO87GycCs4yjjSps3w=
 github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.41.0/go.mod h1:VNWoookC6Rj2hpTv2YvxtNd/uEq07i68/bmm9OlChko=
-github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.25.0 h1:dzQL/c1xu/W4bGvQIWYdyaCzDXJ9n2Lvch8J0gx6k6w=
-github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.25.0/go.mod h1:cM0ZeyEJKL/nAG2M+/pcyoP/sugmQ3SiqA5WSq0d72g=
+github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.27.0 h1:9DCFOiDcP7qoXSuGgjBmMeosGIrmt/ZbuI1t18VRiEg=
+github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.27.0/go.mod h1:gH1dAHu+GQCH2/Q/dVs96uWyMPlq7YqxZUgOMBPsPbQ=
 github.com/aws/aws-sdk-go-v2/service/pcs v1.37.0 h1:1mkDDYGYUt64KZ8cpqomjKKyJHbq21BQ7IkrBIIN9+Y=
 github.com/aws/aws-sdk-go-v2/service/pcs v1.37.0/go.mod h1:bFRHkwjaFSaXTBp42j950LARD0jnoIKKmjhGIodMHbY=
 github.com/aws/aws-sdk-go-v2/service/pinpoint v1.49.0 h1:cFXg0EfStGeNvACkLXh0TRgWwzro0fbehLEfuP1pzlY=
