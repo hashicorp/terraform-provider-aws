@@ -86,9 +86,18 @@ func sweepAgentRuntimeEndpoints(ctx context.Context, client *conns.AWSClient) ([
 				}
 
 				for _, v := range page.RuntimeEndpoints {
+					name := aws.ToString(v.Name)
+					if name == "DEFAULT" {
+						tflog.Info(ctx, "Skipping resource", map[string]any{
+							"agent_runtime_id": agentRuntimeID,
+							names.AttrName:     name,
+						})
+						continue
+					}
+
 					sweepResources = append(sweepResources, framework.NewSweepResource(newAgentRuntimeEndpointResource, client,
 						framework.NewAttribute("agent_runtime_id", agentRuntimeID),
-						framework.NewAttribute(names.AttrName, aws.ToString(v.Name)),
+						framework.NewAttribute(names.AttrName, name),
 					),
 					)
 				}
