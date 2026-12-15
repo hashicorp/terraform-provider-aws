@@ -175,6 +175,13 @@ func sweepRules(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable
 
 				for _, v := range page.Rules {
 					ruleName := aws.ToString(v.Name)
+					if managedBy := aws.ToString(v.ManagedBy); managedBy != "" {
+						tflog.Info(ctx, "Skipping resource", map[string]any{
+							"event_bus_name": eventBusName,
+							names.AttrName:   ruleName,
+						})
+						continue
+					}
 
 					r := resourceRule()
 					d := r.Data(nil)
