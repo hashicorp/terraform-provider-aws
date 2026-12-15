@@ -71,7 +71,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/cloudwatchomni v1.8.0
 	github.com/aws/aws-sdk-go-v2/service/codeartifact v1.50.0
 	github.com/aws/aws-sdk-go-v2/service/codebuild v1.81.0
-	github.com/aws/aws-sdk-go-v2/service/codecatalyst v1.31.0
+	github.com/aws/aws-sdk-go-v2/service/codecatalyst v1.31.1
 	github.com/aws/aws-sdk-go-v2/service/codecommit v1.45.0
 	github.com/aws/aws-sdk-go-v2/service/codeconnections v1.23.0
 	github.com/aws/aws-sdk-go-v2/service/codedeploy v1.48.0
