@@ -1,25 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-// Package sdkmap walks internal/service/* and reports the AWS SDK client methods called by each
-// annotated resource's and data source's functions, and by the tags interceptor on their behalf.
-//
-// For @SDKResource, it reports the CRUD, CustomizeDiff, and custom import functions set in the
-// returned schema.Resource.
-//
-// For @FrameworkResource, it reports the CRUD, ModifyPlan, and custom ImportState methods of the
-// returned resource type.
-//
-// For @SDKDataSource, it reports only the Read function set in the returned schema.Resource.
-//
-// For @FrameworkDataSource, it reports only the Read method of the returned data source type.
-//
-// For data sources, of the tags interceptor's methods, it reports only ListTags.
-//
-// Annotations are recognized using the same rules as the service package generator
-// (internal/generate/servicepackage), except that build constraints are honored when selecting a
-// package's files.
-package sdkmap
+package injectr
 
 import (
 	"errors"
@@ -29,18 +11,17 @@ import (
 	"go/parser"
 	"go/token"
 	"go/types"
-	"log"
+	"log/slog"
 	"maps"
 	"os"
 	"path"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
-	"github.com/hashicorp/terraform-provider-aws/tools/injectr/model"
+	"github.com/YakDriver/regexache"
 )
 
 const (
@@ -58,34 +39,56 @@ const (
 
 var (
 	// These mirror internal/generate/servicepackage.
-	annotationRegexp = regexp.MustCompile(`^//\s*@([0-9A-Za-z]+)(\(([^)]*)\))?\s*$`)
-	typeNameRegexp   = regexp.MustCompile(`^aws(?:_[a-z0-9]+)+$`)
+	annotationRegexp = regexache.MustCompile(`^//\s*@([0-9A-Za-z]+)(\(([^)]*)\))?\s*$`)
+	typeNameRegexp   = regexache.MustCompile(`^aws(?:_[a-z0-9]+)+$`)
 
-	paginatorRegexp = regexp.MustCompile(`^New([0-9A-Za-z]+)Paginator$`)
+	paginatorRegexp = regexache.MustCompile(`^New([0-9A-Za-z]+)Paginator$`)
 )
 
-// Generate returns every resource and data source in the service packages under root, with the AWS
-// SDK calls their functions make.
-func Generate(root string) (*model.Map, error) {
+// MapSDKCalls returns every resource and data source in the service packages under root, with the
+// AWS SDK client methods called by their functions, and by the tags interceptor on their behalf.
+//
+// For @SDKResource, it reports the CRUD, CustomizeDiff, and custom import functions set in the
+// returned schema.Resource.
+//
+// For @FrameworkResource, it reports the CRUD, ModifyPlan, and custom ImportState methods of the
+// returned resource type.
+//
+// For @SDKDataSource, it reports only the Read function set in the returned schema.Resource.
+//
+// For @FrameworkDataSource, it reports only the Read method of the returned data source type.
+//
+// For data sources, of the tags interceptor's methods, it reports only ListTags.
+//
+// Annotations are recognized using the same rules as the service package generator
+// (internal/generate/servicepackage), except that build constraints are honored when selecting a
+// package's files.
+func MapSDKCalls(root string, logger *slog.Logger) (*PermissionsMap, error) {
 	start := time.Now()
-	a, err := load(root)
+	a, err := load(root, logger)
 	if err != nil {
 		return nil, err
 	}
 
 	m := a.mapPackages(a.servicePackages())
-	fmt.Printf("#### Found %d resources and %d data sources in %d service packages (%s)\n",
-		len(m.Resources), len(m.DataSources), len(a.services), time.Since(start).Round(time.Millisecond))
+	if a.locationErr != nil {
+		return nil, a.locationErr
+	}
+	logger.Debug("SDK operation mapping summary",
+		"resources", len(m.Resources),
+		"data_sources", len(m.DataSources),
+		"service_packages", len(a.services),
+		"duration", time.Since(start).Round(time.Millisecond))
 
 	return &m, nil
 }
 
 // mapPackages returns the resources and data sources in pkgs, in order.
-func (a *analyzer) mapPackages(pkgs []*servicePackage) model.Map {
+func (a *analyzer) mapPackages(pkgs []*servicePackage) PermissionsMap {
 	// The slices are non-nil, so that none found are written as [] rather than null.
-	m := model.Map{
-		Resources:   []model.Resource{},
-		DataSources: []model.DataSource{},
+	m := PermissionsMap{
+		Resources:   []Resource{},
+		DataSources: []DataSource{},
 	}
 	for _, pkg := range pkgs {
 		m.Resources = append(m.Resources, a.findSDKResources(pkg)...)
@@ -98,6 +101,9 @@ func (a *analyzer) mapPackages(pkgs []*servicePackage) model.Map {
 
 // analyzer holds the parsed source shared by every resource.
 type analyzer struct {
+	logger *slog.Logger
+	// locationErr records failures to make source paths relative to root.
+	locationErr error
 	// root is the path to the root of the repository, which locations are relative to.
 	root string
 
@@ -144,9 +150,10 @@ type servicePackage struct {
 }
 
 // load parses conns.AWSClient and every service package under root.
-func load(root string) (*analyzer, error) {
+func load(root string, logger *slog.Logger) (*analyzer, error) {
 	a := &analyzer{
 		root:          root,
+		logger:        logger,
 		fset:          token.NewFileSet(),
 		imports:       make(map[*token.File]map[string]string),
 		clientMethods: make(map[string]string),
@@ -309,22 +316,22 @@ func (a *analyzer) indexPackage(name string, files []*ast.File) *servicePackage 
 }
 
 // findSDKResources returns the resources annotated with @SDKResource in pkg.
-func (a *analyzer) findSDKResources(pkg *servicePackage) []model.Resource {
+func (a *analyzer) findSDKResources(pkg *servicePackage) []Resource {
 	return a.findFactories(pkg, annotationSDKResource)
 }
 
 // findFrameworkResources returns the resources annotated with @FrameworkResource in pkg.
-func (a *analyzer) findFrameworkResources(pkg *servicePackage) []model.Resource {
+func (a *analyzer) findFrameworkResources(pkg *servicePackage) []Resource {
 	return a.findFactories(pkg, annotationFrameworkResource)
 }
 
 // findSDKDataSources returns the data sources annotated with @SDKDataSource in pkg.
-func (a *analyzer) findSDKDataSources(pkg *servicePackage) []model.DataSource {
+func (a *analyzer) findSDKDataSources(pkg *servicePackage) []DataSource {
 	return a.findDataSources(pkg, annotationSDKDataSource)
 }
 
 // findFrameworkDataSources returns the data sources annotated with @FrameworkDataSource in pkg.
-func (a *analyzer) findFrameworkDataSources(pkg *servicePackage) []model.DataSource {
+func (a *analyzer) findFrameworkDataSources(pkg *servicePackage) []DataSource {
 	return a.findDataSources(pkg, annotationFrameworkDataSource)
 }
 
@@ -332,10 +339,10 @@ func (a *analyzer) findFrameworkDataSources(pkg *servicePackage) []model.DataSou
 // annotation, @SDKDataSource or @FrameworkDataSource.
 //
 // Data sources only Read, so all other functions are dropped.
-func (a *analyzer) findDataSources(pkg *servicePackage, annotation string) []model.DataSource {
-	var dataSources []model.DataSource
+func (a *analyzer) findDataSources(pkg *servicePackage, annotation string) []DataSource {
+	var dataSources []DataSource
 	for _, r := range a.findFactories(pkg, annotation) {
-		dataSources = append(dataSources, model.DataSource{
+		dataSources = append(dataSources, DataSource{
 			Service:        r.Service,
 			DataSourceType: r.ResourceType,
 			PluginType:     r.PluginType,
@@ -352,8 +359,8 @@ func (a *analyzer) findDataSources(pkg *servicePackage, annotation string) []mod
 // annotated with @SDKResource, @SDKDataSource, @FrameworkResource, or @FrameworkDataSource.
 //
 // Data sources are returned as resources.
-func (a *analyzer) findFactories(pkg *servicePackage, annotation string) []model.Resource {
-	var resources []model.Resource
+func (a *analyzer) findFactories(pkg *servicePackage, annotation string) []Resource {
+	var resources []Resource
 
 	for _, file := range pkg.files {
 		for _, decl := range file.Decls {
@@ -366,31 +373,31 @@ func (a *analyzer) findFactories(pkg *servicePackage, annotation string) []model
 				continue
 			}
 
-			r := model.Resource{
+			r := Resource{
 				Service:    pkg.name,
-				PluginType: model.PluginTypeSDKv2,
+				PluginType: PluginTypeSDKv2,
 				Expr:       fn.Name.Name,
 				Location:   a.location(fn),
 			}
 			if annotation == annotationFrameworkResource || annotation == annotationFrameworkDataSource {
-				r.PluginType = model.PluginTypeFramework
+				r.PluginType = PluginTypeFramework
 				if typ := a.returnedType(pkg, fn); pkg.fieldTypes[typ] != nil {
 					a.addMethodRefs(pkg, &r, typ, annotation)
 				} else {
-					log.Printf("%s: %s does not return a struct type declared in its package", r.Location, r.Expr)
+					a.logger.Warn("Factory does not return a struct type declared in its package", "location", r.Location, "factory", r.Expr)
 				}
 			} else if lit := returnedResource(fn); lit != nil {
 				a.addFuncRefs(pkg, &r, lit, a.factoryVarTypes(pkg, fn))
 			} else {
-				log.Printf("%s: %s does not return a schema.Resource literal", r.Location, r.Expr)
+				a.logger.Warn("Factory does not return a schema.Resource literal", "location", r.Location, "factory", r.Expr)
 			}
 			if !hasSDKCalls(&r) {
-				log.Printf("%s: no AWS SDK calls found for %s", r.Location, r.Expr)
+				a.logger.Warn("No AWS SDK calls found", "location", r.Location, "factory", r.Expr)
 			}
 			if tagged {
 				r.Tags = a.newResourceTags(pkg, tagsResourceType, annotation)
 			}
-			logWarnings(&r)
+			a.logWarnings(&r)
 
 			// A factory function can be registered under several type names.
 			for _, typeName := range typeNames {
@@ -477,8 +484,8 @@ func finalReturn(fn *ast.FuncDecl) *ast.ReturnStmt {
 // addMethodRefs records the methods of a Terraform Plugin Framework resource or data source type,
 // typ, that are declared in pkg, including those promoted from its embedded fields. For a data
 // source, whose factory is annotated with @FrameworkDataSource, only Read is recorded.
-func (a *analyzer) addMethodRefs(pkg *servicePackage, r *model.Resource, typ, annotation string) {
-	newMethodRef := func(name string) *model.FuncRef {
+func (a *analyzer) addMethodRefs(pkg *servicePackage, r *Resource, typ, annotation string) {
+	newMethodRef := func(name string) *FuncRef {
 		ms := pkg.methodsOf(typ, name)
 		if len(ms) != 1 || (name == "ImportState" && isImportStatePassthrough(ms[0])) {
 			return nil
@@ -516,8 +523,8 @@ func isImportStatePassthrough(m *ast.FuncDecl) bool {
 
 // addFuncRefs records the functions referenced by the fields of a schema.Resource literal.
 // varTypes holds the types of the factory function's variables, which the functions may use.
-func (a *analyzer) addFuncRefs(pkg *servicePackage, r *model.Resource, lit *ast.CompositeLit, varTypes map[string]string) {
-	newFuncRef := func(expr ast.Expr) *model.FuncRef {
+func (a *analyzer) addFuncRefs(pkg *servicePackage, r *Resource, lit *ast.CompositeLit, varTypes map[string]string) {
+	newFuncRef := func(expr ast.Expr) *FuncRef {
 		return a.newFuncRef(pkg, expr, varTypes)
 	}
 
@@ -554,22 +561,22 @@ func (a *analyzer) addFuncRefs(pkg *servicePackage, r *model.Resource, lit *ast.
 
 // ownFuncRefs returns the references to the resource's own functions that are set: CRUD,
 // CustomizeDiff, ModifyPlan, and import, but not the tags interceptor's methods.
-func ownFuncRefs(r *model.Resource) []*model.FuncRef {
-	refs := []*model.FuncRef{r.Create, r.Read, r.Update, r.Delete, r.CustomizeDiff, r.ModifyPlan, r.Import}
-	return slices.DeleteFunc(refs, func(ref *model.FuncRef) bool { return ref == nil })
+func ownFuncRefs(r *Resource) []*FuncRef {
+	refs := []*FuncRef{r.Create, r.Read, r.Update, r.Delete, r.CustomizeDiff, r.ModifyPlan, r.Import}
+	return slices.DeleteFunc(refs, func(ref *FuncRef) bool { return ref == nil })
 }
 
 // hasSDKCalls reports whether any of a resource's own functions calls an AWS SDK client method.
 // Calls made by the tags interceptor's methods don't count.
-func hasSDKCalls(r *model.Resource) bool {
-	return slices.ContainsFunc(ownFuncRefs(r), func(ref *model.FuncRef) bool { return len(ref.SDKCalls) > 0 })
+func hasSDKCalls(r *Resource) bool {
+	return slices.ContainsFunc(ownFuncRefs(r), func(ref *FuncRef) bool { return len(ref.SDKCalls) > 0 })
 }
 
 // logWarnings logs the Warnings of each of a resource's top-level function references.
-func logWarnings(r *model.Resource) {
+func (a *analyzer) logWarnings(r *Resource) {
 	for _, ref := range r.FuncRefs() {
 		for _, warning := range ref.Warnings {
-			log.Printf("%s: %s: %s", r.Location, ref.Expr, warning)
+			a.logger.Warn("SDK analysis: "+warning, "location", r.Location, "function", ref.Expr)
 		}
 	}
 }
@@ -594,8 +601,8 @@ func customizeDiffFuncs(expr ast.Expr) []ast.Expr {
 	return exprs
 }
 
-func (a *analyzer) newFuncRef(pkg *servicePackage, expr ast.Expr, varTypes map[string]string) *model.FuncRef {
-	ref := &model.FuncRef{Expr: types.ExprString(expr)}
+func (a *analyzer) newFuncRef(pkg *servicePackage, expr ast.Expr, varTypes map[string]string) *FuncRef {
+	ref := &FuncRef{Expr: types.ExprString(expr)}
 	ref.SDKCalls, ref.Warnings = a.newCallFinder().find(pkg, expr, varTypes)
 
 	switch e := expr.(type) {
@@ -621,15 +628,15 @@ func (a *analyzer) newFuncRef(pkg *servicePackage, expr ast.Expr, varTypes map[s
 
 // newResourceTags returns the service package's ListTags and UpdateTags, analyzed for resourceType,
 // the resource's @Tags resourceType, or empty. For a data source, only ListTags is returned.
-func (a *analyzer) newResourceTags(pkg *servicePackage, resourceType, annotation string) *model.ResourceTags {
-	newRef := func(name string) *model.FuncRef {
+func (a *analyzer) newResourceTags(pkg *servicePackage, resourceType, annotation string) *ResourceTags {
+	newRef := func(name string) *FuncRef {
 		if m, ok := pkg.methods["servicePackage"][name]; ok {
 			return a.newMethodRef(pkg, m, resourceType)
 		}
 		return nil
 	}
 
-	tags := &model.ResourceTags{List: newRef("ListTags")}
+	tags := &ResourceTags{List: newRef("ListTags")}
 	if annotation != annotationSDKDataSource && annotation != annotationFrameworkDataSource {
 		tags.Update = newRef("UpdateTags")
 	}
@@ -639,12 +646,12 @@ func (a *analyzer) newResourceTags(pkg *servicePackage, resourceType, annotation
 // newMethodRef returns a reference to method m, e.g. "(*servicePackage).ListTags".
 // tagsResourceType is the resource type passed to the tags interceptor's ListTags and UpdateTags,
 // if m is one of them, or empty.
-func (a *analyzer) newMethodRef(pkg *servicePackage, m *ast.FuncDecl, tagsResourceType string) *model.FuncRef {
+func (a *analyzer) newMethodRef(pkg *servicePackage, m *ast.FuncDecl, tagsResourceType string) *FuncRef {
 	expr := types.ExprString(m.Recv.List[0].Type)
 	if strings.HasPrefix(expr, "*") {
 		expr = "(" + expr + ")"
 	}
-	ref := &model.FuncRef{Expr: expr + "." + m.Name.Name, Location: a.location(m)}
+	ref := &FuncRef{Expr: expr + "." + m.Name.Name, Location: a.location(m)}
 	f := a.newCallFinder()
 	f.tagsResourceType = tagsResourceType
 	ref.SDKCalls, ref.Warnings = f.find(pkg, m, nil)
@@ -656,7 +663,10 @@ func (a *analyzer) location(node ast.Node) string {
 	pos := a.fset.Position(node.Pos())
 	rel, err := filepath.Rel(a.root, pos.Filename)
 	if err != nil {
-		log.Fatal(err)
+		if a.locationErr == nil {
+			a.locationErr = fmt.Errorf("locating %s: %w", pos.Filename, err)
+		}
+		return ""
 	}
 	return fmt.Sprintf("%s:%d", filepath.ToSlash(rel), pos.Line)
 }

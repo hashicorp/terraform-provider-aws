@@ -1,18 +1,17 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-// Package atomicfile writes files without leaving partial contents behind.
-package atomicfile
+package injectr
 
 import (
 	"os"
 	"path/filepath"
 )
 
-// Write writes data to path through a temporary file in the same directory,
-// renamed into place only after a successful write and close. A failed or
-// interrupted write leaves any existing file at path unchanged.
-func Write(path string, data []byte) error {
+// writeFileAtomic writes data to path through a temporary file in the same
+// directory, renamed into place only after a successful write and close. A
+// failed or interrupted write leaves any existing file at path unchanged.
+func writeFileAtomic(path string, data []byte) error {
 	tmp, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*.tmp")
 	if err != nil {
 		return err
@@ -26,7 +25,7 @@ func Write(path string, data []byte) error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	if err := os.Chmod(tmp.Name(), 0o644); err != nil {
+	if err := os.Chmod(tmp.Name(), 0o644); err != nil { //nolint:mnd // file permissions
 		return err
 	}
 
