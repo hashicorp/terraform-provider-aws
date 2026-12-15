@@ -403,8 +403,8 @@ github.com/aws/aws-sdk-go-v2/service/mpa v1.18.0 h1:Yh92HtoQmjpXq1263xnNwWjlZ168
 github.com/aws/aws-sdk-go-v2/service/mpa v1.18.0/go.mod h1:y9Fv897ba9IzBSCDQxm3yUsX5GRXgiR0HgCl94Ph0iQ=
 github.com/aws/aws-sdk-go-v2/service/mq v1.47.0 h1:jc3dC1aLVgHA3fl520RHEW5rWEx+CPA9DjngrRxk0EQ=
 github.com/aws/aws-sdk-go-v2/service/mq v1.47.0/go.mod h1:YXdBcHgzg2mwlvrx05YnzxYsQePC1Ims1SaIhwYQGxU=
-github.com/aws/aws-sdk-go-v2/service/mwaa v1.51.0 h1:laTCBApgteKyXnIIFOX16XTHj6XsIHcfGoSYJdVvIlc=
-github.com/aws/aws-sdk-go-v2/service/mwaa v1.51.0/go.mod h1:XJsPJqHC9rQHZ8MP4geAG3MXNaQVrEd65jwCJqaL3u4=
+github.com/aws/aws-sdk-go-v2/service/mwaa v1.52.0 h1:gAfl5+PSKzS0y6vBAj/DaKuRG/CL7ScqK0rT3f9WG3o=
+github.com/aws/aws-sdk-go-v2/service/mwaa v1.52.0/go.mod h1:3WdTIP3MqfJujdKelWBU9/kntOSXmcRYV/SVi19doHU=
 github.com/aws/aws-sdk-go-v2/service/mwaaserverless v1.17.0 h1:Ky0/xnzWJHRyCuElMv2hO2irYxis/Dk78h6k85c/u/E=
 github.com/aws/aws-sdk-go-v2/service/mwaaserverless v1.17.0/go.mod h1:yT+hZ3frVCja7UvjmDVVLXKcB5uJGBXIba0N8NtHITA=
 github.com/aws/aws-sdk-go-v2/service/neptune v1.56.0 h1:McWsUjOStRuHqGCZj1/WnNrdyvcKnt0iHex4myBgjP0=
