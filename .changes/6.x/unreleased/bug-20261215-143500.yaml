@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-15T14:35:00+08:00
+custom:
+    Body: Retry after creation when S3 returns a transient missing CORS configuration error
+    Impact: resource/aws_s3_bucket_cors_configuration
