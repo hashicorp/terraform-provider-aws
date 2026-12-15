@@ -257,7 +257,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/securityhub v1.90.0
 	github.com/aws/aws-sdk-go-v2/service/securityir v1.22.0
 	github.com/aws/aws-sdk-go-v2/service/securitylake v1.36.0
-	github.com/aws/aws-sdk-go-v2/service/serverlessapplicationrepository v1.40.0
+	github.com/aws/aws-sdk-go-v2/service/serverlessapplicationrepository v1.41.0
 	github.com/aws/aws-sdk-go-v2/service/servicecatalog v1.51.0
 	github.com/aws/aws-sdk-go-v2/service/servicecatalogappregistry v1.45.0
 	github.com/aws/aws-sdk-go-v2/service/servicediscovery v1.51.0
