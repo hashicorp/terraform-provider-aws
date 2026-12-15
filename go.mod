@@ -225,7 +225,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/ram v1.48.0
 	github.com/aws/aws-sdk-go-v2/service/rbin v1.38.0
 	github.com/aws/aws-sdk-go-v2/service/rds v1.138.0
-	github.com/aws/aws-sdk-go-v2/service/rdsdata v1.42.0
+	github.com/aws/aws-sdk-go-v2/service/rdsdata v1.43.0
 	github.com/aws/aws-sdk-go-v2/service/redshift v1.74.0
 	github.com/aws/aws-sdk-go-v2/service/redshiftdata v1.53.0
 	github.com/aws/aws-sdk-go-v2/service/redshiftserverless v1.49.0
