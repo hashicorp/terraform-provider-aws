@@ -463,8 +463,8 @@ github.com/aws/aws-sdk-go-v2/service/qbusiness v1.45.0 h1:FPpJm6KrNmdzvpBI0YUpQR
 github.com/aws/aws-sdk-go-v2/service/qbusiness v1.45.0/go.mod h1:pjGeu2HZ7KQ4Ce4GZg7ROQLYZw4wu9FztLc+OlY5WUY=
 github.com/aws/aws-sdk-go-v2/service/qldb v1.32.2 h1:tSctQisNHgXnDmyoOdLXkSQmHYo5yPQuvYK+4c4QiNI=
 github.com/aws/aws-sdk-go-v2/service/qldb v1.32.2/go.mod h1:m6bmXbLs5XiGnTLcgKn9eNk5+GCO5e/wHQsIuN7d1Tw=
-github.com/aws/aws-sdk-go-v2/service/quicksight v1.143.0 h1:vLSK1FDCWnzLym3inOY2wEHQI8r2UCGQPxDySQfxu2s=
-github.com/aws/aws-sdk-go-v2/service/quicksight v1.143.0/go.mod h1:9DO3m+85zKNYMohP/7t3sJi/dBIGokf59QuZtKxBrFo=
+github.com/aws/aws-sdk-go-v2/service/quicksight v1.144.0 h1:IaQ8354GMQk/9rC6+AZhsBnRBHsWPCToPzhSykr50BM=
+github.com/aws/aws-sdk-go-v2/service/quicksight v1.144.0/go.mod h1:55vpPAtMRJzwqq/w7/5wdY18J0CWT32BfD7ZXgS7API=
 github.com/aws/aws-sdk-go-v2/service/ram v1.47.0 h1:FMRxESSz9XzSKZXTJxM2H2QPhlPMImQbbBEB/yayXKQ=
 github.com/aws/aws-sdk-go-v2/service/ram v1.47.0/go.mod h1:TNQIILV+WUcF8nCA3+Koiq/ddXhq1DGri7Gh8p1XWuQ=
 github.com/aws/aws-sdk-go-v2/service/rbin v1.37.0 h1:qdVoJ6RJY0HRNATCoycyr/YXorzbpI7Ww2PtCwNYXV8=
