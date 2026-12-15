@@ -57,14 +57,20 @@ jobs:
       - name: "promote to ${{ inputs.release-channel }}"
         env:
           BOB_GITHUB_TOKEN: ${{ secrets.BOB_GITHUB_TOKEN }}
+          RELEASE_VERSION: ${{ inputs.release-version }}
+          RELEASE_BRANCH: ${{ inputs.release-branch }}
+          GIT_COMMIT_SHA: ${{ inputs.git-commit-sha }}
+          RELEASE_CHANNEL: ${{ inputs.release-channel }}
         run: |
+          [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][A-Za-z0-9.-]+)?$ ]] || exit 1
+          [[ "$GIT_COMMIT_SHA" =~ ^[0-9a-fA-F]{40}$ ]] || exit 1
+          [[ "$RELEASE_BRANCH" =~ ^(main|release/[A-Za-z0-9._/-]+)$ ]] || exit 1
+          case "$RELEASE_CHANNEL" in
+            staging|production) ;;
+            *) exit 1 ;;
+          esac
           bob trigger-promotion \
-            -product-name ${{ env.product_name }} \
-            -org hashicorp \
-            -repo ${{ env.repo_name }} \
-            -product-version ${{ inputs.release-version }} \
-            -sha ${{ inputs.git-commit-sha }} \
-            -branch ${{ inputs.release-branch }} \
-            -slack-channel ${{ env.slack_channel }} \
-            -environment ${{ env.deployment_environment_name }} \
-            ${{ inputs.release-channel }}
+            -product-version "$RELEASE_VERSION" \
+            -sha "$GIT_COMMIT_SHA" \
+            -branch "$RELEASE_BRANCH" \
+            "$RELEASE_CHANNEL"
