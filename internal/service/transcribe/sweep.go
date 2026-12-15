@@ -4,11 +4,15 @@
 package transcribe
 
 import (
+	"errors"
 	"fmt"
+	"io"
 	"log"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/transcribe"
+	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
@@ -64,6 +68,22 @@ func sweepLanguageModels(region string) error {
 
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
+
+		// The Transcribe API closes the connection without a response in unsupported regions
+		if errors.Is(err, io.EOF) {
+			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+				"skip_reason": "No response",
+				"error":       err.Error(),
+			})
+			return nil
+		}
+
+		if tfawserr.ErrMessageContains(err, "BadRequestException", "isn't authorized") {
+			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+				"error": err.Error(),
+			})
+			return nil
+		}
 
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping Transcribe Language Models sweep for %s: %s", region, err)
