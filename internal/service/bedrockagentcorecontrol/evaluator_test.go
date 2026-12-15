@@ -24,7 +24,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccBedrockAgentCoreEvaluator_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlEvaluator_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := randomWithPrefixAndUnderscore(t)
 	resourceName := "aws_bedrockagentcore_evaluator.test"
@@ -83,7 +83,7 @@ func TestAccBedrockAgentCoreEvaluator_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreEvaluator_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlEvaluator_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := randomWithPrefixAndUnderscore(t)
 	resourceName := "aws_bedrockagentcore_evaluator.test"
@@ -118,7 +118,7 @@ func TestAccBedrockAgentCoreEvaluator_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreEvaluator_description(t *testing.T) {
+func TestAccBedrockAgentCoreControlEvaluator_description(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := randomWithPrefixAndUnderscore(t)
 	resourceName := "aws_bedrockagentcore_evaluator.test"
@@ -160,7 +160,7 @@ func TestAccBedrockAgentCoreEvaluator_description(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreEvaluator_categorical(t *testing.T) {
+func TestAccBedrockAgentCoreControlEvaluator_categorical(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := randomWithPrefixAndUnderscore(t)
 	resourceName := "aws_bedrockagentcore_evaluator.test"
@@ -208,7 +208,7 @@ func TestAccBedrockAgentCoreEvaluator_categorical(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreEvaluator_inferenceConfig(t *testing.T) {
+func TestAccBedrockAgentCoreControlEvaluator_inferenceConfig(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := randomWithPrefixAndUnderscore(t)
 	resourceName := "aws_bedrockagentcore_evaluator.test"
@@ -251,7 +251,7 @@ func TestAccBedrockAgentCoreEvaluator_inferenceConfig(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreEvaluator_codeBased(t *testing.T) {
+func TestAccBedrockAgentCoreControlEvaluator_codeBased(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := randomWithPrefixAndUnderscore(t)
 	resourceName := "aws_bedrockagentcore_evaluator.test"
@@ -287,7 +287,7 @@ func TestAccBedrockAgentCoreEvaluator_codeBased(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreEvaluator_kmsKey(t *testing.T) {
+func TestAccBedrockAgentCoreControlEvaluator_kmsKey(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := randomWithPrefixAndUnderscore(t)
 	resourceName := "aws_bedrockagentcore_evaluator.test"
@@ -337,7 +337,7 @@ func TestAccBedrockAgentCoreEvaluator_kmsKey(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreEvaluator_additionalModelRequestFields(t *testing.T) {
+func TestAccBedrockAgentCoreControlEvaluator_additionalModelRequestFields(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := randomWithPrefixAndUnderscore(t)
 	resourceName := "aws_bedrockagentcore_evaluator.test"

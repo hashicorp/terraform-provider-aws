@@ -22,7 +22,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccBedrockAgentCoreEvaluator_List_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlEvaluator_List_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName1 := "aws_bedrockagentcore_evaluator.test[0]"
@@ -85,7 +85,7 @@ func TestAccBedrockAgentCoreEvaluator_List_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreEvaluator_List_includeResource(t *testing.T) {
+func TestAccBedrockAgentCoreControlEvaluator_List_includeResource(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName1 := "aws_bedrockagentcore_evaluator.test[0]"
@@ -156,7 +156,7 @@ func TestAccBedrockAgentCoreEvaluator_List_includeResource(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreEvaluator_List_regionOverride(t *testing.T) {
+func TestAccBedrockAgentCoreControlEvaluator_List_regionOverride(t *testing.T) {
 	ctx := acctest.Context(t)
 
 	resourceName1 := "aws_bedrockagentcore_evaluator.test[0]"

@@ -24,7 +24,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccBedrockAgentCoreGateway_basic(t *testing.T) {
+func TestAccBedrockAgentCoreControlGateway_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gateway bedrockagentcorecontrol.GetGatewayOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -70,7 +70,7 @@ func TestAccBedrockAgentCoreGateway_basic(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGateway_xrayDelivery(t *testing.T) {
+func TestAccBedrockAgentCoreControlGateway_xrayDelivery(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gateway bedrockagentcorecontrol.GetGatewayOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -105,7 +105,7 @@ func TestAccBedrockAgentCoreGateway_xrayDelivery(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGateway_disappears(t *testing.T) {
+func TestAccBedrockAgentCoreControlGateway_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gateway bedrockagentcorecontrol.GetGatewayOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -141,7 +141,7 @@ func TestAccBedrockAgentCoreGateway_disappears(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGateway_interceptorConfigurations(t *testing.T) {
+func TestAccBedrockAgentCoreControlGateway_interceptorConfigurations(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gateway bedrockagentcorecontrol.GetGatewayOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -177,7 +177,7 @@ func TestAccBedrockAgentCoreGateway_interceptorConfigurations(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGateway_description(t *testing.T) {
+func TestAccBedrockAgentCoreControlGateway_description(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gateway bedrockagentcorecontrol.GetGatewayOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -232,7 +232,7 @@ func TestAccBedrockAgentCoreGateway_description(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGateway_IAMAuthorizer(t *testing.T) {
+func TestAccBedrockAgentCoreControlGateway_IAMAuthorizer(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gateway bedrockagentcorecontrol.GetGatewayOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -287,7 +287,7 @@ func TestAccBedrockAgentCoreGateway_IAMAuthorizer(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGateway_kmsKey(t *testing.T) {
+func TestAccBedrockAgentCoreControlGateway_kmsKey(t *testing.T) {
 	acctest.Skip(t, "KMS key returns HTTP 500")
 	ctx := acctest.Context(t)
 	var gateway bedrockagentcorecontrol.GetGatewayOutput
@@ -337,7 +337,7 @@ func TestAccBedrockAgentCoreGateway_kmsKey(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGateway_protocolConfiguration(t *testing.T) {
+func TestAccBedrockAgentCoreControlGateway_protocolConfiguration(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gateway bedrockagentcorecontrol.GetGatewayOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -386,7 +386,7 @@ func TestAccBedrockAgentCoreGateway_protocolConfiguration(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGateway_protocolConfigurationWithSessionAndStreamingConfiguration(t *testing.T) {
+func TestAccBedrockAgentCoreControlGateway_protocolConfigurationWithSessionAndStreamingConfiguration(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gateway bedrockagentcorecontrol.GetGatewayOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -463,7 +463,7 @@ func TestAccBedrockAgentCoreGateway_protocolConfigurationWithSessionAndStreaming
 	})
 }
 
-func TestAccBedrockAgentCoreGateway_noProtocolType(t *testing.T) {
+func TestAccBedrockAgentCoreControlGateway_noProtocolType(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gateway bedrockagentcorecontrol.GetGatewayOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -505,7 +505,7 @@ func TestAccBedrockAgentCoreGateway_noProtocolType(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGateway_customJWTAuthorizer(t *testing.T) {
+func TestAccBedrockAgentCoreControlGateway_customJWTAuthorizer(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gateway bedrockagentcorecontrol.GetGatewayOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -620,7 +620,7 @@ func TestAccBedrockAgentCoreGateway_customJWTAuthorizer(t *testing.T) {
 	})
 }
 
-func TestAccBedrockAgentCoreGateway_customJWTAuthorizerCustomClaim(t *testing.T) {
+func TestAccBedrockAgentCoreControlGateway_customJWTAuthorizerCustomClaim(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gateway bedrockagentcorecontrol.GetGatewayOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -843,7 +843,7 @@ func TestAccBedrockAgentCoreGateway_customJWTAuthorizerCustomClaim(t *testing.T)
 	})
 }
 
-func TestAccBedrockAgentCoreGateway_policyEngineConfiguration(t *testing.T) {
+func TestAccBedrockAgentCoreControlGateway_policyEngineConfiguration(t *testing.T) {
 	ctx := acctest.Context(t)
 	var gateway bedrockagentcorecontrol.GetGatewayOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
