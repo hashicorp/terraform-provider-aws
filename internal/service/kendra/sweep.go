@@ -9,6 +9,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/kendra"
+	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
@@ -40,6 +41,12 @@ func sweepIndex(region string) error {
 		page, err := pages.NextPage(ctx)
 
 		if awsv2.SkipSweepError(err) {
+			log.Printf("[WARN] Skipping Kendra Indices sweep for %s: %s", region, err)
+			return errs.ErrorOrNil()
+		}
+
+		// The Kendra API returns NotAuthorizedException in unsupported regions.
+		if tfawserr.ErrCodeEquals(err, "NotAuthorizedException") {
 			log.Printf("[WARN] Skipping Kendra Indices sweep for %s: %s", region, err)
 			return errs.ErrorOrNil()
 		}
