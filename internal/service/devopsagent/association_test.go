@@ -39,16 +39,21 @@ func TestAccDevOpsAgentAssociation_constellation(t *testing.T) {
 			{
 				Config: fmt.Sprintf(`
 resource "aws_devopsagent_association" "test" {
-  agent_space_id         = %[1]q
-  service_id             = %[2]q
-  target_agent_space_arn = %[3]q
-  relationship_type      = "lead"
+  agent_space_id = %[1]q
+  service_id     = %[2]q
+
+  configuration {
+    agentspace {
+      target_agent_space_arn = %[3]q
+      relationship_type      = "lead"
+    }
+  }
 }
 `, agentSpaceID, serviceID, targetARN),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttrSet(resourceName, "association_id"),
-					resource.TestCheckResourceAttr(resourceName, "target_agent_space_arn", targetARN),
-					resource.TestCheckResourceAttr(resourceName, "relationship_type", "lead"),
+					resource.TestCheckResourceAttr(resourceName, "configuration.0.agentspace.0.target_agent_space_arn", targetARN),
+					resource.TestCheckResourceAttr(resourceName, "configuration.0.agentspace.0.relationship_type", "lead"),
 				),
 			},
 			{

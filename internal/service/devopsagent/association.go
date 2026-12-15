@@ -11,16 +11,21 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/devopsagent"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/devopsagent/types"
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	"github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
+	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
+	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 // @FrameworkResource("aws_devopsagent_association", name="Association")
@@ -42,7 +47,7 @@ type associationResource struct {
 	framework.WithNoUpdate
 }
 
-func (r *associationResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
+func (r *associationResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			"agent_space_id": schema.StringAttribute{
@@ -60,20 +65,40 @@ func (r *associationResource) Schema(_ context.Context, _ resource.SchemaRequest
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
-			"target_agent_space_arn": schema.StringAttribute{
-				Description:   "ARN of the Agent Space on the other side of the connection.",
-				Required:      true,
-				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
-			},
-			"relationship_type": schema.StringAttribute{
-				Description:   "Role of the local Agent Space in the relationship.",
-				Required:      true,
-				Validators:    []validator.String{enum.FrameworkValidate[awstypes.AgentSpaceRelationshipType]()},
-				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
-			},
 			"status": schema.StringAttribute{
 				Description: "Validation status returned by AWS for this association.",
 				Computed:    true,
+			},
+		},
+		Blocks: map[string]schema.Block{
+			names.AttrConfiguration: schema.ListNestedBlock{
+				Description: "Configuration of the associated service. Exactly one nested block is required.",
+				CustomType:  fwtypes.NewListNestedObjectTypeOf[associationConfigurationModel](ctx),
+				Validators:  []validator.List{listvalidator.IsRequired(), listvalidator.SizeAtMost(1)},
+				NestedObject: schema.NestedBlockObject{
+					Blocks: map[string]schema.Block{
+						"agentspace": schema.ListNestedBlock{
+							Description: "Constellation connection to another Agent Space.",
+							CustomType:  fwtypes.NewListNestedObjectTypeOf[associationAgentSpaceModel](ctx),
+							Validators:  []validator.List{listvalidator.IsRequired(), listvalidator.SizeAtMost(1)},
+							NestedObject: schema.NestedBlockObject{
+								Attributes: map[string]schema.Attribute{
+									"relationship_type": schema.StringAttribute{
+										Description:   "Role of the local Agent Space in the relationship.",
+										CustomType:    fwtypes.StringEnumType[awstypes.AgentSpaceRelationshipType](),
+										Required:      true,
+										PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
+									},
+									"target_agent_space_arn": schema.StringAttribute{
+										Description:   "ARN of the Agent Space on the other side of the connection.",
+										Required:      true,
+										PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
+									},
+								},
+							},
+						},
+					},
+				},
 			},
 		},
 	}
@@ -86,33 +111,37 @@ func (r *associationResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
+	var input devopsagent.AssociateServiceInput
+	smerr.AddEnrich(ctx, &resp.Diagnostics, flex.Expand(ctx, plan, &input))
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	conn := r.Meta().DevOpsAgentClient(ctx)
 	agentSpaceID := plan.AgentSpaceID.ValueString()
-	existing, err := findAssociationByTargetARN(ctx, conn, agentSpaceID, plan.TargetAgentSpaceARN.ValueString())
+	if configuration, ok := input.Configuration.(*awstypes.ServiceConfigurationMemberAgentspace); ok {
+		existing, err := findAssociationByTargetARN(ctx, conn, agentSpaceID, aws.ToString(configuration.Value.TargetAgentSpaceArn))
+		if err != nil {
+			smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, agentSpaceID)
+			return
+		}
+		if existing != nil {
+			resp.Diagnostics.AddError(
+				"DevOps Agent association already exists",
+				fmt.Sprintf("Import the existing association with ID %q before managing it with Terraform.", agentSpaceID+","+aws.ToString(existing.AssociationId)),
+			)
+			return
+		}
+	}
+
+	out, err := conn.AssociateService(ctx, &input)
 	if err != nil {
 		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, agentSpaceID)
 		return
 	}
-	if existing != nil {
-		resp.Diagnostics.AddError(
-			"DevOps Agent association already exists",
-			fmt.Sprintf("Import the existing association with ID %q before managing it with Terraform.", agentSpaceID+","+aws.ToString(existing.AssociationId)),
-		)
-		return
-	}
 
-	out, err := conn.AssociateService(ctx, &devopsagent.AssociateServiceInput{
-		AgentSpaceId:  plan.AgentSpaceID.ValueStringPointer(),
-		ServiceId:     plan.ServiceID.ValueStringPointer(),
-		Configuration: plan.configuration(),
-	})
-	if err != nil {
-		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, plan.AgentSpaceID.ValueString())
-		return
-	}
-
-	if err := plan.loadAssociation(out.Association); err != nil {
-		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, plan.AgentSpaceID.ValueString())
+	smerr.AddEnrich(ctx, &resp.Diagnostics, plan.flatten(ctx, out.Association))
+	if resp.Diagnostics.HasError() {
 		return
 	}
 	smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, &plan))
@@ -138,8 +167,8 @@ func (r *associationResource) Read(ctx context.Context, req resource.ReadRequest
 		return
 	}
 
-	if err := state.loadAssociation(out.Association); err != nil {
-		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, state.AssociationID.ValueString())
+	smerr.AddEnrich(ctx, &resp.Diagnostics, state.flatten(ctx, out.Association))
+	if resp.Diagnostics.HasError() {
 		return
 	}
 	smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, &state))
@@ -182,37 +211,59 @@ func findAssociationByTargetARN(ctx context.Context, conn devopsagent.ListAssoci
 
 type associationResourceModel struct {
 	framework.WithRegionModel
-	AgentSpaceID        types.String `tfsdk:"agent_space_id"`
-	AssociationID       types.String `tfsdk:"association_id"`
-	ServiceID           types.String `tfsdk:"service_id"`
-	TargetAgentSpaceARN types.String `tfsdk:"target_agent_space_arn"`
-	RelationshipType    types.String `tfsdk:"relationship_type"`
-	Status              types.String `tfsdk:"status"`
+	AgentSpaceID  types.String                                                   `tfsdk:"agent_space_id"`
+	AssociationID types.String                                                   `tfsdk:"association_id"`
+	Configuration fwtypes.ListNestedObjectValueOf[associationConfigurationModel] `tfsdk:"configuration"`
+	ServiceID     types.String                                                   `tfsdk:"service_id"`
+	Status        types.String                                                   `tfsdk:"status"`
 }
 
-func (m associationResourceModel) configuration() *awstypes.ServiceConfigurationMemberAgentspace {
-	return &awstypes.ServiceConfigurationMemberAgentspace{Value: awstypes.AgentSpaceConfiguration{
-		TargetAgentSpaceArn: m.TargetAgentSpaceARN.ValueStringPointer(),
-		RelationshipType:    awstypes.AgentSpaceRelationshipType(m.RelationshipType.ValueString()),
-	}}
+type associationConfigurationModel struct {
+	AgentSpace fwtypes.ListNestedObjectValueOf[associationAgentSpaceModel] `tfsdk:"agentspace"`
 }
 
-func (m *associationResourceModel) loadAssociation(association *awstypes.Association) error {
+type associationAgentSpaceModel struct {
+	RelationshipType    fwtypes.StringEnum[awstypes.AgentSpaceRelationshipType] `tfsdk:"relationship_type"`
+	TargetAgentSpaceARN types.String                                            `tfsdk:"target_agent_space_arn"`
+}
+
+var (
+	_ flex.Expander  = associationConfigurationModel{}
+	_ flex.Flattener = &associationConfigurationModel{}
+)
+
+func (m associationConfigurationModel) Expand(ctx context.Context) (any, diag.Diagnostics) {
+	var diags diag.Diagnostics
+	switch {
+	case !m.AgentSpace.IsNull():
+		var configuration awstypes.AgentSpaceConfiguration
+		diags.Append(flex.Expand(ctx, m.AgentSpace, &configuration)...)
+		return &awstypes.ServiceConfigurationMemberAgentspace{Value: configuration}, diags
+	default:
+		smerr.AddError(ctx, &diags, fmt.Errorf("agentspace must be configured"))
+		return nil, diags
+	}
+}
+
+func (m *associationConfigurationModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
+	var diags diag.Diagnostics
+	switch t := v.(type) {
+	case awstypes.ServiceConfigurationMemberAgentspace:
+		diags.Append(flex.Flatten(ctx, t.Value, &m.AgentSpace)...)
+	default:
+		smerr.AddError(ctx, &diags, fmt.Errorf("unsupported association configuration type %T", v))
+	}
+	return diags
+}
+
+func (m *associationResourceModel) flatten(ctx context.Context, association *awstypes.Association) diag.Diagnostics {
+	var diags diag.Diagnostics
 	if association == nil {
-		return fmt.Errorf("empty association response")
+		smerr.AddError(ctx, &diags, tfresource.NewEmptyResultError(), smerr.ID, m.AssociationID.ValueString())
+		return diags
 	}
-	configuration, ok := association.Configuration.(*awstypes.ServiceConfigurationMemberAgentspace)
-	if !ok || configuration == nil {
-		return fmt.Errorf("expected an agentspace association, received %T", association.Configuration)
-	}
-
-	m.AgentSpaceID = types.StringPointerValue(association.AgentSpaceId)
-	m.AssociationID = types.StringPointerValue(association.AssociationId)
-	m.ServiceID = types.StringPointerValue(association.ServiceId)
-	m.TargetAgentSpaceARN = types.StringPointerValue(configuration.Value.TargetAgentSpaceArn)
-	m.RelationshipType = types.StringValue(string(configuration.Value.RelationshipType))
-	m.Status = types.StringValue(string(association.Status))
-	return nil
+	diags.Append(flex.Flatten(ctx, association, m)...)
+	return diags
 }
 
 type associationImportID struct{}

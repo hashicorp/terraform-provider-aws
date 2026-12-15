@@ -18,10 +18,15 @@ Register the constellation IAM role as an `agentspace` service before creating t
 
 ```terraform
 resource "aws_devopsagent_association" "lead" {
-  agent_space_id         = aws_devopsagent_agent_space.central.agent_space_id
-  service_id             = var.constellation_service_id
-  target_agent_space_arn = var.member_agent_space_arn
-  relationship_type      = "lead"
+  agent_space_id = aws_devopsagent_agent_space.central.agent_space_id
+  service_id     = var.constellation_service_id
+
+  configuration {
+    agentspace {
+      target_agent_space_arn = var.member_agent_space_arn
+      relationship_type      = "lead"
+    }
+  }
 }
 ```
 
@@ -29,9 +34,21 @@ resource "aws_devopsagent_association" "lead" {
 
 * `agent_space_id` - (Required) Identifier of the local Agent Space. Changing this value requires replacement.
 * `service_id` - (Required) Identifier of the existing `agentspace` service registration for the constellation role. Changing this value requires replacement.
-* `target_agent_space_arn` - (Required) ARN of the Agent Space on the other side of the connection. Changing this value requires replacement.
-* `relationship_type` - (Required) Role of the local Agent Space. Valid values are `lead`, `member`, `dependency`, and `consumer`. Changing this value requires replacement.
+* `configuration` - (Required) Configuration of the associated service. See [`configuration` Block](#configuration-block) below.
 * `region` - (Optional) Region of the local Agent Space. Defaults to the Region set in the provider configuration.
+
+### `configuration` Block
+
+The `configuration` block supports the following:
+
+* `agentspace` - (Required) Constellation connection to another Agent Space. See [`agentspace` Block](#agentspace-block) below.
+
+### `agentspace` Block
+
+The `agentspace` block supports the following:
+
+* `relationship_type` - (Required) Role of the local Agent Space. Valid values are `lead`, `member`, `dependency`, and `consumer`. Changing this value requires replacement.
+* `target_agent_space_arn` - (Required) ARN of the Agent Space on the other side of the connection. Changing this value requires replacement.
 
 ## Attribute Reference
 
