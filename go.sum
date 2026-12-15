@@ -301,6 +301,8 @@ github.com/aws/aws-sdk-go-v2/service/groundstation v1.53.0 h1:aV+qLE9QJ/C/1xxRma
 github.com/aws/aws-sdk-go-v2/service/groundstation v1.53.0/go.mod h1:VuP7cauhDNUyf5EDRN+6Na8lNF5xxkUczNNHv1xzQxg=
 github.com/aws/aws-sdk-go-v2/service/guardduty v1.103.0 h1:7A1lerZxWK3UP1TbOHwpwB3Rhd7+hNwmDl6G42zeQ6g=
 github.com/aws/aws-sdk-go-v2/service/guardduty v1.103.0/go.mod h1:q69kK/Dd8rZKEQPI1LaXrS2fVE0B350HVlb7MZhKlZM=
+github.com/aws/aws-sdk-go-v2/service/health v1.52.0 h1:HxsaFbRZLhBMxjOyPfNRQsiFq84m6ZdwWPlBzVEDo0U=
+github.com/aws/aws-sdk-go-v2/service/health v1.52.0/go.mod h1:lpM0Em+ZzUfqBb9GCBa6k8+OZtOkCGtrxhdOSv4Ynwc=
 github.com/aws/aws-sdk-go-v2/service/healthlake v1.55.0 h1:RiJP0LJ5ow3FT5pd/dwOvrZpJSVTEK3WXiwd7BpPSZk=
 github.com/aws/aws-sdk-go-v2/service/healthlake v1.55.0/go.mod h1:UmpXmZzDtmQXUr4Ki4Tq+1Rfui4SKVDqJW86+aOZ2Ho=
 github.com/aws/aws-sdk-go-v2/service/iam v1.71.0 h1:/ltdfURz9WfzWqgM5jJGABz5zcF6QB86Q5q5abBcv8Q=

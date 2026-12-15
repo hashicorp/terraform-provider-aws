@@ -130,6 +130,7 @@ val services = mapOf(
     "greengrass" to ServiceSpec("IoT Greengrass"),
     "groundstation" to ServiceSpec("Ground Station"),
     "guardduty" to ServiceSpec("GuardDuty"),
+    "health" to ServiceSpec("Health"),
     "healthlake" to ServiceSpec("HealthLake"),
     "iam" to ServiceSpec("IAM (Identity & Access Management)"),
     "identitystore" to ServiceSpec("SSO Identity Store"),

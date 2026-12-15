@@ -136,6 +136,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/greengrass"
 	"github.com/aws/aws-sdk-go-v2/service/groundstation"
 	"github.com/aws/aws-sdk-go-v2/service/guardduty"
+	"github.com/aws/aws-sdk-go-v2/service/health"
 	"github.com/aws/aws-sdk-go-v2/service/healthlake"
 	"github.com/aws/aws-sdk-go-v2/service/iam"
 	"github.com/aws/aws-sdk-go-v2/service/identitystore"
@@ -802,6 +803,10 @@ func (c *AWSClient) GroundStationClient(ctx context.Context) *groundstation.Clie
 
 func (c *AWSClient) GuardDutyClient(ctx context.Context) *guardduty.Client {
 	return errs.Must(c.client[*guardduty.Client](ctx, names.GuardDuty, make(map[string]any)))
+}
+
+func (c *AWSClient) HealthClient(ctx context.Context) *health.Client {
+	return errs.Must(c.client[*health.Client](ctx, names.Health, make(map[string]any)))
 }
 
 func (c *AWSClient) HealthLakeClient(ctx context.Context) *healthlake.Client {
