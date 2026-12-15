@@ -19,7 +19,8 @@ on:
 ##   - Documentation: docs/makefile-cheat-sheet.md
 ##   - Makefile: ./GNUmakefile
 
-permissions: {}
+permissions:
+  contents: read # required for checkout
 
 jobs:
   actionlint:
