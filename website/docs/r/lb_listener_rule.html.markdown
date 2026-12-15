@@ -387,19 +387,19 @@ Authenticate Cognito Blocks (for `authenticate_cognito`) supports the following:
 
 Authenticate OIDC Blocks (for `authenticate_oidc`) supports the following:
 
-* `authentication_request_extra_params` - (Optional) The query parameters to include in the redirect request to the authorization endpoint. Max: 10.
-* `authorization_endpoint` - (Required) The authorization endpoint of the IdP.
-* `client_id` - (Required) The OAuth 2.0 client identifier.
-* `client_secret` - (Optional) The OAuth 2.0 client secret. Exactly one of `client_secret` or `client_secret_wo` must be specified. Note that this will be stored in the state file.
-* `client_secret_wo` - (Optional, Write-Only) The OAuth 2.0 client secret. This argument is not persisted to state. Exactly one of `client_secret` or `client_secret_wo` must be specified. If set, requires `client_secret_wo_version` to be set.
+* `authentication_request_extra_params` - (Optional) Query parameters to include in the redirect request to the authorization endpoint. Max: 10.
+* `authorization_endpoint` - (Required) Authorization endpoint of the IdP.
+* `client_id` - (Required) OAuth 2.0 client identifier.
+* `client_secret` - (Optional) OAuth 2.0 client secret. Exactly one of `client_secret` or `client_secret_wo` must be specified. Note that this will be stored in the state file.
+* `client_secret_wo` - (Optional, Write-Only) OAuth 2.0 client secret. This argument is not persisted to state. Exactly one of `client_secret` or `client_secret_wo` must be specified. If set, requires `client_secret_wo_version` to be set.
 * `client_secret_wo_version` - (Optional) Required when `client_secret_wo` is set. Changing this value triggers an update to `client_secret_wo`.
-* `issuer` - (Required) The OIDC issuer identifier of the IdP.
-* `on_unauthenticated_request` - (Optional) The behavior if the user is not authenticated. Valid values: `deny`, `allow` and `authenticate`
-* `scope` - (Optional) The set of user claims to be requested from the IdP.
-* `session_cookie_name` - (Optional) The name of the cookie used to maintain session information.
-* `session_timeout` - (Optional) The maximum duration of the authentication session, in seconds.
-* `token_endpoint` - (Required) The token endpoint of the IdP.
-* `user_info_endpoint` - (Required) The user info endpoint of the IdP.
+* `issuer` - (Required) OIDC issuer identifier of the IdP.
+* `on_unauthenticated_request` - (Optional) Behavior if the user is not authenticated. Valid values: `deny`, `allow` and `authenticate`
+* `scope` - (Optional) Set of user claims to be requested from the IdP.
+* `session_cookie_name` - (Optional) Name of the cookie used to maintain session information.
+* `session_timeout` - (Optional) Maximum duration of the authentication session, in seconds.
+* `token_endpoint` - (Required) Token endpoint of the IdP.
+* `user_info_endpoint` - (Required) User info endpoint of the IdP.
 
 #### `jwt_validation` Block
 
