@@ -49,6 +49,8 @@ jobs:
           private-key: ${{ secrets.APP_PEM }}
           repositories: ${{ github.repository }}
           permission-organization-projects: write
+          permission-issues: read
+          permission-pull-requests: read
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
