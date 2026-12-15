@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-15T13:38:00.0000000+08:00
+custom:
+    Body: Prevent `Provider returned invalid result object after apply` on tags-only updates when `environment` is configured
+    Impact: resource/aws_bedrockagentcore_harness
