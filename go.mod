@@ -250,7 +250,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/s3tables v1.31.0
 	github.com/aws/aws-sdk-go-v2/service/s3vectors v1.21.0
 	github.com/aws/aws-sdk-go-v2/service/sagemaker v1.298.0
-	github.com/aws/aws-sdk-go-v2/service/savingsplans v1.42.0
+	github.com/aws/aws-sdk-go-v2/service/savingsplans v1.43.0
 	github.com/aws/aws-sdk-go-v2/service/scheduler v1.28.0
 	github.com/aws/aws-sdk-go-v2/service/schemas v1.44.0
 	github.com/aws/aws-sdk-go-v2/service/secretsmanager v1.52.0
