@@ -16,12 +16,14 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/elasticache"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/elasticache/types"
+	"github.com/hashicorp/go-version"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
+	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfelasticache "github.com/hashicorp/terraform-provider-aws/internal/service/elasticache"
@@ -916,6 +918,69 @@ func TestAccElastiCacheReplicationGroup_authToken(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "auth_token", token2),
 					resource.TestCheckResourceAttr(resourceName, "auth_token_update_strategy", string(awstypes.AuthTokenUpdateStrategyTypeSet)),
 				),
+			},
+		},
+	})
+}
+
+func TestAccElastiCacheReplicationGroup_authTokenWriteOnly(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var rg awstypes.ReplicationGroup
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_elasticache_replication_group.test"
+	token1 := acctest.RandString(t, 16)
+	token2 := acctest.RandString(t, 16)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:   func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck: acctest.ErrorCheck(t, names.ElastiCacheServiceID),
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
+		},
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckReplicationGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				// The write-only token value must not be shown in the validation error.
+				Config:      testAccReplicationGroupConfig_authTokenWriteOnly(rName, "invalid", 1, string(awstypes.AuthTokenUpdateStrategyTypeSet)),
+				ExpectError: regexache.MustCompile(`"auth_token_wo" must contain from 16 to 128 alphanumeric characters or symbols`), // https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/auth.html
+			},
+			{
+				// Set a write-only auth token when creating the replication group.
+				Config: testAccReplicationGroupConfig_authTokenWriteOnly(rName, token1, 1, string(awstypes.AuthTokenUpdateStrategyTypeSet)),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg),
+					resource.TestCheckResourceAttr(resourceName, "transit_encryption_enabled", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "auth_token_update_strategy", string(awstypes.AuthTokenUpdateStrategyTypeSet)),
+				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					// Security guarantee: the write-only token is never persisted to state.
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("auth_token_wo"), knownvalue.Null()),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("auth_token_wo_version"), knownvalue.Int64Exact(1)),
+				},
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{names.AttrApplyImmediately, "auth_token_update_strategy", "auth_token_wo", "auth_token_wo_version"},
+			},
+			{
+				// Rotate the token by changing auth_token_wo and incrementing the version.
+				Config: testAccReplicationGroupConfig_authTokenWriteOnly(rName, token2, 2, string(awstypes.AuthTokenUpdateStrategyTypeRotate)),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg),
+					resource.TestCheckResourceAttr(resourceName, "transit_encryption_enabled", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "auth_token_update_strategy", string(awstypes.AuthTokenUpdateStrategyTypeRotate)),
+				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("auth_token_wo"), knownvalue.Null()),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("auth_token_wo_version"), knownvalue.Int64Exact(2)),
+				},
 			},
 		},
 	})
@@ -3222,6 +3287,45 @@ func TestAccElastiCacheReplicationGroup_GlobalReplicationGroupID_disappears(t *t
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
 					},
 				},
+			},
+		},
+	})
+}
+
+// Regression test to ensure primary and secondary replication groups with the same
+// name in different regions do not cause the destroy operation to fail.
+//
+// Ref: https://github.com/hashicorp/terraform-provider-aws/issues/50810
+func TestAccElastiCacheReplicationGroup_GlobalReplicationGroupID_sameIDAsPrimary(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var rg awstypes.ReplicationGroup
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_elasticache_replication_group.test"
+	primaryGroupResourceName := "aws_elasticache_replication_group.primary"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckMultipleRegion(t, 2)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ElastiCacheServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckReplicationGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccReplicationGroupConfig_globalIDSameIDAsPrimary(rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg),
+					resource.TestCheckResourceAttr(resourceName, names.AttrID, rName),
+					resource.TestCheckResourceAttr(resourceName, names.AttrRegion, acctest.Region()),
+					resource.TestCheckResourceAttrPair(resourceName, "global_replication_group_id", "aws_elasticache_global_replication_group.test", "global_replication_group_id"),
+					resource.TestCheckResourceAttr(primaryGroupResourceName, names.AttrID, rName),
+					resource.TestCheckResourceAttr(primaryGroupResourceName, names.AttrRegion, acctest.AlternateRegion()),
+				),
 			},
 		},
 	})
@@ -6104,6 +6208,46 @@ resource "aws_security_group" "test" {
 `, rName, authToken, updateStrategy))
 }
 
+func testAccReplicationGroupConfig_authTokenWriteOnly(rName string, authToken string, authTokenVersion int, updateStrategy string) string {
+	return acctest.ConfigCompose(
+		acctest.ConfigVPCWithSubnets(rName, 1),
+		fmt.Sprintf(`
+resource "aws_elasticache_replication_group" "test" {
+  replication_group_id       = %[1]q
+  description                = "test description"
+  node_type                  = "cache.t3.micro"
+  num_cache_clusters         = "1"
+  port                       = 6379
+  subnet_group_name          = aws_elasticache_subnet_group.test.name
+  security_group_ids         = [aws_security_group.test.id]
+  parameter_group_name       = "default.redis5.0"
+  engine_version             = "5.0.6"
+  transit_encryption_enabled = true
+  auth_token_wo              = %[2]q
+  auth_token_wo_version      = %[3]d
+  auth_token_update_strategy = %[4]q
+}
+
+resource "aws_elasticache_subnet_group" "test" {
+  name       = %[1]q
+  subnet_ids = aws_subnet.test[*].id
+}
+
+resource "aws_security_group" "test" {
+  name        = %[1]q
+  description = "tf-test-security-group-descr"
+  vpc_id      = aws_vpc.test.id
+
+  ingress {
+    from_port   = -1
+    to_port     = -1
+    protocol    = "icmp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+`, rName, authToken, authTokenVersion, updateStrategy))
+}
+
 func testAccReplicationGroupConfig_authTokenMigrationBase(rName string) string {
 	return acctest.ConfigCompose(
 		acctest.ConfigVPCWithSubnets(rName, 1),
@@ -6486,6 +6630,104 @@ resource "aws_elasticache_replication_group" "primary" {
 }
 `, rName),
 	)
+}
+
+func testAccReplicationGroupConfig_globalIDSameIDAsPrimary(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_elasticache_replication_group" "test" {
+  region = %[2]q
+
+  replication_group_id        = %[1]q
+  description                 = "secondary"
+  global_replication_group_id = aws_elasticache_global_replication_group.test.global_replication_group_id
+  subnet_group_name           = aws_elasticache_subnet_group.test.name
+  num_cache_clusters          = 1
+}
+
+resource "aws_elasticache_global_replication_group" "test" {
+  region = %[3]q
+
+  global_replication_group_id_suffix = %[1]q
+  primary_replication_group_id       = aws_elasticache_replication_group.primary.id
+}
+
+resource "aws_elasticache_replication_group" "primary" {
+  region = %[3]q
+
+  replication_group_id = %[1]q
+  description          = "primary"
+  subnet_group_name    = aws_elasticache_subnet_group.primary.name
+  node_type            = "cache.m5.large"
+  engine               = "valkey"
+  engine_version       = "7.2"
+  parameter_group_name = "default.valkey7"
+  num_cache_clusters   = 1
+}
+
+data "aws_availability_zones" "test" {
+  region = %[2]q
+
+  state = "available"
+
+  filter {
+    name   = "opt-in-status"
+    values = ["opt-in-not-required"]
+  }
+}
+
+resource "aws_vpc" "test" {
+  region = %[2]q
+
+  cidr_block = "192.168.0.0/16"
+}
+
+resource "aws_subnet" "test" {
+  region = %[2]q
+
+  vpc_id            = aws_vpc.test.id
+  cidr_block        = "192.168.0.0/24"
+  availability_zone = data.aws_availability_zones.test.names[0]
+}
+
+resource "aws_elasticache_subnet_group" "test" {
+  region = %[2]q
+
+  name       = %[1]q
+  subnet_ids = [aws_subnet.test.id]
+}
+
+data "aws_availability_zones" "primary" {
+  region = %[3]q
+
+  state = "available"
+
+  filter {
+    name   = "opt-in-status"
+    values = ["opt-in-not-required"]
+  }
+}
+
+resource "aws_vpc" "primary" {
+  region = %[3]q
+
+  cidr_block = "192.168.0.0/16"
+}
+
+resource "aws_subnet" "primary" {
+  region = %[3]q
+
+  vpc_id            = aws_vpc.primary.id
+  cidr_block        = "192.168.0.0/24"
+  availability_zone = data.aws_availability_zones.primary.names[0]
+}
+
+resource "aws_elasticache_subnet_group" "primary" {
+  region = %[3]q
+
+  name       = %[1]q
+  subnet_ids = [aws_subnet.primary.id]
+}
+`, rName, acctest.Region(), acctest.AlternateRegion())
 }
 
 func testAccReplicationGroupConfig_globalIDFull(rName string, numCacheClusters int) string {

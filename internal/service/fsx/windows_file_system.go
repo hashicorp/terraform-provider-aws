@@ -12,7 +12,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/fsx"
@@ -28,6 +27,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	tfslices "github.com/hashicorp/terraform-provider-aws/internal/slices"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
@@ -137,7 +137,7 @@ func resourceWindowsFileSystem() *schema.Resource {
 					Computed: true,
 					ValidateFunc: validation.All(
 						validation.StringLenBetween(5, 5),
-						validation.StringMatch(regexache.MustCompile(`^([01]\d|2[0-3]):?([0-5]\d)$`), "must be in the format HH:MM"),
+						lazyvalidation.StringMatch(`^([01]\d|2[0-3]):?([0-5]\d)$`, "must be in the format HH:MM"),
 					),
 				},
 				"deployment_type": {
@@ -185,6 +185,13 @@ func resourceWindowsFileSystem() *schema.Resource {
 					Type:     schema.TypeSet,
 					Computed: true,
 					Elem:     &schema.Schema{Type: schema.TypeString},
+				},
+				"network_type": {
+					Type:             schema.TypeString,
+					Optional:         true,
+					Computed:         true,
+					ForceNew:         true,
+					ValidateDiagFunc: enum.Validate[awstypes.NetworkType](),
 				},
 				names.AttrOwnerID: {
 					Type:     schema.TypeString,
@@ -316,7 +323,7 @@ func resourceWindowsFileSystem() *schema.Resource {
 					Elem:     &schema.Schema{Type: schema.TypeString},
 				},
 				names.AttrTags:    tftags.TagsSchema(),
-				names.AttrTagsAll: tftags.TagsSchemaComputed(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
 				"throughput_capacity": {
 					Type:         schema.TypeInt,
 					Required:     true,
@@ -332,7 +339,7 @@ func resourceWindowsFileSystem() *schema.Resource {
 					Computed: true,
 					ValidateFunc: validation.All(
 						validation.StringLenBetween(7, 7),
-						validation.StringMatch(regexache.MustCompile(`^[1-7]:([01]\d|2[0-3]):?([0-5]\d)$`), "must be in the format d:HH:MM"),
+						lazyvalidation.StringMatch(`^[1-7]:([01]\d|2[0-3]):?([0-5]\d)$`, "must be in the format d:HH:MM"),
 					),
 				},
 			}
@@ -400,6 +407,11 @@ func resourceWindowsFileSystemCreate(ctx context.Context, d *schema.ResourceData
 	if v, ok := d.GetOk(names.AttrKMSKeyID); ok {
 		inputCFS.KmsKeyId = aws.String(v.(string))
 		inputCFSFB.KmsKeyId = aws.String(v.(string))
+	}
+
+	if v, ok := d.GetOk("network_type"); ok {
+		inputCFS.NetworkType = awstypes.NetworkType(v.(string))
+		inputCFSFB.NetworkType = awstypes.NetworkType(v.(string))
 	}
 
 	if v, ok := d.GetOk("preferred_subnet_id"); ok {
@@ -495,6 +507,7 @@ func resourceWindowsFileSystemRead(ctx context.Context, d *schema.ResourceData, 
 	d.Set(names.AttrDNSName, filesystem.DNSName)
 	d.Set(names.AttrKMSKeyID, filesystem.KmsKeyId)
 	d.Set("network_interface_ids", filesystem.NetworkInterfaceIds)
+	d.Set("network_type", filesystem.NetworkType)
 	d.Set(names.AttrOwnerID, filesystem.OwnerId)
 	d.Set("preferred_file_server_ip", windowsConfig.PreferredFileServerIp)
 	d.Set("preferred_subnet_id", windowsConfig.PreferredSubnetId)

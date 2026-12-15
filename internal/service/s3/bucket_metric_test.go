@@ -647,7 +647,7 @@ func TestAccS3BucketMetric_directoryBucket_filterPrefix(t *testing.T) {
 	prefixUpdate := "prefix-2/"
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccDirectoryBucketPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckBucketMetricDestroy(ctx, t),
@@ -688,7 +688,7 @@ func TestAccS3BucketMetric_directoryBucket_filterAccessPoint(t *testing.T) {
 	metricName := t.Name()
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccDirectoryBucketPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckBucketMetricDestroy(ctx, t),
@@ -721,7 +721,7 @@ func TestAccS3BucketMetric_directoryBucket_filterAccessPointAndPrefix(t *testing
 	prefix := "prefix-1/"
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccDirectoryBucketPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckBucketMetricDestroy(ctx, t),
@@ -751,7 +751,7 @@ func TestAccS3BucketMetric_directoryBucket_filterTagsNotSupported(t *testing.T) 
 	metricName := t.Name()
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccDirectoryBucketPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckBucketMetricDestroy(ctx, t),
@@ -914,7 +914,7 @@ func testAccCheckBucketMetricsExistsConfig(ctx context.Context, t *testing.T, n 
 }
 
 func generateARN(partition, region, resource string) string {
-	randAccount := fmt.Sprintf("%012d", rand.Intn(1e12))
+	randAccount := fmt.Sprintf("%012d", rand.Intn(1e12)) //nolint:gosec // Weak RNG OK for tests
 	return "arn:" + partition + ":" + region + ":" + randAccount + ":" + resource
 }
 

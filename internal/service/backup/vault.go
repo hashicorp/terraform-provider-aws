@@ -12,7 +12,6 @@ import (
 	"log"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/backup"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/backup/types"
@@ -25,6 +24,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/internal/verify"
@@ -33,18 +33,16 @@ import (
 
 // @SDKResource("aws_backup_vault", name="Vault")
 // @Tags(identifierAttribute="arn")
+// @IdentityAttribute("name")
 // @Testing(existsType="github.com/aws/aws-sdk-go-v2/service/backup;backup.DescribeBackupVaultOutput")
-// @Testing(importIgnore="force_destroy")
+// @Testing(importIgnore="force_destroy", plannableImportAction="NoOp")
+// @Testing(preIdentityVersion="v6.58.0")
 func resourceVault() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceVaultCreate,
 		ReadWithoutTimeout:   resourceVaultRead,
 		UpdateWithoutTimeout: resourceVaultUpdate,
 		DeleteWithoutTimeout: resourceVaultDelete,
-
-		Importer: &schema.ResourceImporter{
-			StateContext: schema.ImportStatePassthroughContext,
-		},
 
 		Timeouts: &schema.ResourceTimeout{
 			Delete: schema.DefaultTimeout(10 * time.Minute),
@@ -74,7 +72,7 @@ func resourceVault() *schema.Resource {
 					ForceNew: true,
 					ValidateFunc: validation.All(
 						validation.StringLenBetween(2, 50),
-						validation.StringMatch(regexache.MustCompile(`^[0-9A-Za-z_-]*$`), "must consist of letters, numbers, and hyphens."),
+						lazyvalidation.StringMatch(`^[0-9A-Za-z_-]*$`, "must consist of letters, numbers, and hyphens."),
 					),
 				},
 				"recovery_points": {
@@ -82,7 +80,7 @@ func resourceVault() *schema.Resource {
 					Computed: true,
 				},
 				names.AttrTags:    tftags.TagsSchema(),
-				names.AttrTagsAll: tftags.TagsSchemaComputed(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
 			}
 		},
 	}
@@ -129,12 +127,16 @@ func resourceVaultRead(ctx context.Context, d *schema.ResourceData, meta any) di
 		return sdkdiag.AppendErrorf(diags, "reading Backup Vault (%s): %s", d.Id(), err)
 	}
 
+	resourceVaultFlatten(d, output)
+
+	return diags
+}
+
+func resourceVaultFlatten(d *schema.ResourceData, output *backup.DescribeBackupVaultOutput) {
 	d.Set(names.AttrARN, output.BackupVaultArn)
 	d.Set(names.AttrKMSKeyARN, output.EncryptionKeyArn)
 	d.Set(names.AttrName, output.BackupVaultName)
 	d.Set("recovery_points", output.NumberOfRecoveryPoints)
-
-	return diags
 }
 
 func resourceVaultUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {

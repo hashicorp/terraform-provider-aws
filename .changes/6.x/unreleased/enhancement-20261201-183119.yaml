@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-01T18:31:19.304761043Z
+custom:
+    Body: Add `step.ssm_send_command_config` argument
+    Impact: resource/aws_arcregionswitch_plan
+    PullRequest: "50560"

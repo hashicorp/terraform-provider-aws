@@ -16,7 +16,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/elasticache"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/elasticache/types"
@@ -35,6 +34,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/sdkv2/types/nullable"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	"github.com/hashicorp/terraform-provider-aws/internal/semver"
 	tfslices "github.com/hashicorp/terraform-provider-aws/internal/slices"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
@@ -84,7 +84,21 @@ func resourceReplicationGroup() *schema.Resource {
 					Optional:      true,
 					Sensitive:     true,
 					ValidateFunc:  validReplicationGroupAuthToken,
-					ConflictsWith: []string{"user_group_ids"},
+					ConflictsWith: []string{"user_group_ids", "auth_token_wo"},
+				},
+				"auth_token_wo": {
+					Type:          schema.TypeString,
+					Optional:      true,
+					WriteOnly:     true,
+					Sensitive:     true,
+					ValidateFunc:  validReplicationGroupAuthToken,
+					ConflictsWith: []string{"user_group_ids", "auth_token"},
+					RequiredWith:  []string{"auth_token_wo_version"},
+				},
+				"auth_token_wo_version": {
+					Type:         schema.TypeInt,
+					Optional:     true,
+					RequiredWith: []string{"auth_token_wo"},
 				},
 				"auth_token_update_strategy": {
 					Type:             schema.TypeString,
@@ -282,7 +296,7 @@ func resourceReplicationGroup() *schema.Resource {
 							"node_group_id": {
 								Type:         schema.TypeString,
 								Optional:     true,
-								ValidateFunc: validation.StringMatch(regexache.MustCompile(`^\d{1,4}$`), "must be 1-4 digits"),
+								ValidateFunc: lazyvalidation.StringMatch(`^\d{1,4}$`, "must be 1-4 digits"),
 							},
 							"primary_availability_zone": {
 								Type:     schema.TypeString,
@@ -315,7 +329,7 @@ func resourceReplicationGroup() *schema.Resource {
 							"slots": {
 								Type:         schema.TypeString,
 								Optional:     true,
-								ValidateFunc: validation.StringMatch(regexache.MustCompile(`^[\d,-]+$`), "must contain only digits, commas, and hyphens"),
+								ValidateFunc: lazyvalidation.StringMatch(`^[\d,-]+$`, "must contain only digits, commas, and hyphens"),
 							},
 						},
 					},
@@ -438,7 +452,7 @@ func resourceReplicationGroup() *schema.Resource {
 					ForceNew: true,
 				},
 				names.AttrTags:    tftags.TagsSchema(),
-				names.AttrTagsAll: tftags.TagsSchemaComputed(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
 				"transit_encryption_enabled": {
 					Type:     schema.TypeBool,
 					Optional: true,
@@ -454,7 +468,7 @@ func resourceReplicationGroup() *schema.Resource {
 					Type:          schema.TypeSet,
 					Optional:      true,
 					Elem:          &schema.Schema{Type: schema.TypeString},
-					ConflictsWith: []string{"auth_token"},
+					ConflictsWith: []string{"auth_token", "auth_token_wo"},
 				},
 			}
 		},
@@ -555,6 +569,17 @@ func resourceReplicationGroupCreate(ctx context.Context, d *schema.ResourceData,
 
 	if v, ok := d.GetOk("auth_token"); ok {
 		input.AuthToken = aws.String(v.(string))
+	}
+
+	// Get the write-only auth token value from configuration. It is never
+	// persisted to state, so it must be read from the raw config on each apply.
+	authTokenWO, di := flex.GetWriteOnlyStringValue(d, cty.GetAttrPath("auth_token_wo"))
+	diags = append(diags, di...)
+	if diags.HasError() {
+		return diags
+	}
+	if authTokenWO != "" {
+		input.AuthToken = aws.String(authTokenWO)
 	}
 
 	if v, ok := d.GetOk(names.AttrAutoMinorVersionUpgrade); ok {
@@ -1250,7 +1275,7 @@ func resourceReplicationGroupUpdate(ctx context.Context, d *schema.ResourceData,
 			add, del := ns.Difference(os), os.Difference(ns)
 
 			if add.Len() > 0 {
-				if d.HasChanges("auth_token", "auth_token_update_strategy") && awstypes.AuthTokenUpdateStrategyType(d.Get("auth_token_update_strategy").(string)) == awstypes.AuthTokenUpdateStrategyTypeDelete {
+				if d.HasChanges("auth_token", "auth_token_wo_version", "auth_token_update_strategy") && awstypes.AuthTokenUpdateStrategyType(d.Get("auth_token_update_strategy").(string)) == awstypes.AuthTokenUpdateStrategyTypeDelete {
 					// Transitioning to RBAC.
 					input.AuthTokenUpdateStrategy = awstypes.AuthTokenUpdateStrategyType(d.Get("auth_token_update_strategy").(string))
 				}
@@ -1279,12 +1304,27 @@ func resourceReplicationGroupUpdate(ctx context.Context, d *schema.ResourceData,
 			})
 		}
 
-		if d.HasChanges("auth_token", "auth_token_update_strategy") {
+		if d.HasChanges("auth_token", "auth_token_wo_version", "auth_token_update_strategy") {
 			// AuthTokenUpdateStrategyTypeDelete only supported while transitioning to RBAC.
 			if awstypes.AuthTokenUpdateStrategyType(d.Get("auth_token_update_strategy").(string)) != awstypes.AuthTokenUpdateStrategyTypeDelete {
+				authToken := d.Get("auth_token").(string)
+
+				// When the write-only token version changes, source the new token
+				// from the write-only argument in configuration.
+				if d.HasChange("auth_token_wo_version") {
+					authTokenWO, di := flex.GetWriteOnlyStringValue(d, cty.GetAttrPath("auth_token_wo"))
+					diags = append(diags, di...)
+					if diags.HasError() {
+						return diags
+					}
+					if authTokenWO != "" {
+						authToken = authTokenWO
+					}
+				}
+
 				authInput := elasticache.ModifyReplicationGroupInput{
 					ApplyImmediately:        aws.Bool(true),
-					AuthToken:               aws.String(d.Get("auth_token").(string)),
+					AuthToken:               aws.String(authToken),
 					AuthTokenUpdateStrategy: awstypes.AuthTokenUpdateStrategyType(d.Get("auth_token_update_strategy").(string)),
 					ReplicationGroupId:      aws.String(d.Id()),
 				}
@@ -1406,7 +1446,7 @@ func disassociateReplicationGroup(ctx context.Context, conn *elasticache.Client,
 		return fmt.Errorf("disassociating ElastiCache Replication Group (%s) from Global Replication Group (%s): %w", replicationGroupID, globalReplicationGroupID, err)
 	}
 
-	if _, err := waitGlobalReplicationGroupMemberDetached(ctx, conn, globalReplicationGroupID, replicationGroupID, timeout); err != nil {
+	if _, err := waitGlobalReplicationGroupMemberDetached(ctx, conn, globalReplicationGroupID, replicationGroupID, region, timeout); err != nil {
 		return fmt.Errorf("waiting for ElastiCache Replication Group (%s) detach: %w", replicationGroupID, err)
 	}
 
@@ -1761,10 +1801,10 @@ func waitReplicationGroupMemberClustersAvailable(ctx context.Context, conn *elas
 
 var validateReplicationGroupID schema.SchemaValidateFunc = validation.All(
 	validation.StringLenBetween(1, 40),
-	validation.StringMatch(regexache.MustCompile(`^[0-9A-Za-z-]+$`), "must contain only alphanumeric characters and hyphens"),
-	validation.StringMatch(regexache.MustCompile(`^[A-Za-z]`), "must begin with a letter"),
-	validation.StringDoesNotMatch(regexache.MustCompile(`--`), "cannot contain two consecutive hyphens"),
-	validation.StringDoesNotMatch(regexache.MustCompile(`-$`), "cannot end with a hyphen"),
+	lazyvalidation.StringMatch(`^[0-9A-Za-z-]+$`, "must contain only alphanumeric characters and hyphens"),
+	lazyvalidation.StringMatch(`^[A-Za-z]`, "must begin with a letter"),
+	lazyvalidation.StringDoesNotMatch(`--`, "cannot contain two consecutive hyphens"),
+	lazyvalidation.StringDoesNotMatch(`-$`, "cannot end with a hyphen"),
 )
 
 // replicationGroupValidateMultiAZAutomaticFailover validates that `automatic_failover_enabled` is set when `multi_az_enabled` is true
@@ -1795,17 +1835,18 @@ func replicationGroupValidateAutomaticFailoverNumCacheClusters(_ context.Context
 
 func authTokenUpdateStrategyValidate(_ context.Context, diff *schema.ResourceDiff, _ any) error {
 	strategy, strategyOk := diff.GetOk("auth_token_update_strategy")
-	// Use GetRawConfig to check if auth_token is configured, even if unknown at plan time
-	tokenConfigured := !diff.GetRawConfig().GetAttr("auth_token").IsNull()
+	// Use GetRawConfig to check if auth_token or auth_token_wo is configured, even if unknown at plan time
+	rawConfig := diff.GetRawConfig()
+	tokenConfigured := !rawConfig.GetAttr("auth_token").IsNull() || !rawConfig.GetAttr("auth_token_wo").IsNull()
 
 	if strategyOk && awstypes.AuthTokenUpdateStrategyType(strategy.(string)) == awstypes.AuthTokenUpdateStrategyTypeDelete {
 		if tokenConfigured {
-			return errors.New(`"auth_token" must not be specified when "auth_token_update_strategy" is "DELETE"`)
+			return errors.New(`"auth_token"/"auth_token_wo" must not be specified when "auth_token_update_strategy" is "DELETE"`)
 		}
 		return nil
 	}
 	if strategyOk && !tokenConfigured {
-		return errors.New(`"auth_token_update_strategy": "auth_token" must be specified`)
+		return errors.New(`"auth_token_update_strategy": "auth_token" or "auth_token_wo" must be specified`)
 	}
 
 	return nil

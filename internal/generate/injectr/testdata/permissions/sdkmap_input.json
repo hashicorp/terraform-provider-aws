@@ -1,0 +1,262 @@
+{
+  "resources": [
+    {
+      "service": "s3",
+      "resource_type": "aws_test_bucket",
+      "plugin_type": "SDKv2",
+      "expr": "resourceBucket",
+      "location": "internal/service/s3/bucket.go:10",
+      "create": {
+        "expr": "resourceBucketCreate",
+        "location": "internal/service/s3/bucket.go:20",
+        "sdk_calls": [
+          "s3.CopyObject",
+          "s3.PutBucketTagging"
+        ]
+      },
+      "read": {
+        "expr": "resourceBucketRead",
+        "location": "internal/service/s3/bucket.go:30",
+        "sdk_calls": [
+          "s3.ListDirectoryBuckets",
+          "s3.NoSuchOperation",
+          "s3.PutBucketTagging"
+        ]
+      },
+      "delete": {
+        "expr": "schema.NoopContext",
+        "sdk_calls": []
+      },
+      "customize_diff": {
+        "expr": "customdiff.All(...)",
+        "location": "internal/service/s3/bucket.go:40",
+        "sdk_calls": [
+          "s3.PutBucketTagging"
+        ],
+        "functions": [
+          {
+            "expr": "validateBucket",
+            "location": "internal/service/s3/bucket.go:50",
+            "sdk_calls": [
+              "s3.PutBucketTagging"
+            ]
+          }
+        ]
+      },
+      "tags": {
+        "list": {
+          "expr": "(*servicePackage).ListTags",
+          "location": "internal/service/s3/tags.go:10",
+          "sdk_calls": [
+            "s3.PutBucketTagging"
+          ]
+        }
+      }
+    },
+    {
+      "service": "elbv2",
+      "resource_type": "aws_test_lb",
+      "plugin_type": "Framework",
+      "expr": "newLBResource",
+      "location": "internal/service/elbv2/lb.go:10",
+      "create": {
+        "expr": "(*lbResource).Create",
+        "location": "internal/service/elbv2/lb.go:20",
+        "sdk_calls": [
+          "elasticloadbalancing.CreateLoadBalancer",
+          "elasticloadbalancingv2.CreateLoadBalancer",
+          "evidently.GetProject",
+          "iam.CreateInstanceProfile",
+          "qldb.CreateLedger"
+        ]
+      }
+    },
+    {
+      "service": "sqs",
+      "resource_type": "aws_test_queue",
+      "plugin_type": "SDKv2",
+      "expr": "resourceQueue",
+      "location": "internal/service/sqs/queue.go:10",
+      "create": {
+        "expr": "resourceQueueCreate",
+        "location": "internal/service/sqs/queue.go:20",
+        "sdk_calls": [
+          "sqs.CreateQueue",
+          "sqs.GetQueueAttributes"
+        ]
+      },
+      "read": {
+        "expr": "resourceQueueRead",
+        "location": "internal/service/sqs/queue.go:30",
+        "sdk_calls": [
+          "sqs.GetQueueAttributes"
+        ]
+      },
+      "update": {
+        "expr": "resourceQueueUpdate",
+        "location": "internal/service/sqs/queue.go:40",
+        "sdk_calls": [
+          "sqs.GetQueueAttributes",
+          "sqs.SetQueueAttributes"
+        ]
+      },
+      "delete": {
+        "expr": "resourceQueueDelete",
+        "location": "internal/service/sqs/queue.go:50",
+        "sdk_calls": [
+          "sqs.DeleteQueue"
+        ]
+      },
+      "customize_diff": {
+        "expr": "customdiff.Sequence(...)",
+        "location": "internal/service/sqs/queue.go:15",
+        "sdk_calls": [
+          "sqs.ListQueues"
+        ],
+        "functions": [
+          {
+            "expr": "validateQueueName",
+            "location": "internal/service/sqs/queue.go:60",
+            "sdk_calls": [
+              "sqs.ListQueues"
+            ]
+          }
+        ]
+      },
+      "import": {
+        "expr": "resourceQueueImport",
+        "location": "internal/service/sqs/queue.go:70",
+        "sdk_calls": [
+          "sqs.GetQueueUrl"
+        ]
+      },
+      "tags": {
+        "list": {
+          "expr": "(*servicePackage).ListTags",
+          "location": "internal/service/sqs/tags_gen.go:20",
+          "sdk_calls": [
+            "sqs.ListQueueTags"
+          ]
+        },
+        "update": {
+          "expr": "(*servicePackage).UpdateTags",
+          "location": "internal/service/sqs/tags_gen.go:60",
+          "sdk_calls": [
+            "sqs.TagQueue",
+            "sqs.UntagQueue"
+          ]
+        }
+      }
+    },
+    {
+      "service": "ssoadmin",
+      "resource_type": "aws_test_permission_set",
+      "plugin_type": "Framework",
+      "expr": "newPermissionSetResource",
+      "location": "internal/service/ssoadmin/permission_set.go:10",
+      "create": {
+        "expr": "(*permissionSetResource).Create",
+        "location": "internal/service/ssoadmin/permission_set.go:20",
+        "sdk_calls": [
+          "ssoadmin.CreatePermissionSet"
+        ]
+      },
+      "read": {
+        "expr": "(*permissionSetResource).Read",
+        "location": "internal/service/ssoadmin/permission_set.go:30",
+        "sdk_calls": [
+          "ssoadmin.DescribePermissionSet"
+        ]
+      },
+      "delete": {
+        "expr": "(*permissionSetResource).Delete",
+        "location": "internal/service/ssoadmin/permission_set.go:40",
+        "sdk_calls": [
+          "ssoadmin.DeletePermissionSet"
+        ]
+      },
+      "modify_plan": {
+        "expr": "(*permissionSetResource).ModifyPlan",
+        "location": "internal/service/ssoadmin/permission_set.go:50",
+        "sdk_calls": [
+          "ssoadmin.ListPermissionSets"
+        ]
+      }
+    },
+    {
+      "service": "cognitoidp",
+      "resource_type": "aws_test_user_pool",
+      "plugin_type": "SDKv2",
+      "expr": "resourceUserPool",
+      "location": "internal/service/cognitoidp/user_pool.go:10",
+      "create": {
+        "expr": "resourceUserPoolCreate",
+        "location": "internal/service/cognitoidp/user_pool.go:20",
+        "sdk_calls": [
+          "cognitoidentityprovider.CreateUserPool",
+          "cognitoidentityprovider.DescribeUserPool"
+        ]
+      },
+      "read": {
+        "expr": "resourceUserPoolRead",
+        "location": "internal/service/cognitoidp/user_pool.go:30",
+        "sdk_calls": [
+          "cognitoidentityprovider.DescribeUserPool",
+          "nonboto3.GetThing"
+        ]
+      }
+    }
+  ],
+  "dataSources": [
+    {
+      "service": "s3",
+      "data_source_type": "aws_test_bucket",
+      "plugin_type": "SDKv2",
+      "expr": "dataSourceBucket",
+      "location": "internal/service/s3/bucket_data_source.go:10",
+      "read": {
+        "expr": "dataSourceBucketRead",
+        "location": "internal/service/s3/bucket_data_source.go:20",
+        "sdk_calls": [
+          "s3.CopyObject"
+        ]
+      }
+    },
+    {
+      "service": "sqs",
+      "data_source_type": "aws_test_queue",
+      "plugin_type": "SDKv2",
+      "expr": "dataSourceQueue",
+      "location": "internal/service/sqs/queue_data_source.go:10",
+      "read": {
+        "expr": "dataSourceQueueRead",
+        "location": "internal/service/sqs/queue_data_source.go:20",
+        "sdk_calls": [
+          "sqs.GetQueueAttributes",
+          "sqs.GetQueueUrl"
+        ]
+      },
+      "tags": {
+        "list": {
+          "expr": "(*servicePackage).ListTags",
+          "location": "internal/service/sqs/tags_gen.go:20",
+          "sdk_calls": [
+            "sqs.ListQueueTags"
+          ]
+        }
+      }
+    },
+    {
+      "service": "meta",
+      "data_source_type": "aws_test_partition",
+      "plugin_type": "SDKv2",
+      "expr": "dataSourcePartition",
+      "location": "internal/service/meta/partition_data_source.go:10",
+      "read": {
+        "expr": "func literal",
+        "location": "internal/service/meta/partition_data_source.go:12",
+        "sdk_calls": []
+      }
+    }
+  ]
+}

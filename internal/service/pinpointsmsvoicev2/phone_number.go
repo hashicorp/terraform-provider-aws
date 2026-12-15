@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2/types"
@@ -38,6 +37,7 @@ import (
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	fwvalidators "github.com/hashicorp/terraform-provider-aws/internal/framework/validators"
 	tfboolvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/boolvalidator"
+	lazystringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator/lazy"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
@@ -80,7 +80,7 @@ func (r *phoneNumberResource) Schema(ctx context.Context, request resource.Schem
 			"iso_country_code": schema.StringAttribute{
 				Required: true,
 				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexache.MustCompile(`^[A-Z]{2}$`), "must be in ISO 3166-1 alpha-2 format"),
+					lazystringvalidator.RegexMatches(`^[A-Z]{2}$`, "must be in ISO 3166-1 alpha-2 format"),
 				},
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
@@ -135,6 +135,10 @@ func (r *phoneNumberResource) Schema(ctx context.Context, request resource.Schem
 				Computed: true,
 				Default:  booldefault.StaticBool(false),
 			},
+			names.AttrStatus: schema.StringAttribute{
+				CustomType: fwtypes.StringEnumType[awstypes.NumberStatus](),
+				Computed:   true,
+			},
 			names.AttrTags:    tftags.TagsAttribute(),
 			names.AttrTagsAll: tftags.TagsAttributeComputedOnly(),
 			"two_way_channel_arn": schema.StringAttribute{
@@ -149,7 +153,7 @@ func (r *phoneNumberResource) Schema(ctx context.Context, request resource.Schem
 					),
 					stringvalidator.Any(
 						fwvalidators.ARN(),
-						stringvalidator.RegexMatches(regexache.MustCompile(`^connect\.[a-z0-9-]+\.amazonaws.com$`), "Must be connect.{region}.amazonaws.com"),
+						lazystringvalidator.RegexMatches(`^connect\.[a-z0-9-]+\.amazonaws.com$`, "Must be connect.{region}.amazonaws.com"),
 					),
 				},
 			},
@@ -177,6 +181,11 @@ func (r *phoneNumberResource) Schema(ctx context.Context, request resource.Schem
 						path.MatchRelative().AtParent().AtName("two_way_channel_arn"),
 					),
 				},
+			},
+			"wait_for_active": schema.BoolAttribute{
+				Optional: true,
+				Computed: true,
+				Default:  booldefault.StaticBool(true),
 			},
 		},
 		Blocks: map[string]schema.Block{
@@ -220,7 +229,9 @@ func (r *phoneNumberResource) Create(ctx context.Context, request resource.Creat
 	data.PhoneNumberID = fwflex.StringToFramework(ctx, output.PhoneNumberId)
 	response.State.SetAttribute(ctx, path.Root(names.AttrID), data.PhoneNumberID) // Set 'id' so as to taint the resource.
 
-	out, err := waitPhoneNumberActive(ctx, conn, data.PhoneNumberID.ValueString(), r.CreateTimeout(ctx, data.Timeouts))
+	waitForActive := data.WaitForActive.ValueBool()
+
+	out, err := waitOrFindPhoneNumber(ctx, conn, data.PhoneNumberID.ValueString(), waitForActive, r.CreateTimeout(ctx, data.Timeouts))
 
 	if err != nil {
 		response.Diagnostics.AddError(fmt.Sprintf("waiting for End User Messaging SMS Phone Number (%s) create", data.PhoneNumberID.ValueString()), err.Error())
@@ -257,7 +268,7 @@ func (r *phoneNumberResource) Create(ctx context.Context, request resource.Creat
 			return
 		}
 
-		out, err = waitPhoneNumberActive(ctx, conn, data.PhoneNumberID.ValueString(), r.CreateTimeout(ctx, data.Timeouts))
+		out, err = waitOrFindPhoneNumber(ctx, conn, data.PhoneNumberID.ValueString(), waitForActive, r.CreateTimeout(ctx, data.Timeouts))
 
 		if err != nil {
 			response.Diagnostics.AddError(fmt.Sprintf("waiting for End User Messaging SMS Phone Number (%s) create", data.PhoneNumberID.ValueString()), err.Error())
@@ -350,7 +361,7 @@ func (r *phoneNumberResource) Update(ctx context.Context, request resource.Updat
 			return
 		}
 
-		out, err := waitPhoneNumberActive(ctx, conn, new.PhoneNumberID.ValueString(), r.UpdateTimeout(ctx, new.Timeouts))
+		out, err := waitOrFindPhoneNumber(ctx, conn, new.PhoneNumberID.ValueString(), new.WaitForActive.ValueBool(), r.UpdateTimeout(ctx, new.Timeouts))
 
 		if err != nil {
 			response.Diagnostics.AddError(fmt.Sprintf("waiting for End User Messaging SMS Phone Number (%s) update", new.PhoneNumberID.ValueString()), err.Error())
@@ -359,8 +370,10 @@ func (r *phoneNumberResource) Update(ctx context.Context, request resource.Updat
 		}
 
 		new.MonthlyLeasingPrice = fwflex.StringToFramework(ctx, out.MonthlyLeasingPrice)
+		new.Status = fwtypes.StringEnumValue(out.Status)
 	} else {
 		new.MonthlyLeasingPrice = old.MonthlyLeasingPrice
+		new.Status = old.Status
 	}
 
 	response.Diagnostics.Append(response.State.Set(ctx, &new)...)
@@ -455,12 +468,14 @@ type phoneNumberResourceModel struct {
 	PhoneNumberID             types.String                                       `tfsdk:"id"`
 	RegistrationID            types.String                                       `tfsdk:"registration_id"`
 	SelfManagedOptOutsEnabled types.Bool                                         `tfsdk:"self_managed_opt_outs_enabled"`
+	Status                    fwtypes.StringEnum[awstypes.NumberStatus]          `tfsdk:"status"`
 	Tags                      tftags.Map                                         `tfsdk:"tags"`
 	TagsAll                   tftags.Map                                         `tfsdk:"tags_all"`
 	Timeouts                  timeouts.Value                                     `tfsdk:"timeouts"`
 	TwoWayChannelARN          types.String                                       `tfsdk:"two_way_channel_arn"`
 	TwoWayEnabled             types.Bool                                         `tfsdk:"two_way_channel_enabled"`
 	TwoWayChannelRole         fwtypes.ARN                                        `tfsdk:"two_way_channel_role"`
+	WaitForActive             types.Bool                                         `tfsdk:"wait_for_active" autoflex:"-"`
 }
 
 func findPhoneNumberByID(ctx context.Context, conn *pinpointsmsvoicev2.Client, id string) (*awstypes.PhoneNumberInformation, error) {
@@ -547,6 +562,20 @@ func waitPhoneNumberActive(ctx context.Context, conn *pinpointsmsvoicev2.Client,
 	}
 
 	return nil, err
+}
+
+// waitOrFindPhoneNumber returns the phone number once it reaches ACTIVE, or,
+// when waitForActive is false, returns the phone number's current state
+// without waiting. Carrier-gated number types (e.g. TEN_DLC, TOLL_FREE, or
+// any number submitted with a registration_id) can remain PENDING for days
+// to weeks pending carrier or registration approval, an external process
+// Terraform apply-time waits cannot reasonably span.
+func waitOrFindPhoneNumber(ctx context.Context, conn *pinpointsmsvoicev2.Client, id string, waitForActive bool, timeout time.Duration) (*awstypes.PhoneNumberInformation, error) {
+	if !waitForActive {
+		return findPhoneNumberByID(ctx, conn, id)
+	}
+
+	return waitPhoneNumberActive(ctx, conn, id, timeout)
 }
 
 func waitPhoneNumberDeleted(ctx context.Context, conn *pinpointsmsvoicev2.Client, id string, timeout time.Duration) (*awstypes.PhoneNumberInformation, error) {

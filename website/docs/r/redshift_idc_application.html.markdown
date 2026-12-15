@@ -45,7 +45,7 @@ An `authorized_token_issuer` block supports the following:
 
 ### service_integration
 
-A `service_integration` block supports the following:
+A `service_integration` block supports the following. Exactly one of `lake_formation`, `redshift`, or `s3_access_grants` must be set.
 
 * `lake_formation` - (Optional) List of scopes set up for Lake Formation integration. Refer to the [lake_formation](#lake_formation) documentation for more details.
 * `redshift` - (Optional) List of scopes set up for Redshift integration. Refer to the [redshift](#redshift) documentation for more details.
@@ -55,7 +55,7 @@ A `service_integration` block supports the following:
 
 A `lake_formation` block supports the following:
 
-* `lake_formation_query` - (Optional) Lake formation scope.
+* `lake_formation_query` - (Optional) Lake Formation scope.
 
 #### lake_formation_query
 

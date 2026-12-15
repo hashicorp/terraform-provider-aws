@@ -30,6 +30,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	tfslices "github.com/hashicorp/terraform-provider-aws/internal/slices"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
@@ -209,7 +210,7 @@ func resourceListenerRule() *schema.Resource {
 											Type:         schema.TypeString,
 											Optional:     true,
 											Computed:     true,
-											ValidateFunc: validation.StringMatch(regexache.MustCompile(`^[245]\d\d$`), ""),
+											ValidateFunc: lazyvalidation.StringMatch(`^[245]\d\d$`, ""),
 										},
 									},
 								},
@@ -421,7 +422,7 @@ func resourceListenerRule() *schema.Resource {
 										"http_header_name": {
 											Type:         schema.TypeString,
 											Required:     true,
-											ValidateFunc: validation.StringMatch(regexache.MustCompile("^[0-9A-Za-z_!#$%&'*+,.^`|~-]{1,40}$"), ""), // was "," meant to be included? +-. creates a range including: +,-.
+											ValidateFunc: lazyvalidation.StringMatch("^[0-9A-Za-z_!#$%&'*+,.^`|~-]{1,40}$", ""), // was "," meant to be included? +-. creates a range including: +,-.
 										},
 										"regex_values": {
 											Type:     schema.TypeSet,
@@ -452,7 +453,7 @@ func resourceListenerRule() *schema.Resource {
 											Type: schema.TypeSet,
 											Elem: &schema.Schema{
 												Type:         schema.TypeString,
-												ValidateFunc: validation.StringMatch(regexache.MustCompile(`^[A-Za-z-_]{1,40}$`), ""),
+												ValidateFunc: lazyvalidation.StringMatch(`^[A-Za-z-_]{1,40}$`, ""),
 											},
 											Required: true,
 										},
@@ -507,13 +508,18 @@ func resourceListenerRule() *schema.Resource {
 								Optional: true,
 								Elem: &schema.Resource{
 									Schema: map[string]*schema.Schema{
+										names.AttrIPAddressType: {
+											Type:             schema.TypeString,
+											Optional:         true,
+											ValidateDiagFunc: enum.Validate[awstypes.SourceIpAddressTypeEnum](),
+										},
 										names.AttrValues: {
 											Type: schema.TypeSet,
 											Elem: &schema.Schema{
 												Type:         schema.TypeString,
 												ValidateFunc: verify.ValidCIDRNetworkAddress,
 											},
-											Required: true,
+											Optional: true,
 										},
 									},
 								},
@@ -535,7 +541,7 @@ func resourceListenerRule() *schema.Resource {
 					ValidateFunc: validListenerRulePriority,
 				},
 				names.AttrTags:    tftags.TagsSchema(),
-				names.AttrTagsAll: tftags.TagsSchemaComputed(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
 				"transform": {
 					Type:     schema.TypeSet,
 					Optional: true,
@@ -756,7 +762,8 @@ func resourceListenerRuleFlatten(_ context.Context, rule *awstypes.Rule, d *sche
 		case "source-ip":
 			conditionMap["source_ip"] = []any{
 				map[string]any{
-					names.AttrValues: flex.FlattenStringValueSet(condition.SourceIpConfig.Values),
+					names.AttrIPAddressType: condition.SourceIpConfig.IpAddressType,
+					names.AttrValues:        flex.FlattenStringValueSet(condition.SourceIpConfig.Values),
 				},
 			}
 		}
@@ -1053,10 +1060,14 @@ func expandRuleConditions(tfList []any) ([]awstypes.RuleCondition, error) {
 		if sourceIp, ok := tfMap["source_ip"].([]any); ok && len(sourceIp) > 0 {
 			field = "source-ip"
 			attrs += 1
-			values := sourceIp[0].(map[string]any)[names.AttrValues].(*schema.Set)
 
-			apiObjects[i].SourceIpConfig = &awstypes.SourceIpConditionConfig{
-				Values: flex.ExpandStringValueSet(values),
+			apiObjects[i].SourceIpConfig = &awstypes.SourceIpConditionConfig{}
+
+			if v, ok := sourceIp[0].(map[string]any)[names.AttrIPAddressType]; ok && v.(string) != "" {
+				apiObjects[i].SourceIpConfig.IpAddressType = awstypes.SourceIpAddressTypeEnum(v.(string))
+			}
+			if v, ok := sourceIp[0].(map[string]any)[names.AttrValues]; ok && v != nil {
+				apiObjects[i].SourceIpConfig.Values = flex.ExpandStringValueSet(v.(*schema.Set))
 			}
 		}
 

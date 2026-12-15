@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-03T16:47:58.665462-07:00
+custom:
+  Body: Return null for unset `from_port` and `to_port` values
+  Impact: list-resource/aws_vpc_security_group_ingress_rule
+  PullRequest: "51573"
