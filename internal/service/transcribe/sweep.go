@@ -234,6 +234,15 @@ func sweepVocabularyFilters(region string) error {
 
 	for {
 		out, err := conn.ListVocabularyFilters(ctx, in)
+		// The Transcribe API closes the connection without a response in unsupported regions
+		if errors.Is(err, io.EOF) {
+			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+				"skip_reason": "No response",
+				"error":       err.Error(),
+			})
+			return nil
+		}
+
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping Transcribe Vocabulary Filter sweep for %s: %s", region, err)
 			return nil
