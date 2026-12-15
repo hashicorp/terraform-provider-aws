@@ -74,7 +74,7 @@ resource "aws_devopsagent_association" "test" {
 	})
 }
 
-func TestAccDevOpsAgentAssociation_aws(t *testing.T) {
+func TestAccDevOpsAgentAssociation_monitor(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_devopsagent_association.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -85,7 +85,7 @@ func TestAccDevOpsAgentAssociation_aws(t *testing.T) {
 		CheckDestroy:             testAccCheckAssociationDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccAssociationConfig_aws(rName, "test1"),
+				Config: testAccAssociationConfig_monitor(rName, "test1"),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckAssociationExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttrSet(resourceName, "association_id"),
@@ -107,7 +107,7 @@ func TestAccDevOpsAgentAssociation_aws(t *testing.T) {
 				ImportStateVerifyIgnore:              []string{"status"},
 			},
 			{
-				Config: testAccAssociationConfig_aws(rName, "test2"),
+				Config: testAccAssociationConfig_monitor(rName, "test2"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
@@ -122,7 +122,7 @@ func TestAccDevOpsAgentAssociation_aws(t *testing.T) {
 	})
 }
 
-func TestAccDevOpsAgentAssociation_sourceAWS(t *testing.T) {
+func TestAccDevOpsAgentAssociation_source(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_devopsagent_association.test"
 	agentSpaceID := os.Getenv("DEVOPSAGENT_ASSOCIATION_AGENT_SPACE_ID")
@@ -219,7 +219,7 @@ func associationLookupInput(rs *terraform.ResourceState) *devopsagent.GetAssocia
 	}
 }
 
-func testAccAssociationConfig_aws(rName, activeRole string) string {
+func testAccAssociationConfig_monitor(rName, activeRole string) string {
 	return fmt.Sprintf(`
 data "aws_caller_identity" "current" {}
 
