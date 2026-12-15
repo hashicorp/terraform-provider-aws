@@ -57,8 +57,8 @@ github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol v1.14.0 h1:sPwJhrVOmib
 github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol v1.14.0/go.mod h1:8Z73nUPoOQsq+fb8OfJuNvMINEmcr0EFzJryCB0R5os=
 github.com/aws/aws-sdk-go-v2/service/amp v1.57.0 h1:uhfluMJa9QnYhK9miaN2S5wswJfpLlA7Bg2d8EtFLO8=
 github.com/aws/aws-sdk-go-v2/service/amp v1.57.0/go.mod h1:aPbY+/QxJOrgw2Lz/Z1bXmzYaszzxXxdMdNK7Qx8n1o=
-github.com/aws/aws-sdk-go-v2/service/amplify v1.50.0 h1:gzVGpcC7oSMq0H2t9pIs720R4ccYgAJjdoc4vucgHKg=
-github.com/aws/aws-sdk-go-v2/service/amplify v1.50.0/go.mod h1:sBGwUs7CJ/FLRWbjWM4paT0xFZCsqAW6ou/UVA417d0=
+github.com/aws/aws-sdk-go-v2/service/amplify v1.51.0 h1:GpzQFdDcWz/ZMpYtv3ODOV5/Bsh7s+kaPZioR/8oIyk=
+github.com/aws/aws-sdk-go-v2/service/amplify v1.51.0/go.mod h1:oDpfKtHuwPHo0tC8mDWRVGzzc5AgKi+uYbpIK8ECh3Y=
 github.com/aws/aws-sdk-go-v2/service/apigateway v1.54.0 h1:mbOZ6nUyRzAgcFIMeXMydAoJr6PaOsH2ObqGsvZ0KKI=
 github.com/aws/aws-sdk-go-v2/service/apigateway v1.54.0/go.mod h1:L+Px+mJqM8qbShxINfs23mTnbFYwu7AJJBiLSwCkRT8=
 github.com/aws/aws-sdk-go-v2/service/apigatewayv2 v1.47.0 h1:tQ+eHF2ufGb7tH0Y/tKTeBLNY3pE7sTUeEmaYTbXdag=
