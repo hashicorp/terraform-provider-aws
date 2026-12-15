@@ -135,8 +135,8 @@ github.com/aws/aws-sdk-go-v2/service/cloudformation v1.89.0 h1:DRlUUFZFvmCrgsdUH
 github.com/aws/aws-sdk-go-v2/service/cloudformation v1.89.0/go.mod h1:A9zS8Qk8fRW2BaPBVDYJs9wAwfqW05zVbG3FhcFssbQ=
 github.com/aws/aws-sdk-go-v2/service/cloudfront v1.80.0 h1:6LUy+4isnr7sLXu0CmSalY90VgIMfjdk8L+CPF3cW+A=
 github.com/aws/aws-sdk-go-v2/service/cloudfront v1.80.0/go.mod h1:i8sDsxVAlYp25v0yjIWMcH8mPljTKoO35rgAKEjyESc=
-github.com/aws/aws-sdk-go-v2/service/cloudfrontkeyvaluestore v1.24.0 h1:b0Fqnblu3sOBLhtM2jWhd1Ld4sRfk5dM7ecaqY9g7SQ=
-github.com/aws/aws-sdk-go-v2/service/cloudfrontkeyvaluestore v1.24.0/go.mod h1:j2tFEt2tMEEfIAGc1Q3mBISwr0zB0UHZwv0RxZwNWxQ=
+github.com/aws/aws-sdk-go-v2/service/cloudfrontkeyvaluestore v1.25.0 h1:COo6fq8eEnKm08dMOkLbW1Hk/egLFXYAWmksgiD4ksg=
+github.com/aws/aws-sdk-go-v2/service/cloudfrontkeyvaluestore v1.25.0/go.mod h1:QVz/AJR9AvqMAKQsvA3LCe0j2OD8tEkFiBHmeCTOM8Y=
 github.com/aws/aws-sdk-go-v2/service/cloudhsmv2 v1.46.0 h1:MQ0/gD0f5tuJ/ffWCE2j0moT/QZ9oaFOJkZ57AwOnNA=
 github.com/aws/aws-sdk-go-v2/service/cloudhsmv2 v1.46.0/go.mod h1:KisQ01eNohfFZ0by6TIUlL6eSinmMboB26kVaQF44mk=
 github.com/aws/aws-sdk-go-v2/service/cloudsearch v1.42.0 h1:4XUOUV70vdR6Ruu28b6meoKbbjkmItdnH2t+QoHU8Cg=
