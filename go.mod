@@ -21,7 +21,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/accountaccess v1.8.0
 	github.com/aws/aws-sdk-go-v2/service/acm v1.55.0
 	github.com/aws/aws-sdk-go-v2/service/acmpca v1.60.0
-	github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol v1.13.0
+	github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol v1.14.0
 	github.com/aws/aws-sdk-go-v2/service/amp v1.56.0
 	github.com/aws/aws-sdk-go-v2/service/amplify v1.50.0
 	github.com/aws/aws-sdk-go-v2/service/apigateway v1.54.0
