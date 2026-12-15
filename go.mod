@@ -157,7 +157,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/iot v1.86.0
 	github.com/aws/aws-sdk-go-v2/service/ivs v1.65.0
 	github.com/aws/aws-sdk-go-v2/service/ivschat v1.33.0
-	github.com/aws/aws-sdk-go-v2/service/kafka v1.67.0
+	github.com/aws/aws-sdk-go-v2/service/kafka v1.68.0
 	github.com/aws/aws-sdk-go-v2/service/kafkaconnect v1.43.0
 	github.com/aws/aws-sdk-go-v2/service/kendra v1.70.0
 	github.com/aws/aws-sdk-go-v2/service/keyspaces v1.38.0
