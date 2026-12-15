@@ -153,7 +153,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/inspector2 v1.68.0
 	github.com/aws/aws-sdk-go-v2/service/interconnect v1.12.0
 	github.com/aws/aws-sdk-go-v2/service/internetmonitor v1.37.0
-	github.com/aws/aws-sdk-go-v2/service/invoicing v1.27.0
+	github.com/aws/aws-sdk-go-v2/service/invoicing v1.28.0
 	github.com/aws/aws-sdk-go-v2/service/iot v1.85.0
 	github.com/aws/aws-sdk-go-v2/service/ivs v1.64.0
 	github.com/aws/aws-sdk-go-v2/service/ivschat v1.32.0
