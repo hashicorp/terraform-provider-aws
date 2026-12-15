@@ -55,7 +55,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/budgets v1.56.0
 	github.com/aws/aws-sdk-go-v2/service/chatbot v1.26.0
 	github.com/aws/aws-sdk-go-v2/service/chime v1.52.0
-	github.com/aws/aws-sdk-go-v2/service/chimesdkmediapipelines v1.36.0
+	github.com/aws/aws-sdk-go-v2/service/chimesdkmediapipelines v1.37.0
 	github.com/aws/aws-sdk-go-v2/service/chimesdkvoice v1.40.0
 	github.com/aws/aws-sdk-go-v2/service/cleanrooms v1.62.0
 	github.com/aws/aws-sdk-go-v2/service/cloud9 v1.43.0
