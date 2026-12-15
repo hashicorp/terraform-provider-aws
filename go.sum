@@ -177,8 +177,8 @@ github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider v1.82.0 h1:ncGcZpib
 github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider v1.82.0/go.mod h1:35x9/zoLMtBWxvd27VCIBcaUt0HPrHzNRIeTF00FDao=
 github.com/aws/aws-sdk-go-v2/service/comprehend v1.52.0 h1:F5nKk+ixq9PmnqRCYIH8KXDgH0EcFE2sL9HI917yB/Q=
 github.com/aws/aws-sdk-go-v2/service/comprehend v1.52.0/go.mod h1:IlVsjySqTP39P3mxHGs2AsVNvMi7XoUZ4i2+ibzS8mY=
-github.com/aws/aws-sdk-go-v2/service/computeoptimizer v1.64.0 h1:x1mUioe1T156h2Wv5B2hwrb05GkJyfhnt1piDSLbx58=
-github.com/aws/aws-sdk-go-v2/service/computeoptimizer v1.64.0/go.mod h1:bJJAmIBeswzgk/dGe5YNFOYiC02I0aaw35WXAoIWu/E=
+github.com/aws/aws-sdk-go-v2/service/computeoptimizer v1.65.0 h1:UE7KrhdecUgY6sKLTU6wBDNTQ/V7tZN0CSKXe4zq0rU=
+github.com/aws/aws-sdk-go-v2/service/computeoptimizer v1.65.0/go.mod h1:94K9CKB76SGk0ApChr2aw+78Xejlzqzzw3JCJzQHaxM=
 github.com/aws/aws-sdk-go-v2/service/configservice v1.77.0 h1:NwBOLybCcnLGkT9Og9fbmaHAhbjhMbfOpQ1EU+XHTCM=
 github.com/aws/aws-sdk-go-v2/service/configservice v1.77.0/go.mod h1:DQQ05Gd08Jh4HG/n6JQnxhnPFcmKNMz+KYfw6qo0K1I=
 github.com/aws/aws-sdk-go-v2/service/connect v1.222.0 h1:y9llB8wK9R2Z96rcxjX/bR/PlNC3IaBpOI+DDjFWsqc=
