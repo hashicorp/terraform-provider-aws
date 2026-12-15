@@ -351,8 +351,10 @@ func (r *transitGatewayNetworkFunctionAttachmentResource) Delete(ctx context.Con
 // It decides what "created" means. An attachment to a service that accepts connections
 // automatically still goes through "pendingAcceptance" for a few minutes before it becomes
 // "available", so that state cannot be taken as final unless acceptance is really required.
-// If the service cannot be described, acceptance is assumed not to be required and the
-// attachment is waited on until it is "available".
+// The service can only be described by accounts that may see it, which an account attaching
+// across accounts may not. If the service cannot be described, acceptance is assumed to be
+// required so that the wait does not run until timeout on an attachment that is waiting for
+// the service owner.
 func (r *transitGatewayNetworkFunctionAttachmentResource) acceptanceRequired(ctx context.Context, serviceName string) bool {
 	conn := r.Meta().EC2Client(ctx)
 
@@ -366,7 +368,7 @@ func (r *transitGatewayNetworkFunctionAttachmentResource) acceptanceRequired(ctx
 			names.AttrServiceName: serviceName,
 			"error":               err.Error(),
 		})
-		return false
+		return true
 	}
 
 	for _, v := range serviceDetails {
@@ -375,7 +377,7 @@ func (r *transitGatewayNetworkFunctionAttachmentResource) acceptanceRequired(ctx
 		}
 	}
 
-	return false
+	return true
 }
 
 func (r *transitGatewayNetworkFunctionAttachmentResource) flatten(ctx context.Context, c *conns.AWSClient, attachment *awstypes.TransitGatewayNetworkFunctionAttachment, data *transitGatewayNetworkFunctionAttachmentResourceModel) diag.Diagnostics { //nolint:unparam
