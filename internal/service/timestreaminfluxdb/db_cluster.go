@@ -922,6 +922,14 @@ func (r *dbClusterResource) ModifyPlan(ctx context.Context, req resource.ModifyP
 				)
 			}
 		}
+		// RestoreFromDbBackup has no deployment configuration input.
+		if creating && !isNullOrUnknownValue(data.DeploymentConfiguration) {
+			resp.Diagnostics.AddAttributeError(
+				path.Root("deployment_configuration"),
+				"Invalid Argument Combination",
+				`"deployment_configuration" must not be set when creating a DB cluster from a backup; the restore API doesn't accept it.`,
+			)
+		}
 		return
 	}
 

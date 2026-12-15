@@ -877,6 +877,10 @@ func TestAccTimestreamInfluxDBDBCluster_validateConfig(t *testing.T) {
 				Config:      testAccDBClusterConfig_deploymentConfigurationDuplicateNodeGroup(rName),
 				ExpectError: regexache.MustCompile(`(?s)More than one node_group has instance_type`),
 			},
+			{
+				Config:      testAccDBClusterConfig_restoreWithDeploymentConfiguration(rName),
+				ExpectError: regexache.MustCompile(`(?s)"deployment_configuration" must not be set when creating a DB cluster`),
+			},
 		},
 	})
 }
@@ -1364,6 +1368,37 @@ resource "aws_timestreaminfluxdb_db_cluster" "test" {
         instance_modes = ["QUERY"]
         instance_type  = "db.influx.medium"
         count          = 2
+      }
+    }
+  }
+}
+`, rName))
+}
+
+// The restore API doesn't accept a deployment configuration, so the provider rejects the pair at plan
+// time. The plan fails before anything reads the backup ID.
+func testAccDBClusterConfig_restoreWithDeploymentConfiguration(rName string) string {
+	return acctest.ConfigCompose(testAccDBClusterConfig_base(rName, 2), fmt.Sprintf(`
+resource "aws_timestreaminfluxdb_db_cluster" "test" {
+  name                   = %[1]q
+  vpc_subnet_ids         = aws_subnet.test[*].id
+  vpc_security_group_ids = [aws_security_group.test.id]
+
+  restore {
+    source_db_backup_id = "abcdefghij"
+  }
+
+  deployment_configuration {
+    influxdb_v3_enterprise {
+      node_group {
+        instance_modes = ["INGEST", "QUERY"]
+        instance_type  = "db.influx.medium"
+        count          = 2
+      }
+      node_group {
+        instance_modes = ["COMPACT"]
+        instance_type  = "db.influx.large"
+        count          = 1
       }
     }
   }
