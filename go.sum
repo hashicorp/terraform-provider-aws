@@ -187,8 +187,8 @@ github.com/aws/aws-sdk-go-v2/service/connectcases v1.56.0 h1:lAfeQWEskYHee/mP/0Q
 github.com/aws/aws-sdk-go-v2/service/connectcases v1.56.0/go.mod h1:5b5CeugtLcaYA6R3Jzg373aT2qdlk1+/2omVP708pSQ=
 github.com/aws/aws-sdk-go-v2/service/continuum v1.3.0 h1:n5Xf3cticFmL7WF2H1FkGOEvHxo4Q80gn+qDwRnUng8=
 github.com/aws/aws-sdk-go-v2/service/continuum v1.3.0/go.mod h1:RDUXQReBEfvQn4eqMwv5T6hq4fAlBKMNvlakbL+yPwg=
-github.com/aws/aws-sdk-go-v2/service/controltower v1.40.0 h1:M5+tvYbHV/lxtndJm3mWv479GQHq2EiGq4RnydOKDAs=
-github.com/aws/aws-sdk-go-v2/service/controltower v1.40.0/go.mod h1:jES11NTHzMK/8+hxoxhZQH2OxQcXVpZGcnUfhKOiifM=
+github.com/aws/aws-sdk-go-v2/service/controltower v1.41.0 h1:e+x5EgK7aUBpXQDsrdz3eX6cIoUHb7/0zvGCsdxIjDE=
+github.com/aws/aws-sdk-go-v2/service/controltower v1.41.0/go.mod h1:PZcE7h6IIiZgOC8/zI3lJMoeN86VOeFPswjsBqJC6dE=
 github.com/aws/aws-sdk-go-v2/service/costandusagereportservice v1.44.0 h1:9n0t+0hy9/5zzjkziU35oG73jcSH9V+Mgp2FPxyLv9E=
 github.com/aws/aws-sdk-go-v2/service/costandusagereportservice v1.44.0/go.mod h1:prc7AugBDT2yjlkp6AhcPfj9m+iOG5wgNK5D42Y+DPg=
 github.com/aws/aws-sdk-go-v2/service/costexplorer v1.77.0 h1:z5sugu0xUeGJq4HvUVY6evHnC2II6GnxUhvZ0KbKAM0=
