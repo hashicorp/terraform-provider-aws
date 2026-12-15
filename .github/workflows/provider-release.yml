@@ -70,7 +70,12 @@ jobs:
             *) exit 1 ;;
           esac
           bob trigger-promotion \
+            -product-name "${{ env.product_name }}" \
+            -org "hashicorp" \
+            -repo "${{ env.repo_name }}" \
             -product-version "$RELEASE_VERSION" \
             -sha "$GIT_COMMIT_SHA" \
             -branch "$RELEASE_BRANCH" \
+            -slack-channel "${{ env.slack_channel }}" \
+            -environment "${{ env.deployment_environment_name }}" \
             "$RELEASE_CHANNEL"
