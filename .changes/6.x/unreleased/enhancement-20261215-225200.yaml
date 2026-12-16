@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-15T22:52:00.000000+01:00
+custom:
+  Body: Add `tunnel1_phase1_additional_key_exchange`, `tunnel1_phase2_additional_key_exchange`, `tunnel2_phase1_additional_key_exchange`, and `tunnel2_phase2_additional_key_exchange` arguments to support post-quantum (RFC 9370) additional key exchanges
+  Impact: resource/aws_vpn_connection
+  PullRequest: ""
