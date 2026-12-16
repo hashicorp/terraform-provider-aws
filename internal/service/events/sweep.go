@@ -9,6 +9,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/eventbridge"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
@@ -276,6 +277,14 @@ func sweepRules(region string) error {
 
 				for _, v := range page.Rules {
 					ruleName := aws.ToString(v.Name)
+
+					if v.ManagedBy != nil {
+						tflog.Info(ctx, "Skipping resource", map[string]any{
+							"managed_by":   aws.ToString(v.ManagedBy),
+							names.AttrName: ruleName,
+						})
+						continue
+					}
 
 					r := resourceRule()
 					d := r.Data(nil)
