@@ -258,8 +258,8 @@ func catalogIDSchemaOptionalComputed() schema.StringAttribute {
 		Optional: true,
 		Computed: true,
 		PlanModifiers: []planmodifier.String{
-			stringplanmodifier.RequiresReplace(),
 			stringplanmodifier.UseStateForUnknown(),
+			stringplanmodifier.RequiresReplaceIfConfigured(),
 		},
 	}
 }
