@@ -7787,6 +7787,35 @@ service "route53domains" {
   is_global = true
 }
 
+service "route53globalresolver" {
+  sdk {
+    id            = "Route53GlobalResolver"
+    arn_namespace = "route53globalresolver"
+  }
+
+  names {
+    provider_name_upper = "Route53GlobalResolver"
+    human_friendly      = "Route 53 Global Resolver"
+  }
+
+  endpoint_info {
+    endpoint_api_call = "ListGlobalResolvers"
+    endpoint_region_overrides = {
+      "aws" = "us-east-2"
+    }
+  }
+
+  resource_prefix {
+    correct = "aws_route53globalresolver_"
+  }
+
+  provider_package_correct = "route53globalresolver"
+  doc_prefix               = ["route53globalresolver_"]
+  brand                    = "AWS"
+
+  is_global = true
+}
+
 service "route53profiles" {
   sdk {
     id            = "Route 53 Profiles"
