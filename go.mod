@@ -52,7 +52,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/bedrockdataautomation v1.27.1
 	github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.66.1
 	github.com/aws/aws-sdk-go-v2/service/billing v1.26.1
-	github.com/aws/aws-sdk-go-v2/service/budgets v1.56.0
+	github.com/aws/aws-sdk-go-v2/service/budgets v1.56.1
 	github.com/aws/aws-sdk-go-v2/service/chatbot v1.26.0
 	github.com/aws/aws-sdk-go-v2/service/chime v1.52.0
 	github.com/aws/aws-sdk-go-v2/service/chimesdkmediapipelines v1.37.0
