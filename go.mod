@@ -294,7 +294,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/wafv2 v1.91.1
 	github.com/aws/aws-sdk-go-v2/service/wellarchitected v1.53.1
 	github.com/aws/aws-sdk-go-v2/service/workmail v1.47.1
-	github.com/aws/aws-sdk-go-v2/service/workspaces v1.90.0
+	github.com/aws/aws-sdk-go-v2/service/workspaces v1.90.1
 	github.com/aws/aws-sdk-go-v2/service/workspacesweb v1.50.0
 	github.com/aws/aws-sdk-go-v2/service/xray v1.48.0
 	github.com/aws/smithy-go v1.31.0
