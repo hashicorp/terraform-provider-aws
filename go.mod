@@ -211,7 +211,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/osis v1.32.1
 	github.com/aws/aws-sdk-go-v2/service/outposts v1.76.1
 	github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.41.1
-	github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.27.0
+	github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.27.1
 	github.com/aws/aws-sdk-go-v2/service/pcs v1.38.0
 	github.com/aws/aws-sdk-go-v2/service/pinpoint v1.50.0
 	github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.44.0
