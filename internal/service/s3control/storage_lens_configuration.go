@@ -185,61 +185,53 @@ func resourceStorageLensConfiguration() *schema.Resource {
 								Elem: &schema.Resource{
 									Schema: map[string]*schema.Schema{
 										"activity_metrics": {
-											Type:             schema.TypeList,
-											Optional:         true,
-											MaxItems:         1,
-											DiffSuppressFunc: suppressDisabledMetrics,
+											Type:     schema.TypeList,
+											Optional: true,
+											MaxItems: 1,
 											Elem: &schema.Resource{
 												Schema: map[string]*schema.Schema{
 													names.AttrEnabled: {
-														Type:             schema.TypeBool,
-														Optional:         true,
-														DiffSuppressFunc: suppressDisabledMetrics,
+														Type:     schema.TypeBool,
+														Optional: true,
 													},
 												},
 											},
 										},
 										"advanced_cost_optimization_metrics": {
-											Type:             schema.TypeList,
-											Optional:         true,
-											MaxItems:         1,
-											DiffSuppressFunc: suppressDisabledMetrics,
+											Type:     schema.TypeList,
+											Optional: true,
+											MaxItems: 1,
 											Elem: &schema.Resource{
 												Schema: map[string]*schema.Schema{
 													names.AttrEnabled: {
-														Type:             schema.TypeBool,
-														Optional:         true,
-														DiffSuppressFunc: suppressDisabledMetrics,
+														Type:     schema.TypeBool,
+														Optional: true,
 													},
 												},
 											},
 										},
 										"advanced_data_protection_metrics": {
-											Type:             schema.TypeList,
-											Optional:         true,
-											MaxItems:         1,
-											DiffSuppressFunc: suppressDisabledMetrics,
+											Type:     schema.TypeList,
+											Optional: true,
+											MaxItems: 1,
 											Elem: &schema.Resource{
 												Schema: map[string]*schema.Schema{
 													names.AttrEnabled: {
-														Type:             schema.TypeBool,
-														Optional:         true,
-														DiffSuppressFunc: suppressDisabledMetrics,
+														Type:     schema.TypeBool,
+														Optional: true,
 													},
 												},
 											},
 										},
 										"advanced_performance_metrics": {
-											Type:             schema.TypeList,
-											Optional:         true,
-											MaxItems:         1,
-											DiffSuppressFunc: suppressDisabledMetrics,
+											Type:     schema.TypeList,
+											Optional: true,
+											MaxItems: 1,
 											Elem: &schema.Resource{
 												Schema: map[string]*schema.Schema{
 													names.AttrEnabled: {
-														Type:             schema.TypeBool,
-														Optional:         true,
-														DiffSuppressFunc: suppressDisabledMetrics,
+														Type:     schema.TypeBool,
+														Optional: true,
 													},
 												},
 											},
@@ -251,121 +243,104 @@ func resourceStorageLensConfiguration() *schema.Resource {
 											Elem: &schema.Resource{
 												Schema: map[string]*schema.Schema{
 													"activity_metrics": {
-														Type:             schema.TypeList,
-														Optional:         true,
-														MaxItems:         1,
-														DiffSuppressFunc: suppressDisabledMetrics,
+														Type:     schema.TypeList,
+														Optional: true,
+														MaxItems: 1,
 														Elem: &schema.Resource{
 															Schema: map[string]*schema.Schema{
 																names.AttrEnabled: {
-																	Type:             schema.TypeBool,
-																	Optional:         true,
-																	DiffSuppressFunc: suppressDisabledMetrics,
+																	Type:     schema.TypeBool,
+																	Optional: true,
 																},
 															},
 														},
 													},
 													"advanced_cost_optimization_metrics": {
-														Type:             schema.TypeList,
-														Optional:         true,
-														MaxItems:         1,
-														DiffSuppressFunc: suppressDisabledMetrics,
+														Type:     schema.TypeList,
+														Optional: true,
+														MaxItems: 1,
 														Elem: &schema.Resource{
 															Schema: map[string]*schema.Schema{
 																names.AttrEnabled: {
-																	Type:             schema.TypeBool,
-																	Optional:         true,
-																	DiffSuppressFunc: suppressDisabledMetrics,
+																	Type:     schema.TypeBool,
+																	Optional: true,
 																},
 															},
 														},
 													},
 													"advanced_data_protection_metrics": {
-														Type:             schema.TypeList,
-														Optional:         true,
-														MaxItems:         1,
-														DiffSuppressFunc: suppressDisabledMetrics,
+														Type:     schema.TypeList,
+														Optional: true,
+														MaxItems: 1,
 														Elem: &schema.Resource{
 															Schema: map[string]*schema.Schema{
 																names.AttrEnabled: {
-																	Type:             schema.TypeBool,
-																	Optional:         true,
-																	DiffSuppressFunc: suppressDisabledMetrics,
+																	Type:     schema.TypeBool,
+																	Optional: true,
 																},
 															},
 														},
 													},
 													"advanced_performance_metrics": {
-														Type:             schema.TypeList,
-														Optional:         true,
-														MaxItems:         1,
-														DiffSuppressFunc: suppressDisabledMetrics,
+														Type:     schema.TypeList,
+														Optional: true,
+														MaxItems: 1,
 														Elem: &schema.Resource{
 															Schema: map[string]*schema.Schema{
 																names.AttrEnabled: {
-																	Type:             schema.TypeBool,
-																	Optional:         true,
-																	DiffSuppressFunc: suppressDisabledMetrics,
+																	Type:     schema.TypeBool,
+																	Optional: true,
 																},
 															},
 														},
 													},
 													"detailed_status_code_metrics": {
-														Type:             schema.TypeList,
-														Optional:         true,
-														MaxItems:         1,
-														DiffSuppressFunc: suppressDisabledMetrics,
+														Type:     schema.TypeList,
+														Optional: true,
+														MaxItems: 1,
 														Elem: &schema.Resource{
 															Schema: map[string]*schema.Schema{
 																names.AttrEnabled: {
-																	Type:             schema.TypeBool,
-																	Optional:         true,
-																	DiffSuppressFunc: suppressDisabledMetrics,
+																	Type:     schema.TypeBool,
+																	Optional: true,
 																},
 															},
 														},
 													},
 													"prefix_level": {
-														Type:             schema.TypeList,
-														Optional:         true,
-														MaxItems:         1,
-														DiffSuppressFunc: suppressDisabledPrefixLevel,
+														Type:     schema.TypeList,
+														Optional: true,
+														MaxItems: 1,
 														Elem: &schema.Resource{
 															Schema: map[string]*schema.Schema{
 																"storage_metrics": {
-																	Type:             schema.TypeList,
-																	Required:         true,
-																	MaxItems:         1,
-																	DiffSuppressFunc: suppressDisabledPrefixLevel,
+																	Type:     schema.TypeList,
+																	Required: true,
+																	MaxItems: 1,
 																	Elem: &schema.Resource{
 																		Schema: map[string]*schema.Schema{
 																			names.AttrEnabled: {
-																				Type:             schema.TypeBool,
-																				Optional:         true,
-																				DiffSuppressFunc: suppressDisabledPrefixLevel,
+																				Type:     schema.TypeBool,
+																				Optional: true,
 																			},
 																			"selection_criteria": {
-																				Type:             schema.TypeList,
-																				Optional:         true,
-																				MaxItems:         1,
-																				DiffSuppressFunc: suppressDisabledPrefixLevel,
+																				Type:     schema.TypeList,
+																				Optional: true,
+																				MaxItems: 1,
 																				Elem: &schema.Resource{
 																					Schema: map[string]*schema.Schema{
 																						"delimiter": {
-																							Type:             schema.TypeString,
-																							Optional:         true,
-																							DiffSuppressFunc: suppressDisabledPrefixLevel,
+																							Type:     schema.TypeString,
+																							Optional: true,
 																						},
 																						"max_depth": {
-																							Type:             schema.TypeInt,
-																							Optional:         true,
-																							DiffSuppressFunc: suppressDisabledPrefixLevel,
+																							Type:     schema.TypeInt,
+																							Optional: true,
 																						},
 																						"min_storage_bytes_percentage": {
-																							Type:             schema.TypeFloat,
-																							Optional:         true,
-																							DiffSuppressFunc: suppressDisabledPrefixLevel,
-																							ValidateFunc:     validation.FloatBetween(1.0, 100),
+																							Type:         schema.TypeFloat,
+																							Optional:     true,
+																							ValidateFunc: validation.FloatBetween(1.0, 100),
 																						},
 																					},
 																				},
@@ -380,16 +355,14 @@ func resourceStorageLensConfiguration() *schema.Resource {
 											},
 										},
 										"detailed_status_code_metrics": {
-											Type:             schema.TypeList,
-											Optional:         true,
-											MaxItems:         1,
-											DiffSuppressFunc: suppressDisabledMetrics,
+											Type:     schema.TypeList,
+											Optional: true,
+											MaxItems: 1,
 											Elem: &schema.Resource{
 												Schema: map[string]*schema.Schema{
 													names.AttrEnabled: {
-														Type:             schema.TypeBool,
-														Optional:         true,
-														DiffSuppressFunc: suppressDisabledMetrics,
+														Type:     schema.TypeBool,
+														Optional: true,
 													},
 												},
 											},
@@ -570,7 +543,9 @@ func resourceStorageLensConfigurationRead(ctx context.Context, d *schema.Resourc
 	d.Set(names.AttrAccountID, accountID)
 	d.Set(names.AttrARN, output.StorageLensArn)
 	d.Set("config_id", configID)
-	if err := d.Set("storage_lens_configuration", []any{flattenStorageLensConfiguration(output)}); err != nil {
+	storageLensConfiguration := flattenStorageLensConfiguration(output)
+	keepDisabledMetrics(d, storageLensConfiguration)
+	if err := d.Set("storage_lens_configuration", []any{storageLensConfiguration}); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting storage_lens_configuration: %s", err)
 	}
 
@@ -779,42 +754,48 @@ func storageLensConfigurationUpdateTags(ctx context.Context, conn *s3control.Cli
 	return nil
 }
 
-// The service treats a metrics group that is present as enabled and has no way to store a disabled one,
-// so a group with enabled = false is not sent and reads back as absent.
-func suppressDisabledMetrics(key, state, proposed string, d *schema.ResourceData) bool {
-	if strings.HasSuffix(key, ".#") {
-		groupPath := strings.TrimSuffix(key, ".#")
-		groupMissingFromState := state == "0"
-		groupInConfig := proposed == "1"
-		groupEnabled := d.Get(groupPath + ".0." + names.AttrEnabled).(bool)
-
-		return groupMissingFromState && groupInConfig && !groupEnabled
+// The service has no way to store a disabled metrics group, so a group set to false is kept as configured
+// instead of being read back.
+func keepDisabledMetrics(d *schema.ResourceData, tfMap map[string]any) {
+	accountLevel := firstMetricsMap(tfMap["account_level"])
+	if accountLevel == nil {
+		return
 	}
+	keepDisabledGroups(d, "storage_lens_configuration.0.account_level.0.", accountLevel)
 
-	enabledMissingFromState := state == ""
-	enabledFalseInConfig := proposed == "false"
+	bucketLevel := firstMetricsMap(accountLevel["bucket_level"])
+	if bucketLevel == nil {
+		return
+	}
+	keepDisabledGroups(d, "storage_lens_configuration.0.account_level.0.bucket_level.0.", bucketLevel)
 
-	return enabledMissingFromState && enabledFalseInConfig
+	const prefixLevel = "storage_lens_configuration.0.account_level.0.bucket_level.0.prefix_level"
+	if _, ok := bucketLevel["prefix_level"]; !ok && !d.Get(prefixLevel+".0.storage_metrics.0."+names.AttrEnabled).(bool) {
+		if v, ok := d.Get(prefixLevel).([]any); ok && len(v) > 0 && v[0] != nil {
+			bucketLevel["prefix_level"] = v
+		}
+	}
 }
 
-// A prefix level is only sent when its storage metrics are enabled, so a disabled one reads back as absent.
-func suppressDisabledPrefixLevel(key, state, proposed string, d *schema.ResourceData) bool {
-	prefixLevelPath := key[:strings.Index(key, "prefix_level")+len("prefix_level")]
-	storageMetricsEnabled := d.Get(prefixLevelPath + ".0.storage_metrics.0." + names.AttrEnabled).(bool)
-	if storageMetricsEnabled {
-		return false
+func keepDisabledGroups(d *schema.ResourceData, path string, tfMap map[string]any) {
+	for _, group := range []string{"activity_metrics", "advanced_cost_optimization_metrics", "advanced_data_protection_metrics", "advanced_performance_metrics", "detailed_status_code_metrics"} {
+		if _, ok := tfMap[group]; ok {
+			continue
+		}
+		if v, ok := d.Get(path + group).([]any); ok && len(v) > 0 && !d.Get(path+group+".0."+names.AttrEnabled).(bool) {
+			tfMap[group] = []any{map[string]any{names.AttrEnabled: false}}
+		}
+	}
+}
+
+func firstMetricsMap(v any) map[string]any {
+	if v, ok := v.([]any); ok && len(v) > 0 {
+		if v, ok := v[0].(map[string]any); ok {
+			return v
+		}
 	}
 
-	if strings.HasSuffix(key, ".#") {
-		blockMissingFromState := state == "0"
-		blockInConfig := proposed == "1"
-
-		return blockMissingFromState && blockInConfig
-	}
-
-	valueMissingFromState := state == ""
-
-	return valueMissingFromState
+	return nil
 }
 
 func expandStorageLensConfiguration(tfMap map[string]any) *types.StorageLensConfiguration {
