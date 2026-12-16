@@ -244,7 +244,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/route53resolver v1.57.1
 	github.com/aws/aws-sdk-go-v2/service/rum v1.42.1
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.1
-	github.com/aws/aws-sdk-go-v2/service/s3control v1.84.0
+	github.com/aws/aws-sdk-go-v2/service/s3control v1.84.1
 	github.com/aws/aws-sdk-go-v2/service/s3files v1.13.0
 	github.com/aws/aws-sdk-go-v2/service/s3outposts v1.45.0
 	github.com/aws/aws-sdk-go-v2/service/s3tables v1.31.0
