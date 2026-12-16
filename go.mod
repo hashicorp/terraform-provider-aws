@@ -91,7 +91,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/controltower v1.41.1
 	github.com/aws/aws-sdk-go-v2/service/costandusagereportservice v1.45.1
 	github.com/aws/aws-sdk-go-v2/service/costexplorer v1.78.1
-	github.com/aws/aws-sdk-go-v2/service/costoptimizationhub v1.37.0
+	github.com/aws/aws-sdk-go-v2/service/costoptimizationhub v1.37.1
 	github.com/aws/aws-sdk-go-v2/service/customerprofiles v1.79.0
 	github.com/aws/aws-sdk-go-v2/service/databasemigrationservice v1.77.0
 	github.com/aws/aws-sdk-go-v2/service/databrew v1.52.0
