@@ -280,7 +280,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sts v1.57.1
 	github.com/aws/aws-sdk-go-v2/service/swf v1.46.1
 	github.com/aws/aws-sdk-go-v2/service/synthetics v1.55.1
-	github.com/aws/aws-sdk-go-v2/service/taxsettings v1.32.0
+	github.com/aws/aws-sdk-go-v2/service/taxsettings v1.32.1
 	github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb v1.35.0
 	github.com/aws/aws-sdk-go-v2/service/timestreamquery v1.48.0
 	github.com/aws/aws-sdk-go-v2/service/timestreamwrite v1.47.0
