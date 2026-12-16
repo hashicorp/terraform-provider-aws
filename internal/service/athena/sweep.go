@@ -10,10 +10,12 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/athena"
+	awstypes "github.com/aws/aws-sdk-go-v2/service/athena/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
+	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/framework"
@@ -125,8 +127,9 @@ func sweepDatabases(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweep
 	conn := client.AthenaClient(ctx)
 	var sweepResources []sweep.Sweepable
 
-	input := athena.ListDataCatalogsInput{}
-	pages := athena.NewListDataCatalogsPaginator(conn, &input)
+	// aws_athena_database only manages databases in AwsDataCatalog, which are Glue databases swept by aws_glue_catalog_database.
+	// Databases in other data catalogs can't be deleted correctly by the resource.
+	pages := athena.NewListDataCatalogsPaginator(conn, &athena.ListDataCatalogsInput{})
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 		if err != nil {
@@ -135,36 +138,37 @@ func sweepDatabases(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweep
 
 		for _, v := range page.DataCatalogsSummary {
 			catalogName := aws.ToString(v.CatalogName)
-			input := &athena.ListDatabasesInput{
-				CatalogName: aws.String(catalogName),
+			ctx := tflog.SetField(ctx, "catalog_name", catalogName)
+
+			var skipReason string
+			switch v.Type {
+			case awstypes.DataCatalogTypeGlue:
+				skipReason = "Glue Data Catalog, swept by aws_glue_catalog_database"
+			case awstypes.DataCatalogTypeHive:
+				skipReason = "Hive metastore databases not supported by sweeper"
+			case awstypes.DataCatalogTypeLambda, awstypes.DataCatalogTypeFederated:
+				skipReason = "Federated data source, databases belong to the external source system"
+			default:
+				skipReason = "Unrecognized data catalog type"
 			}
 
-			pages := athena.NewListDatabasesPaginator(conn, input)
+			input := athena.ListDatabasesInput{
+				CatalogName: aws.String(catalogName),
+			}
+			pages := athena.NewListDatabasesPaginator(conn, &input)
 			for pages.HasMorePages() {
 				page, err := pages.NextPage(ctx)
-
 				if err != nil {
-					tflog.Warn(ctx, "Skipping resource", map[string]any{
-						"error":        err.Error(),
-						"catalog_name": catalogName,
-					})
-					break
+					return nil, err
 				}
 
-				for _, v := range page.DatabaseList {
-					name := aws.ToString(v.Name)
+				for _, db := range page.DatabaseList {
+					ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), aws.ToString(db.Name))
 
-					if name == "default" {
-						log.Printf("[INFO] Skipping Athena Database %s", name)
-						continue
-					}
-
-					r := resourceDatabase()
-					d := r.Data(nil)
-					d.SetId(name)
-					d.Set(names.AttrForceDestroy, true)
-
-					sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
+					tflog.Info(ctx, "Skipping resource", map[string]any{
+						"skip_reason":  skipReason,
+						"catalog_type": v.Type,
+					})
 				}
 			}
 		}
