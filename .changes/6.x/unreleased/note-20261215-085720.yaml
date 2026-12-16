@@ -1,0 +1,6 @@
+kind: note
+time: 2026-12-15T08:57:20.434414-05:00
+custom:
+    Body: Updates credential refresh behavior to improve resilience to temporary refresh failures. See [AWS announcement](https://aws.amazon.com/blogs/developer/improving-credential-refresh-resilience-in-aws-sdks-and-tools/) for details.
+    Impact: provider
+    PullRequest: "51880"

@@ -1,37 +1,32 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package docs
+package injectr
 
 import (
+	"bytes"
 	"errors"
-	"flag"
 	"io"
 	"io/fs"
+	"log/slog"
 	"maps"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
-
-	"github.com/hashicorp/terraform-provider-aws/tools/injectr/model"
 )
 
-var update = flag.Bool("update", false, "update the golden directories in "+goldenDir)
-
 const (
-	testPermissionsMapFile = "../permissions/testdata/permissions_map.json"
-
 	// A repository root per test case, before and after insertion.
-	inputDir  = "testdata/input"
-	goldenDir = "testdata/golden"
+	inputDir  = "testdata/docs/input"
+	goldenDir = "testdata/docs/golden"
 
 	resourceBucket   = "website/docs/r/test_bucket.html.markdown"
 	dataSourceBucket = "website/docs/d/test_bucket.html.markdown"
 	partition        = "website/docs/d/test_partition.html.markdown"
 )
 
-// TestInsertIAMPermissions inserts into a copy of testdata/input/<case> and
+// TestInsertIAMPermissions inserts into a copy of testdata/docs/input/<case> and
 // compares it with testdata/golden/<case>. A missing directory is empty.
 func TestInsertIAMPermissions(t *testing.T) {
 	t.Parallel()
@@ -71,7 +66,7 @@ func TestInsertIAMPermissions(t *testing.T) {
 			t.Parallel()
 
 			opts.Root = copyRoot(t, filepath.Join(inputDir, name))
-			if err := InsertIAMPermissions(loadTestPermissionsMap(t), opts); err != nil {
+			if err := InsertIAMPermissions(loadTestPermissionsMap(t), opts, testLogger, io.Discard); err != nil {
 				t.Fatal(err)
 			}
 			got := readTree(t, opts.Root)
@@ -107,69 +102,101 @@ func TestInsertIAMPermissions(t *testing.T) {
 	}
 }
 
-// TestInsertIAMPermissionsOutput checks what insertion prints. It doesn't run
-// in parallel, because it captures os.Stdout.
+// TestInsertIAMPermissionsOutput checks the dry-run summary and diagnostic logs.
 func TestInsertIAMPermissionsOutput(t *testing.T) {
-	const allInserted = `inserted website/docs/r/test_bucket.html.markdown
-inserted website/docs/r/test_lb.html.markdown
-inserted website/docs/r/test_queue.html.markdown
-inserted website/docs/r/test_permission_set.html.markdown
-inserted website/docs/d/test_bucket.html.markdown
-inserted website/docs/d/test_queue.html.markdown
-`
+	t.Parallel()
 
 	testCases := map[string]struct {
-		root string // copied, and the copy set as opts.Root
-		opts InsertOptions
-		want string
+		root       string // copied, and the copy set as opts.Root
+		opts       InsertOptions
+		wantLog    string
+		wantOutput string
 	}{
 		"inserted, no permissions, and no doc file": {
 			root: filepath.Join(inputDir, "all"),
 			opts: InsertOptions{All: true},
-			want: allInserted + "#### Docs: inserted: 6, no doc file: 1, no permissions: 1\n",
+			wantLog: `level=DEBUG msg="Documentation change" result=inserted path=website/docs/r/test_bucket.html.markdown
+level=DEBUG msg="Documentation change" result=inserted path=website/docs/r/test_lb.html.markdown
+level=DEBUG msg="Documentation change" result=inserted path=website/docs/r/test_queue.html.markdown
+level=DEBUG msg="Documentation change" result=inserted path=website/docs/r/test_permission_set.html.markdown
+level=DEBUG msg="Documentation change" result=inserted path=website/docs/d/test_bucket.html.markdown
+level=DEBUG msg="Documentation change" result=inserted path=website/docs/d/test_queue.html.markdown
+level=DEBUG msg="Docs: inserted: 6, no doc file: 1, no permissions: 1"
+`,
 		},
 		"dry run": {
 			root: filepath.Join(inputDir, "all"),
 			opts: InsertOptions{All: true, DryRun: true},
-			want: allInserted + "#### Docs (dry run): inserted: 6, no doc file: 1, no permissions: 1\n",
+			wantLog: `level=DEBUG msg="Documentation change" result=inserted path=website/docs/r/test_bucket.html.markdown
+level=DEBUG msg="Documentation change" result=inserted path=website/docs/r/test_lb.html.markdown
+level=DEBUG msg="Documentation change" result=inserted path=website/docs/r/test_queue.html.markdown
+level=DEBUG msg="Documentation change" result=inserted path=website/docs/r/test_permission_set.html.markdown
+level=DEBUG msg="Documentation change" result=inserted path=website/docs/d/test_bucket.html.markdown
+level=DEBUG msg="Documentation change" result=inserted path=website/docs/d/test_queue.html.markdown
+`,
+			wantOutput: "Docs (dry run): inserted: 6, no doc file: 1, no permissions: 1\n",
+		},
+		"dry run without selection": {
+			root:       filepath.Join(inputDir, "all"),
+			opts:       InsertOptions{DryRun: true},
+			wantOutput: "Docs (dry run): no documentation selected\n",
 		},
 		// Already up to date.
 		"unchanged": {
 			root: filepath.Join(goldenDir, "all"),
 			opts: InsertOptions{All: true},
-			want: "#### Docs: no doc file: 1, no permissions: 1, unchanged: 6\n",
+			wantLog: `level=DEBUG msg="Docs: no doc file: 1, no permissions: 1, unchanged: 6"
+`,
 		},
 		"updated": {
 			root: filepath.Join(inputDir, "stale-section-before-another"),
 			opts: InsertOptions{Files: []string{resourceBucket}},
-			want: "updated " + resourceBucket + "\n#### Docs: updated: 1\n",
+			wantLog: `level=DEBUG msg="Documentation change" result=updated path=website/docs/r/test_bucket.html.markdown
+level=DEBUG msg="Docs: updated: 1"
+`,
 		},
 		"removed": {
 			root: filepath.Join(inputDir, "section-removed"),
 			opts: InsertOptions{Files: []string{partition}},
-			want: "removed " + partition + "\n#### Docs: removed: 1\n",
+			wantLog: `level=DEBUG msg="Documentation change" result=removed path=website/docs/d/test_partition.html.markdown
+level=DEBUG msg="Docs: removed: 1"
+`,
 		},
 		"doc selected by file and service once": {
 			root: filepath.Join(inputDir, "file-and-service"),
 			opts: InsertOptions{Files: []string{resourceBucket}, Services: []string{"s3"}},
-			want: "inserted " + resourceBucket + "\ninserted " + dataSourceBucket + "\n#### Docs: inserted: 2\n",
+			wantLog: `level=DEBUG msg="Documentation change" result=inserted path=website/docs/r/test_bucket.html.markdown
+level=DEBUG msg="Documentation change" result=inserted path=website/docs/d/test_bucket.html.markdown
+level=DEBUG msg="Docs: inserted: 2"
+`,
 		},
 	}
 
 	for name, tc := range testCases {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
 			opts := tc.opts
 			opts.Root = copyRoot(t, tc.root)
 			m := loadTestPermissionsMap(t)
-
-			got := captureStdout(t, func() {
-				if err := InsertIAMPermissions(m, opts); err != nil {
-					t.Fatal(err)
-				}
-			})
-
-			if got != tc.want {
-				t.Errorf("printed:\n%s\nwant:\n%s", got, tc.want)
+			var logs, output bytes.Buffer
+			logger := slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{
+				Level: slog.LevelDebug,
+				ReplaceAttr: func(_ []string, attr slog.Attr) slog.Attr {
+					if attr.Key == slog.TimeKey {
+						return slog.Attr{}
+					}
+					return attr
+				},
+			}))
+			if err := InsertIAMPermissions(m, opts, logger, &output); err != nil {
+				t.Fatal(err)
+			}
+			if got := output.String(); got != tc.wantOutput {
+				t.Errorf("summary = %q, want %q", got, tc.wantOutput)
+			}
+			if got := logs.String(); got != tc.wantLog {
+				t.Errorf("logs = %q, want %q", got, tc.wantLog)
 			}
 		})
 	}
@@ -182,11 +209,11 @@ func TestInsertIAMPermissionsRerun(t *testing.T) {
 	m := loadTestPermissionsMap(t)
 	opts := InsertOptions{Root: copyRoot(t, filepath.Join(inputDir, "all")), All: true}
 
-	if err := InsertIAMPermissions(m, opts); err != nil {
+	if err := InsertIAMPermissions(m, opts, testLogger, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	first := readTree(t, opts.Root)
-	if err := InsertIAMPermissions(m, opts); err != nil {
+	if err := InsertIAMPermissions(m, opts, testLogger, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 
@@ -208,47 +235,36 @@ func TestInsertIAMPermissionsErrors(t *testing.T) {
 			t.Parallel()
 
 			opts.Root = t.TempDir()
-			if err := InsertIAMPermissions(loadTestPermissionsMap(t), opts); err == nil {
+			if err := InsertIAMPermissions(loadTestPermissionsMap(t), opts, testLogger, io.Discard); err == nil {
 				t.Error("expected error")
 			}
 		})
 	}
 }
 
-func loadTestPermissionsMap(t *testing.T) *model.Map {
+func TestInsertIAMPermissionsSummaryWriteError(t *testing.T) {
+	t.Parallel()
+
+	want := errors.New("write failed")
+	opts := InsertOptions{Root: t.TempDir(), DryRun: true}
+	err := InsertIAMPermissions(loadTestPermissionsMap(t), opts, testLogger, errorWriter{err: want})
+	if !errors.Is(err, want) {
+		t.Errorf("error = %v, want %v", err, want)
+	}
+}
+
+type errorWriter struct{ err error }
+
+func (w errorWriter) Write([]byte) (int, error) { return 0, w.err }
+
+func loadTestPermissionsMap(t *testing.T) *PermissionsMap {
 	t.Helper()
 
-	m, err := model.Load(testPermissionsMapFile)
+	m, err := LoadPermissionsMap(testPermissionsMapFile)
 	if err != nil {
 		t.Fatal(err)
 	}
 	return m
-}
-
-// captureStdout returns what f writes to os.Stdout.
-func captureStdout(t *testing.T, f func()) string {
-	t.Helper()
-
-	r, w, err := os.Pipe()
-	if err != nil {
-		t.Fatal(err)
-	}
-	read := make(chan string)
-	go func() {
-		b, _ := io.ReadAll(r)
-		read <- string(b)
-	}()
-
-	old := os.Stdout
-	os.Stdout = w
-	defer func() {
-		os.Stdout = old
-	}()
-	f()
-	os.Stdout = old
-	w.Close()
-
-	return <-read
 }
 
 // copyRoot copies dir, which may be missing, to a temporary directory.
@@ -287,15 +303,4 @@ func readTree(t *testing.T, dir string) map[string]string {
 		t.Fatal(err)
 	}
 	return files
-}
-
-func writeFile(t *testing.T, path, content string) {
-	t.Helper()
-
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
-		t.Fatal(err)
-	}
 }

@@ -1,9 +1,9 @@
 <!-- Copyright IBM Corp. 2014, 2026 -->
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 
-# sdkmap test fixture
+# MapSDKCalls test fixture
 
-Miniature provider root for `sdkmap` tests. Its `mock*` service packages are test fixtures: they use AWS SDK V2 clients matching the directory name, need not compile, and omit irrelevant helpers. Mock resources and data sources are named `Foo`, `Bar`, `Baz`, `Qux`, `Quux`, and `Xyzzy`, in that order. Edge cases absent from the provider go in [invariants](invariants/README.md).
+Miniature provider root for `MapSDKCalls` tests. Its `mock*` service packages are test fixtures: they use AWS SDK V2 clients matching the directory name, need not compile, and omit irrelevant helpers. Mock resources and data sources are named `Foo`, `Bar`, `Baz`, `Qux`, `Quux`, and `Xyzzy`, in that order. Edge cases absent from the provider go in [invariants](invariants/README.md).
 
 | Path | Fixture |
 | --- | --- |
@@ -29,8 +29,8 @@ Miniature provider root for `sdkmap` tests. Its `mock*` service packages are tes
 
 ## Golden files
 
-`golden/<package>.json` is the expected output for each fixture service, with its `resources` and `dataSources` arrays sorted by type. `TestMapPackages` requires a test case per service and golden file. After intentional changes, regenerate from `tools/injectr` and review the diff:
+`golden/<package>.json` is the expected output for each fixture service, with its `resources` and `dataSources` arrays sorted by type. `TestMapPackages` requires a test case per service and golden file. After intentional changes, regenerate from the repository root and review the diff:
 
 ```bash
-go test ./sdkmap -run TestMapPackages -update
+go test ./internal/generate/injectr -run TestMapPackages -update
 ```
