@@ -1772,6 +1772,13 @@ func endpointsBlock() schema.SetNestedBlock {
 					Description: "Use this to override the default service endpoint URL",
 				},
 
+				// route53globalresolver
+
+				"route53globalresolver": schema.StringAttribute{
+					Optional:    true,
+					Description: "Use this to override the default service endpoint URL",
+				},
+
 				// route53profiles
 
 				"route53profiles": schema.StringAttribute{
