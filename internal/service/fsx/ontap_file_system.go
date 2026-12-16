@@ -72,10 +72,14 @@ func resourceONTAPFileSystem() *schema.Resource {
 					),
 				},
 				"deployment_type": {
-					Type:             schema.TypeString,
-					Required:         true,
-					ForceNew:         true,
-					ValidateDiagFunc: enum.Validate[awstypes.OntapDeploymentType](),
+					Type:     schema.TypeString,
+					Required: true,
+					ForceNew: true,
+					// AWS-recommended validation.
+					ValidateDiagFunc: lazyvalidation.StringMatchDiag(
+						`^(SINGLE|MULTI)_AZ(_[A-Z0-9]+)*_[1-9][0-9]*(_[A-Z0-9]+)*$`,
+						"must be a SINGLE_AZ_ or MULTI_AZ_ deployment type with a generation number, such as SINGLE_AZ_3",
+					),
 				},
 				"disk_iops_configuration": {
 					Type:     schema.TypeList,
