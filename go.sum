@@ -407,8 +407,8 @@ github.com/aws/aws-sdk-go-v2/service/mwaa v1.52.1 h1:w2yl7FWIJWhWrMxwSCOaw4Rut8S
 github.com/aws/aws-sdk-go-v2/service/mwaa v1.52.1/go.mod h1:RWJ/BTJrJMF4OgCIb1Y0MNc1zwtP6yYkrQywmIDKE4o=
 github.com/aws/aws-sdk-go-v2/service/mwaaserverless v1.18.1 h1:Z0f2AoSYF1nDeIk+IDRUivCTgZWkniHQtHeGdVC7lf0=
 github.com/aws/aws-sdk-go-v2/service/mwaaserverless v1.18.1/go.mod h1:TpT7RLq8LqaiB9dYpR/TuOggBPdEjNJNV7NFZd3R+Ac=
-github.com/aws/aws-sdk-go-v2/service/neptune v1.57.0 h1:liJ0rGqWLTXSJQ14vQZQHrGL8WUqfxDhvXRBpwnmQ2M=
-github.com/aws/aws-sdk-go-v2/service/neptune v1.57.0/go.mod h1:EiMkapODpRGgANWhPRXuzh3BfpqFNcZofnc6jzHMkME=
+github.com/aws/aws-sdk-go-v2/service/neptune v1.57.1 h1:zz3COGsjrSFHKeOB2ofZb9kHxcLc0CJRuOCWm27dhXA=
+github.com/aws/aws-sdk-go-v2/service/neptune v1.57.1/go.mod h1:clPKLqNrkTnJasutVCIKDLGAGJam5kWDOaPP3dxKf74=
 github.com/aws/aws-sdk-go-v2/service/neptunegraph v1.34.0 h1:lkVq/3vChREWYhXps9/RCCtQ5fRnChkfOWL+b6ZrhSQ=
 github.com/aws/aws-sdk-go-v2/service/neptunegraph v1.34.0/go.mod h1:hFVUH+dVhNVSASeg8vVM52CkYjfSBE7j9gb8BNyggbw=
 github.com/aws/aws-sdk-go-v2/service/networkfirewall v1.84.0 h1:Ei7DOll9KI/HcNf5oCsc/tl5ORDYGSh6SzPcaIqIMdg=
