@@ -1660,6 +1660,11 @@ func resourceServiceRead(ctx context.Context, d *schema.ResourceData, meta any) 
 
 	_, monitoringManaged := d.GetOk("monitoring")
 	if err := setServiceMonitoring(ctx, conn, d, service, monitoringManaged); err != nil {
+		if retry.NotFound(err) {
+			log.Printf("[WARN] ECS Service (%s) not found during revision lookup, removing from state", d.Id())
+			d.SetId("")
+			return diags
+		}
 		return sdkdiag.AppendFromErr(diags, err)
 	}
 
@@ -2406,6 +2411,10 @@ func findServiceRevisions(ctx context.Context, conn *ecs.Client, input *ecs.Desc
 		return nil, tfresource.NewEmptyResultError()
 	}
 
+	if len(output.Failures) > 0 {
+		return nil, failureError(&output.Failures[0])
+	}
+
 	return output.ServiceRevisions, nil
 }
 
@@ -2453,8 +2462,10 @@ func setServiceMonitoring(ctx context.Context, conn *ecs.Client, d *schema.Resou
 	revision, err := findServiceLatestRevision(ctx, conn, service)
 
 	switch {
-	case retry.NotFound(err):
+	case errors.Is(err, tfresource.ErrEmptyResult):
 		return nil
+	case retry.NotFound(err):
+		return err
 	case !required && errs.IsA[*awstypes.AccessDeniedException](err):
 		log.Printf("[WARN] Unable to read ECS Service (%s) revisions, monitoring will not be populated: %s", serviceARN, err)
 		return nil

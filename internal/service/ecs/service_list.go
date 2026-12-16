@@ -21,6 +21,7 @@ import (
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -114,7 +115,11 @@ func (l *listResourceService) List(ctx context.Context, request list.ListRequest
 					tflog.Error(ctx, "Reading ECS (Elastic Container) Service monitoring", map[string]any{
 						"err": err.Error(),
 					})
-					continue
+					if retry.NotFound(err) {
+						continue
+					}
+					yield(fwdiag.NewListResultErrorDiagnostic(err))
+					return
 				}
 			}
 
