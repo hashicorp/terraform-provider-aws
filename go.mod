@@ -156,7 +156,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/invoicing v1.28.1
 	github.com/aws/aws-sdk-go-v2/service/iot v1.86.1
 	github.com/aws/aws-sdk-go-v2/service/ivs v1.65.1
-	github.com/aws/aws-sdk-go-v2/service/ivschat v1.33.0
+	github.com/aws/aws-sdk-go-v2/service/ivschat v1.33.1
 	github.com/aws/aws-sdk-go-v2/service/kafka v1.68.0
 	github.com/aws/aws-sdk-go-v2/service/kafkaconnect v1.44.0
 	github.com/aws/aws-sdk-go-v2/service/kendra v1.71.0
