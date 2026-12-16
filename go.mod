@@ -238,7 +238,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/rolesanywhere v1.37.1
 	github.com/aws/aws-sdk-go-v2/service/route53 v1.75.1
 	github.com/aws/aws-sdk-go-v2/service/route53domains v1.49.1
-	github.com/aws/aws-sdk-go-v2/service/route53profiles v1.21.0
+	github.com/aws/aws-sdk-go-v2/service/route53profiles v1.21.1
 	github.com/aws/aws-sdk-go-v2/service/route53recoverycontrolconfig v1.43.0
 	github.com/aws/aws-sdk-go-v2/service/route53recoveryreadiness v1.37.0
 	github.com/aws/aws-sdk-go-v2/service/route53resolver v1.57.0
