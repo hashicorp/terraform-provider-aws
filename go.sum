@@ -543,8 +543,8 @@ github.com/aws/aws-sdk-go-v2/service/servicecatalogappregistry v1.46.1 h1:iPicng
 github.com/aws/aws-sdk-go-v2/service/servicecatalogappregistry v1.46.1/go.mod h1:lKgCuG6kbYdXNywrGlkesF498dbCMGFJQmTM86yxyW0=
 github.com/aws/aws-sdk-go-v2/service/servicediscovery v1.52.1 h1:GxirDy1M7smPESskWD3ltrK65X9PNw+QWJDcf0JLJGg=
 github.com/aws/aws-sdk-go-v2/service/servicediscovery v1.52.1/go.mod h1:uAjvlW4HUjPuY1JxsRR6Q4oDAu0zyo8uLT8ss1DbDyk=
-github.com/aws/aws-sdk-go-v2/service/servicequotas v1.45.0 h1:KmU8nvGWa+6qTg36Z2A1lF+UWjG/bauSIVOX87GsOag=
-github.com/aws/aws-sdk-go-v2/service/servicequotas v1.45.0/go.mod h1:mv5rRaKHmRnbcGKcvCHI4MGh7tqD5BO8dzyWPWkUDxk=
+github.com/aws/aws-sdk-go-v2/service/servicequotas v1.45.1 h1:/IVg41mlivcWzzz/JcQbLfMCy0SieRjY25oNxJYCnKs=
+github.com/aws/aws-sdk-go-v2/service/servicequotas v1.45.1/go.mod h1:3EdZWxogRQvNpwsMuJ+Y7wR+EzYWlBePUeo/9vO22Co=
 github.com/aws/aws-sdk-go-v2/service/ses v1.45.0 h1:AI95ae+GRGsw/L26ATnigyvvBCrIJg7P/AxJxuBH8jY=
 github.com/aws/aws-sdk-go-v2/service/ses v1.45.0/go.mod h1:VGaY5B99wuE0scOBfZ/w8TX/UnvOzJX4pmQuaYZgol8=
 github.com/aws/aws-sdk-go-v2/service/sesv2 v1.82.0 h1:Lq1WaMMP5Wouo/p+Toy8T3vpgYN7meGvzAxogSaFS+g=
