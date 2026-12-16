@@ -7,9 +7,9 @@ package fsx
 
 import (
 	"context"
+	"strings"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
-	awstypes "github.com/aws/aws-sdk-go-v2/service/fsx/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
@@ -216,11 +216,10 @@ func dataSourceONTAPFileSystemRead(ctx context.Context, d *schema.ResourceData, 
 	d.Set("storage_capacity", filesystem.StorageCapacity)
 	d.Set(names.AttrStorageType, filesystem.StorageType)
 	d.Set(names.AttrSubnetIDs, filesystem.SubnetIds)
-	switch ontapConfig.DeploymentType {
-	case awstypes.OntapDeploymentTypeSingleAz2, awstypes.OntapDeploymentTypeSingleAz3:
+	if deploymentType := ontapConfig.DeploymentType; strings.HasPrefix(string(deploymentType), "SINGLE_AZ_") && ontapDeploymentTypeGeneration(deploymentType) != 1 {
 		d.Set("throughput_capacity", nil)
 		d.Set("throughput_capacity_per_ha_pair", ontapConfig.ThroughputCapacityPerHAPair)
-	default:
+	} else {
 		d.Set("throughput_capacity", ontapConfig.ThroughputCapacity)
 		d.Set("throughput_capacity_per_ha_pair", ontapConfig.ThroughputCapacityPerHAPair)
 	}

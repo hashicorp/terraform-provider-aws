@@ -65,6 +65,35 @@ func TestONTAPFileSystemDeploymentTypeValidation(t *testing.T) {
 	}
 }
 
+func TestONTAPDeploymentTypeGeneration(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[awstypes.OntapDeploymentType]int{
+		awstypes.OntapDeploymentTypeSingleAz1: 1,
+		awstypes.OntapDeploymentTypeMultiAz1:  1,
+		awstypes.OntapDeploymentTypeSingleAz2: 2,
+		awstypes.OntapDeploymentTypeMultiAz2:  2,
+		awstypes.OntapDeploymentTypeSingleAz3: 3,
+		awstypes.OntapDeploymentTypeMultiAz3:  3,
+		"SINGLE_AZ_10":                        10,
+		"SINGLE_AZ_AA_3":                      3,
+		"MULTI_AZ_3_AA":                       3,
+		"SINGLE_AZ_A1_03_4":                   4,
+		"SINGLE_AZ_AA":                        0,
+		"":                                    0,
+	}
+
+	for value, want := range testCases {
+		t.Run(string(value), func(t *testing.T) {
+			t.Parallel()
+
+			if got := tffsx.ONTAPDeploymentTypeGeneration(value); got != want {
+				t.Errorf("ONTAPDeploymentTypeGeneration(%q) = %d, want %d", value, got, want)
+			}
+		})
+	}
+}
+
 func TestAccFSxONTAPFileSystem_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var filesystem awstypes.FileSystem

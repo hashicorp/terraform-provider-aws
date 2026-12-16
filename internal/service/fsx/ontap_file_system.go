@@ -8,6 +8,8 @@ package fsx
 import (
 	"context"
 	"log"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -273,7 +275,7 @@ func resourceONTAPFileSystemThroughputCapacityPerHAPairCustomizeDiff(_ context.C
 	// we want to force a new resource if the throughput_capacity_per_ha_pair is increased for Gen1 file systems
 	if d.HasChange("throughput_capacity_per_ha_pair") {
 		o, n := d.GetChange("throughput_capacity_per_ha_pair")
-		if n != nil && n.(int) != 0 && n.(int) > o.(int) && (d.Get("deployment_type").(string) == string(awstypes.OntapDeploymentTypeSingleAz1) || d.Get("deployment_type").(string) == string(awstypes.OntapDeploymentTypeMultiAz1)) {
+		if n != nil && n.(int) != 0 && n.(int) > o.(int) && ontapDeploymentTypeGeneration(awstypes.OntapDeploymentType(d.Get("deployment_type").(string))) == 1 {
 			if err := d.ForceNew("throughput_capacity_per_ha_pair"); err != nil {
 				return err
 			}
@@ -287,7 +289,8 @@ func resourceONTAPFileSystemHAPairsCustomizeDiff(_ context.Context, d *schema.Re
 	// we want to force a new resource if the ha_pairs is increased for Gen1 single AZ file systems. multiple ha_pairs is not supported on Multi AZ.
 	if d.HasChange("ha_pairs") {
 		o, n := d.GetChange("ha_pairs")
-		if n != nil && n.(int) != 0 && n.(int) > o.(int) && (d.Get("deployment_type").(string) == string(awstypes.OntapDeploymentTypeSingleAz1)) {
+		deploymentType := awstypes.OntapDeploymentType(d.Get("deployment_type").(string))
+		if n != nil && n.(int) != 0 && n.(int) > o.(int) && strings.HasPrefix(string(deploymentType), "SINGLE_AZ_") && ontapDeploymentTypeGeneration(deploymentType) == 1 {
 			if err := d.ForceNew("ha_pairs"); err != nil {
 				return err
 			}
@@ -295,6 +298,21 @@ func resourceONTAPFileSystemHAPairsCustomizeDiff(_ context.Context, d *schema.Re
 	}
 
 	return nil
+}
+
+// ontapDeploymentTypeGeneration returns the file system generation in an ONTAP
+// deployment type, such as 3 for SINGLE_AZ_3, or 0 if there is none.
+func ontapDeploymentTypeGeneration(v awstypes.OntapDeploymentType) int {
+	for part := range strings.SplitSeq(string(v), "_") {
+		if part == "" || part[0] == '0' || strings.Trim(part, "0123456789") != "" {
+			continue
+		}
+		if n, err := strconv.Atoi(part); err == nil {
+			return n
+		}
+	}
+
+	return 0
 }
 
 func resourceONTAPFileSystemCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
@@ -423,11 +441,10 @@ func resourceONTAPFileSystemRead(ctx context.Context, d *schema.ResourceData, me
 	d.Set("storage_capacity", filesystem.StorageCapacity)
 	d.Set(names.AttrStorageType, filesystem.StorageType)
 	d.Set(names.AttrSubnetIDs, filesystem.SubnetIds)
-	switch ontapConfig.DeploymentType {
-	case awstypes.OntapDeploymentTypeSingleAz2, awstypes.OntapDeploymentTypeSingleAz3:
+	if deploymentType := ontapConfig.DeploymentType; strings.HasPrefix(string(deploymentType), "SINGLE_AZ_") && ontapDeploymentTypeGeneration(deploymentType) != 1 {
 		d.Set("throughput_capacity", nil)
 		d.Set("throughput_capacity_per_ha_pair", ontapConfig.ThroughputCapacityPerHAPair)
-	default:
+	} else {
 		d.Set("throughput_capacity", ontapConfig.ThroughputCapacity)
 		d.Set("throughput_capacity_per_ha_pair", ontapConfig.ThroughputCapacityPerHAPair)
 	}
