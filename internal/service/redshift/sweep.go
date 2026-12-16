@@ -272,6 +272,14 @@ func sweepHSMConfigurations(ctx context.Context, client *conns.AWSClient) ([]swe
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 
+		// The Redshift API returns UnsupportedOperation in regions that don't support HSM encryption
+		if tfawserr.ErrMessageContains(err, "UnsupportedOperation", "HSM encryption is no longer supported") {
+			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+				"skip_reason": "Unsupported region",
+				"error":       err.Error(),
+			})
+			return sweepResources, nil
+		}
 		if err != nil {
 			return nil, err
 		}
