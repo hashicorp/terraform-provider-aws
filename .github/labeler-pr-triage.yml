@@ -2027,6 +2027,12 @@ service/route53domains:
           - any-glob-to-any-file:
               - 'internal/service/route53domains/**/*'
               - 'website/**/route53domains_*'
+service/route53globalresolver:
+  - any:
+      - changed-files:
+          - any-glob-to-any-file:
+              - 'internal/service/route53globalresolver/**/*'
+              - 'website/**/route53globalresolver_*'
 service/route53profiles:
   - any:
       - changed-files:
