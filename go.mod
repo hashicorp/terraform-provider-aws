@@ -189,7 +189,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/mediastore v1.40.1
 	github.com/aws/aws-sdk-go-v2/service/memorydb v1.45.1
 	github.com/aws/aws-sdk-go-v2/service/mgn v1.61.1
-	github.com/aws/aws-sdk-go-v2/service/mpa v1.18.0
+	github.com/aws/aws-sdk-go-v2/service/mpa v1.18.1
 	github.com/aws/aws-sdk-go-v2/service/mq v1.47.0
 	github.com/aws/aws-sdk-go-v2/service/mwaa v1.52.0
 	github.com/aws/aws-sdk-go-v2/service/mwaaserverless v1.18.0
