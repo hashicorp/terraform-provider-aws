@@ -291,8 +291,8 @@ github.com/aws/aws-sdk-go-v2/service/glacier v1.43.1 h1:Gg5aiKYuBfvmIviwNFDJUZcH
 github.com/aws/aws-sdk-go-v2/service/glacier v1.43.1/go.mod h1:FFCysHQG85aqwgRWgWZcJ4qfBJmeQejewstZFJ4TO90=
 github.com/aws/aws-sdk-go-v2/service/globalaccelerator v1.47.1 h1:4cg1vR8QXrw0eDerMjM/CJllW89pHUohv2EJpw1IlOo=
 github.com/aws/aws-sdk-go-v2/service/globalaccelerator v1.47.1/go.mod h1:BOIjnWUPdnmHF6Q+1fZ/TPUL4er6njQJ3W1iYgkvLd8=
-github.com/aws/aws-sdk-go-v2/service/glue v1.180.0 h1:C+WHyPxoZERmOdwoZH4YP6Qqj97wWShXgztgvAQH0b8=
-github.com/aws/aws-sdk-go-v2/service/glue v1.180.0/go.mod h1:nUaEH+hub2OQN+fFuAYRrvYwJDO7mQEoz1XjBlq+efo=
+github.com/aws/aws-sdk-go-v2/service/glue v1.181.0 h1:K0Ra1vTahiqZIxRMhCQZ9E1uxLPw9iXS3+Bb4JXKi2E=
+github.com/aws/aws-sdk-go-v2/service/glue v1.181.0/go.mod h1:T4SxXWDXvmeazM57yVVVtBQ6EbpUOZSYssTdGto0UHM=
 github.com/aws/aws-sdk-go-v2/service/grafana v1.47.0 h1:mQmhxkWERgdTBNh11+HcnmM31P3JZlG1gi/fphtLn2Y=
 github.com/aws/aws-sdk-go-v2/service/grafana v1.47.0/go.mod h1:KNt0vtWLSCJ96RJgEqBzeGKGDEuML70X7DGGLTZKFSw=
 github.com/aws/aws-sdk-go-v2/service/greengrass v1.43.0 h1:GXuYzWPlOzGflVzXbp8L09CSeUjGxnRJtRRM7FpfSbA=
