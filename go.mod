@@ -251,7 +251,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/s3vectors v1.21.1
 	github.com/aws/aws-sdk-go-v2/service/sagemaker v1.299.0
 	github.com/aws/aws-sdk-go-v2/service/savingsplans v1.43.1
-	github.com/aws/aws-sdk-go-v2/service/scheduler v1.29.0
+	github.com/aws/aws-sdk-go-v2/service/scheduler v1.29.1
 	github.com/aws/aws-sdk-go-v2/service/schemas v1.45.0
 	github.com/aws/aws-sdk-go-v2/service/secretsmanager v1.53.0
 	github.com/aws/aws-sdk-go-v2/service/securityhub v1.90.0
