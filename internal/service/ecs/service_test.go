@@ -3464,7 +3464,12 @@ func testAccCheckServiceDestroy(ctx context.Context, t *testing.T) resource.Test
 	return func(s *terraform.State) error {
 		conn := acctest.ProviderMeta(ctx, t).ECSClient(ctx)
 
-		for _, rs := range s.RootModule().Resources {
+		for n, rs := range s.RootModule().Resources {
+			// The configuration may contain aws_ecs_service data sources.
+			if strings.HasPrefix(n, "data.") {
+				continue
+			}
+
 			if rs.Type != "aws_ecs_service" {
 				continue
 			}
@@ -3472,7 +3477,7 @@ func testAccCheckServiceDestroy(ctx context.Context, t *testing.T) resource.Test
 			output, err := tfecs.FindServiceNoTagsByTwoPartKey(ctx, conn, rs.Primary.ID, rs.Primary.Attributes["cluster"])
 
 			if retry.NotFound(err) {
-				return nil
+				continue
 			}
 
 			if err != nil {
@@ -3480,7 +3485,7 @@ func testAccCheckServiceDestroy(ctx context.Context, t *testing.T) resource.Test
 			}
 
 			if aws.ToString(output.Status) == "INACTIVE" {
-				return nil
+				continue
 			}
 
 			return fmt.Errorf("ECS Service %s still exists", rs.Primary.ID)
