@@ -615,8 +615,8 @@ github.com/aws/aws-sdk-go-v2/service/workmail v1.47.1 h1:vfwrJBvOfZRgpbo6eUykUUA
 github.com/aws/aws-sdk-go-v2/service/workmail v1.47.1/go.mod h1:/WEYbCYk1USveww1PewXsFCwJD5RippGYA7ktuAjBj8=
 github.com/aws/aws-sdk-go-v2/service/workspaces v1.90.1 h1:rVdBmkKnoheYGfaZo1+P/IKSkA0v86bYtLdMGqf2QnM=
 github.com/aws/aws-sdk-go-v2/service/workspaces v1.90.1/go.mod h1:zfUsWE9RwhJIw5LGrKvE0wRsarYAMumMqPEIluogo5I=
-github.com/aws/aws-sdk-go-v2/service/workspacesweb v1.50.0 h1:3ZomV/TVbOMHITNJvDoXXMvH0rUJ+2hrD3MGX4sz++U=
-github.com/aws/aws-sdk-go-v2/service/workspacesweb v1.50.0/go.mod h1:cFWzSjTBP2HCI3n6k+gvtHVwe3xTx3OlGe04wqivT2U=
+github.com/aws/aws-sdk-go-v2/service/workspacesweb v1.50.1 h1:vhzyOOCufVDzuO8PHd9RUFJQ19fQMFgEnK6vuLM28Cw=
+github.com/aws/aws-sdk-go-v2/service/workspacesweb v1.50.1/go.mod h1:EvX48ELNrnLUjdleBbDZoJfRvtNov1XfuKlcQwOhOaE=
 github.com/aws/aws-sdk-go-v2/service/xray v1.48.0 h1:C0f0TN3c46Ks85UZMvU1OVwTIXpk9aJKOfj0u/yx/5Q=
 github.com/aws/aws-sdk-go-v2/service/xray v1.48.0/go.mod h1:3RNMZEnntY9r9pmMjQUuiC1mEYQ5jX5//iLzYr2JS8M=
 github.com/aws/smithy-go v1.31.0 h1:3UFIb1khhlIxojO6NfH6E8OpPISTXNKYv2aYAGxOW6A=
