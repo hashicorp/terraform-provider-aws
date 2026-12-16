@@ -49,7 +49,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/bedrock v1.77.1
 	github.com/aws/aws-sdk-go-v2/service/bedrockagent v1.73.1
 	github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol v1.89.0
-	github.com/aws/aws-sdk-go-v2/service/bedrockdataautomation v1.27.0
+	github.com/aws/aws-sdk-go-v2/service/bedrockdataautomation v1.27.1
 	github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.66.0
 	github.com/aws/aws-sdk-go-v2/service/billing v1.26.0
 	github.com/aws/aws-sdk-go-v2/service/budgets v1.56.0
