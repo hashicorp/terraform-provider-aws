@@ -5,9 +5,12 @@ package connect
 
 import (
 	"context"
+	"errors"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/connect"
+	awstypes "github.com/aws/aws-sdk-go-v2/service/connect/types"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
@@ -27,6 +30,15 @@ func sweepInstances(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweep
 	pages := connect.NewListInstancesPaginator(conn, &input)
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
+
+		// The Connect API returns an InvalidRequestException with no message in unsupported regions
+		if v, ok := errors.AsType[*awstypes.InvalidRequestException](err); ok && aws.ToString(v.Message) == "" {
+			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+				"skip_reason": "Unsupported region",
+				"error":       err.Error(),
+			})
+			return sweepResources, nil
+		}
 		if err != nil {
 			return nil, err
 		}
