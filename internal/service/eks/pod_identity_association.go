@@ -229,6 +229,11 @@ func (r *podIdentityAssociationResource) Update(ctx context.Context, request res
 			return
 		}
 
+		// AutoFlex omits a null target role ARN, which leaves the current one in place. An empty string removes it.
+		if !old.TargetRoleARN.IsNull() && new.TargetRoleARN.IsNull() {
+			input.TargetRoleArn = aws.String("")
+		}
+
 		// Set values for unknowns.
 		input.ClientRequestToken = aws.String(create.UniqueId(ctx))
 

@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-16T21:19:52.000000+00:00
+custom:
+  Body: Fix removing `target_role_arn` leaving the target IAM role on the association, which caused a perpetual diff
+  Impact: |-
+    resource/aws_eks_pod_identity_association
