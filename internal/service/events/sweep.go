@@ -351,6 +351,14 @@ func sweepTargets(region string) error {
 
 				for _, v := range page.Rules {
 					ruleName := aws.ToString(v.Name)
+					if v.ManagedBy != nil {
+						tflog.Info(ctx, "Skipping resource", map[string]any{
+							"managed_by":   aws.ToString(v.ManagedBy),
+							names.AttrName: ruleName,
+						})
+						continue
+					}
+
 					input := &eventbridge.ListTargetsByRuleInput{
 						EventBusName: aws.String(eventBusName),
 						Rule:         aws.String(ruleName),
