@@ -162,7 +162,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/kendra v1.71.1
 	github.com/aws/aws-sdk-go-v2/service/keyspaces v1.39.1
 	github.com/aws/aws-sdk-go-v2/service/kinesis v1.60.1
-	github.com/aws/aws-sdk-go-v2/service/kinesisanalytics v1.41.0
+	github.com/aws/aws-sdk-go-v2/service/kinesisanalytics v1.41.1
 	github.com/aws/aws-sdk-go-v2/service/kinesisanalyticsv2 v1.50.0
 	github.com/aws/aws-sdk-go-v2/service/kinesisvideo v1.45.0
 	github.com/aws/aws-sdk-go-v2/service/kms v1.65.0
