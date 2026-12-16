@@ -1,0 +1,7 @@
+kind: enhancement
+time: 2026-12-16T13:08:04.000000-05:00
+custom:
+  Body: Accept additional `deployment_type` values that follow the `SINGLE_AZ_<generation>` and `MULTI_AZ_<generation>` naming scheme, and base throughput and HA pair handling on the deployment type's generation
+  Impact: |-
+    resource/aws_fsx_ontap_file_system
+    data-source/aws_fsx_ontap_file_system
