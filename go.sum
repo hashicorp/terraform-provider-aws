@@ -173,8 +173,8 @@ github.com/aws/aws-sdk-go-v2/service/codestarnotifications v1.44.1 h1:XDQ3PJ7DfG
 github.com/aws/aws-sdk-go-v2/service/codestarnotifications v1.44.1/go.mod h1:Y1AbAonXOtemZVdswFyqFpAg1IYD6be8Y9Ng2Ecp5QA=
 github.com/aws/aws-sdk-go-v2/service/cognitoidentity v1.44.1 h1:dJvsD345llkEwLF+57ER5j4Mip3fTgxeXp8u8HVXAtM=
 github.com/aws/aws-sdk-go-v2/service/cognitoidentity v1.44.1/go.mod h1:lTh7MnF+5LE/zehumQu9CFJQUvJZfJaCUKHJVGcURi8=
-github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider v1.82.0 h1:ncGcZpib/lb59R20J1UGABB0iZAfUDLOoNTVENGnoTY=
-github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider v1.82.0/go.mod h1:35x9/zoLMtBWxvd27VCIBcaUt0HPrHzNRIeTF00FDao=
+github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider v1.82.1 h1:xWYu/8OD4NvkQUeutiThGiKtpkHzbkfPtCpfxFNpDtY=
+github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider v1.82.1/go.mod h1:HdGka71yQRSGSokJ7+IEFfRnGsUP4F9B82zcCB7NmRc=
 github.com/aws/aws-sdk-go-v2/service/comprehend v1.52.0 h1:F5nKk+ixq9PmnqRCYIH8KXDgH0EcFE2sL9HI917yB/Q=
 github.com/aws/aws-sdk-go-v2/service/comprehend v1.52.0/go.mod h1:IlVsjySqTP39P3mxHGs2AsVNvMi7XoUZ4i2+ibzS8mY=
 github.com/aws/aws-sdk-go-v2/service/computeoptimizer v1.65.0 h1:UE7KrhdecUgY6sKLTU6wBDNTQ/V7tZN0CSKXe4zq0rU=
