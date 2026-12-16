@@ -599,8 +599,8 @@ github.com/aws/aws-sdk-go-v2/service/transfer v1.88.1 h1:H+5xqHFajWGlH0LvuBXYpvI
 github.com/aws/aws-sdk-go-v2/service/transfer v1.88.1/go.mod h1:Lo3DTHqfpY7BjMg5/TDh+FeYsWRINEdLgae05Hl23AE=
 github.com/aws/aws-sdk-go-v2/service/uxc v1.11.1 h1:+o61YkjRrcwEO4g8wjzbHeDFDGTv3VBkjDgg5D6rc08=
 github.com/aws/aws-sdk-go-v2/service/uxc v1.11.1/go.mod h1:XHBEd2SzAGJrESMyHw+v/Me0pIQuk7IPkeSVJ27mJ9o=
-github.com/aws/aws-sdk-go-v2/service/verifiedpermissions v1.46.0 h1:DwWDxsBHHSW0qriYizw3oo90ixfT53RLDFW/wk11GVE=
-github.com/aws/aws-sdk-go-v2/service/verifiedpermissions v1.46.0/go.mod h1:DSPcdrFZPLJFXT7kp6lbKP4uNCOu6E5LPMXFFyN2PnE=
+github.com/aws/aws-sdk-go-v2/service/verifiedpermissions v1.46.1 h1:x77/QbijSCy1Ub6PIz/4TrIl8xsaEpcIJDmHQtXBmP0=
+github.com/aws/aws-sdk-go-v2/service/verifiedpermissions v1.46.1/go.mod h1:aqLQHPWYNqZTwmQZaxzssdIGtOgxicapSHpflO/s+7w=
 github.com/aws/aws-sdk-go-v2/service/vpclattice v1.36.0 h1:QkgdPxdBcZ0lwZcx11laVSZytTviSffJw2HAEhoGWuQ=
 github.com/aws/aws-sdk-go-v2/service/vpclattice v1.36.0/go.mod h1:sdf9OlnYZDeKS6Iu/m8uBQnCtECPBxY4EK2hlfqkKjs=
 github.com/aws/aws-sdk-go-v2/service/waf v1.42.0 h1:HsSxCDbIJjg6UeJZZxMEhYVI4QYDgtKs6dyj84YLm40=
