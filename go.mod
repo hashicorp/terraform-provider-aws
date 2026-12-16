@@ -72,7 +72,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/codeartifact v1.50.1
 	github.com/aws/aws-sdk-go-v2/service/codebuild v1.81.1
 	github.com/aws/aws-sdk-go-v2/service/codecatalyst v1.31.2
-	github.com/aws/aws-sdk-go-v2/service/codecommit v1.46.0
+	github.com/aws/aws-sdk-go-v2/service/codecommit v1.46.1
 	github.com/aws/aws-sdk-go-v2/service/codeconnections v1.24.0
 	github.com/aws/aws-sdk-go-v2/service/codedeploy v1.49.0
 	github.com/aws/aws-sdk-go-v2/service/codeguruprofiler v1.40.0

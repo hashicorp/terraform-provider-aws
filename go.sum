@@ -155,8 +155,8 @@ github.com/aws/aws-sdk-go-v2/service/codebuild v1.81.1 h1:IQuIZwIV0ayi3imq6Jkqb+
 github.com/aws/aws-sdk-go-v2/service/codebuild v1.81.1/go.mod h1:rmujWJQQBYMX7lnEZmrYGmFKAkxEO7bU8QIf+10CalQ=
 github.com/aws/aws-sdk-go-v2/service/codecatalyst v1.31.2 h1:8FYapY63/Qe7t6O0ni7RSECAcD+RQ9kilCAZfRFFies=
 github.com/aws/aws-sdk-go-v2/service/codecatalyst v1.31.2/go.mod h1:uftp/BpQtLPxYw9b7QLYH4B/4dEwC8NQPL0j6Mh9fpQ=
-github.com/aws/aws-sdk-go-v2/service/codecommit v1.46.0 h1:9hvRJJG4e0cgeEQ7bmUj1s15DiTxjS1LpuXIhu0pB/o=
-github.com/aws/aws-sdk-go-v2/service/codecommit v1.46.0/go.mod h1:jrVzVQGX2FVN+/q3eVfrHMnSrA5lXoJepX6zGYKreYw=
+github.com/aws/aws-sdk-go-v2/service/codecommit v1.46.1 h1:bMYs+YtSR+uGr5+AFASg5TLzp+MQM/2HHd+sa3sT5RA=
+github.com/aws/aws-sdk-go-v2/service/codecommit v1.46.1/go.mod h1:VazQJRr6HlLErpG+pK5EDuIVpiYi3YdNbJ9CBHgKCLY=
 github.com/aws/aws-sdk-go-v2/service/codeconnections v1.24.0 h1:w9Fk53M2iIkXnUaZ1Omxy/5PJ6MGOKMvPSB3QYyxwH8=
 github.com/aws/aws-sdk-go-v2/service/codeconnections v1.24.0/go.mod h1:5SpbbUpxVlU7rkRU7DqFGDpkUDBFbAKs92qN83QdwtY=
 github.com/aws/aws-sdk-go-v2/service/codedeploy v1.49.0 h1:4M/NuyJmvSKWcnDKMd0n29VU8dQW4li3jZMwXQHhKTI=
