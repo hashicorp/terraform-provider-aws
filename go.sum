@@ -341,8 +341,8 @@ github.com/aws/aws-sdk-go-v2/service/kafkaconnect v1.44.1 h1:JdgA9zr7inFFguaFvGU
 github.com/aws/aws-sdk-go-v2/service/kafkaconnect v1.44.1/go.mod h1:e+ETht+eEbkq83U3BRkSNdlLkhYwPtmH++7YxwqSZCI=
 github.com/aws/aws-sdk-go-v2/service/kendra v1.71.1 h1:GLNCmNA2sFgy4oKo6tgWzQ1hTSimfzleMtcmoV4OE8I=
 github.com/aws/aws-sdk-go-v2/service/kendra v1.71.1/go.mod h1:cvGSaTjIBgdvb8ug5OzrXi004nROhK+C6vHRLTRoIAg=
-github.com/aws/aws-sdk-go-v2/service/keyspaces v1.39.0 h1:JzexpDnpOMV41sLoPYBLKQlqpbNsSAK08WDr2aYkOBk=
-github.com/aws/aws-sdk-go-v2/service/keyspaces v1.39.0/go.mod h1:4ehGZKBBfZInkdZY06RcQlH3QuB6SpbigXtt5l1PFkI=
+github.com/aws/aws-sdk-go-v2/service/keyspaces v1.39.1 h1:MjwQ8DUFLmceela12OC6R/V7ofYlDYgzfFaU6ap8pRg=
+github.com/aws/aws-sdk-go-v2/service/keyspaces v1.39.1/go.mod h1:hqGJR4P/UGHnfS6yEVN8MJI5K0ygN7UDtAy6LBri+JM=
 github.com/aws/aws-sdk-go-v2/service/kinesis v1.60.0 h1:csg2vgd8kJyLC50fcvV3/CA83RQay2WTwI1AneqQQl4=
 github.com/aws/aws-sdk-go-v2/service/kinesis v1.60.0/go.mod h1:4Mlz5K2pQEJ+9JGhEkFEe7XeOlhp6Zcx6IrBr0um/8E=
 github.com/aws/aws-sdk-go-v2/service/kinesisanalytics v1.41.0 h1:iEkxeLgzGjj91FRwwcpXnN23jT0tkxFxIarjrOicl6s=
