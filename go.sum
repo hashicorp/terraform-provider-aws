@@ -311,8 +311,8 @@ github.com/aws/aws-sdk-go-v2/service/imagebuilder v1.72.1 h1:ANV0/fRW9bb1a3n1sx1
 github.com/aws/aws-sdk-go-v2/service/imagebuilder v1.72.1/go.mod h1:BqQgOmAdMaEUZf+WTzt4oap2Mzy7OkKRIyfeUomrBBE=
 github.com/aws/aws-sdk-go-v2/service/inspector v1.41.1 h1:rCBT2FXpqD/7MEzDv9d77NUwa6DCDG+hBdUbXiRyrQs=
 github.com/aws/aws-sdk-go-v2/service/inspector v1.41.1/go.mod h1:PnaR23J7aM/8fAecMZi2BQWDC3wQhw1OQjiBy3tzfqE=
-github.com/aws/aws-sdk-go-v2/service/inspector2 v1.68.0 h1:aJF1L6L3MrRijENUABFNbNicB6nVFVwr5jECuZKPHc0=
-github.com/aws/aws-sdk-go-v2/service/inspector2 v1.68.0/go.mod h1:WMhRCz21ufUGZE65ipJwpiaFU1IXxJ3i/toNjZsNOU8=
+github.com/aws/aws-sdk-go-v2/service/inspector2 v1.68.1 h1:e+tcLScGd6WRgyIZ8IkImqvWdib4LHvddB0RRo2jShg=
+github.com/aws/aws-sdk-go-v2/service/inspector2 v1.68.1/go.mod h1:o3DHBNZnqhFZ6d0AdgGTIlztxkjtcDbt93dxmDqhFgA=
 github.com/aws/aws-sdk-go-v2/service/interconnect v1.12.0 h1:ko5CxugL6ZUInn3lZ3d8M/7Hd+4RYQReyR+dgOby5U8=
 github.com/aws/aws-sdk-go-v2/service/interconnect v1.12.0/go.mod h1:dSAqPZfFzQhPaPA+ULJVB2+Sf4p9F3Ck9bJU2UwZjmE=
 github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.30 h1:ZrsFSbUpTiUhlYvHstNF7CGlIuf4Xq0aweGMkX3n5FA=
