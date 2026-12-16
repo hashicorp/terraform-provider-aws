@@ -60,7 +60,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/cleanrooms v1.63.1
 	github.com/aws/aws-sdk-go-v2/service/cloud9 v1.44.1
 	github.com/aws/aws-sdk-go-v2/service/cloudcontrol v1.40.1
-	github.com/aws/aws-sdk-go-v2/service/cloudformation v1.89.0
+	github.com/aws/aws-sdk-go-v2/service/cloudformation v1.89.1
 	github.com/aws/aws-sdk-go-v2/service/cloudfront v1.80.0
 	github.com/aws/aws-sdk-go-v2/service/cloudfrontkeyvaluestore v1.25.0
 	github.com/aws/aws-sdk-go-v2/service/cloudhsmv2 v1.47.0
