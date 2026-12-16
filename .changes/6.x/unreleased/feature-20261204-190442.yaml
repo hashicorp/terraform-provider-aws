@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-04T19:04:42.000000+00:00
+custom:
+    Name: aws_securityagent_target_domain
+    NewType: New Resource
+    PullRequest: ""
