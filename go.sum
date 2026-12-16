@@ -595,8 +595,8 @@ github.com/aws/aws-sdk-go-v2/service/timestreamwrite v1.47.1 h1:ZQJoc/8u0e5Dl77z
 github.com/aws/aws-sdk-go-v2/service/timestreamwrite v1.47.1/go.mod h1:bBxacFI2gdFI3rjZQSQdL2h5XNiyKUO0JzirBirOG9s=
 github.com/aws/aws-sdk-go-v2/service/transcribe v1.70.1 h1:Q0Z0V5Becgb8crh1XIxRH3eU5OgYLCRVCKJY58GIQmM=
 github.com/aws/aws-sdk-go-v2/service/transcribe v1.70.1/go.mod h1:WaqTwqGaDkkU+ngxYSngRrHWRwfwPkU6RCfuugmtFj0=
-github.com/aws/aws-sdk-go-v2/service/transfer v1.88.0 h1:JXqvWCBx/VbLD83/Oe6GE3QfyXZqanf3kdpLZ0gWfVI=
-github.com/aws/aws-sdk-go-v2/service/transfer v1.88.0/go.mod h1:8+2OZkLUa2REb8FFYWkeiXwaNTtOlffR/Q4RZuV2DLQ=
+github.com/aws/aws-sdk-go-v2/service/transfer v1.88.1 h1:H+5xqHFajWGlH0LvuBXYpvIgXqLh4Ku/0IsbUftCUDk=
+github.com/aws/aws-sdk-go-v2/service/transfer v1.88.1/go.mod h1:Lo3DTHqfpY7BjMg5/TDh+FeYsWRINEdLgae05Hl23AE=
 github.com/aws/aws-sdk-go-v2/service/uxc v1.11.0 h1:gqvB2q9CyQLt2jocuMmnowoQ1arayboKXOmaIJqOSWc=
 github.com/aws/aws-sdk-go-v2/service/uxc v1.11.0/go.mod h1:y5mI5oM1WcyKtP8U6ZuJuqc9PjmYLRYqUTuDMfuQiU0=
 github.com/aws/aws-sdk-go-v2/service/verifiedpermissions v1.46.0 h1:DwWDxsBHHSW0qriYizw3oo90ixfT53RLDFW/wk11GVE=
