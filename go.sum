@@ -539,8 +539,8 @@ github.com/aws/aws-sdk-go-v2/service/serverlessapplicationrepository v1.41.1 h1:
 github.com/aws/aws-sdk-go-v2/service/serverlessapplicationrepository v1.41.1/go.mod h1:ysdSDxah06+uD17EmeO9fpTgL3U1dVJT/0AqhTrJuLg=
 github.com/aws/aws-sdk-go-v2/service/servicecatalog v1.52.1 h1:Zvgep+h8ChMV3MYkYD6mc8GLQhccKyeDkfUwlof7RuU=
 github.com/aws/aws-sdk-go-v2/service/servicecatalog v1.52.1/go.mod h1:S7xOlTB7e2hIYsIMqHV6VUYwORsGoWXcOm6KXlIyVpY=
-github.com/aws/aws-sdk-go-v2/service/servicecatalogappregistry v1.46.0 h1:t6NhszjGcwfFmzd8gK9xB8md7C0GpwCLQZ9HvFUDqEs=
-github.com/aws/aws-sdk-go-v2/service/servicecatalogappregistry v1.46.0/go.mod h1:9gXRMAlnGubOCtd3/HxL+wvOB01OKhUIBXLUl36zJcs=
+github.com/aws/aws-sdk-go-v2/service/servicecatalogappregistry v1.46.1 h1:iPicngqY5HJBInU70FM9IGxwYla/eNbotE45V1trMzU=
+github.com/aws/aws-sdk-go-v2/service/servicecatalogappregistry v1.46.1/go.mod h1:lKgCuG6kbYdXNywrGlkesF498dbCMGFJQmTM86yxyW0=
 github.com/aws/aws-sdk-go-v2/service/servicediscovery v1.52.0 h1:NlhzHmYGzKJVU9UIUg7qx1RhOlHom0UA++m3NRnj/bM=
 github.com/aws/aws-sdk-go-v2/service/servicediscovery v1.52.0/go.mod h1:ayw1JB1+ZRcR9ximwOKfyn6TV3kF4Yt2kJA4b+RM2Ss=
 github.com/aws/aws-sdk-go-v2/service/servicequotas v1.45.0 h1:KmU8nvGWa+6qTg36Z2A1lF+UWjG/bauSIVOX87GsOag=
