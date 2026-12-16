@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-16T11:55:32.138099+02:00
+custom:
+    Body: Retry `RegisterTargets` when a newly granted Lambda invoke permission is not yet visible to the load balancer
+    Impact: resource/aws_lb_target_group_attachment
+    PullRequest: ""
