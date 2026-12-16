@@ -224,7 +224,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/quicksight v1.144.1
 	github.com/aws/aws-sdk-go-v2/service/ram v1.48.1
 	github.com/aws/aws-sdk-go-v2/service/rbin v1.38.1
-	github.com/aws/aws-sdk-go-v2/service/rds v1.138.0
+	github.com/aws/aws-sdk-go-v2/service/rds v1.139.0
 	github.com/aws/aws-sdk-go-v2/service/rdsdata v1.43.0
 	github.com/aws/aws-sdk-go-v2/service/redshift v1.75.0
 	github.com/aws/aws-sdk-go-v2/service/redshiftdata v1.54.0
