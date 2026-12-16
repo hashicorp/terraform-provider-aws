@@ -30,6 +30,60 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
+func TestIsAgentRuntimeIAMPropagationError(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		name string
+		err  error
+		want bool
+	}{
+		{
+			name: "nil error",
+			err:  nil,
+			want: false,
+		},
+		{
+			name: "role validation failed",
+			err: &awstypes.ValidationException{
+				Message: aws.String("Role validation failed for 'arn:aws:iam::123456789012:role/example'. Please verify that the role exists and its trust policy allows assumption by this service"),
+			},
+			want: true,
+		},
+		{
+			name: "ecr uri access denied",
+			err: &awstypes.ValidationException{
+				Message: aws.String("Access denied while validating ECR URI '123456789012.dkr.ecr.us-west-2.amazonaws.com/example:v1'"),
+			},
+			want: true,
+		},
+		{
+			name: "other validation exception",
+			err: &awstypes.ValidationException{
+				Message: aws.String("Invalid parameter value"),
+			},
+			want: false,
+		},
+		{
+			name: "different error type with matching message",
+			err: &awstypes.ResourceNotFoundException{
+				Message: aws.String("Role validation failed"),
+			},
+			want: false,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := tfbedrockagentcore.IsAgentRuntimeIAMPropagationError(tc.err); got != tc.want {
+				t.Fatalf("IsAgentRuntimeIAMPropagationError(%v) = %t, want %t", tc.err, got, tc.want)
+			}
+		})
+	}
+}
+
 // TestCustomJWTAuthorizerPrivateEndpointRoundTrip proves that AutoFlex round-trips
 // every combination of private_endpoint union arms.
 func TestCustomJWTAuthorizerPrivateEndpointRoundTrip(t *testing.T) {
