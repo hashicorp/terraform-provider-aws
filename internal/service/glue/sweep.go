@@ -23,21 +23,32 @@ import (
 )
 
 func RegisterSweepers() {
-	awsv2.Register("aws_glue_catalog", sweepCatalogs)
+	awsv2.Register("aws_glue_catalog", sweepCatalogs,
+		"aws_glue_catalog_database",
+	)
 	awsv2.Register("aws_glue_catalog_database", sweepCatalogDatabases,
 		"aws_datazone_environment",
+		"aws_datazone_project",
 	)
 	awsv2.Register("aws_glue_classifier", sweepClassifiers)
-	awsv2.Register("aws_glue_connection", sweepConnections)
+	awsv2.Register("aws_glue_connection", sweepConnections,
+		"aws_glue_catalog",
+	)
 	awsv2.Register("aws_glue_crawler", sweepCrawlers)
 	awsv2.Register("aws_glue_dev_endpoint", sweepDevEndpoints)
-	awsv2.Register("aws_glue_job", sweepJobs)
+	awsv2.Register("aws_glue_job", sweepJobs,
+		"aws_glue_trigger",
+	)
 	awsv2.Register("aws_glue_ml_transform", sweepMLTransforms)
-	awsv2.Register("aws_glue_registry", sweepRegistries)
+	awsv2.Register("aws_glue_registry", sweepRegistries,
+		"aws_glue_schema",
+	)
 	awsv2.Register("aws_glue_schema", sweepSchemas)
 	awsv2.Register("aws_glue_security_configuration", sweepSecurityConfigurations)
 	awsv2.Register("aws_glue_trigger", sweepTriggers)
-	awsv2.Register("aws_glue_workflow", sweepWorkflows)
+	awsv2.Register("aws_glue_workflow", sweepWorkflows,
+		"aws_glue_trigger",
+	)
 }
 
 func sweepCatalogs(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
