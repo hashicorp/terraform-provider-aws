@@ -113,7 +113,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/drs v1.54.1
 	github.com/aws/aws-sdk-go-v2/service/dsql v1.26.1
 	github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.1
-	github.com/aws/aws-sdk-go-v2/service/ec2 v1.355.0
+	github.com/aws/aws-sdk-go-v2/service/ec2 v1.355.1
 	github.com/aws/aws-sdk-go-v2/service/ecr v1.72.0
 	github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.50.0
 	github.com/aws/aws-sdk-go-v2/service/ecs v1.108.0
