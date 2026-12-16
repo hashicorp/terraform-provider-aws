@@ -371,8 +371,8 @@ github.com/aws/aws-sdk-go-v2/service/lexmodelsv2 v1.74.1 h1:nI0PgBEvWCxCL5ZVUYfV
 github.com/aws/aws-sdk-go-v2/service/lexmodelsv2 v1.74.1/go.mod h1:NpOzuiSAIJe4StcWenCJBnazQ+UlwhBjcfpzUbhWSxc=
 github.com/aws/aws-sdk-go-v2/service/licensemanager v1.50.1 h1:cUOquvzpmAWs/9J1B7taJLuthqv/8qDxlgqgKEvy068=
 github.com/aws/aws-sdk-go-v2/service/licensemanager v1.50.1/go.mod h1:dmxS0y6d3QrUWeSpH6iXAxBbJhkfs1fbMg7IiaHbpN8=
-github.com/aws/aws-sdk-go-v2/service/lightsail v1.74.0 h1:hND0tKhpRqrOKbovYgpcfAku72bTi0KMITDHfOqVXjY=
-github.com/aws/aws-sdk-go-v2/service/lightsail v1.74.0/go.mod h1:soEgo2m9Ld2V2hyo+OQ1P0IzH9Jk/RSO9AyoXlXfzZ0=
+github.com/aws/aws-sdk-go-v2/service/lightsail v1.74.1 h1:CY8WIH1lS48NCOsvAHvia0sIDqKTYEa+aTW3HR1feIY=
+github.com/aws/aws-sdk-go-v2/service/lightsail v1.74.1/go.mod h1:FwJHDgH6eQ8W4oTmJv76OvTUdnZyHJbEcZCi/kIee4I=
 github.com/aws/aws-sdk-go-v2/service/location v1.62.0 h1:+dSaIzRugXSm6vov9dk/2XNlFy2AsmEYo3EbmztULS4=
 github.com/aws/aws-sdk-go-v2/service/location v1.62.0/go.mod h1:9tO/BVsnaG2O7UFBY/mVKDateFH2j6jGurZZD7K+jgs=
 github.com/aws/aws-sdk-go-v2/service/m2 v1.37.0 h1:kykydXf+lG+5j0ywvYxLyGuPoJjeDIKVk8StwnGaz4k=
