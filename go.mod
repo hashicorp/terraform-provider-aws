@@ -232,7 +232,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/rekognition v1.64.1
 	github.com/aws/aws-sdk-go-v2/service/resiliencehub v1.46.1
 	github.com/aws/aws-sdk-go-v2/service/resiliencehubv2 v1.17.1
-	github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.35.0
+	github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.35.1
 	github.com/aws/aws-sdk-go-v2/service/resourcegroups v1.44.0
 	github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.44.0
 	github.com/aws/aws-sdk-go-v2/service/rolesanywhere v1.37.0
