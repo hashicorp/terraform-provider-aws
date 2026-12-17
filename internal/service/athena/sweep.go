@@ -94,6 +94,15 @@ func sweepDataCatalogs(ctx context.Context, client *conns.AWSClient) ([]sweep.Sw
 				continue
 			}
 
+			// A deleted FEDERATED data catalog is still listed, with status DELETE_COMPLETE, for some time after deletion
+			if v.Status == awstypes.DataCatalogStatusDeleteComplete {
+				tflog.Info(ctx, "Skipping resource", map[string]any{
+					"skip_reason":    "Data catalog deleted",
+					names.AttrStatus: v.Status,
+				})
+				continue
+			}
+
 			r := resourceDataCatalog()
 			d := r.Data(nil)
 			d.SetId(name)
@@ -121,6 +130,15 @@ func sweepDatabases(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweep
 		for _, v := range page.DataCatalogsSummary {
 			catalogName := aws.ToString(v.CatalogName)
 			ctx := tflog.SetField(ctx, "catalog_name", catalogName)
+
+			// A deleted FEDERATED data catalog is still listed, with status DELETE_COMPLETE, for some time after deletion
+			if v.Status == awstypes.DataCatalogStatusDeleteComplete {
+				tflog.Info(ctx, "Skipping data catalog", map[string]any{
+					"skip_reason":    "Data catalog deleted",
+					names.AttrStatus: v.Status,
+				})
+				continue
+			}
 
 			var skipReason string
 			switch v.Type {
