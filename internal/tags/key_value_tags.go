@@ -23,6 +23,7 @@ import (
 )
 
 const (
+	AthenaFederatedDataCatalogTagKey            = `federated_athena_datacatalog`
 	awsTagKeyPrefix                             = `aws:` // nosemgrep:ci.aws-in-const-name,ci.aws-in-var-name
 	ElasticbeanstalkTagKeyPrefix                = `elasticbeanstalk:`
 	NameTagKey                                  = `Name`
@@ -126,6 +127,26 @@ func (dc *DefaultConfig) TagsEqual(tags KeyValueTags) bool {
 	return dc.Tags.ContainsAll(tags)
 }
 
+// IgnoreAthena returns non-AWS and non-Athena tag keys.
+// Athena adds the federated_athena_datacatalog tag to FEDERATED data catalogs and the resources it creates for them.
+func (tags KeyValueTags) IgnoreAthena() KeyValueTags {
+	result := make(KeyValueTags)
+
+	for k, v := range tags {
+		if strings.HasPrefix(k, awsTagKeyPrefix) {
+			continue
+		}
+
+		if k == AthenaFederatedDataCatalogTagKey {
+			continue
+		}
+
+		result[k] = v
+	}
+
+	return result
+}
+
 // IgnoreAWS returns non-AWS tag keys.
 func (tags KeyValueTags) IgnoreAWS() KeyValueTags { // nosemgrep:ci.aws-in-func-name
 	result := make(KeyValueTags)
@@ -221,6 +242,8 @@ func (tags KeyValueTags) IgnoreServerlessApplicationRepository() KeyValueTags {
 // The ignored keys vary on the specified service.
 func (tags KeyValueTags) IgnoreSystem(serviceName string) KeyValueTags {
 	switch serviceName {
+	case names.Athena:
+		return tags.IgnoreAthena()
 	case names.ElasticBeanstalk:
 		return tags.IgnoreElasticbeanstalk()
 	case names.ServerlessRepo:
