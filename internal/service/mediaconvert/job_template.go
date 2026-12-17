@@ -172,7 +172,10 @@ func (r *jobTemplateResource) Read(ctx context.Context, req resource.ReadRequest
 		smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, name)
 		return
 	}
-	state.SettingsJSON = jsontypes.NewNormalizedValue(settingsJSON)
+	// Preserve existing settings format when values are equivalent
+	if !jobTemplateSettingsJSONEquivalent(state.SettingsJSON.ValueString(), settingsJSON) {
+		state.SettingsJSON = jsontypes.NewNormalizedValue(settingsJSON)
+	}
 
 	smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, &state))
 }
