@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
@@ -158,6 +159,16 @@ func sweepDatabases(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweep
 			pages := athena.NewListDatabasesPaginator(conn, &input)
 			for pages.HasMorePages() {
 				page, err := pages.NextPage(ctx)
+				// Listing databases in a LAMBDA, HIVE, or FEDERATED data catalog invokes the catalog's connector Lambda function,
+				// which fails if the function no longer exists or can't be invoked
+				if v.Type != awstypes.DataCatalogTypeGlue && errs.IsA[*awstypes.MetadataException](err) {
+					tflog.Warn(ctx, "Skipping data catalog", map[string]any{
+						"skip_reason":  skipReason,
+						"catalog_type": v.Type,
+						"error":        err,
+					})
+					break
+				}
 				if err != nil {
 					return nil, err
 				}
