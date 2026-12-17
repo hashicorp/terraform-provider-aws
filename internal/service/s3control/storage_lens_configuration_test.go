@@ -550,7 +550,7 @@ func TestAccS3ControlStorageLensConfiguration_prefixLevelDisabled(t *testing.T) 
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckStorageLensConfigurationExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.account_level.0.bucket_level.0.prefix_level.#", "1"),
-					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.account_level.0.bucket_level.0.prefix_level.0.storage_metrics.0.enabled", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "storage_lens_configuration.0.account_level.0.bucket_level.0.prefix_level.0.storage_metrics.0.enabled", acctest.CtTrue),
 				),
 			},
 		},

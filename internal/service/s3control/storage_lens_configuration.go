@@ -16,6 +16,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3control"
 	"github.com/aws/aws-sdk-go-v2/service/s3control/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -322,6 +323,7 @@ func resourceStorageLensConfiguration() *schema.Resource {
 																			names.AttrEnabled: {
 																				Type:     schema.TypeBool,
 																				Optional: true,
+																				Default:  true,
 																			},
 																			"selection_criteria": {
 																				Type:     schema.TypeList,
@@ -505,6 +507,7 @@ func resourceStorageLensConfigurationCreate(ctx context.Context, d *schema.Resou
 
 	if v, ok := d.GetOk("storage_lens_configuration"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
 		input.StorageLensConfiguration = expandStorageLensConfiguration(v.([]any)[0].(map[string]any))
+		expandEmptyPrefixLevelStorageMetrics(d, input.StorageLensConfiguration)
 		input.StorageLensConfiguration.Id = aws.String(configID)
 	}
 
@@ -577,6 +580,7 @@ func resourceStorageLensConfigurationUpdate(ctx context.Context, d *schema.Resou
 
 		if v, ok := d.GetOk("storage_lens_configuration"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
 			input.StorageLensConfiguration = expandStorageLensConfiguration(v.([]any)[0].(map[string]any))
+			expandEmptyPrefixLevelStorageMetrics(d, input.StorageLensConfiguration)
 			input.StorageLensConfiguration.Id = aws.String(configID)
 		}
 
@@ -796,6 +800,35 @@ func firstMetricsMap(v any) map[string]any {
 	}
 
 	return nil
+}
+
+// An empty storage_metrics block is sent without storage metrics, as before the enabled default, so it keeps failing validation.
+func prefixLevelStorageMetricsEmpty(d *schema.ResourceData) bool {
+	v := d.GetRawConfig()
+	for _, name := range []string{"storage_lens_configuration", "account_level", "bucket_level", "prefix_level", "storage_metrics"} {
+		if !v.IsKnown() || v.IsNull() {
+			return false
+		}
+		v = v.GetAttr(name)
+		if !v.IsKnown() || v.IsNull() || v.LengthInt() == 0 {
+			return false
+		}
+		v = v.Index(cty.NumberIntVal(0))
+	}
+	if !v.IsKnown() || v.IsNull() {
+		return false
+	}
+	enabled, criteria := v.GetAttr(names.AttrEnabled), v.GetAttr("selection_criteria")
+
+	return enabled.IsKnown() && enabled.IsNull() && criteria.IsKnown() && (criteria.IsNull() || criteria.LengthInt() == 0)
+}
+
+func expandEmptyPrefixLevelStorageMetrics(d *schema.ResourceData, apiObject *types.StorageLensConfiguration) {
+	if apiObject == nil || apiObject.AccountLevel == nil || apiObject.AccountLevel.BucketLevel == nil || !prefixLevelStorageMetricsEmpty(d) {
+		return
+	}
+
+	apiObject.AccountLevel.BucketLevel.PrefixLevel = &types.PrefixLevel{}
 }
 
 func expandStorageLensConfiguration(tfMap map[string]any) *types.StorageLensConfiguration {
