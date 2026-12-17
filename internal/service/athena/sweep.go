@@ -23,13 +23,9 @@ import (
 )
 
 func RegisterSweepers() {
-	resource.AddTestSweepers("aws_athena_data_catalog", &resource.Sweeper{
-		Name: "aws_athena_data_catalog",
-		F:    sweepDataCatalogs,
-		Dependencies: []string{
-			"aws_athena_database",
-		},
-	})
+	awsv2.Register("aws_athena_data_catalog", sweepDataCatalogs,
+		"aws_athena_database",
+	)
 
 	awsv2.Register("aws_athena_database", sweepDatabases)
 
@@ -75,34 +71,26 @@ func sweepCapacityReservations(ctx context.Context, client *conns.AWSClient) ([]
 	return sweepResources, nil
 }
 
-func sweepDataCatalogs(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("getting client: %w", err)
-	}
+func sweepDataCatalogs(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.AthenaClient(ctx)
-	input := &athena.ListDataCatalogsInput{}
-	sweepResources := make([]sweep.Sweepable, 0)
+	var sweepResources []sweep.Sweepable
 
-	pages := athena.NewListDataCatalogsPaginator(conn, input)
+	pages := athena.NewListDataCatalogsPaginator(conn, &athena.ListDataCatalogsInput{})
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
-
-		if awsv2.SkipSweepError(err) {
-			log.Printf("[WARN] Skipping Athena Data Catalog sweep for %s: %s", region, err)
-			return nil
-		}
-
 		if err != nil {
-			return fmt.Errorf("error listing Athena Data Catalogs (%s): %w", region, err)
+			return nil, err
 		}
 
 		for _, v := range page.DataCatalogsSummary {
 			name := aws.ToString(v.CatalogName)
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), name)
 
+			// AwsDataCatalog is the account's default Glue Data Catalog and can't be deleted
 			if name == "AwsDataCatalog" {
-				log.Printf("[INFO] Skipping Athena Data Catalog %q", name)
+				tflog.Info(ctx, "Skipping resource", map[string]any{
+					"skip_reason": "Default data catalog",
+				})
 				continue
 			}
 
@@ -114,13 +102,7 @@ func sweepDataCatalogs(region string) error {
 		}
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		return fmt.Errorf("error sweeping Athena Data Catalogs (%s): %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }
 
 func sweepDatabases(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
