@@ -459,10 +459,14 @@ func (r *lifecyclePolicyResource) Delete(ctx context.Context, request resource.D
 }
 
 func findLifecyclePolicyByARN(ctx context.Context, conn *imagebuilder.Client, arn string) (*awstypes.LifecyclePolicy, error) {
-	input := &imagebuilder.GetLifecyclePolicyInput{
+	input := imagebuilder.GetLifecyclePolicyInput{
 		LifecyclePolicyArn: aws.String(arn),
 	}
 
+	return findLifecyclePolicy(ctx, conn, &input)
+}
+
+func findLifecyclePolicy(ctx context.Context, conn *imagebuilder.Client, input *imagebuilder.GetLifecyclePolicyInput) (*awstypes.LifecyclePolicy, error) {
 	output, err := conn.GetLifecyclePolicy(ctx, input)
 
 	if tfawserr.ErrCodeEquals(err, errCodeResourceNotFoundException) {
@@ -471,7 +475,11 @@ func findLifecyclePolicyByARN(ctx context.Context, conn *imagebuilder.Client, ar
 		}
 	}
 
-	if output == nil {
+	if err != nil {
+		return nil, err
+	}
+
+	if output == nil || output.LifecyclePolicy == nil {
 		return nil, tfresource.NewEmptyResultError()
 	}
 
