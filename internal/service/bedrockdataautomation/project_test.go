@@ -308,6 +308,51 @@ func TestAccBedrockDataAutomationProject_customOutputConfiguration(t *testing.T)
 	})
 }
 
+func TestAccBedrockDataAutomationProject_blueprintOrder(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v awstypes.DataAutomationProject
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	t.Logf("Bedrock resource name prefix: %s", rName)
+	resourceName := "aws_bedrockdataautomation_project.test"
+	blueprintPath := tfjsonpath.New("custom_output_configuration").AtSliceIndex(0).AtMapKey("blueprint")
+
+	var steps []resource.TestStep
+	for _, step := range []struct {
+		reverse bool
+		action  plancheck.ResourceActionType
+	}{
+		{true, plancheck.ResourceActionCreate},
+		{false, plancheck.ResourceActionUpdate},
+		{true, plancheck.ResourceActionUpdate},
+	} {
+		steps = append(steps, resource.TestStep{
+			ConfigDirectory: config.StaticDirectory("testdata/Project/custom_output_configuration/"),
+			ConfigVariables: config.Variables{
+				acctest.CtRName:           config.StringVariable(rName),
+				"description":             config.StringVariable("blueprint order"),
+				"reverse_blueprint_order": config.BoolVariable(step.reverse),
+			},
+			Check: testAccCheckProjectExists(ctx, t, resourceName, &v),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(resourceName, step.action),
+				},
+			},
+			ConfigStateChecks: []statecheck.StateCheck{
+				statecheck.ExpectKnownValue(resourceName, blueprintPath, knownvalue.ListSizeExact(2)),
+			},
+		})
+	}
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockDataAutomationServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckProjectDestroy(ctx, t),
+		Steps:                    steps,
+	})
+}
+
 func TestAccBedrockDataAutomationProject_dataAutomationLibraryConfiguration(t *testing.T) {
 	ctx := acctest.Context(t)
 	var v awstypes.DataAutomationProject

@@ -23,14 +23,23 @@ resource "aws_bedrockdataautomation_blueprint" "test" {
   })
 }
 
+locals {
+  blueprint_arns = sort(aws_bedrockdataautomation_blueprint.test[*].arn)
+  ordered_arns   = var.reverse_blueprint_order ? reverse(local.blueprint_arns) : local.blueprint_arns
+}
+
 resource "aws_bedrockdataautomation_project" "test" {
   name        = var.rName
   description = var.description
 
   custom_output_configuration {
-    blueprint {
-      blueprint_arn   = aws_bedrockdataautomation_blueprint.test[var.blueprint_index].arn
-      blueprint_stage = "LIVE"
+    dynamic "blueprint" {
+      for_each = var.blueprint_index == null ? local.ordered_arns : [aws_bedrockdataautomation_blueprint.test[var.blueprint_index].arn]
+
+      content {
+        blueprint_arn   = blueprint.value
+        blueprint_stage = "LIVE"
+      }
     }
   }
 }
@@ -47,6 +56,12 @@ variable "description" {
 }
 
 variable "blueprint_index" {
-  type     = number
+  type    = number
+  default = null
+}
+
+variable "reverse_blueprint_order" {
+  type     = bool
+  default  = false
   nullable = false
 }

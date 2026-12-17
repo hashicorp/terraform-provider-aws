@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-17T16:50:46.852174+05:30
+custom:
+    Body: Preserve configured order of custom output blueprints when the API returns them in ARN order
+    Impact: resource/aws_bedrockdataautomation_project
