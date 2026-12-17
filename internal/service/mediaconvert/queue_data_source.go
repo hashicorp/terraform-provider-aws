@@ -19,6 +19,7 @@ import (
 
 // @SDKDataSource("aws_media_convert_queue", name="Queue")
 // @Tags(identifierAttribute="arn")
+// @Testing(tagsTest=false)
 func dataSourceQueue() *schema.Resource {
 	return &schema.Resource{
 		ReadWithoutTimeout: dataSourceQueueRead,
