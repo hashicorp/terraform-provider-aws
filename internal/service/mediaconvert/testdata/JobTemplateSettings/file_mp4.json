@@ -5,6 +5,7 @@
       "AudioSelectors": {
         "Audio Selector 1": {
           "DefaultSelection": "DEFAULT",
+          "SelectorType": "TRACK",
           "Tracks": [1]
         },
         "Audio Selector 2": {

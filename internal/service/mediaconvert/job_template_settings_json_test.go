@@ -4,12 +4,9 @@
 package mediaconvert
 
 import (
-	"encoding/json"
-	"fmt"
 	"go/token"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -17,42 +14,6 @@ import (
 	"github.com/google/go-cmp/cmp"
 	tfjson "github.com/hashicorp/terraform-provider-aws/internal/json"
 )
-
-// Prototype of a JSON string argument for job template settings
-// (https://github.com/hashicorp/terraform-provider-aws/issues/11189), modeled on aws_wafv2_web_acl's rule_json.
-//
-// These functions live in the test file until a resource uses them.
-
-func expandJobTemplateSettingsJSON(s string) (*awstypes.JobTemplateSettings, error) {
-	dec := json.NewDecoder(strings.NewReader(s))
-	// Reject misspelled or unsupported keys rather than silently dropping them.
-	dec.DisallowUnknownFields()
-
-	var apiObject awstypes.JobTemplateSettings
-	if err := dec.Decode(&apiObject); err != nil {
-		return nil, fmt.Errorf("decoding JSON: %w", err)
-	}
-
-	return &apiObject, nil
-}
-
-func flattenJobTemplateSettingsJSON(apiObject *awstypes.JobTemplateSettings) (string, error) {
-	s, err := tfjson.EncodeToString(apiObject)
-	if err != nil {
-		return "", err
-	}
-
-	// SDK structs have no omitempty tags, so unset pointers encode as null and unset enums as "".
-	return tfjson.RemoveJSONValues(s, tfjson.RemoveOptions{
-		Null:              true,
-		EmptyStringFields: true,
-	})
-}
-
-var ignoreUnexportedFields = cmp.FilterPath(func(p cmp.Path) bool {
-	sf, ok := p.Last().(cmp.StructField)
-	return ok && !token.IsExported(sf.Name())
-}, cmp.Ignore())
 
 func TestExpandJobTemplateSettingsJSON(t *testing.T) {
 	t.Parallel()
@@ -270,3 +231,73 @@ func TestJobTemplateSettingsJSON_roundTrip(t *testing.T) {
 		})
 	}
 }
+
+func TestJobTemplateSettingsJSONEquivalent(t *testing.T) {
+	t.Parallel()
+
+	const canonical = `{"OutputGroups":[{"Name":"File Group","OutputGroupSettings":{"Type":"FILE_GROUP_SETTINGS"}}]}`
+	const camelCase = `{"outputGroups":[{"name":"File Group","outputGroupSettings":{"type":"FILE_GROUP_SETTINGS"}}]}`
+
+	testCases := map[string]struct {
+		a, b string
+		want bool
+	}{
+		"empty": {
+			a:    "",
+			b:    canonical,
+			want: false,
+		},
+		"invalid": {
+			a:    `{"OutputGroup":[]}`,
+			b:    canonical,
+			want: false,
+		},
+		"identical": {
+			a:    canonical,
+			b:    canonical,
+			want: true,
+		},
+		"formatting and key order": {
+			a: `{
+  "OutputGroups": [{"OutputGroupSettings": {"Type": "FILE_GROUP_SETTINGS"}, "Name": "File Group"}]
+}`,
+			b:    canonical,
+			want: true,
+		},
+		"camelCase keys": {
+			a:    camelCase,
+			b:    canonical,
+			want: true,
+		},
+		"neither canonical": {
+			a: `{
+  "outputGroups": [{"outputGroupSettings": {"type": "FILE_GROUP_SETTINGS"}, "name": "File Group"}]
+}`,
+			b:    camelCase,
+			want: true,
+		},
+		"different value": {
+			a:    `{"OutputGroups":[{"Name":"Apple HLS","OutputGroupSettings":{"Type":"FILE_GROUP_SETTINGS"}}]}`,
+			b:    canonical,
+			want: false,
+		},
+	}
+
+	for name, tc := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := jobTemplateSettingsJSONEquivalent(tc.a, tc.b); got != tc.want {
+				t.Errorf("jobTemplateSettingsJSONEquivalent(a, b) = %t, want %t", got, tc.want)
+			}
+			if got := jobTemplateSettingsJSONEquivalent(tc.b, tc.a); got != tc.want {
+				t.Errorf("jobTemplateSettingsJSONEquivalent(b, a) = %t, want %t", got, tc.want)
+			}
+		})
+	}
+}
+
+var ignoreUnexportedFields = cmp.FilterPath(func(p cmp.Path) bool {
+	sf, ok := p.Last().(cmp.StructField)
+	return ok && !token.IsExported(sf.Name())
+}, cmp.Ignore())
