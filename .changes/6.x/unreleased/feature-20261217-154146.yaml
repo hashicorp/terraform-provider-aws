@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-17T15:41:46.157073-05:00
+custom:
+    Name: aws_media_convert_job_template
+    NewType: New Resource
+    PullRequest: "51927"
