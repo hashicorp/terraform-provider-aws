@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-16T17:12:30.368225-07:00
+custom:
+    Body: Fix deleted `FEDERATED` data catalogs being reported as still existing
+    Impact: resource/aws_athena_data_catalog
+    PullRequest: "44335"
