@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol/types"
 	"github.com/hashicorp/terraform-plugin-testing/compare"
@@ -25,7 +26,7 @@ import (
 
 func TestAccBedrockAgentCoreGatewayWAFConfiguration_basic(t *testing.T) {
 	ctx := acctest.Context(t)
-	var gateway bedrockagentcorecontrol.GetGatewayOutput
+	var gateway, gatewayFailClose, gatewayTimeouts bedrockagentcorecontrol.GetGatewayOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_bedrockagentcore_gateway_waf_configuration.test"
 	gatewayResourceName := "aws_bedrockagentcore_gateway.test"
@@ -66,7 +67,8 @@ func TestAccBedrockAgentCoreGatewayWAFConfiguration_basic(t *testing.T) {
 			{
 				Config: testAccGatewayWAFConfigurationConfig_basic(rName, string(awstypes.WafFailureModeFailClose)),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckGatewayWAFConfigurationExists(ctx, t, gatewayResourceName, &gateway, awstypes.WafFailureModeFailClose),
+					testAccCheckGatewayWAFConfigurationExists(ctx, t, gatewayResourceName, &gatewayFailClose, awstypes.WafFailureModeFailClose),
+					testAccCheckGatewayWAFConfigurationGatewayUpdated(&gateway, &gatewayFailClose, true),
 				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
@@ -75,6 +77,60 @@ func TestAccBedrockAgentCoreGatewayWAFConfiguration_basic(t *testing.T) {
 				},
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("failure_mode"), knownvalue.StringExact(string(awstypes.WafFailureModeFailClose))),
+				},
+			},
+			{
+				// A timeouts-only change is applied without calling UpdateGateway.
+				Config: testAccGatewayWAFConfigurationConfig_timeouts(rName, string(awstypes.WafFailureModeFailClose), "20m"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckGatewayWAFConfigurationExists(ctx, t, gatewayResourceName, &gatewayTimeouts, awstypes.WafFailureModeFailClose),
+					testAccCheckGatewayWAFConfigurationGatewayUpdated(&gatewayFailClose, &gatewayTimeouts, false),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("failure_mode"), knownvalue.StringExact(string(awstypes.WafFailureModeFailClose))),
+					statecheck.CompareValuePairs(resourceName, tfjsonpath.New("web_acl_arn"), webACLResourceName, tfjsonpath.New(names.AttrARN), compare.ValuesSame()),
+				},
+			},
+		},
+	})
+}
+
+func TestAccBedrockAgentCoreGatewayWAFConfiguration_disappears(t *testing.T) {
+	ctx := acctest.Context(t)
+	var gateway bedrockagentcorecontrol.GetGatewayOutput
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_bedrockagentcore_gateway_waf_configuration.test"
+	gatewayResourceName := "aws_bedrockagentcore_gateway.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
+			testAccPreCheckGateways(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckGatewayWAFConfigurationDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccGatewayWAFConfigurationConfig_basic(rName, string(awstypes.WafFailureModeFailOpen)),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckGatewayWAFConfigurationExists(ctx, t, gatewayResourceName, &gateway, awstypes.WafFailureModeFailOpen),
+					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcore.ResourceGatewayWAFConfiguration, resourceName),
+				),
+				ExpectNonEmptyPlan: true,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
 				},
 			},
 		},
@@ -139,7 +195,20 @@ func testAccCheckGatewayWAFConfigurationDestroy(ctx context.Context, t *testing.
 	}
 }
 
-func testAccGatewayWAFConfigurationConfig_basic(rName, failureMode string) string {
+// testAccCheckGatewayWAFConfigurationGatewayUpdated compares the gateway's UpdatedAt
+// before and after a step to tell whether the step called UpdateGateway.
+func testAccCheckGatewayWAFConfigurationGatewayUpdated(before, after *bedrockagentcorecontrol.GetGatewayOutput, expectUpdated bool) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		updated := !aws.ToTime(before.UpdatedAt).Equal(aws.ToTime(after.UpdatedAt))
+		if updated != expectUpdated {
+			return fmt.Errorf("Bedrock Agent Core Gateway updated_at changed from %s to %s, expected updated: %t", aws.ToTime(before.UpdatedAt), aws.ToTime(after.UpdatedAt), expectUpdated)
+		}
+
+		return nil
+	}
+}
+
+func testAccGatewayWAFConfigurationConfig_base(rName string) string {
 	return acctest.ConfigCompose(testAccGatewayConfig_iamRole(rName), fmt.Sprintf(`
 resource "aws_bedrockagentcore_gateway" "test" {
   name     = %[1]q
@@ -169,11 +238,31 @@ resource "aws_wafv2_web_acl_association" "test" {
   web_acl_arn  = aws_wafv2_web_acl.test.arn
 }
 
+`, rName))
+}
+
+func testAccGatewayWAFConfigurationConfig_basic(rName, failureMode string) string {
+	return acctest.ConfigCompose(fmt.Sprintf(`
 resource "aws_bedrockagentcore_gateway_waf_configuration" "test" {
   gateway_identifier = aws_bedrockagentcore_gateway.test.gateway_id
-  failure_mode       = %[2]q
+  failure_mode       = %[1]q
 
   depends_on = [aws_wafv2_web_acl_association.test]
 }
-`, rName, failureMode))
+`, failureMode), testAccGatewayWAFConfigurationConfig_base(rName))
+}
+
+func testAccGatewayWAFConfigurationConfig_timeouts(rName, failureMode, updateTimeout string) string {
+	return acctest.ConfigCompose(fmt.Sprintf(`
+resource "aws_bedrockagentcore_gateway_waf_configuration" "test" {
+  gateway_identifier = aws_bedrockagentcore_gateway.test.gateway_id
+  failure_mode       = %[1]q
+
+  timeouts {
+    update = %[2]q
+  }
+
+  depends_on = [aws_wafv2_web_acl_association.test]
+}
+`, failureMode, updateTimeout), testAccGatewayWAFConfigurationConfig_base(rName))
 }
