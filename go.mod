@@ -222,7 +222,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/qbusiness v1.45.2
 	github.com/aws/aws-sdk-go-v2/service/qldb v1.32.2
 	github.com/aws/aws-sdk-go-v2/service/quicksight v1.144.2
-	github.com/aws/aws-sdk-go-v2/service/ram v1.48.1
+	github.com/aws/aws-sdk-go-v2/service/ram v1.48.2
 	github.com/aws/aws-sdk-go-v2/service/rbin v1.38.1
 	github.com/aws/aws-sdk-go-v2/service/rds v1.139.0
 	github.com/aws/aws-sdk-go-v2/service/rdsdata v1.43.1
