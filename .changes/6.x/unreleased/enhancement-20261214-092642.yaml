@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-14T09:26:42.000000Z
+custom:
+    Body: Add `allowed_transit_gateway_attachment_principals` argument
+    Impact: resource/aws_vpc_endpoint_service
+    PullRequest: ""
