@@ -13,7 +13,6 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/iam"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/iam/types"
-	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
@@ -718,11 +717,6 @@ func roleNameFilter(name string) bool {
 }
 
 func sweepVirtualMFADevice(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
-	if region := client.Region(ctx); region == endpoints.UsGovWest1RegionID || region == endpoints.UsGovEast1RegionID {
-		tflog.Info(ctx, "Skipping Region")
-		return nil, nil
-	}
-
 	conn := client.IAMClient(ctx)
 	var sweepResources []sweep.Sweepable
 	var input iam.ListVirtualMFADevicesInput
@@ -737,7 +731,7 @@ func sweepVirtualMFADevice(ctx context.Context, client *conns.AWSClient) ([]swee
 		for _, device := range page.VirtualMFADevices {
 			serialNum := aws.ToString(device.SerialNumber)
 			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey("serial_number"), serialNum)
-			if strings.Contains(serialNum, "root-account-mfa-device") {
+			if name := serialNum[strings.LastIndex(serialNum, "/")+1:]; !strings.HasPrefix(name, sweep.ResourcePrefix) {
 				tflog.Info(ctx, "Skipping resource")
 				continue
 			}
