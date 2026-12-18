@@ -119,9 +119,13 @@ func TestAccBedrockAgentCoreGatewayWAFConfiguration_disappears(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: testAccGatewayWAFConfigurationConfig_basic(rName, string(awstypes.WafFailureModeFailOpen)),
+				// While a web ACL is associated, the gateway always has a WAF configuration:
+				// Delete resets it to the service default, FAIL_CLOSE, so the refreshed plan
+				// updates failure_mode back to FAIL_OPEN rather than recreating the resource.
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckGatewayWAFConfigurationExists(ctx, t, gatewayResourceName, &gateway, awstypes.WafFailureModeFailOpen),
 					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcore.ResourceGatewayWAFConfiguration, resourceName),
+					testAccCheckGatewayWAFConfigurationExists(ctx, t, gatewayResourceName, &gateway, awstypes.WafFailureModeFailClose),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -129,7 +133,7 @@ func TestAccBedrockAgentCoreGatewayWAFConfiguration_disappears(t *testing.T) {
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
 					},
 					PostApplyPostRefresh: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
 					},
 				},
 			},

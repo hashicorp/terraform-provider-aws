@@ -12,7 +12,7 @@ Manages the AWS WAF configuration for an Amazon Bedrock AgentCore Gateway.
 
 AWS WAF protection for a gateway is enabled by associating an AWS WAF web ACL with the gateway ARN using [`aws_wafv2_web_acl_association`](wafv2_web_acl_association.html.markdown). This resource then sets the gateway's `failure_mode`, which controls how the gateway behaves when AWS WAF is unreachable.
 
-~> **NOTE:** The gateway's WAF configuration can only be set once an AWS WAF web ACL is associated with the gateway. Use `depends_on` to ensure the [`aws_wafv2_web_acl_association`](wafv2_web_acl_association.html.markdown) is created before this resource. Removing this resource resets the gateway's failure mode.
+~> **NOTE:** The gateway's WAF configuration can only be set once an AWS WAF web ACL is associated with the gateway. Use `depends_on` to ensure the [`aws_wafv2_web_acl_association`](wafv2_web_acl_association.html.markdown) is created before this resource. Removing this resource resets the gateway's failure mode to the service default, `FAIL_CLOSE`.
 
 ## Example Usage
 
@@ -57,7 +57,7 @@ resource "aws_bedrockagentcore_gateway_waf_configuration" "example" {
 
 The following arguments are required:
 
-* `failure_mode` - (Required) Behavior when AWS WAF is unreachable or times out. Valid values: `FAIL_OPEN` (allow requests), `FAIL_CLOSE` (block requests).
+* `failure_mode` - (Required) Behavior when AWS WAF is unreachable or times out. Valid values: `FAIL_OPEN` (allow requests), `FAIL_CLOSE` (block requests). A gateway with an associated web ACL and no `aws_bedrockagentcore_gateway_waf_configuration` uses `FAIL_CLOSE`.
 * `gateway_identifier` - (Required) Identifier of the gateway to configure. Forces replacement if changed.
 
 The following arguments are optional:

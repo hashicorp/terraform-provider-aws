@@ -203,10 +203,10 @@ func (r *gatewayWAFConfigurationResource) Delete(ctx context.Context, request re
 
 	gatewayID := fwflex.StringValueFromFramework(ctx, data.GatewayIdentifier)
 
-	// Clearing the WAF configuration requires a WebACL to still be associated with the
-	// gateway. During destroy the aws_wafv2_web_acl_association is often torn down at the
-	// same time; once it is gone the gateway no longer has WAF behavior, so a failure to
-	// clear is benign (the configuration is effectively already removed).
+	// UpdateGateway without a WAF configuration resets the failure mode to the service
+	// default (FAIL_CLOSE) while a WebACL is associated with the gateway. During destroy the
+	// aws_wafv2_web_acl_association is often torn down at the same time; once it is gone the
+	// gateway no longer has WAF behavior, so a failure to reset is benign.
 	err := r.putWAFConfiguration(ctx, conn, gatewayID, nil)
 	if errs.IsA[*awstypes.ResourceNotFoundException](err) {
 		return
