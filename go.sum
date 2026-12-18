@@ -191,8 +191,8 @@ github.com/aws/aws-sdk-go-v2/service/controltower v1.41.2 h1:w/8AMzHH3fJcOAlKDV8
 github.com/aws/aws-sdk-go-v2/service/controltower v1.41.2/go.mod h1:NpDOESgKPAwGR8+cWvxNfUZNiKHjJ22SWoZyB5az2AY=
 github.com/aws/aws-sdk-go-v2/service/costandusagereportservice v1.45.2 h1:tWu3ojfHhakHgI6vyxiYKhUdiFBP6IV56awS+KHysqc=
 github.com/aws/aws-sdk-go-v2/service/costandusagereportservice v1.45.2/go.mod h1:u1uSDRPFtFobA/VTH9YmdWA0BYN5fjU0R5eL2GKNjBA=
-github.com/aws/aws-sdk-go-v2/service/costexplorer v1.78.1 h1:/AdaAPGTk2flLLK0gB2xLHoay4V7PK7ef7OwjniOIA8=
-github.com/aws/aws-sdk-go-v2/service/costexplorer v1.78.1/go.mod h1:ARW3sqRUAIopUWakmofMO5+EFAZ8VBjNVyb6qSFaYGA=
+github.com/aws/aws-sdk-go-v2/service/costexplorer v1.78.2 h1:IQ7aVyFXrsaLSdJeiaGKUU8ejlfmqKeqXn5sXg6T9tM=
+github.com/aws/aws-sdk-go-v2/service/costexplorer v1.78.2/go.mod h1:76yadlsMfo/11GN/5KUVvD9CcOxZUhc+7jqGISeKrs8=
 github.com/aws/aws-sdk-go-v2/service/costoptimizationhub v1.37.1 h1:NXVCfDRi31bgH4yznRk+kYPrndne28GVsMgcC0ydxhc=
 github.com/aws/aws-sdk-go-v2/service/costoptimizationhub v1.37.1/go.mod h1:ZVrGszqcNC/nyzrpv104pwVt8V87q7MbCxd5RRmX7Z8=
 github.com/aws/aws-sdk-go-v2/service/customerprofiles v1.79.1 h1:WhBEjNMaC+PcQZq3xSEc+NH79no8BUYMKmwFi4VeRK4=
