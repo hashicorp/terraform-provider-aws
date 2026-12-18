@@ -2013,6 +2013,54 @@ func TestAccCodeBuildProject_linuxLambdaContainer(t *testing.T) {
 	})
 }
 
+func TestAccCodeBuildProject_Environment_lambdaMicroVM(t *testing.T) {
+	ctx := acctest.Context(t)
+	var project types.Project
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_codebuild_project.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartition(t, endpoints.AwsPartitionID)
+			testAccPreCheck(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.CodeBuildServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckProjectDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccProjectConfig_lambdaMicroVM(rName, 15, 45),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckProjectExists(ctx, t, resourceName, &project),
+					resource.TestCheckResourceAttr(resourceName, "environment.0.type", "ARM_LAMBDA_MICROVM"),
+					resource.TestCheckResourceAttr(resourceName, "environment.0.compute_type", "BUILD_MICROVM_BASE_2GB"),
+					resource.TestCheckResourceAttr(resourceName, "build_timeout", "15"),
+					resource.TestCheckResourceAttr(resourceName, "queued_timeout", "45"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccProjectConfig_lambdaMicroVM(rName, 480, 90),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckProjectExists(ctx, t, resourceName, &project),
+					resource.TestCheckResourceAttr(resourceName, "build_timeout", "480"),
+					resource.TestCheckResourceAttr(resourceName, "queued_timeout", "90"),
+				),
+			},
+		},
+	})
+}
+
 func TestAccCodeBuildProject_Artifacts_artifactIdentifier(t *testing.T) {
 	ctx := acctest.Context(t)
 	var project types.Project
@@ -3142,7 +3190,7 @@ func testAccPreCheck(ctx context.Context, t *testing.T) {
 	}
 }
 
-func testAccProjectConfig_baseServiceRole(rName string) string {
+func testAccProjectConfig_serviceRoleOnly(rName string) string {
 	return fmt.Sprintf(`
 resource "aws_iam_role" "test" {
   name = %[1]q
@@ -3160,7 +3208,11 @@ resource "aws_iam_role" "test" {
 }
 EOF
 }
+`, rName)
+}
 
+func testAccProjectConfig_baseServiceRole(rName string) string {
+	return acctest.ConfigCompose(testAccProjectConfig_serviceRoleOnly(rName), fmt.Sprintf(`
 resource "aws_iam_role_policy" "test" {
   name = %[1]q
   role = aws_iam_role.test.name
@@ -3226,7 +3278,7 @@ resource "aws_iam_role_policy" "test" {
 }
 POLICY
 }
-`, rName)
+`, rName))
 }
 
 func testAccProjectConfig_basic(rName string) string {
@@ -4945,6 +4997,31 @@ resource "aws_codebuild_project" "test" {
   }
 }
 `, rName, testAccGitHubSourceLocationFromEnv()))
+}
+
+func testAccProjectConfig_lambdaMicroVM(rName string, buildTimeout, queuedTimeout int) string {
+	return acctest.ConfigCompose(testAccProjectConfig_serviceRoleOnly(rName), fmt.Sprintf(`
+resource "aws_codebuild_project" "test" {
+  name           = %[1]q
+  service_role   = aws_iam_role.test.arn
+  build_timeout  = %[2]d
+  queued_timeout = %[3]d
+
+  artifacts {
+    type = "CODEPIPELINE"
+  }
+
+  environment {
+    type         = "ARM_LAMBDA_MICROVM"
+    compute_type = "BUILD_MICROVM_BASE_2GB"
+    image        = "aws/codebuild/amazonlinux-aarch64-lambda-microvm-standard:nodejs24"
+  }
+
+  source {
+    type = "CODEPIPELINE"
+  }
+}
+`, rName, buildTimeout, queuedTimeout))
 }
 
 func testAccProjectConfig_linuxLambdaContainer(rName string) string {
