@@ -5817,17 +5817,10 @@ resource "aws_cloudfront_distribution" "test" {
 
   default_cache_behavior {
     allowed_methods        = ["GET", "HEAD"]
+    cache_policy_id        = data.aws_cloudfront_cache_policy.test.id
     cached_methods         = ["GET", "HEAD"]
     target_origin_id       = "test"
     viewer_protocol_policy = "https-only"
-
-    forwarded_values {
-      query_string = false
-
-      cookies {
-        forward = "all"
-      }
-    }
   }
 
   origin {
@@ -5855,6 +5848,11 @@ resource "aws_cloudfront_distribution" "test" {
   viewer_mtls_config {
     mode = "passthrough"
   }
+}
+
+# CloudFront accepts passthrough mode only with the Managed-CachingDisabled cache policy.
+data "aws_cloudfront_cache_policy" "test" {
+  name = "Managed-CachingDisabled"
 }
 `
 }
