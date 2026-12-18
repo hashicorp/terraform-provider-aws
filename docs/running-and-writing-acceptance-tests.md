@@ -385,6 +385,27 @@ Even when no values need to be passed in to the test configuration, we have foun
 
 For consistency, resources in the test configuration should be named `resource "..." "test"` unless multiple of that resource are necessary.
 
+Place the resource under test at the top of the test configuration's text block, followed by the resources and data sources it depends on, so the focus of the test is easy to find.
+When the configuration uses `acctest.ConfigCompose()`, shared configuration helpers such as a base configuration or `acctest.ConfigAvailableAZsNoOptIn()` are still passed first.
+The resource under test goes at the top of the test's own text block:
+
+```go
+func testAccExampleThingConfig_basic(rName string) string {
+  return acctest.ConfigCompose(
+    acctest.ConfigAvailableAZsNoOptIn(),
+    fmt.Sprintf(`
+resource "aws_example_thing" "test" {
+  name      = %[1]q
+  subnet_id = aws_subnet.test.id
+}
+
+resource "aws_subnet" "test" {
+  # ... omitted for brevity ...
+}
+`, rName))
+}
+```
+
 We discourage re-using test configurations across test files (except for some common configuration helpers we provide) as it is much harder to discover potential testing regressions.
 
 Please also note that the newline on the first line of the configuration (before `resource`) and the newline after the last line of configuration (after `}`) are important to allow test configurations to be easily combined without generating Terraform configuration language syntax errors.
@@ -1274,6 +1295,12 @@ func RegisterSweepers() {
         )
 }
 ```
+
+Some resources create AWS CloudFormation stacks internally and delete them when the resource is deleted.
+For example, an `aws_datazone_environment` provisions a `DataZone-Env-<environment ID>` stack, and a `FEDERATED` `aws_athena_data_catalog` provisions an `athenafederatedcatalog-<catalog name>` stack.
+The `aws_cloudformation_stack` sweeper deletes stacks without checking which service created them, so if it runs first it can delete a stack out from under the resource that owns it.
+Add the sweeper for any such resource as a dependency of the `aws_cloudformation_stack` sweeper in `internal/service/cloudformation/sweep.go`, so that the owning service deletes its own stacks first.
+Also add sweepers for parent resources whose deletion deletes the owning resources, such as `aws_datazone_project`.
 
 ## Acceptance Test Checklists
 

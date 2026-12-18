@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-16T17:29:40.683196-07:00
+custom:
+    Body: Fix perpetual diff caused by the `federated_athena_datacatalog` tag that AWS adds to `FEDERATED` data catalogs
+    Impact: resource/aws_athena_data_catalog
+    PullRequest: "51939"
