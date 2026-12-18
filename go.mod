@@ -50,7 +50,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/bedrockagent v1.73.2
 	github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol v1.90.1
 	github.com/aws/aws-sdk-go-v2/service/bedrockdataautomation v1.27.2
-	github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.66.1
+	github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.66.2
 	github.com/aws/aws-sdk-go-v2/service/billing v1.26.1
 	github.com/aws/aws-sdk-go-v2/service/budgets v1.56.1
 	github.com/aws/aws-sdk-go-v2/service/chatbot v1.26.1
