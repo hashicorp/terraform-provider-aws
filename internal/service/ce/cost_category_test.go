@@ -230,6 +230,41 @@ func TestAccCECostCategory_splitCharge(t *testing.T) {
 	})
 }
 
+func TestAccCECostCategory_ruleChangeKeepsDefaultValueAndSplitCharge(t *testing.T) {
+	ctx := acctest.Context(t)
+	var output awstypes.CostCategory
+	resourceName := "aws_ce_cost_category.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccPreCheckPayerAccount(ctx, t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckCostCategoryDestroy(ctx, t),
+		ErrorCheck:               acctest.ErrorCheck(t, names.CEServiceID),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCostCategoryConfig_defaultValueSplitCharge(rName, "-dev"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckCostCategoryExists(ctx, t, resourceName, &output),
+					resource.TestCheckResourceAttr(resourceName, names.AttrDefaultValue, "other"),
+					resource.TestCheckResourceAttr(resourceName, "split_charge_rule.#", "1"),
+				),
+			},
+			{
+				// Only a rule changes. The default value and the split charge
+				// rule must still be there afterwards.
+				Config: testAccCostCategoryConfig_defaultValueSplitCharge(rName, "-test"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckCostCategoryExists(ctx, t, resourceName, &output),
+					resource.TestCheckResourceAttr(resourceName, "rule.1.rule.0.dimension.0.values.0", "-test"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrDefaultValue, "other"),
+					resource.TestCheckResourceAttr(resourceName, "split_charge_rule.#", "1"),
+				),
+			},
+		},
+	})
+}
+
 func TestAccCECostCategory_splitChargeOrdering(t *testing.T) {
 	ctx := acctest.Context(t)
 	var output awstypes.CostCategory
@@ -606,6 +641,50 @@ resource "aws_ce_cost_category" "test" {
   }
 }
 `, rName, method)
+}
+
+func testAccCostCategoryConfig_defaultValueSplitCharge(rName, sharedSuffix string) string {
+	return fmt.Sprintf(`
+resource "aws_ce_cost_category" "test" {
+  name          = %[1]q
+  rule_version  = "CostCategoryExpression.v1"
+  default_value = "other"
+
+  rule {
+    value = "production"
+
+    rule {
+      dimension {
+        key           = "LINKED_ACCOUNT_NAME"
+        values        = ["-prod"]
+        match_options = ["ENDS_WITH"]
+      }
+    }
+
+    type = "REGULAR"
+  }
+
+  rule {
+    value = "shared"
+
+    rule {
+      dimension {
+        key           = "LINKED_ACCOUNT_NAME"
+        values        = [%[2]q]
+        match_options = ["ENDS_WITH"]
+      }
+    }
+
+    type = "REGULAR"
+  }
+
+  split_charge_rule {
+    method  = "EVEN"
+    source  = "shared"
+    targets = ["production"]
+  }
+}
+`, rName, sharedSuffix)
 }
 
 func testAccCostCategoryConfig_splitChargeOrdering(rName string) string {
