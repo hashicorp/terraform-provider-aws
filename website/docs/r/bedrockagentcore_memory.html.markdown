@@ -62,7 +62,7 @@ resource "aws_bedrockagentcore_memory" "example" {
 
 The following arguments are required:
 
-* `event_expiry_duration` - (Required) Number of days after which memory events expire. Must be a positive integer in the range of 7 to 365.
+* `event_expiry_duration` - (Required) Number of days after which memory events expire. Must be a positive integer in the range of 7 to 3650.
 * `name` - (Required) Name of the memory.
 
 The following arguments are optional:
