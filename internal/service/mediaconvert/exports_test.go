@@ -5,7 +5,9 @@ package mediaconvert
 
 // Exports for use in tests only.
 var (
-	ResourceQueue = resourceQueue
+	ResourceJobTemplate = newJobTemplateResource
+	ResourceQueue       = resourceQueue
 
-	FindQueueByName = findQueueByName
+	FindJobTemplateByName = findJobTemplateByName
+	FindQueueByName       = findQueueByName
 )
