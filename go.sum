@@ -123,8 +123,8 @@ github.com/aws/aws-sdk-go-v2/service/chime v1.52.2 h1:+zOk3WEHCWfKNpkizFTRJILqmR
 github.com/aws/aws-sdk-go-v2/service/chime v1.52.2/go.mod h1:YLIYQe/CIQDpr+ECrWM8/Bj/hCzz+FVICG2Ik+cR9X4=
 github.com/aws/aws-sdk-go-v2/service/chimesdkmediapipelines v1.37.2 h1:ke3vOzugPebHcYcGvv9bZDQooyK7RmHSiLDtY7b2xhA=
 github.com/aws/aws-sdk-go-v2/service/chimesdkmediapipelines v1.37.2/go.mod h1:cxi2kBx9ymg2VlwSkHqEO8oUIuWtA2l2q70tkyYjAkw=
-github.com/aws/aws-sdk-go-v2/service/chimesdkvoice v1.41.1 h1:HBVvAJWIEFEosYy9uu+MSU2lgKwCgZp3VdQr5wTaddk=
-github.com/aws/aws-sdk-go-v2/service/chimesdkvoice v1.41.1/go.mod h1:hmpL1FNRONGcX5CH62WL0Q3ePrkHYRTmnt93KLuzFbM=
+github.com/aws/aws-sdk-go-v2/service/chimesdkvoice v1.41.2 h1:kePlfUFmLnWRhqC11Gj+7wdd5nenc+bd01ATTCMjvuw=
+github.com/aws/aws-sdk-go-v2/service/chimesdkvoice v1.41.2/go.mod h1:2yLw+sTmTF+4e/3Atj9u7W0HLemWJCjCOPONSBVskwY=
 github.com/aws/aws-sdk-go-v2/service/cleanrooms v1.63.1 h1:+IwQkIakiU35yT6CJuDBdh8Kp/8U2+J3PP92PuSNZQs=
 github.com/aws/aws-sdk-go-v2/service/cleanrooms v1.63.1/go.mod h1:fZrqMQ0ghK+HsPrgwkwTFOJ1TaAecUBEa7ZiaS6+cX4=
 github.com/aws/aws-sdk-go-v2/service/cloud9 v1.44.1 h1:J2fjMmag13Vq+uUWuASvU42F69WI18R4eJs5eUnLC5I=
