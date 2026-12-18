@@ -6,8 +6,10 @@ package elbv2
 import (
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/YakDriver/regexache"
+	awstypes "github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2/types"
 	sdkid "github.com/hashicorp/terraform-plugin-sdk/v2/helper/id"
 )
 
@@ -125,4 +127,21 @@ func validTargetGroupHealthPercentageInput(v any, k string) (ws []string, errors
 		}
 	}
 	return
+}
+
+// validateSANURIFilterValue applies the API's rules for a san-uri client certificate identity filter value:
+// it begins with a letter, the part before the first colon (the whole value when there is none) holds only
+// letters, digits, '+', '-' or '.', and an exact match contains a colon.
+func validateSANURIFilterValue(matchType, value string) error {
+	scheme, _, hasColon := strings.Cut(value, ":")
+	if !regexache.MustCompile(`^[A-Za-z]`).MatchString(value) {
+		return fmt.Errorf("san-uri value %q must begin with a letter", value)
+	}
+	if !regexache.MustCompile(`^[0-9A-Za-z+.-]+$`).MatchString(scheme) {
+		return fmt.Errorf("san-uri value %q can only contain letters, digits, '+', '-', or '.' before the first colon", value)
+	}
+	if matchType == string(awstypes.ClientCertificateIdentityFilterMatchTypeExact) && !hasColon {
+		return fmt.Errorf("san-uri value %q must contain a colon when match_type is %q", value, matchType)
+	}
+	return nil
 }
