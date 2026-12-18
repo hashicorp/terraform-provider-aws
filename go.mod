@@ -288,7 +288,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/transfer v1.88.2
 	github.com/aws/aws-sdk-go-v2/service/uxc v1.11.2
 	github.com/aws/aws-sdk-go-v2/service/verifiedpermissions v1.46.2
-	github.com/aws/aws-sdk-go-v2/service/vpclattice v1.36.1
+	github.com/aws/aws-sdk-go-v2/service/vpclattice v1.36.2
 	github.com/aws/aws-sdk-go-v2/service/waf v1.42.1
 	github.com/aws/aws-sdk-go-v2/service/wafregional v1.42.1
 	github.com/aws/aws-sdk-go-v2/service/wafv2 v1.91.1
