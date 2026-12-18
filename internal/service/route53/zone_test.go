@@ -13,6 +13,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/route53"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/route53/types"
+	"github.com/hashicorp/terraform-plugin-testing/compare"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -20,6 +21,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
+	tfknownvalue "github.com/hashicorp/terraform-provider-aws/internal/acctest/knownvalue"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfroute53 "github.com/hashicorp/terraform-provider-aws/internal/service/route53"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -53,6 +55,11 @@ func TestAccRoute53Zone_basic(t *testing.T) {
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
 					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("hosted_zone_tier"), tfknownvalue.StringExact(awstypes.HostedZoneTierStandard)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("change_history_status"), tfknownvalue.StringExact(awstypes.FeatureEnablementDisabled)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("change_history_retention_starts_at"), knownvalue.StringExact("")),
 				},
 			},
 			{
@@ -667,6 +674,96 @@ func TestAccRoute53Zone_enableAcceleratedRecovery(t *testing.T) {
 	})
 }
 
+func TestAccRoute53Zone_hostedZoneTier(t *testing.T) {
+	ctx := acctest.Context(t)
+	var zone route53.GetHostedZoneOutput
+	resourceName := "aws_route53_zone.test"
+	zoneName := acctest.RandomDomainName(t)
+	retentionStartsAtDiffer := statecheck.CompareValue(compare.ValuesDiffer())
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.Route53ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckZoneDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccZoneConfig_hostedZoneTier(zoneName, awstypes.HostedZoneTierAdvanced),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckZoneExists(ctx, t, resourceName, &zone),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("hosted_zone_tier"), tfknownvalue.StringExact(awstypes.HostedZoneTierAdvanced)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("change_history_status"), tfknownvalue.StringExact(awstypes.FeatureEnablementEnabled)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("change_history_retention_starts_at"), tfknownvalue.StringNotEmpty()),
+					retentionStartsAtDiffer.AddStateValue(resourceName, tfjsonpath.New("change_history_retention_starts_at")),
+				},
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{names.AttrForceDestroy},
+			},
+			{
+				Config: testAccZoneConfig_hostedZoneTier(zoneName, awstypes.HostedZoneTierStandard),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckZoneExists(ctx, t, resourceName, &zone),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						plancheck.ExpectUnknownValue(resourceName, tfjsonpath.New("change_history_status")),
+						plancheck.ExpectUnknownValue(resourceName, tfjsonpath.New("change_history_retention_starts_at")),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("hosted_zone_tier"), tfknownvalue.StringExact(awstypes.HostedZoneTierStandard)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("change_history_status"), tfknownvalue.StringExact(awstypes.FeatureEnablementDisabled)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("change_history_retention_starts_at"), knownvalue.StringExact("")),
+				},
+			},
+			{
+				// Moving back to ADVANCED starts a new change history.
+				Config: testAccZoneConfig_hostedZoneTier(zoneName, awstypes.HostedZoneTierAdvanced),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckZoneExists(ctx, t, resourceName, &zone),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						plancheck.ExpectUnknownValue(resourceName, tfjsonpath.New("change_history_status")),
+						plancheck.ExpectUnknownValue(resourceName, tfjsonpath.New("change_history_retention_starts_at")),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("hosted_zone_tier"), tfknownvalue.StringExact(awstypes.HostedZoneTierAdvanced)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("change_history_status"), tfknownvalue.StringExact(awstypes.FeatureEnablementEnabled)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("change_history_retention_starts_at"), tfknownvalue.StringNotEmpty()),
+					retentionStartsAtDiffer.AddStateValue(resourceName, tfjsonpath.New("change_history_retention_starts_at")),
+				},
+			},
+			{
+				// Removing the argument must not downgrade the zone.
+				Config: testAccZoneConfig_basic(zoneName),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("hosted_zone_tier"), tfknownvalue.StringExact(awstypes.HostedZoneTierAdvanced)),
+				},
+			},
+		},
+	})
+}
+
 func TestAccRoute53Zone_nameUpdate(t *testing.T) {
 	ctx := acctest.Context(t)
 	var zone1, zone2 route53.GetHostedZoneOutput
@@ -984,6 +1081,16 @@ resource "aws_route53_zone" "test" {
   }
 }
 `, rName, zoneName)
+}
+
+func testAccZoneConfig_hostedZoneTier(zoneName string, tier awstypes.HostedZoneTier) string {
+	return fmt.Sprintf(`
+resource "aws_route53_zone" "test" {
+  name = "%[1]s."
+
+  hosted_zone_tier = %[2]q
+}
+`, zoneName, tier)
 }
 
 func testAccZoneConfig_enableAcceleratedRecovery(zoneName1, zoneName2 string, enableAcceleratedRecovery bool) string {

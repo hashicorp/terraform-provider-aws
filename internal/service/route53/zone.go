@@ -22,6 +22,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/create"
+	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
@@ -49,9 +50,28 @@ func resourceZone() *schema.Resource {
 		UpdateWithoutTimeout: resourceZoneUpdate,
 		DeleteWithoutTimeout: resourceZoneDelete,
 
+		CustomizeDiff: func(_ context.Context, d *schema.ResourceDiff, _ any) error {
+			// Change History follows the tier, so its values are unknown until the tier change is applied.
+			if d.Id() != "" && d.HasChange("hosted_zone_tier") {
+				if err := d.SetNewComputed("change_history_status"); err != nil {
+					return err
+				}
+				return d.SetNewComputed("change_history_retention_starts_at")
+			}
+			return nil
+		},
+
 		SchemaFunc: func() map[string]*schema.Schema {
 			return map[string]*schema.Schema{
 				names.AttrARN: {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"change_history_retention_starts_at": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"change_history_status": {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
@@ -77,6 +97,14 @@ func resourceZone() *schema.Resource {
 					Type:     schema.TypeBool,
 					Optional: true,
 					Default:  false,
+				},
+				// No Default: moving to STANDARD permanently deletes the change history,
+				// so removing the argument must never plan a downgrade.
+				"hosted_zone_tier": {
+					Type:             schema.TypeString,
+					Optional:         true,
+					Computed:         true,
+					ValidateDiagFunc: enum.Validate[awstypes.HostedZoneTier](),
 				},
 				names.AttrName: {
 					// AWS Provider 3.0.0 - trailing period removed from name
@@ -147,6 +175,10 @@ func resourceZoneCreate(ctx context.Context, d *schema.ResourceData, meta any) d
 		HostedZoneConfig: &awstypes.HostedZoneConfig{
 			Comment: aws.String(d.Get(names.AttrComment).(string)),
 		},
+	}
+
+	if v, ok := d.GetOk("hosted_zone_tier"); ok {
+		input.HostedZoneConfig.HostedZoneTier = awstypes.HostedZoneTier(v.(string))
 	}
 
 	if v, ok := d.GetOk("delegation_set_id"); ok {
@@ -223,10 +255,18 @@ func resourceZoneFlatten(ctx context.Context, conn *route53.Client, d *schema.Re
 	d.Set(names.AttrARN, zoneARN(ctx, awsClient, zoneID))
 	d.Set(names.AttrComment, "")
 	d.Set("delegation_set_id", "")
+	d.Set("change_history_retention_starts_at", "")
+	d.Set("change_history_status", "")
+	d.Set("enable_accelerated_recovery", false)
 	if v := output.HostedZone.Features; v != nil {
 		d.Set("enable_accelerated_recovery", v.AcceleratedRecoveryStatus == awstypes.AcceleratedRecoveryStatusEnabled)
-	} else {
-		d.Set("enable_accelerated_recovery", false)
+
+		if v := v.ChangeHistory; v != nil {
+			d.Set("change_history_status", v.Status)
+			if v.RetentionStartsAt != nil {
+				d.Set("change_history_retention_starts_at", aws.ToTime(v.RetentionStartsAt).Format(time.RFC3339))
+			}
+		}
 	}
 	// To be consistent with other AWS services (e.g. ACM) that do not accept a trailing period,
 	// we remove the suffix from the Hosted Zone Name returned from the API.
@@ -241,8 +281,10 @@ func resourceZoneFlatten(ctx context.Context, conn *route53.Client, d *schema.Re
 		nameServers = output.DelegationSet.NameServers
 	}
 
+	d.Set("hosted_zone_tier", "")
 	if output.HostedZone.Config != nil {
 		d.Set(names.AttrComment, output.HostedZone.Config.Comment)
+		d.Set("hosted_zone_tier", output.HostedZone.Config.HostedZoneTier)
 
 		if output.HostedZone.Config.PrivateZone {
 			var err error
@@ -267,6 +309,12 @@ func resourceZoneFlatten(ctx context.Context, conn *route53.Client, d *schema.Re
 func resourceZoneUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).Route53Client(ctx)
+
+	if d.HasChange("hosted_zone_tier") {
+		if err := updateHostedZoneTier(ctx, conn, d.Id(), awstypes.HostedZoneTier(d.Get("hosted_zone_tier").(string)), d.Timeout(schema.TimeoutUpdate)); err != nil {
+			return sdkdiag.AppendFromErr(diags, err)
+		}
+	}
 
 	if d.HasChange(names.AttrComment) {
 		input := route53.UpdateHostedZoneCommentInput{
@@ -368,6 +416,62 @@ func updateEnableAcceleratedRecovery(ctx context.Context, conn *route53.Client, 
 		return fmt.Errorf("waiting for Route53 Hosted Zone (%s) accelerated recovery to be %t: %w", zoneID, enabled, err)
 	}
 	return nil
+}
+
+func updateHostedZoneTier(ctx context.Context, conn *route53.Client, zoneID string, tier awstypes.HostedZoneTier, timeout time.Duration) error {
+	input := route53.UpdateHostedZoneTierInput{
+		HostedZoneId:   aws.String(zoneID),
+		HostedZoneTier: tier,
+	}
+	if _, err := conn.UpdateHostedZoneTier(ctx, &input); err != nil {
+		return fmt.Errorf("updating Route53 Hosted Zone (%s) tier to %s: %w", zoneID, tier, err)
+	}
+
+	if _, err := waitHostedZoneTierUpdated(ctx, conn, zoneID, tier, timeout); err != nil {
+		return fmt.Errorf("waiting for Route53 Hosted Zone (%s) tier to be %s: %w", zoneID, tier, err)
+	}
+
+	return nil
+}
+
+func statusHostedZoneTier(conn *route53.Client, zoneID string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findHostedZoneByID(ctx, conn, zoneID)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		if output.HostedZone.Config == nil {
+			return output, "", nil
+		}
+
+		return output, string(output.HostedZone.Config.HostedZoneTier), nil
+	}
+}
+
+func waitHostedZoneTierUpdated(ctx context.Context, conn *route53.Client, zoneID string, tier awstypes.HostedZoneTier, timeout time.Duration) (*route53.GetHostedZoneOutput, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: tfslices.Filter(enum.Values[awstypes.HostedZoneTier](), func(v string) bool {
+			return v != string(tier)
+		}),
+		Target:     enum.Slice(tier),
+		Refresh:    statusHostedZoneTier(conn, zoneID),
+		MinTimeout: 5 * time.Second,
+		Timeout:    timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*route53.GetHostedZoneOutput); ok {
+		return output, err
+	}
+
+	return nil, err
 }
 
 func findHostedZoneByID(ctx context.Context, conn *route53.Client, id string) (*route53.GetHostedZoneOutput, error) {
