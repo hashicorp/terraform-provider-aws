@@ -106,3 +106,27 @@ rules:
           }
           if $ERR != nil { ... }
     severity: ERROR
+
+  - id: lost-lookup-error
+    languages: [go]
+    severity: WARNING
+    message: Return the lookup error before interpreting its result as absent.
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  $OUT, $ERR := $CALL(...)
+                  if $EMPTY { return ..., <... tfresource.NewEmptyResultError() ...> }
+              - pattern: |
+                  $OUT, $ERR := $CALL(...)
+                  if <... $ERR ...> { return ..., <... &retry.NotFoundError{...} ...> }
+                  if $EMPTY { return ..., <... tfresource.NewEmptyResultError() ...> }
+          - metavariable-pattern:
+              metavariable: $EMPTY
+              patterns:
+                - pattern: <... $OUT ...>
+                - pattern-not-inside: $ERR == nil && ...
+      - pattern: |
+          $OUT, $ERR := $CALL(...)
+          if <... $ERR ...> { return ..., <... &retry.NotFoundError{...} ...> }
+          return $OUT, nil
