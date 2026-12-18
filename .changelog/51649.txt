@@ -1,0 +1,3 @@
+```release-note:bug
+resource/aws_cognito_user_pool_client: Fix `Provider produced inconsistent result after apply` error for `token_validity_units` when updating a client after import
+```
