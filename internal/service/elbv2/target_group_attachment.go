@@ -16,6 +16,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2/types"
+	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
@@ -105,8 +106,11 @@ func resourceAttachmentCreate(ctx context.Context, d *schema.ResourceData, meta 
 	const (
 		timeout = 10 * time.Minute
 	)
-	_, err := tfresource.RetryWhenIsA[any, *awstypes.InvalidTargetException](ctx, timeout, func(ctx context.Context) (any, error) {
+	start := time.Now()
+	_, err := tfresource.RetryWhen(ctx, timeout, func(ctx context.Context) (any, error) {
 		return conn.RegisterTargets(ctx, &input)
+	}, func(err error) (bool, error) {
+		return retryableRegisterTargetsError(err, time.Since(start)), err
 	})
 
 	if err != nil {
@@ -116,6 +120,15 @@ func resourceAttachmentCreate(ctx context.Context, d *schema.ResourceData, meta 
 	d.SetId(targetGroupAttachmentImportID{}.Create(d))
 
 	return diags
+}
+
+func retryableRegisterTargetsError(err error, elapsed time.Duration) bool {
+	if errs.IsA[*awstypes.InvalidTargetException](err) {
+		return true
+	}
+
+	// ELB may not see a newly granted Lambda invoke permission immediately.
+	return elapsed < iamPropagationTimeout && tfawserr.ErrMessageContains(err, errCodeAccessDenied, "elasticloadbalancing principal does not have permission to invoke")
 }
 
 // resourceAttachmentRead requires all of the fields in order to describe the correct
