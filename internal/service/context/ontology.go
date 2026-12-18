@@ -33,6 +33,7 @@ import (
 // @Tags(identifierAttribute="arn")
 // @Testing(existsType="github.com/aws/aws-sdk-go-v2/service/context;awscontext;awscontext.GetOntologyOutput")
 // @Testing(hasNoPreExistingResource=true)
+// @Testing(importStateIdAttribute="ontology_id")
 // @Testing(preCheck="testAccPreCheck")
 func newOntologyResource(context.Context) (resource.ResourceWithConfigure, error) {
 	return &ontologyResource{}, nil
