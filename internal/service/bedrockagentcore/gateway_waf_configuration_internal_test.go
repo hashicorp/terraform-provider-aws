@@ -31,7 +31,7 @@ func TestExpandUpdateGatewayFromGateway(t *testing.T) {
 		CustomTransformConfiguration: &awstypes.CustomTransformConfiguration{
 			Lambda: &awstypes.LambdaTransformConfiguration{},
 		},
-		Description: aws.String("description"),
+		Description: aws.String("test-description"),
 		DomainOverride: &awstypes.DomainOverride{
 			DefaultDomain:    aws.String("gateway.example.com"),
 			AlternateDomains: []string{"alt.example.com"},
@@ -42,7 +42,7 @@ func TestExpandUpdateGatewayFromGateway(t *testing.T) {
 			{InterceptionPoints: []awstypes.GatewayInterceptionPoint{awstypes.GatewayInterceptionPointRequest}},
 		},
 		KmsKeyArn: aws.String("kms-key"),
-		Name:      aws.String("name"),
+		Name:      aws.String("test-gateway"),
 		PolicyEngineConfiguration: &awstypes.GatewayPolicyEngineConfiguration{
 			Arn: aws.String("policy-engine"),
 		},
@@ -50,7 +50,7 @@ func TestExpandUpdateGatewayFromGateway(t *testing.T) {
 			Value: awstypes.MCPGatewayConfiguration{Instructions: aws.String("instructions")},
 		},
 		ProtocolType: awstypes.GatewayProtocolTypeMcp,
-		RoleArn:      aws.String("role"),
+		RoleArn:      aws.String("test-role"),
 		WafConfiguration: &awstypes.WafConfiguration{
 			FailureMode: awstypes.WafFailureModeFailOpen,
 		},
