@@ -108,7 +108,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/directoryservice v1.50.2
 	github.com/aws/aws-sdk-go-v2/service/directoryservicedata v1.19.2
 	github.com/aws/aws-sdk-go-v2/service/dlm v1.48.2
-	github.com/aws/aws-sdk-go-v2/service/docdb v1.61.1
+	github.com/aws/aws-sdk-go-v2/service/docdb v1.61.2
 	github.com/aws/aws-sdk-go-v2/service/docdbelastic v1.32.1
 	github.com/aws/aws-sdk-go-v2/service/drs v1.54.1
 	github.com/aws/aws-sdk-go-v2/service/dsql v1.26.1
