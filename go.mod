@@ -99,7 +99,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/datapipeline v1.44.2
 	github.com/aws/aws-sdk-go-v2/service/datasync v1.72.2
 	github.com/aws/aws-sdk-go-v2/service/datazone v1.87.2
-	github.com/aws/aws-sdk-go-v2/service/dax v1.40.1
+	github.com/aws/aws-sdk-go-v2/service/dax v1.40.2
 	github.com/aws/aws-sdk-go-v2/service/detective v1.49.1
 	github.com/aws/aws-sdk-go-v2/service/devicefarm v1.56.1
 	github.com/aws/aws-sdk-go-v2/service/devopsagent v1.29.0
