@@ -18,10 +18,14 @@ import (
 )
 
 func RegisterSweepers() {
-	awsv2.Register("aws_lakeformation_identity_center_configuration", sweepIdentityCenterConfigurations)
+	awsv2.Register("aws_lakeformation_identity_center_configuration", sweepIdentityCenterConfigurations,
+		"aws_lakeformation_permissions",
+	)
 
 	awsv2.Register("aws_lakeformation_permissions", sweepPermissions,
 		"aws_datazone_environment",
+		"aws_glue_catalog",
+		"aws_glue_catalog_database",
 	)
 
 	awsv2.Register("aws_lakeformation_resource", sweepResource)
@@ -94,7 +98,12 @@ func sweepPermissions(ctx context.Context, client *conns.AWSClient) ([]sweep.Swe
 			}
 
 			if v.Resource.TableWithColumns != nil {
-				d.Set("table_with_columns", []any{flattenTableColumnsResource(v.Resource.TableWithColumns)})
+				// ListPermissions returns a SELECT grant on all tables in a database as TableWithColumns with ColumnWildcard and name ALL_TABLES
+				if aws.ToString(v.Resource.TableWithColumns.Name) == TableNameAllTables && v.Resource.TableWithColumns.ColumnWildcard != nil {
+					d.Set("table", []any{flattenTableColumnsResourceAsTable(v.Resource.TableWithColumns)})
+				} else {
+					d.Set("table_with_columns", []any{flattenTableColumnsResource(v.Resource.TableWithColumns)})
+				}
 			}
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
