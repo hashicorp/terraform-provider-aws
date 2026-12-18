@@ -16,6 +16,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3control"
 	"github.com/aws/aws-sdk-go-v2/service/s3control/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -322,6 +323,7 @@ func resourceStorageLensConfiguration() *schema.Resource {
 																			names.AttrEnabled: {
 																				Type:     schema.TypeBool,
 																				Optional: true,
+																				Default:  true,
 																			},
 																			"selection_criteria": {
 																				Type:     schema.TypeList,
@@ -505,6 +507,7 @@ func resourceStorageLensConfigurationCreate(ctx context.Context, d *schema.Resou
 
 	if v, ok := d.GetOk("storage_lens_configuration"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
 		input.StorageLensConfiguration = expandStorageLensConfiguration(v.([]any)[0].(map[string]any))
+		expandEmptyPrefixLevelStorageMetrics(d, input.StorageLensConfiguration)
 		input.StorageLensConfiguration.Id = aws.String(configID)
 	}
 
@@ -543,7 +546,9 @@ func resourceStorageLensConfigurationRead(ctx context.Context, d *schema.Resourc
 	d.Set(names.AttrAccountID, accountID)
 	d.Set(names.AttrARN, output.StorageLensArn)
 	d.Set("config_id", configID)
-	if err := d.Set("storage_lens_configuration", []any{flattenStorageLensConfiguration(output)}); err != nil {
+	storageLensConfiguration := flattenStorageLensConfiguration(output)
+	keepDisabledMetrics(d, storageLensConfiguration)
+	if err := d.Set("storage_lens_configuration", []any{storageLensConfiguration}); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting storage_lens_configuration: %s", err)
 	}
 
@@ -575,6 +580,7 @@ func resourceStorageLensConfigurationUpdate(ctx context.Context, d *schema.Resou
 
 		if v, ok := d.GetOk("storage_lens_configuration"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
 			input.StorageLensConfiguration = expandStorageLensConfiguration(v.([]any)[0].(map[string]any))
+			expandEmptyPrefixLevelStorageMetrics(d, input.StorageLensConfiguration)
 			input.StorageLensConfiguration.Id = aws.String(configID)
 		}
 
@@ -752,6 +758,79 @@ func storageLensConfigurationUpdateTags(ctx context.Context, conn *s3control.Cli
 	return nil
 }
 
+// The service has no way to store a disabled metrics group, so a group set to false is kept as configured
+// instead of being read back.
+func keepDisabledMetrics(d *schema.ResourceData, tfMap map[string]any) {
+	accountLevel := firstMetricsMap(tfMap["account_level"])
+	if accountLevel == nil {
+		return
+	}
+	keepDisabledGroups(d, "storage_lens_configuration.0.account_level.0.", accountLevel)
+
+	bucketLevel := firstMetricsMap(accountLevel["bucket_level"])
+	if bucketLevel == nil {
+		return
+	}
+	keepDisabledGroups(d, "storage_lens_configuration.0.account_level.0.bucket_level.0.", bucketLevel)
+
+	const prefixLevel = "storage_lens_configuration.0.account_level.0.bucket_level.0.prefix_level"
+	if _, ok := bucketLevel["prefix_level"]; !ok && !d.Get(prefixLevel+".0.storage_metrics.0."+names.AttrEnabled).(bool) {
+		if v, ok := d.Get(prefixLevel).([]any); ok && len(v) > 0 && v[0] != nil {
+			bucketLevel["prefix_level"] = v
+		}
+	}
+}
+
+func keepDisabledGroups(d *schema.ResourceData, path string, tfMap map[string]any) {
+	for _, group := range []string{"activity_metrics", "advanced_cost_optimization_metrics", "advanced_data_protection_metrics", "advanced_performance_metrics", "detailed_status_code_metrics"} {
+		if _, ok := tfMap[group]; ok {
+			continue
+		}
+		if v, ok := d.Get(path + group).([]any); ok && len(v) > 0 && !d.Get(path+group+".0."+names.AttrEnabled).(bool) {
+			tfMap[group] = []any{map[string]any{names.AttrEnabled: false}}
+		}
+	}
+}
+
+func firstMetricsMap(v any) map[string]any {
+	if v, ok := v.([]any); ok && len(v) > 0 {
+		if v, ok := v[0].(map[string]any); ok {
+			return v
+		}
+	}
+
+	return nil
+}
+
+// An empty storage_metrics block is sent without storage metrics, as before the enabled default, so it keeps failing validation.
+func prefixLevelStorageMetricsEmpty(d *schema.ResourceData) bool {
+	v := d.GetRawConfig()
+	for _, name := range []string{"storage_lens_configuration", "account_level", "bucket_level", "prefix_level", "storage_metrics"} {
+		if !v.IsKnown() || v.IsNull() {
+			return false
+		}
+		v = v.GetAttr(name)
+		if !v.IsKnown() || v.IsNull() || v.LengthInt() == 0 {
+			return false
+		}
+		v = v.Index(cty.NumberIntVal(0))
+	}
+	if !v.IsKnown() || v.IsNull() {
+		return false
+	}
+	enabled, criteria := v.GetAttr(names.AttrEnabled), v.GetAttr("selection_criteria")
+
+	return enabled.IsKnown() && enabled.IsNull() && criteria.IsKnown() && (criteria.IsNull() || criteria.LengthInt() == 0)
+}
+
+func expandEmptyPrefixLevelStorageMetrics(d *schema.ResourceData, apiObject *types.StorageLensConfiguration) {
+	if apiObject == nil || apiObject.AccountLevel == nil || apiObject.AccountLevel.BucketLevel == nil || !prefixLevelStorageMetricsEmpty(d) {
+		return
+	}
+
+	apiObject.AccountLevel.BucketLevel.PrefixLevel = &types.PrefixLevel{}
+}
+
 func expandStorageLensConfiguration(tfMap map[string]any) *types.StorageLensConfiguration {
 	if tfMap == nil {
 		return nil
@@ -835,13 +914,13 @@ func expandActivityMetrics(tfMap map[string]any) *types.ActivityMetrics {
 		return nil
 	}
 
-	apiObject := &types.ActivityMetrics{}
-
-	if v, ok := tfMap[names.AttrEnabled].(bool); ok {
-		apiObject.IsEnabled = v
+	if v, ok := tfMap[names.AttrEnabled].(bool); !ok || !v {
+		return nil
 	}
 
-	return apiObject
+	return &types.ActivityMetrics{
+		IsEnabled: true,
+	}
 }
 
 func expandBucketLevel(tfMap map[string]any) *types.BucketLevel {
@@ -883,13 +962,13 @@ func expandAdvancedCostOptimizationMetrics(tfMap map[string]any) *types.Advanced
 		return nil
 	}
 
-	apiObject := &types.AdvancedCostOptimizationMetrics{}
-
-	if v, ok := tfMap[names.AttrEnabled].(bool); ok {
-		apiObject.IsEnabled = v
+	if v, ok := tfMap[names.AttrEnabled].(bool); !ok || !v {
+		return nil
 	}
 
-	return apiObject
+	return &types.AdvancedCostOptimizationMetrics{
+		IsEnabled: true,
+	}
 }
 
 func expandAdvancedDataProtectionMetrics(tfMap map[string]any) *types.AdvancedDataProtectionMetrics {
@@ -897,13 +976,13 @@ func expandAdvancedDataProtectionMetrics(tfMap map[string]any) *types.AdvancedDa
 		return nil
 	}
 
-	apiObject := &types.AdvancedDataProtectionMetrics{}
-
-	if v, ok := tfMap[names.AttrEnabled].(bool); ok {
-		apiObject.IsEnabled = v
+	if v, ok := tfMap[names.AttrEnabled].(bool); !ok || !v {
+		return nil
 	}
 
-	return apiObject
+	return &types.AdvancedDataProtectionMetrics{
+		IsEnabled: true,
+	}
 }
 
 func expandAdvancedPerformanceMetrics(tfMap map[string]any) *types.AdvancedPerformanceMetrics {
@@ -911,13 +990,13 @@ func expandAdvancedPerformanceMetrics(tfMap map[string]any) *types.AdvancedPerfo
 		return nil
 	}
 
-	apiObject := &types.AdvancedPerformanceMetrics{}
-
-	if v, ok := tfMap[names.AttrEnabled].(bool); ok {
-		apiObject.IsEnabled = v
+	if v, ok := tfMap[names.AttrEnabled].(bool); !ok || !v {
+		return nil
 	}
 
-	return apiObject
+	return &types.AdvancedPerformanceMetrics{
+		IsEnabled: true,
+	}
 }
 
 func expandDetailedStatusCodesMetrics(tfMap map[string]any) *types.DetailedStatusCodesMetrics {
@@ -925,13 +1004,13 @@ func expandDetailedStatusCodesMetrics(tfMap map[string]any) *types.DetailedStatu
 		return nil
 	}
 
-	apiObject := &types.DetailedStatusCodesMetrics{}
-
-	if v, ok := tfMap[names.AttrEnabled].(bool); ok {
-		apiObject.IsEnabled = v
+	if v, ok := tfMap[names.AttrEnabled].(bool); !ok || !v {
+		return nil
 	}
 
-	return apiObject
+	return &types.DetailedStatusCodesMetrics{
+		IsEnabled: true,
+	}
 }
 
 func expandPrefixLevel(tfMap map[string]any) *types.PrefixLevel {
@@ -939,13 +1018,19 @@ func expandPrefixLevel(tfMap map[string]any) *types.PrefixLevel {
 		return nil
 	}
 
-	apiObject := &types.PrefixLevel{}
-
-	if v, ok := tfMap["storage_metrics"].([]any); ok && len(v) > 0 && v[0] != nil {
-		apiObject.StorageMetrics = expandPrefixLevelStorageMetrics(v[0].(map[string]any))
+	v, ok := tfMap["storage_metrics"].([]any)
+	if !ok || len(v) == 0 || v[0] == nil {
+		return nil
 	}
 
-	return apiObject
+	storageMetrics := expandPrefixLevelStorageMetrics(v[0].(map[string]any))
+	if storageMetrics == nil {
+		return nil
+	}
+
+	return &types.PrefixLevel{
+		StorageMetrics: storageMetrics,
+	}
 }
 
 func expandPrefixLevelStorageMetrics(tfMap map[string]any) *types.PrefixLevelStorageMetrics {
@@ -953,10 +1038,12 @@ func expandPrefixLevelStorageMetrics(tfMap map[string]any) *types.PrefixLevelSto
 		return nil
 	}
 
-	apiObject := &types.PrefixLevelStorageMetrics{}
+	if v, ok := tfMap[names.AttrEnabled].(bool); !ok || !v {
+		return nil
+	}
 
-	if v, ok := tfMap[names.AttrEnabled].(bool); ok {
-		apiObject.IsEnabled = v
+	apiObject := &types.PrefixLevelStorageMetrics{
+		IsEnabled: true,
 	}
 
 	if v, ok := tfMap["selection_criteria"].([]any); ok && len(v) > 0 && v[0] != nil {

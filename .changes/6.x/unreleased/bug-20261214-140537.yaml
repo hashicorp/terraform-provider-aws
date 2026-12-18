@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-14T14:05:37.644165+01:00
+custom:
+    Body: Fix `activity_metrics`, `advanced_cost_optimization_metrics`, `advanced_data_protection_metrics`, `advanced_performance_metrics`, `detailed_status_code_metrics` and `prefix_level.storage_metrics` being enabled when `enabled` is `false`. These are now omitted from the request when `enabled` is `false`, so the metrics are disabled on the next apply. `prefix_level.storage_metrics.enabled` now defaults to `true`, which matches how AWS already treated a block without it
+    Impact: resource/aws_s3control_storage_lens_configuration

@@ -143,7 +143,7 @@ The `prefix_level` block supports the following:
 
 The `storage_metrics` block supports the following:
 
-* `enabled` - (Optional) Whether prefix-level storage metrics are enabled.
+* `enabled` - (Optional) Whether prefix-level storage metrics are enabled. Defaults to `true`.
 * `selection_criteria` - (Optional) Selection criteria. See [`selection_criteria`](#selection_criteria-block) below for more details.
 
 ### `selection_criteria` Block
