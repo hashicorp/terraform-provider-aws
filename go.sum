@@ -513,8 +513,8 @@ github.com/aws/aws-sdk-go-v2/service/s3control v1.84.2 h1:J7/1FxcONtDJSkcYNbhuZA
 github.com/aws/aws-sdk-go-v2/service/s3control v1.84.2/go.mod h1:pSd+f5hcgVaUOWP1CkMIndzhXhLW3Xdj/yBfu5EfxzE=
 github.com/aws/aws-sdk-go-v2/service/s3files v1.13.2 h1:KOdlJ9DD33wQoiRnl/Wv87UKo44cCPv+D4YBuu/Yn70=
 github.com/aws/aws-sdk-go-v2/service/s3files v1.13.2/go.mod h1:6C7HjIAaYQtjeWROtEaW65Hk/WPIEuEMtr1jSlluNrg=
-github.com/aws/aws-sdk-go-v2/service/s3outposts v1.45.1 h1:oubpZm/82N1IjEzrNc+zpsJfQTphimLLZoS+XTcp2cA=
-github.com/aws/aws-sdk-go-v2/service/s3outposts v1.45.1/go.mod h1:gn9BFqA5/hhgxfV564xr6md2av5zxZQT9tY5IGtk6+o=
+github.com/aws/aws-sdk-go-v2/service/s3outposts v1.45.2 h1:w3lwoV4sh5LXGOKyO59LPvQyGXpGqeIz29/BBD1pWUs=
+github.com/aws/aws-sdk-go-v2/service/s3outposts v1.45.2/go.mod h1:LII8ybWYfXC8vY/NA3Z7Bx/MdzDLSzVYNeDRNbcAFpY=
 github.com/aws/aws-sdk-go-v2/service/s3tables v1.31.1 h1:0Nh581cK7w/iyxKmDbQJ6aU2GAuK0ObzxCZt5kNRoho=
 github.com/aws/aws-sdk-go-v2/service/s3tables v1.31.1/go.mod h1:femocfvN7bYLPLAEycBwxDD4I4g/PFnwxLcBLzDgCaM=
 github.com/aws/aws-sdk-go-v2/service/s3vectors v1.21.1 h1:n7MJMpY2NN9ZtywCwwBjSzBUpJLYQt4EN5tnI84SA0Q=
