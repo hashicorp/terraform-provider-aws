@@ -33,6 +33,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	"github.com/hashicorp/terraform-provider-aws/internal/sdkv2"
 	"github.com/hashicorp/terraform-provider-aws/internal/sdkv2/types/nullable"
 	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	"github.com/hashicorp/terraform-provider-aws/internal/semver"
@@ -151,17 +152,21 @@ func resourceReplicationGroup() *schema.Resource {
 					Computed: true,
 					ForceNew: true,
 				},
-				"durability": {
-					Type:             schema.TypeString,
-					Optional:         true,
-					Computed:         true,
-					ForceNew:         true,
-					ValidateDiagFunc: enum.Validate[awstypes.Durability](),
-				},
 				names.AttrDescription: {
 					Type:         schema.TypeString,
 					Required:     true,
 					ValidateFunc: validation.StringIsNotEmpty,
+				},
+				"durability": {
+					Type:             schema.TypeString,
+					Optional:         true,
+					Computed:         true,
+					ValidateDiagFunc: enum.Validate[awstypes.Durability](),
+					DiffSuppressFunc: suppressDurabilityDefaultAlias,
+				},
+				"effective_durability": {
+					Type:     schema.TypeString,
+					Computed: true,
 				},
 				names.AttrEngine: {
 					Type:     schema.TypeString,
@@ -545,7 +550,11 @@ func resourceReplicationGroup() *schema.Resource {
 				// be configured during creation of the cluster.
 				return semver.LessThan(d.Get("engine_version_actual").(string), "7.0.5")
 			}),
+			customdiff.ComputedIf("effective_durability", durabilityChangeResolvesNewEffectiveDurability),
 			replicationGroupValidateAutomaticFailoverNumCacheClusters,
+			replicationGroupValidateDurabilityAtRestEncryption,
+			replicationGroupValidateDurabilityDeferredChange,
+			replicationGroupValidateDurabilityTransitEncryption,
 		),
 	}
 }
@@ -814,6 +823,21 @@ func resourceReplicationGroupRead(ctx context.Context, d *schema.ResourceData, m
 		return diags
 	}
 
+	// Tags cannot be read when the replication group is not Available
+	log.Printf("[DEBUG] Waiting for ElastiCache Replication Group (%s) to become available", d.Id())
+
+	const (
+		delay = 0 * time.Second
+	)
+	rg, err := waitReplicationGroupAvailable(ctx, conn, d.Id(), d.Timeout(schema.TimeoutUpdate), delay)
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "waiting for ElastiCache Replication Group (%s) create: %s", aws.ToString(rgp.ARN), err)
+	}
+	// Keeps the pre-wait response if the waiter returns no output, rather than dereferencing nil below.
+	if rg != nil {
+		rgp = rg
+	}
+
 	if rgp.GlobalReplicationGroupInfo != nil && rgp.GlobalReplicationGroupInfo.GlobalReplicationGroupId != nil {
 		d.Set("global_replication_group_id", rgp.GlobalReplicationGroupInfo.GlobalReplicationGroupId)
 	} else {
@@ -857,7 +881,9 @@ func resourceReplicationGroupRead(ctx context.Context, d *schema.ResourceData, m
 
 	d.Set("cluster_enabled", rgp.ClusterEnabled)
 	d.Set("cluster_mode", rgp.ClusterMode)
-	d.Set("durability", rgp.Durability)
+	durability, effectiveDurability := flattenReplicationGroupDurability(rgp)
+	d.Set("durability", durability)
+	d.Set("effective_durability", effectiveDurability)
 	d.Set("replication_group_id", rgp.ReplicationGroupId)
 	d.Set(names.AttrARN, rgp.ARN)
 	d.Set("data_tiering_enabled", rgp.DataTiering == awstypes.DataTieringStatusEnabled)
@@ -887,16 +913,6 @@ func resourceReplicationGroupRead(ctx context.Context, d *schema.ResourceData, m
 	}
 
 	d.Set("user_group_ids", rgp.UserGroupIds)
-
-	// Tags cannot be read when the replication group is not Available
-	log.Printf("[DEBUG] Waiting for ElastiCache Replication Group (%s) to become available", d.Id())
-
-	const (
-		delay = 0 * time.Second
-	)
-	if _, err := waitReplicationGroupAvailable(ctx, conn, d.Id(), d.Timeout(schema.TimeoutUpdate), delay); err != nil {
-		return sdkdiag.AppendErrorf(diags, "waiting for ElastiCache Replication Group (%s) create: %s", aws.ToString(rgp.ARN), err)
-	}
 
 	log.Printf("[DEBUG] ElastiCache Replication Group (%s): Checking underlying cache clusters", d.Id())
 
@@ -1352,6 +1368,14 @@ func resourceReplicationGroupUpdate(ctx context.Context, d *schema.ResourceData,
 			}
 		}
 
+		// The service rejects a durability change combined with any other
+		// modification, so it runs last, on its own.
+		if d.HasChange("durability") {
+			updateFuncs = append(updateFuncs, func() error {
+				return modifyReplicationGroupDurability(ctx, conn, d.Id(), awstypes.Durability(d.Get("durability").(string)), d.Timeout(schema.TimeoutUpdate))
+			})
+		}
+
 		const delay = 0 * time.Second
 		for _, fn := range updateFuncs {
 			// tagging may cause this resource to not yet be available, so wrap each update operation
@@ -1610,6 +1634,25 @@ func decreaseReplicationGroupReplicaCount(ctx context.Context, conn *elasticache
 	return nil
 }
 
+func modifyReplicationGroupDurability(ctx context.Context, conn *elasticache.Client, replicationGroupID string, durability awstypes.Durability, timeout time.Duration) error {
+	input := &elasticache.ModifyReplicationGroupInput{
+		// A deferred async<->sync change is not visible in any response field, so the waiter could not tell it was queued.
+		ApplyImmediately:   aws.Bool(true),
+		Durability:         durability,
+		ReplicationGroupId: aws.String(replicationGroupID),
+	}
+
+	if _, err := conn.ModifyReplicationGroup(ctx, input); err != nil {
+		return fmt.Errorf("modifying ElastiCache Replication Group (%s) durability (%s): %w", replicationGroupID, durability, err)
+	}
+
+	if _, err := waitReplicationGroupDurabilityUpdated(ctx, conn, replicationGroupID, durability, timeout); err != nil {
+		return fmt.Errorf("waiting for ElastiCache Replication Group (%s) durability (%s): %w", replicationGroupID, durability, err)
+	}
+
+	return nil
+}
+
 func findReplicationGroupByID(ctx context.Context, conn *elasticache.Client, id string) (*awstypes.ReplicationGroup, error) {
 	input := &elasticache.DescribeReplicationGroupsInput{
 		ReplicationGroupId: aws.String(id),
@@ -1702,6 +1745,103 @@ func waitReplicationGroupAvailable(ctx context.Context, conn *elasticache.Client
 	}
 
 	return nil, err
+}
+
+// replicationGroupStatusDurabilityPending is not an ElastiCache status. The
+// durability waiter reports it for an available group whose effective mode
+// does not match the request yet.
+const replicationGroupStatusDurabilityPending = "durability-pending"
+
+func replicationGroupDurabilityStatus(rg *awstypes.ReplicationGroup, target awstypes.Durability) string {
+	status := aws.ToString(rg.Status)
+	if status != replicationGroupStatusAvailable {
+		return status
+	}
+
+	effective := rg.EffectiveDurability
+	switch target {
+	case awstypes.DurabilityAsync, awstypes.DurabilitySync:
+		if string(effective) == string(target) {
+			return status
+		}
+	default:
+		if effective == "" || effective == awstypes.EffectiveDurabilityDisabled {
+			return status
+		}
+	}
+
+	return replicationGroupStatusDurabilityPending
+}
+
+func waitReplicationGroupDurabilityUpdated(ctx context.Context, conn *elasticache.Client, replicationGroupID string, target awstypes.Durability, timeout time.Duration) (*awstypes.ReplicationGroup, error) {
+	var last *awstypes.ReplicationGroup
+	stateConf := &retry.StateChangeConf{
+		Pending: []string{
+			replicationGroupStatusCreating,
+			replicationGroupStatusDurabilityPending,
+			replicationGroupStatusModifying,
+			replicationGroupStatusSnapshotting,
+		},
+		Target: []string{replicationGroupStatusAvailable},
+		Refresh: func(ctx context.Context) (any, string, error) {
+			output, err := findReplicationGroupByID(ctx, conn, replicationGroupID)
+
+			if retry.NotFound(err) {
+				return nil, "", nil
+			}
+
+			if err != nil {
+				return nil, "", err
+			}
+
+			last = output
+			return output, replicationGroupDurabilityStatus(output, target), nil
+		},
+		Timeout:    timeout,
+		MinTimeout: 10 * time.Second,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if err != nil && last != nil {
+		err = fmt.Errorf("%w (status: %s, durability: %s, effective durability: %s%s)",
+			err, aws.ToString(last.Status), last.Durability, last.EffectiveDurability, recentReplicationGroupEvents(ctx, conn, replicationGroupID))
+	}
+
+	if output, ok := outputRaw.(*awstypes.ReplicationGroup); ok {
+		return output, err
+	}
+
+	return nil, err
+}
+
+// recentReplicationGroupEvents returns the latest event messages as error context.
+// It is best effort: a failure to read events returns an empty string.
+func recentReplicationGroupEvents(ctx context.Context, conn *elasticache.Client, replicationGroupID string) string {
+	const maxEvents = 3
+	input := elasticache.DescribeEventsInput{
+		Duration:         aws.Int32(60),
+		SourceIdentifier: aws.String(replicationGroupID),
+		SourceType:       awstypes.SourceTypeReplicationGroup,
+	}
+
+	output, err := conn.DescribeEvents(ctx, &input)
+	if err != nil || len(output.Events) == 0 {
+		return ""
+	}
+
+	// DescribeEvents documents no ordering, so sort newest first rather than assuming it.
+	events := slices.Clone(output.Events)
+	slices.SortFunc(events, func(a, b awstypes.Event) int {
+		return aws.ToTime(b.Date).Compare(aws.ToTime(a.Date))
+	})
+
+	var messages []string
+	for _, v := range events[:min(len(events), maxEvents)] {
+		messages = append(messages, aws.ToString(v.Message))
+	}
+
+	return ", recent events: " + strings.Join(messages, "; ")
 }
 
 func waitReplicationGroupDeleted(ctx context.Context, conn *elasticache.Client, replicationGroupID string, timeout time.Duration) (*awstypes.ReplicationGroup, error) {
@@ -1831,6 +1971,89 @@ func replicationGroupValidateAutomaticFailoverNumCacheClusters(_ context.Context
 		return nil
 	}
 	return errors.New(`"num_cache_clusters": must be at least 2 if automatic_failover_enabled is true`)
+}
+
+func replicationGroupValidateDurabilityAtRestEncryption(_ context.Context, diff *schema.ResourceDiff, _ any) error {
+	if diff.Id() != "" && !diff.HasChange("durability") {
+		return nil
+	}
+
+	switch awstypes.Durability(diff.Get("durability").(string)) {
+	case awstypes.DurabilityAsync, awstypes.DurabilitySync:
+	default:
+		return nil
+	}
+
+	raw := diff.GetRawConfig().GetAttr("at_rest_encryption_enabled")
+	if !raw.IsKnown() || raw.IsNull() {
+		return nil
+	}
+	v, null, err := nullable.Bool(raw.AsString()).ValueBool()
+	if err != nil {
+		return err
+	}
+	if null || v {
+		return nil
+	}
+
+	return errors.New(`"at_rest_encryption_enabled" must not be false when "durability" is "async" or "sync"`)
+}
+
+// Not HasChange: it reports true for a configured `default` against an observed `disabled`, which leaves effective_durability permanently "known after apply".
+func durabilityChangeResolvesNewEffectiveDurability(_ context.Context, diff *schema.ResourceDiff, _ any) bool {
+	return durabilityModeChanged(diff)
+}
+
+func durabilityModeChanged(d sdkv2.ResourceDiffer) bool {
+	o, n := d.GetChange("durability")
+	old, new := o.(string), n.(string)
+
+	return old != new && !suppressDurabilityDefaultAlias("durability", old, new, nil)
+}
+
+func durabilityCollidesWithDeferredChange(d sdkv2.ResourceDiffer) bool {
+	return d.HasChange("durability") &&
+		!d.Get(names.AttrApplyImmediately).(bool) &&
+		d.HasChanges(names.AttrEngine, names.AttrEngineVersion, "node_type", names.AttrParameterGroupName)
+}
+
+// replicationGroupValidateDurabilityDeferredChange fails at plan time rather than
+// letting Update submit every other change and then fail on the durability call.
+func replicationGroupValidateDurabilityDeferredChange(_ context.Context, diff *schema.ResourceDiff, _ any) error {
+	if diff.Id() == "" || !durabilityCollidesWithDeferredChange(diff) {
+		return nil
+	}
+
+	return errors.New(`"durability" cannot change in the same apply as a deferred "engine", "engine_version", "node_type" or "parameter_group_name" change; set "apply_immediately" to true, or apply the changes separately`)
+}
+
+func replicationGroupValidateDurabilityTransitEncryption(_ context.Context, diff *schema.ResourceDiff, _ any) error {
+	if diff.Id() == "" || !diff.HasChange("durability") {
+		return nil
+	}
+
+	// Computed, so this reads the planned value and covers enabling TLS in the same apply.
+	if diff.Get("transit_encryption_enabled").(bool) {
+		return nil
+	}
+
+	return errors.New(`"transit_encryption_enabled" must be true to change "durability" on an existing replication group`)
+}
+
+func suppressDurabilityDefaultAlias(_, old, new string, _ *schema.ResourceData) bool {
+	return old == string(awstypes.DurabilityDisabled) && new == string(awstypes.DurabilityDefault)
+}
+
+func flattenReplicationGroupDurability(rg *awstypes.ReplicationGroup) (string, string) {
+	durability, effectiveDurability := string(rg.Durability), string(rg.EffectiveDurability)
+	if durability == "" {
+		durability = string(awstypes.DurabilityDisabled)
+	}
+	if effectiveDurability == "" {
+		effectiveDurability = string(awstypes.EffectiveDurabilityDisabled)
+	}
+
+	return durability, effectiveDurability
 }
 
 func authTokenUpdateStrategyValidate(_ context.Context, diff *schema.ResourceDiff, _ any) error {
