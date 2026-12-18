@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -77,6 +78,9 @@ func (r *trustStoreResource) Schema(ctx context.Context, req resource.SchemaRequ
 			"use_client_certificate_ocsp_endpoint": schema.BoolAttribute{
 				Optional: true,
 				Computed: true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 		},
 		Blocks: map[string]schema.Block{
@@ -166,6 +170,7 @@ func (r *trustStoreResource) Create(ctx context.Context, req resource.CreateRequ
 	// Set values for unknowns.
 	data.Etag = fwflex.StringToFramework(ctx, outGTS.ETag)
 	data.NumberOfCACertificates = fwflex.Int32ToFramework(ctx, outGTS.TrustStore.NumberOfCaCertificates)
+	data.UseClientCertificateOCSPEndpoint = fwflex.BoolToFramework(ctx, outGTS.TrustStore.UseClientCertificateOCSPEndpoint)
 
 	smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, data))
 }
@@ -243,6 +248,7 @@ func (r *trustStoreResource) Update(ctx context.Context, req resource.UpdateRequ
 		// Set values for unknowns.
 		plan.Etag = fwflex.StringToFramework(ctx, outGTS.ETag)
 		plan.NumberOfCACertificates = fwflex.Int32ToFramework(ctx, outGTS.TrustStore.NumberOfCaCertificates)
+		plan.UseClientCertificateOCSPEndpoint = fwflex.BoolToFramework(ctx, outGTS.TrustStore.UseClientCertificateOCSPEndpoint)
 	} else {
 		plan.Etag = state.Etag
 		plan.NumberOfCACertificates = state.NumberOfCACertificates
