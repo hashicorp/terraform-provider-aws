@@ -107,6 +107,7 @@ This example shows how to add a [Predefined Security Policy for ELBs](https://do
 
 This resource supports the following arguments:
 
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `load_balancer_name` - (Required) Load balancer to attach the policy to.
 * `load_balancer_port` - (Required) Load balancer listener port to apply the policy to.
 * `policy_names` - (Optional) List of Policy Names to apply to the backend server.

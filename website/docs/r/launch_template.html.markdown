@@ -107,6 +107,7 @@ resource "aws_launch_template" "example" {
 
 This resource supports the following arguments:
 
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `block_device_mappings` - (Optional) Specify volumes to attach to the instance besides the volumes specified by the AMI. See [`block_device_mappings` Block](#block_device_mappings-block) below for details.
 * `capacity_reservation_specification` - (Optional) Targeting for EC2 capacity reservations. See [`capacity_reservation_specification` Block](#capacity_reservation_specification-block) below for more details.
 * `cpu_options` - (Optional) CPU options for the instance. See [`cpu_options` Block](#cpu_options-block) below for more details.

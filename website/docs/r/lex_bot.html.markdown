@@ -54,6 +54,7 @@ resource "aws_lex_bot" "order_flowers_bot" {
 This resource supports the following arguments:
 
 * `abort_statement` - (Required) Message that Amazon Lex uses to abort a conversation. Attributes are documented under [`abort_statement`](#abort_statement-block).
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `child_directed` - (Required) By specifying true, you confirm that your use of Amazon Lex is related to a website, program, or other application that is directed or targeted, in whole or in part, to children under age 13 and subject to COPPA. For more information see the [Amazon Lex FAQ](https://aws.amazon.com/lex/faqs#data-security) and the [Amazon Lex PutBot API Docs](https://docs.aws.amazon.com/lex/latest/dg/API_PutBot.html#lex-PutBot-request-childDirected).
 * `clarification_prompt` - (Required) Message that Amazon Lex uses when it doesn't understand the user's request. Attributes are documented under [`clarification_prompt`](#clarification_prompt-block).
 * `create_version` - (Optional) Whether to create a new bot version when the initial resource is created and on each update. Defaults to `false`.

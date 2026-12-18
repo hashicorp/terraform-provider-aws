@@ -26,6 +26,7 @@ resource "aws_lex_bot_alias" "order_flowers_prod" {
 
 This resource supports the following arguments:
 
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `bot_name` - (Required) Name of the bot.
 * `bot_version` - (Required) Version of the bot.
 * `conversation_logs` - (Optional) Settings that determine how Amazon Lex uses conversation logs for the alias. Attributes are documented under [`conversation_logs`](#conversation_logs-block).

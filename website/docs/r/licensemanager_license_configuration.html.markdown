@@ -36,6 +36,7 @@ resource "aws_licensemanager_license_configuration" "example" {
 
 This resource supports the following arguments:
 
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `description` - (Optional) Description of the license configuration.
 * `license_count` - (Optional) Number of licenses managed by the license configuration.
 * `license_count_hard_limit` - (Optional) Sets the number of available licenses as a hard limit.

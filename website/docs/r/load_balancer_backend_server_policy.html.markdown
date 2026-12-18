@@ -68,6 +68,7 @@ resource "aws_load_balancer_backend_server_policy" "wu-tang-backend-auth-policie
 
 This resource supports the following arguments:
 
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `instance_port` - (Required) Instance port to apply the policy to.
 * `load_balancer_name` - (Required) Load balancer to attach the policy to.
 * `policy_names` - (Optional) List of Policy Names to apply to the backend server.

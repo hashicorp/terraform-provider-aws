@@ -45,6 +45,7 @@ resource "aws_lex_slot_type" "flower_types" {
 
 This resource supports the following arguments:
 
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `create_version` - (Optional) Whether to create a new slot type version when the initial resource is created and on each update. Defaults to `false`.
 * `description` - (Optional) Description of the slot type. Must be less than or equal to 200 characters in length.
 * `enumeration_value` - (Required) List of EnumerationValue objects that defines the values that the slot type can take. Each value can have a list of synonyms, which are additional values that help train the machine learning model about the values that it resolves for a slot. Attributes are documented under [`enumeration_value`](#enumeration_value-block).

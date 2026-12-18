@@ -104,6 +104,7 @@ resource "aws_load_balancer_listener_policy" "wu-tang-listener-policies-443" {
 
 This resource supports the following arguments:
 
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `load_balancer_name` - (Required) Load balancer on which the policy is defined.
 * `policy_attribute` - (Optional) Policy attribute to apply to the policy. See [`policy_attribute` Block](#policy_attribute-block) for details.
 * `policy_name` - (Required) Name of the load balancer policy.

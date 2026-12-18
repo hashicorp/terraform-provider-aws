@@ -36,5 +36,6 @@ list "aws_timestreaminfluxdb_db_backup" "example" {
 
 This list resource supports the following arguments:
 
+* `account` - (Optional) AWS account ID to query. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `db_resource_id` - (Optional) ID of the DB instance or DB cluster to list backups for.
 * `region` - (Optional) Region to query. Defaults to provider region.

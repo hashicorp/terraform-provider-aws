@@ -45,6 +45,7 @@ data "aws_lb_listener_rule" "example" {
 
 This data source supports the following arguments:
 
+* `account` - (Optional) AWS account ID where this data source will be read. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `arn` - (Optional) ARN of the Listener Rule. Either `arn` or `listener_arn` must be set.
 * `listener_arn` - (Optional) ARN of the associated Listener. Either `arn` or `listener_arn` must be set.
 * `priority` - (Optional) Priority of the Listener Rule within the Listener. Must be set if `listener_arn` is set, otherwise must not be set.

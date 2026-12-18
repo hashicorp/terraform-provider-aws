@@ -109,6 +109,7 @@ The following arguments are required:
 
 The following arguments are optional:
 
+* `account` - (Optional) AWS account ID where this resource will be managed. Defaults to the account of the provider's credentials. See the [Per-Resource Account guide](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/per-resource-account).
 * `apply_immediately` - (Optional) Whether to apply changes immediately. When false, applies changes during the preferred maintenance window. Some changes may cause an outage.
 * `availability_zone` - (Optional) Availability Zone in which to create your database. Use the us-east-2a case-sensitive format.
 * `backup_retention_enabled` - (Optional) Whether to enable automated backup retention for your database. When false, disables automated backup retention for your database. Disabling backup retention deletes all automated database backups. Before disabling this, you may want to create a snapshot of your database.
