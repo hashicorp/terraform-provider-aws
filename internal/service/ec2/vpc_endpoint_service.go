@@ -54,6 +54,12 @@ func resourceVPCEndpointService() *schema.Resource {
 					Computed: true,
 					Elem:     &schema.Schema{Type: schema.TypeString},
 				},
+				"allowed_transit_gateway_attachment_principals": {
+					Type:     schema.TypeSet,
+					Optional: true,
+					Computed: true,
+					Elem:     &schema.Schema{Type: schema.TypeString},
+				},
 				names.AttrARN: {
 					Type:     schema.TypeString,
 					Computed: true,
@@ -214,6 +220,18 @@ func resourceVPCEndpointServiceCreate(ctx context.Context, d *schema.ResourceDat
 		}
 	}
 
+	if v, ok := d.GetOk("allowed_transit_gateway_attachment_principals"); ok && v.(*schema.Set).Len() > 0 {
+		input := &ec2.ModifyVpcEndpointServicePermissionsInput{
+			AddAllowedPrincipals: flex.ExpandStringValueSet(v.(*schema.Set)),
+			PermissionType:       awstypes.PermissionTypeTransitGatewayAttachment,
+			ServiceId:            aws.String(d.Id()),
+		}
+
+		if _, err := conn.ModifyVpcEndpointServicePermissions(ctx, input); err != nil {
+			return sdkdiag.AppendErrorf(diags, "modifying EC2 VPC Endpoint Service (%s) transit gateway attachment permissions: %s", d.Id(), err)
+		}
+	}
+
 	return append(diags, resourceVPCEndpointServiceRead(ctx, d, meta)...)
 }
 
@@ -268,7 +286,9 @@ func resourceVPCEndpointServiceRead(ctx context.Context, d *schema.ResourceData,
 		return sdkdiag.AppendErrorf(diags, "reading EC2 VPC Endpoint Service (%s) permissions: %s", d.Id(), err)
 	}
 
-	d.Set("allowed_principals", flattenAllowedPrincipals(allowedPrincipals))
+	// A principal can hold one permission of each type; each type has its own argument.
+	d.Set("allowed_principals", flattenAllowedPrincipals(allowedPrincipals, awstypes.PermissionTypeVpcEndpoint))
+	d.Set("allowed_transit_gateway_attachment_principals", flattenAllowedPrincipals(allowedPrincipals, awstypes.PermissionTypeTransitGatewayAttachment))
 
 	return diags
 }
@@ -319,6 +339,21 @@ func resourceVPCEndpointServiceUpdate(ctx context.Context, d *schema.ResourceDat
 		}
 	}
 
+	if d.HasChange("allowed_transit_gateway_attachment_principals") {
+		// The permission type applies to removals too. Without it, the API removes
+		// only vpc-endpoint permissions and still reports success.
+		input := &ec2.ModifyVpcEndpointServicePermissionsInput{
+			PermissionType: awstypes.PermissionTypeTransitGatewayAttachment,
+			ServiceId:      aws.String(d.Id()),
+		}
+
+		input.AddAllowedPrincipals, input.RemoveAllowedPrincipals = flattenAddAndRemoveStringValueLists(d, "allowed_transit_gateway_attachment_principals")
+
+		if _, err := conn.ModifyVpcEndpointServicePermissions(ctx, input); err != nil {
+			return sdkdiag.AppendErrorf(diags, "modifying EC2 VPC Endpoint Service (%s) transit gateway attachment permissions: %s", d.Id(), err)
+		}
+	}
+
 	return append(diags, resourceVPCEndpointServiceRead(ctx, d, meta)...)
 }
 
@@ -351,14 +386,16 @@ func resourceVPCEndpointServiceDelete(ctx context.Context, d *schema.ResourceDat
 	return diags
 }
 
-func flattenAllowedPrincipals(apiObjects []awstypes.AllowedPrincipal) []string {
-	if len(apiObjects) == 0 {
-		return nil
+func flattenAllowedPrincipals(apiObjects []awstypes.AllowedPrincipal, permissionType awstypes.PermissionType) []string {
+	var principals []string
+
+	for _, v := range apiObjects {
+		if normalizeVPCEndpointServicePermissionType(v.PermissionType) == permissionType {
+			principals = append(principals, aws.ToString(v.Principal))
+		}
 	}
 
-	return tfslices.ApplyToAll(apiObjects, func(v awstypes.AllowedPrincipal) string {
-		return aws.ToString(v.Principal)
-	})
+	return principals
 }
 
 func flattenPrivateDNSNameConfiguration(apiObject *awstypes.PrivateDnsNameConfiguration) map[string]any {

@@ -11,10 +11,12 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
+	awstypes "github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
+	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 )
@@ -28,6 +30,13 @@ func resourceVPCEndpointServiceAllowedPrincipal() *schema.Resource {
 
 		SchemaFunc: func() map[string]*schema.Schema {
 			return map[string]*schema.Schema{
+				"permission_type": {
+					Type:             schema.TypeString,
+					Optional:         true,
+					Computed:         true,
+					ForceNew:         true,
+					ValidateDiagFunc: enum.Validate[awstypes.PermissionType](),
+				},
 				"principal_arn": {
 					Type:     schema.TypeString,
 					Required: true,
@@ -54,14 +63,18 @@ func resourceVPCEndpointServiceAllowedPrincipalCreate(ctx context.Context, d *sc
 		AddAllowedPrincipals: []string{principalARN},
 		ServiceId:            aws.String(serviceID),
 	}
+	if v, ok := d.GetOk("permission_type"); ok {
+		input.PermissionType = awstypes.PermissionType(v.(string))
+	}
 	output, err := conn.ModifyVpcEndpointServicePermissions(ctx, &input)
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "modifying EC2 VPC Endpoint Service (%s) permissions: %s", serviceID, err)
 	}
 
+	permissionType := vpcEndpointServicePermissionType(d)
 	for _, v := range output.AddedPrincipals {
-		if aws.ToString(v.Principal) == principalARN {
+		if aws.ToString(v.Principal) == principalARN && normalizeVPCEndpointServicePermissionType(v.PermissionType) == permissionType {
 			d.SetId(aws.ToString(v.ServicePermissionId))
 		}
 	}
@@ -76,7 +89,9 @@ func resourceVPCEndpointServiceAllowedPrincipalRead(ctx context.Context, d *sche
 	serviceID := d.Get("vpc_endpoint_service_id").(string)
 	principalARN := d.Get("principal_arn").(string)
 
-	output, err := findVPCEndpointServicePermission(ctx, conn, serviceID, principalARN)
+	permissionType := vpcEndpointServicePermissionType(d)
+
+	output, err := findVPCEndpointServicePermission(ctx, conn, serviceID, principalARN, permissionType)
 
 	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] EC2 VPC Endpoint Service Allowed Principal %s not found, removing from state", d.Id())
@@ -89,6 +104,7 @@ func resourceVPCEndpointServiceAllowedPrincipalRead(ctx context.Context, d *sche
 	}
 
 	d.SetId(aws.ToString(output.ServicePermissionId))
+	d.Set("permission_type", normalizeVPCEndpointServicePermissionType(output.PermissionType))
 
 	return diags
 }
@@ -100,7 +116,10 @@ func resourceVPCEndpointServiceAllowedPrincipalDelete(ctx context.Context, d *sc
 	serviceID := d.Get("vpc_endpoint_service_id").(string)
 	principalARN := d.Get("principal_arn").(string)
 
+	// Always send the permission type. Without it the API removes only the
+	// vpc-endpoint permission, and reports success even when there is none.
 	input := ec2.ModifyVpcEndpointServicePermissionsInput{
+		PermissionType:          vpcEndpointServicePermissionType(d),
 		RemoveAllowedPrincipals: []string{principalARN},
 		ServiceId:               aws.String(serviceID),
 	}
@@ -115,4 +134,18 @@ func resourceVPCEndpointServiceAllowedPrincipalDelete(ctx context.Context, d *sc
 	}
 
 	return diags
+}
+
+// vpcEndpointServicePermissionType returns the configured permission type.
+// State written by provider versions without the argument has none, which means vpc-endpoint.
+func vpcEndpointServicePermissionType(d *schema.ResourceData) awstypes.PermissionType {
+	return normalizeVPCEndpointServicePermissionType(awstypes.PermissionType(d.Get("permission_type").(string)))
+}
+
+func normalizeVPCEndpointServicePermissionType(v awstypes.PermissionType) awstypes.PermissionType {
+	if v == "" {
+		return awstypes.PermissionTypeVpcEndpoint
+	}
+
+	return v
 }

@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-14T09:26:40.000000Z
+custom:
+    Body: Fix `too many results` error when the same principal has both `vpc-endpoint` and `transit-gateway-attachment` permissions
+    Impact: resource/aws_vpc_endpoint_service_allowed_principal
+    PullRequest: ""
