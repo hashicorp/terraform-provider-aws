@@ -376,12 +376,14 @@ func resourceCostCategoryUpdate(ctx context.Context, d *schema.ResourceData, met
 			RuleVersion:     awstypes.CostCategoryRuleVersion(d.Get("rule_version").(string)),
 		}
 
-		if d.HasChange(names.AttrDefaultValue) {
-			input.DefaultValue = aws.String(d.Get(names.AttrDefaultValue).(string))
+		// UpdateCostCategoryDefinition replaces the whole definition, so send
+		// these whenever they are set, not only when they changed.
+		if v, ok := d.GetOk(names.AttrDefaultValue); ok {
+			input.DefaultValue = aws.String(v.(string))
 		}
 
-		if d.HasChange("split_charge_rule") {
-			input.SplitChargeRules = expandCostCategorySplitChargeRules(d.Get("split_charge_rule").(*schema.Set).List())
+		if v, ok := d.GetOk("split_charge_rule"); ok {
+			input.SplitChargeRules = expandCostCategorySplitChargeRules(v.(*schema.Set).List())
 		}
 
 		_, err := conn.UpdateCostCategoryDefinition(ctx, input)
