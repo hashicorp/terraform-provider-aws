@@ -437,8 +437,8 @@ github.com/aws/aws-sdk-go-v2/service/opensearchserverless v1.43.2 h1:RCoELIM2rEH
 github.com/aws/aws-sdk-go-v2/service/opensearchserverless v1.43.2/go.mod h1:T7DkL2mvsWegHkdDM7HGMTE5vOhBZDb27Hbkfeh5GPU=
 github.com/aws/aws-sdk-go-v2/service/organizations v1.66.2 h1:QEhe5EzNFp7AnaqDDVE1YTSUuUdT9cXv8zbtHNy5DPQ=
 github.com/aws/aws-sdk-go-v2/service/organizations v1.66.2/go.mod h1:kAJkXOIsjWXo8D1UI+J0HtB+VWSJxJfuQwX/xmxXDEg=
-github.com/aws/aws-sdk-go-v2/service/osis v1.32.1 h1:9HmM6cB9Tu+Cloy4P0gOICmE4c72NTJtX6o/by4Lizw=
-github.com/aws/aws-sdk-go-v2/service/osis v1.32.1/go.mod h1:8zOLPYzGl47DC8mlRV1iRpJk7pmNG/KrRyaWLXwxgtE=
+github.com/aws/aws-sdk-go-v2/service/osis v1.32.2 h1:IW3M+L3Mk/ZUsYznJnBWfXSIdLQRC46NWjWnIVXTmLE=
+github.com/aws/aws-sdk-go-v2/service/osis v1.32.2/go.mod h1:/nYnCFQXG3jFxVBE0ZG0kGV/p3EOKxd6WDHgk/SayXk=
 github.com/aws/aws-sdk-go-v2/service/outposts v1.76.1 h1:jWBwYa8DayHfoWxIWS5im/GwmU2YxOaScOOFmpC7KTE=
 github.com/aws/aws-sdk-go-v2/service/outposts v1.76.1/go.mod h1:SikdRe1mD6vC9F/U1ilj2urUor5kof9j1VlNPD6Y3kw=
 github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.41.1 h1:RQ9ONZkj8SOnN+fZp1n2xlJIH3r14uEEKarXj564nWM=
