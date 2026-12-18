@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -122,6 +123,95 @@ func TestFieldToMatchSingleQueryArgumentName(t *testing.T) {
 
 			if got, want := len(errs) > 0, testCase.wantErr; got != want {
 				t.Errorf("got error = %t (%v), want error = %t", got, errs, want)
+			}
+		})
+	}
+}
+
+func TestRequestBodyDefaultSizeInspectionLimit(t *testing.T) {
+	t.Parallel()
+
+	requestBody, ok := requestBodySchema().Elem.(*schema.Resource)
+	if !ok {
+		t.Fatal("request_body Elem is not a *schema.Resource")
+	}
+
+	testCases := map[string]struct {
+		resourceType string
+		limit        string
+		wantErr      bool
+	}{
+		"application_load_balancer KB_8": {
+			resourceType: "application_load_balancer",
+			limit:        "KB_8",
+		},
+		"application_load_balancer KB_64": {
+			resourceType: "application_load_balancer",
+			limit:        "KB_64",
+		},
+		"application_load_balancer invalid": {
+			resourceType: "application_load_balancer",
+			limit:        "KB_12",
+			wantErr:      true,
+		},
+		"api_gateway KB_8": {
+			resourceType: "api_gateway",
+			limit:        "KB_8",
+			wantErr:      true,
+		},
+		"api_gateway KB_16": {
+			resourceType: "api_gateway",
+			limit:        "KB_16",
+		},
+		"app_runner_service KB_8": {
+			resourceType: "app_runner_service",
+			limit:        "KB_8",
+			wantErr:      true,
+		},
+		"cloudfront KB_8": {
+			resourceType: "cloudfront",
+			limit:        "KB_8",
+			wantErr:      true,
+		},
+		"cloudfront KB_64": {
+			resourceType: "cloudfront",
+			limit:        "KB_64",
+		},
+		"cognito_user_pool KB_8": {
+			resourceType: "cognito_user_pool",
+			limit:        "KB_8",
+			wantErr:      true,
+		},
+		"verified_access_instance KB_8": {
+			resourceType: "verified_access_instance",
+			limit:        "KB_8",
+			wantErr:      true,
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			block, ok := requestBody.SchemaMap()[testCase.resourceType]
+			if !ok {
+				t.Fatalf("request_body has no %q block", testCase.resourceType)
+			}
+
+			elem, ok := block.Elem.(*schema.Resource)
+			if !ok {
+				t.Fatalf("%s Elem is not a *schema.Resource", testCase.resourceType)
+			}
+
+			validate := elem.SchemaMap()["default_size_inspection_limit"].ValidateDiagFunc
+			if validate == nil {
+				t.Fatalf("%s.default_size_inspection_limit has no ValidateDiagFunc", testCase.resourceType)
+			}
+
+			diags := validate(testCase.limit, cty.GetAttrPath("default_size_inspection_limit"))
+
+			if got, want := diags.HasError(), testCase.wantErr; got != want {
+				t.Errorf("got error = %t (%v), want error = %t", got, diags, want)
 			}
 		})
 	}

@@ -1176,7 +1176,7 @@ The `app_runner_service` block supports the following arguments:
 
 The `application_load_balancer` block supports the following arguments:
 
-* `default_size_inspection_limit` - (Required) Maximum size of the web request body component that an associated Application Load Balancer should send to AWS WAF for inspection. This applies to statements in the web ACL that inspect the body or JSON body. Valid values are `KB_8`, `KB_16`, `KB_32`, `KB_48` and `KB_64`. `KB_8` is accepted only in this block.
+* `default_size_inspection_limit` - (Required) Maximum size of the web request body component that an associated Application Load Balancer should send to AWS WAF for inspection. This applies to statements in the web ACL that inspect the body or JSON body. Valid values are `KB_8`, `KB_16`, `KB_32`, `KB_48` and `KB_64`. `KB_8` is valid only in this block. If this block is omitted, AWS WAF inspects up to 8 KB (8,192 bytes) of the body. AWS WAF charges additional fees for body sizes above this default.
 
 ### `cloudfront` Block
 
