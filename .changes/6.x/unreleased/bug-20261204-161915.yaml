@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-04T16:19:15.448691+05:30
+custom:
+    Body: Fix functions that use `filename` being created or updated one at a time
+    Impact: resource/aws_lambda_function
