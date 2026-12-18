@@ -13,6 +13,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/iam"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/iam/types"
+	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
@@ -20,6 +21,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
+	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/sdk"
@@ -716,12 +718,16 @@ func roleNameFilter(name string) bool {
 }
 
 func sweepVirtualMFADevice(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	if region := client.Region(ctx); region == endpoints.UsGovWest1RegionID || region == endpoints.UsGovEast1RegionID {
+		tflog.Info(ctx, "Skipping Region")
+		return nil, nil
+	}
+
 	conn := client.IAMClient(ctx)
 	var sweepResources []sweep.Sweepable
+	var input iam.ListVirtualMFADevicesInput
 
-	input := &iam.ListVirtualMFADevicesInput{}
-
-	pages := iam.NewListVirtualMFADevicesPaginator(conn, input)
+	pages := iam.NewListVirtualMFADevicesPaginator(conn, &input)
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 		if err != nil {
@@ -730,9 +736,9 @@ func sweepVirtualMFADevice(ctx context.Context, client *conns.AWSClient) ([]swee
 
 		for _, device := range page.VirtualMFADevices {
 			serialNum := aws.ToString(device.SerialNumber)
-
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey("serial_number"), serialNum)
 			if strings.Contains(serialNum, "root-account-mfa-device") {
-				log.Printf("[INFO] Skipping IAM Root Virtual MFA Device: %s", serialNum)
+				tflog.Info(ctx, "Skipping resource")
 				continue
 			}
 
