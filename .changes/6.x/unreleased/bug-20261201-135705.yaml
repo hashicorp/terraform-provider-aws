@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-01T13:57:05.109329-05:00
+custom:
+    Body: Fix `import_table.input_format_options.csv.header_list` not preserving the configured order so CSV columns could be imported under the wrong attribute names
+    Impact: resource/aws_dynamodb_table
