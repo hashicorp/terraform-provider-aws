@@ -587,8 +587,8 @@ github.com/aws/aws-sdk-go-v2/service/synthetics v1.55.2 h1:bmpv0f7O607a+CFt52OPk
 github.com/aws/aws-sdk-go-v2/service/synthetics v1.55.2/go.mod h1:j4cdFBO9x3MPOEOCQuNxOVT2vhsUqO45+T2xZCdW+8E=
 github.com/aws/aws-sdk-go-v2/service/taxsettings v1.32.2 h1:LSKcFUzqLjbJS1/BmwbripAsqNkbIeKtym/Xf6QwzS8=
 github.com/aws/aws-sdk-go-v2/service/taxsettings v1.32.2/go.mod h1:fDQp8LGvhNJPCSxeO+C0B1yYutjVO++cLVpJSmQfH5A=
-github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb v1.35.1 h1:Ngy4cOlulR20e56TuGVSaVnloSImH1EZ/ZHuXmwsedY=
-github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb v1.35.1/go.mod h1:1tYONA0HrmrSQjc4N6Nev0yrx++7J8p1S3FGmCRywqA=
+github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb v1.35.2 h1:2YkUPEJtJYDJqANoLS1WbyFmSQe92e4zzUwchc/bZQE=
+github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb v1.35.2/go.mod h1:9zDVUYDLqIp5mVu1eFYN28Q+/BRHlLW3P7myukZMQPU=
 github.com/aws/aws-sdk-go-v2/service/timestreamquery v1.48.1 h1:hi5cyRXOgjFGVn2nmUGnnwBOhEDNpit+kFI8A8Gm+wY=
 github.com/aws/aws-sdk-go-v2/service/timestreamquery v1.48.1/go.mod h1:IvDRKMMCn+inIZxYd5bYZoqdNzhBimBphDNiOB4nyTQ=
 github.com/aws/aws-sdk-go-v2/service/timestreamwrite v1.47.1 h1:ZQJoc/8u0e5Dl77zM39/Lc+84pKSZ+MznL3f8IiQ9eE=
