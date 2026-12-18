@@ -119,8 +119,8 @@ github.com/aws/aws-sdk-go-v2/service/budgets v1.56.2 h1:YsiAoIwiNBUehE4F1Ft2cUwn
 github.com/aws/aws-sdk-go-v2/service/budgets v1.56.2/go.mod h1:xjZtz+ebLu31hbWGs98SNrGZ4YkjIfaavyRnXIRBvpM=
 github.com/aws/aws-sdk-go-v2/service/chatbot v1.26.2 h1:lkou7L5KrCAuXeftFD0RKmx6x902h0wyf2NDSt1ogWE=
 github.com/aws/aws-sdk-go-v2/service/chatbot v1.26.2/go.mod h1:6PCF4Rl9vDXMHyqwFYUXMVXJFtzFKIiL9pbPLIu5d+A=
-github.com/aws/aws-sdk-go-v2/service/chime v1.52.1 h1:ImGxXdy45Buwzbaq6KyHXE7vzZlrYCt4CAsLFtgxNwM=
-github.com/aws/aws-sdk-go-v2/service/chime v1.52.1/go.mod h1:ye0qstegU2/2eRhDu2mASuXeGmfQWKD4X5+M+wmxyfg=
+github.com/aws/aws-sdk-go-v2/service/chime v1.52.2 h1:+zOk3WEHCWfKNpkizFTRJILqmR2DbO0xL7/BteH1E0o=
+github.com/aws/aws-sdk-go-v2/service/chime v1.52.2/go.mod h1:YLIYQe/CIQDpr+ECrWM8/Bj/hCzz+FVICG2Ik+cR9X4=
 github.com/aws/aws-sdk-go-v2/service/chimesdkmediapipelines v1.37.1 h1:4E98Qb4MlE4jSUmCakevdlRbPshHHTFvxAgkfeSEWSo=
 github.com/aws/aws-sdk-go-v2/service/chimesdkmediapipelines v1.37.1/go.mod h1:9gwYGSYjpZxqSVMeye4iI8Vr1m7fp7CkBZz6630J3FM=
 github.com/aws/aws-sdk-go-v2/service/chimesdkvoice v1.41.1 h1:HBVvAJWIEFEosYy9uu+MSU2lgKwCgZp3VdQr5wTaddk=
