@@ -199,8 +199,8 @@ github.com/aws/aws-sdk-go-v2/service/customerprofiles v1.79.2 h1:azZMr+YN0Hx/jvA
 github.com/aws/aws-sdk-go-v2/service/customerprofiles v1.79.2/go.mod h1:EsV0b47xsb2JQ/6KjDrNf+KgKQIBv3JE3zWfkg9xL/0=
 github.com/aws/aws-sdk-go-v2/service/databasemigrationservice v1.77.2 h1:uaJPwChgTns2IGW9F+ETciNTl/VRH/vC4HR1JqcW4eA=
 github.com/aws/aws-sdk-go-v2/service/databasemigrationservice v1.77.2/go.mod h1:nxAqtoW/4T/K9EwHoDAF6kIjcFP8WBj75My1AMxdjGs=
-github.com/aws/aws-sdk-go-v2/service/databrew v1.52.1 h1:AXfRUXdt9RQgWHqEpMn8sH68taoBm4Jks4cQHw6ElxI=
-github.com/aws/aws-sdk-go-v2/service/databrew v1.52.1/go.mod h1:pntNxTC0RA6dhrL4KEY4gPbUecLLB2/OkqsjOn21YTk=
+github.com/aws/aws-sdk-go-v2/service/databrew v1.52.2 h1:xrT1cpd168bgsUhJshQrM8bvLR/uWICcYQ/PQxlehqc=
+github.com/aws/aws-sdk-go-v2/service/databrew v1.52.2/go.mod h1:rvF5vZTNERkh6aoh4WVOgxx8q26H8GEcRSdiPjRy8Qw=
 github.com/aws/aws-sdk-go-v2/service/dataexchange v1.52.1 h1:c0WLePQGj0IqwX4rI1a7CO4KiWeibYLx9nup2n7rj+I=
 github.com/aws/aws-sdk-go-v2/service/dataexchange v1.52.1/go.mod h1:CDX5yYKyiytOCCqbOvA1Jp3IY5/YSNud5mxruukKQTs=
 github.com/aws/aws-sdk-go-v2/service/datapipeline v1.44.1 h1:n2CcPRAdT8pB9MERvUKTsYhtbL4gmOXbi7RJNXEhufs=
