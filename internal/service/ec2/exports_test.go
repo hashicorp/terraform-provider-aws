@@ -36,6 +36,8 @@ var (
 	ResourceHost                                          = resourceHost
 	ResourceIPAM                                          = resourceIPAM
 	ResourceIPAMOrganizationAdminAccount                  = resourceIPAMOrganizationAdminAccount
+	ResourceIPAMPolicy                                    = newIPAMPolicyResource
+	ResourceIPAMPolicyAllocationRules                     = newIPAMPolicyAllocationRulesResource
 	ResourceIPAMPool                                      = resourceIPAMPool
 	ResourceIPAMPoolCIDR                                  = resourceIPAMPoolCIDR
 	ResourceIPAMPoolCIDRAllocation                        = resourceIPAMPoolCIDRAllocation
@@ -178,6 +180,8 @@ var (
 	FindFlowLogByID                                             = findFlowLogByID
 	FindHostByID                                                = findHostByID
 	FindIPAMByID                                                = findIPAMByID
+	FindIPAMPolicyAllocationRulesByThreePartKey                 = findIPAMPolicyAllocationRulesByThreePartKey
+	FindIPAMPolicyByID                                          = findIPAMPolicyByID
 	FindIPAMPoolAllocationByTwoPartKey                          = findIPAMPoolAllocationByTwoPartKey
 	FindIPAMPoolAllocationForResource                           = findIPAMPoolAllocationForResource
 	FindIPAMPoolByID                                            = findIPAMPoolByID
@@ -320,6 +324,7 @@ var (
 	SecurityGroupRuleCreateID                                   = securityGroupRuleCreateID
 	SecurityGroupRuleHash                                       = securityGroupRuleHash
 	SecurityGroupRuleMigrateState                               = securityGroupRuleMigrateState
+	SelectIPAMPolicyAllocationRules                             = selectIPAMPolicyAllocationRules
 	SpotFleetRequestMigrateState                                = spotFleetRequestMigrateState
 	StopEBSVolumeAttachmentInstance                             = stopVolumeAttachmentInstance
 	StopInstance                                                = stopInstance
@@ -337,7 +342,8 @@ var (
 )
 
 type (
-	GroupIdentifier = groupIdentifier
-	IPProtocol      = ipProtocol
-	TunnelInfo      = tunnelInfo
+	GroupIdentifier                   = groupIdentifier
+	IPAMPolicyAllocationRulesImportID = ipamPolicyAllocationRulesImportID
+	IPProtocol                        = ipProtocol
+	TunnelInfo                        = tunnelInfo
 )
