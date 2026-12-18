@@ -87,7 +87,14 @@ func (r *gatewayWAFConfigurationResource) Create(ctx context.Context, request re
 		FailureMode: data.FailureMode.ValueEnum(),
 	}
 
-	if err := r.putWAFConfiguration(ctx, conn, gatewayID, wafConfiguration, r.CreateTimeout(ctx, data.Timeouts)); err != nil {
+	if err := r.putWAFConfiguration(ctx, conn, gatewayID, wafConfiguration); err != nil {
+		smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, gatewayID)
+		return
+	}
+
+	if err := waitGatewayUpdated(ctx, conn, gatewayID, r.CreateTimeout(ctx, data.Timeouts)); err != nil {
+		// Taint the resource.
+		response.State.SetAttribute(ctx, path.Root("gateway_identifier"), data.GatewayIdentifier)
 		smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, gatewayID)
 		return
 	}
@@ -161,7 +168,12 @@ func (r *gatewayWAFConfigurationResource) Update(ctx context.Context, request re
 			FailureMode: plan.FailureMode.ValueEnum(),
 		}
 
-		if err := r.putWAFConfiguration(ctx, conn, gatewayID, wafConfiguration, r.UpdateTimeout(ctx, plan.Timeouts)); err != nil {
+		if err := r.putWAFConfiguration(ctx, conn, gatewayID, wafConfiguration); err != nil {
+			smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, gatewayID)
+			return
+		}
+
+		if err := waitGatewayUpdated(ctx, conn, gatewayID, r.UpdateTimeout(ctx, plan.Timeouts)); err != nil {
 			smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, gatewayID)
 			return
 		}
@@ -195,7 +207,7 @@ func (r *gatewayWAFConfigurationResource) Delete(ctx context.Context, request re
 	// gateway. During destroy the aws_wafv2_web_acl_association is often torn down at the
 	// same time; once it is gone the gateway no longer has WAF behavior, so a failure to
 	// clear is benign (the configuration is effectively already removed).
-	err := r.putWAFConfiguration(ctx, conn, gatewayID, nil, r.DeleteTimeout(ctx, data.Timeouts))
+	err := r.putWAFConfiguration(ctx, conn, gatewayID, nil)
 	if errs.IsA[*awstypes.ResourceNotFoundException](err) {
 		return
 	}
@@ -203,6 +215,11 @@ func (r *gatewayWAFConfigurationResource) Delete(ctx context.Context, request re
 		return
 	}
 	if err != nil {
+		smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, gatewayID)
+		return
+	}
+
+	if err := waitGatewayUpdated(ctx, conn, gatewayID, r.DeleteTimeout(ctx, data.Timeouts)); err != nil {
 		smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, gatewayID)
 		return
 	}
@@ -214,25 +231,19 @@ func (r *gatewayWAFConfigurationResource) ImportState(ctx context.Context, reque
 
 // putWAFConfiguration performs a read-modify-write against the gateway: it reads the
 // current gateway, preserves all of its fields, sets the WAF configuration (nil clears
-// it), calls UpdateGateway, and waits for the gateway to become ready. UpdateGateway is a
-// full replacement, so every field must be carried over to avoid clobbering attributes
-// managed by the aws_bedrockagentcore_gateway resource.
-func (r *gatewayWAFConfigurationResource) putWAFConfiguration(ctx context.Context, conn *bedrockagentcorecontrol.Client, gatewayID string, wafConfiguration *awstypes.WafConfiguration, timeout time.Duration) error {
+// it) and calls UpdateGateway. UpdateGateway is a full replacement, so every field must be
+// carried over to avoid clobbering attributes managed by the aws_bedrockagentcore_gateway
+// resource or set outside Terraform. Callers wait for the gateway to become ready.
+func (r *gatewayWAFConfigurationResource) putWAFConfiguration(ctx context.Context, conn *bedrockagentcorecontrol.Client, gatewayID string, wafConfiguration *awstypes.WafConfiguration) error {
 	gateway, err := findGatewayByID(ctx, conn, gatewayID)
 	if err != nil {
 		return err
 	}
 
 	input := expandUpdateGatewayFromGateway(gatewayID, gateway, wafConfiguration)
-	if _, err := conn.UpdateGateway(ctx, input); err != nil {
-		return err
-	}
+	_, err = conn.UpdateGateway(ctx, input)
 
-	if err := waitGatewayUpdated(ctx, conn, gatewayID, timeout); err != nil {
-		return err
-	}
-
-	return nil
+	return err
 }
 
 func expandUpdateGatewayFromGateway(gatewayID string, gateway *bedrockagentcorecontrol.GetGatewayOutput, wafConfiguration *awstypes.WafConfiguration) *bedrockagentcorecontrol.UpdateGatewayInput {
