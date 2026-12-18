@@ -97,7 +97,6 @@ func (r *resourceGatewayResource) Schema(ctx context.Context, request resource.S
 				Optional:   true,
 				Computed:   true,
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.RequiresReplace(),
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
@@ -240,7 +239,10 @@ func (r *resourceGatewayResource) Update(ctx context.Context, request resource.U
 
 	conn := r.Meta().VPCLatticeClient(ctx)
 
-	// Only security group IDs can be updated.
+	// Only security group IDs and resource configuration DNS resolution can be updated.
+	// UpdateResourceGateway accepts only one of them per request.
+	var inputs []vpclattice.UpdateResourceGatewayInput
+
 	if !new.SecurityGroupIDs.Equal(old.SecurityGroupIDs) {
 		input := vpclattice.UpdateResourceGatewayInput{}
 		response.Diagnostics.Append(fwflex.Expand(ctx, new, &input)...)
@@ -249,8 +251,21 @@ func (r *resourceGatewayResource) Update(ctx context.Context, request resource.U
 		}
 
 		// Additional fields.
+		input.ResourceConfigDnsResolution = ""
 		input.ResourceGatewayIdentifier = fwflex.StringFromFramework(ctx, new.ID)
 
+		inputs = append(inputs, input)
+	}
+
+	if !new.ResourceConfigDNSResolution.Equal(old.ResourceConfigDNSResolution) {
+		inputs = append(inputs, vpclattice.UpdateResourceGatewayInput{
+			ResourceConfigDnsResolution: new.ResourceConfigDNSResolution.ValueEnum(),
+			ResourceGatewayIdentifier:   fwflex.StringFromFramework(ctx, new.ID),
+		})
+	}
+
+	new.Status = old.Status
+	for _, input := range inputs {
 		_, err := conn.UpdateResourceGateway(ctx, &input)
 
 		if err != nil {
@@ -268,8 +283,6 @@ func (r *resourceGatewayResource) Update(ctx context.Context, request resource.U
 		}
 
 		new.Status = fwtypes.StringEnumValue(outputGRG.Status)
-	} else {
-		new.Status = old.Status
 	}
 
 	response.Diagnostics.Append(response.State.Set(ctx, &new)...)
