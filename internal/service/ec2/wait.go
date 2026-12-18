@@ -977,6 +977,46 @@ func waitIPAMDeleted(ctx context.Context, conn *ec2.Client, id string, timeout t
 	return nil, err
 }
 
+func waitIPAMPolicyCreated(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.IpamPolicy, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.IpamPolicyStateCreateInProgress),
+		Target:  enum.Slice(awstypes.IpamPolicyStateCreateComplete),
+		Refresh: statusIPAMPolicy(conn, id),
+		Timeout: timeout,
+		Delay:   5 * time.Second,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.IpamPolicy); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateMessage)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitIPAMPolicyDeleted(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.IpamPolicy, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.IpamPolicyStateCreateComplete, awstypes.IpamPolicyStateModifyComplete, awstypes.IpamPolicyStateDeleteInProgress),
+		Target:  []string{},
+		Refresh: statusIPAMPolicy(conn, id),
+		Timeout: timeout,
+		Delay:   5 * time.Second,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.IpamPolicy); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateMessage)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
 func waitIPAMPoolCIDRCreated(ctx context.Context, conn *ec2.Client, poolCIDRID, poolID, cidrBlock string, timeout time.Duration) (*awstypes.IpamPoolCidr, error) {
 	stateConf := &retry.StateChangeConf{
 		Pending:        enum.Slice(awstypes.IpamPoolCidrStatePendingProvision),
