@@ -7481,6 +7481,10 @@ func findRouteServerPropagations(ctx context.Context, conn *ec2.Client, input *e
 		}
 	}
 
+	if err != nil {
+		return nil, err
+	}
+
 	if output == nil {
 		return nil, tfresource.NewEmptyResultError()
 	}
