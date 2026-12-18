@@ -491,8 +491,8 @@ github.com/aws/aws-sdk-go-v2/service/resourcegroups v1.44.2 h1:pfKhlCn4lL4XXwM9y
 github.com/aws/aws-sdk-go-v2/service/resourcegroups v1.44.2/go.mod h1:yN+qfApdBkYO+nN5iLbTyjQT1TzpL+yWkJP3MUoYSxA=
 github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.44.2 h1:7HJLydmnWs3aDVP4tf4IGE0pc+lPnU0viYJDuxRqc6U=
 github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.44.2/go.mod h1:Z8gQLJ/szZZooundCJ1KswWNuzeqLMyj7ZdKyJzHwy8=
-github.com/aws/aws-sdk-go-v2/service/rolesanywhere v1.37.1 h1:H11lz/Onv0x8L+YmR3qFPj8jzWars//XL56wiM2KDpc=
-github.com/aws/aws-sdk-go-v2/service/rolesanywhere v1.37.1/go.mod h1:hG2J9JolNQnMmu6+7ezA9/TOPUjkWj6jDFWG1KeFdQQ=
+github.com/aws/aws-sdk-go-v2/service/rolesanywhere v1.37.2 h1:MFhf6Usm8JepsdKPJGUBedb0tz44frthA+Jja9TrI+I=
+github.com/aws/aws-sdk-go-v2/service/rolesanywhere v1.37.2/go.mod h1:KcXJVmeziB4we7wNz0LDLAQpMSYSyCSfYQ0ttKPgfjQ=
 github.com/aws/aws-sdk-go-v2/service/route53 v1.75.1 h1:3lFmp1qxV9DGkGQ3WNs1L9syPGvHuquYXP1Azx5bKlg=
 github.com/aws/aws-sdk-go-v2/service/route53 v1.75.1/go.mod h1:MJZXCmBdoeklvCpqPH2EGTq36yW/wqgnOoQYEoilkso=
 github.com/aws/aws-sdk-go-v2/service/route53domains v1.49.1 h1:S2eao+9VQQ/YIFrG1nWQ9Cep3e9YEn0RHOM7tuEvjnU=
