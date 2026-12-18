@@ -1,0 +1,7 @@
+kind: bug
+time: 2026-12-18T23:30:00.000000+09:00
+custom:
+  Body: Fix refresh waiting for the full invitation propagation timeout (2 minutes) when the accepted invitation is no longer returned by the RAM API
+  Impact: |-
+    resource/aws_ram_resource_share_accepter
+  PullRequest: "51946"
