@@ -24,7 +24,7 @@ func RegisterSweepers() {
 }
 
 func sweepFunctions(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
-	if region := client.Region(ctx); region == endpoints.UsWest1RegionID || region == endpoints.UsGovEast1RegionID {
+	if region := client.Region(ctx); region == endpoints.UsGovWest1RegionID || region == endpoints.UsGovEast1RegionID {
 		tflog.Info(ctx, "Unsupported Region")
 		return nil, nil
 	}
@@ -47,7 +47,7 @@ func sweepFunctions(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweep
 }
 
 func sweepFunctionEndpoints(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
-	if region := client.Region(ctx); region == endpoints.UsWest1RegionID || region == endpoints.UsGovEast1RegionID {
+	if region := client.Region(ctx); region == endpoints.UsGovWest1RegionID || region == endpoints.UsGovEast1RegionID {
 		tflog.Info(ctx, "Unsupported Region")
 		return nil, nil
 	}
@@ -81,7 +81,7 @@ func sweepFunctionEndpoints(ctx context.Context, client *conns.AWSClient) ([]swe
 }
 
 func sweepFunctionRevisions(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
-	if region := client.Region(ctx); region == endpoints.UsWest1RegionID || region == endpoints.UsGovEast1RegionID {
+	if region := client.Region(ctx); region == endpoints.UsGovWest1RegionID || region == endpoints.UsGovEast1RegionID {
 		tflog.Info(ctx, "Unsupported Region")
 		return nil, nil
 	}
