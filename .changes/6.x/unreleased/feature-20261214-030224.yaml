@@ -1,0 +1,5 @@
+kind: feature
+time: 2026-12-14T03:02:24.282459714Z
+custom:
+    Name: aws_s3_bucket_default_storage_class
+    NewType: New Resource
