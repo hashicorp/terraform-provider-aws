@@ -106,7 +106,7 @@ func (l *listResourceDefaultSecurityGroup) List(ctx context.Context, request lis
 			rd := l.ResourceData()
 			rd.SetId(groupID)
 
-			result.Diagnostics.Append(translateDiags(resourceSecurityGroupFlatten(ctx, awsClient, rd, &item))...)
+			result.Diagnostics.Append(translateDiags(resourceSecurityGroupFlatten(ctx, awsClient, rd, item))...)
 			if result.Diagnostics.HasError() {
 				tflog.Error(ctx, "Reading resource", map[string]any{
 					"diags": result.Diagnostics,

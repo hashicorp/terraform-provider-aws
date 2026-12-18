@@ -79,7 +79,8 @@ func dataSourceSecurityGroupsRead(ctx context.Context, d *schema.ResourceData, m
 
 	var arns, securityGroupIDs, vpcIDs []string
 
-	for _, v := range output {
+	for i := range output {
+		v := output[i]
 		ownerID, sgID := aws.ToString(v.OwnerId), aws.ToString(v.GroupId)
 		arns = append(arns, securityGroupARN(ctx, c, ownerID, sgID))
 		securityGroupIDs = append(securityGroupIDs, sgID)

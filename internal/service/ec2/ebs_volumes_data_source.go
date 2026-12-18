@@ -68,8 +68,8 @@ func dataSourceEBSVolumesRead(ctx context.Context, d *schema.ResourceData, meta 
 
 	var volumeIDs []string
 
-	for _, v := range output {
-		volumeIDs = append(volumeIDs, aws.ToString(v.VolumeId))
+	for i := range output {
+		volumeIDs = append(volumeIDs, aws.ToString(output[i].VolumeId))
 	}
 
 	d.SetId(meta.(*conns.AWSClient).Region(ctx))

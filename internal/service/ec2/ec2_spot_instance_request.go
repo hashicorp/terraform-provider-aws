@@ -367,7 +367,8 @@ func readInstance(ctx context.Context, d *schema.ResourceData, meta any) diag.Di
 
 	var ipv6Addresses []string
 	if len(instance.NetworkInterfaces) > 0 {
-		for _, ni := range instance.NetworkInterfaces {
+		for i := range instance.NetworkInterfaces {
+			ni := &instance.NetworkInterfaces[i]
 			if aws.ToInt32(ni.Attachment.DeviceIndex) == 0 {
 				d.Set(names.AttrSubnetID, ni.SubnetId)
 				d.Set("primary_network_interface_id", ni.NetworkInterfaceId)

@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -109,7 +110,7 @@ func (l *vpcEndpointListResource) List(ctx context.Context, request list.ListReq
 			rd.SetId(id)
 
 			if request.IncludeResource {
-				if err := resourceVPCEndpointFlatten(ctx, l.Meta(), &item, rd); err != nil {
+				if err := resourceVPCEndpointFlatten(ctx, l.Meta(), item, rd); err != nil {
 					tflog.Error(ctx, "Reading EC2 VPC Endpoint", map[string]any{
 						"error": err.Error(),
 					})
@@ -136,20 +137,22 @@ func (l *vpcEndpointListResource) List(ctx context.Context, request list.ListReq
 	}
 }
 
-func listVPCEndpoints(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVpcEndpointsInput) iter.Seq2[awstypes.VpcEndpoint, error] {
-	return func(yield func(awstypes.VpcEndpoint, error) bool) {
+func listVPCEndpoints(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVpcEndpointsInput) iter.Seq2[*awstypes.VpcEndpoint, error] {
+	return tfiter.ConcatValuePointersWithError(listVPCEndpointPages(ctx, conn, input))
+}
+
+func listVPCEndpointPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVpcEndpointsInput) iter.Seq2[[]awstypes.VpcEndpoint, error] {
+	return func(yield func([]awstypes.VpcEndpoint, error) bool) {
 		pages := ec2.NewDescribeVpcEndpointsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.VpcEndpoint{}, fmt.Errorf("listing VPC Endpoint resources: %w", err))
+				yield(nil, fmt.Errorf("listing VPC Endpoint resources: %w", err))
 				return
 			}
 
-			for _, item := range page.VpcEndpoints {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.VpcEndpoints, nil) {
+				return
 			}
 		}
 	}

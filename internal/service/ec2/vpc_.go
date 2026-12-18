@@ -876,8 +876,8 @@ func detectAndDeleteGuardDutySecurityGroups(ctx context.Context, conn *ec2.Clien
 		"count": len(sgs),
 	})
 
-	for _, sg := range sgs {
-		groupID := aws.ToString(sg.GroupId)
+	for i := range sgs {
+		groupID := aws.ToString(sgs[i].GroupId)
 		ctx := tflog.SetField(ctx, "group_id", groupID)
 
 		tflog.Debug(ctx, "Deleting GuardDuty security group")
@@ -919,8 +919,8 @@ func detectAndDeleteGuardDutyVPCEndpoints(ctx context.Context, conn *ec2.Client,
 		"count": len(endpoints),
 	})
 
-	for _, endpoint := range endpoints {
-		endpointID := aws.ToString(endpoint.VpcEndpointId)
+	for i := range endpoints {
+		endpointID := aws.ToString(endpoints[i].VpcEndpointId)
 		ctx := tflog.SetField(ctx, "endpoint_id", endpointID)
 
 		tflog.Debug(ctx, "Deleting GuardDuty VPC endpoint")
@@ -958,7 +958,7 @@ func guardDutySecurityGroupNameForVPC(vpcID string) string {
 	return guardDutySecurityGroupPrefix + vpcID
 }
 
-func findGuardDutySecurityGroupsForVPC(ctx context.Context, conn *ec2.Client, vpcID string) ([]awstypes.SecurityGroup, error) {
+func findGuardDutySecurityGroupsForVPC(ctx context.Context, conn *ec2.Client, vpcID string) ([]*awstypes.SecurityGroup, error) {
 	groupName := guardDutySecurityGroupNameForVPC(vpcID)
 	return findSecurityGroups(ctx, conn, &ec2.DescribeSecurityGroupsInput{
 		Filters: newAttributeFilterList(map[string]string{

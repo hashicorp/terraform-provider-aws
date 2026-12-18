@@ -85,8 +85,8 @@ func dataSourceEBSSnapshotIDsRead(ctx context.Context, d *schema.ResourceData, m
 
 	var snapshotIDs []string
 
-	for _, v := range snapshots {
-		snapshotIDs = append(snapshotIDs, aws.ToString(v.SnapshotId))
+	for i := range snapshots {
+		snapshotIDs = append(snapshotIDs, aws.ToString(snapshots[i].SnapshotId))
 	}
 
 	d.SetId(meta.(*conns.AWSClient).Region(ctx))
@@ -95,8 +95,8 @@ func dataSourceEBSSnapshotIDsRead(ctx context.Context, d *schema.ResourceData, m
 	return diags
 }
 
-func sortSnapshotsDescending(snapshots []awstypes.Snapshot) {
-	slices.SortFunc(snapshots, func(a, b awstypes.Snapshot) int {
+func sortSnapshotsDescending(snapshots []*awstypes.Snapshot) {
+	slices.SortFunc(snapshots, func(a, b *awstypes.Snapshot) int {
 		return aws.ToTime(b.StartTime).Compare(aws.ToTime(a.StartTime))
 	})
 }

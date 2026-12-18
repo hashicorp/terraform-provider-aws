@@ -100,12 +100,13 @@ func dataSourceAMIIDsRead(ctx context.Context, d *schema.ResourceData, meta any)
 		return sdkdiag.AppendErrorf(diags, "reading EC2 AMIs: %s", err)
 	}
 
-	var filteredImages []awstypes.Image
+	var filteredImages []*awstypes.Image
 	imageIDs := make([]string, 0)
 
 	if v, ok := d.GetOk("name_regex"); ok {
 		r := regexache.MustCompile(v.(string))
-		for _, image := range images {
+		for i := range images {
+			image := images[i]
 			name := aws.ToString(image.Name)
 
 			// Check for a very rare case where the response would include no
@@ -120,10 +121,10 @@ func dataSourceAMIIDsRead(ctx context.Context, d *schema.ResourceData, meta any)
 			}
 		}
 	} else {
-		filteredImages = images[:]
+		filteredImages = images
 	}
 
-	slices.SortFunc(filteredImages, func(a, b awstypes.Image) int {
+	slices.SortFunc(filteredImages, func(a, b *awstypes.Image) int {
 		atime, _ := time.Parse(time.RFC3339, aws.ToString(a.CreationDate))
 		btime, _ := time.Parse(time.RFC3339, aws.ToString(b.CreationDate))
 		compare := atime.Compare(btime)
