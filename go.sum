@@ -529,8 +529,8 @@ github.com/aws/aws-sdk-go-v2/service/schemas v1.45.2 h1:bizI7bPyZQ8zTwVa4L1JiJ2E
 github.com/aws/aws-sdk-go-v2/service/schemas v1.45.2/go.mod h1:AbrbtFZHKpf7DAVlv8s1VQcXX61jH2j+N6SKPldojso=
 github.com/aws/aws-sdk-go-v2/service/secretsmanager v1.53.2 h1:b9yy427O1t0Ah2UVLET7ZkOtkeurZueLyfyFhDSRs6g=
 github.com/aws/aws-sdk-go-v2/service/secretsmanager v1.53.2/go.mod h1:Jnpza2GjHMwaKvT3oeMZSIBaLTCdmcaecuZP6qNivQo=
-github.com/aws/aws-sdk-go-v2/service/securityhub v1.91.0 h1:O4Z6ao3WrV6VKtWELnRPN4ztoIdhh6sVdIYGeUCrXuo=
-github.com/aws/aws-sdk-go-v2/service/securityhub v1.91.0/go.mod h1:cGuExzi2IgpvCjr/alGiHmfXPTlQVUVQ3e0IBbRtmDc=
+github.com/aws/aws-sdk-go-v2/service/securityhub v1.91.1 h1:r8gXYqL/caDMPTW2K2iGkfU1VsmHVpsJl/IFuV7s01Q=
+github.com/aws/aws-sdk-go-v2/service/securityhub v1.91.1/go.mod h1:CjDcDOMmCB4Ee9CsS7I3KM/dtg0q8EkgSid+pjwfRmQ=
 github.com/aws/aws-sdk-go-v2/service/securityir v1.22.1 h1:eKWmJSgG6aSfq7RyHQWsYwOhEDTWZ9jG7CrWte0UkJ8=
 github.com/aws/aws-sdk-go-v2/service/securityir v1.22.1/go.mod h1:T8r5ulAxKUjIMrvm2mJWsmcPebec+Vaisa6ghKS2F5Y=
 github.com/aws/aws-sdk-go-v2/service/securitylake v1.36.1 h1:Zr26lKP7R3Fjoryis9uOXZV0bmit9F1hFtRMejp0iSk=
