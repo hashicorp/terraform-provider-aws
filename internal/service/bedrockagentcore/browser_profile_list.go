@@ -15,9 +15,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
-	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -52,7 +52,7 @@ func (l *browserProfileListResource) List(ctx context.Context, request list.List
 
 			var data browserProfileResourceModel
 			l.SetResult(ctx, l.Meta(), request.IncludeResource, &data, &result, func() {
-				smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, &item, &data))
+				smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, item, &data))
 				if result.Diagnostics.HasError() {
 					return
 				}
@@ -67,20 +67,22 @@ func (l *browserProfileListResource) List(ctx context.Context, request list.List
 	}
 }
 
-func listBrowserProfiles(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListBrowserProfilesInput) iter.Seq2[awstypes.BrowserProfileSummary, error] {
-	return func(yield func(awstypes.BrowserProfileSummary, error) bool) {
+func listBrowserProfiles(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListBrowserProfilesInput) iter.Seq2[*awstypes.BrowserProfileSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listBrowserProfilePages(ctx, conn, input))
+}
+
+func listBrowserProfilePages(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListBrowserProfilesInput) iter.Seq2[[]awstypes.BrowserProfileSummary, error] {
+	return func(yield func([]awstypes.BrowserProfileSummary, error) bool) {
 		pages := bedrockagentcorecontrol.NewListBrowserProfilesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(inttypes.Zero[awstypes.BrowserProfileSummary](), fmt.Errorf("listing Bedrock AgentCore Browser Profiles: %w", err))
+				yield(nil, fmt.Errorf("listing Bedrock AgentCore Browser Profiles: %w", err))
 				return
 			}
 
-			for _, item := range page.ProfileSummaries {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.ProfileSummaries, nil) {
+				return
 			}
 		}
 	}

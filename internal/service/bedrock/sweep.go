@@ -29,22 +29,17 @@ func sweepEvaluationJobs(ctx context.Context, client *conns.AWSClient) ([]sweep.
 	conn := client.BedrockClient(ctx)
 	sweepResources := make([]sweep.Sweepable, 0)
 
-	pages := bedrock.NewListEvaluationJobsPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listEvaluationJobs(ctx, conn, input) {
 		if err != nil {
 			return nil, err
 		}
 
-		for _, v := range page.JobSummaries {
-			// StopEvaluationJob only supports jobs that are In-Progress.
-			// All other status values are terminal states.
-			if v.Status == awstypes.EvaluationJobStatusInProgress {
-				sweepResources = append(sweepResources, framework.NewSweepResource(newEvaluationJobResource, client,
-					framework.NewAttribute("job_arn", aws.ToString(v.JobArn))),
-				)
-			}
+		// StopEvaluationJob only supports jobs that are In-Progress.
+		// All other status values are terminal states.
+		if v.Status == awstypes.EvaluationJobStatusInProgress {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newEvaluationJobResource, client,
+				framework.NewAttribute("job_arn", aws.ToString(v.JobArn))),
+			)
 		}
 	}
 
@@ -56,22 +51,17 @@ func sweepModelInvocationJobs(ctx context.Context, client *conns.AWSClient) ([]s
 	conn := client.BedrockClient(ctx)
 	sweepResources := make([]sweep.Sweepable, 0)
 
-	pages := bedrock.NewListModelInvocationJobsPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listModelInvocationJobs(ctx, conn, input) {
 		if err != nil {
 			return nil, err
 		}
 
-		for _, v := range page.InvocationJobSummaries {
-			// StopModelInvocationJob only supports jobs that are In-Progress.
-			// All other status values are terminal states.
-			if v.Status == awstypes.ModelInvocationJobStatusInProgress {
-				sweepResources = append(sweepResources, framework.NewSweepResource(newEvaluationJobResource, client,
-					framework.NewAttribute("job_arn", aws.ToString(v.JobArn))),
-				)
-			}
+		// StopModelInvocationJob only supports jobs that are In-Progress.
+		// All other status values are terminal states.
+		if v.Status == awstypes.ModelInvocationJobStatusInProgress {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newEvaluationJobResource, client,
+				framework.NewAttribute("job_arn", aws.ToString(v.JobArn))),
+			)
 		}
 	}
 

@@ -775,8 +775,10 @@ func resourceJobDefinitionCreate(ctx context.Context, d *schema.ResourceData, me
 				return sdkdiag.AppendFromErr(diags, err)
 			}
 
-			for _, taskProps := range props.TaskProperties {
-				for _, container := range taskProps.Containers {
+			for i := range props.TaskProperties {
+				taskProps := &props.TaskProperties[i]
+				for j := range taskProps.Containers {
+					container := &taskProps.Containers[j]
 					diags = append(diags, removeEmptyEnvironmentVariables(container.Environment, cty.GetAttrPath("ecs_properties"))...)
 				}
 			}
@@ -900,8 +902,10 @@ func resourceJobDefinitionUpdate(ctx context.Context, d *schema.ResourceData, me
 					return sdkdiag.AppendFromErr(diags, err)
 				}
 
-				for _, taskProps := range props.TaskProperties {
-					for _, container := range taskProps.Containers {
+				for i := range props.TaskProperties {
+					taskProps := &props.TaskProperties[i]
+					for j := range taskProps.Containers {
+						container := &taskProps.Containers[j]
 						diags = append(diags, removeEmptyEnvironmentVariables(container.Environment, cty.GetAttrPath("ecs_properties"))...)
 					}
 				}
@@ -1594,7 +1598,8 @@ func flattenImagePullSecrets(apiObjects []awstypes.ImagePullSecret) []any {
 func flattenEKSContainers(apiObjects []awstypes.EksContainer) []any {
 	var tfList []any
 
-	for _, apiObject := range apiObjects {
+	for i := range apiObjects {
+		apiObject := &apiObjects[i]
 		tfMap := map[string]any{}
 
 		if v := apiObject.Args; v != nil {

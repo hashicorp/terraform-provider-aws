@@ -16,10 +16,10 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
-	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -88,20 +88,22 @@ func (l *onlineEvaluationConfigListResource) List(ctx context.Context, request l
 	}
 }
 
-func listOnlineEvaluationConfigs(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListOnlineEvaluationConfigsInput) iter.Seq2[awstypes.OnlineEvaluationConfigSummary, error] {
-	return func(yield func(awstypes.OnlineEvaluationConfigSummary, error) bool) {
+func listOnlineEvaluationConfigs(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListOnlineEvaluationConfigsInput) iter.Seq2[*awstypes.OnlineEvaluationConfigSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listOnlineEvaluationConfigPages(ctx, conn, input))
+}
+
+func listOnlineEvaluationConfigPages(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListOnlineEvaluationConfigsInput) iter.Seq2[[]awstypes.OnlineEvaluationConfigSummary, error] {
+	return func(yield func([]awstypes.OnlineEvaluationConfigSummary, error) bool) {
 		pages := bedrockagentcorecontrol.NewListOnlineEvaluationConfigsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(inttypes.Zero[awstypes.OnlineEvaluationConfigSummary](), fmt.Errorf("listing Bedrock AgentCore Online Evaluation Config resources: %w", err))
+				yield(nil, fmt.Errorf("listing Bedrock AgentCore Online Evaluation Config resources: %w", err))
 				return
 			}
 
-			for _, item := range page.OnlineEvaluationConfigs {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.OnlineEvaluationConfigs, nil) {
+				return
 			}
 		}
 	}

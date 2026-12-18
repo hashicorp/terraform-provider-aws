@@ -16,10 +16,10 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
-	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -86,20 +86,22 @@ func (l *policyEngineListResource) List(ctx context.Context, request list.ListRe
 	}
 }
 
-func listPolicyEngines(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListPolicyEnginesInput) iter.Seq2[awstypes.PolicyEngine, error] {
-	return func(yield func(awstypes.PolicyEngine, error) bool) {
+func listPolicyEngines(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListPolicyEnginesInput) iter.Seq2[*awstypes.PolicyEngine, error] {
+	return tfiter.ConcatValuePointersWithError(listPolicyEnginePages(ctx, conn, input))
+}
+
+func listPolicyEnginePages(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListPolicyEnginesInput) iter.Seq2[[]awstypes.PolicyEngine, error] {
+	return func(yield func([]awstypes.PolicyEngine, error) bool) {
 		pages := bedrockagentcorecontrol.NewListPolicyEnginesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(inttypes.Zero[awstypes.PolicyEngine](), fmt.Errorf("listing Bedrock AgentCore Policy Engines: %w", err))
+				yield(nil, fmt.Errorf("listing Bedrock AgentCore Policy Engines: %w", err))
 				return
 			}
 
-			for _, item := range page.PolicyEngines {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.PolicyEngines, nil) {
+				return
 			}
 		}
 	}
