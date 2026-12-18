@@ -150,7 +150,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/identitystore v1.52.2
 	github.com/aws/aws-sdk-go-v2/service/imagebuilder v1.72.2
 	github.com/aws/aws-sdk-go-v2/service/inspector v1.41.2
-	github.com/aws/aws-sdk-go-v2/service/inspector2 v1.68.1
+	github.com/aws/aws-sdk-go-v2/service/inspector2 v1.68.2
 	github.com/aws/aws-sdk-go-v2/service/interconnect v1.12.1
 	github.com/aws/aws-sdk-go-v2/service/internetmonitor v1.37.1
 	github.com/aws/aws-sdk-go-v2/service/invoicing v1.28.1
