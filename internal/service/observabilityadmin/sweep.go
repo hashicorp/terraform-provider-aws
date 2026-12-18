@@ -18,7 +18,11 @@ import (
 func RegisterSweepers() {
 	awsv2.Register("aws_observabilityadmin_dataset_integration", sweepDatasetIntegrations)
 	awsv2.Register("aws_observabilityadmin_s3_table_integration", sweepS3TableIntegrations)
-	awsv2.Register("aws_observabilityadmin_telemetry_enrichment", sweepTelemetryEnrichment, "aws_observabilityadmin_telemetry_rule")
+	awsv2.Register("aws_observabilityadmin_telemetry_enrichment", sweepTelemetryEnrichment,
+		"aws_observabilityadmin_telemetry_rule",
+		"aws_observabilityadmin_dataset_integration",
+		"aws_observabilityadmin_s3_table_integration",
+	)
 	awsv2.Register("aws_observabilityadmin_telemetry_evaluation", sweepTelemetryEvaluation)
 	awsv2.Register("aws_observabilityadmin_telemetry_pipeline", sweepTelemetryPipelines)
 	awsv2.Register("aws_observabilityadmin_telemetry_rule", sweepTelemetryRules)

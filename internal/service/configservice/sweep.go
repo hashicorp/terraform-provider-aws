@@ -5,84 +5,39 @@ package configservice
 
 import (
 	"context"
-	"fmt"
-	"log"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/configservice"
-	multierror "github.com/hashicorp/go-multierror"
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
+	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/sdk"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
+	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 func RegisterSweepers() {
-	resource.AddTestSweepers("aws_config_aggregate_authorization", &resource.Sweeper{
-		Name: "aws_config_aggregate_authorization",
-		F:    sweepAggregateAuthorizations,
-	})
-
-	resource.AddTestSweepers("aws_config_config_rule", &resource.Sweeper{
-		Name: "aws_config_config_rule",
-		F:    sweepConfigRules,
-		Dependencies: []string{
-			"aws_config_remediation_configuration",
-		},
-	})
-
-	resource.AddTestSweepers("aws_config_configuration_aggregator", &resource.Sweeper{
-		Name: "aws_config_configuration_aggregator",
-		F:    sweepConfigurationAggregators,
-	})
-
-	resource.AddTestSweepers("aws_config_configuration_recorder", &resource.Sweeper{
-		Name: "aws_config_configuration_recorder",
-		F:    sweepConfigurationRecorder,
-	})
-
-	resource.AddTestSweepers("aws_config_conformance_pack", &resource.Sweeper{
-		Name: "aws_config_conformance_pack",
-		F:    sweepConformancePacks,
-	})
-
-	resource.AddTestSweepers("aws_config_delivery_channel", &resource.Sweeper{
-		Name: "aws_config_delivery_channel",
-		F:    sweepDeliveryChannels,
-		Dependencies: []string{
-			"aws_config_configuration_recorder",
-		},
-	})
-
-	resource.AddTestSweepers("aws_config_remediation_configuration", &resource.Sweeper{
-		Name: "aws_config_remediation_configuration",
-		F:    sweepRemediationConfigurations,
-	})
+	awsv2.Register("aws_config_aggregate_authorization", sweepAggregateAuthorizations)
+	awsv2.Register("aws_config_config_rule", sweepConfigRules, "aws_config_remediation_configuration")
+	awsv2.Register("aws_config_configuration_aggregator", sweepConfigurationAggregators)
+	awsv2.Register("aws_config_configuration_recorder", sweepConfigurationRecorders)
+	awsv2.Register("aws_config_conformance_pack", sweepConformancePacks)
+	awsv2.Register("aws_config_delivery_channel", sweepDeliveryChannels, "aws_config_configuration_recorder")
+	awsv2.Register("aws_config_remediation_configuration", sweepRemediationConfigurations)
 }
 
-func sweepAggregateAuthorizations(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("getting client: %w", err)
-	}
+func sweepAggregateAuthorizations(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.ConfigServiceClient(ctx)
-	input := &configservice.DescribeAggregationAuthorizationsInput{}
-	sweepResources := make([]sweep.Sweepable, 0)
+	var input configservice.DescribeAggregationAuthorizationsInput
+	var sweepResources []sweep.Sweepable
 
-	pages := configservice.NewDescribeAggregationAuthorizationsPaginator(conn, input)
+	pages := configservice.NewDescribeAggregationAuthorizationsPaginator(conn, &input)
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
-
-		if awsv2.SkipSweepError(err) {
-			log.Printf("[WARN] Skipping ConfigService Aggregate Authorization sweep for %s: %s", region, err)
-			return nil
-		}
-
 		if err != nil {
-			return fmt.Errorf("error listing ConfigService Aggregate Authorizations (%s): %w", region, err)
+			return nil, err
 		}
 
 		for _, v := range page.AggregationAuthorizations {
@@ -94,43 +49,28 @@ func sweepAggregateAuthorizations(region string) error {
 		}
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		return fmt.Errorf("error sweeping ConfigService Aggregate Authorizations (%s): %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }
 
-func sweepConfigRules(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("getting client: %w", err)
-	}
+func sweepConfigRules(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.ConfigServiceClient(ctx)
-	input := &configservice.DescribeConfigRulesInput{}
-	sweepResources := make([]sweep.Sweepable, 0)
+	var input configservice.DescribeConfigRulesInput
+	var sweepResources []sweep.Sweepable
 
-	pages := configservice.NewDescribeConfigRulesPaginator(conn, input)
+	pages := configservice.NewDescribeConfigRulesPaginator(conn, &input)
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
-
-		if awsv2.SkipSweepError(err) {
-			log.Printf("[WARN] Skipping ConfigService Config Rule sweep for %s: %s", region, err)
-			return nil
-		}
-
 		if err != nil {
-			return fmt.Errorf("error listing ConfigService Config Rules (%s): %w", region, err)
+			return nil, err
 		}
 
 		for _, v := range page.ConfigRules {
 			name := aws.ToString(v.ConfigRuleName)
-
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), name)
 			if createdBy := aws.ToString(v.CreatedBy); createdBy != "" {
-				log.Printf("[INFO] Skipping ConfigService Config Rule %s: CreatedBy=%s", name, createdBy)
+				tflog.Info(ctx, "Skipping resource", map[string]any{
+					"created_by": createdBy,
+				})
 				continue
 			}
 
@@ -142,54 +82,40 @@ func sweepConfigRules(region string) error {
 		}
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		return fmt.Errorf("error sweeping ConfigService Config Rules (%s): %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }
 
-func sweepConfigurationAggregators(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("getting client: %w", err)
-	}
+func sweepConfigurationAggregators(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.ConfigServiceClient(ctx)
-	input := &configservice.DescribeConfigurationAggregatorsInput{}
-	sweepResources := make([]sweep.Sweepable, 0)
+	var input configservice.DescribeConfigurationAggregatorsInput
+	var sweepResources []sweep.Sweepable
 
-	pages := configservice.NewDescribeConfigurationAggregatorsPaginator(conn, input)
+	pages := configservice.NewDescribeConfigurationAggregatorsPaginator(conn, &input)
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
-
-		if awsv2.SkipSweepError(err) {
-			log.Printf("[WARN] Skipping ConfigService Configuration Aggregator sweep for %s: %s", region, err)
-			return nil
-		}
-
 		if err != nil {
-			return fmt.Errorf("error listing ConfigService Configuration Aggregators (%s): %w", region, err)
+			return nil, err
 		}
 
 		for _, v := range page.ConfigurationAggregators {
+			name := aws.ToString(v.ConfigurationAggregatorName)
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), name)
+			if createdBy := aws.ToString(v.CreatedBy); createdBy != "" {
+				tflog.Info(ctx, "Skipping resource", map[string]any{
+					"created_by": createdBy,
+				})
+				continue
+			}
+
 			r := resourceConfigurationAggregator()
 			d := r.Data(nil)
-			d.SetId(aws.ToString(v.ConfigurationAggregatorName))
+			d.SetId(name)
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		return fmt.Errorf("error sweeping ConfigService Configuration Aggregators (%s): %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }
 
 type configurationRecorderSweeper struct {
@@ -213,61 +139,33 @@ func (s *configurationRecorderSweeper) Delete(ctx context.Context, optFns ...tfr
 	return sdk.NewSweepResource(r, d, s.client).Delete(ctx, optFns...)
 }
 
-func sweepConfigurationRecorder(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("getting client: %w", err)
-	}
+func sweepConfigurationRecorders(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.ConfigServiceClient(ctx)
-	input := &configservice.DescribeConfigurationRecordersInput{}
-	sweepResources := make([]sweep.Sweepable, 0)
+	var input configservice.DescribeConfigurationRecordersInput
+	var sweepResources []sweep.Sweepable
 
-	output, err := conn.DescribeConfigurationRecorders(ctx, input)
-
-	if awsv2.SkipSweepError(err) {
-		log.Printf("[WARN] Skipping ConfigService Configuration Recorder sweep for %s: %s", region, err)
-		return nil
-	}
-
+	output, err := conn.DescribeConfigurationRecorders(ctx, &input)
 	if err != nil {
-		return fmt.Errorf("error listing ConfigService Configuration Recorders (%s): %w", region, err)
+		return nil, err
 	}
 
 	for _, v := range output.ConfigurationRecorders {
 		sweepResources = append(sweepResources, &configurationRecorderSweeper{client: client, name: aws.ToString(v.Name)})
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		return fmt.Errorf("error sweeping ConfigService Configuration Recorders (%s): %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }
 
-func sweepConformancePacks(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("getting client: %w", err)
-	}
+func sweepConformancePacks(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.ConfigServiceClient(ctx)
-	input := &configservice.DescribeConformancePacksInput{}
-	sweepResources := make([]sweep.Sweepable, 0)
+	var input configservice.DescribeConformancePacksInput
+	var sweepResources []sweep.Sweepable
 
-	pages := configservice.NewDescribeConformancePacksPaginator(conn, input)
+	pages := configservice.NewDescribeConformancePacksPaginator(conn, &input)
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
-
-		if awsv2.SkipSweepError(err) {
-			log.Printf("[WARN] Skipping ConfigService Conformance Pack sweep for %s: %s", region, err)
-			return nil
-		}
-
 		if err != nil {
-			return fmt.Errorf("error listing ConfigService Conformance Packs (%s): %w", region, err)
+			return nil, err
 		}
 
 		for _, v := range page.ConformancePackDetails {
@@ -279,34 +177,17 @@ func sweepConformancePacks(region string) error {
 		}
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		return fmt.Errorf("error sweeping ConfigService Conformance Packs (%s): %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }
 
-func sweepDeliveryChannels(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("getting client: %w", err)
-	}
+func sweepDeliveryChannels(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.ConfigServiceClient(ctx)
-	input := &configservice.DescribeDeliveryChannelsInput{}
-	sweepResources := make([]sweep.Sweepable, 0)
+	var input configservice.DescribeDeliveryChannelsInput
+	var sweepResources []sweep.Sweepable
 
-	output, err := conn.DescribeDeliveryChannels(ctx, input)
-
-	if awsv2.SkipSweepError(err) {
-		log.Printf("[WARN] Skipping ConfigService Delivery Channel sweep for %s: %s", region, err)
-		return nil
-	}
-
+	output, err := conn.DescribeDeliveryChannels(ctx, &input)
 	if err != nil {
-		return fmt.Errorf("error listing ConfigService Delivery Channels (%s): %w", region, err)
+		return nil, err
 	}
 
 	for _, v := range output.DeliveryChannels {
@@ -317,60 +198,37 @@ func sweepDeliveryChannels(region string) error {
 		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		return fmt.Errorf("error sweeping ConfigService Delivery Channels (%s): %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }
 
-func sweepRemediationConfigurations(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("getting client: %w", err)
-	}
+func sweepRemediationConfigurations(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.ConfigServiceClient(ctx)
-	input := &configservice.DescribeConfigRulesInput{}
-	var sweeperErrs *multierror.Error
-	sweepResources := make([]sweep.Sweepable, 0)
+	var input configservice.DescribeConfigRulesInput
+	var sweepResources []sweep.Sweepable
 
-	pages := configservice.NewDescribeConfigRulesPaginator(conn, input)
+	pages := configservice.NewDescribeConfigRulesPaginator(conn, &input)
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
-
-		if awsv2.SkipSweepError(err) {
-			log.Printf("[WARN] Skipping ConfigService Remediation Configuration sweep for %s: %s", region, err)
-			return nil
-		}
-
 		if err != nil {
-			sweeperErrs = multierror.Append(sweeperErrs, fmt.Errorf("error listing ConfigService Config Rules (%s): %w", region, err))
-			break
+			return nil, err
 		}
 
 		for _, v := range page.ConfigRules {
 			name := aws.ToString(v.ConfigRuleName)
-
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), name)
 			if createdBy := aws.ToString(v.CreatedBy); createdBy != "" {
-				log.Printf("[INFO] Skipping ConfigService Config Rule %s: CreatedBy=%s", name, createdBy)
+				tflog.Info(ctx, "Skipping resource", map[string]any{
+					"created_by": createdBy,
+				})
 				continue
 			}
 
-			input := &configservice.DescribeRemediationConfigurationsInput{
+			input := configservice.DescribeRemediationConfigurationsInput{
 				ConfigRuleNames: []string{name},
 			}
-			output, err := conn.DescribeRemediationConfigurations(ctx, input)
-
-			if awsv2.SkipSweepError(err) {
-				break
-			}
-
+			output, err := conn.DescribeRemediationConfigurations(ctx, &input)
 			if err != nil {
-				sweeperErrs = multierror.Append(sweeperErrs, fmt.Errorf("error listing ConfigService Remediation Configurations (%s): %w", region, err))
-				break
+				return nil, err
 			}
 
 			for _, v := range output.RemediationConfigurations {
@@ -383,11 +241,5 @@ func sweepRemediationConfigurations(region string) error {
 		}
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		sweeperErrs = multierror.Append(sweeperErrs, fmt.Errorf("error sweeping ConfigService Remediation Configurations (%s): %w", region, err))
-	}
-
-	return sweeperErrs.ErrorOrNil()
+	return sweepResources, nil
 }

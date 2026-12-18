@@ -36,7 +36,7 @@ type listResourceRule struct {
 func (l *listResourceRule) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream) {
 	conn := l.Meta().EventsClient(ctx)
 
-	tflog.Info(ctx, "Listing EventBridge Rule")
+	tflog.Info(ctx, "Listing EventBridge Rules")
 	stream.Results = func(yield func(list.ListResult) bool) {
 		var input eventbridge.ListRulesInput
 		for item, err := range listRules(ctx, conn, &input) {
@@ -48,12 +48,20 @@ func (l *listResourceRule) List(ctx context.Context, request list.ListRequest, s
 
 			name := aws.ToString(item.Name)
 			eventBusName := aws.ToString(item.EventBusName)
-			id := ruleCreateResourceID(eventBusName, name)
-			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrID), id)
+
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), name)
+			ctx = tflog.SetField(ctx, logging.ResourceAttributeKey("event_bus_name"), eventBusName)
+
+			if item.ManagedBy != nil {
+				tflog.Debug(ctx, "Skipping resource", map[string]any{
+					"managed_by": aws.ToString(item.ManagedBy),
+				})
+				continue
+			}
 
 			result := request.NewListResult(ctx)
 			rd := l.ResourceData()
-			rd.SetId(id)
+			rd.SetId(ruleCreateResourceID(eventBusName, name))
 
 			tflog.Info(ctx, "Reading EventBridge Rule")
 			output, err := findRuleByTwoPartKey(ctx, conn, eventBusName, name)
