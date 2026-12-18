@@ -1,0 +1,7 @@
+kind: bug
+time: 2026-12-08T12:54:39.477725-08:00
+custom:
+    Body: Retry VPC endpoint connection acceptance while the endpoint is still provisioning and report other endpoint errors immediately
+    Impact: |-
+        resource/aws_vpc_endpoint_connection_accepter
+        resource/aws_vpc_endpoint
