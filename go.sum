@@ -399,8 +399,8 @@ github.com/aws/aws-sdk-go-v2/service/memorydb v1.45.2 h1:zdMsFlmyVY9shzxrZPciI5V
 github.com/aws/aws-sdk-go-v2/service/memorydb v1.45.2/go.mod h1:WJvI24mIS7koAgUWlJG6w+6xiue01ZK5L1Vl4ja59PM=
 github.com/aws/aws-sdk-go-v2/service/mgn v1.61.2 h1:eu1LncaEeiaTNGmNLXtwI/IMs8BuR1UB7T7dQDsLw4w=
 github.com/aws/aws-sdk-go-v2/service/mgn v1.61.2/go.mod h1:B4IY2LAxXl7duOtzdmG2EWrL7/8JdfE9kT/EpOvND6o=
-github.com/aws/aws-sdk-go-v2/service/mpa v1.18.1 h1:kTijbxQIObWYhrpsnhJCpcrWn2G0m8527Ldw9g4S6xM=
-github.com/aws/aws-sdk-go-v2/service/mpa v1.18.1/go.mod h1:GlX7Fm5NyuUvCDbizOJfRyyz2oi8Om7kVMCr8Z2O91Y=
+github.com/aws/aws-sdk-go-v2/service/mpa v1.18.2 h1:j0CIssEV4dskWvGY3+ORtYAEXuRRbNUyAoUMkvKLBGc=
+github.com/aws/aws-sdk-go-v2/service/mpa v1.18.2/go.mod h1:/CWzvU4aa8AcN7Zqoco/o+dUuZjdI2PbBQLgKUw3jW4=
 github.com/aws/aws-sdk-go-v2/service/mq v1.47.1 h1:+5IrCjGxmqwvDAFkACumKD1hKX6q311vxtYne48rv4o=
 github.com/aws/aws-sdk-go-v2/service/mq v1.47.1/go.mod h1:paF5gkD527Wr1mrW0MNDonN+Is2wAYbV6Q0DP83nuhY=
 github.com/aws/aws-sdk-go-v2/service/mwaa v1.52.1 h1:w2yl7FWIJWhWrMxwSCOaw4Rut8Snq7NNZbQk2tUKOUk=
