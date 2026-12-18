@@ -329,8 +329,8 @@ github.com/aws/aws-sdk-go-v2/service/internetmonitor v1.37.2 h1:VQjNgPQF0TkbWGKd
 github.com/aws/aws-sdk-go-v2/service/internetmonitor v1.37.2/go.mod h1:3Gy45cm9RsE+IYR+FUv0eXpdQwYDM8WAgga3K//E2Dk=
 github.com/aws/aws-sdk-go-v2/service/invoicing v1.29.0 h1:THKhsX4e6pQ93FmGIy+KZ4OUbLJA5Y+WbtpNvqQkVA0=
 github.com/aws/aws-sdk-go-v2/service/invoicing v1.29.0/go.mod h1:SOSgBkl3wLrTQ94/8+kqZcQ04HIZMOir4IFCh69XbN4=
-github.com/aws/aws-sdk-go-v2/service/iot v1.86.1 h1:GM1yC1RDK8JqUhgAuSWNNfBb9dGqNBUSa2L9Hqz5uIo=
-github.com/aws/aws-sdk-go-v2/service/iot v1.86.1/go.mod h1:2WsHb0x88pKuZxKgZ5uXtvOjPQebBPNqgBcG53Jw6zo=
+github.com/aws/aws-sdk-go-v2/service/iot v1.86.2 h1:CN58m4Yljz3tpdMZdPq5NzBL6rAY15ROuDC0EQXF4Jo=
+github.com/aws/aws-sdk-go-v2/service/iot v1.86.2/go.mod h1:GGVnZEJaBML36Qm4ITjLosWkyXE1uZ9KxPIcJMBf+KU=
 github.com/aws/aws-sdk-go-v2/service/ivs v1.65.1 h1:AByzxxch83f+Jg9vKdjSxTSzHtFidGwNtHpEof0xjc8=
 github.com/aws/aws-sdk-go-v2/service/ivs v1.65.1/go.mod h1:nqAl6KwpydUna7QLocgOfEUnzPw5qzY5Ugg1u4ptFIY=
 github.com/aws/aws-sdk-go-v2/service/ivschat v1.33.1 h1:OjWGRdltmwEqlK4zTeKtNVQ1qkusktFDDfFmPXbHnn4=

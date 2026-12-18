@@ -154,7 +154,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/interconnect v1.12.2
 	github.com/aws/aws-sdk-go-v2/service/internetmonitor v1.37.2
 	github.com/aws/aws-sdk-go-v2/service/invoicing v1.29.0
-	github.com/aws/aws-sdk-go-v2/service/iot v1.86.1
+	github.com/aws/aws-sdk-go-v2/service/iot v1.86.2
 	github.com/aws/aws-sdk-go-v2/service/ivs v1.65.1
 	github.com/aws/aws-sdk-go-v2/service/ivschat v1.33.1
 	github.com/aws/aws-sdk-go-v2/service/kafka v1.68.1
