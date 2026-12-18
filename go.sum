@@ -487,8 +487,8 @@ github.com/aws/aws-sdk-go-v2/service/resiliencehubv2 v1.17.2 h1:6HNwrLQg4v9qqOW2
 github.com/aws/aws-sdk-go-v2/service/resiliencehubv2 v1.17.2/go.mod h1:PnUnUj0zA/+hHc4h5Hqq4+JZWR5mdyVdZm0vNpQs91k=
 github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.35.2 h1:ICkDQotLjaRD1DOZtbPmqFFKk0F84U+4rGS+qGCovh8=
 github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.35.2/go.mod h1:I5O4DTqHRchXGL602b2wwaFHbt/a6koDqgDF1AcnCJM=
-github.com/aws/aws-sdk-go-v2/service/resourcegroups v1.44.1 h1:apAILnAw7AGK8dePNj0rWQQpDvdJuL288SiiJZV7mro=
-github.com/aws/aws-sdk-go-v2/service/resourcegroups v1.44.1/go.mod h1:NayCUnyFfibQ/+AKpDrVfWQO0RzjVTJt1rh10i9YijM=
+github.com/aws/aws-sdk-go-v2/service/resourcegroups v1.44.2 h1:pfKhlCn4lL4XXwM9yhv7onyZK8LGnFxOMuWQWbD9UnA=
+github.com/aws/aws-sdk-go-v2/service/resourcegroups v1.44.2/go.mod h1:yN+qfApdBkYO+nN5iLbTyjQT1TzpL+yWkJP3MUoYSxA=
 github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.44.1 h1:2vYJxVE6KLjUhcZDGOh2/adVY/DDT70FOdvBYrbPSDs=
 github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.44.1/go.mod h1:+nYAI+fBRWPbUqZRqYhS2EaH5M6XuJUALryNV6m/oJQ=
 github.com/aws/aws-sdk-go-v2/service/rolesanywhere v1.37.1 h1:H11lz/Onv0x8L+YmR3qFPj8jzWars//XL56wiM2KDpc=
