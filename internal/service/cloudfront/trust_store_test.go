@@ -234,6 +234,21 @@ func TestAccCloudFrontTrustStore_useClientCertificateOCSPEndpoint(t *testing.T) 
 				},
 			},
 			{
+				// Removing the argument keeps the current value.
+				Config: testAccTrustStoreConfig_basic(rName, objectKey),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckTrustStoreExists(ctx, t, resourceName, &truststore),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("use_client_certificate_ocsp_endpoint"), knownvalue.Bool(true)),
+				},
+			},
+			{
 				Config: testAccTrustStoreConfig_useClientCertificateOCSPEndpoint(rName, objectKey, false),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckTrustStoreExists(ctx, t, resourceName, &truststore),
