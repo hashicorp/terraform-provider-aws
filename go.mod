@@ -144,7 +144,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/grafana v1.47.2
 	github.com/aws/aws-sdk-go-v2/service/greengrass v1.43.2
 	github.com/aws/aws-sdk-go-v2/service/groundstation v1.54.2
-	github.com/aws/aws-sdk-go-v2/service/guardduty v1.104.1
+	github.com/aws/aws-sdk-go-v2/service/guardduty v1.104.3
 	github.com/aws/aws-sdk-go-v2/service/healthlake v1.56.1
 	github.com/aws/aws-sdk-go-v2/service/iam v1.72.1
 	github.com/aws/aws-sdk-go-v2/service/identitystore v1.52.1
