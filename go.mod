@@ -128,7 +128,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/emr v1.74.2
 	github.com/aws/aws-sdk-go-v2/service/emrcontainers v1.56.2
 	github.com/aws/aws-sdk-go-v2/service/emrserverless v1.55.2
-	github.com/aws/aws-sdk-go-v2/service/eventbridge v1.57.1
+	github.com/aws/aws-sdk-go-v2/service/eventbridge v1.57.2
 	github.com/aws/aws-sdk-go-v2/service/eventbridgev2 v1.3.1
 	github.com/aws/aws-sdk-go-v2/service/evidently v1.30.0
 	github.com/aws/aws-sdk-go-v2/service/evs v1.28.1
