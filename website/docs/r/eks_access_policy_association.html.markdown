@@ -10,6 +10,8 @@ description: |-
 
 Access Entry Policy Association for an EKS Cluster.
 
+~> **NOTE:** `aws_eks_access_policy_association` requires a corresponding [`aws_eks_access_entry`](/docs/resources/eks_access_entry) with the same `principal_arn` to exist first. Because `aws_eks_access_policy_association` does not reference attributes from `aws_eks_access_entry` directly, add an explicit `depends_on = [aws_eks_access_entry.example]` when creating both resources in the same configuration.
+
 ## Example Usage
 
 ```terraform
