@@ -110,7 +110,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/dlm v1.48.2
 	github.com/aws/aws-sdk-go-v2/service/docdb v1.61.2
 	github.com/aws/aws-sdk-go-v2/service/docdbelastic v1.32.2
-	github.com/aws/aws-sdk-go-v2/service/drs v1.54.1
+	github.com/aws/aws-sdk-go-v2/service/drs v1.54.2
 	github.com/aws/aws-sdk-go-v2/service/dsql v1.26.1
 	github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.1
 	github.com/aws/aws-sdk-go-v2/service/ec2 v1.355.1
