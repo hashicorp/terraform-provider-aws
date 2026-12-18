@@ -74,6 +74,7 @@ rules:
       - pattern-not-regex: 'awsglobalaccelerator\.com'
       - pattern-not-regex: 'cloudfront\.net'
       - pattern-not-regex: 'http://json-schema\.org/draft-0\d/schema'
+      - pattern-not-regex: 'http://www\.w3\.org/\d{4}/'
       - pattern-not-regex: "http://activemq.apache.org/schema/core"
       - pattern-not-regex: "mcr.microsoft.com"
     severity: WARNING
@@ -108,6 +109,7 @@ rules:
       - pattern-not-regex: 'awsglobalaccelerator\.com'
       - pattern-not-regex: 'cloudfront\.net'
       - pattern-not-regex: 'http://json-schema\.org/draft-0\d/schema'
+      - pattern-not-regex: 'http://www\.w3\.org/\d{4}/'
       - pattern-not-regex: "http://activemq.apache.org/schema/core"
       - pattern-not-regex: "mcr.microsoft.com"
     severity: WARNING
