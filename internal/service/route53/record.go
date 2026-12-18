@@ -779,10 +779,18 @@ func resourceRecordDelete(ctx context.Context, d *schema.ResourceData, meta any)
 
 	output, err := conn.ChangeResourceRecordSets(ctx, input)
 
-	// Pre-AWS SDK for Go v2 migration compatibility.
-	// https://github.com/hashicorp/terraform-provider-aws/issues/37806.
-	if errs.IsA[*awstypes.InvalidChangeBatch](err) {
-		return diags
+	if v, ok := errors.AsType[*awstypes.InvalidChangeBatch](err); ok {
+		// Pre-AWS SDK for Go v2 migration compatibility: a record that's already gone isn't an error.
+		// https://github.com/hashicorp/terraform-provider-aws/issues/37806.
+		// Any other InvalidChangeBatch, such as a Change Guardrail or a record set protection
+		// rejecting the deletion, leaves the record in place and must fail.
+		if isRecordNotFoundChangeBatchError(v) {
+			return diags
+		}
+
+		if len(v.Messages) > 0 {
+			err = fmt.Errorf("%s: %w", v.ErrorCode(), errors.Join(tfslices.ApplyToAll(v.Messages, errors.New)...))
+		}
 	}
 
 	if err != nil {
@@ -800,6 +808,20 @@ func resourceRecordDelete(ctx context.Context, d *schema.ResourceData, meta any)
 	}
 
 	return diags
+}
+
+// isRecordNotFoundChangeBatchError reports whether Route 53 rejected a change batch because a record
+// to delete doesn't exist. The reason is in Messages, or in Message when Messages is empty.
+func isRecordNotFoundChangeBatchError(err *awstypes.InvalidChangeBatch) bool {
+	const notFound = "but it was not found"
+
+	if len(err.Messages) == 0 {
+		return strings.Contains(err.ErrorMessage(), notFound)
+	}
+
+	return slices.ContainsFunc(err.Messages, func(v string) bool {
+		return strings.Contains(v, notFound)
+	})
 }
 
 func recordParseResourceID(id string) [4]string {
