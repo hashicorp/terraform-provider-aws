@@ -9,7 +9,6 @@ import (
 	"context"
 	"errors"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/service/redshift"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/redshift/types"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
@@ -27,6 +26,8 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfobjectvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/objectvalidator"
+	lazystringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator/lazy"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
@@ -65,7 +66,7 @@ func (r *idcApplicationResource) Schema(ctx context.Context, req resource.Schema
 				Required: true,
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 127),
-					stringvalidator.RegexMatches(regexache.MustCompile(`[\w+=,.@-]+`), "must match [\\w+=,.@-]"),
+					lazystringvalidator.RegexMatches(`[\w+=,.@-]+`, "must match [\\w+=,.@-]"),
 				},
 			},
 			"idc_instance_arn": schema.StringAttribute{
@@ -87,7 +88,7 @@ func (r *idcApplicationResource) Schema(ctx context.Context, req resource.Schema
 				Computed: true,
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 127),
-					stringvalidator.RegexMatches(regexache.MustCompile(`^[a-zA-Z0-9_+.#@$-]+$`), "must match ^[a-zA-Z0-9_+.#@$-]+$"),
+					lazystringvalidator.RegexMatches(`^[a-zA-Z0-9_+.#@$-]+$`, "must match ^[a-zA-Z0-9_+.#@$-]+$"),
 				},
 			},
 			"redshift_idc_application_arn": framework.ARNAttributeComputedOnly(),
@@ -98,7 +99,7 @@ func (r *idcApplicationResource) Schema(ctx context.Context, req resource.Schema
 				},
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 63),
-					stringvalidator.RegexMatches(regexache.MustCompile(`[a-z][a-z0-9]*(-[a-z0-9]+)*`), "must match [a-z][a-z0-9]*(-[a-z0-9]+)*"),
+					lazystringvalidator.RegexMatches(`[a-z][a-z0-9]*(-[a-z0-9]+)*`, "must match [a-z][a-z0-9]*(-[a-z0-9]+)*"),
 				},
 			},
 			names.AttrTags:    tftags.TagsAttribute(),
@@ -123,12 +124,17 @@ func (r *idcApplicationResource) Schema(ctx context.Context, req resource.Schema
 					},
 				},
 			},
-			"service_integration": schema.ListNestedBlock{
-				CustomType: fwtypes.NewListNestedObjectTypeOf[serviceIntegrationsModel](ctx),
-				Validators: []validator.List{
-					listvalidator.SizeAtMost(1),
-				},
+			"service_integration": schema.SetNestedBlock{
+				CustomType: fwtypes.NewSetNestedObjectTypeOf[serviceIntegrationsModel](ctx),
 				NestedObject: schema.NestedBlockObject{
+					CustomType: fwtypes.NewObjectTypeOf[serviceIntegrationsModel](ctx),
+					Validators: []validator.Object{
+						tfobjectvalidator.ExactlyOneOfChildren(
+							path.MatchRelative().AtName("lake_formation"),
+							path.MatchRelative().AtName("redshift"),
+							path.MatchRelative().AtName("s3_access_grants"),
+						),
+					},
 					Blocks: map[string]schema.Block{
 						"lake_formation": schema.ListNestedBlock{
 							CustomType: fwtypes.NewListNestedObjectTypeOf[lakeFormationModel](ctx),
@@ -354,7 +360,7 @@ type idcApplicationResourceModel struct {
 	IdentityNamespace          types.String                                                `tfsdk:"identity_namespace"`
 	RedshiftIDCApplicationARN  types.String                                                `tfsdk:"redshift_idc_application_arn"`
 	RedshiftIDCApplicationName types.String                                                `tfsdk:"redshift_idc_application_name"`
-	ServiceIntegrations        fwtypes.ListNestedObjectValueOf[serviceIntegrationsModel]   `tfsdk:"service_integration"`
+	ServiceIntegrations        fwtypes.SetNestedObjectValueOf[serviceIntegrationsModel]    `tfsdk:"service_integration"`
 	Tags                       tftags.Map                                                  `tfsdk:"tags"`
 	TagsAll                    tftags.Map                                                  `tfsdk:"tags_all"`
 }

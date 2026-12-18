@@ -57,15 +57,15 @@ resource "aws_lightsail_container_service_deployment_version" "example" {
 
 The following arguments are required:
 
-* `container` - (Required) Set of configuration blocks that describe the settings of the containers that will be launched on the container service. Maximum of 53. [See below](#container).
+* `container` - (Required) Set of configuration blocks that describe the settings of the containers that will be launched on the container service. Maximum of 53. [See below](#container-block).
 * `service_name` - (Required) Name of the container service.
 
 The following arguments are optional:
 
-* `public_endpoint` - (Optional) Configuration block that describes the settings of the public endpoint for the container service. [See below](#public_endpoint).
+* `public_endpoint` - (Optional) Configuration block that describes the settings of the public endpoint for the container service. [See below](#public_endpoint-block).
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 
-### `container`
+### `container` Block
 
 The `container` configuration block supports the following arguments:
 
@@ -75,15 +75,15 @@ The `container` configuration block supports the following arguments:
 * `image` - (Required) Name of the image used for the container. Container images sourced from your Lightsail container service, that are registered and stored on your service, start with a colon (`:`). For example, `:container-service-1.mystaticwebsite.1`. Container images sourced from a public registry like Docker Hub don't start with a colon. For example, `nginx:latest` or `nginx`.
 * `ports` - (Optional) Key-value map of the open firewall ports of the container. Valid values: `HTTP`, `HTTPS`, `TCP`, `UDP`.
 
-### `public_endpoint`
+### `public_endpoint` Block
 
 The `public_endpoint` configuration block supports the following arguments:
 
 * `container_name` - (Required) Name of the container for the endpoint.
 * `container_port` - (Required) Port of the container to which traffic is forwarded to.
-* `health_check` - (Required) Configuration block that describes the health check configuration of the container. [See below](#health_check).
+* `health_check` - (Required) Configuration block that describes the health check configuration of the container. [See below](#health_check-block).
 
-### `health_check`
+### `health_check` Block
 
 The `health_check` configuration block supports the following arguments:
 

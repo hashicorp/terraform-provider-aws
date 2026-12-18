@@ -68,15 +68,13 @@ resource "aws_load_balancer_backend_server_policy" "wu-tang-backend-auth-policie
 
 This resource supports the following arguments:
 
+* `instance_port` - (Required) Instance port to apply the policy to.
+* `load_balancer_name` - (Required) Load balancer to attach the policy to.
+* `policy_names` - (Optional) List of Policy Names to apply to the backend server.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `load_balancer_name` - (Required) The load balancer to attach the policy to.
-* `policy_names` - (Required) List of Policy Names to apply to the backend server.
-* `instance_port` - (Required) The instance port to apply the policy to.
 
 ## Attribute Reference
 
 This resource exports the following attributes in addition to the arguments above:
 
-* `id` - The ID of the policy.
-* `load_balancer_name` - The load balancer on which the policy is defined.
-* `instance_port` - The backend port the policies are applied to
+* `id` - ID of the policy.

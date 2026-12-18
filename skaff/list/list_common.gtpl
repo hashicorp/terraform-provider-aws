@@ -46,9 +46,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/list"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
-	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
+	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	"github.com/hashicorp/terraform-provider-aws/names"
 	{{ template "GoImports" }}
 	// listschema "github.com/hashicorp/terraform-plugin-framework/list/schema"
@@ -113,7 +113,7 @@ func (l *{{ template "ListResourceStructName" . }}) List(ctx context.Context, re
 	var query list{{ .ListResource }}Model
 	if request.Config.Raw.IsKnown() && !request.Config.Raw.IsNull() {
 		if diags := request.Config.Get(ctx, &query); diags.HasError() {
-			stream.Results = list.ListResultsStreamDiagnostics(diags)
+			stream.Results = smerr.ListStreamEnrich(ctx, diags)
 			return
 		}
 	}
@@ -136,8 +136,7 @@ func (l *{{ template "ListResourceStructName" . }}) List(ctx context.Context, re
 		}
 		for item, err := range list{{ .ListResource }}s(ctx, conn, &input) {
 			if err != nil {
-				result := fwdiag.NewListResultErrorDiagnostic(err)
-				yield(result)
+				yield(smerr.NewListResultError(ctx, err))
 				return
 			}
 
@@ -175,18 +174,18 @@ type list{{ .ListResource }}Model struct {
 // TIP: ==== LISTING FUNCTION ====
 // This listing function is written using an iterator pattern to handle pagination
 {{- end }}
-func list{{ .ListResource }}s(ctx context.Context, conn *{{ .SDKPackage }}.Client, input *{{ .SDKPackage }}.List{{ .ListResource }}sInput) iter.Seq2[awstypes.{{ .ListResource }}, error] {
-	return func(yield func(awstypes.{{ .ListResource }}, error) bool) {
+func list{{ .ListResource }}s(ctx context.Context, conn *{{ .SDKPackage }}.Client, input *{{ .SDKPackage }}.List{{ .ListResource }}sInput) iter.Seq2[*awstypes.{{ .ListResource }}, error] {
+	return func(yield func(*awstypes.{{ .ListResource }}, error) bool) {
 		pages := {{ .SDKPackage }}.NewList{{ .ListResource }}sPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.{{ .ListResource }}{}, fmt.Errorf("listing {{ .HumanFriendlyServiceShort }} {{ .HumanListResourceName }} resources: %w", err))
+				yield(nil, fmt.Errorf("listing {{ .HumanFriendlyServiceShort }} {{ .HumanListResourceName }} resources: %w", err))
 				return
 			}
 
-			for _, item := range page.{{ .ListResource }}s {
-				if !yield(item, nil) {
+			for i := range page.{{ .ListResource }}s {
+				if !yield(&page.{{ .ListResource }}s[i], nil) {
 					return
 				}
 			}

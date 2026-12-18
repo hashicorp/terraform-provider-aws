@@ -1,0 +1,77 @@
+{
+  "resources": [
+    {
+      "service": "tagsswitchunresolved",
+      "resource_type": "aws_tagsswitchunresolved_bar",
+      "plugin_type": "SDKv2",
+      "expr": "resourceBar",
+      "location": "internal/service/tagsswitchunresolved/tagsswitchunresolved.go:85",
+      "read": {
+        "expr": "resourceRead",
+        "location": "internal/service/tagsswitchunresolved/tagsswitchunresolved.go:89",
+        "sdk_calls": [
+          "invariants.GetResource"
+        ]
+      },
+      "tags": {
+        "list": {
+          "expr": "(*servicePackage).ListTags",
+          "location": "internal/service/tagsswitchunresolved/tagsswitchunresolved.go:20",
+          "sdk_calls": [
+            "invariants.ListBarTags",
+            "invariants.ListNonLiteralBarTags",
+            "invariants.ListNonLiteralFooTags",
+            "invariants.ListNonStringFooTags",
+            "invariants.ListNonStringOneTags"
+          ]
+        },
+        "update": {
+          "expr": "(*servicePackage).UpdateTags",
+          "location": "internal/service/tagsswitchunresolved/tagsswitchunresolved.go:41",
+          "sdk_calls": [
+            "invariants.TagBaz",
+            "invariants.TagDefault",
+            "invariants.TagFoo"
+          ]
+        }
+      }
+    },
+    {
+      "service": "tagsswitchunresolved",
+      "resource_type": "aws_tagsswitchunresolved_foo",
+      "plugin_type": "SDKv2",
+      "expr": "resourceFoo",
+      "location": "internal/service/tagsswitchunresolved/tagsswitchunresolved.go:79",
+      "read": {
+        "expr": "resourceRead",
+        "location": "internal/service/tagsswitchunresolved/tagsswitchunresolved.go:89",
+        "sdk_calls": [
+          "invariants.GetResource"
+        ]
+      },
+      "tags": {
+        "list": {
+          "expr": "(*servicePackage).ListTags",
+          "location": "internal/service/tagsswitchunresolved/tagsswitchunresolved.go:20",
+          "sdk_calls": [
+            "invariants.ListBarTags",
+            "invariants.ListDefaultTags",
+            "invariants.ListFooTags",
+            "invariants.ListNonLiteralBarTags",
+            "invariants.ListNonLiteralFooTags",
+            "invariants.ListNonStringFooTags",
+            "invariants.ListNonStringOneTags"
+          ]
+        },
+        "update": {
+          "expr": "(*servicePackage).UpdateTags",
+          "location": "internal/service/tagsswitchunresolved/tagsswitchunresolved.go:41",
+          "sdk_calls": [
+            "invariants.TagFoo"
+          ]
+        }
+      }
+    }
+  ],
+  "dataSources": []
+}
