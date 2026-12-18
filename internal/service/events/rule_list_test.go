@@ -77,6 +77,69 @@ func TestAccEventsRule_List_basic(t *testing.T) {
 	})
 }
 
+func TestAccEventsRule_List_excludeManaged(t *testing.T) {
+	ctx := acctest.Context(t)
+
+	resourceName1 := "aws_cloudwatch_event_rule.test[0]"
+	resourceName2 := "aws_cloudwatch_event_rule.test[1]"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(tfversion.Version1_14_0),
+		},
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.EventsServiceID),
+		CheckDestroy:             testAccCheckRuleDestroy(ctx, t),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		Steps: []resource.TestStep{
+			// Step 1: Setup
+			{
+				ConfigDirectory: config.StaticDirectory("testdata/Rule/list_exclude_managed/"),
+				ConfigVariables: config.Variables{
+					acctest.CtRName:  config.StringVariable(rName),
+					"resource_count": config.IntegerVariable(2),
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName1, tfjsonpath.New(names.AttrARN), tfknownvalue.RegionalARNExact("events", "rule/"+rName+"-0")),
+					statecheck.ExpectKnownValue(resourceName2, tfjsonpath.New(names.AttrARN), tfknownvalue.RegionalARNExact("events", "rule/"+rName+"-1")),
+				},
+			},
+
+			// Step 2: Query
+			{
+				Query:           true,
+				ConfigDirectory: config.StaticDirectory("testdata/Rule/list_exclude_managed/"),
+				ConfigVariables: config.Variables{
+					acctest.CtRName:  config.StringVariable(rName),
+					"resource_count": config.IntegerVariable(2),
+				},
+				QueryResultChecks: []querycheck.QueryResultCheck{
+					querycheck.ExpectIdentity("aws_cloudwatch_event_rule.test", map[string]knownvalue.Check{
+						names.AttrName:      knownvalue.StringExact(rName + "-0"),
+						names.AttrAccountID: tfknownvalue.AccountID(),
+						names.AttrRegion:    knownvalue.StringExact(acctest.Region()),
+					}),
+					querycheck.ExpectIdentity("aws_cloudwatch_event_rule.test", map[string]knownvalue.Check{
+						names.AttrName:      knownvalue.StringExact(rName + "-1"),
+						names.AttrAccountID: tfknownvalue.AccountID(),
+						names.AttrRegion:    knownvalue.StringExact(acctest.Region()),
+					}),
+
+					// Managed by Step Functions, so it can't be managed by Terraform
+					querycheck.ExpectNoIdentity("aws_cloudwatch_event_rule.test", map[string]knownvalue.Check{
+						names.AttrName:      knownvalue.StringExact("StepFunctionsGetEventsForECSTaskRule"),
+						names.AttrAccountID: tfknownvalue.AccountID(),
+						names.AttrRegion:    knownvalue.StringExact(acctest.Region()),
+					}),
+				},
+			},
+		},
+	})
+}
+
 func TestAccEventsRule_List_includeResource(t *testing.T) {
 	ctx := acctest.Context(t)
 

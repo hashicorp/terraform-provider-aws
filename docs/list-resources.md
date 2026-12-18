@@ -180,6 +180,13 @@ In that case, `name` should be specified if the `name` value is used in the Reso
 If a resource type has attribute settings that could affect listing behavior,
 additional tests to validate that behavior should be added.
 
+If the List Resource excludes some remote resources from its results, such as **non-manageable resources** or **“special case” resource types**, add an `exclude<Reason>` test that validates the exclusion.
+The test configuration should create or look up at least one excluded resource alongside the resources being tested.
+If Terraform can't create an excluded resource directly, create a resource that causes AWS to create one.
+For example, a Step Functions state machine that uses the Amazon ECS `.sync` integration causes Step Functions to create a managed EventBridge rule.
+The query step should use `querycheck.ExpectIdentity` to validate that the resources being tested are returned and `querycheck.ExpectNoIdentity` to validate that the excluded resource is not.
+For examples, see `TestAccVPCSubnet_List_excludeDefaultSubnets` and `TestAccEventsRule_List_excludeManaged`.
+
 ### Test Configuration
 
 All tests should create multiple instances of the resource type being tested.

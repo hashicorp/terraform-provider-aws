@@ -10,6 +10,8 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/redshift"
+	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
@@ -237,6 +239,14 @@ func sweepHSMClientCertificates(ctx context.Context, client *conns.AWSClient) ([
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 
+		// The Redshift API returns UnsupportedOperation in regions that don't support HSM encryption
+		if tfawserr.ErrMessageContains(err, "UnsupportedOperation", "HSM encryption is no longer supported") {
+			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+				"skip_reason": "Unsupported region",
+				"error":       err.Error(),
+			})
+			return sweepResources, nil
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -262,6 +272,14 @@ func sweepHSMConfigurations(ctx context.Context, client *conns.AWSClient) ([]swe
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 
+		// The Redshift API returns UnsupportedOperation in regions that don't support HSM encryption
+		if tfawserr.ErrMessageContains(err, "UnsupportedOperation", "HSM encryption is no longer supported") {
+			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+				"skip_reason": "Unsupported region",
+				"error":       err.Error(),
+			})
+			return sweepResources, nil
+		}
 		if err != nil {
 			return nil, err
 		}
