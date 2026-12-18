@@ -116,7 +116,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/ec2 v1.356.1
 	github.com/aws/aws-sdk-go-v2/service/ecr v1.72.2
 	github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.50.2
-	github.com/aws/aws-sdk-go-v2/service/ecs v1.108.1
+	github.com/aws/aws-sdk-go-v2/service/ecs v1.109.1
 	github.com/aws/aws-sdk-go-v2/service/efs v1.55.1
 	github.com/aws/aws-sdk-go-v2/service/eks v1.108.1
 	github.com/aws/aws-sdk-go-v2/service/elasticache v1.68.1
