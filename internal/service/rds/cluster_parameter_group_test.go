@@ -562,6 +562,72 @@ func TestAccRDSClusterParameterGroup_charsetAndCollation(t *testing.T) {
 	})
 }
 
+func TestAccRDSClusterParameterGroup_booleanValue(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v types.DBClusterParameterGroup
+	resourceName := "aws_rds_cluster_parameter_group.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.RDSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckClusterParameterGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccClusterParameterGroupConfig_booleanValue(rName, "off"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckClusterParameterGroupExists(ctx, t, resourceName, &v),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "parameter.*", map[string]string{
+						names.AttrName:  "log_duration",
+						names.AttrValue: "off",
+					}),
+				),
+			},
+			{
+				Config: testAccClusterParameterGroupConfig_booleanValue(rName, "ON"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckClusterParameterGroupExists(ctx, t, resourceName, &v),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "parameter.*", map[string]string{
+						names.AttrName:  "log_duration",
+						names.AttrValue: "ON",
+					}),
+				),
+			},
+			{
+				// A value changed outside Terraform is still detected.
+				PreConfig: func() {
+					conn := acctest.ProviderMeta(ctx, t).RDSClient(ctx)
+					input := rds.ModifyDBClusterParameterGroupInput{
+						DBClusterParameterGroupName: aws.String(rName),
+						Parameters: []types.Parameter{{
+							ApplyMethod:    types.ApplyMethodImmediate,
+							ParameterName:  aws.String("log_duration"),
+							ParameterValue: aws.String("0"),
+						}},
+					}
+					if _, err := conn.ModifyDBClusterParameterGroup(ctx, &input); err != nil {
+						t.Fatalf("modifying RDS Cluster Parameter Group (%s): %s", rName, err)
+					}
+				},
+				Config: testAccClusterParameterGroupConfig_booleanValue(rName, "ON"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckClusterParameterGroupExists(ctx, t, resourceName, &v),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "parameter.*", map[string]string{
+						names.AttrName:  "log_duration",
+						names.AttrValue: "ON",
+					}),
+				),
+			},
+		},
+	})
+}
+
 func testAccCheckClusterParameterGroupDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		conn := acctest.ProviderMeta(ctx, t).RDSClient(ctx)
@@ -1682,4 +1748,18 @@ resource "aws_rds_cluster_parameter_group" "test" {
   }
 }
 `, rName)
+}
+
+func testAccClusterParameterGroupConfig_booleanValue(rName, value string) string {
+	return fmt.Sprintf(`
+resource "aws_rds_cluster_parameter_group" "test" {
+  name   = %[1]q
+  family = "aurora-postgresql16"
+
+  parameter {
+    name  = "log_duration"
+    value = %[2]q
+  }
+}
+`, rName, value)
 }
