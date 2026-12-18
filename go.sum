@@ -245,8 +245,8 @@ github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.50.2 h1:E5T+jTbXwuZaGtdJn9MxK+
 github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.50.2/go.mod h1:fjfEr7ADsHe2uwpgwONC+tmvU8QriZ8fD0HIiRHcqQw=
 github.com/aws/aws-sdk-go-v2/service/ecs v1.109.1 h1:hIB/nNLYFjnGCmMfTouqMUMPl0lTTFVOzoxxlr1kpEE=
 github.com/aws/aws-sdk-go-v2/service/ecs v1.109.1/go.mod h1:GAi6AXHx01XITEod7QpbotmSaxqqdAa5Rus/rxo1Nws=
-github.com/aws/aws-sdk-go-v2/service/efs v1.55.1 h1:hnrIKYysUhzY/SIskz3TTGyZHheItqTAR1e0vXET2O4=
-github.com/aws/aws-sdk-go-v2/service/efs v1.55.1/go.mod h1:9iPwoyPZevk5bwQ13HILNLNBW6vKe+V8itH+K2Zh7LA=
+github.com/aws/aws-sdk-go-v2/service/efs v1.55.2 h1:cmOK5+UjiZ5p1bXmBccPNopMTKdzJjy4sBoHA6MH5bc=
+github.com/aws/aws-sdk-go-v2/service/efs v1.55.2/go.mod h1:oHAlI6mk/COH0Q/8UFKxhGWKiIEDePEM28ZfvKLLAlE=
 github.com/aws/aws-sdk-go-v2/service/eks v1.108.1 h1:jC9mvt6RSDY9GrlM3vNkgWMfuuTFmKQ3TxriAXiYMzs=
 github.com/aws/aws-sdk-go-v2/service/eks v1.108.1/go.mod h1:2zRqw33LOn6nfjk/3XxDZorvR9XrFyKMmmsgi9JrXP4=
 github.com/aws/aws-sdk-go-v2/service/elasticache v1.68.1 h1:8WjX3/6HMikho103P20hjODhZQwAPS514RXpNleDKZI=
