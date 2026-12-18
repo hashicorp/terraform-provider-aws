@@ -21,7 +21,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awsmiddleware "github.com/aws/aws-sdk-go-v2/aws/middleware"
-	"github.com/aws/aws-sdk-go-v2/service/{{ .GoPackage }}"
+	{{ if ne .GoPackageAlias .GoPackage }}{{ .GoPackageAlias }} {{ end }}"github.com/aws/aws-sdk-go-v2/service/{{ .GoPackage }}"
 	{{- if .ImportAwsTypes }}
 	awstypes "github.com/aws/aws-sdk-go-v2/service/{{ .GoPackage }}/types"
 	{{- end }}
@@ -484,9 +484,9 @@ func TestEndpointConfiguration(t *testing.T) { //nolint:paralleltest // uses t.S
 }
 
 func defaultEndpoint(ctx context.Context, region string) (url.URL, error) {
-	r := {{ .GoPackage }}.NewDefaultEndpointResolverV2()
+	r := {{ .GoPackageAlias }}.NewDefaultEndpointResolverV2()
 
-	ep, err := r.ResolveEndpoint(ctx, {{ .GoPackage }}.EndpointParameters{
+	ep, err := r.ResolveEndpoint(ctx, {{ .GoPackageAlias }}.EndpointParameters{
 		Region: aws.String(region),
 	})
 	if err != nil {
@@ -501,9 +501,9 @@ func defaultEndpoint(ctx context.Context, region string) (url.URL, error) {
 }
 
 func defaultFIPSEndpoint(ctx context.Context, region string) (url.URL, error) {
-	r := {{ .GoPackage }}.NewDefaultEndpointResolverV2()
+	r := {{ .GoPackageAlias }}.NewDefaultEndpointResolverV2()
 
-	ep, err := r.ResolveEndpoint(ctx, {{ .GoPackage }}.EndpointParameters{
+	ep, err := r.ResolveEndpoint(ctx, {{ .GoPackageAlias }}.EndpointParameters{
 		Region:  aws.String(region),
 		UseFIPS: aws.Bool(true),
 	})
@@ -525,11 +525,11 @@ func callService(ctx context.Context, t *testing.T, meta *conns.AWSClient) apiCa
 
 	var result apiCallParams
 
-	input := {{ .GoPackage }}.{{ .APICall }}Input{
+	input := {{ .GoPackageAlias }}.{{ .APICall }}Input{
 	{{ if ne .APICallParams "" }}{{ .APICallParams }},{{ end }}
 	}
 	_, err := client.{{ .APICall }}(ctx, &input,
-		func(opts *{{ .GoPackage }}.Options) {
+		func(opts *{{ .GoPackageAlias }}.Options) {
 			opts.APIOptions = append(opts.APIOptions,
 				addRetrieveEndpointURLMiddleware(t, &result.endpoint),
 				addRetrieveRegionMiddleware(&result.region),

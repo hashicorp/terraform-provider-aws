@@ -67,6 +67,7 @@ func main() {
 			HumanFriendly:     l.HumanFriendly(),
 			PackageName:       packageName,
 			GoPackage:         l.GoPackageName(),
+			GoPackageAlias:    l.GoV2PackageAlias(),
 			ProviderNameUpper: l.ProviderNameUpper(),
 			Region:            "us-west-2",
 			APICall:           l.EndpointAPICall(),
@@ -119,6 +120,7 @@ type TemplateData struct {
 	HumanFriendly                     string
 	PackageName                       string
 	GoPackage                         string
+	GoPackageAlias                    string
 	ProviderNameUpper                 string
 	Region                            string
 	APICall                           string

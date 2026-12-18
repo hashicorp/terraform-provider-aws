@@ -16,6 +16,7 @@ import (
 
 type ServiceDatum struct {
 	GoPackage         string
+	GoPackageAlias    string
 	ProviderNameUpper string
 }
 
@@ -54,6 +55,7 @@ func main() {
 		s := ServiceDatum{
 			ProviderNameUpper: l.ProviderNameUpper(),
 			GoPackage:         l.GoPackageName(),
+			GoPackageAlias:    l.GoV2PackageAlias(),
 		}
 
 		td.Services = append(td.Services, s)

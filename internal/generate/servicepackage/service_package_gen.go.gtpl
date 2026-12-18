@@ -106,7 +106,7 @@ import (
 {{ if .GenerateClient }}
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/retry"
-	"github.com/aws/aws-sdk-go-v2/service/{{ .GoV2Package }}"
+	{{ if ne .GoV2PackageAlias .GoV2Package }}{{ .GoV2PackageAlias }} {{ end }}"github.com/aws/aws-sdk-go-v2/service/{{ .GoV2Package }}"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/vcr"
 {{- end }}
@@ -641,12 +641,12 @@ func (p *servicePackage) ServicePackageName() string {
 
 {{- if .GenerateClient }}
 // NewClient returns a new AWS SDK for Go v2 client for this service package's AWS API.
-func (p *servicePackage) NewClient(ctx context.Context, config map[string]any) (*{{ .GoV2Package }}.Client, error) {
+func (p *servicePackage) NewClient(ctx context.Context, config map[string]any) (*{{ .GoV2PackageAlias }}.Client, error) {
 	cfg := *config["aws_sdkv2_config"].(*aws.Config)
-	optFns := []func(*{{ .GoV2Package }}.Options){
-		{{ .GoV2Package }}.WithEndpointResolverV2(newEndpointResolverV2()),
+	optFns := []func(*{{ .GoV2PackageAlias }}.Options){
+		{{ .GoV2PackageAlias }}.WithEndpointResolverV2(newEndpointResolverV2()),
 		withBaseEndpoint(config[names.AttrEndpoint].(string)),
-		func(o *{{ .GoV2Package }}.Options) {
+		func(o *{{ .GoV2PackageAlias }}.Options) {
 			if region := config[names.AttrRegion].(string); o.Region != region {
 				tflog.Info(ctx, "overriding provider-configured AWS API region", map[string]any{
 					"service":         p.ServicePackageName(),
@@ -656,14 +656,14 @@ func (p *servicePackage) NewClient(ctx context.Context, config map[string]any) (
 				o.Region = region
 			}
 		},
-		func(o *{{ .GoV2Package }}.Options) {
+		func(o *{{ .GoV2PackageAlias }}.Options) {
 			if inContext, ok := conns.FromContext(ctx); ok && inContext.VCREnabled() {
 				tflog.Info(ctx, "overriding retry behavior to immediately return VCR errors")
 				o.Retryer = conns.AddIsErrorRetryables(cfg.Retryer().(aws.RetryerV2), vcr.InteractionNotFoundRetryableFunc)
 			}
 		},
 {{- if gt (len .EndpointRegionOverrides) 0 }}
-		func(o *{{ .GoV2Package }}.Options) {
+		func(o *{{ .GoV2PackageAlias }}.Options) {
 			switch partition := config["partition"].(string); partition {
 	{{- range $k, $v := .EndpointRegionOverrides }}
 			case endpoints.{{ $k | Camel }}PartitionID:
@@ -682,25 +682,25 @@ func (p *servicePackage) NewClient(ctx context.Context, config map[string]any) (
 		withExtraOptions(ctx, p, config),
 	}
 
-	return {{ .GoV2Package }}.NewFromConfig(cfg, optFns...), nil
+	return {{ .GoV2PackageAlias }}.NewFromConfig(cfg, optFns...), nil
 }
 
 // withExtraOptions returns a functional option that allows this service package to specify extra API client options.
 // This option is always called after any generated options.
-func withExtraOptions(ctx context.Context, sp conns.ServicePackage, config map[string]any) func(*{{ .GoV2Package }}.Options) {
+func withExtraOptions(ctx context.Context, sp conns.ServicePackage, config map[string]any) func(*{{ .GoV2PackageAlias }}.Options) {
 	if v, ok := sp.(interface {
-		withExtraOptions(context.Context, map[string]any) []func(*{{ .GoV2Package }}.Options)
+		withExtraOptions(context.Context, map[string]any) []func(*{{ .GoV2PackageAlias }}.Options)
 	}); ok {
 		optFns := v.withExtraOptions(ctx, config)
 
-		return func(o *{{ .GoV2Package }}.Options) {
+		return func(o *{{ .GoV2PackageAlias }}.Options) {
 			for _, optFn := range optFns {
 				optFn(o)
 			}
 		}
 	}
 
-	return func (*{{ .GoV2Package }}.Options) {}
+	return func (*{{ .GoV2PackageAlias }}.Options) {}
 }
 {{- end }}
 
