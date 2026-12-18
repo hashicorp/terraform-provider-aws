@@ -2698,7 +2698,6 @@ service "context" {
   provider_package_correct = "context"
   doc_prefix               = ["context_"]
   brand                    = "AWS"
-  not_implemented          = true
 }
 
 service "controltower" {

@@ -10,7 +10,7 @@ import (
 
 	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/service/context"
+	awscontext "github.com/aws/aws-sdk-go-v2/service/context"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
@@ -22,8 +22,8 @@ import (
 // listTags lists context service tags.
 // The identifier is typically the Amazon Resource Name (ARN), although
 // it may also be a different identifier depending on the service.
-func listTags(ctx context.Context, conn *context.Client, identifier string, optFns ...func(*context.Options)) (tftags.KeyValueTags, error) {
-	input := context.ListTagsForResourceInput{
+func listTags(ctx context.Context, conn *awscontext.Client, identifier string, optFns ...func(*awscontext.Options)) (tftags.KeyValueTags, error) {
+	input := awscontext.ListTagsForResourceInput{
 		ResourceArn: aws.String(identifier),
 	}
 	output, err := conn.ListTagsForResource(ctx, &input, optFns...)
@@ -83,7 +83,7 @@ func setTagsOut(ctx context.Context, tags map[string]string) {
 // updateTags updates context service tags.
 // The identifier is typically the Amazon Resource Name (ARN), although
 // it may also be a different identifier depending on the service.
-func updateTags(ctx context.Context, conn *context.Client, identifier string, oldTagsMap, newTagsMap any, optFns ...func(*context.Options)) error {
+func updateTags(ctx context.Context, conn *awscontext.Client, identifier string, oldTagsMap, newTagsMap any, optFns ...func(*awscontext.Options)) error {
 	oldTags := tftags.New(ctx, oldTagsMap)
 	newTags := tftags.New(ctx, newTagsMap)
 
@@ -92,7 +92,7 @@ func updateTags(ctx context.Context, conn *context.Client, identifier string, ol
 	removedTags := oldTags.Removed(newTags)
 	removedTags = removedTags.IgnoreSystem(names.Context)
 	if len(removedTags) > 0 {
-		input := context.UntagResourceInput{
+		input := awscontext.UntagResourceInput{
 			ResourceArn: aws.String(identifier),
 			TagKeys:     removedTags.Keys(),
 		}
@@ -105,7 +105,7 @@ func updateTags(ctx context.Context, conn *context.Client, identifier string, ol
 	updatedTags := oldTags.Updated(newTags)
 	updatedTags = updatedTags.IgnoreSystem(names.Context)
 	if len(updatedTags) > 0 {
-		input := context.TagResourceInput{
+		input := awscontext.TagResourceInput{
 			ResourceArn: aws.String(identifier),
 			Tags:        svcTags(updatedTags),
 		}

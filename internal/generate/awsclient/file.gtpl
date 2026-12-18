@@ -8,14 +8,14 @@ import (
 	"context"
 
 {{ range .Services }}
-	"github.com/aws/aws-sdk-go-v2/service/{{ .GoPackage }}"
+	{{ if ne .GoPackageAlias .GoPackage }}{{ .GoPackageAlias }} {{ end }}"github.com/aws/aws-sdk-go-v2/service/{{ .GoPackage }}"
 {{- end }}
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 {{ range .Services }}
-func (c *AWSClient) {{ .ProviderNameUpper }}Client(ctx context.Context) *{{ .GoPackage }}.Client {
-	return errs.Must(c.client[*{{ .GoPackage }}.Client](ctx, names.{{ .ProviderNameUpper }}, make(map[string]any)))
+func (c *AWSClient) {{ .ProviderNameUpper }}Client(ctx context.Context) *{{ .GoPackageAlias }}.Client {
+	return errs.Must(c.client[*{{ .GoPackageAlias }}.Client](ctx, names.{{ .ProviderNameUpper }}, make(map[string]any)))
 }
 {{ end }}

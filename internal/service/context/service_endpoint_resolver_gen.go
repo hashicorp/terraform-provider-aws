@@ -14,24 +14,24 @@ import (
 
 	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/service/context"
+	awscontext "github.com/aws/aws-sdk-go-v2/service/context"
 	smithyendpoints "github.com/aws/smithy-go/endpoints"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
 
-var _ context.EndpointResolverV2 = resolverV2{}
+var _ awscontext.EndpointResolverV2 = resolverV2{}
 
 type resolverV2 struct {
-	defaultResolver context.EndpointResolverV2
+	defaultResolver awscontext.EndpointResolverV2
 }
 
 func newEndpointResolverV2() resolverV2 {
 	return resolverV2{
-		defaultResolver: context.NewDefaultEndpointResolverV2(),
+		defaultResolver: awscontext.NewDefaultEndpointResolverV2(),
 	}
 }
 
-func (r resolverV2) ResolveEndpoint(ctx context.Context, params context.EndpointParameters) (endpoint smithyendpoints.Endpoint, err error) {
+func (r resolverV2) ResolveEndpoint(ctx context.Context, params awscontext.EndpointParameters) (endpoint smithyendpoints.Endpoint, err error) {
 	params = params.WithDefaults()
 	useFIPS := aws.ToBool(params.UseFIPS)
 
@@ -84,8 +84,8 @@ func (r resolverV2) ResolveEndpoint(ctx context.Context, params context.Endpoint
 	return r.defaultResolver.ResolveEndpoint(ctx, params)
 }
 
-func withBaseEndpoint(endpoint string) func(*context.Options) {
-	return func(o *context.Options) {
+func withBaseEndpoint(endpoint string) func(*awscontext.Options) {
+	return func(o *awscontext.Options) {
 		if endpoint != "" {
 			o.BaseEndpoint = aws.String(endpoint)
 		}

@@ -78,6 +78,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/configservice"
 	"github.com/aws/aws-sdk-go-v2/service/connect"
 	"github.com/aws/aws-sdk-go-v2/service/connectcases"
+	awscontext "github.com/aws/aws-sdk-go-v2/service/context"
 	"github.com/aws/aws-sdk-go-v2/service/continuum"
 	"github.com/aws/aws-sdk-go-v2/service/controltower"
 	"github.com/aws/aws-sdk-go-v2/service/costandusagereportservice"
@@ -574,6 +575,10 @@ func (c *AWSClient) ConnectClient(ctx context.Context) *connect.Client {
 
 func (c *AWSClient) ConnectCasesClient(ctx context.Context) *connectcases.Client {
 	return errs.Must(c.client[*connectcases.Client](ctx, names.ConnectCases, make(map[string]any)))
+}
+
+func (c *AWSClient) ContextClient(ctx context.Context) *awscontext.Client {
+	return errs.Must(c.client[*awscontext.Client](ctx, names.Context, make(map[string]any)))
 }
 
 func (c *AWSClient) ContinuumClient(ctx context.Context) *continuum.Client {
