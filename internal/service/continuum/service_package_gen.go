@@ -38,6 +38,16 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 			},
 		},
 		{
+			Factory:  newEnvironmentResource,
+			TypeName: "aws_continuum_environment",
+			Name:     "Environment",
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalSingleParameterIdentity(inttypes.StringIdentityAttribute(names.AttrID, true)),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+			},
+		},
+		{
 			Factory:  newIntegrationResource,
 			TypeName: "aws_continuum_integration",
 			Name:     "Integration",
