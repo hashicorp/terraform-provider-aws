@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
@@ -97,21 +98,23 @@ func (l *distributionListResource) List(ctx context.Context, request list.ListRe
 	}
 }
 
-func listDistributions(ctx context.Context, conn *cloudfront.Client, input *cloudfront.ListDistributionsInput) iter.Seq2[awstypes.DistributionSummary, error] {
-	return func(yield func(awstypes.DistributionSummary, error) bool) {
+func listDistributions(ctx context.Context, conn *cloudfront.Client, input *cloudfront.ListDistributionsInput) iter.Seq2[*awstypes.DistributionSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listDistributionPages(ctx, conn, input))
+}
+
+func listDistributionPages(ctx context.Context, conn *cloudfront.Client, input *cloudfront.ListDistributionsInput) iter.Seq2[[]awstypes.DistributionSummary, error] {
+	return func(yield func([]awstypes.DistributionSummary, error) bool) {
 		pages := cloudfront.NewListDistributionsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.DistributionSummary{}, fmt.Errorf("listing CloudFront Distribution resources: %w", err))
+				yield(nil, fmt.Errorf("listing CloudFront Distribution resources: %w", err))
 				return
 			}
 
 			if page.DistributionList != nil {
-				for _, item := range page.DistributionList.Items {
-					if !yield(item, nil) {
-						return
-					}
+				if !yield(page.DistributionList.Items, nil) {
+					return
 				}
 			}
 		}

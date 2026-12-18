@@ -24,11 +24,11 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	tfslices "github.com/hashicorp/terraform-provider-aws/internal/slices"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
-	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/verify"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -306,10 +306,10 @@ func findOrganizationConformancePack(ctx context.Context, conn *configservice.Cl
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findOrganizationConformancePacks(ctx context.Context, conn *configservice.Client, input *configservice.DescribeOrganizationConformancePacksInput) ([]types.OrganizationConformancePack, error) {
+func findOrganizationConformancePacks(ctx context.Context, conn *configservice.Client, input *configservice.DescribeOrganizationConformancePacksInput) ([]*types.OrganizationConformancePack, error) {
 	output, err := tfslices.CollectWithError(listOrganizationConformancePacks(ctx, conn, input))
 
 	if errs.IsA[*types.NoSuchOrganizationConformancePackException](err) {
@@ -331,20 +331,22 @@ func findOrganizationConformancePacks(ctx context.Context, conn *configservice.C
 	return output, nil
 }
 
-func listOrganizationConformancePacks(ctx context.Context, conn *configservice.Client, input *configservice.DescribeOrganizationConformancePacksInput, optFns ...func(*configservice.Options)) iter.Seq2[types.OrganizationConformancePack, error] {
-	return func(yield func(types.OrganizationConformancePack, error) bool) {
+func listOrganizationConformancePacks(ctx context.Context, conn *configservice.Client, input *configservice.DescribeOrganizationConformancePacksInput, optFns ...func(*configservice.Options)) iter.Seq2[*types.OrganizationConformancePack, error] {
+	return tfiter.ConcatValuePointersWithError(listOrganizationConformancePackPages(ctx, conn, input, optFns...))
+}
+
+func listOrganizationConformancePackPages(ctx context.Context, conn *configservice.Client, input *configservice.DescribeOrganizationConformancePacksInput, optFns ...func(*configservice.Options)) iter.Seq2[[]types.OrganizationConformancePack, error] {
+	return func(yield func([]types.OrganizationConformancePack, error) bool) {
 		pages := configservice.NewDescribeOrganizationConformancePacksPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx, optFns...)
 			if err != nil {
-				yield(inttypes.Zero[types.OrganizationConformancePack](), fmt.Errorf("listing ConfigService Organization Conformance Packs: %w", err))
+				yield(nil, fmt.Errorf("listing ConfigService Organization Conformance Packs: %w", err))
 				return
 			}
 
-			for _, v := range page.OrganizationConformancePacks {
-				if !yield(v, nil) {
-					return
-				}
+			if !yield(page.OrganizationConformancePacks, nil) {
+				return
 			}
 		}
 	}

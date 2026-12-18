@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
@@ -90,18 +91,20 @@ func (l *collectorListResource) List(ctx context.Context, request list.ListReque
 }
 
 // listCollectors iterates over the Region's collectors. ListCollectors is not paginated.
-func listCollectors(ctx context.Context, conn *continuum.Client, input *continuum.ListCollectorsInput) iter.Seq2[awstypes.CollectorSummary, error] {
-	return func(yield func(awstypes.CollectorSummary, error) bool) {
+func listCollectors(ctx context.Context, conn *continuum.Client, input *continuum.ListCollectorsInput) iter.Seq2[*awstypes.CollectorSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listCollectorPages(ctx, conn, input))
+}
+
+func listCollectorPages(ctx context.Context, conn *continuum.Client, input *continuum.ListCollectorsInput) iter.Seq2[[]awstypes.CollectorSummary, error] {
+	return func(yield func([]awstypes.CollectorSummary, error) bool) {
 		output, err := conn.ListCollectors(ctx, input)
 		if err != nil {
-			yield(awstypes.CollectorSummary{}, smarterr.NewError(err))
+			yield(nil, smarterr.NewError(err))
 			return
 		}
 
-		for _, item := range output.Items {
-			if !yield(item, nil) {
-				return
-			}
+		if !yield(output.Items, nil) {
+			return
 		}
 	}
 }

@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -86,20 +87,22 @@ func (l *listResourceCollaboration) List(ctx context.Context, request list.ListR
 	}
 }
 
-func listCollaborations(ctx context.Context, conn *cleanrooms.Client, input *cleanrooms.ListCollaborationsInput) iter.Seq2[awstypes.CollaborationSummary, error] {
-	return func(yield func(awstypes.CollaborationSummary, error) bool) {
+func listCollaborations(ctx context.Context, conn *cleanrooms.Client, input *cleanrooms.ListCollaborationsInput) iter.Seq2[*awstypes.CollaborationSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listCollaborationPages(ctx, conn, input))
+}
+
+func listCollaborationPages(ctx context.Context, conn *cleanrooms.Client, input *cleanrooms.ListCollaborationsInput) iter.Seq2[[]awstypes.CollaborationSummary, error] {
+	return func(yield func([]awstypes.CollaborationSummary, error) bool) {
 		pages := cleanrooms.NewListCollaborationsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.CollaborationSummary{}, fmt.Errorf("listing Clean Rooms Collaboration resources: %w", err))
+				yield(nil, fmt.Errorf("listing Clean Rooms Collaboration resources: %w", err))
 				return
 			}
 
-			for _, item := range page.CollaborationList {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.CollaborationList, nil) {
+				return
 			}
 		}
 	}

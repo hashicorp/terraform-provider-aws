@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -55,7 +56,7 @@ func (l *configRuleListResource) List(ctx context.Context, request list.ListRequ
 			rd.Set(names.AttrName, name)
 
 			if request.IncludeResource {
-				if err := resourceConfigRuleFlatten(ctx, &item, rd); err != nil {
+				if err := resourceConfigRuleFlatten(ctx, item, rd); err != nil {
 					tflog.Error(ctx, "Flattening ConfigService Config Rule", map[string]any{
 						"error": err.Error(),
 					})
@@ -78,20 +79,22 @@ func (l *configRuleListResource) List(ctx context.Context, request list.ListRequ
 	}
 }
 
-func listConfigRules(ctx context.Context, conn *configservice.Client, input *configservice.DescribeConfigRulesInput) iter.Seq2[awstypes.ConfigRule, error] {
-	return func(yield func(awstypes.ConfigRule, error) bool) {
+func listConfigRules(ctx context.Context, conn *configservice.Client, input *configservice.DescribeConfigRulesInput) iter.Seq2[*awstypes.ConfigRule, error] {
+	return tfiter.ConcatValuePointersWithError(listConfigRulePages(ctx, conn, input))
+}
+
+func listConfigRulePages(ctx context.Context, conn *configservice.Client, input *configservice.DescribeConfigRulesInput) iter.Seq2[[]awstypes.ConfigRule, error] {
+	return func(yield func([]awstypes.ConfigRule, error) bool) {
 		pages := configservice.NewDescribeConfigRulesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(inttypes.Zero[awstypes.ConfigRule](), fmt.Errorf("listing ConfigService Config Rules: %w", err))
+				yield(nil, fmt.Errorf("listing ConfigService Config Rules: %w", err))
 				return
 			}
 
-			for _, item := range page.ConfigRules {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.ConfigRules, nil) {
+				return
 			}
 		}
 	}

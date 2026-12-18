@@ -72,7 +72,7 @@ func retryRateLimitedOperation(ctx context.Context, conn *comprehend.Client, tim
 	return err
 }
 
-func findNetworkInterfaces(ctx context.Context, conn *ec2.Client, securityGroups []string, subnets []string) ([]ec2types.NetworkInterface, error) {
+func findNetworkInterfaces(ctx context.Context, conn *ec2.Client, securityGroups []string, subnets []string) ([]*ec2types.NetworkInterface, error) {
 	networkInterfaces, err := tfec2.FindNetworkInterfaces(ctx, conn, &ec2.DescribeNetworkInterfacesInput{
 		Filters: []ec2types.Filter{
 			tfec2.NewFilter("group-id", securityGroups),
@@ -80,11 +80,12 @@ func findNetworkInterfaces(ctx context.Context, conn *ec2.Client, securityGroups
 		},
 	})
 	if err != nil {
-		return []ec2types.NetworkInterface{}, err
+		return nil, err
 	}
 
-	comprehendENIs := make([]ec2types.NetworkInterface, 0, len(networkInterfaces))
-	for _, v := range networkInterfaces {
+	comprehendENIs := make([]*ec2types.NetworkInterface, 0, len(networkInterfaces))
+	for i := range networkInterfaces {
+		v := &networkInterfaces[i]
 		if strings.HasSuffix(aws.ToString(v.RequesterId), ":Comprehend") {
 			comprehendENIs = append(comprehendENIs, v)
 		}
@@ -104,8 +105,8 @@ func waitNetworkInterfaceCreated(ctx context.Context, conn *ec2.Client, initialE
 	}
 
 	outputRaw, err := stateConf.WaitForStateContext(ctx)
-	if output, ok := outputRaw.(ec2types.NetworkInterface); ok {
-		return &output, err
+	if output, ok := outputRaw.(*ec2types.NetworkInterface); ok {
+		return output, err
 	}
 
 	return nil, err
@@ -118,7 +119,7 @@ func statusNetworkInterfaces(conn *ec2.Client, initialENIs map[string]bool, secu
 			return nil, "", err
 		}
 
-		var added ec2types.NetworkInterface
+		var added *ec2types.NetworkInterface
 		for _, v := range out {
 			if _, ok := initialENIs[aws.ToString(v.NetworkInterfaceId)]; !ok {
 				added = v
@@ -126,7 +127,7 @@ func statusNetworkInterfaces(conn *ec2.Client, initialENIs map[string]bool, secu
 			}
 		}
 
-		if added.NetworkInterfaceId == nil {
+		if added == nil || added.NetworkInterfaceId == nil {
 			return nil, "", nil
 		}
 

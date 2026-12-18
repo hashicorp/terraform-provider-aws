@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -92,20 +93,22 @@ func (l *membershipListResource) List(ctx context.Context, request list.ListRequ
 	}
 }
 
-func listMemberships(ctx context.Context, conn *cleanrooms.Client, input *cleanrooms.ListMembershipsInput) iter.Seq2[awstypes.MembershipSummary, error] {
-	return func(yield func(awstypes.MembershipSummary, error) bool) {
+func listMemberships(ctx context.Context, conn *cleanrooms.Client, input *cleanrooms.ListMembershipsInput) iter.Seq2[*awstypes.MembershipSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listMembershipPages(ctx, conn, input))
+}
+
+func listMembershipPages(ctx context.Context, conn *cleanrooms.Client, input *cleanrooms.ListMembershipsInput) iter.Seq2[[]awstypes.MembershipSummary, error] {
+	return func(yield func([]awstypes.MembershipSummary, error) bool) {
 		pages := cleanrooms.NewListMembershipsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.MembershipSummary{}, fmt.Errorf("listing Clean Rooms Membership resources: %w", err))
+				yield(nil, fmt.Errorf("listing Clean Rooms Membership resources: %w", err))
 				return
 			}
 
-			for _, item := range page.MembershipSummaries {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.MembershipSummaries, nil) {
+				return
 			}
 		}
 	}

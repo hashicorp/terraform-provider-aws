@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -85,21 +86,23 @@ func (r *listResourceKeyValueStore) List(ctx context.Context, request list.ListR
 	}
 }
 
-func listKeyValueStores(ctx context.Context, conn *cloudfront.Client, input *cloudfront.ListKeyValueStoresInput) iter.Seq2[awstypes.KeyValueStore, error] {
-	return func(yield func(awstypes.KeyValueStore, error) bool) {
+func listKeyValueStores(ctx context.Context, conn *cloudfront.Client, input *cloudfront.ListKeyValueStoresInput) iter.Seq2[*awstypes.KeyValueStore, error] {
+	return tfiter.ConcatValuePointersWithError(listKeyValueStorePages(ctx, conn, input))
+}
+
+func listKeyValueStorePages(ctx context.Context, conn *cloudfront.Client, input *cloudfront.ListKeyValueStoresInput) iter.Seq2[[]awstypes.KeyValueStore, error] {
+	return func(yield func([]awstypes.KeyValueStore, error) bool) {
 		pages := cloudfront.NewListKeyValueStoresPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.KeyValueStore{}, fmt.Errorf("listing CloudFront Key Value Store resources: %w", err))
+				yield(nil, fmt.Errorf("listing CloudFront Key Value Store resources: %w", err))
 				return
 			}
 
 			if page.KeyValueStoreList != nil {
-				for _, item := range page.KeyValueStoreList.Items {
-					if !yield(item, nil) {
-						return
-					}
+				if !yield(page.KeyValueStoreList.Items, nil) {
+					return
 				}
 			}
 		}
