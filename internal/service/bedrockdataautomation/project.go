@@ -801,8 +801,28 @@ func (r *projectResource) flatten(ctx context.Context, project *awstypes.DataAut
 	var diags diag.Diagnostics
 
 	apiObject := *project
-	if v := apiObject.CustomOutputConfiguration; v != nil && len(v.Blueprints) == 0 && v.Document == nil {
-		apiObject.CustomOutputConfiguration = nil
+	if v := apiObject.CustomOutputConfiguration; v != nil {
+		switch {
+		case len(v.Blueprints) == 0 && v.Document == nil:
+			apiObject.CustomOutputConfiguration = nil
+		case len(v.Blueprints) > 1:
+			prior, d := data.CustomOutputConfiguration.ToPtr(ctx)
+			smerr.AddEnrich(ctx, &diags, d)
+			if diags.HasError() {
+				return diags
+			}
+			if prior != nil && len(prior.Blueprints.Elements()) > 0 {
+				blueprints, d := prior.Blueprints.ToSlice(ctx)
+				smerr.AddEnrich(ctx, &diags, d)
+				if diags.HasError() {
+					return diags
+				}
+				// Bedrock can return blueprints in ARN order regardless of the request order.
+				config := *v
+				config.Blueprints = orderProjectBlueprints(v.Blueprints, blueprints)
+				apiObject.CustomOutputConfiguration = &config
+			}
+		}
 	}
 	if v := apiObject.DataAutomationLibraryConfiguration; v != nil && len(v.Libraries) == 0 {
 		apiObject.DataAutomationLibraryConfiguration = nil
@@ -843,6 +863,51 @@ func (r *projectResource) flatten(ctx context.Context, project *awstypes.DataAut
 	smerr.AddEnrich(ctx, &diags, d)
 
 	return diags
+}
+
+func orderProjectBlueprints(current []awstypes.BlueprintItem, prior []*blueprintItemModel) []awstypes.BlueprintItem {
+	matches := make([]*awstypes.BlueprintItem, len(prior))
+	used := make([]bool, len(current))
+
+	// Match unchanged entries first so that entries sharing an ARN keep their
+	// positions when one of them has a different stage or version.
+	for _, exact := range []bool{true, false} {
+		for i, blueprint := range prior {
+			if matches[i] != nil || blueprint == nil {
+				continue
+			}
+			arn := blueprint.BlueprintARN.ValueString()
+			if arn == "" {
+				continue
+			}
+			stage, version := blueprint.BlueprintStage.ValueEnum(), blueprint.BlueprintVersion.ValueString()
+			for j := range current {
+				item := &current[j]
+				if used[j] || aws.ToString(item.BlueprintArn) != arn {
+					continue
+				}
+				if exact && (item.BlueprintStage != stage || aws.ToString(item.BlueprintVersion) != version) {
+					continue
+				}
+				matches[i] = item
+				used[j] = true
+				break
+			}
+		}
+	}
+
+	ordered := make([]awstypes.BlueprintItem, 0, len(current))
+	for _, item := range matches {
+		if item != nil {
+			ordered = append(ordered, *item)
+		}
+	}
+	for i, item := range current {
+		if !used[i] {
+			ordered = append(ordered, item)
+		}
+	}
+	return ordered
 }
 
 // keepConfigured returns current with every block and attribute that is absent
