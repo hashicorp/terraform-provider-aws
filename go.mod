@@ -191,7 +191,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/mgn v1.61.2
 	github.com/aws/aws-sdk-go-v2/service/mpa v1.18.2
 	github.com/aws/aws-sdk-go-v2/service/mq v1.47.2
-	github.com/aws/aws-sdk-go-v2/service/mwaa v1.52.1
+	github.com/aws/aws-sdk-go-v2/service/mwaa v1.52.2
 	github.com/aws/aws-sdk-go-v2/service/mwaaserverless v1.18.1
 	github.com/aws/aws-sdk-go-v2/service/neptune v1.57.1
 	github.com/aws/aws-sdk-go-v2/service/neptunegraph v1.34.1
