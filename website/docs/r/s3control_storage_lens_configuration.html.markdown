@@ -74,6 +74,7 @@ The `storage_lens_configuration` block supports the following:
 
 * `account_level` - (Required) Account-level configurations of the S3 Storage Lens configuration. See [`account_level`](#account_level-block) below for more details.
 * `aws_org` - (Optional) Amazon Web Services organization for the S3 Storage Lens configuration. See [`aws_org`](#aws_org-block) below for more details.
+* `cost_and_usage_reports_publish` - (Optional) Configuration for publishing S3 Storage Lens prefix-level metrics to AWS Billing and Cost Management for split cost allocation data in AWS Cost and Usage Reports (CUR). Requires `prefix_delimiter = "/"`. See [`cost_and_usage_reports_publish`](#cost_and_usage_reports_publish-block) below for more details.
 * `data_export` - (Optional) Properties of S3 Storage Lens metrics export including the destination, schema and format. See [`data_export`](#data_export-block) below for more details.
 * `enabled` - (Required) Whether the S3 Storage Lens configuration is enabled.
 * `exclude` - (Optional) What is excluded in this configuration. Conflicts with `include`. See [`exclude`](#exclude-block) below for more details.
@@ -159,6 +160,26 @@ The `selection_criteria` block supports the following:
 The `aws_org` block supports the following:
 
 * `arn` - (Required) ARN of the Amazon Web Services organization.
+
+### `cost_and_usage_reports_publish` Block
+
+The `cost_and_usage_reports_publish` block supports the following:
+
+* `prefix_level` - (Optional) Prefix-level configuration for publishing S3 Storage Lens metrics to AWS Cost and Usage Reports (CUR). See [`cost_and_usage_reports_publish.prefix_level`](#cost_and_usage_reports_publishprefix_level-block) below for more details.
+
+#### `cost_and_usage_reports_publish.prefix_level` Block
+
+The `cost_and_usage_reports_publish.prefix_level` block supports the following:
+
+* `enabled` - (Required) Whether prefix-level cost data publishing to AWS Cost and Usage Reports (CUR) is enabled.
+* `selection_criteria` - (Optional) Prefix depth range for publishing cost data to AWS Cost and Usage Reports (CUR). If omitted, AWS defaults to `min_depth = 1` and `max_depth = 3`. See [`cost_and_usage_reports_publish.prefix_level.selection_criteria`](#cost_and_usage_reports_publishprefix_levelselection_criteria-block) below for more details.
+
+#### `cost_and_usage_reports_publish.prefix_level.selection_criteria` Block
+
+The `cost_and_usage_reports_publish.prefix_level.selection_criteria` block supports the following:
+
+* `max_depth` - (Optional) Maximum prefix depth (inclusive) to publish to AWS Cost and Usage Reports (CUR). Valid values are `1` through `15`. Must be specified together with `min_depth`, and `max_depth - min_depth` cannot exceed `4`.
+* `min_depth` - (Optional) Minimum prefix depth (inclusive) to publish to AWS Cost and Usage Reports (CUR). Valid values are `1` through `15`. Must be specified together with `max_depth`, and `min_depth` must be less than or equal to `max_depth`.
 
 ### `data_export` Block
 

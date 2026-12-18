@@ -384,6 +384,56 @@ func resourceStorageLensConfiguration() *schema.Resource {
 									},
 								},
 							},
+							"cost_and_usage_reports_publish": {
+								Type:     schema.TypeList,
+								Optional: true,
+								MaxItems: 1,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										"prefix_level": {
+											Type:     schema.TypeList,
+											Optional: true,
+											MaxItems: 1,
+											Elem: &schema.Resource{
+												Schema: map[string]*schema.Schema{
+													names.AttrEnabled: {
+														Type:     schema.TypeBool,
+														Required: true,
+													},
+													"selection_criteria": {
+														Type:     schema.TypeList,
+														Optional: true,
+														Computed: true,
+														MaxItems: 1,
+														Elem: &schema.Resource{
+															Schema: map[string]*schema.Schema{
+																"max_depth": {
+																	Type:         schema.TypeInt,
+																	Optional:     true,
+																	Computed:     true,
+																	ValidateFunc: validation.IntBetween(1, 15),
+																	RequiredWith: []string{
+																		"storage_lens_configuration.0.cost_and_usage_reports_publish.0.prefix_level.0.selection_criteria.0.min_depth",
+																	},
+																},
+																"min_depth": {
+																	Type:         schema.TypeInt,
+																	Optional:     true,
+																	Computed:     true,
+																	ValidateFunc: validation.IntBetween(1, 15),
+																	RequiredWith: []string{
+																		"storage_lens_configuration.0.cost_and_usage_reports_publish.0.prefix_level.0.selection_criteria.0.max_depth",
+																	},
+																},
+															},
+														},
+													},
+												},
+											},
+										},
+									},
+								},
+							},
 							"data_export": {
 								Type:     schema.TypeList,
 								Optional: true,
@@ -767,6 +817,10 @@ func expandStorageLensConfiguration(tfMap map[string]any) *types.StorageLensConf
 		apiObject.AwsOrg = expandStorageLensAwsOrg(v[0].(map[string]any))
 	}
 
+	if v, ok := tfMap["cost_and_usage_reports_publish"].([]any); ok && len(v) > 0 && v[0] != nil {
+		apiObject.CostAndUsageReportsPublish = expandStorageLensCostAndUsageReportsPublish(v[0].(map[string]any))
+	}
+
 	if v, ok := tfMap["data_export"].([]any); ok && len(v) > 0 && v[0] != nil {
 		apiObject.DataExport = expandStorageLensDataExport(v[0].(map[string]any))
 	}
@@ -1002,6 +1056,56 @@ func expandStorageLensAwsOrg(tfMap map[string]any) *types.StorageLensAwsOrg { //
 	return apiObject
 }
 
+func expandStorageLensCostAndUsageReportsPublish(tfMap map[string]any) *types.StorageLensCostAndUsageReportsPublish {
+	if tfMap == nil {
+		return nil
+	}
+
+	apiObject := &types.StorageLensCostAndUsageReportsPublish{}
+
+	if v, ok := tfMap["prefix_level"].([]any); ok && len(v) > 0 && v[0] != nil {
+		apiObject.PrefixLevel = expandStorageLensCostAndUsageReportsPrefixLevel(v[0].(map[string]any))
+	}
+
+	return apiObject
+}
+
+func expandStorageLensCostAndUsageReportsPrefixLevel(tfMap map[string]any) *types.StorageLensCostAndUsageReportsPrefixLevel {
+	if tfMap == nil {
+		return nil
+	}
+
+	apiObject := &types.StorageLensCostAndUsageReportsPrefixLevel{}
+
+	if v, ok := tfMap[names.AttrEnabled].(bool); ok {
+		apiObject.IsEnabled = v
+	}
+
+	if v, ok := tfMap["selection_criteria"].([]any); ok && len(v) > 0 && v[0] != nil {
+		apiObject.SelectionCriteria = expandStorageLensCostAndUsageReportsSelectionCriteria(v[0].(map[string]any))
+	}
+
+	return apiObject
+}
+
+func expandStorageLensCostAndUsageReportsSelectionCriteria(tfMap map[string]any) *types.StorageLensCostAndUsageReportsSelectionCriteria {
+	if tfMap == nil {
+		return nil
+	}
+
+	apiObject := &types.StorageLensCostAndUsageReportsSelectionCriteria{}
+
+	if v, ok := tfMap["max_depth"].(int); ok && v != 0 {
+		apiObject.MaxDepth = aws.Int32(int32(v))
+	}
+
+	if v, ok := tfMap["min_depth"].(int); ok && v != 0 {
+		apiObject.MinDepth = aws.Int32(int32(v))
+	}
+
+	return apiObject
+}
+
 func expandStorageLensDataExport(tfMap map[string]any) *types.StorageLensDataExport {
 	if tfMap == nil {
 		return nil
@@ -1189,6 +1293,10 @@ func flattenStorageLensConfiguration(apiObject *types.StorageLensConfiguration) 
 
 	if v := apiObject.AwsOrg; v != nil {
 		tfMap["aws_org"] = []any{flattenStorageLensAwsOrg(v)}
+	}
+
+	if v := apiObject.CostAndUsageReportsPublish; v != nil {
+		tfMap["cost_and_usage_reports_publish"] = []any{flattenStorageLensCostAndUsageReportsPublish(v)}
 	}
 
 	if v := apiObject.DataExport; v != nil {
@@ -1400,6 +1508,54 @@ func flattenStorageLensAwsOrg(apiObject *types.StorageLensAwsOrg) map[string]any
 
 	if v := apiObject.Arn; v != nil {
 		tfMap[names.AttrARN] = aws.ToString(v)
+	}
+
+	return tfMap
+}
+
+func flattenStorageLensCostAndUsageReportsPublish(apiObject *types.StorageLensCostAndUsageReportsPublish) map[string]any {
+	if apiObject == nil {
+		return nil
+	}
+
+	tfMap := map[string]any{}
+
+	if v := apiObject.PrefixLevel; v != nil {
+		tfMap["prefix_level"] = []any{flattenStorageLensCostAndUsageReportsPrefixLevel(v)}
+	}
+
+	return tfMap
+}
+
+func flattenStorageLensCostAndUsageReportsPrefixLevel(apiObject *types.StorageLensCostAndUsageReportsPrefixLevel) map[string]any {
+	if apiObject == nil {
+		return nil
+	}
+
+	tfMap := map[string]any{}
+
+	tfMap[names.AttrEnabled] = apiObject.IsEnabled
+
+	if v := apiObject.SelectionCriteria; v != nil {
+		tfMap["selection_criteria"] = []any{flattenStorageLensCostAndUsageReportsSelectionCriteria(v)}
+	}
+
+	return tfMap
+}
+
+func flattenStorageLensCostAndUsageReportsSelectionCriteria(apiObject *types.StorageLensCostAndUsageReportsSelectionCriteria) map[string]any {
+	if apiObject == nil {
+		return nil
+	}
+
+	tfMap := map[string]any{}
+
+	if v := apiObject.MaxDepth; v != nil {
+		tfMap["max_depth"] = aws.ToInt32(v)
+	}
+
+	if v := apiObject.MinDepth; v != nil {
+		tfMap["min_depth"] = aws.ToInt32(v)
 	}
 
 	return tfMap
