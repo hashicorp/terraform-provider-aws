@@ -225,8 +225,8 @@ github.com/aws/aws-sdk-go-v2/service/directoryservice v1.50.2 h1:IXUAqymTWHYHvs/
 github.com/aws/aws-sdk-go-v2/service/directoryservice v1.50.2/go.mod h1:JsKXeUmy6p2H3aORMYT8xF94xX9tDzzJLlbeO8cevh8=
 github.com/aws/aws-sdk-go-v2/service/directoryservicedata v1.19.2 h1:q1WXd5K/hHGbWZRqZTposXxXu48WaLEii8fsKBnFnvs=
 github.com/aws/aws-sdk-go-v2/service/directoryservicedata v1.19.2/go.mod h1:M8nR0HsFZ5wXmtxe0E9gCikSWfhiELN2wrTYNLnWGj0=
-github.com/aws/aws-sdk-go-v2/service/dlm v1.48.1 h1:3LSv8CgNsoFoTDDINScvv25zkSvL9CwHtVXnA1644fA=
-github.com/aws/aws-sdk-go-v2/service/dlm v1.48.1/go.mod h1:zyCKyQRuK8KvHO2xIO2lDhTv/9uz/y9S/zt3Rqxsc6c=
+github.com/aws/aws-sdk-go-v2/service/dlm v1.48.2 h1:MPnIEpv4F6IH0eQHPv0GIqQJKO96Qt6jmXDc2XMuBcU=
+github.com/aws/aws-sdk-go-v2/service/dlm v1.48.2/go.mod h1:7BA0AZMFsQF1QCHGaiWEI+KNQrM5wS24Vv+7mNXwOF8=
 github.com/aws/aws-sdk-go-v2/service/docdb v1.61.1 h1:w9TzR7BiD9wi1oSfKNeqtodiuXy/G/OY/yBZgMfhscI=
 github.com/aws/aws-sdk-go-v2/service/docdb v1.61.1/go.mod h1:ICelpLgcCu3Tlpkvtudc0tVluuVVv6btGi1LhJXjvLo=
 github.com/aws/aws-sdk-go-v2/service/docdbelastic v1.32.1 h1:KF1b0CBdpm6PVY4PuuMW3cQPrupdOmHOhzaDz2rnbxA=
