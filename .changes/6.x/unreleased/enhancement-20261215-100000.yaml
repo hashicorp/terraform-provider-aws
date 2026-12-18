@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-15T10:00:00.000000+01:00
+custom:
+  Body: Add `context_store_id`, `context_store_owner_account_id`, and `firewall_status.context_store_sync_state` attributes
+  Impact: resource/aws_networkfirewall_firewall
+  PullRequest: ""

@@ -189,6 +189,35 @@ func TestAccNetworkFirewallFirewallDataSource_transitGatewayAttachment(t *testin
 					resource.TestCheckTypeSetElemAttrPair(dataSourceName, "availability_zone_mapping.0.availability_zone_id", dataSourceAvailabilityZones, "zone_ids.0"),
 					resource.TestCheckResourceAttrSet(dataSourceName, "firewall_status.0.transit_gateway_attachment_sync_states.0.attachment_id"),
 					resource.TestCheckResourceAttrSet(dataSourceName, "transit_gateway_owner_account_id"),
+					resource.TestCheckResourceAttr(dataSourceName, "context_store_id", ""),
+					resource.TestCheckResourceAttr(dataSourceName, "context_store_owner_account_id", ""),
+					resource.TestCheckResourceAttr(dataSourceName, "firewall_status.0.context_store_sync_state.#", "0"),
+				),
+			},
+		},
+	})
+}
+
+// Run from TestAccNetworkFirewallFirewall_contextStoreSerial.
+func testAccFirewallDataSource_transitGatewayAttachment_contextStore(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_networkfirewall_firewall.test"
+	dataSourceName := "data.aws_networkfirewall_firewall.test"
+
+	acctest.Test(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccPreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.NetworkFirewallServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckFirewallDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccFirewallDataSourceConfig_transitGatewayAttachmentContextStore(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckFirewallExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttrPair(dataSourceName, "context_store_id", "aws_networkmanager_context_store.test", names.AttrID),
+					acctest.CheckResourceAttrAccountID(ctx, dataSourceName, "context_store_owner_account_id"),
+					testAccCheckFirewallContextStoreSyncState(dataSourceName),
 				),
 			},
 		},
@@ -228,6 +257,14 @@ func testAccFirewallDataSourceConfig_arnAndName(rName string) string {
 	return acctest.ConfigCompose(testAccFirewallDataSourceConfig_baseVPC(rName), `
 data "aws_networkfirewall_firewall" "test" {
   arn  = aws_networkfirewall_firewall.test.arn
+  name = aws_networkfirewall_firewall.test.name
+}
+`)
+}
+
+func testAccFirewallDataSourceConfig_transitGatewayAttachmentContextStore(rName string) string {
+	return acctest.ConfigCompose(testAccFirewallConfig_transitGatewayAttachmentContextStore(rName), `
+data "aws_networkfirewall_firewall" "test" {
   name = aws_networkfirewall_firewall.test.name
 }
 `)

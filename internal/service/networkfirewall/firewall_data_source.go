@@ -53,6 +53,14 @@ func dataSourceFirewall() *schema.Resource {
 					ValidateFunc: verify.ValidARN,
 					AtLeastOneOf: []string{names.AttrARN, names.AttrName},
 				},
+				"context_store_id": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"context_store_owner_account_id": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
 				"delete_protection": {
 					Type:     schema.TypeBool,
 					Computed: true,
@@ -134,6 +142,22 @@ func dataSourceFirewall() *schema.Resource {
 							"configuration_sync_state_summary": {
 								Type:     schema.TypeString,
 								Computed: true,
+							},
+							"context_store_sync_state": {
+								Type:     schema.TypeList,
+								Computed: true,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										names.AttrStatusMessage: {
+											Type:     schema.TypeString,
+											Computed: true,
+										},
+										"sync_status": {
+											Type:     schema.TypeString,
+											Computed: true,
+										},
+									},
+								},
 							},
 							names.AttrStatus: {
 								Type:     schema.TypeString,
@@ -288,6 +312,8 @@ func dataSourceFirewallResourceRead(ctx context.Context, d *schema.ResourceData,
 	d.Set(names.AttrARN, firewall.FirewallArn)
 	d.Set("availability_zone_change_protection", firewall.AvailabilityZoneChangeProtection)
 	d.Set("availability_zone_mapping", flattenDataSourceAvailabilityZoneMapping(firewall.AvailabilityZoneMappings))
+	d.Set("context_store_id", firewall.ContextStoreId)
+	d.Set("context_store_owner_account_id", firewall.ContextStoreOwnerAccountId)
 	d.Set("delete_protection", firewall.DeleteProtection)
 	d.Set(names.AttrDescription, firewall.Description)
 	d.Set("enabled_analysis_types", firewall.EnabledAnalysisTypes)
@@ -347,6 +373,9 @@ func flattenDataSourceFirewallStatus(apiObject *awstypes.FirewallStatus) []any {
 
 	if apiObject.CapacityUsageSummary != nil {
 		tfMap["capacity_usage_summary"] = flattenDataSourceCapacityUsageSummary(apiObject.CapacityUsageSummary)
+	}
+	if apiObject.ContextStoreSyncState != nil {
+		tfMap["context_store_sync_state"] = flattenDataSourceContextStoreSyncState(apiObject.ContextStoreSyncState)
 	}
 	if apiObject.SyncStates != nil {
 		tfMap["sync_states"] = flattenDataSourceSyncStates(apiObject.SyncStates)
@@ -456,6 +485,19 @@ func flattenDataSourceEncryptionConfiguration(apiObject *awstypes.EncryptionConf
 	tfMap := map[string]any{
 		names.AttrKeyID: aws.ToString(apiObject.KeyId),
 		names.AttrType:  apiObject.Type,
+	}
+
+	return []any{tfMap}
+}
+
+func flattenDataSourceContextStoreSyncState(apiObject *awstypes.ContextStoreSyncState) []any {
+	if apiObject == nil {
+		return nil
+	}
+
+	tfMap := map[string]any{
+		names.AttrStatusMessage: aws.ToString(apiObject.StatusMessage),
+		"sync_status":           apiObject.SyncStatus,
 	}
 
 	return []any{tfMap}
