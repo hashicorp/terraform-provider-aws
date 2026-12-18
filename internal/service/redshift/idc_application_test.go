@@ -7,11 +7,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"testing"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/redshift/types"
+	"github.com/aws/aws-sdk-go-v2/service/ssoadmin"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-testing/compare"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -90,10 +94,11 @@ func TestAccRedshiftIDCApplication_disappears(t *testing.T) {
 	})
 }
 
-func TestAccRedshiftIDCApplication_authorizedTokenIssuerList(t *testing.T) {
+func TestAccRedshiftIDCApplication_AuthorizedTokenIssuer_single(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_redshift_idc_application.test"
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	domain := acctest.RandomDomainName(t)
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckSSOAdminInstances(ctx, t) },
@@ -102,15 +107,81 @@ func TestAccRedshiftIDCApplication_authorizedTokenIssuerList(t *testing.T) {
 		CheckDestroy:             testAccCheckIDCApplicationDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccIdcApplicationConfig_authorizedTokenIssuerList(rName),
+				Config: testAccIdcApplicationConfig_authorizedTokenIssuer_single(rName, domain),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIDCApplicationExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "redshift_idc_application_name", rName),
-					resource.TestCheckResourceAttr(resourceName, "authorized_token_issuer.#", "1"),
-					resource.TestCheckResourceAttrPair(resourceName, "authorized_token_issuer.0.trusted_token_issuer_arn", "aws_ssoadmin_trusted_token_issuer.test", names.AttrARN),
-					resource.TestCheckResourceAttr(resourceName, "authorized_token_issuer.0.authorized_audiences_list.#", "1"),
-					resource.TestCheckResourceAttr(resourceName, "authorized_token_issuer.0.authorized_audiences_list.0", names.AttrClientID),
 				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("authorized_token_issuer"), knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.ObjectExact(map[string]knownvalue.Check{
+							"authorized_audiences_list": knownvalue.ListExact([]knownvalue.Check{
+								knownvalue.StringExact("client_id"), // nosemgrep:ci.literal-client_id-string-constant
+							}),
+							"trusted_token_issuer_arn": knownvalue.NotNull(),
+						}),
+					})),
+					statecheck.CompareValuePairs(
+						resourceName, tfjsonpath.New("authorized_token_issuer").AtSliceIndex(0).AtMapKey("trusted_token_issuer_arn"),
+						"aws_ssoadmin_trusted_token_issuer.test", tfjsonpath.New(names.AttrARN),
+						compare.ValuesSame(),
+					),
+				},
+			},
+			{
+				ResourceName:                         resourceName,
+				ImportState:                          true,
+				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, "redshift_idc_application_arn"),
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: "redshift_idc_application_arn",
+			},
+		},
+	})
+}
+
+func TestAccRedshiftIDCApplication_AuthorizedTokenIssuer_multiple(t *testing.T) {
+	ctx := acctest.Context(t)
+	resourceName := "aws_redshift_idc_application.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	domain := acctest.RandomDomainName(t)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckSSOAdminInstances(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.RedshiftServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckIDCApplicationDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccIdcApplicationConfig_authorizedTokenIssuer_multiple(rName, domain),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckIDCApplicationExists(ctx, t, resourceName),
+				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("authorized_token_issuer"), knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.ObjectExact(map[string]knownvalue.Check{
+							"authorized_audiences_list": knownvalue.ListExact([]knownvalue.Check{
+								knownvalue.StringExact("client_id0"),
+							}),
+							"trusted_token_issuer_arn": knownvalue.NotNull(),
+						}),
+						knownvalue.ObjectExact(map[string]knownvalue.Check{
+							"authorized_audiences_list": knownvalue.ListExact([]knownvalue.Check{
+								knownvalue.StringExact("client_id1"),
+							}),
+							"trusted_token_issuer_arn": knownvalue.NotNull(),
+						}),
+					})),
+					statecheck.CompareValueCollection(
+						resourceName, []tfjsonpath.Path{tfjsonpath.New("authorized_token_issuer"), tfjsonpath.New("trusted_token_issuer_arn")},
+						"aws_ssoadmin_trusted_token_issuer.test0", tfjsonpath.New(names.AttrARN),
+						compare.ValuesSame(),
+					),
+					statecheck.CompareValueCollection(
+						resourceName, []tfjsonpath.Path{tfjsonpath.New("authorized_token_issuer"), tfjsonpath.New("trusted_token_issuer_arn")},
+						"aws_ssoadmin_trusted_token_issuer.test1", tfjsonpath.New(names.AttrARN),
+						compare.ValuesSame(),
+					),
+				},
 			},
 			{
 				ResourceName:                         resourceName,
@@ -142,6 +213,7 @@ func TestAccRedshiftIDCApplication_ServiceIntegrations_lakeFormation(t *testing.
 					resource.TestCheckResourceAttr(resourceName, "service_integration.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "service_integration.0.lake_formation.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "service_integration.0.lake_formation.0.lake_formation_query.0.authorization", "Enabled"),
+					testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, "lakeformation:query"),
 				),
 			},
 			{
@@ -174,6 +246,7 @@ func TestAccRedshiftIDCApplication_ServiceIntegrations_redshift(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "service_integration.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "service_integration.0.redshift.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "service_integration.0.redshift.0.connect.0.authorization", "Enabled"),
+					testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, "redshift:connect"),
 				),
 			},
 			{
@@ -206,6 +279,7 @@ func TestAccRedshiftIDCApplication_ServiceIntegrations_s3AccessGrants(t *testing
 					resource.TestCheckResourceAttr(resourceName, "service_integration.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "service_integration.0.s3_access_grants.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "service_integration.0.s3_access_grants.0.read_write_access.0.authorization", "Enabled"),
+					testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, "s3:access_grants:read_write"),
 				),
 			},
 			{
@@ -235,6 +309,7 @@ func TestAccRedshiftIDCApplication_ServiceIntegrations_multiple(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIDCApplicationExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "redshift_idc_application_name", rName),
+					testAccCheckIDCApplicationAccessScopes(ctx, t, resourceName, "redshift:connect", "s3:access_grants:read_write"),
 				),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("service_integration"), knownvalue.SetExact([]knownvalue.Check{
@@ -314,6 +389,42 @@ func TestAccRedshiftIDCApplication_tags(t *testing.T) {
 			},
 		},
 	})
+}
+
+// testAccCheckIDCApplicationAccessScopes verifies the access scopes on the IAM Identity Center
+// managed application, which Redshift configures from the `service_integration` blocks.
+func testAccCheckIDCApplicationAccessScopes(ctx context.Context, t *testing.T, name string, expected ...string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		rs, ok := s.RootModule().Resources[name]
+		if !ok {
+			return fmt.Errorf("not found: %s", name)
+		}
+
+		conn := acctest.ProviderMeta(ctx, t).SSOAdminClient(ctx)
+
+		input := ssoadmin.ListApplicationAccessScopesInput{
+			ApplicationArn: aws.String(rs.Primary.Attributes["idc_managed_application_arn"]),
+		}
+		var actual []string
+		pages := ssoadmin.NewListApplicationAccessScopesPaginator(conn, &input)
+		for pages.HasMorePages() {
+			page, err := pages.NextPage(ctx)
+			if err != nil {
+				return err
+			}
+			for _, v := range page.Scopes {
+				actual = append(actual, aws.ToString(v.Scope))
+			}
+		}
+
+		slices.Sort(actual)
+		expected = slices.Sorted(slices.Values(expected))
+		if !slices.Equal(actual, expected) {
+			return fmt.Errorf("IAM Identity Center application access scopes: expected %q, got %q", expected, actual)
+		}
+
+		return nil
+	}
 }
 
 func testAccCheckIDCApplicationDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
@@ -432,8 +543,20 @@ resource "aws_redshift_idc_application" "test" {
 `, rName))
 }
 
-func testAccIdcApplicationConfig_authorizedTokenIssuerList(rName string) string {
+func testAccIdcApplicationConfig_authorizedTokenIssuer_single(rName, domain string) string {
 	return acctest.ConfigCompose(testAccIdcApplicationConfig_baseIAMRole(rName), fmt.Sprintf(`
+resource "aws_redshift_idc_application" "test" {
+  iam_role_arn                  = aws_iam_role.test.arn
+  idc_display_name              = %[1]q
+  idc_instance_arn              = tolist(data.aws_ssoadmin_instances.test.arns)[0]
+  redshift_idc_application_name = %[1]q
+
+  authorized_token_issuer {
+    authorized_audiences_list = ["client_id"]
+    trusted_token_issuer_arn  = aws_ssoadmin_trusted_token_issuer.test.arn
+  }
+}
+
 resource "aws_ssoadmin_trusted_token_issuer" "test" {
   name                      = %[1]q
   instance_arn              = tolist(data.aws_ssoadmin_instances.test.arns)[0]
@@ -443,25 +566,70 @@ resource "aws_ssoadmin_trusted_token_issuer" "test" {
     oidc_jwt_configuration {
       claim_attribute_path          = "email"
       identity_store_attribute_path = "emails.value"
-      issuer_url                    = "https://example.com"
+      issuer_url                    = "https://%[2]s"
       jwks_retrieval_option         = "OPEN_ID_DISCOVERY"
     }
   }
 }
 
 data "aws_ssoadmin_instances" "test" {}
+`, rName, domain))
+}
 
+func testAccIdcApplicationConfig_authorizedTokenIssuer_multiple(rName, domain string) string {
+	return acctest.ConfigCompose(testAccIdcApplicationConfig_baseIAMRole(rName), fmt.Sprintf(`
 resource "aws_redshift_idc_application" "test" {
-  authorized_token_issuer {
-    authorized_audiences_list = ["client_id"]
-    trusted_token_issuer_arn  = aws_ssoadmin_trusted_token_issuer.test.arn
-  }
   iam_role_arn                  = aws_iam_role.test.arn
   idc_display_name              = %[1]q
   idc_instance_arn              = tolist(data.aws_ssoadmin_instances.test.arns)[0]
   redshift_idc_application_name = %[1]q
+
+  authorized_token_issuer {
+    authorized_audiences_list = ["client_id0"]
+    trusted_token_issuer_arn  = aws_ssoadmin_trusted_token_issuer.test0.arn
+  }
+  authorized_token_issuer {
+    authorized_audiences_list = ["client_id1"]
+    trusted_token_issuer_arn  = aws_ssoadmin_trusted_token_issuer.test1.arn
+  }
 }
-`, rName))
+
+resource "aws_ssoadmin_trusted_token_issuer" "test0" {
+  name                      = "%[1]s-0"
+  instance_arn              = tolist(data.aws_ssoadmin_instances.test.arns)[0]
+  trusted_token_issuer_type = "OIDC_JWT"
+
+  trusted_token_issuer_configuration {
+    oidc_jwt_configuration {
+      claim_attribute_path          = "email"
+      identity_store_attribute_path = "emails.value"
+      issuer_url                    = "https://sub-0.%[2]s"
+      jwks_retrieval_option         = "OPEN_ID_DISCOVERY"
+    }
+  }
+}
+
+resource "aws_ssoadmin_trusted_token_issuer" "test1" {
+  name                      = "%[1]s-1"
+  instance_arn              = tolist(data.aws_ssoadmin_instances.test.arns)[0]
+  trusted_token_issuer_type = "OIDC_JWT"
+
+  trusted_token_issuer_configuration {
+    oidc_jwt_configuration {
+      claim_attribute_path          = "email"
+      identity_store_attribute_path = "emails.value"
+      issuer_url                    = "https://sub-1.%[2]s"
+      jwks_retrieval_option         = "OPEN_ID_DISCOVERY"
+    }
+  }
+
+  # Serialize to prevent ConflictException errors
+  # https://github.com/hashicorp/terraform-provider-aws/issues/51400
+  depends_on = [aws_ssoadmin_trusted_token_issuer.test0]
+}
+
+data "aws_ssoadmin_instances" "test" {}
+`, rName, domain))
 }
 
 func testAccIdcApplicationConfig_serviceIntegrationsLakeFormation(rName string) string {
@@ -555,8 +723,6 @@ resource "aws_redshift_idc_application" "test" {
 
 func testAccIdcApplicationConfig_tags(rName, tagKey1, tagValue1 string) string {
 	return acctest.ConfigCompose(testAccIdcApplicationConfig_baseIAMRole(rName), fmt.Sprintf(`
-
-
 data "aws_ssoadmin_instances" "test" {}
 
 resource "aws_redshift_idc_application" "test" {
