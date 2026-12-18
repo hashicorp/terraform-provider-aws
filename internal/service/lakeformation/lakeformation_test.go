@@ -39,8 +39,10 @@ func TestAccLakeFormation_serial(t *testing.T) {
 		},
 		"OptIn": {
 			acctest.CtBasic:             testAccOptIn_basic,
+			"databaseDefaultCatalogID":  testAccOptIn_databaseDefaultCatalogID,
 			"disappearsCatalogDatabase": testAccOptIn_Disappears_catalogDatabase,
 			"table":                     testAccOptIn_table,
+			"tableDefaultCatalogID":     testAccOptIn_tableDefaultCatalogID,
 		},
 		"PermissionsBasic": {
 			acctest.CtBasic:               testAccPermissions_basic,
