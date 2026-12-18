@@ -19,6 +19,7 @@ import (
 
 func RegisterSweepers() {
 	awsv2.Register("aws_media_convert_job_template", sweepJobTemplates)
+	awsv2.Register("aws_media_convert_preset", sweepPresets, "aws_media_convert_job_template")
 }
 
 func sweepJobTemplates(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
@@ -39,6 +40,30 @@ func sweepJobTemplates(ctx context.Context, client *conns.AWSClient) ([]sweep.Sw
 
 			sweepResources = append(sweepResources, framework.NewSweepResource(newJobTemplateResource, client,
 				framework.NewAttribute(names.AttrName, aws.ToString(template.Name))))
+		}
+	}
+
+	return sweepResources, nil
+}
+
+func sweepPresets(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.MediaConvertClient(ctx)
+	var sweepResources []sweep.Sweepable
+
+	paginator := mediaconvert.NewListPresetsPaginator(conn, &mediaconvert.ListPresetsInput{})
+	for paginator.HasMorePages() {
+		page, err := paginator.NextPage(ctx)
+		if err != nil {
+			return nil, smarterr.NewError(err)
+		}
+
+		for _, preset := range page.Presets {
+			if preset.Type == awstypes.TypeSystem || aws.ToString(preset.Name) == "" {
+				continue
+			}
+
+			sweepResources = append(sweepResources, framework.NewSweepResource(newPresetResource, client,
+				framework.NewAttribute(names.AttrName, aws.ToString(preset.Name))))
 		}
 	}
 
