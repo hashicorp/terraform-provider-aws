@@ -349,8 +349,8 @@ github.com/aws/aws-sdk-go-v2/service/kinesisanalytics v1.41.2 h1:OUY2zLFfE3emSNf
 github.com/aws/aws-sdk-go-v2/service/kinesisanalytics v1.41.2/go.mod h1:flvMwD4Ne3UGdNgFjjI4PTs0jA19z6rWCUAcQttuhjE=
 github.com/aws/aws-sdk-go-v2/service/kinesisanalyticsv2 v1.50.2 h1:1FiefWRa6/M1KtXLLLeVpaQkEmenh/jj/fsZs7Nksw0=
 github.com/aws/aws-sdk-go-v2/service/kinesisanalyticsv2 v1.50.2/go.mod h1:osHJZDHFDQ4v85Pisr2raBMq1nINet9pSJyuU6hp4f4=
-github.com/aws/aws-sdk-go-v2/service/kinesisvideo v1.45.1 h1:akINlS88Hkw1mgLUcPdzfpAHtWirMFrJvsQRLXegf6g=
-github.com/aws/aws-sdk-go-v2/service/kinesisvideo v1.45.1/go.mod h1:yABNu3w7F/uFl7vvwRkUZmn7F00UC828LZ34oYORm4Y=
+github.com/aws/aws-sdk-go-v2/service/kinesisvideo v1.45.2 h1:x+Qln8OCQnkCBGB7nPPUYcuUlvbVZJHFQhu7ScCBNmw=
+github.com/aws/aws-sdk-go-v2/service/kinesisvideo v1.45.2/go.mod h1:tgq/MK+ix1MWycb0QIC2JCbRvy9EX0Y1RXbYK2ieM/c=
 github.com/aws/aws-sdk-go-v2/service/kms v1.65.1 h1:PL17iwIyjessg6vMq0PANY3S+NDA39kFgbzn9Iz6aZQ=
 github.com/aws/aws-sdk-go-v2/service/kms v1.65.1/go.mod h1:LNXjTkIaI9KiOpj55mmA+L6FvgUyjTMMQJANxRggujE=
 github.com/aws/aws-sdk-go-v2/service/lakeformation v1.62.1 h1:vy1Rqu7bEvQtZ1J2USN1X2P3q7tq7dBujrneuhBcQzQ=
