@@ -137,8 +137,8 @@ github.com/aws/aws-sdk-go-v2/service/cloudfront v1.81.0 h1:DD9aQTG2X54ZPeqqDBHQO
 github.com/aws/aws-sdk-go-v2/service/cloudfront v1.81.0/go.mod h1:sH2mC6mfCwNcPzhWKOo6prQacP9wcDQWj1TolBPGK9w=
 github.com/aws/aws-sdk-go-v2/service/cloudfrontkeyvaluestore v1.25.2 h1:3FgK08jpyKDApCZ5wLj/fCKXn21VPay4KcADNXtVNvY=
 github.com/aws/aws-sdk-go-v2/service/cloudfrontkeyvaluestore v1.25.2/go.mod h1:XgpxEtH72EAoL1x93a9yzF5TAYSGuSL2ogoAKC1jAyQ=
-github.com/aws/aws-sdk-go-v2/service/cloudhsmv2 v1.47.1 h1:ZANQJ5ugf3vu287CU8ntWVHNd7ZRJ/yRSasZnp71d6Q=
-github.com/aws/aws-sdk-go-v2/service/cloudhsmv2 v1.47.1/go.mod h1:0S6H+a7sR8iArh+mYE6owruHUEnpaxoj4YR9QrAIeB0=
+github.com/aws/aws-sdk-go-v2/service/cloudhsmv2 v1.47.2 h1:c8tpCmFPI/cORwebBqRP40Rl0fhY1zTlq21rGn8/y8I=
+github.com/aws/aws-sdk-go-v2/service/cloudhsmv2 v1.47.2/go.mod h1:0xR74Jb0KFAaKDgtCUO+llHVt+pkIBg0+VpL6ukLgBM=
 github.com/aws/aws-sdk-go-v2/service/cloudsearch v1.43.1 h1:X+aVQgL3jsyz+TSjGjjpHTVbwQP6NHNMg6Hl0dQxNfA=
 github.com/aws/aws-sdk-go-v2/service/cloudsearch v1.43.1/go.mod h1:I3ovU8qBTQ/6n5cVk+toXz9Sj3rI83i3TmK0oMTdkKI=
 github.com/aws/aws-sdk-go-v2/service/cloudtrail v1.67.1 h1:FtZ6aazoSytVBgYTWBnm6GCtmU5mroTMU/LI9dSB1lE=
