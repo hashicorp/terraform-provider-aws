@@ -10,6 +10,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/pricingplanmanager"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/pricingplanmanager/types"
+	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
@@ -22,7 +24,12 @@ func RegisterSweepers() {
 }
 
 func sweepSubscriptions(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
-	input := pricingplanmanager.ListSubscriptionsInput{}
+	if region := client.Region(ctx); region == endpoints.UsGovWest1RegionID || region == endpoints.UsGovEast1RegionID {
+		tflog.Info(ctx, "Unsupported Region")
+		return nil, nil
+	}
+
+	var input pricingplanmanager.ListSubscriptionsInput
 	conn := client.PricingPlanManagerClient(ctx)
 	var sweepResources []sweep.Sweepable
 
