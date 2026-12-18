@@ -131,8 +131,9 @@ func (r *gatewayWAFConfigurationResource) Read(ctx context.Context, request reso
 		return
 	}
 
-	// The WAF configuration was cleared out-of-band (e.g. the WebACL association was
-	// removed). Treat the resource as gone so Terraform plans to recreate it.
+	// While a WebACL is associated the gateway always has a WAF configuration (Delete resets
+	// it to FAIL_CLOSE, which plans as an update). No configuration at all means there is
+	// nothing left for this resource to manage, so treat it as gone.
 	if gateway.WafConfiguration == nil {
 		response.State.RemoveResource(ctx)
 		return

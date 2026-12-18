@@ -171,9 +171,10 @@ func testAccCheckGatewayWAFConfigurationExists(ctx context.Context, t *testing.T
 	}
 }
 
-// testAccCheckGatewayWAFConfigurationDestroy confirms the WAF configuration was cleared
-// from the gateway. The gateway itself is owned by the aws_bedrockagentcore_gateway
-// resource, so its own CheckDestroy validates the gateway is gone.
+// testAccCheckGatewayWAFConfigurationDestroy confirms that a gateway that still exists is
+// back at the service default: Delete resets the failure mode to FAIL_CLOSE rather than
+// removing the WAF configuration. The gateway itself is owned by the
+// aws_bedrockagentcore_gateway resource, so its own CheckDestroy validates the gateway is gone.
 func testAccCheckGatewayWAFConfigurationDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		conn := acctest.ProviderMeta(ctx, t).BedrockAgentCoreClient(ctx)
@@ -191,8 +192,8 @@ func testAccCheckGatewayWAFConfigurationDestroy(ctx context.Context, t *testing.
 				return err
 			}
 
-			if out.WafConfiguration != nil {
-				return fmt.Errorf("Bedrock Agent Core Gateway %s still has WAF configuration", rs.Primary.Attributes["gateway_identifier"])
+			if out.WafConfiguration != nil && out.WafConfiguration.FailureMode != awstypes.WafFailureModeFailClose {
+				return fmt.Errorf("Bedrock Agent Core Gateway %s still has WAF failure mode %s", rs.Primary.Attributes["gateway_identifier"], out.WafConfiguration.FailureMode)
 			}
 		}
 
