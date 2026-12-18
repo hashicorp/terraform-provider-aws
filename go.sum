@@ -611,8 +611,8 @@ github.com/aws/aws-sdk-go-v2/service/wafv2 v1.91.2 h1:CqBxSk8zVmLAXSe0gJUkDqnlmn
 github.com/aws/aws-sdk-go-v2/service/wafv2 v1.91.2/go.mod h1:4E2l2GMTP7W27sgI33/d7b4Pkd25q8UXd+VyfrOE4PM=
 github.com/aws/aws-sdk-go-v2/service/wellarchitected v1.53.2 h1:qLGkFNAIIcCiSf4hWCS567qUq89svzKV4CiBDgJpNt8=
 github.com/aws/aws-sdk-go-v2/service/wellarchitected v1.53.2/go.mod h1:W/msYZD016OE2/wtGrwkh+PiLK5kMDf6Rt/LTlv+nUE=
-github.com/aws/aws-sdk-go-v2/service/workmail v1.47.1 h1:vfwrJBvOfZRgpbo6eUykUUAlYdLKNNJBgI7ctsxOo60=
-github.com/aws/aws-sdk-go-v2/service/workmail v1.47.1/go.mod h1:/WEYbCYk1USveww1PewXsFCwJD5RippGYA7ktuAjBj8=
+github.com/aws/aws-sdk-go-v2/service/workmail v1.47.2 h1:cJsFt1+MXPXaSTVXVNmgeqX9PB1XLZJ0mXVlaG86Brk=
+github.com/aws/aws-sdk-go-v2/service/workmail v1.47.2/go.mod h1:/XaoFpeNXNRdsdIMNBxYcrTkPJY7zjT7EhJIHBy5o4c=
 github.com/aws/aws-sdk-go-v2/service/workspaces v1.90.1 h1:rVdBmkKnoheYGfaZo1+P/IKSkA0v86bYtLdMGqf2QnM=
 github.com/aws/aws-sdk-go-v2/service/workspaces v1.90.1/go.mod h1:zfUsWE9RwhJIw5LGrKvE0wRsarYAMumMqPEIluogo5I=
 github.com/aws/aws-sdk-go-v2/service/workspacesweb v1.50.1 h1:vhzyOOCufVDzuO8PHd9RUFJQ19fQMFgEnK6vuLM28Cw=
