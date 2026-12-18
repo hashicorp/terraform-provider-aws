@@ -124,6 +124,7 @@ func TestAccBedrockAgentCoreGatewayWAFConfiguration_disappears(t *testing.T) {
 				// updates failure_mode back to FAIL_OPEN rather than recreating the resource.
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckGatewayWAFConfigurationExists(ctx, t, gatewayResourceName, &gateway, awstypes.WafFailureModeFailOpen),
+					// nosemgrep:ci.semgrep.acctest.disappears-expect-resource-action -- "Disappearing" the WAF configuration resets failure_mode to FAIL_CLOSE, so the plan is an update, not a create.
 					acctest.CheckFrameworkResourceDisappears(ctx, t, tfbedrockagentcore.ResourceGatewayWAFConfiguration, resourceName),
 					testAccCheckGatewayWAFConfigurationExists(ctx, t, gatewayResourceName, &gateway, awstypes.WafFailureModeFailClose),
 				),
