@@ -16,6 +16,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/rds"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/rds/types"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -85,6 +86,10 @@ func (r *integrationResource) Schema(ctx context.Context, request resource.Schem
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
+			},
+			"data_rules": schema.StringAttribute{
+				CustomType: jsontypes.NormalizedType{},
+				Optional:   true,
 			},
 			names.AttrID: framework.IDAttributeDeprecatedWithAlternate(path.Root(names.AttrARN)),
 			"integration_identifier": schema.StringAttribute{
@@ -236,6 +241,7 @@ func (r *integrationResource) Update(ctx context.Context, request resource.Updat
 	id := plan.ID.ValueString()
 
 	if !plan.DataFilter.Equal(state.DataFilter) ||
+		!plan.DataRules.Equal(state.DataRules) ||
 		!plan.IntegrationName.Equal(state.IntegrationName) {
 		input := rds.ModifyIntegrationInput{
 			IntegrationIdentifier: aws.String(id),
@@ -243,6 +249,10 @@ func (r *integrationResource) Update(ctx context.Context, request resource.Updat
 
 		if !plan.DataFilter.Equal(state.DataFilter) {
 			input.DataFilter = plan.DataFilter.ValueStringPointer()
+		}
+
+		if !plan.DataRules.Equal(state.DataRules) {
+			input.DataRules = plan.DataRules.ValueStringPointer()
 		}
 
 		if !plan.IntegrationName.Equal(state.IntegrationName) {
@@ -417,18 +427,19 @@ func integrationError(v awstypes.IntegrationError) error {
 
 type integrationResourceModel struct {
 	framework.WithRegionModel
-	AdditionalEncryptionContext fwtypes.MapOfString `tfsdk:"additional_encryption_context"`
-	DataFilter                  types.String        `tfsdk:"data_filter"`
-	ID                          types.String        `tfsdk:"id"`
-	IntegrationARN              types.String        `tfsdk:"arn"`
-	IntegrationIdentifier       types.String        `tfsdk:"integration_identifier"`
-	IntegrationName             types.String        `tfsdk:"integration_name"`
-	KMSKeyID                    types.String        `tfsdk:"kms_key_id"`
-	SourceARN                   fwtypes.ARN         `tfsdk:"source_arn"`
-	Tags                        tftags.Map          `tfsdk:"tags"`
-	TagsAll                     tftags.Map          `tfsdk:"tags_all"`
-	TargetARN                   fwtypes.ARN         `tfsdk:"target_arn"`
-	Timeouts                    timeouts.Value      `tfsdk:"timeouts"`
+	AdditionalEncryptionContext fwtypes.MapOfString  `tfsdk:"additional_encryption_context"`
+	DataFilter                  types.String         `tfsdk:"data_filter"`
+	DataRules                   jsontypes.Normalized `tfsdk:"data_rules"`
+	ID                          types.String         `tfsdk:"id"`
+	IntegrationARN              types.String         `tfsdk:"arn"`
+	IntegrationIdentifier       types.String         `tfsdk:"integration_identifier"`
+	IntegrationName             types.String         `tfsdk:"integration_name"`
+	KMSKeyID                    types.String         `tfsdk:"kms_key_id"`
+	SourceARN                   fwtypes.ARN          `tfsdk:"source_arn"`
+	Tags                        tftags.Map           `tfsdk:"tags"`
+	TagsAll                     tftags.Map           `tfsdk:"tags_all"`
+	TargetARN                   fwtypes.ARN          `tfsdk:"target_arn"`
+	Timeouts                    timeouts.Value       `tfsdk:"timeouts"`
 }
 
 // integrationIDFromARN extracts the integration identifier from
