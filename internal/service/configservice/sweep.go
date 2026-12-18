@@ -98,9 +98,18 @@ func sweepConfigurationAggregators(ctx context.Context, client *conns.AWSClient)
 		}
 
 		for _, v := range page.ConfigurationAggregators {
+			name := aws.ToString(v.ConfigurationAggregatorName)
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), name)
+			if createdBy := aws.ToString(v.CreatedBy); createdBy != "" {
+				tflog.Info(ctx, "Skipping resource", map[string]any{
+					"created_by": createdBy,
+				})
+				continue
+			}
+
 			r := resourceConfigurationAggregator()
 			d := r.Data(nil)
-			d.SetId(aws.ToString(v.ConfigurationAggregatorName))
+			d.SetId(name)
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
