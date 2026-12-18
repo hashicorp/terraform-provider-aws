@@ -90,8 +90,8 @@ func (l *registryListResource) List(ctx context.Context, request list.ListReques
 	}
 }
 
-func listRegistries(ctx context.Context, conn *agentregistrycontrol.Client, input *agentregistrycontrol.ListRegistriesInput, optFns ...func(*agentregistrycontrol.Options)) iter.Seq2[awstypes.RegistrySummary, error] {
-	return tfiter.ConcatValuesWithError(listRegistryPages(ctx, conn, input, optFns...))
+func listRegistries(ctx context.Context, conn *agentregistrycontrol.Client, input *agentregistrycontrol.ListRegistriesInput, optFns ...func(*agentregistrycontrol.Options)) iter.Seq2[*awstypes.RegistrySummary, error] {
+	return tfiter.ConcatValuePointersWithError(listRegistryPages(ctx, conn, input, optFns...))
 }
 
 func listRegistryPages(ctx context.Context, conn *agentregistrycontrol.Client, input *agentregistrycontrol.ListRegistriesInput, optFns ...func(*agentregistrycontrol.Options)) iter.Seq2[[]awstypes.RegistrySummary, error] {

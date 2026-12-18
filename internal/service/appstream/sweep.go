@@ -70,7 +70,8 @@ func sweepFleets(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepabl
 			return !lastPage
 		}
 
-		for _, v := range page.Fleets {
+		for i := range page.Fleets {
+			v := &page.Fleets[i]
 			r := resourceFleet()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.Name))
@@ -102,7 +103,8 @@ func sweepImageBuilders(ctx context.Context, client *conns.AWSClient) ([]sweep.S
 			return !lastPage
 		}
 
-		for _, v := range page.ImageBuilders {
+		for i := range page.ImageBuilders {
+			v := &page.ImageBuilders[i]
 			r := resourceImageBuilder()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.Name))
@@ -134,7 +136,8 @@ func sweepStacks(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepabl
 			return !lastPage
 		}
 
-		for _, v := range page.Stacks {
+		for i := range page.Stacks {
+			v := &page.Stacks[i]
 			r := resourceStack()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.Name))

@@ -119,8 +119,8 @@ type listScraperModel struct {
 	Filters fwtypes.MapOfListOfString `tfsdk:"filters"`
 }
 
-func listScrapers(ctx context.Context, conn *amp.Client, input *amp.ListScrapersInput, optFns ...func(*amp.Options)) iter.Seq2[awstypes.ScraperSummary, error] {
-	return tfiter.ConcatValuesWithError(listScraperPages(ctx, conn, input, optFns...))
+func listScrapers(ctx context.Context, conn *amp.Client, input *amp.ListScrapersInput, optFns ...func(*amp.Options)) iter.Seq2[*awstypes.ScraperSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listScraperPages(ctx, conn, input, optFns...))
 }
 
 func listScraperPages(ctx context.Context, conn *amp.Client, input *amp.ListScrapersInput, optFns ...func(*amp.Options)) iter.Seq2[[]awstypes.ScraperSummary, error] {

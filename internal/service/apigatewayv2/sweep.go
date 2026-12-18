@@ -54,29 +54,21 @@ func sweepAPIs(region string) error {
 	input := &apigatewayv2.GetApisInput{}
 	sweepResources := make([]sweep.Sweepable, 0)
 
-	err = getAPIsPages(ctx, conn, input, func(page *apigatewayv2.GetApisOutput, lastPage bool) bool {
-		if page == nil {
-			return !lastPage
+	for v, err := range listAPIs(ctx, conn, input) {
+		if awsv2.SkipSweepError(err) {
+			log.Printf("[WARN] Skipping API Gateway v2 API sweep for %s: %s", region, err)
+			return nil
 		}
 
-		for _, v := range page.Items {
-			r := resourceAPI()
-			d := r.Data(nil)
-			d.SetId(aws.ToString(v.ApiId))
-
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
+		if err != nil {
+			return fmt.Errorf("error listing API Gateway v2 APIs (%s): %w", region, err)
 		}
 
-		return !lastPage
-	})
+		r := resourceAPI()
+		d := r.Data(nil)
+		d.SetId(aws.ToString(v.ApiId))
 
-	if awsv2.SkipSweepError(err) {
-		log.Printf("[WARN] Skipping API Gateway v2 API sweep for %s: %s", region, err)
-		return nil
-	}
-
-	if err != nil {
-		return fmt.Errorf("error listing API Gateway v2 APIs (%s): %w", region, err)
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	err = sweep.SweepOrchestrator(ctx, sweepResources)
@@ -216,7 +208,8 @@ func sweepVPCLinks(region string) error {
 			return !lastPage
 		}
 
-		for _, v := range page.Items {
+		for i := range page.Items {
+			v := &page.Items[i]
 			r := resourceVPCLink()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.VpcLinkId))

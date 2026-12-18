@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
@@ -113,7 +114,7 @@ func (l *anomalyDetectorListResource) List(ctx context.Context, request list.Lis
 
 					setTagsOut(ctx, out.Tags)
 				} else {
-					smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, &item, &data), smerr.ID, id)
+					smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, item, &data), smerr.ID, id)
 					if result.Diagnostics.HasError() {
 						return
 					}
@@ -141,20 +142,22 @@ type listAnomalyDetectorModel struct {
 	Alias       types.String `tfsdk:"alias"` // Optional filtering
 }
 
-func listAnomalyDetectors(ctx context.Context, conn *amp.Client, input *amp.ListAnomalyDetectorsInput) iter.Seq2[awstypes.AnomalyDetectorSummary, error] {
-	return func(yield func(awstypes.AnomalyDetectorSummary, error) bool) {
+func listAnomalyDetectors(ctx context.Context, conn *amp.Client, input *amp.ListAnomalyDetectorsInput) iter.Seq2[*awstypes.AnomalyDetectorSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listAnomalyDetectorPages(ctx, conn, input))
+}
+
+func listAnomalyDetectorPages(ctx context.Context, conn *amp.Client, input *amp.ListAnomalyDetectorsInput) iter.Seq2[[]awstypes.AnomalyDetectorSummary, error] {
+	return func(yield func([]awstypes.AnomalyDetectorSummary, error) bool) {
 		pages := amp.NewListAnomalyDetectorsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.AnomalyDetectorSummary{}, fmt.Errorf("listing AMP (Managed Prometheus) Anomaly Detector resources: %w", err))
+				yield(nil, fmt.Errorf("listing AMP (Managed Prometheus) Anomaly Detector resources: %w", err))
 				return
 			}
 
-			for _, item := range page.AnomalyDetectors {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.AnomalyDetectors, nil) {
+				return
 			}
 		}
 	}

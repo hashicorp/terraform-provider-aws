@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -73,7 +74,7 @@ func (l *policyListResource) List(ctx context.Context, request list.ListRequest,
 		input := applicationautoscaling.DescribeScalingPoliciesInput{
 			ServiceNamespace: awstypes.ServiceNamespace(serviceNamespace),
 		}
-		for item, err := range listScalingPoliciesForList(ctx, conn, &input) {
+		for item, err := range listScalingPolicies(ctx, conn, &input) {
 			if err != nil {
 				result := fwdiag.NewListResultErrorDiagnostic(err)
 				yield(result)
@@ -93,7 +94,7 @@ func (l *policyListResource) List(ctx context.Context, request list.ListRequest,
 			rd.Set("scalable_dimension", item.ScalableDimension)
 
 			if request.IncludeResource {
-				if err := resourcePolicyFlatten(&item, rd); err != nil {
+				if err := resourcePolicyFlatten(item, rd); err != nil {
 					tflog.Error(ctx, "Reading Application Auto Scaling Policy", map[string]any{
 						"error": err.Error(),
 					})
@@ -116,20 +117,22 @@ func (l *policyListResource) List(ctx context.Context, request list.ListRequest,
 	}
 }
 
-func listScalingPoliciesForList(ctx context.Context, conn *applicationautoscaling.Client, input *applicationautoscaling.DescribeScalingPoliciesInput) iter.Seq2[awstypes.ScalingPolicy, error] {
-	return func(yield func(awstypes.ScalingPolicy, error) bool) {
+func listScalingPolicies(ctx context.Context, conn *applicationautoscaling.Client, input *applicationautoscaling.DescribeScalingPoliciesInput) iter.Seq2[*awstypes.ScalingPolicy, error] {
+	return tfiter.ConcatValuePointersWithError(listScalingPolicyPages(ctx, conn, input))
+}
+
+func listScalingPolicyPages(ctx context.Context, conn *applicationautoscaling.Client, input *applicationautoscaling.DescribeScalingPoliciesInput) iter.Seq2[[]awstypes.ScalingPolicy, error] {
+	return func(yield func([]awstypes.ScalingPolicy, error) bool) {
 		pages := applicationautoscaling.NewDescribeScalingPoliciesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.ScalingPolicy{}, fmt.Errorf("listing Application Auto Scaling Policies: %w", err))
+				yield(nil, fmt.Errorf("listing Application Auto Scaling Policies: %w", err))
 				return
 			}
 
-			for _, item := range page.ScalingPolicies {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.ScalingPolicies, nil) {
+				return
 			}
 		}
 	}

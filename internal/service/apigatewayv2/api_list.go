@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -58,7 +59,7 @@ func (l *apiListResource) List(ctx context.Context, request list.ListRequest, st
 			rd.SetId(id)
 
 			if request.IncludeResource {
-				if err := resourceAPIFlattenPage(ctx, l.Meta(), rd, &item); err != nil {
+				if err := resourceAPIFlattenPage(ctx, l.Meta(), rd, item); err != nil {
 					tflog.Error(ctx, "Reading API Gateway V2 API", map[string]any{
 						"error": err.Error(),
 					})
@@ -81,23 +82,22 @@ func (l *apiListResource) List(ctx context.Context, request list.ListRequest, st
 	}
 }
 
-func listAPIs(ctx context.Context, conn *apigatewayv2.Client, input *apigatewayv2.GetApisInput) iter.Seq2[awstypes.Api, error] {
-	return func(yield func(awstypes.Api, error) bool) {
+func listAPIs(ctx context.Context, conn *apigatewayv2.Client, input *apigatewayv2.GetApisInput) iter.Seq2[*awstypes.Api, error] {
+	return tfiter.ConcatValuePointersWithError(listAPIPages(ctx, conn, input))
+}
+
+func listAPIPages(ctx context.Context, conn *apigatewayv2.Client, input *apigatewayv2.GetApisInput) iter.Seq2[[]awstypes.Api, error] {
+	return func(yield func([]awstypes.Api, error) bool) {
 		var stopped bool
 		err := getAPIsPages(ctx, conn, input, func(page *apigatewayv2.GetApisOutput, lastPage bool) bool {
 			if page == nil {
 				return !lastPage
 			}
-			for _, item := range page.Items {
-				if !yield(item, nil) {
-					stopped = true
-					return false
-				}
-			}
-			return !lastPage
+			stopped = !yield(page.Items, nil)
+			return !stopped && !lastPage
 		})
 		if !stopped && err != nil {
-			yield(inttypes.Zero[awstypes.Api](), fmt.Errorf("listing API Gateway V2 APIs: %w", err))
+			yield(nil, fmt.Errorf("listing API Gateway V2 APIs: %w", err))
 		}
 	}
 }

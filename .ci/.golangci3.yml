@@ -32,7 +32,6 @@ linters:
         - style
       disabled-checks:
         - hugeParam
-        - rangeValCopy
     godox:
       keywords:
         # for lingering skaff TIP comments
@@ -110,6 +109,41 @@ linters:
         - strconv.ParseFloat
         - strconv.ParseInt
         - strings.SplitN
+  exclusions:
+    rules:
+      # Existing rangeValCopy findings, grouped by service directory.
+      - path: '(^|/)internal/service/(backup|batch|bedrock|bedrockagentcore|budgets|cleanrooms|cloudformation|cloudfront|cloudhsmv2|cloudtrail|cloudwatch|codepipeline|comprehend|configservice|cur)/'
+        linters:
+          - gocritic
+        text: '^rangeValCopy:'
+      - path: '(^|/)internal/service/(datazone|dax|detective|directconnect|directoryservicedata|dlm|dms|docdb|ds|dynamodb)/'
+        linters:
+          - gocritic
+        text: '^rangeValCopy:'
+      - path: '(^|/)internal/service/(ec2|ecs|efs|elasticache|elasticbeanstalk|elb|elbv2|emr|events|finspace|fsx|gamelift|globalaccelerator|glue|grafana|guardduty)/'
+        linters:
+          - gocritic
+        text: '^rangeValCopy:'
+      - path: '(^|/)internal/service/(iam|imagebuilder|iot|kafka|kafkaconnect|lambda|lexmodels|licensemanager|lightsail|logs|m2|medialive|memorydb)/'
+        linters:
+          - gocritic
+        text: '^rangeValCopy:'
+      - path: '(^|/)internal/service/(neptune|networkmanager|odb|opensearch|osis|outposts|pinpointsmsvoicev2|pipes|quicksight)/'
+        linters:
+          - gocritic
+        text: '^rangeValCopy:'
+      - path: '(^|/)internal/service/(ram|rds|redshift|redshiftserverless|resiliencehubv2|route53|route53resolver)/'
+        linters:
+          - gocritic
+        text: '^rangeValCopy:'
+      - path: '(^|/)internal/service/(s3|s3outposts|sagemaker|secretsmanager|serverlessrepo|servicecatalog|servicequotas|ssm|synthetics|timestreaminfluxdb|vpclattice|wafv2|workspaces)/'
+        linters:
+          - gocritic
+        text: '^rangeValCopy:'
+      - path: '(^|/)names/(data/)?[^/]+\.go$'
+        linters:
+          - gocritic
+        text: '^rangeValCopy:'
 issues:
   max-issues-per-linter: 10000
   max-same-issues: 10000

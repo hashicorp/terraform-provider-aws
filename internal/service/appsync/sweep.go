@@ -57,7 +57,8 @@ func sweepGraphQLAPIs(ctx context.Context, client *conns.AWSClient) ([]sweep.Swe
 			return !lastPage
 		}
 
-		for _, v := range page.GraphqlApis {
+		for i := range page.GraphqlApis {
+			v := &page.GraphqlApis[i]
 			r := resourceGraphQLAPI()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.ApiId))

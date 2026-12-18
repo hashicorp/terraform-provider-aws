@@ -109,7 +109,8 @@ func dataSourceGroupsRead(ctx context.Context, d *schema.ResourceData, meta any)
 
 	var arns, nms []string
 
-	for _, group := range groups {
+	for i := range groups {
+		group := &groups[i]
 		arns = append(arns, aws.ToString(group.AutoScalingGroupARN))
 		nms = append(nms, aws.ToString(group.AutoScalingGroupName))
 	}

@@ -1713,7 +1713,8 @@ func (m arcRoutingControlConfigModel) Expand(ctx context.Context) (any, fwdiag.D
 				}
 
 				states := make([]awstypes.ArcRoutingControlState, len(controls))
-				for i, control := range controls {
+				for i := range controls {
+					control := &controls[i]
 					arn := control.RoutingControlArn.ValueString()
 					states[i] = awstypes.ArcRoutingControlState{
 						RoutingControlArn: &arn,
@@ -2626,7 +2627,8 @@ func (m lambdaEventSourceMappingConfigModel) Expand(ctx context.Context) (any, f
 			return nil, diags
 		}
 		result.RegionEventSourceMappings = make(map[string]awstypes.EventSourceMapping, len(mappingModels))
-		for _, model := range mappingModels {
+		for i := range mappingModels {
+			model := &mappingModels[i]
 			esm := awstypes.EventSourceMapping{Arn: model.ARN.ValueStringPointer()}
 			diags.Append(flex.Expand(ctx, model.CrossAccountRole, &esm.CrossAccountRole)...)
 			diags.Append(flex.Expand(ctx, model.ExternalID, &esm.ExternalId)...)
@@ -2877,7 +2879,8 @@ func (m ssmSendCommandConfigModel) Expand(ctx context.Context) (any, fwdiag.Diag
 			return nil, diags
 		}
 		result.RegionDocuments = make(map[string]awstypes.SsmDocumentConfig, len(docModels))
-		for _, dm := range docModels {
+		for i := range docModels {
+			dm := &docModels[i]
 			var doc awstypes.SsmDocumentConfig
 			doc.DocumentArn = dm.DocumentARN.ValueStringPointer()
 			diags.Append(flex.Expand(ctx, dm.DocumentVersion, &doc.DocumentVersion)...)

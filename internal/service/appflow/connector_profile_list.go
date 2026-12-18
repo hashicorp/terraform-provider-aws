@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -57,7 +58,7 @@ func (l *listResourceConnectorProfile) List(ctx context.Context, request list.Li
 			_ = rd.Set(names.AttrName, name)
 
 			tflog.Info(ctx, "Reading AppFlow Connector Profile")
-			resourceConnectorProfileFlatten(ctx, &item, rd)
+			resourceConnectorProfileFlatten(ctx, item, rd)
 
 			result.DisplayName = aws.ToString(item.ConnectorProfileName)
 
@@ -74,20 +75,22 @@ func (l *listResourceConnectorProfile) List(ctx context.Context, request list.Li
 	}
 }
 
-func listConnectorProfiles(ctx context.Context, conn *appflow.Client, input *appflow.DescribeConnectorProfilesInput) iter.Seq2[awstypes.ConnectorProfile, error] {
-	return func(yield func(awstypes.ConnectorProfile, error) bool) {
+func listConnectorProfiles(ctx context.Context, conn *appflow.Client, input *appflow.DescribeConnectorProfilesInput) iter.Seq2[*awstypes.ConnectorProfile, error] {
+	return tfiter.ConcatValuePointersWithError(listConnectorProfilePages(ctx, conn, input))
+}
+
+func listConnectorProfilePages(ctx context.Context, conn *appflow.Client, input *appflow.DescribeConnectorProfilesInput) iter.Seq2[[]awstypes.ConnectorProfile, error] {
+	return func(yield func([]awstypes.ConnectorProfile, error) bool) {
 		pages := appflow.NewDescribeConnectorProfilesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.ConnectorProfile{}, fmt.Errorf("listing AppFlow Connector Profile resources: %w", err))
+				yield(nil, fmt.Errorf("listing AppFlow Connector Profile resources: %w", err))
 				return
 			}
 
-			for _, item := range page.ConnectorProfileDetails {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.ConnectorProfileDetails, nil) {
+				return
 			}
 		}
 	}

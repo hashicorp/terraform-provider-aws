@@ -45,7 +45,8 @@ func sweepCertificateAuthorities(region string) error {
 			return fmt.Errorf("error listing ACM PCA Certificate Authorities (%s): %w", region, err)
 		}
 
-		for _, v := range page.CertificateAuthorities {
+		for i := range page.CertificateAuthorities {
+			v := &page.CertificateAuthorities[i]
 			arn := aws.ToString(v.Arn)
 
 			if v.Status == awstypes.CertificateAuthorityStatusDeleted {
