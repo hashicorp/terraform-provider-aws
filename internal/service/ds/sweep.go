@@ -71,10 +71,10 @@ func sweepDirectories(region string) error {
 			return fmt.Errorf("error listing Directory Service Directories (%s): %w", region, err)
 		}
 
-		for _, v := range page.DirectoryDescriptions {
+		for i := range page.DirectoryDescriptions {
 			r := resourceDirectory()
 			d := r.Data(nil)
-			d.SetId(aws.ToString(v.DirectoryId))
+			d.SetId(aws.ToString(page.DirectoryDescriptions[i].DirectoryId))
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
@@ -112,7 +112,8 @@ func sweepRegions(region string) error {
 			return fmt.Errorf("error listing Directory Service Directories (%s): %w", region, err)
 		}
 
-		for _, v := range page.DirectoryDescriptions {
+		for i := range page.DirectoryDescriptions {
+			v := &page.DirectoryDescriptions[i]
 			if v.RegionsInfo == nil || len(v.RegionsInfo.AdditionalRegions) == 0 {
 				continue
 			}
@@ -174,7 +175,8 @@ func sweepIPRoutes(region string) error {
 			return fmt.Errorf("error listing Directory Service Directories (%s): %w", region, err)
 		}
 
-		for _, v := range page.DirectoryDescriptions {
+		for i := range page.DirectoryDescriptions {
+			v := &page.DirectoryDescriptions[i]
 			// IP routes are only supported on AWS Managed Microsoft AD; listing them
 			// on other directory types errors and would abort the sweep.
 			if v.Type != awstypes.DirectoryTypeMicrosoftAd {

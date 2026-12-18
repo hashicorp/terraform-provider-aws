@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -88,20 +89,22 @@ func (l *clusterListResource) List(ctx context.Context, request list.ListRequest
 	}
 }
 
-func listClusters(ctx context.Context, conn *dsql.Client, input *dsql.ListClustersInput) iter.Seq2[awstypes.ClusterSummary, error] {
-	return func(yield func(awstypes.ClusterSummary, error) bool) {
+func listClusters(ctx context.Context, conn *dsql.Client, input *dsql.ListClustersInput) iter.Seq2[*awstypes.ClusterSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listClusterPages(ctx, conn, input))
+}
+
+func listClusterPages(ctx context.Context, conn *dsql.Client, input *dsql.ListClustersInput) iter.Seq2[[]awstypes.ClusterSummary, error] {
+	return func(yield func([]awstypes.ClusterSummary, error) bool) {
 		pages := dsql.NewListClustersPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.ClusterSummary{}, fmt.Errorf("listing Aurora DSQL Clusters: %w", err))
+				yield(nil, fmt.Errorf("listing Aurora DSQL Clusters: %w", err))
 				return
 			}
 
-			for _, item := range page.Clusters {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Clusters, nil) {
+				return
 			}
 		}
 	}

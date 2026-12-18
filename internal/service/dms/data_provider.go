@@ -548,7 +548,7 @@ func findDataProviderByARN(ctx context.Context, conn *databasemigrationservice.C
 		}},
 	}
 
-	var output []awstypes.DataProvider
+	var output []*awstypes.DataProvider
 	for item, err := range listDataProviders(ctx, conn, &input) {
 		if errs.IsA[*awstypes.ResourceNotFoundFault](err) {
 			return nil, smarterr.NewError(&retry.NotFoundError{LastError: err})
@@ -559,7 +559,7 @@ func findDataProviderByARN(ctx context.Context, conn *databasemigrationservice.C
 		output = append(output, item)
 	}
 
-	return smarterr.Assert(tfresource.AssertSingleValueResult(output))
+	return smarterr.Assert(tfresource.AssertSinglePointerResult(output))
 }
 
 func dataProviderSettingsUnionValidators() []validator.List {

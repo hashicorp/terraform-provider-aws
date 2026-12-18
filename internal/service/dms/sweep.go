@@ -82,7 +82,8 @@ func sweepEndpoints(region string) error {
 			return fmt.Errorf("error listing DMS Endpoints (%s): %w", region, err)
 		}
 
-		for _, v := range page.Endpoints {
+		for i := range page.Endpoints {
+			v := &page.Endpoints[i]
 			r := resourceEndpoint()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.EndpointIdentifier))
@@ -191,7 +192,8 @@ func sweepReplicationInstances(region string) error {
 			return fmt.Errorf("error listing DMS Replication Instances (%s): %w", region, err)
 		}
 
-		for _, v := range page.ReplicationInstances {
+		for i := range page.ReplicationInstances {
+			v := &page.ReplicationInstances[i]
 			r := resourceReplicationInstance()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.ReplicationInstanceIdentifier))
@@ -276,7 +278,8 @@ func sweepReplicationTasks(region string) error {
 			return fmt.Errorf("error listing DMS Replication Tasks (%s): %w", region, err)
 		}
 
-		for _, v := range page.ReplicationTasks {
+		for i := range page.ReplicationTasks {
+			v := &page.ReplicationTasks[i]
 			r := resourceReplicationTask()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.ReplicationTaskIdentifier))

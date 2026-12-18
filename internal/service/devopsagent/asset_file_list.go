@@ -20,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
@@ -125,19 +126,21 @@ type listAssetFileModel struct {
 	AssetID      types.String `tfsdk:"asset_id"`
 }
 
-func listAssetFiles(ctx context.Context, conn *devopsagent.Client, input *devopsagent.ListAssetFilesInput) iter.Seq2[awstypes.AssetFileSummary, error] {
-	return func(yield func(awstypes.AssetFileSummary, error) bool) {
+func listAssetFiles(ctx context.Context, conn *devopsagent.Client, input *devopsagent.ListAssetFilesInput) iter.Seq2[*awstypes.AssetFileSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listAssetFilePages(ctx, conn, input))
+}
+
+func listAssetFilePages(ctx context.Context, conn *devopsagent.Client, input *devopsagent.ListAssetFilesInput) iter.Seq2[[]awstypes.AssetFileSummary, error] {
+	return func(yield func([]awstypes.AssetFileSummary, error) bool) {
 		pages := devopsagent.NewListAssetFilesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.AssetFileSummary{}, smarterr.NewError(err))
+				yield(nil, smarterr.NewError(err))
 				return
 			}
-			for _, item := range page.Items {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Items, nil) {
+				return
 			}
 		}
 	}

@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
@@ -85,19 +86,21 @@ func (l *tableListResource) List(ctx context.Context, request list.ListRequest, 
 }
 
 func listTables(ctx context.Context, conn *dynamodb.Client, input *dynamodb.ListTablesInput) iter.Seq2[string, error] {
-	return func(yield func(string, error) bool) {
+	return tfiter.ConcatValuesWithError(listTablePages(ctx, conn, input))
+}
+
+func listTablePages(ctx context.Context, conn *dynamodb.Client, input *dynamodb.ListTablesInput) iter.Seq2[[]string, error] {
+	return func(yield func([]string, error) bool) {
 		pages := dynamodb.NewListTablesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield("", fmt.Errorf("listing DynamoDB Tables: %w", err))
+				yield(nil, fmt.Errorf("listing DynamoDB Tables: %w", err))
 				return
 			}
 
-			for _, tableName := range page.TableNames {
-				if !yield(tableName, nil) {
-					return
-				}
+			if !yield(page.TableNames, nil) {
+				return
 			}
 		}
 	}

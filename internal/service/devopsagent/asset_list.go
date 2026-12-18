@@ -21,6 +21,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 )
@@ -96,7 +97,7 @@ func (l *assetListResource) List(ctx context.Context, request list.ListRequest, 
 				data.AgentSpaceID = query.AgentSpaceID
 				data.AssetID = types.StringValue(id)
 				if request.IncludeResource {
-					smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, &item, &data), smerr.ID, id)
+					smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, item, &data), smerr.ID, id)
 					if result.Diagnostics.HasError() {
 						return
 					}
@@ -119,19 +120,21 @@ type listAssetModel struct {
 	UpdatedBefore timetypes.RFC3339 `tfsdk:"updated_before"`
 }
 
-func listAssets(ctx context.Context, conn *devopsagent.Client, input *devopsagent.ListAssetsInput) iter.Seq2[awstypes.Asset, error] {
-	return func(yield func(awstypes.Asset, error) bool) {
+func listAssets(ctx context.Context, conn *devopsagent.Client, input *devopsagent.ListAssetsInput) iter.Seq2[*awstypes.Asset, error] {
+	return tfiter.ConcatValuePointersWithError(listAssetPages(ctx, conn, input))
+}
+
+func listAssetPages(ctx context.Context, conn *devopsagent.Client, input *devopsagent.ListAssetsInput) iter.Seq2[[]awstypes.Asset, error] {
+	return func(yield func([]awstypes.Asset, error) bool) {
 		pages := devopsagent.NewListAssetsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.Asset{}, smarterr.NewError(err))
+				yield(nil, smarterr.NewError(err))
 				return
 			}
-			for _, item := range page.Items {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Items, nil) {
+				return
 			}
 		}
 	}

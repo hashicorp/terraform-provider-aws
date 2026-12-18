@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 )
@@ -118,20 +119,22 @@ type listUserModel struct {
 	DirectoryID types.String `tfsdk:"directory_id"`
 }
 
-func listUsers(ctx context.Context, conn *directoryservicedata.Client, input *directoryservicedata.ListUsersInput) iter.Seq2[awstypes.UserSummary, error] {
-	return func(yield func(awstypes.UserSummary, error) bool) {
+func listUsers(ctx context.Context, conn *directoryservicedata.Client, input *directoryservicedata.ListUsersInput) iter.Seq2[*awstypes.UserSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listUserPages(ctx, conn, input))
+}
+
+func listUserPages(ctx context.Context, conn *directoryservicedata.Client, input *directoryservicedata.ListUsersInput) iter.Seq2[[]awstypes.UserSummary, error] {
+	return func(yield func([]awstypes.UserSummary, error) bool) {
 		pages := directoryservicedata.NewListUsersPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.UserSummary{}, fmt.Errorf("listing Directory Service Data User resources: %w", err))
+				yield(nil, fmt.Errorf("listing Directory Service Data User resources: %w", err))
 				return
 			}
 
-			for _, item := range page.Users {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Users, nil) {
+				return
 			}
 		}
 	}

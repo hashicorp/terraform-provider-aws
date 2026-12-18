@@ -112,10 +112,6 @@ linters:
   exclusions:
     rules:
       # Existing rangeValCopy findings, grouped by service directory.
-      - path: '(^|/)internal/service/(datazone|dax|detective|directconnect|directoryservicedata|dlm|dms|docdb|ds|dynamodb)/'
-        linters:
-          - gocritic
-        text: '^rangeValCopy:'
       - path: '(^|/)internal/service/(ecs|efs|elasticache|elasticbeanstalk|elb|elbv2|emr|events|finspace|fsx|gamelift|globalaccelerator|glue|grafana|guardduty)/'
         linters:
           - gocritic

@@ -212,8 +212,8 @@ func resourceLagDelete(ctx context.Context, d *schema.ResourceData, meta any) di
 			return sdkdiag.AppendErrorf(diags, "reading Direct Connect LAG (%s): %s", d.Id(), err)
 		}
 
-		for _, connection := range lag.Connections {
-			if err := deleteConnection(ctx, conn, aws.ToString(connection.ConnectionId), waitConnectionDeleted); err != nil {
+		for i := range lag.Connections {
+			if err := deleteConnection(ctx, conn, aws.ToString(lag.Connections[i].ConnectionId), waitConnectionDeleted); err != nil {
 				return sdkdiag.AppendFromErr(diags, err)
 			}
 		}
@@ -270,10 +270,10 @@ func findLag(ctx context.Context, conn *directconnect.Client, input *directconne
 		return nil, err
 	}
 
-	return tfresource.AssertSingleValueResult(output)
+	return tfresource.AssertSinglePointerResult(output)
 }
 
-func findLags(ctx context.Context, conn *directconnect.Client, input *directconnect.DescribeLagsInput, filter tfslices.Predicate[*awstypes.Lag]) ([]awstypes.Lag, error) {
+func findLags(ctx context.Context, conn *directconnect.Client, input *directconnect.DescribeLagsInput, filter tfslices.Predicate[*awstypes.Lag]) ([]*awstypes.Lag, error) {
 	output, err := conn.DescribeLags(ctx, input)
 
 	if errs.IsAErrorMessageContains[*awstypes.DirectConnectClientException](err, "Could not find Lag with ID") {
@@ -290,7 +290,14 @@ func findLags(ctx context.Context, conn *directconnect.Client, input *directconn
 		return nil, tfresource.NewEmptyResultError()
 	}
 
-	return tfslices.Filter(output.Lags, tfslices.PredicateValue(filter)), nil
+	var lags []*awstypes.Lag
+	for i := range output.Lags {
+		lag := &output.Lags[i]
+		if filter(lag) {
+			lags = append(lags, lag)
+		}
+	}
+	return lags, nil
 }
 
 func statusLag(conn *directconnect.Client, id string) retry.StateRefreshFunc {
