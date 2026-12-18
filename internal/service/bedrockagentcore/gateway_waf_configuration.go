@@ -159,11 +159,16 @@ func (r *gatewayWAFConfigurationResource) Update(ctx context.Context, request re
 
 	gatewayID := fwflex.StringValueFromFramework(ctx, plan.GatewayIdentifier)
 
-	// failure_mode is the only server-relevant mutable attribute (gateway_identifier is
-	// RequiresReplace, web_acl_arn is Computed, and timeouts is client-side only). Skip the
-	// read-modify-write UpdateGateway round trip when it is unchanged so a plan that only
-	// edits the timeouts block does not needlessly drive the gateway through UPDATING.
-	if !plan.FailureMode.Equal(state.FailureMode) {
+	// Diff ignores the client-side timeouts block, so a plan that only edits timeouts skips
+	// the read-modify-write UpdateGateway round trip and does not drive the gateway through
+	// UPDATING.
+	diff, d := fwflex.Diff(ctx, plan, state)
+	smerr.AddEnrich(ctx, &response.Diagnostics, d)
+	if response.Diagnostics.HasError() {
+		return
+	}
+
+	if diff.HasChanges() {
 		wafConfiguration := &awstypes.WafConfiguration{
 			FailureMode: plan.FailureMode.ValueEnum(),
 		}
