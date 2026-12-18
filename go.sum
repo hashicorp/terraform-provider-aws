@@ -453,8 +453,8 @@ github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.45.1 h1:5SDZeT83L9xeA
 github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.45.1/go.mod h1:ZRxOxr25AZnX6++GayN22G7YhZtmsqo89owCzbu94mQ=
 github.com/aws/aws-sdk-go-v2/service/pipes v1.34.2 h1:xFmrRw77MgPEd+aV5VLIxgsKRVNDi4wxf5fYlPRwt6U=
 github.com/aws/aws-sdk-go-v2/service/pipes v1.34.2/go.mod h1:rvmMDSFmOB/0OvPE3GYVuSeug6E0H5DQMutx5E+PQk8=
-github.com/aws/aws-sdk-go-v2/service/polly v1.71.1 h1:uiNWWfKFIZXfDgvnEShhfDeZqdhivlhd7CpUkwA2GWw=
-github.com/aws/aws-sdk-go-v2/service/polly v1.71.1/go.mod h1:RdhHaxJ02E9t8VCdP8LSojs45YNW5uHUp96H/6sEL5s=
+github.com/aws/aws-sdk-go-v2/service/polly v1.71.2 h1:SA/wg7PzrSeVlqqqtm0ZfRx2kg/DL2iCYy8idmpBM0M=
+github.com/aws/aws-sdk-go-v2/service/polly v1.71.2/go.mod h1:WagTLkMRcKO7uRzHR3gtwQi/5TfEtWb/ToN4t/B+Yh8=
 github.com/aws/aws-sdk-go-v2/service/pricing v1.53.1 h1:ajc1KzFXL6OEMfGDuEmmXPEpydkHJG0OYjqVRr4O4Eg=
 github.com/aws/aws-sdk-go-v2/service/pricing v1.53.1/go.mod h1:cbe5lw+xdJ3vZx9VGzxO2cDrGkZS9Et8rUz+7JJqjLc=
 github.com/aws/aws-sdk-go-v2/service/pricingplanmanager v1.7.1 h1:5UPMsI8BXhW6emmh5lclWpihZkbot3NYDiJgOiwC2Zw=
