@@ -244,6 +244,7 @@ func expandUpdateGatewayFromGateway(gatewayID string, gateway *bedrockagentcorec
 		AuthorizerConfiguration:      gateway.AuthorizerConfiguration,
 		CustomTransformConfiguration: gateway.CustomTransformConfiguration,
 		Description:                  gateway.Description,
+		DomainOverride:               gateway.DomainOverride,
 		ExceptionLevel:               gateway.ExceptionLevel,
 		InterceptorConfigurations:    gateway.InterceptorConfigurations,
 		KmsKeyArn:                    gateway.KmsKeyArn,
@@ -251,6 +252,7 @@ func expandUpdateGatewayFromGateway(gatewayID string, gateway *bedrockagentcorec
 		ProtocolConfiguration:        gateway.ProtocolConfiguration,
 		ProtocolType:                 gateway.ProtocolType,
 		WafConfiguration:             wafConfiguration,
+		WorkloadIdentityTemplateArn:  gateway.WorkloadIdentityTemplateArn,
 	}
 }
 
