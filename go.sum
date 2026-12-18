@@ -77,8 +77,8 @@ github.com/aws/aws-sdk-go-v2/service/applicationinsights v1.46.2 h1:y8N0MNuWUCy7
 github.com/aws/aws-sdk-go-v2/service/applicationinsights v1.46.2/go.mod h1:/nKG8CaoroNLqDwOzK45KqYfGr3V+TYW2jfsdEC9sG4=
 github.com/aws/aws-sdk-go-v2/service/applicationsignals v1.36.2 h1:1J8UmuA63nolSZqI5fuWhmSUp5q5kvaYJYgnqz27UIA=
 github.com/aws/aws-sdk-go-v2/service/applicationsignals v1.36.2/go.mod h1:Qf96rb82pRIHZOVK1eivmPLJAie+55aVFhxL7/nOfu0=
-github.com/aws/aws-sdk-go-v2/service/appmesh v1.46.1 h1:v2XpHHSfql545XACNwL2wPmu787Um9OWRGKETqw60PI=
-github.com/aws/aws-sdk-go-v2/service/appmesh v1.46.1/go.mod h1:ktkGEoW6hjsaZ0Xuwy03GTj2vfnv9GVLxcwkXnE3+2w=
+github.com/aws/aws-sdk-go-v2/service/appmesh v1.46.2 h1:l7mdvx4sHvxuzyK5x9isxciszN0cK/sTvp9ysHUUI64=
+github.com/aws/aws-sdk-go-v2/service/appmesh v1.46.2/go.mod h1:DzMl6pr3TpusRzqBtc+/YD0QmBRtOUci49wbCIF71ms=
 github.com/aws/aws-sdk-go-v2/service/apprunner v1.50.1 h1:ea/i1skD7yq+2AjxTG7CUfn0oZVU08K0Pqslv1wYq7I=
 github.com/aws/aws-sdk-go-v2/service/apprunner v1.50.1/go.mod h1:j7Bk26m12gihDE4eSBSYo2+dM6CqHHq+xWrCA7gFabU=
 github.com/aws/aws-sdk-go-v2/service/appstream v1.79.0 h1:fLppu+00GjcWy1cBE4LTBAtmX5aawMDr3uOqAVpFusM=
