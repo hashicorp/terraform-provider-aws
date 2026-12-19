@@ -86,3 +86,22 @@ Using `terraform import`, import a cluster using the `multi_region_cluster_name`
 ```console
 % terraform import aws_memorydb_multi_region_cluster.example virxk-example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `memorydb:DescribeMultiRegionClusters`
+- `memorydb:ListTags`
+
+### Write (`apply`)
+
+- `memorydb:CreateMultiRegionCluster`
+- `memorydb:DeleteMultiRegionCluster`
+- `memorydb:DescribeMultiRegionClusters`
+- `memorydb:ListTags`
+- `memorydb:TagResource`
+- `memorydb:UntagResource`
+- `memorydb:UpdateMultiRegionCluster`

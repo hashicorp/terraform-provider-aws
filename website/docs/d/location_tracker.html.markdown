@@ -36,3 +36,11 @@ This data source exports the following attributes in addition to the arguments a
 * `tags` - Key-value map of resource tags for the tracker.
 * `tracker_arn` - ARN for the tracker resource. Used when you need to specify a resource across all AWS.
 * `update_time` - Timestamp for when the tracker resource was last updated in ISO 8601 format.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `geo:DescribeTracker`

@@ -143,3 +143,18 @@ Using `terraform import`, import MediaLive MultiplexProgram using the `id`, or a
 ```console
 % terraform import aws_medialive_multiplex_program.example example_program/12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `medialive:DescribeMultiplexProgram`
+
+### Write (`apply`)
+
+- `medialive:CreateMultiplexProgram`
+- `medialive:DeleteMultiplexProgram`
+- `medialive:DescribeMultiplexProgram`
+- `medialive:UpdateMultiplexProgram`

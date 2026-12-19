@@ -124,3 +124,22 @@ Using `terraform import`, import Deliveries using `id`. For example:
 ```console
 % terraform import aws_cloudwatch_log_delivery.example jsoGVi4Zq8VlYp9n
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:GetDelivery`
+- `logs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `logs:CreateDelivery`
+- `logs:DeleteDelivery`
+- `logs:GetDelivery`
+- `logs:ListTagsForResource`
+- `logs:TagResource`
+- `logs:UntagResource`
+- `logs:UpdateDeliveryConfiguration`

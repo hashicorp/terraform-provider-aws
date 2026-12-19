@@ -74,3 +74,25 @@ Using `terraform import`, import `aws_macie2_member` using the account ID of the
 ```console
 % terraform import aws_macie2_member.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `macie2:GetMember`
+- `macie2:ListTagsForResource`
+
+### Write (`apply`)
+
+- `macie2:CreateInvitations`
+- `macie2:CreateMember`
+- `macie2:DeleteMember`
+- `macie2:DisassociateMember`
+- `macie2:GetMember`
+- `macie2:ListMembers`
+- `macie2:ListTagsForResource`
+- `macie2:TagResource`
+- `macie2:UntagResource`
+- `macie2:UpdateMemberSession`

@@ -74,3 +74,27 @@ Using `terraform import`, import Network Manager DX Gateway Attachment using the
 ```console
 % terraform import aws_networkmanager_dx_gateway_attachment.example attachment-1a2b3c4d5e6f7g
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetDirectConnectGatewayAttachment`
+- `networkmanager:ListAttachmentRoutingPolicyAssociations`
+- `networkmanager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkmanager:CreateDirectConnectGatewayAttachment`
+- `networkmanager:DeleteAttachment`
+- `networkmanager:GetDirectConnectGatewayAttachment`
+- `networkmanager:ListAttachmentRoutingPolicyAssociations`
+- `networkmanager:ListTagsForResource`
+- `networkmanager:PutAttachmentRoutingPolicyLabel`
+- `networkmanager:RejectAttachment`
+- `networkmanager:TagResource`
+- `networkmanager:UntagResource`
+- `networkmanager:UpdateAttachmentNatConfiguration`
+- `networkmanager:UpdateDirectConnectGatewayAttachment`

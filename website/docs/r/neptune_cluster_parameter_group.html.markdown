@@ -67,3 +67,24 @@ Using `terraform import`, import Neptune Cluster Parameter Groups using the `nam
 ```console
 % terraform import aws_neptune_cluster_parameter_group.cluster_pg production-pg-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusterParameterGroups`
+- `rds:DescribeDBClusterParameters`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateDBClusterParameterGroup`
+- `rds:DeleteDBClusterParameterGroup`
+- `rds:DescribeDBClusterParameterGroups`
+- `rds:DescribeDBClusterParameters`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBClusterParameterGroup`
+- `rds:RemoveTagsFromResource`

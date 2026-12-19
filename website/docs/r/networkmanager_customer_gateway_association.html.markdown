@@ -98,3 +98,17 @@ Using `terraform import`, import `aws_networkmanager_customer_gateway_associatio
 ```console
 % terraform import aws_networkmanager_customer_gateway_association.example global-network-0d47f6t230mz46dy4,arn:aws:ec2:us-west-2:123456789012:customer-gateway/cgw-123abc05e04123abc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetCustomerGatewayAssociations`
+
+### Write (`apply`)
+
+- `networkmanager:AssociateCustomerGateway`
+- `networkmanager:DisassociateCustomerGateway`
+- `networkmanager:GetCustomerGatewayAssociations`

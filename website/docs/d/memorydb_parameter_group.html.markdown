@@ -37,3 +37,13 @@ This data source exports the following attributes in addition to the arguments a
     * `name` - Name of the parameter.
     * `value` - Value of the parameter.
 * `tags` - Map of tags assigned to the parameter group.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `memorydb:DescribeParameterGroups`
+- `memorydb:DescribeParameters`
+- `memorydb:ListTags`

@@ -37,3 +37,12 @@ This data source exports the following attributes in addition to the arguments a
 * `id` - Name of the user.
 * `minimum_engine_version` - Minimum engine version supported for the user.
 * `tags` - Map of tags assigned to the user.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `memorydb:DescribeUsers`
+- `memorydb:ListTags`

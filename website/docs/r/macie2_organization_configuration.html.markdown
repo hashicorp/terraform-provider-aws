@@ -28,3 +28,16 @@ This resource supports the following arguments:
 ## Attribute Reference
 
 This resource exports no additional attributes.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `macie2:DescribeOrganizationConfiguration`
+
+### Write (`apply`)
+
+- `macie2:DescribeOrganizationConfiguration`
+- `macie2:UpdateOrganizationConfiguration`

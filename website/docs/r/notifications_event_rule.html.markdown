@@ -69,3 +69,18 @@ Using `terraform import`, import User Notifications Event Rule using the `arn`. 
 ```console
 % terraform import aws_notifications_event_rule.example arn:aws:notifications::123456789012:configuration/abc123def456ghi789jkl012mno345/rule/abc123def456ghi789jkl012mno345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `notifications:GetEventRule`
+
+### Write (`apply`)
+
+- `notifications:CreateEventRule`
+- `notifications:DeleteEventRule`
+- `notifications:GetEventRule`
+- `notifications:UpdateEventRule`

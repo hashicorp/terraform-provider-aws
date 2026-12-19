@@ -107,3 +107,25 @@ Using `terraform import`, import Mainframe Modernization Application using the `
 ```console
 % terraform import aws_m2_application.example 01234567890abcdef012345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `m2:GetApplication`
+- `m2:GetApplicationVersion`
+- `m2:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `m2:CreateApplication`
+- `m2:DeleteApplication`
+- `m2:GetApplication`
+- `m2:GetApplicationVersion`
+- `m2:ListTagsForResource`
+- `m2:TagResource`
+- `m2:UntagResource`
+- `m2:UpdateApplication`

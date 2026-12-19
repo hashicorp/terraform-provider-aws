@@ -75,3 +75,17 @@ Using `terraform import`, import Delivery Destination Policies using `delivery_d
 ```console
 % terraform import aws_cloudwatch_log_delivery_destination_policy.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:GetDeliveryDestinationPolicy`
+
+### Write (`apply`)
+
+- `logs:DeleteDeliveryDestinationPolicy`
+- `logs:GetDeliveryDestinationPolicy`
+- `logs:PutDeliveryDestinationPolicy`

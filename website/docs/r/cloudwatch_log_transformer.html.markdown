@@ -340,3 +340,17 @@ Using `terraform import`, import CloudWatch Logs Transformer using the `log_grou
 ```console
 % terraform import aws_cloudwatch_log_transformer.example arn:aws:logs:us-west-2:123456789012:log-group:example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:GetTransformer`
+
+### Write (`apply`)
+
+- `logs:DeleteTransformer`
+- `logs:GetTransformer`
+- `logs:PutTransformer`

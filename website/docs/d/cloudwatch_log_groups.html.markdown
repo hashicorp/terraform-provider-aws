@@ -31,3 +31,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `arns` - Set of ARNs of the CloudWatch log groups
 * `log_group_names` - Set of names of the CloudWatch log groups
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `logs:DescribeLogGroups`

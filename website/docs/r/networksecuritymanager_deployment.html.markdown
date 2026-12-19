@@ -90,3 +90,22 @@ Using `terraform import`, import Network Security Manager Deployment using the `
 ```console
 % terraform import aws_networksecuritymanager_deployment.example arn:aws:network-security-manager:us-east-1:123456789012:deployment:0123456789abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `network-security-manager:GetDeployment`
+- `network-security-manager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `network-security-manager:CreateDeployment`
+- `network-security-manager:DeleteDeployment`
+- `network-security-manager:GetDeployment`
+- `network-security-manager:ListTagsForResource`
+- `network-security-manager:TagResource`
+- `network-security-manager:UntagResource`
+- `network-security-manager:UpdateDeployment`

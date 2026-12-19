@@ -177,3 +177,22 @@ Using `terraform import`, import SES Mail Manager Ingress Point using the `id`. 
 ```console
 % terraform import aws_mailmanager_ingress_point.example ingress_point-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetIngressPoint`
+- `ses:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ses:CreateIngressPoint`
+- `ses:DeleteIngressPoint`
+- `ses:GetIngressPoint`
+- `ses:ListTagsForResource`
+- `ses:TagResource`
+- `ses:UntagResource`
+- `ses:UpdateIngressPoint`

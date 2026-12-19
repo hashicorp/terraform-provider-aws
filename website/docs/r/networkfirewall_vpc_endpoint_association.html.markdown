@@ -88,3 +88,22 @@ Using `terraform import`, import Network Firewall VPC Endpoint Association using
 ```console
 % terraform import aws_networkfirewall_vpc_endpoint_association.example arn:aws:network-firewall:us-west-1:123456789012:vpc-endpoint-association/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `network-firewall:DescribeVpcEndpointAssociation`
+- `network-firewall:ListTagsForResource`
+
+### Write (`apply`)
+
+- `network-firewall:CreateVpcEndpointAssociation`
+- `network-firewall:DeleteVpcEndpointAssociation`
+- `network-firewall:DescribeVpcEndpointAssociation`
+- `network-firewall:ListFirewalls`
+- `network-firewall:ListTagsForResource`
+- `network-firewall:TagResource`
+- `network-firewall:UntagResource`

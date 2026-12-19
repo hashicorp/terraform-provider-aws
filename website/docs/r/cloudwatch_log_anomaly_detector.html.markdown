@@ -92,3 +92,22 @@ Using `terraform import`, import Anomaly Detectors using `arn`. For example:
 ```console
 % terraform import aws_cloudwatch_log_anomaly_detector.example arn:aws:logs:us-east-1:123456789012:anomaly-detector:1a2b3c4d-5e6f-7890-abcd-ef1234567890
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:GetLogAnomalyDetector`
+- `logs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `logs:CreateLogAnomalyDetector`
+- `logs:DeleteLogAnomalyDetector`
+- `logs:GetLogAnomalyDetector`
+- `logs:ListTagsForResource`
+- `logs:TagResource`
+- `logs:UntagResource`
+- `logs:UpdateLogAnomalyDetector`

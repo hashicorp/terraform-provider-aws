@@ -87,3 +87,17 @@ Using `terraform import`, import User Notifications Organizational Unit Associat
 ```console
 % terraform import aws_notifications_organizational_unit_association.example arn:aws:notifications:us-west-2:123456789012:configuration:example-notification-config,ou-1234-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `notifications:ListOrganizationalUnits`
+
+### Write (`apply`)
+
+- `notifications:AssociateOrganizationalUnit`
+- `notifications:DisassociateOrganizationalUnit`
+- `notifications:ListOrganizationalUnits`

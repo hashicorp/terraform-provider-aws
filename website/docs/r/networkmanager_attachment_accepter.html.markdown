@@ -85,3 +85,25 @@ This resource exports the following attributes in addition to the arguments abov
 [Configuration options](https://developer.hashicorp.com/terraform/language/resources/syntax#operation-timeouts):
 
 * `create` - (Default `15m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetConnectAttachment`
+- `networkmanager:GetDirectConnectGatewayAttachment`
+- `networkmanager:GetSiteToSiteVpnAttachment`
+- `networkmanager:GetTransitGatewayRouteTableAttachment`
+- `networkmanager:GetVpcAttachment`
+
+### Write (`apply`)
+
+- `networkmanager:AcceptAttachment`
+- `networkmanager:DeleteAttachment`
+- `networkmanager:GetConnectAttachment`
+- `networkmanager:GetDirectConnectGatewayAttachment`
+- `networkmanager:GetSiteToSiteVpnAttachment`
+- `networkmanager:GetTransitGatewayRouteTableAttachment`
+- `networkmanager:GetVpcAttachment`

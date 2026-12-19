@@ -60,3 +60,22 @@ Using `terraform import`, import User Notifications Contacts Email Contact using
 ```console
 % terraform import aws_notificationscontacts_email_contact.example arn:aws:notificationscontacts:us-west-2:123456789012:emailcontact:example-contact
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `notifications-contacts:GetEmailContact`
+- `notifications-contacts:ListTagsForResource`
+
+### Write (`apply`)
+
+- `notifications-contacts:CreateEmailContact`
+- `notifications-contacts:DeleteEmailContact`
+- `notifications-contacts:GetEmailContact`
+- `notifications-contacts:ListTagsForResource`
+- `notifications-contacts:SendActivationCode`
+- `notifications-contacts:TagResource`
+- `notifications-contacts:UntagResource`

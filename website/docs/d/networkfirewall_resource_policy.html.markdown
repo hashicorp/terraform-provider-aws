@@ -31,3 +31,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `id` - ARN that identifies the resource policy.
 * `policy` - [Policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/networkfirewall_resource_policy) for the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `network-firewall:DescribeResourcePolicy`

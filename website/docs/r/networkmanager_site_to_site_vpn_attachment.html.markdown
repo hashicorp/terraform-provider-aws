@@ -146,3 +146,26 @@ Using `terraform import`, import `aws_networkmanager_site_to_site_vpn_attachment
 ```console
 % terraform import aws_networkmanager_site_to_site_vpn_attachment.example attachment-0f8fa60d2238d1bd8
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetSiteToSiteVpnAttachment`
+- `networkmanager:ListAttachmentRoutingPolicyAssociations`
+- `networkmanager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkmanager:CreateSiteToSiteVpnAttachment`
+- `networkmanager:DeleteAttachment`
+- `networkmanager:GetSiteToSiteVpnAttachment`
+- `networkmanager:ListAttachmentRoutingPolicyAssociations`
+- `networkmanager:ListTagsForResource`
+- `networkmanager:PutAttachmentRoutingPolicyLabel`
+- `networkmanager:RemoveAttachmentRoutingPolicyLabel`
+- `networkmanager:TagResource`
+- `networkmanager:UntagResource`
+- `networkmanager:UpdateAttachmentNatConfiguration`

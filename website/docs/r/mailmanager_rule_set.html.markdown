@@ -307,3 +307,23 @@ Using `terraform import`, import an SES Mail Manager Rule Set using its identifi
 ```console
 % terraform import aws_mailmanager_rule_set.example rule-set-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetRuleSet`
+- `ses:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `ses:CreateRuleSet`
+- `ses:DeleteRuleSet`
+- `ses:GetRuleSet`
+- `ses:ListTagsForResource`
+- `ses:TagResource`
+- `ses:UntagResource`
+- `ses:UpdateRuleSet`

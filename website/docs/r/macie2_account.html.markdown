@@ -52,3 +52,18 @@ Using `terraform import`, import `aws_macie2_account` using the ID. For example:
 ```console
 % terraform import aws_macie2_account.example abcd1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `macie2:GetMacieSession`
+
+### Write (`apply`)
+
+- `macie2:DisableMacie`
+- `macie2:EnableMacie`
+- `macie2:GetMacieSession`
+- `macie2:UpdateMacieSession`

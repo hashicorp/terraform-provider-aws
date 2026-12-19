@@ -133,3 +133,17 @@ Using `terraform import`, import Resource Policies using `policy_name` for accou
 ```console
 % terraform import aws_cloudwatch_log_resource_policy.my_policy_resource_scoped "arn:aws:logs:us-west-2:123456789012:log-group:/my-log-group"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:DescribeResourcePolicies`
+
+### Write (`apply`)
+
+- `logs:DeleteResourcePolicy`
+- `logs:DescribeResourcePolicies`
+- `logs:PutResourcePolicy`

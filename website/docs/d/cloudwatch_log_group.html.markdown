@@ -36,3 +36,12 @@ This data source exports the following attributes in addition to the arguments a
 * `log_group_class` - The log class of the log group.
 * `retention_in_days` - Number of days log events retained in the specified log group.
 * `tags` - Map of tags to assign to the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `logs:DescribeLogGroups`
+- `logs:ListTagsForResource`

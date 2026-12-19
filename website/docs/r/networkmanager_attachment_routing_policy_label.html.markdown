@@ -48,3 +48,18 @@ Using `terraform import`, import `aws_networkmanager_attachment_routing_policy_l
 ```console
 % terraform import aws_networkmanager_attachment_routing_policy_label.example core-network-0fab1c1e1e1e1e1e1,attachment-0fab2c2e2e2e2e2e2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:ListAttachmentRoutingPolicyAssociations`
+
+### Write (`apply`)
+
+- `networkmanager:ListAttachmentRoutingPolicyAssociations`
+- `networkmanager:ListAttachments`
+- `networkmanager:PutAttachmentRoutingPolicyLabel`
+- `networkmanager:RemoveAttachmentRoutingPolicyLabel`

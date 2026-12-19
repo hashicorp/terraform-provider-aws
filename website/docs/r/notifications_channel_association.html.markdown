@@ -57,3 +57,17 @@ Using `terraform import`, import User Notifications Channel Association using th
 ```console
 % terraform import aws_notifications_channel_association.example arn:aws:notifications:us-west-2:123456789012:configuration:example-notification-config,arn:aws:notificationscontacts:us-west-2:123456789012:emailcontact:example-contact
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `notifications:ListChannels`
+
+### Write (`apply`)
+
+- `notifications:AssociateChannel`
+- `notifications:DisassociateChannel`
+- `notifications:ListChannels`

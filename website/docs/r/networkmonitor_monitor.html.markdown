@@ -56,3 +56,22 @@ Using `terraform import`, import `aws_networkmonitor_monitor` using the monitor 
 ```console
 % terraform import aws_networkmonitor_monitor.example monitor-7786087912324693644
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmonitor:GetMonitor`
+- `networkmonitor:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkmonitor:CreateMonitor`
+- `networkmonitor:DeleteMonitor`
+- `networkmonitor:GetMonitor`
+- `networkmonitor:ListTagsForResource`
+- `networkmonitor:TagResource`
+- `networkmonitor:UntagResource`
+- `networkmonitor:UpdateMonitor`

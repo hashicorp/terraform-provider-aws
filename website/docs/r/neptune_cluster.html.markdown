@@ -139,3 +139,37 @@ Using `terraform import`, import `aws_neptune_cluster` using the cluster identif
 ```console
 % terraform import aws_neptune_cluster.example my-cluster
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusters`
+- `rds:DescribeGlobalClusters`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rds:AddRoleToDBCluster`
+- `rds:AddTagsToResource`
+- `rds:CreateDBCluster`
+- `rds:CreateDBClusterSnapshot`
+- `rds:CreateDBInstance`
+- `rds:DeleteDBCluster`
+- `rds:DeleteDBInstance`
+- `rds:DescribeDBClusters`
+- `rds:DescribeGlobalClusters`
+- `rds:DisableInternetAccessGateway`
+- `rds:DisableVpcNetworking`
+- `rds:EnableInternetAccessGateway`
+- `rds:EnableVpcNetworking`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBCluster`
+- `rds:ModifyDBInstance`
+- `rds:RemoveFromGlobalCluster`
+- `rds:RemoveRoleFromDBCluster`
+- `rds:RemoveTagsFromResource`
+- `rds:RestoreDBClusterFromSnapshot`
