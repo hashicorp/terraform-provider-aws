@@ -37,6 +37,7 @@ var (
 	FindTargetByThreePartKey                  = findTargetByThreePartKey
 	FindTargetGroupByID                       = findTargetGroupByID
 
+	ExpandWeightedTargetGroup = expandWeightedTargetGroup
 	IDFromIDOrARN             = idFromIDOrARN
 	SuppressEquivalentIDOrARN = suppressEquivalentIDOrARN
 )

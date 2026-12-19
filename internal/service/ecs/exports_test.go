@@ -29,7 +29,9 @@ var (
 	FindTag                                 = findTag
 	FindTaskDefinitionByFamilyOrARN         = findTaskDefinitionByFamilyOrARN
 	FindTaskSetNoTagsByThreePartKey         = findTaskSetNoTagsByThreePartKey
+	ExpandVPCLatticeConfiguration           = expandVPCLatticeConfiguration
 	FlattenServiceVolumeConfigurations      = flattenServiceVolumeConfigurations
+	FlattenVPCLatticeConfigurations         = flattenVPCLatticeConfigurations
 	RoleNameFromARN                         = roleNameFromARN
 	ServiceNameFromARN                      = serviceNameFromARN
 	TaskDefinitionARNStripRevision          = taskDefinitionARNStripRevision
