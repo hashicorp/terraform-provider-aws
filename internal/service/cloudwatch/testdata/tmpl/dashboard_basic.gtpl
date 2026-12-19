@@ -18,4 +18,6 @@ resource "aws_cloudwatch_dashboard" "test" {
   ]
 }
 EOF
+
+{{- template "tags" . }}
 }

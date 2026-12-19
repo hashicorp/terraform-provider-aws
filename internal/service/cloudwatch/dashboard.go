@@ -20,10 +20,13 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/sdkv2"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
+	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
+	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 // @SDKResource("aws_cloudwatch_dashboard", name="Dashboard")
+// @Tags(identifierAttribute="dashboard_arn")
 // @IdentityAttribute("dashboard_name")
 // @Testing(existsType="github.com/aws/aws-sdk-go-v2/service/cloudwatch;cloudwatch.GetDashboardOutput")
 // @Testing(idAttrDuplicates="dashboard_name")
@@ -52,6 +55,8 @@ func resourceDashboard() *schema.Resource {
 					ForceNew:     true,
 					ValidateFunc: validDashboardName,
 				},
+				names.AttrTags:    tftags.TagsSchema(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
 			}
 		},
 	}
@@ -65,6 +70,11 @@ func resourceDashboardPut(ctx context.Context, d *schema.ResourceData, meta any)
 	input := cloudwatch.PutDashboardInput{
 		DashboardBody: aws.String(d.Get("dashboard_body").(string)),
 		DashboardName: aws.String(name),
+	}
+
+	// Tags are applied on create. Updates are handled by the tagging interceptor.
+	if d.IsNewResource() {
+		input.Tags = getTagsIn(ctx)
 	}
 
 	_, err := conn.PutDashboard(ctx, &input)
