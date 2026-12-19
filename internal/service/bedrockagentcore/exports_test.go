@@ -46,6 +46,7 @@ var (
 	FindTokenVaultByID                   = findTokenVaultByID
 	FindPolicyEngineByID                 = findPolicyEngineByID
 	FindWorkloadIdentityByName           = findWorkloadIdentityByName
+	IsAgentRuntimeIAMPropagationError    = isAgentRuntimeIAMPropagationError
 	NormalizeGatewayTargetOutputForState = normalizeGatewayTargetOutputForState
 )
 

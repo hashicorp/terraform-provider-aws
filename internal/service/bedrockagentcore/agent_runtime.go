@@ -677,10 +677,7 @@ func (r *agentRuntimeResource) Create(ctx context.Context, request resource.Crea
 		out, err = conn.CreateAgentRuntime(ctx, &input)
 
 		// IAM propagation.
-		if tfawserr.ErrMessageContains(err, errCodeValidationException, "Role validation failed") {
-			return tfresource.RetryableError(err)
-		}
-		if tfawserr.ErrMessageContains(err, errCodeValidationException, "Access denied while validating ECR URI") {
+		if isAgentRuntimeIAMPropagationError(err) {
 			return tfresource.RetryableError(err)
 		}
 
@@ -798,7 +795,24 @@ func (r *agentRuntimeResource) Update(ctx context.Context, request resource.Upda
 		// Additional fields.
 		input.ClientToken = aws.String(create.UniqueId(ctx))
 
-		out, err := conn.UpdateAgentRuntime(ctx, &input)
+		var (
+			out *bedrockagentcorecontrol.UpdateAgentRuntimeOutput
+			err error
+		)
+		err = tfresource.Retry(ctx, propagationTimeout, func(ctx context.Context) *tfresource.RetryError {
+			out, err = conn.UpdateAgentRuntime(ctx, &input)
+
+			// IAM propagation.
+			if isAgentRuntimeIAMPropagationError(err) {
+				return tfresource.RetryableError(err)
+			}
+
+			if err != nil {
+				return tfresource.NonRetryableError(err)
+			}
+
+			return nil
+		})
 		if err != nil {
 			smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, agentRuntimeID)
 			return
@@ -873,6 +887,11 @@ func (r *agentRuntimeResource) Delete(ctx context.Context, request resource.Dele
 
 func (r *agentRuntimeResource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
 	resource.ImportStatePassthroughID(ctx, path.Root("agent_runtime_id"), request, response)
+}
+
+func isAgentRuntimeIAMPropagationError(err error) bool {
+	return tfawserr.ErrMessageContains(err, errCodeValidationException, "Role validation failed") ||
+		tfawserr.ErrMessageContains(err, errCodeValidationException, "Access denied while validating ECR URI")
 }
 
 func waitAgentRuntimeCreated(ctx context.Context, conn *bedrockagentcorecontrol.Client, id string, timeout time.Duration) (*bedrockagentcorecontrol.GetAgentRuntimeOutput, error) {
