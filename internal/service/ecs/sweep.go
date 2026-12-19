@@ -8,10 +8,13 @@ import (
 	"fmt"
 	"log"
 
+	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ecs"
+	awstypes "github.com/aws/aws-sdk-go-v2/service/ecs/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/framework"
@@ -33,12 +36,14 @@ func RegisterSweepers() {
 		F:    sweepClusters,
 		Dependencies: []string{
 			"aws_ecs_express_gateway_service",
+			"aws_ecs_gateway_cluster_association",
 			"aws_ecs_service",
 		},
 	})
 
 	awsv2.Register("aws_ecs_express_gateway_service", sweepExpressGatewayServices)
 
+	awsv2.Register("aws_ecs_gateway_cluster_association", sweepGatewayClusterAssociations, "aws_ecs_service")
 	resource.AddTestSweepers("aws_ecs_service", &resource.Sweeper{
 		Name: "aws_ecs_service",
 		F:    sweepServices,
@@ -181,6 +186,28 @@ func sweepExpressGatewayServices(ctx context.Context, client *conns.AWSClient) (
 	return sweepResources, nil
 }
 
+func sweepGatewayClusterAssociations(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.ECSClient(ctx)
+	var sweepResources []sweep.Sweepable
+
+	var input ecs.ListGatewayClusterAssociationsInput
+	for page, err := range listGatewayClusterAssociationPages(ctx, conn, &input) {
+		if errs.IsA[*awstypes.UnsupportedFeatureException](err) {
+			return nil, nil
+		}
+		if err != nil {
+			return nil, smarterr.NewError(err)
+		}
+
+		for _, v := range page {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newGatewayClusterAssociationResource, client,
+				framework.NewAttribute("cluster_arn", aws.ToString(v.ClusterArn)),
+				framework.NewAttribute("gateway_arn", aws.ToString(v.GatewayArn))))
+		}
+	}
+
+	return sweepResources, nil
+}
 func sweepServices(region string) error {
 	ctx := sweep.Context(region)
 	client, err := sweep.SharedRegionalSweepClient(ctx, region)
