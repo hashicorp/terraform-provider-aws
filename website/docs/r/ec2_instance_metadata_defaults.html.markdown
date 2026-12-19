@@ -37,3 +37,16 @@ This data source exports no additional attributes.
 ## Import
 
 You cannot import this resource.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetInstanceMetadataDefaults`
+
+### Write (`apply`)
+
+- `ec2:GetInstanceMetadataDefaults`
+- `ec2:ModifyInstanceMetadataDefaults`

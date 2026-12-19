@@ -70,3 +70,21 @@ Using `terraform import`, import `aws_ec2_transit_gateway_connect_peer` using th
 ```console
 % terraform import aws_ec2_transit_gateway_connect_peer.example tgw-connect-peer-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayConnectPeers`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateTransitGatewayConnectPeer`
+- `ec2:DeleteTags`
+- `ec2:DeleteTransitGatewayConnectPeer`
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayConnectPeers`

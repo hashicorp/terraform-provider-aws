@@ -127,3 +127,23 @@ Using `terraform import`, import AWS Client VPN endpoints using the `id` value f
 ```console
 % terraform import aws_ec2_client_vpn_endpoint.example cvpn-endpoint-0ac3a1abbccddd666
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeClientVpnEndpoints`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateClientVpnEndpoint`
+- `ec2:CreateTags`
+- `ec2:DeleteClientVpnEndpoint`
+- `ec2:DeleteTags`
+- `ec2:DescribeClientVpnEndpoints`
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayAttachments`
+- `ec2:ModifyClientVpnEndpoint`

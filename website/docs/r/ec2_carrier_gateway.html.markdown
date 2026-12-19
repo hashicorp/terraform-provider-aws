@@ -55,3 +55,21 @@ Using `terraform import`, import `aws_ec2_carrier_gateway` using the carrier gat
 ```console
 % terraform import aws_ec2_carrier_gateway.example cgw-12345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeCarrierGateways`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateCarrierGateway`
+- `ec2:CreateTags`
+- `ec2:DeleteCarrierGateway`
+- `ec2:DeleteTags`
+- `ec2:DescribeCarrierGateways`
+- `ec2:DescribeTags`

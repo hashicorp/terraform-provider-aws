@@ -49,3 +49,11 @@ which take the following arguments:
 This data source exports the following attributes in addition to the arguments above:
 
 * `pool_ids` - List of all the pool IDs found.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribePublicIpv4Pools`

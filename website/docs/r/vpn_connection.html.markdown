@@ -261,3 +261,26 @@ Using `terraform import`, import VPN Connections using the VPN connection `id`. 
 ```console
 % terraform import aws_vpn_connection.testvpnconnection vpn-40f41529
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayAttachments`
+- `ec2:DescribeVpnConnections`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateVpnConnection`
+- `ec2:DeleteTags`
+- `ec2:DeleteVpnConnection`
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayAttachments`
+- `ec2:DescribeVpnConnections`
+- `ec2:ModifyVpnConnection`
+- `ec2:ModifyVpnConnectionOptions`
+- `ec2:ModifyVpnTunnelOptions`

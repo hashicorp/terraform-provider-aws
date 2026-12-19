@@ -58,3 +58,17 @@ Using `terraform import`, to  to import VPC Route Server Association using the a
 ```console
 % terraform import aws_vpc_route_server_vpc_association.example rs-12345678,vpc-0f001273ec18911b1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetRouteServerAssociations`
+
+### Write (`apply`)
+
+- `ec2:AssociateRouteServer`
+- `ec2:DisassociateRouteServer`
+- `ec2:GetRouteServerAssociations`

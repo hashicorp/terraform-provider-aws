@@ -70,3 +70,17 @@ Using `terraform import`, import VPC Endpoint Services using ID of the connectio
 ```console
 % terraform import aws_vpc_endpoint_connection_accepter.foo vpce-svc-0f97a19d3fa8220bc_vpce-010601a6db371e263
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVpcEndpointConnections`
+
+### Write (`apply`)
+
+- `ec2:AcceptVpcEndpointConnections`
+- `ec2:DescribeVpcEndpointConnections`
+- `ec2:RejectVpcEndpointConnections`

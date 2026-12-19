@@ -88,3 +88,22 @@ Using `terraform import`, import EC2 VPC Block Public Access Exclusion using the
 ```console
 % terraform import aws_vpc_block_public_access_exclusion.example vpcbpa-exclude-1234abcd
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeVpcBlockPublicAccessExclusions`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateVpcBlockPublicAccessExclusion`
+- `ec2:DeleteTags`
+- `ec2:DeleteVpcBlockPublicAccessExclusion`
+- `ec2:DescribeTags`
+- `ec2:DescribeVpcBlockPublicAccessExclusions`
+- `ec2:ModifyVpcBlockPublicAccessExclusion`

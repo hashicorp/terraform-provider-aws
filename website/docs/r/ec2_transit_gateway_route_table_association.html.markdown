@@ -125,3 +125,18 @@ Using `terraform import`, import `aws_ec2_transit_gateway_route_table_associatio
 ```console
 % terraform import aws_ec2_transit_gateway_route_table_association.example tgw-rtb-12345678_tgw-attach-87654321
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetTransitGatewayRouteTableAssociations`
+
+### Write (`apply`)
+
+- `ec2:AssociateTransitGatewayRouteTable`
+- `ec2:DescribeTransitGatewayAttachments`
+- `ec2:DisassociateTransitGatewayRouteTable`
+- `ec2:GetTransitGatewayRouteTableAssociations`

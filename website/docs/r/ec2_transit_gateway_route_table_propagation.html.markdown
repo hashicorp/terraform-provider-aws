@@ -152,3 +152,17 @@ Using `terraform import`, import `aws_ec2_transit_gateway_route_table_propagatio
 ```console
 % terraform import aws_ec2_transit_gateway_route_table_propagation.example tgw-rtb-12345678_tgw-attach-87654321
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetTransitGatewayRouteTablePropagations`
+
+### Write (`apply`)
+
+- `ec2:DisableTransitGatewayRouteTablePropagation`
+- `ec2:EnableTransitGatewayRouteTablePropagation`
+- `ec2:GetTransitGatewayRouteTablePropagations`

@@ -109,3 +109,22 @@ Using `terraform import`, import IPAMs using the IPAM `id`. For example:
 ```console
 % terraform import aws_vpc_ipam.example ipam-0178368ad2146a492
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeIpams`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateIpam`
+- `ec2:CreateTags`
+- `ec2:DeleteIpam`
+- `ec2:DeleteTags`
+- `ec2:DescribeIpams`
+- `ec2:DescribeTags`
+- `ec2:ModifyIpam`

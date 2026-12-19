@@ -400,3 +400,22 @@ Using `terraform import`, import Flow Logs using the `id`. For example:
 ```console
 % terraform import aws_flow_log.test_flow_log fl-1a2b3c4d
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeFlowLogs`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateFlowLogs`
+- `ec2:CreateTags`
+- `ec2:DeleteFlowLogs`
+- `ec2:DeleteTags`
+- `ec2:DescribeFlowLogs`
+- `ec2:DescribeTags`
+- `iam:PassRole`

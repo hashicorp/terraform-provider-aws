@@ -101,3 +101,24 @@ Using `terraform import`, import EBS Volumes using the `id`. For example:
 
 * `account_id` (String) AWS Account where this resource is managed.
 * `region` (String) Region where this resource is managed.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeVolumes`
+
+### Write (`apply`)
+
+- `ec2:CreateSnapshot`
+- `ec2:CreateTags`
+- `ec2:CreateVolume`
+- `ec2:DeleteTags`
+- `ec2:DeleteVolume`
+- `ec2:DescribeSnapshots`
+- `ec2:DescribeTags`
+- `ec2:DescribeVolumes`
+- `ec2:ModifyVolume`

@@ -92,3 +92,18 @@ Using `terraform import`, import EC2 allowed images settings. For example:
 ```console
 % terraform import aws_ec2_allowed_images_settings.example us-east-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetAllowedImagesSettings`
+
+### Write (`apply`)
+
+- `ec2:DisableAllowedImagesSettings`
+- `ec2:EnableAllowedImagesSettings`
+- `ec2:GetAllowedImagesSettings`
+- `ec2:ReplaceImageCriteriaInAllowedImagesSettings`

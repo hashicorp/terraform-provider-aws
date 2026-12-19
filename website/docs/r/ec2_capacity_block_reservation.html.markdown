@@ -67,3 +67,20 @@ This resource exports the following attributes in addition to the arguments abov
 [Configuration options](https://developer.hashicorp.com/terraform/language/resources/syntax#operation-timeouts):
 
 * `create` - (Default `40m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeCapacityReservations`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:DeleteTags`
+- `ec2:DescribeCapacityReservations`
+- `ec2:DescribeTags`
+- `ec2:PurchaseCapacityBlock`

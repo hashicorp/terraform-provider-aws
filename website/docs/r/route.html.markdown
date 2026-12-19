@@ -187,3 +187,18 @@ Import a route in route table `rtb-656C65616E6F72` with a managed prefix list de
 ```console
 % terraform import aws_route.my_route rtb-656C65616E6F72_pl-0570a1d2d725c16be
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeRouteTables`
+
+### Write (`apply`)
+
+- `ec2:CreateRoute`
+- `ec2:DeleteRoute`
+- `ec2:DescribeRouteTables`
+- `ec2:ReplaceRoute`

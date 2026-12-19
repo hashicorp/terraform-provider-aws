@@ -113,3 +113,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `interruption_type` - Type of interruption that occurred. Either `spot-interruption` or `capacity-block-interruption`.
 * `source_capacity_reservation_id` - ID of the source Capacity Reservation that originally held the capacity, if the reservation was created as a result of an interruption.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribeCapacityReservations`

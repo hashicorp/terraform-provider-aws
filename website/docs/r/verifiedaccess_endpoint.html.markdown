@@ -184,3 +184,25 @@ Using `terraform import`, import Verified Access Instances using the  `id`. For 
 ```console
 % terraform import aws_verifiedaccess_endpoint.example vae-8012925589
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeVerifiedAccessEndpoints`
+- `ec2:GetVerifiedAccessEndpointPolicy`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateVerifiedAccessEndpoint`
+- `ec2:DeleteTags`
+- `ec2:DeleteVerifiedAccessEndpoint`
+- `ec2:DescribeTags`
+- `ec2:DescribeVerifiedAccessEndpoints`
+- `ec2:GetVerifiedAccessEndpointPolicy`
+- `ec2:ModifyVerifiedAccessEndpoint`
+- `ec2:ModifyVerifiedAccessEndpointPolicy`

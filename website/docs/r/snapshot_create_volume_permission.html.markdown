@@ -48,3 +48,18 @@ This resource exports the following attributes in addition to the arguments abov
 
 * `create` - (Default `20m`)
 * `delete` - (Default `5m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeSnapshotAttribute`
+- `ec2:DescribeSnapshots`
+
+### Write (`apply`)
+
+- `ec2:DescribeSnapshotAttribute`
+- `ec2:DescribeSnapshots`
+- `ec2:ModifySnapshotAttribute`

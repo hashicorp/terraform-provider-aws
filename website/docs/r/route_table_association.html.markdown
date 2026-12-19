@@ -115,3 +115,18 @@ With EC2 Internet Gateways:
 ```console
 % terraform import aws_route_table_association.example igw-01b3a60780f8d034a/rtb-656c65616e6f72
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeRouteTables`
+
+### Write (`apply`)
+
+- `ec2:AssociateRouteTable`
+- `ec2:DescribeRouteTables`
+- `ec2:DisassociateRouteTable`
+- `ec2:ReplaceRouteTableAssociation`

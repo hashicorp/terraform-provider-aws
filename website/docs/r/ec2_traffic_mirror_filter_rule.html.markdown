@@ -97,3 +97,19 @@ Using `terraform import`, import traffic mirror rules using the `traffic_mirror_
 ```console
 % terraform import aws_ec2_traffic_mirror_filter_rule.rule tmf-0fbb93ddf38198f64:tmfr-05a458f06445d0aee
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTrafficMirrorFilters`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateTrafficMirrorFilterRule`
+- `ec2:DeleteTrafficMirrorFilterRule`
+- `ec2:DescribeTrafficMirrorFilters`
+- `ec2:ModifyTrafficMirrorFilterRule`

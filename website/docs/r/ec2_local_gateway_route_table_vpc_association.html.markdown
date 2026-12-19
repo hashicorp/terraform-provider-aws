@@ -62,3 +62,21 @@ Using `terraform import`, import `aws_ec2_local_gateway_route_table_vpc_associat
 ```console
 % terraform import aws_ec2_local_gateway_route_table_vpc_association.example lgw-vpc-assoc-1234567890abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeLocalGatewayRouteTableVpcAssociations`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateLocalGatewayRouteTableVpcAssociation`
+- `ec2:CreateTags`
+- `ec2:DeleteLocalGatewayRouteTableVpcAssociation`
+- `ec2:DeleteTags`
+- `ec2:DescribeLocalGatewayRouteTableVpcAssociations`
+- `ec2:DescribeTags`

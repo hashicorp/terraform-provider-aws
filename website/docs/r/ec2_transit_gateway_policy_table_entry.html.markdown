@@ -122,3 +122,18 @@ Using `terraform import`, import `aws_ec2_transit_gateway_policy_table_entry` us
 ```console
 % terraform import aws_ec2_transit_gateway_policy_table_entry.example tgw-ptb-000000000fffffff,100
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetTransitGatewayPolicyTableEntries`
+
+### Write (`apply`)
+
+- `ec2:CreateTransitGatewayPolicyTableEntry`
+- `ec2:DeleteTransitGatewayPolicyTableEntry`
+- `ec2:GetTransitGatewayPolicyTableEntries`
+- `ec2:ModifyTransitGatewayPolicyTableEntry`

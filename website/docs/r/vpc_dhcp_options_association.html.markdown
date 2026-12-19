@@ -51,3 +51,16 @@ Using `terraform import`, import DHCP associations using the VPC ID associated w
 ```console
 % terraform import aws_vpc_dhcp_options_association.imported vpc-0f001273ec18911b1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVpcs`
+
+### Write (`apply`)
+
+- `ec2:AssociateDhcpOptions`
+- `ec2:DescribeVpcs`

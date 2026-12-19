@@ -164,3 +164,31 @@ Using `terraform import`, import `aws_ec2_transit_gateway_vpc_attachment_accepte
 ```console
 % terraform import aws_ec2_transit_gateway_vpc_attachment_accepter.example tgw-attach-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayVpcAttachments`
+- `ec2:DescribeTransitGateways`
+- `ec2:GetTransitGatewayRouteTableAssociations`
+- `ec2:GetTransitGatewayRouteTablePropagations`
+
+### Write (`apply`)
+
+- `ec2:AcceptTransitGatewayVpcAttachment`
+- `ec2:AssociateTransitGatewayRouteTable`
+- `ec2:CreateTags`
+- `ec2:DeleteTags`
+- `ec2:DeleteTransitGatewayVpcAttachment`
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayVpcAttachments`
+- `ec2:DescribeTransitGateways`
+- `ec2:DisableTransitGatewayRouteTablePropagation`
+- `ec2:DisassociateTransitGatewayRouteTable`
+- `ec2:EnableTransitGatewayRouteTablePropagation`
+- `ec2:GetTransitGatewayRouteTableAssociations`
+- `ec2:GetTransitGatewayRouteTablePropagations`

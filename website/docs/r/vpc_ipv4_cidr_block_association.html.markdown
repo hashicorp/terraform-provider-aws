@@ -95,3 +95,17 @@ or
 ```console
 % terraform import aws_vpc_ipv4_cidr_block_association.example vpc-cidr-assoc-021e8461d70ed08be,ipam-pool-0a07c432810393463,28
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVpcs`
+
+### Write (`apply`)
+
+- `ec2:AssociateVpcCidrBlock`
+- `ec2:DescribeVpcs`
+- `ec2:DisassociateVpcCidrBlock`

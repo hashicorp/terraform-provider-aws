@@ -153,3 +153,37 @@ Using `terraform import`, import VPCs using the VPC `id`. For example:
 ```console
 % terraform import aws_vpc.test_vpc vpc-a01106c2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkAcls`
+- `ec2:DescribeRouteTables`
+- `ec2:DescribeSecurityGroups`
+- `ec2:DescribeTags`
+- `ec2:DescribeVpcAttribute`
+- `ec2:DescribeVpcs`
+
+### Write (`apply`)
+
+- `ec2:AssociateVpcCidrBlock`
+- `ec2:CreateTags`
+- `ec2:CreateVpc`
+- `ec2:DeleteSecurityGroup`
+- `ec2:DeleteTags`
+- `ec2:DeleteVpc`
+- `ec2:DeleteVpcEndpoints`
+- `ec2:DescribeNetworkAcls`
+- `ec2:DescribeRouteTables`
+- `ec2:DescribeSecurityGroups`
+- `ec2:DescribeTags`
+- `ec2:DescribeVpcAttribute`
+- `ec2:DescribeVpcEndpoints`
+- `ec2:DescribeVpcs`
+- `ec2:DisassociateVpcCidrBlock`
+- `ec2:GetIpamPoolAllocations`
+- `ec2:ModifyVpcAttribute`
+- `ec2:ModifyVpcTenancy`

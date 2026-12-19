@@ -99,3 +99,22 @@ Using `terraform import`, import Transfer Workflows using the  `id`. For example
 ```console
 % terraform import aws_verifiedaccess_trust_provider.example vatp-8012925589
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeVerifiedAccessTrustProviders`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateVerifiedAccessTrustProvider`
+- `ec2:DeleteTags`
+- `ec2:DeleteVerifiedAccessTrustProvider`
+- `ec2:DescribeTags`
+- `ec2:DescribeVerifiedAccessTrustProviders`
+- `ec2:ModifyVerifiedAccessTrustProvider`

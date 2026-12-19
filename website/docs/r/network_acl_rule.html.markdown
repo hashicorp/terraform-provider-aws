@@ -135,3 +135,17 @@ Using the protocol's decimal value:
 ```console
 % terraform import aws_network_acl_rule.my_rule acl-7aaabd18:100:6:false
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkAcls`
+
+### Write (`apply`)
+
+- `ec2:CreateNetworkAclEntry`
+- `ec2:DeleteNetworkAclEntry`
+- `ec2:DescribeNetworkAcls`

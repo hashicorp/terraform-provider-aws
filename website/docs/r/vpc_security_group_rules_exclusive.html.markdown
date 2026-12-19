@@ -98,3 +98,19 @@ Using `terraform import`, import exclusive management of security group rules us
 ```console
 % terraform import aws_vpc_security_group_rules_exclusive.example sg-1234567890abcdef0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeSecurityGroupRules`
+- `ec2:DescribeSecurityGroups`
+
+### Write (`apply`)
+
+- `ec2:DescribeSecurityGroupRules`
+- `ec2:DescribeSecurityGroups`
+- `ec2:RevokeSecurityGroupEgress`
+- `ec2:RevokeSecurityGroupIngress`

@@ -51,3 +51,16 @@ Using `terraform import`, import a VPC Endpoint Private DNS using the `vpc_endpo
 ```console
 % terraform import aws_vpc_endpoint_private_dns.example vpce-abcd-1234
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVpcEndpoints`
+
+### Write (`apply`)
+
+- `ec2:DescribeVpcEndpoints`
+- `ec2:ModifyVpcEndpoint`

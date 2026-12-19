@@ -117,3 +117,16 @@ Using `terraform import`, import Network Interface Security Group attachments us
 ```console
 % terraform import aws_network_interface_sg_attachment.sg_attachment eni-1234567890abcdef0_sg-1234567890abcdef0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkInterfaces`
+
+### Write (`apply`)
+
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:ModifyNetworkInterfaceAttribute`

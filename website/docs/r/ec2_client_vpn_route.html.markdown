@@ -83,3 +83,17 @@ Using `terraform import`, import AWS Client VPN routes using the endpoint ID, ta
 ```console
 % terraform import aws_ec2_client_vpn_route.example cvpn-endpoint-1234567890abcdef,subnet-9876543210fedcba,10.1.0.0/24
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeClientVpnRoutes`
+
+### Write (`apply`)
+
+- `ec2:CreateClientVpnRoute`
+- `ec2:DeleteClientVpnRoute`
+- `ec2:DescribeClientVpnRoutes`

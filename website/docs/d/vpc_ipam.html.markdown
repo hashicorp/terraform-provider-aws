@@ -52,3 +52,11 @@ This data source exports the following attributes in addition to the arguments a
 ### `operating_regions` Block
 
 * `region_name` - Name of the Region.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribeIpams`

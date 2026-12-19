@@ -69,3 +69,17 @@ Using `terraform import`, import the state. For example:
 ```console
 % terraform import aws_ebs_snapshot_block_public_access.example default
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetSnapshotBlockPublicAccessState`
+
+### Write (`apply`)
+
+- `ec2:DisableSnapshotBlockPublicAccess`
+- `ec2:EnableSnapshotBlockPublicAccess`
+- `ec2:GetSnapshotBlockPublicAccessState`

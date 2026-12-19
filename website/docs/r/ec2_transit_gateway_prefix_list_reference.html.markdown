@@ -67,3 +67,18 @@ Using `terraform import`, import `aws_ec2_transit_gateway_prefix_list_reference`
 ```console
 % terraform import aws_ec2_transit_gateway_prefix_list_reference.example tgw-rtb-12345678_pl-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetTransitGatewayPrefixListReferences`
+
+### Write (`apply`)
+
+- `ec2:CreateTransitGatewayPrefixListReference`
+- `ec2:DeleteTransitGatewayPrefixListReference`
+- `ec2:GetTransitGatewayPrefixListReferences`
+- `ec2:ModifyTransitGatewayPrefixListReference`

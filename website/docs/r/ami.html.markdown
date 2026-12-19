@@ -142,3 +142,27 @@ Using `terraform import`, import `aws_ami` using the ID of the AMI. For example:
 ```console
 % terraform import aws_ami.example ami-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeImages`
+- `ec2:DescribeTags`
+- `ec2:GetInstanceUefiData`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:DeleteSnapshot`
+- `ec2:DeleteTags`
+- `ec2:DeregisterImage`
+- `ec2:DescribeImages`
+- `ec2:DescribeTags`
+- `ec2:DisableImageDeprecation`
+- `ec2:EnableImageDeprecation`
+- `ec2:GetInstanceUefiData`
+- `ec2:ModifyImageAttribute`
+- `ec2:RegisterImage`

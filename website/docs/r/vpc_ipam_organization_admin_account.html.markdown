@@ -62,3 +62,17 @@ Using `terraform import`, import IPAMs using the delegate account `id`. For exam
 ```console
 % terraform import aws_vpc_ipam_organization_admin_account.example 12345678901
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `organizations:ListDelegatedAdministrators`
+
+### Write (`apply`)
+
+- `ec2:DisableIpamOrganizationAdminAccount`
+- `ec2:EnableIpamOrganizationAdminAccount`
+- `organizations:ListDelegatedAdministrators`

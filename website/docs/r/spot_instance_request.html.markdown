@@ -102,3 +102,34 @@ The following attributes are exported, but they are expected to change over time
 * `create` - (Default `10m`)
 * `read` - (Default `15m`)
 * `delete` - (Default `20m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeInstances`
+- `ec2:DescribeSpotInstanceRequests`
+- `ec2:DescribeTags`
+- `ec2:DescribeVolumes`
+- `ec2:DescribeVpcs`
+- `ec2:GetPasswordData`
+
+### Write (`apply`)
+
+- `ec2:CancelSpotInstanceRequests`
+- `ec2:CreateTags`
+- `ec2:DeleteTags`
+- `ec2:DescribeImages`
+- `ec2:DescribeInstanceTypes`
+- `ec2:DescribeInstances`
+- `ec2:DescribeLaunchTemplateVersions`
+- `ec2:DescribeSpotInstanceRequests`
+- `ec2:DescribeTags`
+- `ec2:DescribeVolumes`
+- `ec2:DescribeVpcs`
+- `ec2:GetPasswordData`
+- `ec2:RequestSpotInstances`
+- `ec2:TerminateInstances`
+- `iam:PassRole`

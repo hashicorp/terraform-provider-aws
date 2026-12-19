@@ -84,3 +84,22 @@ Using `terraform import`, import IPAMs using the IPAM resource discovery `id`. F
 ```console
 % terraform import aws_vpc_ipam_resource_discovery.example ipam-res-disco-0178368ad2146a492
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeIpamResourceDiscoveries`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateIpamResourceDiscovery`
+- `ec2:CreateTags`
+- `ec2:DeleteIpamResourceDiscovery`
+- `ec2:DeleteTags`
+- `ec2:DescribeIpamResourceDiscoveries`
+- `ec2:DescribeTags`
+- `ec2:ModifyIpamResourceDiscovery`

@@ -235,3 +235,24 @@ Import a rule that has itself and an IPv6 CIDR block as sources:
 ```console
 % terraform import aws_security_group_rule.rule_name sg-656c65616e6f72_ingress_tcp_80_80_self_2001:db8::/48
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeSecurityGroupRules`
+- `ec2:DescribeSecurityGroups`
+
+### Write (`apply`)
+
+- `ec2:AuthorizeSecurityGroupEgress`
+- `ec2:AuthorizeSecurityGroupIngress`
+- `ec2:CreateTags`
+- `ec2:DescribeSecurityGroupRules`
+- `ec2:DescribeSecurityGroups`
+- `ec2:RevokeSecurityGroupEgress`
+- `ec2:RevokeSecurityGroupIngress`
+- `ec2:UpdateSecurityGroupRuleDescriptionsEgress`
+- `ec2:UpdateSecurityGroupRuleDescriptionsIngress`

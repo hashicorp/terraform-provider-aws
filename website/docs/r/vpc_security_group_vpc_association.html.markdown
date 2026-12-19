@@ -84,3 +84,17 @@ Using `terraform import`, import a Security Group VPC Association using the `sec
 ```console
 % terraform import aws_vpc_security_group_vpc_association.example sg-12345,vpc-67890
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeSecurityGroupVpcAssociations`
+
+### Write (`apply`)
+
+- `ec2:AssociateSecurityGroupVpc`
+- `ec2:DescribeSecurityGroupVpcAssociations`
+- `ec2:DisassociateSecurityGroupVpc`
