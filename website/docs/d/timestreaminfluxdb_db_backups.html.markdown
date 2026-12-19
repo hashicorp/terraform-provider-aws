@@ -52,3 +52,11 @@ This data source exports the following attributes in addition to the arguments a
 * `name` - Customer-provided name of the backup.
 * `status` - Status of the backup.
 * `type` - Type of backup.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `timestream-influxdb:ListDbBackups`

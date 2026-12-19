@@ -72,3 +72,17 @@ Using `terraform import`, import VPC Lattice Resource Policy using the `resource
 ```console
 % terraform import aws_vpclattice_resource_policy.example rft-8012925589
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetResourcePolicy`
+
+### Write (`apply`)
+
+- `vpc-lattice:DeleteResourcePolicy`
+- `vpc-lattice:GetResourcePolicy`
+- `vpc-lattice:PutResourcePolicy`

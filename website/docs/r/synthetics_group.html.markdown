@@ -55,3 +55,21 @@ Using `terraform import`, import CloudWatch Synthetics Group using the `name`. F
 ```console
 % terraform import aws_synthetics_group.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `synthetics:GetGroup`
+- `synthetics:ListTagsForResource`
+
+### Write (`apply`)
+
+- `synthetics:CreateGroup`
+- `synthetics:DeleteGroup`
+- `synthetics:GetGroup`
+- `synthetics:ListTagsForResource`
+- `synthetics:TagResource`
+- `synthetics:UntagResource`

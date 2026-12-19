@@ -65,3 +65,17 @@ Using `terraform import`, import `aws_transfer_tag` using the Transfer Family re
 ```console
 % terraform import aws_transfer_tag.example arn:aws:transfer:us-east-1:123456789012:server/s-1234567890abcdef0,Name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `transfer:ListTagsForResource`
+
+### Write (`apply`)
+
+- `transfer:ListTagsForResource`
+- `transfer:TagResource`
+- `transfer:UntagResource`

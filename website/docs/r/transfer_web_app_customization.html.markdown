@@ -71,3 +71,17 @@ Using `terraform import`, import Transfer Family Web App Customization using the
 ```console
 % terraform import aws_transfer_web_app_customization.example webapp-12345678901234567890 
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `transfer:DescribeWebAppCustomization`
+
+### Write (`apply`)
+
+- `transfer:DeleteWebAppCustomization`
+- `transfer:DescribeWebAppCustomization`
+- `transfer:UpdateWebAppCustomization`

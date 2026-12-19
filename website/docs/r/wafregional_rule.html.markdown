@@ -78,3 +78,23 @@ Using `terraform import`, import WAF Regional Rule using the ID. For example:
 ```console
 % terraform import aws_wafregional_rule.wafrule a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf-regional:GetRule`
+- `waf-regional:ListTagsForResource`
+
+### Write (`apply`)
+
+- `waf-regional:CreateRule`
+- `waf-regional:DeleteRule`
+- `waf-regional:GetChangeToken`
+- `waf-regional:GetRule`
+- `waf-regional:ListTagsForResource`
+- `waf-regional:TagResource`
+- `waf-regional:UntagResource`
+- `waf-regional:UpdateRule`

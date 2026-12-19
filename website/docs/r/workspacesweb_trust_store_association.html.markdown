@@ -60,3 +60,17 @@ Using `terraform import`, import WorkSpaces Web Trust Store Association using th
 ```console
 % terraform import aws_workspacesweb_trust_store_association.example arn:aws:workspaces-web:us-west-2:123456789012:trustStore/trust_store-id-12345678,arn:aws:workspaces-web:us-west-2:123456789012:portal/portal-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetTrustStore`
+
+### Write (`apply`)
+
+- `workspaces-web:AssociateTrustStore`
+- `workspaces-web:DisassociateTrustStore`
+- `workspaces-web:GetTrustStore`

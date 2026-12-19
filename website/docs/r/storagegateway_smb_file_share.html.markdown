@@ -113,3 +113,23 @@ Using `terraform import`, import `aws_storagegateway_smb_file_share` using the S
 ```console
 % terraform import aws_storagegateway_smb_file_share.example arn:aws:storagegateway:us-east-1:123456789012:share/share-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `storagegateway:DescribeSMBFileShares`
+- `storagegateway:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `storagegateway:AddTagsToResource`
+- `storagegateway:CreateSMBFileShare`
+- `storagegateway:DeleteFileShare`
+- `storagegateway:DescribeSMBFileShares`
+- `storagegateway:ListTagsForResource`
+- `storagegateway:RemoveTagsFromResource`
+- `storagegateway:UpdateSMBFileShare`

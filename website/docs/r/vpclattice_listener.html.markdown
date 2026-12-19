@@ -186,3 +186,22 @@ Using `terraform import`, import VPC Lattice Listener using the `listener_id` of
 ```console
 % terraform import aws_vpclattice_listener.example svc-1a2b3c4d/listener-987654321
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetListener`
+- `vpc-lattice:ListTagsForResource`
+
+### Write (`apply`)
+
+- `vpc-lattice:CreateListener`
+- `vpc-lattice:DeleteListener`
+- `vpc-lattice:GetListener`
+- `vpc-lattice:ListTagsForResource`
+- `vpc-lattice:TagResource`
+- `vpc-lattice:UntagResource`
+- `vpc-lattice:UpdateListener`

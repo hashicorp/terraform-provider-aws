@@ -58,3 +58,21 @@ Using `terraform import`, import VPC Lattice Access Log Subscription using the a
 ```console
 % terraform import aws_vpclattice_access_log_subscription.example rft-8012925589
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetAccessLogSubscription`
+- `vpc-lattice:ListTagsForResource`
+
+### Write (`apply`)
+
+- `vpc-lattice:CreateAccessLogSubscription`
+- `vpc-lattice:DeleteAccessLogSubscription`
+- `vpc-lattice:GetAccessLogSubscription`
+- `vpc-lattice:ListTagsForResource`
+- `vpc-lattice:TagResource`
+- `vpc-lattice:UntagResource`

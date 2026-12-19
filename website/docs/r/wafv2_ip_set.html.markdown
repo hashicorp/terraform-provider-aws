@@ -95,3 +95,22 @@ Using `terraform import`, import WAFv2 IP Sets using `ID/name/scope`. For exampl
 ```console
 % terraform import aws_wafv2_ip_set.example a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc/example/REGIONAL
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `wafv2:GetIPSet`
+- `wafv2:ListTagsForResource`
+
+### Write (`apply`)
+
+- `wafv2:CreateIPSet`
+- `wafv2:DeleteIPSet`
+- `wafv2:GetIPSet`
+- `wafv2:ListTagsForResource`
+- `wafv2:TagResource`
+- `wafv2:UntagResource`
+- `wafv2:UpdateIPSet`

@@ -49,3 +49,19 @@ Using `terraform import`, import AWS WAF Regex Pattern Set using their ID. For e
 ```console
 % terraform import aws_waf_regex_pattern_set.example a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf:GetRegexPatternSet`
+
+### Write (`apply`)
+
+- `waf:CreateRegexPatternSet`
+- `waf:DeleteRegexPatternSet`
+- `waf:GetChangeToken`
+- `waf:GetRegexPatternSet`
+- `waf:UpdateRegexPatternSet`

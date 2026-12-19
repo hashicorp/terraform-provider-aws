@@ -203,3 +203,17 @@ Using `terraform import`, import WAFv2 Web ACL Logging Configurations using the 
 ```console
 % terraform import aws_wafv2_web_acl_logging_configuration.example arn:aws:wafv2:us-west-2:123456789012:regional/webacl/test-logs/a1b2c3d4-5678-90ab-cdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `wafv2:GetLoggingConfiguration`
+
+### Write (`apply`)
+
+- `wafv2:DeleteLoggingConfiguration`
+- `wafv2:GetLoggingConfiguration`
+- `wafv2:PutLoggingConfiguration`

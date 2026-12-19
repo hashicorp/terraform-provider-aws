@@ -81,3 +81,17 @@ Using `terraform import`, import VPC Lattice Auth Policy using the `id`. For exa
 ```console
 % terraform import aws_vpclattice_auth_policy.example abcd-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetAuthPolicy`
+
+### Write (`apply`)
+
+- `vpc-lattice:DeleteAuthPolicy`
+- `vpc-lattice:GetAuthPolicy`
+- `vpc-lattice:PutAuthPolicy`

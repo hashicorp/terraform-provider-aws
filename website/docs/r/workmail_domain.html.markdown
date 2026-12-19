@@ -91,3 +91,17 @@ Using `terraform import`, import WorkMail Domain using `organization_id,domain_n
 ```console
 % terraform import aws_workmail_domain.example "m-1234567890abcdef0,example.com"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workmail:GetMailDomain`
+
+### Write (`apply`)
+
+- `workmail:DeregisterMailDomain`
+- `workmail:GetMailDomain`
+- `workmail:RegisterMailDomain`

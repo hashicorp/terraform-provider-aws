@@ -110,3 +110,22 @@ Using `terraform import`, import WorkSpaces Web Portal using the `portal_arn`. F
 ```console
 % terraform import aws_workspacesweb_portal.example arn:aws:workspaces-web:us-west-2:123456789012:portal/abcdef12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetPortal`
+- `workspaces-web:ListTagsForResource`
+
+### Write (`apply`)
+
+- `workspaces-web:CreatePortal`
+- `workspaces-web:DeletePortal`
+- `workspaces-web:GetPortal`
+- `workspaces-web:ListTagsForResource`
+- `workspaces-web:TagResource`
+- `workspaces-web:UntagResource`
+- `workspaces-web:UpdatePortal`

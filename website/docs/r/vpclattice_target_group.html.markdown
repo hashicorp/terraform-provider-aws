@@ -172,3 +172,22 @@ Using `terraform import`, import VPC Lattice Target Group using the `id`. For ex
 ```console
 % terraform import aws_vpclattice_target_group.example tg-0c11d4dc16ed96bdb
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetTargetGroup`
+- `vpc-lattice:ListTagsForResource`
+
+### Write (`apply`)
+
+- `vpc-lattice:CreateTargetGroup`
+- `vpc-lattice:DeleteTargetGroup`
+- `vpc-lattice:GetTargetGroup`
+- `vpc-lattice:ListTagsForResource`
+- `vpc-lattice:TagResource`
+- `vpc-lattice:UntagResource`
+- `vpc-lattice:UpdateTargetGroup`

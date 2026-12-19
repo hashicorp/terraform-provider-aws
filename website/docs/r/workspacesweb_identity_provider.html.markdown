@@ -89,3 +89,22 @@ Using `terraform import`, import WorkSpaces Web Identity Provider using the `ide
 ```console
 % terraform import aws_workspacesweb_identity_provider.example arn:aws:workspaces-web:us-west-2:123456789012:identityprovider/abcdef12345678/12345678-1234-1234-1234-123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetIdentityProvider`
+- `workspaces-web:ListTagsForResource`
+
+### Write (`apply`)
+
+- `workspaces-web:CreateIdentityProvider`
+- `workspaces-web:DeleteIdentityProvider`
+- `workspaces-web:GetIdentityProvider`
+- `workspaces-web:ListTagsForResource`
+- `workspaces-web:TagResource`
+- `workspaces-web:UntagResource`
+- `workspaces-web:UpdateIdentityProvider`

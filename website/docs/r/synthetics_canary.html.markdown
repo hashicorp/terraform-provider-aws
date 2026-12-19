@@ -131,3 +131,25 @@ Using `terraform import`, import Synthetics Canaries using the `name`. For examp
 ```console
 % terraform import aws_synthetics_canary.some some-canary
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `synthetics:GetCanary`
+- `synthetics:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `synthetics:CreateCanary`
+- `synthetics:DeleteCanary`
+- `synthetics:GetCanary`
+- `synthetics:ListTagsForResource`
+- `synthetics:StartCanary`
+- `synthetics:StopCanary`
+- `synthetics:TagResource`
+- `synthetics:UntagResource`
+- `synthetics:UpdateCanary`

@@ -50,3 +50,17 @@ This resource exports no additional attributes.
 
 * `create` - (Default `30m`)
 * `delete` - (Default `30m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `vpc-lattice:ListTargets`
+
+### Write (`apply`)
+
+- `vpc-lattice:DeregisterTargets`
+- `vpc-lattice:ListTargets`
+- `vpc-lattice:RegisterTargets`

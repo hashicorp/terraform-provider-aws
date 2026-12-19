@@ -188,3 +188,22 @@ Using `terraform import`, import WorkSpaces Pool using the pool ID. For example:
 
 * `account_id` (String) AWS Account where this resource is managed.
 * `region` (String) Region where this resource is managed.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces:DescribeTags`
+- `workspaces:DescribeWorkspacesPools`
+
+### Write (`apply`)
+
+- `workspaces:CreateTags`
+- `workspaces:CreateWorkspacesPool`
+- `workspaces:DeleteTags`
+- `workspaces:DescribeTags`
+- `workspaces:DescribeWorkspacesPools`
+- `workspaces:TerminateWorkspacesPool`
+- `workspaces:UpdateWorkspacesPool`

@@ -74,3 +74,22 @@ Using `terraform import`, import WAFv2 Regex Pattern Sets using `ID/name/scope`.
 ```console
 % terraform import aws_wafv2_regex_pattern_set.example a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc/example/REGIONAL
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `wafv2:GetRegexPatternSet`
+- `wafv2:ListTagsForResource`
+
+### Write (`apply`)
+
+- `wafv2:CreateRegexPatternSet`
+- `wafv2:DeleteRegexPatternSet`
+- `wafv2:GetRegexPatternSet`
+- `wafv2:ListTagsForResource`
+- `wafv2:TagResource`
+- `wafv2:UntagResource`
+- `wafv2:UpdateRegexPatternSet`

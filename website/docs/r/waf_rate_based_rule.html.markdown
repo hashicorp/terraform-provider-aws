@@ -81,3 +81,23 @@ Using `terraform import`, import WAF Rated Based Rule using the ID. For example:
 ```console
 % terraform import aws_waf_rate_based_rule.wafrule a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf:GetRateBasedRule`
+- `waf:ListTagsForResource`
+
+### Write (`apply`)
+
+- `waf:CreateRateBasedRule`
+- `waf:DeleteRateBasedRule`
+- `waf:GetChangeToken`
+- `waf:GetRateBasedRule`
+- `waf:ListTagsForResource`
+- `waf:TagResource`
+- `waf:UntagResource`
+- `waf:UpdateRateBasedRule`

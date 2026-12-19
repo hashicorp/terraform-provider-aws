@@ -73,3 +73,22 @@ Using `terraform import`, import VPC Lattice Service using the `id`. For example
 ```console
 % terraform import aws_vpclattice_service.example svc-06728e2357ea55f8a
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetService`
+- `vpc-lattice:ListTagsForResource`
+
+### Write (`apply`)
+
+- `vpc-lattice:CreateService`
+- `vpc-lattice:DeleteService`
+- `vpc-lattice:GetService`
+- `vpc-lattice:ListTagsForResource`
+- `vpc-lattice:TagResource`
+- `vpc-lattice:UntagResource`
+- `vpc-lattice:UpdateService`

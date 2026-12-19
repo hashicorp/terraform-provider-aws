@@ -70,3 +70,19 @@ Using `terraform import`, import WAF Regional SQL Injection Match Set using the 
 ```console
 % terraform import aws_wafregional_sql_injection_match_set.sql_injection_match_set a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf-regional:GetSqlInjectionMatchSet`
+
+### Write (`apply`)
+
+- `waf-regional:CreateSqlInjectionMatchSet`
+- `waf-regional:DeleteSqlInjectionMatchSet`
+- `waf-regional:GetChangeToken`
+- `waf-regional:GetSqlInjectionMatchSet`
+- `waf-regional:UpdateSqlInjectionMatchSet`

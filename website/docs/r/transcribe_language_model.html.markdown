@@ -129,3 +129,22 @@ Using `terraform import`, import Transcribe LanguageModel using the `model_name`
 ```console
 % terraform import aws_transcribe_language_model.example example-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `transcribe:DescribeLanguageModel`
+- `transcribe:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `transcribe:CreateLanguageModel`
+- `transcribe:DeleteLanguageModel`
+- `transcribe:DescribeLanguageModel`
+- `transcribe:ListTagsForResource`
+- `transcribe:TagResource`
+- `transcribe:UntagResource`

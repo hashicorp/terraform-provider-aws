@@ -55,3 +55,22 @@ Using `terraform import`, import Transfer AS2 Profile using the `profile_id`. Fo
 ```console
 % terraform import aws_transfer_profile.example p-4221a88afd5f4362a
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `transfer:DescribeProfile`
+- `transfer:ListTagsForResource`
+
+### Write (`apply`)
+
+- `transfer:CreateProfile`
+- `transfer:DeleteProfile`
+- `transfer:DescribeProfile`
+- `transfer:ListTagsForResource`
+- `transfer:TagResource`
+- `transfer:UntagResource`
+- `transfer:UpdateProfile`

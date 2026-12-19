@@ -100,3 +100,21 @@ Using `terraform import`, import WorkMail Organization using the `organization_i
 ```
 
 ~> **NOTE:** The `kms_key_arn`, `delete_directory`, and `delete_identity_center_application` attributes are not returned by the AWS API and will not be set after import. Add them back to your configuration manually if needed.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workmail:DescribeOrganization`
+- `workmail:ListTagsForResource`
+
+### Write (`apply`)
+
+- `workmail:CreateOrganization`
+- `workmail:DeleteOrganization`
+- `workmail:DescribeOrganization`
+- `workmail:ListTagsForResource`
+- `workmail:TagResource`
+- `workmail:UntagResource`
