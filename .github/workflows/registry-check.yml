@@ -160,7 +160,7 @@ jobs:
               echo "version=$(echo "$REGISTRY_DATA" | jq -r '.attributes.version')" >> "$GITHUB_OUTPUT"
               break
 
-            elif [[ $(($SECONDS/60)) -ge "$TIMEOUT_MINUTES" ]]; then
+            elif [[ $((SECONDS / 60)) -ge "$TIMEOUT_MINUTES" ]]; then
               echo "slack-payload-blocks=$(echo ${{ steps.parent.outputs.base-message-blocks }} | jq --arg version "$VERSION" '. += [
                 {
                   "type": "rich_text",
@@ -310,7 +310,7 @@ jobs:
 
               break
 
-            elif [[ $(($SECONDS/60)) -ge "$TIMEOUT_MINUTES" ]]; then
+            elif [[ $((SECONDS / 60)) -ge "$TIMEOUT_MINUTES" ]]; then
               echo "payload=$(echo "$ERROR" | jq -c '[
                 {
                   "type": "rich_text",
