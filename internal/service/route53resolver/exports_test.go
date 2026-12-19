@@ -7,6 +7,7 @@ package route53resolver
 var (
 	ResourceDNSSECConfig                 = resourceDNSSECConfig
 	ResourceEndpoint                     = resourceEndpoint
+	ResourceFirewallAutoAllowlistDomain  = newFirewallAutoAllowlistDomainResource
 	ResourceFirewallConfig               = resourceFirewallConfig
 	ResourceFirewallDomainList           = resourceFirewallDomainList
 	ResourceFirewallRuleGroupAssociation = resourceFirewallRuleGroupAssociation
@@ -20,16 +21,17 @@ var (
 	FirewallRuleParseResourceID = firewallRuleParseResourceID
 	ValidResolverName           = validResolverName
 
-	FindResolverConfigByID                    = findResolverConfigByID
-	FindResolverDNSSECConfigByID              = findResolverDNSSECConfigByID
-	FindResolverEndpointByID                  = findResolverEndpointByID
-	FindFirewallConfigByID                    = findFirewallConfigByID
-	FindFirewallDomainListByID                = findFirewallDomainListByID
-	FindFirewallRuleGroupAssociationByID      = findFirewallRuleGroupAssociationByID
-	FindFirewallRuleGroupByID                 = findFirewallRuleGroupByID
-	FindFirewallRuleByTwoPartKey              = findFirewallRuleByTwoPartKey
-	FindResolverQueryLogConfigAssociationByID = findResolverQueryLogConfigAssociationByID
-	FindResolverQueryLogConfigByID            = findResolverQueryLogConfigByID
-	FindResolverRuleAssociationByID           = findResolverRuleAssociationByID
-	FindResolverRuleByID                      = findResolverRuleByID
+	FindResolverConfigByID                      = findResolverConfigByID
+	FindResolverDNSSECConfigByID                = findResolverDNSSECConfigByID
+	FindResolverEndpointByID                    = findResolverEndpointByID
+	FindFirewallAutoAllowlistDomainByTwoPartKey = findFirewallAutoAllowlistDomainByTwoPartKey
+	FindFirewallConfigByID                      = findFirewallConfigByID
+	FindFirewallDomainListByID                  = findFirewallDomainListByID
+	FindFirewallRuleGroupAssociationByID        = findFirewallRuleGroupAssociationByID
+	FindFirewallRuleGroupByID                   = findFirewallRuleGroupByID
+	FindFirewallRuleByTwoPartKey                = findFirewallRuleByTwoPartKey
+	FindResolverQueryLogConfigAssociationByID   = findResolverQueryLogConfigAssociationByID
+	FindResolverQueryLogConfigByID              = findResolverQueryLogConfigByID
+	FindResolverRuleAssociationByID             = findResolverRuleAssociationByID
+	FindResolverRuleByID                        = findResolverRuleByID
 )
