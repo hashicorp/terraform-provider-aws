@@ -146,6 +146,7 @@ func TestAccELBV2LoadBalancer_List_includeResource(t *testing.T) {
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("enable_cross_zone_load_balancing"), knownvalue.NotNull()),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("enable_deletion_protection"), knownvalue.Bool(false)),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("enable_http2"), knownvalue.Bool(true)),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("enable_tls_key_exchange_header"), knownvalue.Bool(false)),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("enable_tls_version_and_cipher_suite_headers"), knownvalue.Bool(false)),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("enable_waf_fail_open"), knownvalue.Bool(false)),
 						tfquerycheck.KnownValueCheck(tfjsonpath.New("enable_xff_client_port"), knownvalue.Bool(false)),
