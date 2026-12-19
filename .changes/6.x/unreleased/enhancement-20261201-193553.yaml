@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-01T19:35:53.255635-06:00
+custom:
+    Body: Add `parameter` configuration block and `query_language` argument
+    Impact: resource/aws_cloudwatch_query_definition
+    PullRequest: "50955"
