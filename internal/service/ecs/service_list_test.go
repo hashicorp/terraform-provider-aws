@@ -140,6 +140,16 @@ func TestAccECSService_List_includeResource(t *testing.T) {
 						tfquerycheck.KnownValueCheck(tfjsonpath.New(names.AttrTagsAll), knownvalue.MapExact(map[string]knownvalue.Check{
 							acctest.CtKey1: knownvalue.StringExact(acctest.CtValue1),
 						})),
+						tfquerycheck.KnownValueCheck(tfjsonpath.New("monitoring"), knownvalue.ListExact([]knownvalue.Check{
+							knownvalue.ObjectExact(map[string]knownvalue.Check{
+								"metric_configuration": knownvalue.ListExact([]knownvalue.Check{
+									knownvalue.ObjectExact(map[string]knownvalue.Check{
+										"metric_names":       knownvalue.SetExact([]knownvalue.Check{knownvalue.StringExact("CPUUtilization")}),
+										"resolution_seconds": knownvalue.Int64Exact(20),
+									}),
+								}),
+							}),
+						})),
 					}),
 				},
 			},
