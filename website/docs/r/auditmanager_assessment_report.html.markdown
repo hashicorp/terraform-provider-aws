@@ -57,3 +57,17 @@ Using `terraform import`, import Audit Manager Assessment Reports using the asse
 ```console
 % terraform import aws_auditmanager_assessment_report.example abc123-de45
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `auditmanager:ListAssessmentReports`
+
+### Write (`apply`)
+
+- `auditmanager:CreateAssessmentReport`
+- `auditmanager:DeleteAssessmentReport`
+- `auditmanager:ListAssessmentReports`

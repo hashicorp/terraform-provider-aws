@@ -54,3 +54,12 @@ This data source exports the following attributes in addition to the arguments a
 * `output_modalities` - Output modalities that the model supports.
 * `provider_name` - Model provider name.
 * `response_streaming_supported` - Whether the model supports streaming.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:ListFoundationModels`

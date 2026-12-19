@@ -84,3 +84,17 @@ Using `terraform import`, import Backup vault notifications using the `name`. Fo
 ```console
 % terraform import aws_backup_vault_notifications.test TestVault
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `backup:GetBackupVaultNotifications`
+
+### Write (`apply`)
+
+- `backup:DeleteBackupVaultNotifications`
+- `backup:GetBackupVaultNotifications`
+- `backup:PutBackupVaultNotifications`

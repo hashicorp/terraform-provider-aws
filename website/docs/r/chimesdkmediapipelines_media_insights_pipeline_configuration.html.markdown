@@ -396,3 +396,23 @@ Using `terraform import`, import Chime SDK Media Pipelines Media Insights Pipeli
 ```console
 % terraform import aws_chimesdkmediapipelines_media_insights_pipeline_configuration.example abcdef123456
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `chime:GetMediaInsightsPipelineConfiguration`
+- `chime:ListTagsForResource`
+
+### Write (`apply`)
+
+- `chime:CreateMediaInsightsPipelineConfiguration`
+- `chime:DeleteMediaInsightsPipelineConfiguration`
+- `chime:GetMediaInsightsPipelineConfiguration`
+- `chime:ListTagsForResource`
+- `chime:TagResource`
+- `chime:UntagResource`
+- `chime:UpdateMediaInsightsPipelineConfiguration`
+- `iam:PassRole`

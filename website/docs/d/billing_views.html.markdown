@@ -52,3 +52,11 @@ This data source exports the following attributes in addition to the arguments a
     * `description` - Description of the billing view.
     * `name` - Name of the billing view.
     * `owner_account_id` - Account ID of the billing view owner.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `billing:ListBillingViews`

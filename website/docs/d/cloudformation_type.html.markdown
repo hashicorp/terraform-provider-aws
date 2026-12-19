@@ -46,3 +46,11 @@ This data source exports the following attributes in addition to the arguments a
 * `schema` - JSON document of the CloudFormation Type schema.
 * `source_url` - URL of the source code for the CloudFormation Type.
 * `visibility` - Scope of the CloudFormation Type.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `cloudformation:DescribeType`

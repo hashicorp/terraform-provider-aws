@@ -167,3 +167,23 @@ Using `terraform import`, import CloudFormation StackSets when acting a delegate
 ```console
 % terraform import aws_cloudformation_stack_set.example example,DELEGATED_ADMIN
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudformation:DescribeStackSet`
+
+### Write (`apply`)
+
+- `cloudformation:CreateStackSet`
+- `cloudformation:DeleteStackSet`
+- `cloudformation:DescribeStackSet`
+- `cloudformation:DescribeStackSetOperation`
+- `cloudformation:ListStackSetOperationResults`
+- `cloudformation:TagResource`
+- `cloudformation:UntagResource`
+- `cloudformation:UpdateStackSet`
+- `iam:PassRole`

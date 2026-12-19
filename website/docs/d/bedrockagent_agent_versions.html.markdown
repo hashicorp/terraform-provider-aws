@@ -47,3 +47,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `guardrail_identifier` - Unique identifier of the guardrail.
 * `guardrail_version` - Version of the guardrail.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `bedrock:ListAgentVersions`

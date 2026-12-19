@@ -92,3 +92,23 @@ Using `terraform import`, import Bedrock Inference Profile using the `id`. For e
 ```console
 % terraform import aws_bedrock_inference_profile.example inference_profile-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetInferenceProfile`
+- `bedrock:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:CreateInferenceProfile`
+- `bedrock:DeleteInferenceProfile`
+- `bedrock:GetInferenceProfile`
+- `bedrock:ListTagsForResource`
+- `bedrock:TagResource`
+- `bedrock:UntagResource`

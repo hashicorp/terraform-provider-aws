@@ -70,3 +70,18 @@ Using `terraform import`, import a ChimeSDKVoice SIP Rule using the `id`. For ex
 ```console
 % terraform import aws_chimesdkvoice_sip_rule.example abcdef123456
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `chime:GetSipRule`
+
+### Write (`apply`)
+
+- `chime:CreateSipRule`
+- `chime:DeleteSipRule`
+- `chime:GetSipRule`
+- `chime:UpdateSipRule`

@@ -85,3 +85,18 @@ resource "aws_athena_database" "example" {
   }
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `athena:GetDatabase`
+
+### Write (`apply`)
+
+- `athena:GetDatabase`
+- `athena:GetQueryExecution`
+- `athena:GetQueryResults`
+- `athena:StartQueryExecution`

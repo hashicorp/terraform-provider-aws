@@ -78,3 +78,18 @@ Using `terraform import`, import AWS Bedrock Use Case For Model Access resources
 ```console
 % terraform import aws_bedrock_use_case_for_model_access.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetUseCaseForModelAccess`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetUseCaseForModelAccess`
+- `bedrock:PutUseCaseForModelAccess`

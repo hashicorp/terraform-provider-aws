@@ -86,3 +86,12 @@ This data source exports the following attributes in addition to the arguments a
 
 * `id` - Unique ID of the tag.
 * `tags` - Tags that match your request.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `aws-portal:ViewBilling`
+- `ce:GetTags`

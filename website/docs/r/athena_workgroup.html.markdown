@@ -159,3 +159,23 @@ Using `terraform import`, import Athena Workgroups using their name. For example
 ```console
 % terraform import aws_athena_workgroup.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `athena:GetWorkGroup`
+- `athena:ListTagsForResource`
+
+### Write (`apply`)
+
+- `athena:CreateWorkGroup`
+- `athena:DeleteWorkGroup`
+- `athena:GetWorkGroup`
+- `athena:ListTagsForResource`
+- `athena:TagResource`
+- `athena:UntagResource`
+- `athena:UpdateWorkGroup`
+- `iam:PassRole`

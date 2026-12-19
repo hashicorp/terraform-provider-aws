@@ -132,3 +132,24 @@ Using `terraform import`, import `aws_cleanrooms_collaboration` using the `id`. 
 ```console
 % terraform import aws_cleanrooms_collaboration.collaboration 1234abcd-12ab-34cd-56ef-1234567890ab
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cleanrooms:GetCollaboration`
+- `cleanrooms:ListMembers`
+- `cleanrooms:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cleanrooms:CreateCollaboration`
+- `cleanrooms:DeleteCollaboration`
+- `cleanrooms:GetCollaboration`
+- `cleanrooms:ListMembers`
+- `cleanrooms:ListTagsForResource`
+- `cleanrooms:TagResource`
+- `cleanrooms:UntagResource`
+- `cleanrooms:UpdateCollaboration`

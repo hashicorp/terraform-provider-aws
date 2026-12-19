@@ -662,3 +662,18 @@ Using `terraform import`, import Agents for Amazon Bedrock Data Source using the
 ```console
 % terraform import aws_bedrockagent_data_source.example GWCMFMQF6T,EMDPPAYPZI
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:GetDataSource`
+
+### Write (`apply`)
+
+- `bedrock:CreateDataSource`
+- `bedrock:DeleteDataSource`
+- `bedrock:GetDataSource`
+- `bedrock:UpdateDataSource`

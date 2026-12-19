@@ -34,3 +34,12 @@ This data source exports the following attributes in addition to the arguments a
 * `description` - Brief explanation of the query.
 * `id` - The unique ID of the query.
 * `querystring` - Text of the query itself.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `athena:BatchGetNamedQuery`
+- `athena:ListNamedQueries`

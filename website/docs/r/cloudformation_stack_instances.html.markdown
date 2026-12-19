@@ -179,3 +179,22 @@ Using `terraform import`, Import CloudFormation stack instances that target OUs,
 ```console
 % terraform import aws_cloudformation_stack_instances.example example,SELF,OU
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudformation:DescribeStackInstance`
+- `cloudformation:ListStackInstances`
+
+### Write (`apply`)
+
+- `cloudformation:CreateStackInstances`
+- `cloudformation:DeleteStackInstances`
+- `cloudformation:DescribeStackInstance`
+- `cloudformation:DescribeStackSetOperation`
+- `cloudformation:ListStackInstances`
+- `cloudformation:ListStackSetOperationResults`
+- `cloudformation:UpdateStackInstances`

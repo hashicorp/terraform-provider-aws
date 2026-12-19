@@ -84,3 +84,18 @@ Using `terraform import`, import Audit Manager Framework Share using the `id`. F
 ```console
 % terraform import aws_auditmanager_framework_share.example abcdef-123456
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `auditmanager:ListAssessmentFrameworkShareRequests`
+
+### Write (`apply`)
+
+- `auditmanager:DeleteAssessmentFrameworkShare`
+- `auditmanager:ListAssessmentFrameworkShareRequests`
+- `auditmanager:StartAssessmentFrameworkShare`
+- `auditmanager:UpdateAssessmentFrameworkShare`

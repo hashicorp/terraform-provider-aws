@@ -42,3 +42,12 @@ This data source exports the following attributes in addition to the arguments a
 * `tags` - Map of tags assigned to the resource.
 * `updated_at` - Timestamp when the plan was last updated (RFC3339 format).
 * `version` - Version of the plan.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `arc-region-switch:GetPlan`
+- `arc-region-switch:ListTagsForResource`

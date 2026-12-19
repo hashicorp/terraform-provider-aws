@@ -91,3 +91,22 @@ Using `terraform import`, import Backup Report Plan using the `id` which corresp
 ```console
 % terraform import aws_backup_report_plan.test <id>
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `backup:DescribeReportPlan`
+- `backup:ListTags`
+
+### Write (`apply`)
+
+- `backup:CreateReportPlan`
+- `backup:DeleteReportPlan`
+- `backup:DescribeReportPlan`
+- `backup:ListTags`
+- `backup:TagResource`
+- `backup:UntagResource`
+- `backup:UpdateReportPlan`

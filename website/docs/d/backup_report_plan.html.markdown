@@ -56,3 +56,12 @@ The `report_setting` block exports the following attributes:
 * `organization_units` - List of Organizational Units a report covers.
 * `regions` - List of regions a report covers.
 * `report_template` - Report template for the report. Reports are built using a report template.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `backup:DescribeReportPlan`
+- `backup:ListTags`

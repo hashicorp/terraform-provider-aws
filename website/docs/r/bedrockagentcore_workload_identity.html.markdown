@@ -97,3 +97,22 @@ Using `terraform import`, import Bedrock AgentCore Workload Identity using the w
 ```console
 % terraform import aws_bedrockagentcore_workload_identity.example example-workload-identity
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetWorkloadIdentity`
+- `bedrock-agentcore:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateWorkloadIdentity`
+- `bedrock-agentcore:DeleteWorkloadIdentity`
+- `bedrock-agentcore:GetWorkloadIdentity`
+- `bedrock-agentcore:ListTagsForResource`
+- `bedrock-agentcore:TagResource`
+- `bedrock-agentcore:UntagResource`
+- `bedrock-agentcore:UpdateWorkloadIdentity`

@@ -166,3 +166,24 @@ Using `terraform import`, import memories using `id`. For example:
 ```console
 % terraform import aws_bedrockagentcore_memory.example example_memory-5xKsqQHSWW
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetMemory`
+- `bedrock-agentcore:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateMemory`
+- `bedrock-agentcore:DeleteMemory`
+- `bedrock-agentcore:GetMemory`
+- `bedrock-agentcore:ListTagsForResource`
+- `bedrock-agentcore:TagResource`
+- `bedrock-agentcore:UntagResource`
+- `bedrock-agentcore:UpdateMemory`
+- `bedrock-agentcore:UpdateMemoryRecordExpirySpecification`
+- `iam:PassRole`

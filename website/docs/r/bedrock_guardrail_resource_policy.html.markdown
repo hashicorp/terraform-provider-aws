@@ -143,3 +143,17 @@ Using `terraform import`, import Bedrock Guardrail Resource Policy using the `re
 ```console
 % terraform import aws_bedrock_guardrail_resource_policy.example arn:aws:bedrock:us-east-1:123456789012:guardrail/abc123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:GetResourcePolicy`
+
+### Write (`apply`)
+
+- `bedrock:DeleteResourcePolicy`
+- `bedrock:GetResourcePolicy`
+- `bedrock:PutResourcePolicy`

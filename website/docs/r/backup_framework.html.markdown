@@ -179,3 +179,22 @@ Using `terraform import`, import Backup Framework using the `id` which correspon
 ```console
 % terraform import aws_backup_framework.test <id>
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `backup:DescribeFramework`
+- `backup:ListTags`
+
+### Write (`apply`)
+
+- `backup:CreateFramework`
+- `backup:DeleteFramework`
+- `backup:DescribeFramework`
+- `backup:ListTags`
+- `backup:TagResource`
+- `backup:UntagResource`
+- `backup:UpdateFramework`

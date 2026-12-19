@@ -148,3 +148,26 @@ Using `terraform import`, import BCM Data Exports Export using the export ARN. F
 ```console
 % terraform import aws_bcmdataexports_export.example arn:aws:bcm-data-exports:us-east-1:123456789012:export/CostUsageReport-9f1c75f3-f982-4d9a-b936-1e7ecab814b7
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bcm-data-exports:GetExport`
+- `bcm-data-exports:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bcm-data-exports:CreateExport`
+- `bcm-data-exports:DeleteExport`
+- `bcm-data-exports:GetExport`
+- `bcm-data-exports:ListTagsForResource`
+- `bcm-data-exports:TagResource`
+- `bcm-data-exports:UntagResource`
+- `bcm-data-exports:UpdateExport`
+- `cost-optimization-hub:GetRecommendation`
+- `cost-optimization-hub:ListRecommendations`
+- `cur:PutReportDefinition`
+- `sustainability:GetCarbonFootprintSummary`

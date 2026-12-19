@@ -71,3 +71,17 @@ Using `terraform import`, import Auto Scaling Traffic Source Attachments using `
 ```console
 % terraform import aws_autoscaling_traffic_source_attachment.example example,elbv2,arn:aws:elasticloadbalancing:us-west-2:123456789012:targetgroup/example/1234567890123456
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `autoscaling:DescribeTrafficSources`
+
+### Write (`apply`)
+
+- `autoscaling:AttachTrafficSources`
+- `autoscaling:DescribeTrafficSources`
+- `autoscaling:DetachTrafficSources`

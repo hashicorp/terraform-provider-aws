@@ -296,3 +296,11 @@ This data source exports the following attributes in addition to the arguments a
 ### `timeout` Block
 
 * `attempt_duration_seconds` - Job timeout time (in seconds) that's measured from the job attempt's startedAt timestamp.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `batch:DescribeJobDefinitions`

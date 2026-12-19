@@ -75,3 +75,12 @@ This data source exports the following attributes in addition to the arguments a
 
 * `device_name` - Name of the device.
 * `virtual_name` - Virtual Name of the device.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `autoscaling:DescribeLaunchConfigurations`
+- `ec2:DescribeImages`

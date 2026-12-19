@@ -206,3 +206,22 @@ Using `terraform import`, import Bedrock AgentCore Browser using the browser ID.
 ```console
 % terraform import aws_bedrockagentcore_browser.example BROWSER1234567890
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetBrowser`
+- `bedrock-agentcore:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateBrowser`
+- `bedrock-agentcore:DeleteBrowser`
+- `bedrock-agentcore:GetBrowser`
+- `bedrock-agentcore:ListTagsForResource`
+- `bedrock-agentcore:TagResource`
+- `bedrock-agentcore:UntagResource`
+- `iam:PassRole`

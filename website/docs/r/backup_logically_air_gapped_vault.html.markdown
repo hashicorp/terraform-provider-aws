@@ -63,3 +63,21 @@ Using `terraform import`, import Backup Logically Air Gapped Vault using the `id
 ```console
 % terraform import aws_backup_logically_air_gapped_vault.example lag-example-vault
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `backup:DescribeBackupVault`
+- `backup:ListTags`
+
+### Write (`apply`)
+
+- `backup:CreateLogicallyAirGappedBackupVault`
+- `backup:DeleteBackupVault`
+- `backup:DescribeBackupVault`
+- `backup:ListTags`
+- `backup:TagResource`
+- `backup:UntagResource`

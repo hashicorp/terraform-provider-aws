@@ -344,3 +344,24 @@ Using `terraform import`, import Bedrock Evaluation Job using the `job_arn`. For
 ```console
 % terraform import aws_bedrock_evaluation_job.example arn:aws:bedrock:us-west-2:123456789012:evaluation-job/abcdefgh1234
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetEvaluationJob`
+- `bedrock:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:CreateEvaluationJob`
+- `bedrock:GetEvaluationJob`
+- `bedrock:ListTagsForResource`
+- `bedrock:StopEvaluationJob`
+- `bedrock:TagResource`
+- `bedrock:UntagResource`
+- `iam:PassRole`

@@ -56,3 +56,16 @@ Using `terraform import`, import Chime Voice Connector Logging using the `voice_
 ```console
 % terraform import aws_chime_voice_connector_logging.default abcdef1ghij2klmno3pqr4
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `chime:GetVoiceConnectorLoggingConfiguration`
+
+### Write (`apply`)
+
+- `chime:GetVoiceConnectorLoggingConfiguration`
+- `chime:PutVoiceConnectorLoggingConfiguration`

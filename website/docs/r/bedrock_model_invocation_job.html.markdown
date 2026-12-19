@@ -149,3 +149,21 @@ Using `terraform import`, import Bedrock Model Invocation Job using the `job_arn
 ```console
 % terraform import aws_bedrock_model_invocation_job.example arn:aws:bedrock:us-west-2:123456789012:model-invocation-job/abcdefgh1234
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetModelInvocationJob`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:CreateModelInvocationJob`
+- `bedrock:GetModelInvocationJob`
+- `bedrock:StopModelInvocationJob`
+- `bedrock:TagResource`
+- `iam:PassRole`

@@ -185,3 +185,22 @@ Using `terraform import`, import CloudFormation StackSet Instances when acting a
 ```console
 % terraform import aws_cloudformation_stack_set_instance.example example,ou-sdas-123123123/ou-sdas-789789789,us-east-1,DELEGATED_ADMIN
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudformation:DescribeStackInstance`
+- `cloudformation:ListStackInstances`
+
+### Write (`apply`)
+
+- `cloudformation:CreateStackInstances`
+- `cloudformation:DeleteStackInstances`
+- `cloudformation:DescribeStackInstance`
+- `cloudformation:DescribeStackSetOperation`
+- `cloudformation:ListStackInstances`
+- `cloudformation:ListStackSetOperationResults`
+- `cloudformation:UpdateStackInstances`

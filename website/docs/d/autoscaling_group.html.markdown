@@ -136,3 +136,11 @@ This data source exports the following attributes in addition to the arguments a
     * `min_size` - Minimum number of instances to maintain in the warm pool.
     * `pool_state` - Instance state to transition to after the lifecycle actions are complete.
 * `warm_pool_size` - Current size of the warm pool.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `autoscaling:DescribeAutoScalingGroups`

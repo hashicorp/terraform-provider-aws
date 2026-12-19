@@ -128,3 +128,25 @@ Using `terraform import`, import Agents for Amazon Bedrock Agent Alias using the
 ```console
 % terraform import aws_bedrockagent_agent_alias.example 66IVY0GUTF,GGRRAED6JP
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetAgentAlias`
+- `bedrock:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:CreateAgentAlias`
+- `bedrock:DeleteAgentAlias`
+- `bedrock:GetAgent`
+- `bedrock:GetAgentAlias`
+- `bedrock:ListTagsForResource`
+- `bedrock:TagResource`
+- `bedrock:UntagResource`
+- `bedrock:UpdateAgentAlias`

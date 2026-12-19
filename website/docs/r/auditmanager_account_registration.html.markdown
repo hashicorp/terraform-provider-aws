@@ -80,3 +80,17 @@ Using `terraform import`, import Audit Manager Account Registration resources us
 ```console
 % terraform import aws_auditmanager_account_registration.example us-east-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `auditmanager:GetAccountStatus`
+
+### Write (`apply`)
+
+- `auditmanager:DeregisterAccount`
+- `auditmanager:GetAccountStatus`
+- `auditmanager:RegisterAccount`

@@ -64,3 +64,19 @@ Using `terraform import`, import `aws_ce_cost_allocation_tag` using the `id`. Fo
 ```console
 % terraform import aws_ce_cost_allocation_tag.example key
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aws-portal:ViewBilling`
+- `ce:ListCostAllocationTags`
+
+### Write (`apply`)
+
+- `aws-portal:ModifyBilling`
+- `aws-portal:ViewBilling`
+- `ce:ListCostAllocationTags`
+- `ce:UpdateCostAllocationTagsStatus`
