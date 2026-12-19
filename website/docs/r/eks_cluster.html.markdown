@@ -642,3 +642,27 @@ Using `terraform import`, import EKS Clusters using the `name`. For example:
 ```console
 % terraform import aws_eks_cluster.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `eks:DescribeCluster`
+- `eks:ListTagsForResource`
+
+### Write (`apply`)
+
+- `eks:AssociateEncryptionConfig`
+- `eks:CreateAccessEntry`
+- `eks:CreateCluster`
+- `eks:DeleteCluster`
+- `eks:DescribeCluster`
+- `eks:DescribeUpdate`
+- `eks:ListTagsForResource`
+- `eks:TagResource`
+- `eks:UntagResource`
+- `eks:UpdateClusterConfig`
+- `eks:UpdateClusterVersion`
+- `iam:PassRole`

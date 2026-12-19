@@ -91,3 +91,16 @@ Using `terraform import`, import the FIS safety lever state using the Region. Fo
 ```console
 % terraform import aws_fis_safety_lever_state.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `fis:GetSafetyLever`
+
+### Write (`apply`)
+
+- `fis:GetSafetyLever`
+- `fis:UpdateSafetyLeverState`

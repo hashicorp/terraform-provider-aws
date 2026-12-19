@@ -32,3 +32,11 @@ This data source exports the following attributes in addition to the arguments a
 * `arns` - Set of ARNs.
 * `id` - EFS File System identifier.
 * `ids` - Set of identifiers.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `elasticfilesystem:DescribeAccessPoints`

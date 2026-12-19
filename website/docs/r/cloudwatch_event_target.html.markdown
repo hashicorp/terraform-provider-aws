@@ -761,3 +761,18 @@ Using `terraform import`, import EventBridge Targets using `event_bus_name/rule-
  ```console
 % terraform import aws_cloudwatch_event_target.example rule-name/target-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `events:ListTargetsByRule`
+
+### Write (`apply`)
+
+- `events:ListTargetsByRule`
+- `events:PutTargets`
+- `events:RemoveTargets`
+- `iam:PassRole`

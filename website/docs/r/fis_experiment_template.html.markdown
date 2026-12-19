@@ -309,3 +309,20 @@ Using `terraform import`, import FIS Experiment Templates using the `id`. For ex
 ```console
 % terraform import aws_fis_experiment_template.template EXT123AbCdEfGhIjK
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `fis:GetExperimentTemplate`
+
+### Write (`apply`)
+
+- `fis:CreateExperimentTemplate`
+- `fis:DeleteExperimentTemplate`
+- `fis:GetExperimentTemplate`
+- `fis:TagResource`
+- `fis:UpdateExperimentTemplate`
+- `iam:PassRole`

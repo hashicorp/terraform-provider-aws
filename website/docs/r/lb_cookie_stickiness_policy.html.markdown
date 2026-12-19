@@ -48,3 +48,20 @@ This resource supports the following arguments:
 This resource exports the following attributes in addition to the arguments above:
 
 * `id` - ID of the policy.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticloadbalancing:DescribeLoadBalancerPolicies`
+- `elasticloadbalancing:DescribeLoadBalancers`
+
+### Write (`apply`)
+
+- `elasticloadbalancing:CreateLBCookieStickinessPolicy`
+- `elasticloadbalancing:DeleteLoadBalancerPolicy`
+- `elasticloadbalancing:DescribeLoadBalancerPolicies`
+- `elasticloadbalancing:DescribeLoadBalancers`
+- `elasticloadbalancing:SetLoadBalancerPoliciesOfListener`

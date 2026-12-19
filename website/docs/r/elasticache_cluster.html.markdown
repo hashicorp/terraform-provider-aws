@@ -227,3 +227,23 @@ Using `terraform import`, import ElastiCache Clusters using the `cluster_id`. Fo
 ```console
 % terraform import aws_elasticache_cluster.my_cluster my_cluster
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticache:DescribeCacheClusters`
+- `elasticache:ListTagsForResource`
+
+### Write (`apply`)
+
+- `elasticache:AddTagsToResource`
+- `elasticache:CreateCacheCluster`
+- `elasticache:CreateSnapshot`
+- `elasticache:DeleteCacheCluster`
+- `elasticache:DescribeCacheClusters`
+- `elasticache:ListTagsForResource`
+- `elasticache:ModifyCacheCluster`
+- `elasticache:RemoveTagsFromResource`

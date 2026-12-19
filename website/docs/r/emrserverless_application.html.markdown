@@ -257,3 +257,22 @@ Using `terraform import`, import EMR Serverless applications using the `id`. For
 ```console
 % terraform import aws_emrserverless_application.example id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `emr-serverless:GetApplication`
+- `emr-serverless:ListTagsForResource`
+
+### Write (`apply`)
+
+- `emr-serverless:CreateApplication`
+- `emr-serverless:DeleteApplication`
+- `emr-serverless:GetApplication`
+- `emr-serverless:ListTagsForResource`
+- `emr-serverless:TagResource`
+- `emr-serverless:UntagResource`
+- `emr-serverless:UpdateApplication`

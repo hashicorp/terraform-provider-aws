@@ -65,3 +65,20 @@ Using `terraform import`, import application cookie stickiness policies using th
 ```console
 % terraform import aws_app_cookie_stickiness_policy.example my-elb:80:my-policy
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticloadbalancing:DescribeLoadBalancerPolicies`
+- `elasticloadbalancing:DescribeLoadBalancers`
+
+### Write (`apply`)
+
+- `elasticloadbalancing:CreateAppCookieStickinessPolicy`
+- `elasticloadbalancing:DeleteLoadBalancerPolicy`
+- `elasticloadbalancing:DescribeLoadBalancerPolicies`
+- `elasticloadbalancing:DescribeLoadBalancers`
+- `elasticloadbalancing:SetLoadBalancerPoliciesOfListener`

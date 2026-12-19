@@ -207,3 +207,23 @@ Using `terraform import`, import ElastiCache Serverless Cache using the `name`. 
 ```console
 % terraform import aws_elasticache_serverless_cache.my_cluster my_cluster
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticache:DescribeServerlessCaches`
+- `elasticache:ListTagsForResource`
+
+### Write (`apply`)
+
+- `elasticache:AddTagsToResource`
+- `elasticache:CreateServerlessCache`
+- `elasticache:CreateServerlessCacheSnapshot`
+- `elasticache:DeleteServerlessCache`
+- `elasticache:DescribeServerlessCaches`
+- `elasticache:ListTagsForResource`
+- `elasticache:ModifyServerlessCache`
+- `elasticache:RemoveTagsFromResource`

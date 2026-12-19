@@ -55,3 +55,12 @@ This data source exports the following attributes in addition to the arguments a
 * `tags` -A map of tags to assign to the file system.
 * `throughput_mode` - Throughput mode for the file system.
 * `size_in_bytes` - Current byte count used by the file system.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `elasticfilesystem:DescribeFileSystems`
+- `elasticfilesystem:DescribeLifecycleConfiguration`

@@ -52,3 +52,12 @@ This data source exports the following attributes in addition to the arguments a
 * `snapshot_id` - ID of the snapshot.
 * `tags` - List of Tag values, with a maximum of 50 elements.
 * `volume_id` - ID of the volume that the snapshot is of.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `fsx:DescribeSnapshots`
+- `fsx:ListTagsForResource`

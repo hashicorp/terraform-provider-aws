@@ -35,3 +35,12 @@ This data source exports the following attributes in addition to the arguments a
 * `subnet_ids` - Set of VPC Subnet ID-s of the subnet group.
 * `tags` - Map of tags assigned to the subnet group.
 * `vpc_id` - VPC identifier (VPC ID) of the cache subnet group.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `elasticache:DescribeCacheSubnetGroups`
+- `elasticache:ListTagsForResource`

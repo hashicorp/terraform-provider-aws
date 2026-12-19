@@ -33,3 +33,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `id` - AWS Region.
 * `names` - Set of EKS clusters names
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `eks:ListClusters`

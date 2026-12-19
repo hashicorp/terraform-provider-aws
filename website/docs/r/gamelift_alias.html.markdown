@@ -64,3 +64,22 @@ Using `terraform import`, import GameLift Aliases using the ID. For example:
 ```console
 % terraform import aws_gamelift_alias.example <alias-id>
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `gamelift:DescribeAlias`
+- `gamelift:ListTagsForResource`
+
+### Write (`apply`)
+
+- `gamelift:CreateAlias`
+- `gamelift:DeleteAlias`
+- `gamelift:DescribeAlias`
+- `gamelift:ListTagsForResource`
+- `gamelift:TagResource`
+- `gamelift:UntagResource`
+- `gamelift:UpdateAlias`

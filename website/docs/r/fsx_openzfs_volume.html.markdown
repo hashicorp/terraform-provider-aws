@@ -100,3 +100,23 @@ Using `terraform import`, import FSx Volumes using the `id`. For example:
 ```console
 % terraform import aws_fsx_openzfs_volume.example fsvol-543ab12b1ca672f33
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `fsx:DescribeVolumes`
+- `fsx:ListTagsForResource`
+
+### Write (`apply`)
+
+- `fsx:BypassSnaplockEnterpriseRetention`
+- `fsx:CreateVolume`
+- `fsx:DeleteVolume`
+- `fsx:DescribeVolumes`
+- `fsx:ListTagsForResource`
+- `fsx:TagResource`
+- `fsx:UntagResource`
+- `fsx:UpdateVolume`

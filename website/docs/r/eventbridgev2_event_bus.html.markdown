@@ -171,3 +171,22 @@ Using `terraform import`, import EventBridge V2 event buses using the `arn`. For
 ```console
 % terraform import aws_eventbridgev2_event_bus.example arn:aws:events:us-east-1:123456789012:event-busv2/example/abcdefghij0123456789abcde
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `events:DescribeEventBus`
+- `events:ListTagsForResource`
+
+### Write (`apply`)
+
+- `events:CreateEventBus`
+- `events:DeleteEventBus`
+- `events:DescribeEventBus`
+- `events:ListTagsForResource`
+- `events:TagResource`
+- `events:UntagResource`
+- `events:UpdateEventBus`

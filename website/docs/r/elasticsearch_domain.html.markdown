@@ -372,3 +372,39 @@ Using `terraform import`, import Elasticsearch domains using the `domain_name`. 
 ```console
 % terraform import aws_elasticsearch_domain.example domain_name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `es:DescribeDomain`
+- `es:DescribeDomainConfig`
+- `es:DescribeElasticsearchDomain`
+- `es:DescribeElasticsearchDomainConfig`
+- `es:GetCompatibleElasticsearchVersions`
+- `es:GetCompatibleVersions`
+- `es:ListTags`
+
+### Write (`apply`)
+
+- `es:AddTags`
+- `es:CreateDomain`
+- `es:CreateElasticsearchDomain`
+- `es:DeleteDomain`
+- `es:DeleteElasticsearchDomain`
+- `es:DescribeDomain`
+- `es:DescribeDomainConfig`
+- `es:DescribeElasticsearchDomain`
+- `es:DescribeElasticsearchDomainConfig`
+- `es:GetCompatibleElasticsearchVersions`
+- `es:GetCompatibleVersions`
+- `es:GetUpgradeStatus`
+- `es:ListTags`
+- `es:RemoveTags`
+- `es:UpdateDomainConfig`
+- `es:UpdateElasticsearchDomainConfig`
+- `es:UpgradeDomain`
+- `es:UpgradeElasticsearchDomain`
+- `iam:PassRole`

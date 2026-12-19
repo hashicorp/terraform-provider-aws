@@ -47,3 +47,12 @@ This data source exports the following attributes in addition to the arguments a
 * `id` - EKS Cluster name and EKS add-on name separated by a colon (`:`).
 * `created_at` - Date and time in [RFC3339 format](https://tools.ietf.org/html/rfc3339#section-5.8) that the EKS add-on was created.
 * `modified_at` - Date and time in [RFC3339 format](https://tools.ietf.org/html/rfc3339#section-5.8) that the EKS add-on was updated.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `eks:DescribeAddon`
+- `eks:DescribePodIdentityAssociation`

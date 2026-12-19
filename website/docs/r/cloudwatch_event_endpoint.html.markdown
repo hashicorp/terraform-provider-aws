@@ -130,3 +130,19 @@ Using `terraform import`, import Global Endpoints using `name`. For example:
 ```console
 % terraform import aws_cloudwatch_event_endpoint.example example-endpoint
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `events:DescribeEndpoint`
+
+### Write (`apply`)
+
+- `events:CreateEndpoint`
+- `events:DeleteEndpoint`
+- `events:DescribeEndpoint`
+- `events:UpdateEndpoint`
+- `iam:PassRole`

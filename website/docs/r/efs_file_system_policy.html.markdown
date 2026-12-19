@@ -108,3 +108,17 @@ Using `terraform import`, import the EFS file system policies using the `id`. Fo
 ```console
 % terraform import aws_efs_file_system_policy.example fs-6fa144c6
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticfilesystem:DescribeFileSystemPolicy`
+
+### Write (`apply`)
+
+- `elasticfilesystem:DeleteFileSystemPolicy`
+- `elasticfilesystem:DescribeFileSystemPolicy`
+- `elasticfilesystem:PutFileSystemPolicy`

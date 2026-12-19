@@ -193,3 +193,39 @@ Using `terraform import`, import ELBs using the `name`. For example:
 ```console
 % terraform import aws_elb.example elb-production-12345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeSecurityGroups`
+- `elasticloadbalancing:DescribeLoadBalancerAttributes`
+- `elasticloadbalancing:DescribeLoadBalancers`
+- `elasticloadbalancing:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:DeleteNetworkInterface`
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DescribeSecurityGroups`
+- `ec2:DetachNetworkInterface`
+- `elasticloadbalancing:AddTags`
+- `elasticloadbalancing:ApplySecurityGroupsToLoadBalancer`
+- `elasticloadbalancing:AttachLoadBalancerToSubnets`
+- `elasticloadbalancing:ConfigureHealthCheck`
+- `elasticloadbalancing:CreateLoadBalancer`
+- `elasticloadbalancing:CreateLoadBalancerListeners`
+- `elasticloadbalancing:DeleteLoadBalancer`
+- `elasticloadbalancing:DeleteLoadBalancerListeners`
+- `elasticloadbalancing:DeregisterInstancesFromLoadBalancer`
+- `elasticloadbalancing:DescribeLoadBalancerAttributes`
+- `elasticloadbalancing:DescribeLoadBalancers`
+- `elasticloadbalancing:DescribeTags`
+- `elasticloadbalancing:DetachLoadBalancerFromSubnets`
+- `elasticloadbalancing:DisableAvailabilityZonesForLoadBalancer`
+- `elasticloadbalancing:EnableAvailabilityZonesForLoadBalancer`
+- `elasticloadbalancing:ModifyLoadBalancerAttributes`
+- `elasticloadbalancing:RegisterInstancesWithLoadBalancer`
+- `elasticloadbalancing:RemoveTags`

@@ -65,3 +65,22 @@ Using `terraform import`, import ElastiCache user groups using the `user_group_i
 ```console
 % terraform import aws_elasticache_user_group.my_user_group userGoupId1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticache:DescribeUserGroups`
+- `elasticache:ListTagsForResource`
+
+### Write (`apply`)
+
+- `elasticache:AddTagsToResource`
+- `elasticache:CreateUserGroup`
+- `elasticache:DeleteUserGroup`
+- `elasticache:DescribeUserGroups`
+- `elasticache:ListTagsForResource`
+- `elasticache:ModifyUserGroup`
+- `elasticache:RemoveTagsFromResource`

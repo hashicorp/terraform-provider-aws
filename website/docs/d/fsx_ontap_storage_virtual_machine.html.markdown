@@ -109,3 +109,12 @@ This data source exports the following attributes in addition to the arguments a
 ### `lifecycle_transition_reason` Block
 
 * `message` - Detailed message.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `fsx:DescribeStorageVirtualMachines`
+- `fsx:ListTagsForResource`

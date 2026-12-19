@@ -171,3 +171,21 @@ Using `terraform import`, import Firewall Manager policies using the policy ID. 
 ```console
 % terraform import aws_fms_policy.example 5be49585-a7e3-4c49-dde1-a179fe4a619a
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `fms:GetPolicy`
+- `fms:ListTagsForResource`
+
+### Write (`apply`)
+
+- `fms:DeletePolicy`
+- `fms:GetPolicy`
+- `fms:ListTagsForResource`
+- `fms:PutPolicy`
+- `fms:TagResource`
+- `fms:UntagResource`

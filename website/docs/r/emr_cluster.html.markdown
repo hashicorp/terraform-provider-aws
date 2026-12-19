@@ -865,3 +865,39 @@ resource "aws_emr_cluster" "example" {
   }
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticmapreduce:DescribeCluster`
+- `elasticmapreduce:GetAutoTerminationPolicy`
+- `elasticmapreduce:ListBootstrapActions`
+- `elasticmapreduce:ListInstanceFleets`
+- `elasticmapreduce:ListInstanceGroups`
+- `elasticmapreduce:ListSteps`
+
+### Write (`apply`)
+
+- `elasticmapreduce:AddTags`
+- `elasticmapreduce:DescribeCluster`
+- `elasticmapreduce:GetAutoTerminationPolicy`
+- `elasticmapreduce:ListBootstrapActions`
+- `elasticmapreduce:ListInstanceFleets`
+- `elasticmapreduce:ListInstanceGroups`
+- `elasticmapreduce:ListSteps`
+- `elasticmapreduce:ModifyCluster`
+- `elasticmapreduce:ModifyInstanceGroups`
+- `elasticmapreduce:PutAutoScalingPolicy`
+- `elasticmapreduce:PutAutoTerminationPolicy`
+- `elasticmapreduce:RemoveAutoScalingPolicy`
+- `elasticmapreduce:RemoveAutoTerminationPolicy`
+- `elasticmapreduce:RemoveTags`
+- `elasticmapreduce:RunJobFlow`
+- `elasticmapreduce:SetTerminationProtection`
+- `elasticmapreduce:SetUnhealthyNodeReplacement`
+- `elasticmapreduce:SetVisibleToAllUsers`
+- `elasticmapreduce:TerminateJobFlows`
+- `iam:PassRole`

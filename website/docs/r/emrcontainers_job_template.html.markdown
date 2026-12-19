@@ -121,3 +121,21 @@ Using `terraform import`, import EKS job templates using the `id`. For example:
 ```console
 % terraform import aws_emrcontainers_job_template.example a1b2c3d4e5f6g7h8i9j10k11l
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `emr-containers:DescribeJobTemplate`
+- `emr-containers:ListTagsForResource`
+
+### Write (`apply`)
+
+- `emr-containers:CreateJobTemplate`
+- `emr-containers:DeleteJobTemplate`
+- `emr-containers:DescribeJobTemplate`
+- `emr-containers:ListTagsForResource`
+- `emr-containers:TagResource`
+- `emr-containers:UntagResource`

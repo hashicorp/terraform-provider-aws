@@ -161,3 +161,17 @@ Using `terraform import`, import FSx S3 Access Point attachments using the `name
 ```console
 % terraform import aws_fsx_s3_access_point_attachment.example example-attachment
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `fsx:DescribeS3AccessPointAttachments`
+
+### Write (`apply`)
+
+- `fsx:CreateAndAttachS3AccessPoint`
+- `fsx:DescribeS3AccessPointAttachments`
+- `fsx:DetachAndDeleteS3AccessPoint`

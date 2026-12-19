@@ -66,3 +66,23 @@ Using `terraform import`, import GameLift Scripts using the ID. For example:
 ```console
 % terraform import aws_gamelift_script.example <script-id>
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `gamelift:DescribeScript`
+- `gamelift:ListTagsForResource`
+
+### Write (`apply`)
+
+- `gamelift:CreateScript`
+- `gamelift:DeleteScript`
+- `gamelift:DescribeScript`
+- `gamelift:ListTagsForResource`
+- `gamelift:TagResource`
+- `gamelift:UntagResource`
+- `gamelift:UpdateScript`
+- `iam:PassRole`

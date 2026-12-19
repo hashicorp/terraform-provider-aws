@@ -225,3 +225,33 @@ Using `terraform import`, import LBs using their ARN. For example:
 ```console
 % terraform import aws_lb.bar arn:aws:elasticloadbalancing:us-west-2:123456789012:loadbalancer/app/my-load-balancer/50dc6c495c0c9188
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticloadbalancing:DescribeCapacityReservation`
+- `elasticloadbalancing:DescribeLoadBalancerAttributes`
+- `elasticloadbalancing:DescribeLoadBalancers`
+- `elasticloadbalancing:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:GetIpamPoolAllocations`
+- `elasticloadbalancing:AddTags`
+- `elasticloadbalancing:CreateLoadBalancer`
+- `elasticloadbalancing:DeleteLoadBalancer`
+- `elasticloadbalancing:DescribeCapacityReservation`
+- `elasticloadbalancing:DescribeLoadBalancerAttributes`
+- `elasticloadbalancing:DescribeLoadBalancers`
+- `elasticloadbalancing:DescribeTags`
+- `elasticloadbalancing:ModifyCapacityReservation`
+- `elasticloadbalancing:ModifyIpPools`
+- `elasticloadbalancing:ModifyLoadBalancerAttributes`
+- `elasticloadbalancing:RemoveTags`
+- `elasticloadbalancing:SetIpAddressType`
+- `elasticloadbalancing:SetSecurityGroups`
+- `elasticloadbalancing:SetSubnets`

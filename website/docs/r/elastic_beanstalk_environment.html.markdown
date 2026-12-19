@@ -143,3 +143,17 @@ Using `terraform import`, import Elastic Beanstalk Environments using the `id`. 
 ```console
 % terraform import aws_elastic_beanstalk_environment.prodenv e-rpqsewtp2j
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeSecurityGroups`
+- `elasticbeanstalk:DescribeEnvironments`
+
+### Write (`apply`)
+
+- `ec2:DescribeSecurityGroups`
+- `elasticbeanstalk:DescribeEnvironments`
