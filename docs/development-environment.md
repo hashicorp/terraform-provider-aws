@@ -40,10 +40,10 @@ To compile the provider, run `make build`.
 make build
 ```
 
-This will build the provider and put the provider binary in the `$GOPATH/bin` directory.
+This will build the provider and put the provider binary in the `$GOBIN` directory (default: `$GOPATH/bin`).
 
 ```console
-ls -la $GOPATH/bin/terraform-provider-aws
+ls -la $GOBIN/terraform-provider-aws
 ```
 
 ### Testing the Provider
