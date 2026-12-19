@@ -1770,6 +1770,57 @@ func TestAccACMCertificate_Imported_PrivateKeyWo(t *testing.T) {
 	})
 }
 
+func TestAccACMCertificate_Imported_privateKeyWithoutCertificateBody(t *testing.T) {
+	ctx := acctest.Context(t)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.ACMServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckCertificateDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccCertificateConfig_privateKeyWithoutCertificateBody(),
+				ExpectError: regexache.MustCompile(`all of .certificate_body,private_key. must be specified`),
+			},
+		},
+	})
+}
+
+func TestAccACMCertificate_Imported_privateKeyWoWithoutCertificateBody(t *testing.T) {
+	ctx := acctest.Context(t)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.ACMServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckCertificateDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccCertificateConfig_privateKeyWoWithoutCertificateBody(),
+				ExpectError: regexache.MustCompile(`all of .certificate_body,private_key_wo,private_key_wo_version. must be specified`),
+			},
+		},
+	})
+}
+
+func testAccCertificateConfig_privateKeyWithoutCertificateBody() string {
+	return `
+resource "aws_acm_certificate" "test" {
+  private_key = "dummy"
+}
+`
+}
+
+func testAccCertificateConfig_privateKeyWoWithoutCertificateBody() string {
+	return `
+resource "aws_acm_certificate" "test" {
+  private_key_wo         = "dummy"
+  private_key_wo_version = 1
+}
+`
+}
+
 // lintignore:AT002
 func TestAccACMCertificate_Imported_domainName(t *testing.T) {
 	ctx := acctest.Context(t)
