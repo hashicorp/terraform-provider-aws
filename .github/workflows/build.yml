@@ -38,7 +38,7 @@ jobs:
       - name: Detect Go version
         id: get-go-version
         run: |
-          version="$(go list -f {{.GoVersion}} -m)"
+          version="$(go list -f '{{.GoVersion}}' -m)"
           echo "go-version=$version" >> "$GITHUB_OUTPUT"
 
   # Parses the version/VERSION file. Reference: https://github.com/hashicorp/actions-set-product-version/blob/main/README.md
