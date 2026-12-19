@@ -113,3 +113,18 @@ Using `terraform import`, import SES event destinations using `configuration_set
 ```console
 % terraform import aws_ses_event_destination.sns some-configuration-set-test/event-destination-sns
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:DescribeConfigurationSet`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `ses:CreateConfigurationSetEventDestination`
+- `ses:DeleteConfigurationSetEventDestination`
+- `ses:DescribeConfigurationSet`

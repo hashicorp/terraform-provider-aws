@@ -98,3 +98,21 @@ Using `terraform import`, import activities using the `arn`. For example:
 ```console
 % terraform import aws_sfn_activity.example arn:aws:states:eu-west-1:123456789098:activity:bar
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `states:DescribeActivity`
+- `states:ListTagsForResource`
+
+### Write (`apply`)
+
+- `states:CreateActivity`
+- `states:DeleteActivity`
+- `states:DescribeActivity`
+- `states:ListTagsForResource`
+- `states:TagResource`
+- `states:UntagResource`

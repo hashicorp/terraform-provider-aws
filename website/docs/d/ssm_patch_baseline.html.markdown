@@ -75,3 +75,12 @@ This data source exports the following attributes in addition to the arguments a
     * `configuration` - Value of the yum repo configuration.
     * `name` - Name specified to identify the patch source.
     * `products` - Specific operating system versions a patch repository applies to.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ssm:DescribePatchBaselines`
+- `ssm:GetPatchBaseline`

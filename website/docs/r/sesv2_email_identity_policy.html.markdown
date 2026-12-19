@@ -77,3 +77,18 @@ Using `terraform import`, import SESv2 (Simple Email V2) Email Identity Policy u
 ```console
 % terraform import aws_sesv2_email_identity_policy.example example_email_identity|example_policy_name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetEmailIdentityPolicies`
+
+### Write (`apply`)
+
+- `ses:CreateEmailIdentityPolicy`
+- `ses:DeleteEmailIdentityPolicy`
+- `ses:GetEmailIdentityPolicies`
+- `ses:UpdateEmailIdentityPolicy`

@@ -88,3 +88,22 @@ Using `terraform import`, import SSM  Maintenance Windows using the maintenance 
 ```console
 % terraform import aws_ssm_maintenance_window.example mw-0123456789
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm:GetMaintenanceWindow`
+- `ssm:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ssm:AddTagsToResource`
+- `ssm:CreateMaintenanceWindow`
+- `ssm:DeleteMaintenanceWindow`
+- `ssm:GetMaintenanceWindow`
+- `ssm:ListTagsForResource`
+- `ssm:RemoveTagsFromResource`
+- `ssm:UpdateMaintenanceWindow`

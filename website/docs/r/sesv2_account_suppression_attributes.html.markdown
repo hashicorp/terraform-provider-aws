@@ -45,3 +45,16 @@ Using `terraform import`, import account-level suppression attributes using the 
 ```console
 % terraform import aws_sesv2_account_suppression_attributes.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetAccount`
+
+### Write (`apply`)
+
+- `ses:GetAccount`
+- `ses:PutAccountSuppressionAttributes`

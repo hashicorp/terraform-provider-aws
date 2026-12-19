@@ -140,3 +140,25 @@ Using `terraform import`, import Service Discovery Service using the service ID.
 ```console
 % terraform import aws_service_discovery_service.example 0123456789
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicediscovery:GetService`
+- `servicediscovery:ListTagsForResource`
+
+### Write (`apply`)
+
+- `servicediscovery:CreateService`
+- `servicediscovery:DeleteService`
+- `servicediscovery:DeregisterInstance`
+- `servicediscovery:GetOperation`
+- `servicediscovery:GetService`
+- `servicediscovery:ListInstances`
+- `servicediscovery:ListTagsForResource`
+- `servicediscovery:TagResource`
+- `servicediscovery:UntagResource`
+- `servicediscovery:UpdateService`

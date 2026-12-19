@@ -65,3 +65,17 @@ Using `terraform import`, import SES Identity Policies using the identity and po
 ```console
 % terraform import aws_ses_identity_policy.example 'example.com|example'
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetIdentityPolicies`
+
+### Write (`apply`)
+
+- `ses:DeleteIdentityPolicy`
+- `ses:GetIdentityPolicies`
+- `ses:PutIdentityPolicy`

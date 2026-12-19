@@ -111,3 +111,16 @@ Using `terraform import`, import Signer signing jobs using the `job_id`. For exa
 ```console
 % terraform import aws_signer_signing_job.test_signer_signing_job 9ed7e5c3-b8d4-4da0-8459-44e0b068f7ee
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `signer:DescribeSigningJob`
+
+### Write (`apply`)
+
+- `signer:DescribeSigningJob`
+- `signer:StartSigningJob`

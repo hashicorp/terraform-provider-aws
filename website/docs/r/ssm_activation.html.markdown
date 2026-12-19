@@ -90,3 +90,19 @@ Using `terraform import`, import AWS SSM Activation using the `id`. For example:
 ```
 
 -> **Note:** The `activation_code` attribute cannot be imported.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm:DescribeActivations`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `ssm:AddTagsToResource`
+- `ssm:CreateActivation`
+- `ssm:DeleteActivation`
+- `ssm:DescribeActivations`

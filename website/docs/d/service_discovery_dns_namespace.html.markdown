@@ -36,3 +36,13 @@ This data source exports the following attributes in addition to the arguments a
 * `id` - Namespace ID.
 * `hosted_zone` - ID for the hosted zone that Amazon Route 53 creates when you create a namespace.
 * `tags` - Map of tags for the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `servicediscovery:GetNamespace`
+- `servicediscovery:ListNamespaces`
+- `servicediscovery:ListTagsForResource`

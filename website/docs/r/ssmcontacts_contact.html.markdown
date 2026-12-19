@@ -99,3 +99,23 @@ Using `terraform import`, import SSM Contact using the `ARN`. For example:
 ```console
 % terraform import aws_ssmcontacts_contact.example {ARNValue}
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm-contacts:GetContact`
+- `ssm-contacts:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ssm-contacts:AssociateContact`
+- `ssm-contacts:CreateContact`
+- `ssm-contacts:DeleteContact`
+- `ssm-contacts:GetContact`
+- `ssm-contacts:ListTagsForResource`
+- `ssm-contacts:TagResource`
+- `ssm-contacts:UntagResource`
+- `ssm-contacts:UpdateContact`

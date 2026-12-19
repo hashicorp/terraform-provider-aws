@@ -35,3 +35,12 @@ This data source exports the following attributes in addition to the arguments a
 * `type` - The type of contact engaged. A single contact is type `PERSONAL` and an escalation plan is type `ESCALATION`.
 * `display_name` - Full friendly name of the contact or escalation plan.
 * `tags` - Map of tags to assign to the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ssm-contacts:GetContact`
+- `ssm-contacts:ListTagsForResource`

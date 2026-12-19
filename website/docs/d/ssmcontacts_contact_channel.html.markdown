@@ -36,3 +36,11 @@ This data source exports the following attributes in addition to the arguments a
 - `delivery_address` - Details used to engage the contact channel.
 - `name` - Name of the contact channel.
 - `type` - Type of the contact channel.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ssm-contacts:GetContactChannel`

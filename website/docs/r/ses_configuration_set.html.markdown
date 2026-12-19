@@ -90,3 +90,23 @@ Using `terraform import`, import SES Configuration Sets using their `name`. For 
 ```console
 % terraform import aws_ses_configuration_set.test some-configuration-set-test
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:DescribeConfigurationSet`
+
+### Write (`apply`)
+
+- `ses:CreateConfigurationSet`
+- `ses:CreateConfigurationSetTrackingOptions`
+- `ses:DeleteConfigurationSet`
+- `ses:DescribeConfigurationSet`
+- `ses:PutConfigurationSetDeliveryOptions`
+- `ses:TagResource`
+- `ses:UpdateConfigurationSetReputationMetricsEnabled`
+- `ses:UpdateConfigurationSetSendingEnabled`
+- `ses:UpdateConfigurationSetTrackingOptions`

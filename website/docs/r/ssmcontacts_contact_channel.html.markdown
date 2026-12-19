@@ -107,3 +107,18 @@ Using `terraform import`, import SSM Contact Channel using the `arn`. For exampl
 ```console
 % terraform import aws_ssmcontacts_contact_channel.example arn:aws:ssm-contacts:us-west-2:123456789012:contact-channel/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm-contacts:GetContactChannel`
+
+### Write (`apply`)
+
+- `ssm-contacts:CreateContactChannel`
+- `ssm-contacts:DeleteContactChannel`
+- `ssm-contacts:GetContactChannel`
+- `ssm-contacts:UpdateContactChannel`

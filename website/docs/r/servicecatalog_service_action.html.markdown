@@ -79,3 +79,19 @@ Using `terraform import`, import `aws_servicecatalog_service_action` using the s
 ```console
 % terraform import aws_servicecatalog_service_action.example act-f1w12eperfslh
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicecatalog:DescribeServiceAction`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `servicecatalog:CreateServiceAction`
+- `servicecatalog:DeleteServiceAction`
+- `servicecatalog:DescribeServiceAction`
+- `servicecatalog:UpdateServiceAction`

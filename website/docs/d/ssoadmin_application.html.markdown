@@ -49,3 +49,13 @@ This data source exports the following attributes in addition to the arguments a
 
 * `application_url` - URL that accepts authentication requests for an application.
 * `origin` - How IAM Identity Center navigates the user to the target application.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `sso:DescribeApplication`
+- `sso:GetApplicationInstance`
+- `sso:GetManagedApplicationInstance`

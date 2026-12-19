@@ -42,3 +42,11 @@ This data source exports the following attributes in addition to the arguments a
 * `application_arn` - ARN of the application.
 * `principal_id` - An identifier for an object in IAM Identity Center, such as a user or group.
 * `principal_type` - Entity type for which the assignment will be created. Valid values are `USER` or `GROUP`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `sso:ListApplicationAssignmentsForPrincipal`

@@ -251,3 +251,19 @@ Using `terraform import`, import AWS Maintenance Window Task using the `window_i
 ```console
 % terraform import aws_ssm_maintenance_window_task.example <window_id>/<window_task_id>
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm:GetMaintenanceWindowTask`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `ssm:DeregisterTaskFromMaintenanceWindow`
+- `ssm:GetMaintenanceWindowTask`
+- `ssm:RegisterTaskWithMaintenanceWindow`
+- `ssm:UpdateMaintenanceWindowTask`

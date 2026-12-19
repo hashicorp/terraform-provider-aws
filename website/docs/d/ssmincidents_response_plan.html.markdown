@@ -72,3 +72,12 @@ The `integration` configuration block exports the following attributes:
         * `name` - The name of the PagerDuty configuration.
         * `service_id` - The ID of the PagerDuty service that the response plan associates with an incident when it launches.
         * `secret_id` - The ID of the AWS Secrets Manager secret that stores your PagerDuty key &mdash; either a General Access REST API Key or User Token REST API Key &mdash; and other user credentials.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ssm-incidents:GetResponsePlan`
+- `ssm-incidents:ListTagsForResource`

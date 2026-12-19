@@ -115,3 +115,17 @@ Using `terraform import`, import SSM resource data sync using the `name`. For ex
 ```console
 % terraform import aws_ssm_resource_data_sync.example example-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm:ListResourceDataSync`
+
+### Write (`apply`)
+
+- `ssm:CreateResourceDataSync`
+- `ssm:DeleteResourceDataSync`
+- `ssm:ListResourceDataSync`

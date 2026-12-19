@@ -59,3 +59,23 @@ Using `terraform import`, import Service Discovery Private DNS Namespace using t
 ```console
 % terraform import aws_service_discovery_private_dns_namespace.example 0123456789:vpc-123345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicediscovery:GetNamespace`
+- `servicediscovery:ListTagsForResource`
+
+### Write (`apply`)
+
+- `servicediscovery:CreatePrivateDnsNamespace`
+- `servicediscovery:DeleteNamespace`
+- `servicediscovery:GetNamespace`
+- `servicediscovery:GetOperation`
+- `servicediscovery:ListTagsForResource`
+- `servicediscovery:TagResource`
+- `servicediscovery:UntagResource`
+- `servicediscovery:UpdatePrivateDnsNamespace`

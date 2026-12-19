@@ -44,3 +44,11 @@ This data source exports the following attributes in addition to the arguments a
 * `source` - Object that contains the name of your S3 bucket or your raw code.
 * `status` - Status of the signing job.
 * `status_reason` - String value that contains the status reason.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `signer:DescribeSigningJob`

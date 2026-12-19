@@ -135,3 +135,20 @@ Using `terraform import`, import `aws_servicecatalog_provisioned_product` using 
 ```console
 % terraform import aws_servicecatalog_provisioned_product.example pp-dnigbtea24ste
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicecatalog:DescribeProvisionedProduct`
+- `servicecatalog:DescribeRecord`
+
+### Write (`apply`)
+
+- `servicecatalog:DescribeProvisionedProduct`
+- `servicecatalog:DescribeRecord`
+- `servicecatalog:ProvisionProduct`
+- `servicecatalog:TerminateProvisionedProduct`
+- `servicecatalog:UpdateProvisionedProduct`

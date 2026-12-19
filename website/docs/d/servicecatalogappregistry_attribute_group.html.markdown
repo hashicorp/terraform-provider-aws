@@ -37,3 +37,12 @@ This data source exports the following attributes in addition to the arguments a
 * `attributes` - A JSON string of nested key-value pairs that represents the attributes of the group.
 * `description` - Description of the Attribute Group.
 * `tags` - A map of tags assigned to the Attribute Group. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `servicecatalog:GetAttributeGroup`
+- `servicecatalog:ListTagsForResource`

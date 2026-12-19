@@ -61,3 +61,17 @@ Using `terraform import`, import Service Quotas Template using the `id`. For exa
 ```console
 % terraform import aws_servicequotas_template.example us-east-1,L-2ACBD22F,lambda
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicequotas:GetServiceQuotaIncreaseRequestFromTemplate`
+
+### Write (`apply`)
+
+- `servicequotas:DeleteServiceQuotaIncreaseRequestFromTemplate`
+- `servicequotas:GetServiceQuotaIncreaseRequestFromTemplate`
+- `servicequotas:PutServiceQuotaIncreaseRequestIntoTemplate`

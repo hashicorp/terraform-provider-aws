@@ -151,3 +151,17 @@ Using `terraform import`, import SSM Contact Plan using the Contact ARN. For exa
 ```console
 % terraform import aws_ssmcontacts_plan.example {ARNValue}
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm-contacts:GetContact`
+
+### Write (`apply`)
+
+- `ssm-contacts:AssociateContact`
+- `ssm-contacts:GetContact`
+- `ssm-contacts:UpdateContact`

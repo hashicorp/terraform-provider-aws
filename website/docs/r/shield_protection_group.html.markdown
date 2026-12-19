@@ -94,3 +94,22 @@ Using `terraform import`, import Shield protection group resources using their p
 ```console
 % terraform import aws_shield_protection_group.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `shield:DescribeProtectionGroup`
+- `shield:ListTagsForResource`
+
+### Write (`apply`)
+
+- `shield:CreateProtectionGroup`
+- `shield:DeleteProtectionGroup`
+- `shield:DescribeProtectionGroup`
+- `shield:ListTagsForResource`
+- `shield:TagResource`
+- `shield:UntagResource`
+- `shield:UpdateProtectionGroup`

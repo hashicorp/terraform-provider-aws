@@ -78,3 +78,27 @@ Using `terraform import`, import Serverless Application Repository Stack using t
 ```console
 % terraform import aws_serverlessapplicationrepository_cloudformation_stack.example serverlessrepo-postgres-rotator
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudformation:DescribeStacks`
+- `cloudformation:ListStacks`
+- `serverlessrepo:GetApplication`
+
+### Write (`apply`)
+
+- `cloudformation:DeleteStack`
+- `cloudformation:DescribeChangeSet`
+- `cloudformation:DescribeStackEvents`
+- `cloudformation:DescribeStacks`
+- `cloudformation:ExecuteChangeSet`
+- `cloudformation:ListStacks`
+- `cloudformation:TagResource`
+- `cloudformation:UntagResource`
+- `iam:PassRole`
+- `serverlessrepo:CreateCloudFormationChangeSet`
+- `serverlessrepo:GetApplication`

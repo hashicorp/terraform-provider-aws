@@ -66,3 +66,21 @@ Using `terraform import`, import Shield protection resources using specifying th
 ```console
 % terraform import aws_shield_protection.example ff9592dc-22f3-4e88-afa1-7b29fde9669a
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `shield:DescribeProtection`
+- `shield:ListTagsForResource`
+
+### Write (`apply`)
+
+- `shield:CreateProtection`
+- `shield:DeleteProtection`
+- `shield:DescribeProtection`
+- `shield:ListTagsForResource`
+- `shield:TagResource`
+- `shield:UntagResource`

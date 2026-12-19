@@ -57,3 +57,13 @@ This data source exports the following attributes in addition to the arguments a
     * `metric_namespace` - The namespace of the metric.
     * `metric_statistic_recommendation` - The metric statistic that AWS recommend you use when determining quota usage.
 * `value` - Current value of the service quota.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `servicequotas:GetAWSDefaultServiceQuota`
+- `servicequotas:GetServiceQuota`
+- `servicequotas:ListAWSDefaultServiceQuotas`

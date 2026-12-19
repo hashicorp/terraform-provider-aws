@@ -68,3 +68,16 @@ Using `terraform import`, import SESv2 (Simple Email V2) Account VDM Attributes 
 ```console
 % terraform import aws_sesv2_account_vdm_attributes.example ses-account-vdm-attributes
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetAccount`
+
+### Write (`apply`)
+
+- `ses:GetAccount`
+- `ses:PutAccountVdmAttributes`

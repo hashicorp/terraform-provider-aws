@@ -34,3 +34,11 @@ The following arguments are optional:
 This data source exports the following attributes in addition to the arguments above:
 
 * `attribute_group_ids` - Set of attribute group IDs this application is associated with.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `servicecatalog:ListAssociatedAttributeGroups`
