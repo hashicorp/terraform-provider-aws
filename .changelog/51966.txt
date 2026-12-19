@@ -1,0 +1,3 @@
+```release-note:bug
+resource/aws_pipes_pipe: Fix `maximum_retry_attempts` being sent as `0` on update for DynamoDB and Kinesis stream sources when not configured
+```
