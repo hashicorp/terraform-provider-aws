@@ -156,7 +156,38 @@ func TestDBInstanceModifyPlan_requiredArguments(t *testing.T) {
 			}),
 			wantError: true,
 		},
+		"imported with create-only arguments ignored": {
+			config: testModifyPlanImportedConfig(testDBInstanceModifyPlanConfig(nil)),
+			state:  testModifyPlanImportedConfig(testDBInstanceModifyPlanConfig(nil)),
+		},
+		"imported with vpc_subnet_ids missing": {
+			config: testModifyPlanImportedConfig(testDBInstanceModifyPlanConfig(map[string]tftypes.Value{
+				"vpc_subnet_ids": tftypes.NewValue(tftypes.Set{ElementType: tftypes.String}, nil),
+			})),
+			state:     testModifyPlanImportedConfig(testDBInstanceModifyPlanConfig(nil)),
+			wantError: true,
+		},
+		"username removed after create": {
+			config: testDBInstanceModifyPlanConfig(map[string]tftypes.Value{
+				names.AttrUsername: tftypes.NewValue(tftypes.String, nil),
+			}),
+			state:     testDBInstanceModifyPlanConfig(nil),
+			wantError: true,
+		},
 	})
+}
+
+// testModifyPlanImportedConfig returns config with username, password, organization and bucket null. These arguments
+// are create-only and the API does not return them, so an imported resource holds null for them in state. Terraform
+// replaces arguments listed in lifecycle.ignore_changes with their prior state values, so the provider receives those
+// nulls as the configuration too.
+func testModifyPlanImportedConfig(config map[string]tftypes.Value) map[string]tftypes.Value {
+	imported := maps.Clone(config)
+	for _, name := range []string{names.AttrBucket, "organization", names.AttrPassword, names.AttrUsername} {
+		imported[name] = tftypes.NewValue(tftypes.String, nil)
+	}
+
+	return imported
 }
 
 func testDBClusterModifyPlanConfig(overrides map[string]tftypes.Value) map[string]tftypes.Value {
@@ -196,6 +227,24 @@ func TestDBClusterModifyPlan_requiredArguments(t *testing.T) {
 			config: testDBClusterModifyPlanConfig(map[string]tftypes.Value{
 				"db_instance_type": tftypes.NewValue(tftypes.String, nil),
 			}),
+			wantError: true,
+		},
+		"imported with create-only arguments ignored": {
+			config: testModifyPlanImportedConfig(testDBClusterModifyPlanConfig(nil)),
+			state:  testModifyPlanImportedConfig(testDBClusterModifyPlanConfig(nil)),
+		},
+		"imported with allocated_storage missing": {
+			config: testModifyPlanImportedConfig(testDBClusterModifyPlanConfig(map[string]tftypes.Value{
+				names.AttrAllocatedStorage: tftypes.NewValue(tftypes.Number, nil),
+			})),
+			state:     testModifyPlanImportedConfig(testDBClusterModifyPlanConfig(nil)),
+			wantError: true,
+		},
+		"password removed after create": {
+			config: testDBClusterModifyPlanConfig(map[string]tftypes.Value{
+				names.AttrPassword: tftypes.NewValue(tftypes.String, nil),
+			}),
+			state:     testDBClusterModifyPlanConfig(nil),
 			wantError: true,
 		},
 	})
