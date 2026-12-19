@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-02T09:32:13.156455+11:00
+custom:
+    Body: Add `tls_inspection_configuration.server_certificate_configuration.default_decryption_behavior`, `tls_inspection_configuration.server_certificate_configuration.scope.decryption_action`, `tls_inspection_configuration.server_certificate_configuration.scope.deployment_mode`, and `tls_inspection_configuration.server_certificate_configuration.scope.domain_match` arguments
+    Impact: resource/aws_networkfirewall_tls_inspection_configuration
+    PullRequest: "51232"
