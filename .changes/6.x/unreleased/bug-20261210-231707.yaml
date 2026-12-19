@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-10T23:17:07.715798014Z
+custom:
+    Body: Prevent perpetual differences when `allowed_prefixes` contains compressed IPv6 CIDRs
+    Impact: resource/aws_dx_gateway_association_proposal
+    PullRequest: "49764"
