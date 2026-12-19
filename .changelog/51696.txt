@@ -1,0 +1,15 @@
+```release-note:enhancement
+resource/aws_instance: Add `ena_queue_count`, `ipv6_address_count` and `vlan_mode` arguments, and `ipv6_addresses` attribute, to the `secondary_network_interface` block
+```
+
+```release-note:enhancement
+resource/aws_launch_template: Add `ena_queue_count`, `ipv6_address_count`, `ipv6_addresses` and `vlan_mode` arguments to the `secondary_interfaces` block
+```
+
+```release-note:enhancement
+data-source/aws_launch_template: Add `ena_queue_count`, `ipv6_address_count`, `ipv6_addresses` and `vlan_mode` attributes to the `secondary_interfaces` block
+```
+
+```release-note:bug
+resource/aws_instance: Fix `private_ip_addresses` in the `secondary_network_interface` block so that it can be configured
+```
