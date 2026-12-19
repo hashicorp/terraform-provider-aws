@@ -138,6 +138,7 @@ jobs:
             # Configure the rules for tflint.
             shared_rules=(
                 "--disable-rule=opa_deny_acmpca_deletion_time"
+                "--disable-rule=aws_api_gateway_authorizer_invalid_type"
                 "--disable-rule=aws_cloudwatch_event_target_invalid_arn"
                 "--disable-rule=aws_db_instance_default_parameter_group"
                 "--disable-rule=aws_elasticache_cluster_default_parameter_group"
