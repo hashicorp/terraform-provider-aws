@@ -957,7 +957,7 @@ func resourceClusterCreate(ctx context.Context, d *schema.ResourceData, meta any
 	}
 
 	if v, ok := d.GetOk("configurations"); ok {
-		input.Configurations = expandConfigures(v.(string))
+		input.Configurations = expandConfigures(ctx, v.(string))
 	}
 
 	if v, ok := d.GetOk("configurations_json"); ok {
@@ -2204,11 +2204,11 @@ func flattenConfigurationJSON(apiObjects []awstypes.Configuration) (string, erro
 	return jsonEncoder.String(), nil
 }
 
-func expandConfigures(tfString string) []awstypes.Configuration {
+func expandConfigures(ctx context.Context, tfString string) []awstypes.Configuration {
 	apiObjects := []awstypes.Configuration{}
 
 	if strings.HasPrefix(tfString, "http") {
-		if err := readHTTPJSON(tfString, &apiObjects); err != nil {
+		if err := readHTTPJSON(ctx, tfString, &apiObjects); err != nil {
 			log.Printf("[ERR] Error reading HTTP JSON: %s", err)
 		}
 	} else if strings.HasSuffix(tfString, ".json") {
@@ -2224,14 +2224,18 @@ func expandConfigures(tfString string) []awstypes.Configuration {
 	return apiObjects
 }
 
-func readHTTPJSON(url string, target any) error {
-	r, err := http.Get(url)
+func readHTTPJSON(ctx context.Context, url string, target any) error {
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return err
 	}
-	defer r.Body.Close()
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		return err
+	}
+	defer response.Body.Close()
 
-	return tfjson.DecodeFromReader(r.Body, target)
+	return tfjson.DecodeFromReader(response.Body, target)
 }
 
 func readLocalJSON(localFile string, target any) error {
