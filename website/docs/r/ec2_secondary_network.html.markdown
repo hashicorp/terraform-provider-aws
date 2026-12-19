@@ -8,10 +8,9 @@ description: |-
 
 # Resource: aws_ec2_secondary_network
 
-Provides an EC2 Secondary Network resource for RDMA networking.
+Provides an EC2 Secondary Network resource.
 
-Secondary networks are specialized network resources that enable high-performance RDMA (Remote Direct Memory Access) networking for compute-intensive workloads.
-They provide dedicated network infrastructure with low latency and high bandwidth capabilities.
+Secondary networks are specialized network resources that enable use cases such as high-performance RDMA (Remote Direct Memory Access) for compute-intensive workloads or low-latency high-throughput network-intensive workloads located at the edge of Amazon Networks.
 
 ## Example Usage
 
@@ -30,8 +29,12 @@ resource "aws_ec2_secondary_network" "example" {
 
 This resource supports the following arguments:
 
-* `ipv4_cidr_block` - (Required) IPv4 CIDR block for the secondary network. The CIDR block size must be between `/12` and `/28`.
-* `network_type` - (Required) Type of secondary network. Currently only `rdma` is supported.
+* `ipv4_cidr_block` - (Optional) IPv4 CIDR block for the secondary network. The CIDR block size must be between `/12` and `/28`. Required when `network_type` is `rdma`; may be omitted for `virtual-edge`, whose subnets carry their own CIDR blocks.
+* `network_type` - (Required) Type of secondary network. Valid values are `rdma` and `virtual-edge`.
+* `availability_zone` - (Optional) Availability Zone of the secondary network. Conflicts with `availability_zone_id`.
+* `availability_zone_id` - (Optional) ID of the Availability Zone of the secondary network. Conflicts with `availability_zone`.
+* `default_native_vlan` - (Optional) Default native VLAN of the secondary network.
+* `vlan_mode` - (Optional) VLAN mode of the secondary network. Valid values are `access`.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `tags` - (Optional) A map of tags to assign to the resource. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 
