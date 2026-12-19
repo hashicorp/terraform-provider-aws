@@ -99,7 +99,7 @@ func resourcePrivateVirtualInterface() *schema.Resource {
 					Type:         schema.TypeInt,
 					Default:      1500,
 					Optional:     true,
-					ValidateFunc: validation.IntInSlice([]int{1500, 9001}),
+					ValidateFunc: validation.IntInSlice([]int{1500, 8500, 9001}),
 				},
 				names.AttrName: {
 					Type:     schema.TypeString,

@@ -1,0 +1,7 @@
+kind: bug
+time: 2026-12-13T21:34:07.02926-03:00
+custom:
+  Body: Accept `8500` as an `mtu` value
+  Impact: |-
+    resource/aws_dx_hosted_private_virtual_interface
+    resource/aws_dx_private_virtual_interface
