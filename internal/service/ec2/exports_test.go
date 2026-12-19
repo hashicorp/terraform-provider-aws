@@ -77,6 +77,11 @@ var (
 	ResourceRouteTableAssociation                         = resourceRouteTableAssociation
 	ResourceSecondaryNetwork                              = newSecondaryNetworkResource
 	ResourceSecondarySubnet                               = newSecondarySubnetResource
+	ResourceSecondaryNetworkACLEntry                      = newSecondaryNetworkACLEntryResource
+	ResourceSecondaryNetworkACL                           = newSecondaryNetworkACLResource
+	ResourceSecondaryNetworkACLAssociation                = newSecondaryNetworkACLAssociationResource
+	ResourceVirtualEdgeNetworkGateway                     = newVirtualEdgeNetworkGatewayResource
+	ResourceVirtualEdgeNetworkGatewayRouteTable           = newVirtualEdgeNetworkGatewayRouteTableResource
 	ResourceSecurityGroupEgressRule                       = newSecurityGroupEgressRuleResource
 	ResourceSecurityGroupIngressRule                      = newSecurityGroupIngressRuleResource
 	ResourceSecurityGroupRule                             = resourceSecurityGroupRule
@@ -227,6 +232,11 @@ var (
 	FindRouteTableByID                                          = findRouteTableByID
 	FindSecondaryNetworkByID                                    = findSecondaryNetworkByID
 	FindSecondarySubnetByID                                     = findSecondarySubnetByID
+	FindSecondaryNetworkACLEntryByThreePartKey                  = findSecondaryNetworkACLEntryByThreePartKey
+	FindSecondaryNetworkACLByID                                 = findSecondaryNetworkACLByID
+	FindSecondaryNetworkACLAssociationByID                      = findSecondaryNetworkACLAssociationByID
+	FindVirtualEdgeNetworkGatewayByID                           = findVirtualEdgeNetworkGatewayByID
+	FindVirtualEdgeNetworkGatewayRouteTableByID                 = findVirtualEdgeNetworkGatewayRouteTableByID
 	FindSecurityGroupByID                                       = findSecurityGroupByID
 	FindSecurityGroupEgressRuleByID                             = findSecurityGroupEgressRuleByID
 	FindSecurityGroupIngressRuleByID                            = findSecurityGroupIngressRuleByID
