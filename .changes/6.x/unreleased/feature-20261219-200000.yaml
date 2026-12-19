@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-19T20:00:00.000000+01:00
+custom:
+  Name: aws_route53_resolver_update_firewall_domains
+  NewType: New Action
+  PullRequest: ""

@@ -95,7 +95,7 @@ func resourceFirewallDomainListCreate(ctx context.Context, d *schema.ResourceDat
 			return sdkdiag.AppendErrorf(diags, "updating Route53 Resolver Firewall Domain List (%s) domains: %s", d.Id(), err)
 		}
 
-		if _, err = waitFirewallDomainListUpdated(ctx, conn, d.Id()); err != nil {
+		if _, err = waitFirewallDomainListUpdated(ctx, conn, d.Id(), firewallDomainListUpdatedTimeout); err != nil {
 			return sdkdiag.AppendErrorf(diags, "waiting for Route53 Resolver Firewall Domain List (%s) update: %s", d.Id(), err)
 		}
 	}
@@ -176,7 +176,7 @@ func resourceFirewallDomainListUpdate(ctx context.Context, d *schema.ResourceDat
 			return sdkdiag.AppendErrorf(diags, "updating Route53 Resolver Firewall Domain List (%s) domains: %s", d.Id(), err)
 		}
 
-		if _, err = waitFirewallDomainListUpdated(ctx, conn, d.Id()); err != nil {
+		if _, err = waitFirewallDomainListUpdated(ctx, conn, d.Id(), firewallDomainListUpdatedTimeout); err != nil {
 			return sdkdiag.AppendErrorf(diags, "waiting for Route53 Resolver Firewall Domain List (%s) update: %s", d.Id(), err)
 		}
 	}
@@ -253,12 +253,12 @@ const (
 	firewallDomainListDeletedTimeout = 5 * time.Minute
 )
 
-func waitFirewallDomainListUpdated(ctx context.Context, conn *route53resolver.Client, id string) (*awstypes.FirewallDomainList, error) { //nolint:unparam
+func waitFirewallDomainListUpdated(ctx context.Context, conn *route53resolver.Client, id string, timeout time.Duration) (*awstypes.FirewallDomainList, error) { //nolint:unparam
 	stateConf := &retry.StateChangeConf{
 		Pending: enum.Slice(awstypes.FirewallDomainListStatusUpdating, awstypes.FirewallDomainListStatusImporting),
 		Target:  enum.Slice(awstypes.FirewallDomainListStatusComplete, awstypes.FirewallDomainListStatusCompleteImportFailed),
 		Refresh: statusFirewallDomainList(conn, id),
-		Timeout: firewallDomainListUpdatedTimeout,
+		Timeout: timeout,
 	}
 
 	outputRaw, err := stateConf.WaitForStateContext(ctx)
