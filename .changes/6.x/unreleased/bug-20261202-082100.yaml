@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-02T08:21:00.000000Z
+custom:
+    Body: Wait for vault removal before completing deletion
+    Impact: resource/aws_backup_logically_air_gapped_vault
+    PullRequest: "50086"
