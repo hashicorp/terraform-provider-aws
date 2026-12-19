@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-07T18:12:01.556483+11:00
+custom:
+    Name: aws_eventbridgev2_subscriber
+    NewType: New List Resource
+    PullRequest: "50440"

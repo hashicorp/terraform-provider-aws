@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-07T18:56:46.223473+11:00
+custom:
+    Name: aws_eventbridgev2_event_buses
+    NewType: New Data Source
+    PullRequest: "50443"
