@@ -1,0 +1,3 @@
+```release-note:bug
+resource/aws_cloudformation_stack: Return an error instead of removing the stack from state when deletion fails, such as when termination protection is enabled
+```
