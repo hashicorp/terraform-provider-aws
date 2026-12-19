@@ -167,6 +167,7 @@ This data source exports the following attributes in addition to the arguments a
 * `response_streaming_invoke_arn` - ARN to be used for invoking Lambda Function from API Gateway with response streaming.
 * `role` - IAM role attached to the Lambda Function.
 * `runtime` - Runtime environment for the Lambda function.
+* `runtime_config` - Customer-managed runtime configuration of the Lambda function. See [`runtime_config`](#runtime_config-block) below.
 * `signing_job_arn` - ARN of a signing job.
 * `signing_profile_version_arn` - ARN for a signing profile version.
 * `source_code_hash` - (**Deprecated** use `code_sha256` instead) Base64-encoded representation of raw SHA-256 sum of the zip file.
@@ -222,6 +223,11 @@ This data source exports the following attributes in addition to the arguments a
 * `log_format` - Format for your function's logs. Valid values: `Text`, `JSON`.
 * `log_group` - CloudWatch log group your function sends logs to.
 * `system_log_level` - Detail level of the Lambda platform event logs sent to CloudWatch.
+
+### `runtime_config` Block
+
+* `runtime_alias` - Name of the runtime alias that the function uses.
+* `runtime_arn` - ARN of the customer-managed runtime that the function uses.
 
 ### `tenancy_config` Block
 
