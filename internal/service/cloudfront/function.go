@@ -208,6 +208,7 @@ func resourceFunctionUpdate(ctx context.Context, d *schema.ResourceData, meta an
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).CloudFrontClient(ctx)
 	etag := d.Get("etag").(string)
+	functionUpdated := false
 
 	if d.HasChanges("code", names.AttrComment, "key_value_store_associations", "runtime") {
 		input := &cloudfront.UpdateFunctionInput{
@@ -231,9 +232,20 @@ func resourceFunctionUpdate(ctx context.Context, d *schema.ResourceData, meta an
 		}
 
 		etag = aws.ToString(output.ETag)
+		functionUpdated = true
 	}
 
-	if d.Get("publish").(bool) {
+	if d.Get("publish").(bool) && (functionUpdated || d.HasChange("publish")) {
+		if !functionUpdated {
+			output, err := findFunctionByTwoPartKey(ctx, conn, d.Id(), awstypes.FunctionStageDevelopment)
+
+			if err != nil {
+				return sdkdiag.AppendErrorf(diags, "reading CloudFront Function (%s) DEVELOPMENT stage: %s", d.Id(), err)
+			}
+
+			etag = aws.ToString(output.ETag)
+		}
+
 		input := &cloudfront.PublishFunctionInput{
 			IfMatch: aws.String(etag),
 			Name:    aws.String(d.Id()),
