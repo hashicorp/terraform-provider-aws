@@ -67,3 +67,21 @@ Using `terraform import`, import MSK Connect Worker Configuration using the plug
 ```console
 % terraform import aws_mskconnect_worker_configuration.example 'arn:aws:kafkaconnect:eu-central-1:123456789012:worker-configuration/example/8848493b-7fcc-478c-a646-4a52634e3378-4'
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kafkaconnect:DescribeWorkerConfiguration`
+- `kafkaconnect:ListTagsForResource`
+
+### Write (`apply`)
+
+- `kafkaconnect:CreateWorkerConfiguration`
+- `kafkaconnect:DeleteWorkerConfiguration`
+- `kafkaconnect:DescribeWorkerConfiguration`
+- `kafkaconnect:ListTagsForResource`
+- `kafkaconnect:TagResource`
+- `kafkaconnect:UntagResource`

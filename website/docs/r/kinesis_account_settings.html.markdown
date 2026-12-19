@@ -80,3 +80,16 @@ Using `terraform import`, import Kinesis account settings using the region name.
 ```console
 % terraform import aws_kinesis_account_settings.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kinesis:DescribeAccountSettings`
+
+### Write (`apply`)
+
+- `kinesis:DescribeAccountSettings`
+- `kinesis:UpdateAccountSettings`

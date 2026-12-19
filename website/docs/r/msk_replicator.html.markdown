@@ -364,3 +364,25 @@ Using `terraform import`, import MSK replicators using `arn`. For example:
 ```console
 % terraform import aws_msk_replicator.example arn:aws:kafka:us-west-2:123456789012:replicator/example-replicator/b3a16098-f408-4995-8e36-482db4f1b46b
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kafka:DescribeReplicator`
+- `kafka:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `kafka:CreateReplicator`
+- `kafka:DeleteReplicator`
+- `kafka:DescribeClusterV2`
+- `kafka:DescribeReplicator`
+- `kafka:GetBootstrapBrokers`
+- `kafka:ListTagsForResource`
+- `kafka:TagResource`
+- `kafka:UntagResource`
+- `kafka:UpdateReplicationInfo`

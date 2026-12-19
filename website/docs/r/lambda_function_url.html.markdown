@@ -95,3 +95,19 @@ Using `terraform import`, import Lambda function URLs using the `function_name` 
 ```console
 % terraform import aws_lambda_function_url.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetFunctionUrlConfig`
+
+### Write (`apply`)
+
+- `lambda:AddPermission`
+- `lambda:CreateFunctionUrlConfig`
+- `lambda:DeleteFunctionUrlConfig`
+- `lambda:GetFunctionUrlConfig`
+- `lambda:UpdateFunctionUrlConfig`

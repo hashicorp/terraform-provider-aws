@@ -35,3 +35,12 @@ This data source exports the following attributes in addition to the arguments a
 * `id` - ARN of the key alias.
 * `target_key_arn` - ARN pointed to by the alias.
 * `target_key_id` - Key identifier pointed to by the alias.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kms:DescribeKey`
+- `kms:ListAliases`

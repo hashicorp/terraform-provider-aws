@@ -417,3 +417,35 @@ Using `terraform import`, import MSK cluster using the cluster ARN. For example:
 ```console
 % terraform import aws_msk_cluster.example arn:aws:kafka:us-west-2:123456789012:cluster/example/279c0212-d057-4dba-9aa9-1c4e5a25bfc7-3
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kafka:DescribeCluster`
+- `kafka:GetBootstrapBrokers`
+- `kafka:ListTagsForResource`
+
+### Write (`apply`)
+
+- `kafka:CreateCluster`
+- `kafka:DeleteCluster`
+- `kafka:DescribeCluster`
+- `kafka:DescribeClusterOperation`
+- `kafka:DescribeClusterV2`
+- `kafka:GetBootstrapBrokers`
+- `kafka:ListTagsForResource`
+- `kafka:TagResource`
+- `kafka:UntagResource`
+- `kafka:UpdateBrokerCount`
+- `kafka:UpdateBrokerStorage`
+- `kafka:UpdateBrokerType`
+- `kafka:UpdateClusterConfiguration`
+- `kafka:UpdateClusterKafkaVersion`
+- `kafka:UpdateConnectivity`
+- `kafka:UpdateMonitoring`
+- `kafka:UpdateRebalancing`
+- `kafka:UpdateSecurity`
+- `kafka:UpdateStorage`

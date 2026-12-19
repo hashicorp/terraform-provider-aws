@@ -127,3 +127,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `function_arns` - List of Lambda Function ARNs.
 * `function_names` - List of Lambda Function names.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `lambda:ListFunctions`

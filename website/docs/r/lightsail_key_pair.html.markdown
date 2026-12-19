@@ -68,3 +68,21 @@ This resource exports the following attributes in addition to the arguments abov
 ## Import
 
 You cannot import Lightsail Key Pairs because the private and public key are only available on initial creation.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetKeyPair`
+
+### Write (`apply`)
+
+- `lightsail:CreateKeyPair`
+- `lightsail:DeleteKeyPair`
+- `lightsail:GetKeyPair`
+- `lightsail:GetOperation`
+- `lightsail:ImportKeyPair`
+- `lightsail:TagResource`
+- `lightsail:UntagResource`

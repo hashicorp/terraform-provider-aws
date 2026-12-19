@@ -76,3 +76,16 @@ Using `terraform import`, import Lambda Runtime Management Config using a comma-
 ```console
 % terraform import aws_lambda_runtime_management_config.example example,$LATEST
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetRuntimeManagementConfig`
+
+### Write (`apply`)
+
+- `lambda:GetRuntimeManagementConfig`
+- `lambda:PutRuntimeManagementConfig`

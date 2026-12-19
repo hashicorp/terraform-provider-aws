@@ -60,3 +60,21 @@ Using `terraform import`, import `aws_lightsail_bucket` using the `name` attribu
 ```console
 % terraform import aws_lightsail_bucket.example example-bucket
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetBuckets`
+
+### Write (`apply`)
+
+- `lightsail:CreateBucket`
+- `lightsail:DeleteBucket`
+- `lightsail:GetBuckets`
+- `lightsail:GetOperation`
+- `lightsail:TagResource`
+- `lightsail:UntagResource`
+- `lightsail:UpdateBucketBundle`

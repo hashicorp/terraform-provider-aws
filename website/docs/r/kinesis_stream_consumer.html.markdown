@@ -86,3 +86,21 @@ Using `terraform import`, import Kinesis Stream Consumers using `arn`. For examp
 ```console
 % terraform import aws_kinesis_stream_consumer.example arn:aws:kinesis:us-west-2:123456789012:stream/example/consumer/example:1616044553
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kinesis:DescribeStreamConsumer`
+- `kinesis:ListTagsForResource`
+
+### Write (`apply`)
+
+- `kinesis:DeregisterStreamConsumer`
+- `kinesis:DescribeStreamConsumer`
+- `kinesis:ListTagsForResource`
+- `kinesis:RegisterStreamConsumer`
+- `kinesis:TagResource`
+- `kinesis:UntagResource`

@@ -217,3 +217,18 @@ Using `terraform import`, import a Lambda Web Endpoint using the `function_name`
 ```console
 % terraform import aws_lambdaweb_function_endpoint.example example,canary
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetWebFunctionEndpoint`
+
+### Write (`apply`)
+
+- `lambda:CreateWebFunctionEndpoint`
+- `lambda:DeleteWebFunctionEndpoint`
+- `lambda:GetWebFunctionEndpoint`
+- `lambda:UpdateWebFunctionEndpoint`

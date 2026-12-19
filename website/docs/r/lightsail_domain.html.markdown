@@ -38,3 +38,18 @@ This resource exports the following attributes in addition to the arguments abov
 
 * `arn` - ARN of the Lightsail domain.
 * `id` - Name used for this domain.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetDomain`
+
+### Write (`apply`)
+
+- `lightsail:CreateDomain`
+- `lightsail:DeleteDomain`
+- `lightsail:GetDomain`
+- `lightsail:TagResource`

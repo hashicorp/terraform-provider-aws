@@ -139,3 +139,12 @@ A `jwt_token_type_configuration` block supports the following attributes:
 * `secrets_manager_arn` - ARN of the secret.
 * `url` - Signing key URL.
 * `user_name_attribute_field` - User name attribute field.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kendra:DescribeIndex`
+- `kendra:ListTagsForResource`

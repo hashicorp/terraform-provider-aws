@@ -85,3 +85,21 @@ Using `terraform import`, import IVS (Interactive Video) Playback Key Pair using
 ```console
 % terraform import aws_ivs_playback_key_pair.example arn:aws:ivs:us-west-2:326937407773:playback-key/KDJRJNQhiQzA
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ivs:GetPlaybackKeyPair`
+- `ivs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ivs:DeletePlaybackKeyPair`
+- `ivs:GetPlaybackKeyPair`
+- `ivs:ImportPlaybackKeyPair`
+- `ivs:ListTagsForResource`
+- `ivs:TagResource`
+- `ivs:UntagResource`

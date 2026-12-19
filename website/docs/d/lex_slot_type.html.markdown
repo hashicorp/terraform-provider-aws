@@ -42,3 +42,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `synonyms` - Additional values related to the slot type value.
 * `value` - Value of the slot type.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `lex:GetSlotType`

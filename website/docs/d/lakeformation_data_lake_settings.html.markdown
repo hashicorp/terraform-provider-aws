@@ -49,3 +49,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `permissions` - List of permissions granted to the principal.
 * `principal` - Principal who is granted permissions.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `lakeformation:GetDataLakeSettings`

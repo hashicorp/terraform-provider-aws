@@ -91,3 +91,11 @@ Each `secret` block supports the following arguments:
 This data source exports the following attributes in addition to the arguments above:
 
 * `plaintext` - Map containing each `secret` `name` as the key with its decrypted plaintext value
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kms:Decrypt`

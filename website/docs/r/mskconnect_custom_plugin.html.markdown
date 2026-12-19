@@ -94,3 +94,21 @@ Using `terraform import`, import MSK Connect Custom Plugin using the plugin's `a
 ```console
 % terraform import aws_mskconnect_custom_plugin.example 'arn:aws:kafkaconnect:eu-central-1:123456789012:custom-plugin/debezium-example/abcdefgh-1234-5678-9abc-defghijklmno-4'
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kafkaconnect:DescribeCustomPlugin`
+- `kafkaconnect:ListTagsForResource`
+
+### Write (`apply`)
+
+- `kafkaconnect:CreateCustomPlugin`
+- `kafkaconnect:DeleteCustomPlugin`
+- `kafkaconnect:DescribeCustomPlugin`
+- `kafkaconnect:ListTagsForResource`
+- `kafkaconnect:TagResource`
+- `kafkaconnect:UntagResource`

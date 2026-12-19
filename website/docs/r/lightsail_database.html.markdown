@@ -155,3 +155,21 @@ Using `terraform import`, import Lightsail Databases using their name. For examp
 ```console
 % terraform import aws_lightsail_database.example example-database
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetRelationalDatabase`
+
+### Write (`apply`)
+
+- `lightsail:CreateRelationalDatabase`
+- `lightsail:DeleteRelationalDatabase`
+- `lightsail:GetOperation`
+- `lightsail:GetRelationalDatabase`
+- `lightsail:TagResource`
+- `lightsail:UntagResource`
+- `lightsail:UpdateRelationalDatabase`

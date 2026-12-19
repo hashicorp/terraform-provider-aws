@@ -71,3 +71,16 @@ Using `terraform import`, import license configurations using `resource_arn,lice
 ```console
 % terraform import aws_licensemanager_association.example arn:aws:ec2:eu-west-1:123456789012:image/ami-123456789abcdef01,arn:aws:license-manager:eu-west-1:123456789012:license-configuration:lic-0123456789abcdef0123456789abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `license-manager:ListLicenseSpecificationsForResource`
+
+### Write (`apply`)
+
+- `license-manager:ListLicenseSpecificationsForResource`
+- `license-manager:UpdateLicenseSpecificationsForResource`

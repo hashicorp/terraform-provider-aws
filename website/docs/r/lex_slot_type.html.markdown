@@ -96,3 +96,19 @@ Using `terraform import`, import slot types using their name. For example:
 ```console
 % terraform import aws_lex_slot_type.flower_types FlowerTypes
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lex:GetSlotType`
+- `lex:GetSlotTypeVersions`
+
+### Write (`apply`)
+
+- `lex:DeleteSlotType`
+- `lex:GetSlotType`
+- `lex:GetSlotTypeVersions`
+- `lex:PutSlotType`

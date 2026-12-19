@@ -120,3 +120,23 @@ Using `terraform import`, import Lightsail Instances using their name. For examp
 ```console
 % terraform import aws_lightsail_instance.example 'example'
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetInstance`
+
+### Write (`apply`)
+
+- `lightsail:CreateInstances`
+- `lightsail:DeleteInstance`
+- `lightsail:DisableAddOn`
+- `lightsail:EnableAddOn`
+- `lightsail:GetInstance`
+- `lightsail:GetOperation`
+- `lightsail:SetIpAddressType`
+- `lightsail:TagResource`
+- `lightsail:UntagResource`

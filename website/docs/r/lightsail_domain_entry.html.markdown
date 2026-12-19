@@ -63,3 +63,18 @@ Using `terraform import`, import Lightsail Domain Entry using the `id` attribute
 ```console
 % terraform import aws_lightsail_domain_entry.example www,example.com,A,127.0.0.1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetDomain`
+
+### Write (`apply`)
+
+- `lightsail:CreateDomainEntry`
+- `lightsail:DeleteDomainEntry`
+- `lightsail:GetDomain`
+- `lightsail:GetOperation`

@@ -135,3 +135,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `permissions` - List of permissions granted to the principal. For details on permissions, see [Lake Formation Permissions Reference](https://docs.aws.amazon.com/lake-formation/latest/dg/lf-permissions-reference.html).
 * `permissions_with_grant_option` - Subset of `permissions` which the principal can pass.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `lakeformation:ListPermissions`

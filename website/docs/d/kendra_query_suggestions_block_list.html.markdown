@@ -51,3 +51,12 @@ The `source_s3_path` configuration block exports the following attributes:
 
 * `bucket` - Name of the S3 bucket that contains the file.
 * `key` - Name of the file.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kendra:DescribeQuerySuggestionsBlockList`
+- `kendra:ListTagsForResource`

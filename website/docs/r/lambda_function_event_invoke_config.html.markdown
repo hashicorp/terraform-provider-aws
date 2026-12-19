@@ -262,3 +262,17 @@ Name with qualifier:
 ```console
 % terraform import aws_lambda_function_event_invoke_config.example example:production
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetFunctionEventInvokeConfig`
+
+### Write (`apply`)
+
+- `lambda:DeleteFunctionEventInvokeConfig`
+- `lambda:GetFunctionEventInvokeConfig`
+- `lambda:PutFunctionEventInvokeConfig`

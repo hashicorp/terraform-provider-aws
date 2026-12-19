@@ -113,3 +113,23 @@ Using `terraform import`, import MSK serverless cluster using the cluster ARN. F
 ```console
 % terraform import aws_msk_serverless_cluster.example arn:aws:kafka:us-west-2:123456789012:cluster/example/279c0212-d057-4dba-9aa9-1c4e5a25bfc7-3
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kafka:DescribeClusterV2`
+- `kafka:GetBootstrapBrokers`
+- `kafka:ListTagsForResource`
+
+### Write (`apply`)
+
+- `kafka:CreateClusterV2`
+- `kafka:DeleteCluster`
+- `kafka:DescribeClusterV2`
+- `kafka:GetBootstrapBrokers`
+- `kafka:ListTagsForResource`
+- `kafka:TagResource`
+- `kafka:UntagResource`

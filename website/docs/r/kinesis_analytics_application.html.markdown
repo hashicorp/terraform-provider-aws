@@ -337,3 +337,32 @@ Using `terraform import`, import Kinesis Analytics Application using ARN. For ex
 ```console
 % terraform import aws_kinesis_analytics_application.example arn:aws:kinesisanalytics:us-west-2:1234567890:application/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kinesisanalytics:DescribeApplication`
+- `kinesisanalytics:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `kinesisanalytics:AddApplicationCloudWatchLoggingOption`
+- `kinesisanalytics:AddApplicationInput`
+- `kinesisanalytics:AddApplicationOutput`
+- `kinesisanalytics:CreateApplication`
+- `kinesisanalytics:DeleteApplication`
+- `kinesisanalytics:DeleteApplicationCloudWatchLoggingOption`
+- `kinesisanalytics:DeleteApplicationInputProcessingConfiguration`
+- `kinesisanalytics:DeleteApplicationOutput`
+- `kinesisanalytics:DeleteApplicationReferenceDataSource`
+- `kinesisanalytics:DescribeApplication`
+- `kinesisanalytics:ListTagsForResource`
+- `kinesisanalytics:StartApplication`
+- `kinesisanalytics:StopApplication`
+- `kinesisanalytics:TagResource`
+- `kinesisanalytics:UntagResource`
+- `kinesisanalytics:UpdateApplication`
