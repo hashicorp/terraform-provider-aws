@@ -74,7 +74,8 @@ resource "aws_ec2_secondary_subnet" "example" {
 This resource supports the following arguments:
 
 * `secondary_network_id` - (Required) ID of the secondary network in which to create the secondary subnet.
-* `ipv4_cidr_block` - (Required) IPv4 CIDR block for the secondary subnet. The CIDR block size must be between `/12` and `/28`.
+* `ipv4_cidr_block` - (Optional) IPv4 CIDR block for the secondary subnet. The CIDR block size must be between `/12` and `/28`. Exactly one of `ipv4_cidr_block` or `ipv6_cidr_block` must be specified.
+* `ipv6_cidr_block` - (Optional) IPv6 CIDR block for the secondary subnet. The CIDR block size must be between `/44` and `/64`, and it must be within the CIDR block of an allowed advertisement on the network's virtual edge network gateway. Supported only for secondary networks of type `virtual-edge`. Exactly one of `ipv4_cidr_block` or `ipv6_cidr_block` must be specified.
 * `availability_zone` - (Optional) Availability Zone for the secondary subnet. Cannot be specified with `availability_zone_id`.
 * `availability_zone_id` - (Optional) ID of the Availability Zone for the secondary subnet. This option is preferred over `availability_zone` as it provides a consistent identifier across AWS accounts. Cannot be specified with `availability_zone`.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
@@ -87,6 +88,7 @@ This resource exports the following attributes in addition to the arguments abov
 * `arn` - ARN of the secondary subnet.
 * `id` - ID of the secondary subnet.
 * `ipv4_cidr_block_associations` - A list of IPv4 CIDR block associations for the secondary network.
+* `ipv6_cidr_block_associations` - A list of IPv6 CIDR block associations for the secondary subnet.
 * `owner_id` - ID of the AWS account that owns the secondary subnet.
 * `secondary_network_type` - Type of the secondary network (e.g., `rdma`).
 * `secondary_subnet_id` - ID of the secondary subnet.
@@ -98,6 +100,12 @@ The following attributes are exported in the `ipv4_cidr_block_associations` bloc
 * `association_id` - Association ID for the IPv4 CIDR block.
 * `cidr_block` - IPv4 CIDR block.
 * `state` - State of the IPv4 CIDR block association.
+
+The following attributes are exported in the `ipv6_cidr_block_associations` block:
+
+* `association_id` - Association ID for the IPv6 CIDR block.
+* `ipv6_cidr_block` - IPv6 CIDR block.
+* `state` - State of the IPv6 CIDR block association.
 
 ## Timeouts
 
