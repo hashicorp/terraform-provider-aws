@@ -652,6 +652,19 @@ func TestAccDMSReplicationTask_move(t *testing.T) {
 	})
 }
 
+// testAccCheckReplicationTaskStatus checks the status of the task as last read from the API by
+// testAccCheckReplicationTaskExists. Use it instead of the status attribute when another
+// resource's update changes the task's status, because the task's state is not refreshed then.
+func testAccCheckReplicationTaskStatus(v *awstypes.ReplicationTask, want string) resource.TestCheckFunc {
+	return func(*terraform.State) error {
+		if got := aws.ToString(v.Status); got != want {
+			return fmt.Errorf("DMS Replication Task (%s) status = %q, want %q", aws.ToString(v.ReplicationTaskIdentifier), got, want)
+		}
+
+		return nil
+	}
+}
+
 func testAccCheckReplicationTaskExists(ctx context.Context, t *testing.T, n string, v *awstypes.ReplicationTask) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
