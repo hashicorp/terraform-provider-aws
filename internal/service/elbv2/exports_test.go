@@ -26,6 +26,7 @@ var (
 	HostedZoneIDPerRegionALBMap          = hostedZoneIDPerRegionALBMap
 	HostedZoneIDPerRegionNLBMap          = hostedZoneIDPerRegionNLBMap
 	ListenerARNFromRuleARN               = listenerARNFromRuleARN
+	MutualAuthPlantimeValidate           = mutualAuthPlantimeValidate
 	ProtocolVersionEnumValues            = protocolVersionEnumValues
 	SuffixFromARN                        = suffixFromARN
 

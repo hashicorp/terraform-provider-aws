@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-01T11:49:51.97403+05:30
+custom:
+    Body: Fix `mutual_authentication` plan-time validation errors when `lifecycle { ignore_changes = all }` forwards zeroed state attributes
+    Impact: resource/aws_lb_listener

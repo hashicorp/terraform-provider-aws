@@ -2153,19 +2153,21 @@ func mutualAuthPlantimeValidate(mutualAuthPath cty.Path, mutualAuth cty.Value, d
 		}
 
 	default:
+		// If `ignore_changes` is set, SDKv2 zero-fills unset optional attributes in state
+		// (`""` for strings, `false` for booleans) and Terraform forwards them in RawConfig.
 		advertisePath := mutualAuthPath.GetAttr("advertise_trust_store_ca_names")
 		advertise := mutualAuth.GetAttr("advertise_trust_store_ca_names")
-		if !advertise.IsNull() {
+		if advertise.IsKnown() && !advertise.IsNull() && advertise.AsString() != "" {
 			*diags = append(*diags, errs.NewAttributeConflictsWhenError(advertisePath, modePath, mode))
 		}
 
 		ignorePath := mutualAuthPath.GetAttr("ignore_client_certificate_expiry")
 		ignore := mutualAuth.GetAttr("ignore_client_certificate_expiry")
-		if !ignore.IsNull() {
+		if ignore.IsKnown() && !ignore.IsNull() && ignore.True() {
 			*diags = append(*diags, errs.NewAttributeConflictsWhenError(ignorePath, modePath, mode))
 		}
 
-		if !trustStoreARN.IsNull() {
+		if trustStoreARN.IsKnown() && !trustStoreARN.IsNull() && trustStoreARN.AsString() != "" {
 			*diags = append(*diags, errs.NewAttributeConflictsWhenError(trustStoreARNPath, modePath, mode))
 		}
 	}
