@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-13T10:45:46.903100381+09:00
+custom:
+    Body: Fix update failures when sts_access is omitted from the configuration
+    Impact: resource/aws_odb_network
+    PullRequest: ""

@@ -330,6 +330,60 @@ func TestAccODBNetworkResource_updateTags(t *testing.T) {
 	})
 }
 
+func TestAccODBNetworkResource_updateWithoutStsAccess(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var network1, network2 odbtypes.OdbNetwork
+	rName := acctest.RandomWithPrefix(t, oracleDBNetworkResourceTestEntity.displayNamePrefix)
+	resourceName := "aws_odb_network.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			oracleDBNetworkResourceTestEntity.testAccPreCheck(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ODBServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             oracleDBNetworkResourceTestEntity.testAccCheckNetworkDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: oracleDBNetworkResourceTestEntity.networkWithoutStsAccess(rName, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					oracleDBNetworkResourceTestEntity.testAccCheckNetworkExists(ctx, t, resourceName, &network1),
+					resource.TestCheckResourceAttrSet(resourceName, "sts_access"),
+				),
+			},
+			{
+				Config: oracleDBNetworkResourceTestEntity.networkWithoutStsAccess(rName, true),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					oracleDBNetworkResourceTestEntity.testAccCheckNetworkExists(ctx, t, resourceName, &network2),
+					func(s *terraform.State) error {
+						if *network1.OdbNetworkId != *network2.OdbNetworkId {
+							return errors.New("ODB network was recreated")
+						}
+						if network1.ManagedServices.StsAccess.Status != network2.ManagedServices.StsAccess.Status {
+							return errors.New("STS access status changed unexpectedly")
+						}
+						return nil
+					},
+					resource.TestCheckResourceAttrSet(resourceName, "sts_access"),
+					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "1"),
+					resource.TestCheckResourceAttr(resourceName, "tags.env", "dev"),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"delete_associated_resources"},
+			},
+		},
+	})
+}
+
 func TestAccODBNetworkResource_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	if testing.Short() {
@@ -735,6 +789,32 @@ resource "aws_odb_network" "test" {
 }
 `, rName)
 	return networkRes
+}
+
+func (oracleDBNetworkResourceTest) networkWithoutStsAccess(rName string, withTags bool) string {
+	tags := ""
+	if withTags {
+		tags = `
+  tags = {
+    "env" = "dev"
+  }
+`
+	}
+
+	return fmt.Sprintf(`
+resource "aws_odb_network" "test" {
+  display_name                           = %[1]q
+  availability_zone_id                   = "use1-az6"
+  client_subnet_cidr                     = "10.2.0.0/24"
+  backup_subnet_cidr                     = "10.2.1.0/24"
+  s3_access                              = "DISABLED"
+  zero_etl_access                        = "DISABLED"
+  kms_access                             = "DISABLED"
+  cross_region_s3_restore_sources_access = []
+  delete_associated_resources            = true
+  %[2]s
+}
+`, rName, tags)
 }
 
 func (oracleDBNetworkResourceTest) updateNetworkCrossRegionRestore(rName, rRegion string) string {
