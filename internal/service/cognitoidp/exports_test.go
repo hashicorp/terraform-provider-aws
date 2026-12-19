@@ -22,6 +22,7 @@ var (
 	FindGroupByTwoPartKey                    = findGroupByTwoPartKey
 	FindGroupUserByThreePartKey              = findGroupUserByThreePartKey
 	FindIdentityProviderByTwoPartKey         = findIdentityProviderByTwoPartKey
+	IdentityProviderParseResourceID          = identityProviderParseResourceID
 	FindLogDeliveryConfigurationByUserPoolID = findLogDeliveryConfigurationByUserPoolID
 	FindManagedLoginBrandingByThreePartKey   = findManagedLoginBrandingByThreePartKey
 	FindResourceServerByTwoPartKey           = findResourceServerByTwoPartKey
