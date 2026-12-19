@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-10T23:17:50.891621709Z
+custom:
+    Body: Add ENA queue capability attributes to `network_cards`
+    Impact: data-source/aws_ec2_instance_type
+    PullRequest: "49815"
