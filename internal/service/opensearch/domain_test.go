@@ -14,6 +14,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/opensearch"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/opensearch/types"
+	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -241,6 +243,130 @@ func TestFlattenServerlessVectorAcceleration(t *testing.T) {
 
 			if got[names.AttrEnabled] != testCase.expected[names.AttrEnabled] {
 				t.Errorf("expected enabled %v, got %v", testCase.expected[names.AttrEnabled], got[names.AttrEnabled])
+			}
+		})
+	}
+}
+
+func TestExpandAIMLOptionsInputForUpdate(t *testing.T) {
+	t.Parallel()
+
+	s3VectorsEngine := func(enabled bool) []any {
+		return []any{map[string]any{names.AttrEnabled: enabled}}
+	}
+	serverlessVectorAcceleration := func(enabled bool) []any {
+		return []any{map[string]any{names.AttrEnabled: enabled}}
+	}
+
+	testCases := []struct {
+		name     string
+		oldTFMap map[string]any
+		newTFMap map[string]any
+		want     *awstypes.AIMLOptionsInput
+	}{
+		{
+			name: "GPU-only update with S3 Vectors disabled in prior state",
+			// ResourceData carries the computed false S3 Vectors value into the new map
+			// when the block is omitted in configuration.
+			oldTFMap: map[string]any{
+				"s3_vectors_engine":              s3VectorsEngine(false),
+				"serverless_vector_acceleration": serverlessVectorAcceleration(false),
+			},
+			newTFMap: map[string]any{
+				"s3_vectors_engine":              s3VectorsEngine(false),
+				"serverless_vector_acceleration": serverlessVectorAcceleration(true),
+			},
+			want: &awstypes.AIMLOptionsInput{
+				ServerlessVectorAcceleration: &awstypes.ServerlessVectorAcceleration{
+					Enabled: aws.Bool(true),
+				},
+			},
+		},
+		{
+			name:     "explicit false with S3 Vectors omitted in prior state",
+			oldTFMap: nil,
+			newTFMap: map[string]any{
+				"s3_vectors_engine":              s3VectorsEngine(false),
+				"serverless_vector_acceleration": serverlessVectorAcceleration(true),
+			},
+			want: &awstypes.AIMLOptionsInput{
+				ServerlessVectorAcceleration: &awstypes.ServerlessVectorAcceleration{
+					Enabled: aws.Bool(true),
+				},
+			},
+		},
+		{
+			name: "enable S3 Vectors",
+			oldTFMap: map[string]any{
+				"s3_vectors_engine": s3VectorsEngine(false),
+			},
+			newTFMap: map[string]any{
+				"s3_vectors_engine": s3VectorsEngine(true),
+			},
+			want: &awstypes.AIMLOptionsInput{
+				S3VectorsEngine: &awstypes.S3VectorsEngine{
+					Enabled: aws.Bool(true),
+				},
+			},
+		},
+		{
+			name: "disable S3 Vectors",
+			oldTFMap: map[string]any{
+				"s3_vectors_engine": s3VectorsEngine(true),
+			},
+			newTFMap: map[string]any{
+				"s3_vectors_engine": s3VectorsEngine(false),
+			},
+			want: &awstypes.AIMLOptionsInput{
+				S3VectorsEngine: &awstypes.S3VectorsEngine{
+					Enabled: aws.Bool(false),
+				},
+			},
+		},
+		{
+			name: "unchanged S3 Vectors only returns nil input",
+			oldTFMap: map[string]any{
+				"s3_vectors_engine": s3VectorsEngine(true),
+			},
+			newTFMap: map[string]any{
+				"s3_vectors_engine": s3VectorsEngine(true),
+			},
+			want: nil,
+		},
+		{
+			name: "preserves other AIML options",
+			oldTFMap: map[string]any{
+				"s3_vectors_engine": s3VectorsEngine(false),
+			},
+			newTFMap: map[string]any{
+				"natural_language_query_generation_options": []any{
+					map[string]any{
+						"desired_state": "ENABLED",
+					},
+				},
+				"s3_vectors_engine": s3VectorsEngine(false),
+			},
+			want: &awstypes.AIMLOptionsInput{
+				NaturalLanguageQueryGenerationOptions: &awstypes.NaturalLanguageQueryGenerationOptionsInput{
+					DesiredState: awstypes.NaturalLanguageQueryGenerationDesiredState("ENABLED"),
+				},
+			},
+		},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
+			got := tfopensearch.ExpandAIMLOptionsInputForUpdate(testCase.oldTFMap, testCase.newTFMap)
+
+			if diff := cmp.Diff(testCase.want, got, cmpopts.IgnoreUnexported(
+				awstypes.AIMLOptionsInput{},
+				awstypes.NaturalLanguageQueryGenerationOptionsInput{},
+				awstypes.S3VectorsEngine{},
+				awstypes.ServerlessVectorAcceleration{},
+			)); diff != "" {
+				t.Fatalf("unexpected diff (-want +got):\n%s", diff)
 			}
 		})
 	}
