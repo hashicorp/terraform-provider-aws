@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-01T19:35:43.414102-06:00
+custom:
+    Body: Add `service_connect_configuration.container_configuration` argument to configure the Service Connect proxy `log_level`
+    Impact: resource/aws_ecs_service
+    PullRequest: "50957"
