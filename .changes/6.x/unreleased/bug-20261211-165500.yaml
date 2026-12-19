@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-11T16:55:00.000000-05:00
+custom:
+    Body: Do not send `PrivateDnsOnlyForInboundResolverEndpoint` in `DnsOptions` for cross-region S3 interface endpoints
+    Impact: resource/aws_vpc_endpoint
