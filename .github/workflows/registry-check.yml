@@ -124,6 +124,7 @@ jobs:
         id: registry-ingest
         env:
           VERSION: ${{ steps.github-release.outputs.tag || format('v{0}', inputs.version) }}
+          TIMEOUT_MINUTES: ${{ inputs.timeout }}
         run: |
           SECONDS=0
 
@@ -159,7 +160,7 @@ jobs:
               echo "version=$(echo $REGISTRY_DATA | jq -r '.attributes.version')" >> "$GITHUB_OUTPUT"
               break
 
-            elif [[ $(($SECONDS/60)) -ge ${{ inputs.timeout }} ]]; then
+            elif [[ $(($SECONDS/60)) -ge "$TIMEOUT_MINUTES" ]]; then
               echo "slack-payload-blocks=$(echo ${{ steps.parent.outputs.base-message-blocks }} | jq --arg version $VERSION '. += [
                 {
                   "type": "rich_text",
@@ -273,6 +274,8 @@ jobs:
       # https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions#defaultsrunshell
       - name: Initialize
         id: init
+        env:
+          TIMEOUT_MINUTES: ${{ inputs.timeout }}
         run: |
           set +o pipefail
 
@@ -307,7 +310,7 @@ jobs:
 
               break
 
-            elif [[ $(($SECONDS/60)) -ge ${{ inputs.timeout }} ]]; then
+            elif [[ $(($SECONDS/60)) -ge "$TIMEOUT_MINUTES" ]]; then
               echo "payload=$(echo $ERROR | jq -c '[
                 {
                   "type": "rich_text",
