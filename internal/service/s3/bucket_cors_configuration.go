@@ -150,14 +150,6 @@ func resourceBucketCorsConfigurationCreate(ctx context.Context, d *schema.Resour
 
 	d.SetId(createResourceID(bucket, expectedBucketOwner))
 
-	_, err = tfresource.RetryWhenNotFound(ctx, bucketPropagationTimeout, func(ctx context.Context) (any, error) {
-		return findCORSRules(ctx, conn, bucket, expectedBucketOwner)
-	})
-
-	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "waiting for S3 Bucket CORS Configuration (%s) create: %s", d.Id(), err)
-	}
-
 	return append(diags, resourceBucketCorsConfigurationRead(ctx, d, meta)...)
 }
 
@@ -174,7 +166,9 @@ func resourceBucketCorsConfigurationRead(ctx context.Context, d *schema.Resource
 		conn = meta.(*conns.AWSClient).S3ExpressClient(ctx)
 	}
 
-	corsRules, err := findCORSRules(ctx, conn, bucket, expectedBucketOwner)
+	corsRules, err := tfresource.RetryWhenNewResourceNotFound(ctx, bucketPropagationTimeout, func(ctx context.Context) ([]types.CORSRule, error) {
+		return findCORSRules(ctx, conn, bucket, expectedBucketOwner)
+	}, d.IsNewResource())
 
 	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] S3 Bucket CORS Configuration (%s) not found, removing from state", d.Id())
