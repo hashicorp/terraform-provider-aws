@@ -12,6 +12,7 @@ import (
 	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/fsx/types"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
@@ -20,6 +21,78 @@ import (
 	tffsx "github.com/hashicorp/terraform-provider-aws/internal/service/fsx"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
+
+func TestONTAPFileSystemDeploymentTypeValidation(t *testing.T) {
+	t.Parallel()
+
+	validate := tffsx.ResourceONTAPFileSystem().SchemaMap()["deployment_type"].ValidateDiagFunc
+
+	testCases := map[string]bool{
+		"SINGLE_AZ_1":      true,
+		"SINGLE_AZ_2":      true,
+		"SINGLE_AZ_3":      true,
+		"MULTI_AZ_1":       true,
+		"MULTI_AZ_2":       true,
+		"MULTI_AZ_3":       true,
+		"SINGLE_AZ_10":     true,
+		"SINGLE_AZ_AA_3":   true,
+		"MULTI_AZ_3_AA":    true,
+		"SINGLE_AZ_A1_3_B": true,
+		"":                 false,
+		"XYZ":              false,
+		"SINGLE_AZ":        false,
+		"SINGLE_AZ_":       false,
+		"SINGLE_AZ_0":      false,
+		"SINGLE_AZ_03":     false,
+		"SINGLE_AZ_AA":     false,
+		"SINGLE_AZ3":       false,
+		"SINGLE_AZ__3":     false,
+		"SINGLE_AZ_3_":     false,
+		"single_az_3":      false,
+		"DUAL_AZ_1":        false,
+		" SINGLE_AZ_3":     false,
+	}
+
+	for value, valid := range testCases {
+		t.Run(value, func(t *testing.T) {
+			t.Parallel()
+
+			diags := validate(value, cty.GetAttrPath("deployment_type"))
+			if got := !diags.HasError(); got != valid {
+				t.Errorf("%q: valid = %t, want %t: %v", value, got, valid, diags)
+			}
+		})
+	}
+}
+
+func TestONTAPDeploymentTypeGeneration(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[awstypes.OntapDeploymentType]int{
+		awstypes.OntapDeploymentTypeSingleAz1: 1,
+		awstypes.OntapDeploymentTypeMultiAz1:  1,
+		awstypes.OntapDeploymentTypeSingleAz2: 2,
+		awstypes.OntapDeploymentTypeMultiAz2:  2,
+		awstypes.OntapDeploymentTypeSingleAz3: 3,
+		awstypes.OntapDeploymentTypeMultiAz3:  3,
+		"SINGLE_AZ_10":                        10,
+		"SINGLE_AZ_AA_3":                      3,
+		"MULTI_AZ_3_AA":                       3,
+		"SINGLE_AZ_A1_03_4":                   4,
+		"SINGLE_AZ_AA":                        0,
+		"":                                    0,
+	}
+
+	for value, want := range testCases {
+		t.Run(string(value), func(t *testing.T) {
+			t.Parallel()
+
+			if got := tffsx.ONTAPDeploymentTypeGeneration(value); got != want {
+				t.Errorf("ONTAPDeploymentTypeGeneration(%q) = %d, want %d", value, got, want)
+			}
+		})
+	}
+}
 
 func TestAccFSxONTAPFileSystem_basic(t *testing.T) {
 	ctx := acctest.Context(t)
