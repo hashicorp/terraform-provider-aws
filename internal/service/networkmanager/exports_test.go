@@ -51,4 +51,6 @@ var (
 	LinkAssociationParseResourceID                      = linkAssociationParseResourceID
 	TransitGatewayConnectPeerAssociationParseResourceID = transitGatewayConnectPeerAssociationParseResourceID
 	TransitGatewayRegistrationParseResourceID           = transitGatewayRegistrationParseResourceID
+
+	WaitCoreNetworkPolicyCreated = waitCoreNetworkPolicyCreated
 )
