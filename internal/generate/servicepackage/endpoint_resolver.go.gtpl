@@ -14,24 +14,24 @@ import (
 
 	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/service/{{ .GoV2Package }}"
+	{{ if ne .GoV2PackageAlias .GoV2Package }}{{ .GoV2PackageAlias }} {{ end }}"github.com/aws/aws-sdk-go-v2/service/{{ .GoV2Package }}"
 	smithyendpoints "github.com/aws/smithy-go/endpoints"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
 
-var _ {{ .GoV2Package }}.EndpointResolverV2 = resolverV2{}
+var _ {{ .GoV2PackageAlias }}.EndpointResolverV2 = resolverV2{}
 
 type resolverV2 struct {
-	defaultResolver {{ .GoV2Package }}.EndpointResolverV2
+	defaultResolver {{ .GoV2PackageAlias }}.EndpointResolverV2
 }
 
 func newEndpointResolverV2() resolverV2 {
 	return resolverV2{
-		defaultResolver: {{ .GoV2Package }}.NewDefaultEndpointResolverV2(),
+		defaultResolver: {{ .GoV2PackageAlias }}.NewDefaultEndpointResolverV2(),
 	}
 }
 
-func (r resolverV2) ResolveEndpoint(ctx context.Context, params {{ .GoV2Package }}.EndpointParameters) (endpoint smithyendpoints.Endpoint, err error) {
+func (r resolverV2) ResolveEndpoint(ctx context.Context, params {{ .GoV2PackageAlias }}.EndpointParameters) (endpoint smithyendpoints.Endpoint, err error) {
 	params = params.WithDefaults()
 {{- if .EndpointFIPSSupport }}
 	useFIPS := aws.ToBool(params.UseFIPS)
@@ -86,8 +86,8 @@ func (r resolverV2) ResolveEndpoint(ctx context.Context, params {{ .GoV2Package 
 	return r.defaultResolver.ResolveEndpoint(ctx, params)
 }
 
-func withBaseEndpoint(endpoint string) func(*{{ .GoV2Package }}.Options) {
-	return func(o *{{ .GoV2Package }}.Options) {
+func withBaseEndpoint(endpoint string) func(*{{ .GoV2PackageAlias }}.Options) {
+	return func(o *{{ .GoV2PackageAlias }}.Options) {
 		if endpoint != "" {
 			o.BaseEndpoint = aws.String(endpoint)
 		}

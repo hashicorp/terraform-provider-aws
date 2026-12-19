@@ -146,6 +146,7 @@ func newTemplateBody(kvtValues bool) *TemplateBody {
 
 type TemplateData struct {
 	AWSService        string
+	AWSServiceAlias   string
 	ClientType        string
 	ProviderNameUpper string
 	ServicePackage    string
@@ -247,10 +248,11 @@ func main() {
 		g.Errorf("TagResTypeIsAccountID requires TagResTypeElem")
 	}
 
-	clientType := fmt.Sprintf("*%s.Client", awsPkg)
+	clientType := fmt.Sprintf("*%s.Client", service.GoV2PackageAlias())
 	providerNameUpper := service.ProviderNameUpper()
 	templateData := TemplateData{
 		AWSService:        awsPkg,
+		AWSServiceAlias:   service.GoV2PackageAlias(),
 		ClientType:        clientType,
 		ProviderNameUpper: providerNameUpper,
 		ServicePackage:    servicePackage,

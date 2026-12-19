@@ -57,7 +57,8 @@ func main() {
 		}
 
 		s := ServiceDatum{
-			ProviderPackage: p,
+			ProviderPackage:      p,
+			ProviderPackageAlias: l.ProviderPackageAlias(),
 		}
 
 		td.Services = append(td.Services, s)
@@ -79,7 +80,8 @@ func main() {
 }
 
 type ServiceDatum struct {
-	ProviderPackage string
+	ProviderPackage      string
+	ProviderPackageAlias string
 }
 
 type TemplateData struct {
