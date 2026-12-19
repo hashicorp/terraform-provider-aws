@@ -89,6 +89,16 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 			},
 		},
 		{
+			Factory:  newScoringConfigurationResource,
+			TypeName: "aws_resiliencehubv2_scoring_configuration",
+			Name:     "Scoring Configuration",
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalSingletonIdentity(),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+			},
+		},
+		{
 			Factory:  newServiceResource,
 			TypeName: "aws_resiliencehubv2_service",
 			Name:     "Service",

@@ -1,0 +1,5 @@
+kind: feature
+time: 2026-12-10T20:24:03.447880888Z
+custom:
+    Name: aws_resiliencehubv2_scoring_configuration
+    NewType: New Resource
