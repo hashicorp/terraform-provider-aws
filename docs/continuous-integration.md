@@ -787,7 +787,7 @@ make website-tflint
 
 ### Workflow Linting / actionlint
 
-This check uses ShellCheck to report errors, warnings, and informational findings in GitHub Actions workflow scripts.
+This check uses ShellCheck at all severity levels in GitHub Actions workflow scripts.
 
 Use the `gh-workflow-lint` target to perform the check:
 
