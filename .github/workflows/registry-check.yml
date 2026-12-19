@@ -350,13 +350,15 @@ jobs:
                 }
               ] | @json')" >> "$GITHUB_OUTPUT"
 
-              echo "Timeout was reached before a successful initialization." >> "$GITHUB_STEP_SUMMARY"
-              echo >> "$GITHUB_STEP_SUMMARY"
-              echo "Error received during initialization:" >> "$GITHUB_STEP_SUMMARY"
-              echo >> "$GITHUB_STEP_SUMMARY"
-              echo '```console' >> "$GITHUB_STEP_SUMMARY"
-              echo "$ERROR" | jq --raw-output '.["@message"] + "\n\n" + .diagnostic.detail' >> "$GITHUB_STEP_SUMMARY"
-              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              {
+                echo "Timeout was reached before a successful initialization."
+                echo
+                echo "Error received during initialization:"
+                echo
+                echo '```console'
+                echo "$ERROR" | jq --raw-output '.["@message"] + "\n\n" + .diagnostic.detail'
+                echo '```'
+              } >> "$GITHUB_STEP_SUMMARY"
               exit 1
 
             else
