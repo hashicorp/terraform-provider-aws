@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-11T18:43:39.615353Z
+custom:
+    Body: Fix apply timeouts and persistent differences for rules that apply to the whole bucket (no `filter`, `filter {}` or `filter { prefix = "" }`) on S3-compatible services that return them as an empty rule-level `prefix` (e.g. Ceph RADOS Gateway)
+    Impact: resource/aws_s3_bucket_lifecycle_configuration

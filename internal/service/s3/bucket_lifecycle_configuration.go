@@ -638,6 +638,12 @@ func flattenBucketLifecycleConfigurationResource(ctx context.Context, output *s3
 	// no-op there.
 	transitionMinSize := data.TransitionDefaultMinimumObjectSize.ValueEnum()
 
+	output, d := restoreWholeBucketFilters(ctx, output, data)
+	diags.Append(d...)
+	if diags.HasError() {
+		return diags
+	}
+
 	diags.Append(fwflex.Flatten(ctx, output, data)...)
 	if diags.HasError() {
 		return diags
@@ -648,6 +654,80 @@ func flattenBucketLifecycleConfigurationResource(ctx context.Context, output *s3
 	}
 
 	return diags
+}
+
+// restoreWholeBucketFilters returns output with the filter of each whole-bucket
+// rule restored to the form AWS returns, for rules whose planned or prior
+// filter is a whole-bucket filter (filter {} or filter { prefix = "" }).
+//
+// Some S3-compatible services (e.g. Ceph RADOS Gateway) store such a filter and
+// return it as the deprecated rule-level <Prefix></Prefix>, with no Filter.
+// Flattened as returned, the rule would have no filter, which is inconsistent
+// with the plan after apply and a perpetual diff after refresh. data holds the
+// plan in Create/Update and the prior state in Read. Rules whose planned or
+// prior filter is null are left as returned, so on AWS this is a no-op.
+func restoreWholeBucketFilters(ctx context.Context, output *s3.GetBucketLifecycleConfigurationOutput, data *bucketLifecycleConfigurationResourceModel) (*s3.GetBucketLifecycleConfigurationOutput, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	if output == nil || data.Rules.IsNull() || data.Rules.IsUnknown() {
+		return output, diags
+	}
+
+	rules, d := data.Rules.ToSlice(ctx)
+	diags.Append(d...)
+	if diags.HasError() {
+		return output, diags
+	}
+
+	ruleIDs := make(map[string]struct{})
+	for _, rule := range rules {
+		if rule == nil || rule.ID.IsNull() || rule.ID.IsUnknown() || rule.Filter.IsNull() || rule.Filter.IsUnknown() {
+			continue
+		}
+
+		filter, d := rule.Filter.ToPtr(ctx)
+		diags.Append(d...)
+		if diags.HasError() {
+			return output, diags
+		}
+
+		if filter != nil && isFilterModelWholeBucket(filter) {
+			ruleIDs[rule.ID.ValueString()] = struct{}{}
+		}
+	}
+
+	if len(ruleIDs) == 0 {
+		return output, diags
+	}
+
+	restored := *output
+	restored.Rules = slices.Clone(output.Rules)
+	for i, rule := range restored.Rules {
+		if _, ok := ruleIDs[aws.ToString(rule.ID)]; !ok {
+			continue
+		}
+
+		if isLifecycleRuleFilterZero(rule.Filter) && aws.ToString(rule.Prefix) == "" {
+			restored.Rules[i].Filter = &awstypes.LifecycleRuleFilter{
+				Prefix: aws.String(""),
+			}
+			restored.Rules[i].Prefix = nil
+		}
+	}
+
+	return &restored, diags
+}
+
+// isFilterModelWholeBucket reports whether a planned or prior filter selects
+// every object in the bucket: it sets nothing, or only an empty prefix. An
+// unknown value is a configured value that is not known yet, so it does not
+// count as unset.
+func isFilterModelWholeBucket(v *lifecycleRuleFilterModel) bool {
+	return v.And.IsNull() &&
+		v.ObjectSizeGreaterThan.IsNull() &&
+		v.ObjectSizeLessThan.IsNull() &&
+		!v.Prefix.IsUnknown() && v.Prefix.ValueString() == "" &&
+		v.Tag.IsNull()
 }
 
 func (r *bucketLifecycleConfigurationResource) UpgradeState(ctx context.Context) map[int64]resource.StateUpgrader {
@@ -685,7 +765,21 @@ func findBucketLifecycleConfiguration(ctx context.Context, conn *s3.Client, buck
 		return nil, tfresource.NewEmptyResultError()
 	}
 
+	normalizeLifecycleRulePrefixes(output.Rules)
+
 	return output, nil
+}
+
+// normalizeLifecycleRulePrefixes sets each empty rule-level Prefix to nil.
+// Some S3-compatible services (e.g. Ceph RADOS Gateway) return an empty
+// rule-level Prefix where AWS returns none; nil is what Expand sends for an
+// empty prefix.
+func normalizeLifecycleRulePrefixes(rules []awstypes.LifecycleRule) {
+	for i := range rules {
+		if aws.ToString(rules[i].Prefix) == "" {
+			rules[i].Prefix = nil
+		}
+	}
 }
 
 // lifecycleConfigEqual reports whether two lifecycle configurations match.
@@ -706,14 +800,46 @@ func lifecycleConfigEqual(transitionMinSize1 awstypes.TransitionDefaultMinimumOb
 	}
 
 	for _, rule1 := range rules1 {
+		rule1 = canonicalLifecycleRule(rule1)
 		if !slices.ContainsFunc(rules2, func(rule2 awstypes.LifecycleRule) bool {
-			return reflect.DeepEqual(rule1, rule2)
+			return reflect.DeepEqual(rule1, canonicalLifecycleRule(rule2))
 		}) {
 			return false
 		}
 	}
 
 	return true
+}
+
+// canonicalLifecycleRule returns a copy of rule in which a filter that selects
+// the whole bucket has a single form, so that equivalent rules compare equal.
+//
+// The provider sends an empty filter as <Filter><Prefix></Prefix></Filter>, or
+// as <Filter></Filter> when neither filter nor prefix is configured. Some
+// S3-compatible services (e.g. Ceph RADOS Gateway) store either one and return
+// it as the deprecated rule-level <Prefix></Prefix>, with no Filter.
+func canonicalLifecycleRule(rule awstypes.LifecycleRule) awstypes.LifecycleRule {
+	if isLifecycleRuleWholeBucketFilter(rule.Filter) && aws.ToString(rule.Prefix) == "" {
+		rule.Filter = nil
+		rule.Prefix = nil
+	}
+
+	return rule
+}
+
+// isLifecycleRuleWholeBucketFilter reports whether filter selects every object
+// in the bucket: it is nil, empty, or has only an empty prefix.
+func isLifecycleRuleWholeBucketFilter(filter *awstypes.LifecycleRuleFilter) bool {
+	if filter == nil {
+		return true
+	}
+
+	f := *filter
+	if aws.ToString(f.Prefix) == "" {
+		f.Prefix = nil
+	}
+
+	return isLifecycleRuleFilterZero(&f)
 }
 
 func statusLifecycleConfigEquals(conn *s3.Client, bucket, owner string, transitionMinSize awstypes.TransitionDefaultMinimumObjectSize, rules []awstypes.LifecycleRule) retry.StateRefreshFunc {
@@ -1306,6 +1432,12 @@ func (m emptyFilterPlanModifier_) PlanModifyObject(ctx context.Context, req plan
 		config.Prefix.IsNull() &&
 		config.Tag.IsNull() {
 		plan.Prefix = types.StringValue("")
+		// The object sizes are Computed, so on an update from a filter that set
+		// one (e.g. filter { object_size_greater_than = 0 }) they are unknown in
+		// the plan, and Expand would send them as 0 alongside the empty prefix.
+		// An empty filter sets neither.
+		plan.ObjectSizeGreaterThan = types.Int64Null()
+		plan.ObjectSizeLessThan = types.Int64Null()
 		p, d := fwtypes.NewObjectValueOf(ctx, &plan)
 		resp.Diagnostics.Append(d...)
 		if d.HasError() {

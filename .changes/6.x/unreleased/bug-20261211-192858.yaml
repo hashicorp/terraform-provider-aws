@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-11T19:28:58.40227Z
+custom:
+    Body: Fix `object_size_greater_than` and `object_size_less_than` being planned as unknown and sent as `0` when a rule changes from a size `filter` to an empty `filter`
+    Impact: resource/aws_s3_bucket_lifecycle_configuration
