@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-10T23:17:22.423762672Z
+custom:
+    Body: Fix `too many results` errors when recreating a Transit Gateway association
+    Impact: resource/aws_dx_gateway_association
+    PullRequest: "49784"
