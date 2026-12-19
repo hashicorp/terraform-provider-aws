@@ -115,6 +115,21 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 			},
 		},
 		{
+			Factory:  newSLOResource,
+			TypeName: "aws_cloudwatchomni_slo",
+			Name:     "SLO",
+			Tags:     inttypes.ResourceTagsAttribute(names.AttrARN),
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalParameterizedIdentity([]inttypes.IdentityAttribute{
+				inttypes.StringIdentityAttribute("space_id", true),
+				inttypes.StringIdentityAttribute("slo_id", true),
+			}),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+				ImportID:      sloImportID{},
+			},
+		},
+		{
 			Factory:  newSpaceResource,
 			TypeName: "aws_cloudwatchomni_space",
 			Name:     "Space",

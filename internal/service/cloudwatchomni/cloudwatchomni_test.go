@@ -5,9 +5,14 @@ package cloudwatchomni_test
 
 import (
 	"context"
+	"slices"
+	"strings"
 	"testing"
+	"time"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/cloudwatchomni"
+	awstypes "github.com/aws/aws-sdk-go-v2/service/cloudwatchomni/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 )
 
@@ -46,6 +51,8 @@ func TestAccCloudWatchOmni_serial(t *testing.T) {
 			acctest.CtDisappears:   testAccAlert_disappears,
 			"disappearsSpace":      testAccAlert_disappearsSpace,
 			"update":               testAccAlert_update,
+			"sloRule":              testAccAlert_sloRule,
+			"sloRuleSwitch":        testAccAlert_sloRuleSwitch,
 			"validation":           testAccAlert_validation,
 			"Identity":             testAccCloudWatchOmniAlert_identitySerial,
 			"tags":                 testAccCloudWatchOmniAlert_tagsSerial,
@@ -98,6 +105,14 @@ func TestAccCloudWatchOmni_serial(t *testing.T) {
 			"List_includeResource": testAccOrganizationDomain_List_includeResource,
 			"List_regionOverride":  testAccOrganizationDomain_List_regionOverride,
 		},
+		"SLO": {
+			acctest.CtBasic:      testAccSLO_basic,
+			acctest.CtDisappears: testAccSLO_disappears,
+			"update":             testAccSLO_update,
+			"updateDefaults":     testAccSLO_updateDefaults,
+			"Identity":           testAccCloudWatchOmniSLO_identitySerial,
+			"tags":               testAccCloudWatchOmniSLO_tagsSerial,
+		},
 		"Space": {
 			acctest.CtBasic:               testAccSpace_basic,
 			acctest.CtDisappears:          testAccSpace_disappears,
@@ -118,18 +133,36 @@ func TestAccCloudWatchOmni_serial(t *testing.T) {
 func testAccPreCheck(ctx context.Context, t *testing.T) {
 	conn := acctest.ProviderMeta(ctx, t).CloudWatchOmniClient(ctx)
 
-	var input cloudwatchomni.ListDomainsInput
-	out, err := conn.ListDomains(ctx, &input)
+	// ListDomains keeps returning a deleted domain for a while after GetDomain reports it gone,
+	// so wait for domains left by previous tests to disappear before giving up.
+	const (
+		leftoverDomainTimeout = 5 * time.Minute
+		pollInterval          = 15 * time.Second
+	)
+	deadline := time.Now().Add(leftoverDomainTimeout)
+	for {
+		var input cloudwatchomni.ListDomainsInput
+		out, err := conn.ListDomains(ctx, &input)
 
-	if acctest.PreCheckSkipError(err) {
-		t.Skipf("skipping acceptance testing: %s", err)
-	}
-	if err != nil {
-		t.Fatalf("unexpected PreCheck error: %s", err)
-	}
+		if acctest.PreCheckSkipError(err) {
+			t.Skipf("skipping acceptance testing: %s", err)
+		}
+		if err != nil {
+			t.Fatalf("unexpected PreCheck error: %s", err)
+		}
 
-	// Creating a domain fails if the account already has one.
-	if len(out.Items) > 0 {
-		t.Skip("skipping acceptance testing: account already has a CloudWatch Omni domain")
+		if len(out.Items) == 0 {
+			return
+		}
+
+		// Creating a domain fails if the account already has one.
+		leftover := !slices.ContainsFunc(out.Items, func(v awstypes.DomainSummary) bool {
+			return !strings.HasPrefix(aws.ToString(v.Name), acctest.ResourcePrefix)
+		})
+		if !leftover || time.Now().After(deadline) {
+			t.Skip("skipping acceptance testing: account already has a CloudWatch Omni domain")
+		}
+
+		time.Sleep(pollInterval)
 	}
 }
