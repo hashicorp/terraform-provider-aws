@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-03T12:50:32.294204+01:00
+custom:
+    Body: Add `application_configuration.application_system_rollback_configuration` configuration block
+    Impact: resource/aws_kinesisanalyticsv2_application
