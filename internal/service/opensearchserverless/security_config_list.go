@@ -77,7 +77,7 @@ func (l *securityConfigListResource) List(ctx context.Context, request list.List
 			// ID format: <type>/<account-id>/<name>
 			parts := strings.SplitN(id, "/", 3)
 			name := parts[len(parts)-1]
-			ctx = tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), name)
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), name)
 
 			var securityConfig *awstypes.SecurityConfigDetail
 			if request.IncludeResource {

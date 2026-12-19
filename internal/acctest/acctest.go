@@ -1660,7 +1660,7 @@ func checkSDKResourceDisappears(ctx context.Context, providerMetaF providerMetaF
 		}
 
 		// Bootstrap context for resource type
-		ctx = NewTestResourceContext(ctx, rs.Type, rs.Primary.Attributes[names.AttrRegion])
+		ctx := NewTestResourceContext(ctx, rs.Type, rs.Primary.Attributes[names.AttrRegion])
 
 		var state terraformsdk.InstanceState
 		err := mapstructure.Decode(rs.Primary, &state)

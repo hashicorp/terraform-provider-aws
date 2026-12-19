@@ -74,7 +74,7 @@ func (l *securityPolicyListResource) List(ctx context.Context, request list.List
 			}
 
 			name := aws.ToString(item.Name)
-			ctx = tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), name)
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), name)
 
 			var securityPolicy *awstypes.SecurityPolicyDetail
 			if request.IncludeResource {

@@ -48,7 +48,7 @@ func (l *vpcEndpointListResource) List(ctx context.Context, request list.ListReq
 			}
 
 			id := aws.ToString(summary.Id)
-			ctx = tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrID), id)
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrID), id)
 
 			var output *awstypes.VpcEndpointDetail
 			if request.IncludeResource {

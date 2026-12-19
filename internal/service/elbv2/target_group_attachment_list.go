@@ -85,7 +85,7 @@ func (l *targetGroupAttachmentListResource) List(ctx context.Context, request li
 				continue
 			}
 
-			ctx = tflog.SetField(ctx, logging.ResourceAttributeKey("target_id"), targetID)
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey("target_id"), targetID)
 
 			result := request.NewListResult(ctx)
 			rd := l.ResourceData()

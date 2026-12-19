@@ -314,7 +314,7 @@ func interceptedImportHandler(bootstrapContext contextFunc, interceptorInvocatio
 				}
 				// Re-bootstrap context after each interceptor to pick up any changes.
 				// This allows later interceptors to see context modifications from earlier ones.
-				ctx, err = bootstrapContext(ctx, d.GetOk, nil, meta)
+				ctx, err = bootstrapContext(ctx, d.GetOk, nil, meta) //nolint:fatcontext // this is intentional
 				if err != nil {
 					return nil, err
 				}

@@ -59,7 +59,7 @@ func fullTypeName(t reflect.Type) string {
 
 func setLogFields(ctx context.Context, fields map[string]any) context.Context {
 	for k, v := range fields {
-		ctx = tflog.SubsystemSetField(ctx, subsystemName, k, v)
+		ctx = tflog.SubsystemSetField(ctx, subsystemName, k, v) //nolint:fatcontext // waiting for tflog.SubsystemSetFields
 	}
 	return ctx
 }
