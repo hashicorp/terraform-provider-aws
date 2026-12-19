@@ -25,6 +25,17 @@ resource "aws_eks_access_policy_association" "example" {
 }
 ```
 
+### Dependency
+
+This resource requires an `aws_eks_access_entry` for the same `cluster_name` and `principal_arn`. Create the access entry first, and reference it with `depends_on`:
+
+```terraform
+resource "aws_eks_access_policy_association" "example" {
+  # ...
+  depends_on = [aws_eks_access_entry.example]
+}
+```
+
 ## Argument Reference
 
 This resource supports the following arguments:
