@@ -1,0 +1,3 @@
+```release-note:new-resource
+aws_ec2_virtual_edge_network_gateway_allowed_advertisement
+```

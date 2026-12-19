@@ -1001,10 +1001,26 @@ func resourceLaunchTemplate() *schema.Resource {
 								Type:     schema.TypeInt,
 								Optional: true,
 							},
+							"ena_queue_count": {
+								Type:     schema.TypeInt,
+								Optional: true,
+							},
 							"interface_type": {
 								Type:             schema.TypeString,
 								Optional:         true,
 								ValidateDiagFunc: enum.Validate[awstypes.SecondaryInterfaceType](),
+							},
+							"ipv6_address_count": {
+								Type:     schema.TypeInt,
+								Optional: true,
+							},
+							"ipv6_addresses": {
+								Type:     schema.TypeSet,
+								Optional: true,
+								Elem: &schema.Schema{
+									Type:         schema.TypeString,
+									ValidateFunc: validation.IsIPv6Address,
+								},
 							},
 							"network_card_index": {
 								Type:     schema.TypeInt,
@@ -1025,6 +1041,11 @@ func resourceLaunchTemplate() *schema.Resource {
 							"secondary_subnet_id": {
 								Type:     schema.TypeString,
 								Optional: true,
+							},
+							"vlan_mode": {
+								Type:             schema.TypeString,
+								Optional:         true,
+								ValidateDiagFunc: enum.Validate[awstypes.SecondaryInterfaceVlanMode](),
 							},
 						},
 					},
@@ -2176,6 +2197,26 @@ func expandLaunchTemplateInstanceSecondaryInterfaceSpecificationRequest(tfMap ma
 
 	if v, ok := tfMap["interface_type"].(string); ok && v != "" {
 		apiObject.InterfaceType = awstypes.SecondaryInterfaceType(v)
+	}
+
+	if v, ok := tfMap["ena_queue_count"].(int); ok && v != 0 {
+		apiObject.EnaQueueCount = aws.Int32(int32(v))
+	}
+
+	if v, ok := tfMap["ipv6_address_count"].(int); ok && v != 0 {
+		apiObject.Ipv6AddressCount = aws.Int32(int32(v))
+	}
+
+	if v, ok := tfMap["ipv6_addresses"].(*schema.Set); ok && v.Len() > 0 {
+		apiObject.Ipv6Addresses = tfslices.ApplyToAll(flex.ExpandStringValueSet(v), func(v string) awstypes.LaunchTemplateSecondaryInterfaceIpv6AddressRequest {
+			return awstypes.LaunchTemplateSecondaryInterfaceIpv6AddressRequest{
+				Ipv6Address: aws.String(v),
+			}
+		})
+	}
+
+	if v, ok := tfMap["vlan_mode"].(string); ok && v != "" {
+		apiObject.VlanMode = awstypes.SecondaryInterfaceVlanMode(v)
 	}
 
 	if v, ok := tfMap["network_card_index"].(int); ok {
@@ -3387,6 +3428,24 @@ func flattenLaunchTemplateInstanceSecondaryInterfaceSpecification(apiObject awst
 
 	if v := apiObject.InterfaceType; v != "" {
 		tfMap["interface_type"] = v
+	}
+
+	if v := apiObject.EnaQueueCount; v != nil {
+		tfMap["ena_queue_count"] = aws.ToInt32(v)
+	}
+
+	if v := apiObject.Ipv6AddressCount; v != nil {
+		tfMap["ipv6_address_count"] = aws.ToInt32(v)
+	}
+
+	if v := apiObject.Ipv6Addresses; len(v) > 0 {
+		tfMap["ipv6_addresses"] = tfslices.ApplyToAll(v, func(v awstypes.LaunchTemplateSecondaryInterfaceIpv6Address) string {
+			return aws.ToString(v.Ipv6Address)
+		})
+	}
+
+	if v := apiObject.VlanMode; v != "" {
+		tfMap["vlan_mode"] = v
 	}
 
 	if v := apiObject.NetworkCardIndex; v != nil {
