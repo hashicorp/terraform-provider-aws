@@ -8,10 +8,12 @@ package apigateway
 import (
 	"context"
 	"log"
+	"strings"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/apigateway"
 	"github.com/aws/aws-sdk-go-v2/service/apigateway/types"
+	awspolicy "github.com/hashicorp/awspolicyequivalence"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/structure"
@@ -115,10 +117,29 @@ func resourceRestAPIPolicyRead(ctx context.Context, d *schema.ResourceData, meta
 		return sdkdiag.AppendFromErr(diags, err)
 	}
 
-	d.Set(names.AttrPolicy, policy)
+	policyToSet, err := restAPIPolicyToSet(d.Get(names.AttrPolicy).(string), policy, apiInvokeARN(ctx, meta.(*conns.AWSClient), d.Id()))
+	if err != nil {
+		return sdkdiag.AppendFromErr(diags, err)
+	}
+
+	d.Set(names.AttrPolicy, policyToSet)
 	d.Set(attrRestAPIID, api.Id)
 
 	return diags
+}
+
+// restAPIPolicyToSet returns the configured policy if it is equivalent to the policy
+// returned by API Gateway, otherwise the returned policy. Either policy is normalized.
+// API Gateway expands "execute-api:/" resources to full ARNs, which is not recognized
+// as an equivalence by awspolicy, so the configured policy is expanded before comparing.
+func restAPIPolicyToSet(configured, remote, invokeARN string) (string, error) {
+	expanded := strings.ReplaceAll(configured, `"execute-api:/`, `"`+invokeARN+`/`)
+
+	if equivalent, err := awspolicy.PoliciesAreEquivalent(expanded, remote); err == nil && equivalent {
+		return structure.NormalizeJsonString(configured)
+	}
+
+	return structure.NormalizeJsonString(remote)
 }
 
 func resourceRestAPIPolicyDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
