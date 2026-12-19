@@ -31,3 +31,11 @@ This data source exports the following attributes in addition to the arguments a
 * `delegated_services` - Services for which the account is a delegated administrator, which have the following attributes:
     * `delegation_enabled_date` - Date that the account became a delegated administrator for this service.
     * `service_principal` - Name of an AWS service that can request an operation for the specified service.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `organizations:ListDelegatedServicesForAccount`

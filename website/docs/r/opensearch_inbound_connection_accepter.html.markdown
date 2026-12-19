@@ -75,3 +75,22 @@ Using `terraform import`, import AWS Opensearch Inbound Connection Accepters usi
 ```console
 % terraform import aws_opensearch_inbound_connection_accepter.foo connection-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `es:DescribeInboundConnections`
+- `es:DescribeInboundCrossClusterSearchConnections`
+
+### Write (`apply`)
+
+- `es:AcceptInboundConnection`
+- `es:AcceptInboundCrossClusterSearchConnection`
+- `es:DeleteInboundConnection`
+- `es:DescribeInboundConnections`
+- `es:DescribeInboundCrossClusterSearchConnections`
+- `es:RejectInboundConnection`
+- `es:RejectInboundCrossClusterSearchConnection`

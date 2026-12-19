@@ -127,3 +127,18 @@ Using `terraform import`, import a QuickSight Refresh Schedule using the AWS acc
 ```console
 % terraform import aws_quicksight_refresh_schedule.example 123456789012,dataset-id,schedule-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeRefreshSchedule`
+
+### Write (`apply`)
+
+- `quicksight:CreateRefreshSchedule`
+- `quicksight:DeleteRefreshSchedule`
+- `quicksight:DescribeRefreshSchedule`
+- `quicksight:UpdateRefreshSchedule`

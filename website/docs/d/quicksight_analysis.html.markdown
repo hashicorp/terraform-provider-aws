@@ -34,3 +34,13 @@ This data source exports the following attributes in addition to the arguments a
 
 See the [Analysis Resource](/docs/providers/aws/r/quicksight_analysis.html) for details on the
 returned attributes - they are identical.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `quicksight:DescribeAnalysis`
+- `quicksight:DescribeAnalysisPermissions`
+- `quicksight:ListTagsForResource`

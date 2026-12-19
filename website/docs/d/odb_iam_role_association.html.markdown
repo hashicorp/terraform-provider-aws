@@ -39,3 +39,12 @@ This data source exports the following attributes in addition to the arguments a
 * `aws_integration` - Amazon Web Services integration configuration settings for the Amazon Web Services Identity and Access Management (IAM) service role.
 * `status` - Current status of the Amazon Web Services Identity and Access Management (IAM) service role.
 * `status_reason` - Additional information about the current status of the Amazon Web Services Identity and Access Management (IAM) service role, if applicable.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `odb:GetCloudAutonomousVmCluster`
+- `odb:GetCloudVmCluster`

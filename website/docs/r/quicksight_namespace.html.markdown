@@ -66,3 +66,21 @@ Using `terraform import`, import QuickSight Namespace using the AWS account ID a
 ```console
 % terraform import aws_quicksight_namespace.example 123456789012,example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeNamespace`
+- `quicksight:ListTagsForResource`
+
+### Write (`apply`)
+
+- `quicksight:CreateNamespace`
+- `quicksight:DeleteNamespace`
+- `quicksight:DescribeNamespace`
+- `quicksight:ListTagsForResource`
+- `quicksight:TagResource`
+- `quicksight:UntagResource`

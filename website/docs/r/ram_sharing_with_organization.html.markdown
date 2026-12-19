@@ -44,3 +44,21 @@ Using `terraform import`, import the resource using the current AWS account ID. 
 ```console
 % terraform import aws_ram_sharing_with_organization.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetRole`
+- `organizations:ListAWSServiceAccessForOrganization`
+
+### Write (`apply`)
+
+- `iam:DeleteServiceLinkedRole`
+- `iam:GetRole`
+- `iam:GetServiceLinkedRoleDeletionStatus`
+- `organizations:DisableAWSServiceAccess`
+- `organizations:ListAWSServiceAccessForOrganization`
+- `ram:EnableSharingWithAwsOrganization`

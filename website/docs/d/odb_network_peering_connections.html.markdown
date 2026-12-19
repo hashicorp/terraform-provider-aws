@@ -39,3 +39,11 @@ This data source exports the following attributes in addition to the arguments a
 * `id` - Unique identifier of the ODB network peering connection.
 * `odb_network_arn` - ARN of the ODB network peering connection.
 * `peer_network_arn` - ARN of the peer network peering connection.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `odb:ListOdbPeeringConnections`

@@ -79,3 +79,17 @@ Using `terraform import`, import CloudWatch Observability Admin Telemetry Enrich
 ```console
 % terraform import aws_observabilityadmin_telemetry_enrichment.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `observabilityadmin:GetTelemetryEnrichmentStatus`
+
+### Write (`apply`)
+
+- `observabilityadmin:GetTelemetryEnrichmentStatus`
+- `observabilityadmin:StartTelemetryEnrichment`
+- `observabilityadmin:StopTelemetryEnrichment`

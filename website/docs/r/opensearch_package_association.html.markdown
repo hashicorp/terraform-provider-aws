@@ -77,3 +77,17 @@ Using `terraform import`, import `aws_opensearch_package_association` using `DOM
 ```console
 % terraform import aws_opensearch_package_association.example example-domain,F123456789
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `es:ListPackagesForDomain`
+
+### Write (`apply`)
+
+- `es:AssociatePackage`
+- `es:DissociatePackage`
+- `es:ListPackagesForDomain`

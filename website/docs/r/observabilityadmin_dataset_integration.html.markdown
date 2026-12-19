@@ -137,3 +137,23 @@ Using `terraform import`, import CloudWatch Observability Admin Dataset Integrat
 ```console
 % terraform import aws_observabilityadmin_dataset_integration.example arn:aws:observabilityadmin:us-east-1:123456789012:dataset-integration/default
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `observabilityadmin:GetDatasetIntegration`
+- `observabilityadmin:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `observabilityadmin:CreateDatasetIntegration`
+- `observabilityadmin:DeleteDatasetIntegration`
+- `observabilityadmin:GetDatasetIntegration`
+- `observabilityadmin:ListTagsForResource`
+- `observabilityadmin:TagResource`
+- `observabilityadmin:UntagResource`
+- `observabilityadmin:UpdateDatasetIntegration`

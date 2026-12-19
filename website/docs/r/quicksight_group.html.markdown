@@ -50,3 +50,18 @@ Using `terraform import`, import QuickSight Group using the aws account ID, name
 ```console
 % terraform import aws_quicksight_group.example 123456789123/default/tf-example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeGroup`
+
+### Write (`apply`)
+
+- `quicksight:CreateGroup`
+- `quicksight:DeleteGroup`
+- `quicksight:DescribeGroup`
+- `quicksight:UpdateGroup`

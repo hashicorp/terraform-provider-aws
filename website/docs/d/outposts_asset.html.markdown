@@ -42,3 +42,11 @@ This data source exports the following attributes in addition to the arguments a
 * `instance_families` - Instance families supported by the asset.
 * `rack_elevation` - Position of an asset in a rack measured in rack units.
 * `rack_id` - Rack ID of the asset.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `outposts:ListAssets`

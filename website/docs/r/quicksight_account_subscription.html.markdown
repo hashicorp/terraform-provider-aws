@@ -83,3 +83,20 @@ Using `terraform import`, import a QuickSight Account Subscription using `aws_ac
 ```console
 % terraform import aws_quicksight_account_subscription.example "012345678901"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeAccountSubscription`
+
+### Write (`apply`)
+
+- `quicksight:CreateAccountSubscription`
+- `quicksight:DeleteAccountSubscription`
+- `quicksight:DescribeAccountSubscription`
+- `quicksight:Subscribe`
+- `quicksight:TagResource`
+- `quicksight:Unsubscribe`

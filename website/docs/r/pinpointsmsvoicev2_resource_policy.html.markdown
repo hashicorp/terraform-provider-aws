@@ -92,3 +92,17 @@ Using `terraform import`, import the resource policy using the parent resource A
 ```console
 % terraform import aws_pinpointsmsvoicev2_resource_policy.example arn:aws:sms-voice:us-east-1:123456789012:phone-number/phone-abcdef0123456789abcdef0123456789
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sms-voice:GetResourcePolicy`
+
+### Write (`apply`)
+
+- `sms-voice:DeleteResourcePolicy`
+- `sms-voice:GetResourcePolicy`
+- `sms-voice:PutResourcePolicy`

@@ -284,3 +284,22 @@ Using `terraform import`, import CloudWatch Observability Admin Telemetry Rules 
 ```console
 % terraform import aws_observabilityadmin_telemetry_rule_for_organization.example example-org-telemetry-rule
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `observabilityadmin:GetTelemetryRuleForOrganization`
+- `observabilityadmin:ListTagsForResource`
+
+### Write (`apply`)
+
+- `observabilityadmin:CreateTelemetryRuleForOrganization`
+- `observabilityadmin:DeleteTelemetryRuleForOrganization`
+- `observabilityadmin:GetTelemetryRuleForOrganization`
+- `observabilityadmin:ListTagsForResource`
+- `observabilityadmin:TagResource`
+- `observabilityadmin:UntagResource`
+- `observabilityadmin:UpdateTelemetryRuleForOrganization`

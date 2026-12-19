@@ -167,3 +167,22 @@ Using `terraform import`, import CloudWatch Observability Admin S3 Table Integra
 ```console
 % terraform import aws_observabilityadmin_s3_table_integration.example arn:aws:observabilityadmin:us-east-1:123456789012:s3-table-integration/example-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `observabilityadmin:GetS3TableIntegration`
+- `observabilityadmin:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `observabilityadmin:CreateS3TableIntegration`
+- `observabilityadmin:DeleteS3TableIntegration`
+- `observabilityadmin:GetS3TableIntegration`
+- `observabilityadmin:ListTagsForResource`
+- `observabilityadmin:TagResource`
+- `observabilityadmin:UntagResource`

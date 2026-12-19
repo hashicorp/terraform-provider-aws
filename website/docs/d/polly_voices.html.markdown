@@ -53,3 +53,11 @@ See the [AWS Polly Voice documentation](https://docs.aws.amazon.com/polly/latest
 * `language_name` - Human readable name of the language in English.
 * `name` - Name of the voice.
 * `supported_engines` - Engines supported by a given voice.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `polly:DescribeVoices`

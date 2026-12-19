@@ -448,3 +448,32 @@ Using `terraform import`, import a QuickSight Data Set using the AWS account ID 
 ```console
 % terraform import aws_quicksight_data_set.example 123456789012,example-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeDataSet`
+- `quicksight:DescribeDataSetPermissions`
+- `quicksight:DescribeDataSetRefreshProperties`
+- `quicksight:ListTagsForResource`
+
+### Write (`apply`)
+
+- `quicksight:CreateDataSet`
+- `quicksight:CreateFolderMembership`
+- `quicksight:DeleteDataSet`
+- `quicksight:DeleteDataSetRefreshProperties`
+- `quicksight:DescribeDataSet`
+- `quicksight:DescribeDataSetPermissions`
+- `quicksight:DescribeDataSetRefreshProperties`
+- `quicksight:ListTagsForResource`
+- `quicksight:PassDataSet`
+- `quicksight:PassDataSource`
+- `quicksight:PutDataSetRefreshProperties`
+- `quicksight:TagResource`
+- `quicksight:UntagResource`
+- `quicksight:UpdateDataSet`
+- `quicksight:UpdateDataSetPermissions`

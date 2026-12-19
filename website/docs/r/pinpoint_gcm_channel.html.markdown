@@ -64,3 +64,17 @@ Using `terraform import`, import End User Messaging GCM Channel using the `appli
 ```console
 % terraform import aws_pinpoint_gcm_channel.gcm application-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mobiletargeting:GetGcmChannel`
+
+### Write (`apply`)
+
+- `mobiletargeting:DeleteGcmChannel`
+- `mobiletargeting:GetGcmChannel`
+- `mobiletargeting:UpdateGcmChannel`

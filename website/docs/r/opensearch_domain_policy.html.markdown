@@ -79,3 +79,20 @@ Using `terraform import`, import OpenSearch Domain Policy using `domain_name` pr
 ```console
 % terraform import aws_opensearch_domain_policy.example esd-policy-tf-test
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `es:DescribeDomain`
+- `es:DescribeElasticsearchDomain`
+
+### Write (`apply`)
+
+- `es:DescribeDomain`
+- `es:DescribeElasticsearchDomain`
+- `es:UpdateDomainConfig`
+- `es:UpdateElasticsearchDomainConfig`
+- `iam:PassRole`

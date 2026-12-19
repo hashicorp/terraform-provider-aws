@@ -52,3 +52,17 @@ Using `terraform import`, import QuickSight role custom permissions using a comm
 ```console
 % terraform import aws_quicksight_role_custom_permission.example 012345678901,default,READER
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeRoleCustomPermission`
+
+### Write (`apply`)
+
+- `quicksight:DeleteRoleCustomPermission`
+- `quicksight:DescribeRoleCustomPermission`
+- `quicksight:UpdateRoleCustomPermission`

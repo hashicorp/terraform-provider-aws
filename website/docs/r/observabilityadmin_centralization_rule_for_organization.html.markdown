@@ -269,3 +269,22 @@ Using `terraform import`, import CloudWatch Observability Admin Centralization R
 ```console
 % terraform import aws_observabilityadmin_centralization_rule_for_organization.example example-centralization-rule
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `observabilityadmin:GetCentralizationRuleForOrganization`
+- `observabilityadmin:ListTagsForResource`
+
+### Write (`apply`)
+
+- `observabilityadmin:CreateCentralizationRuleForOrganization`
+- `observabilityadmin:DeleteCentralizationRuleForOrganization`
+- `observabilityadmin:GetCentralizationRuleForOrganization`
+- `observabilityadmin:ListTagsForResource`
+- `observabilityadmin:TagResource`
+- `observabilityadmin:UntagResource`
+- `observabilityadmin:UpdateCentralizationRuleForOrganization`

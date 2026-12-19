@@ -33,3 +33,12 @@ This data source exports the following attributes in addition to the arguments a
 * `role_arn` - ARN of the IAM role associated with the dataset integration.
 * `tags` - Map of tags assigned to the dataset integration.
 * `updated_at` - Timestamp when the dataset integration was last updated, in [RFC3339 format](https://datatracker.ietf.org/doc/html/rfc3339#section-5.8).
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `observabilityadmin:ListDatasetIntegrations`
+- `observabilityadmin:ListTagsForResource`

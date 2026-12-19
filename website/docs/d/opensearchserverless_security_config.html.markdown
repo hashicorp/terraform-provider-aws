@@ -63,3 +63,11 @@ SAML options for the security configuration.
 * `metadata` - XML IdP metadata file generated from your identity provider.
 * `session_timeout` - Session timeout, in minutes. Minimum is 5 minutes and maximum is 720 minutes (12 hours). Default is 60 minutes.
 * `user_attribute` - User attribute for this SAML integration.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `aoss:GetSecurityConfig`

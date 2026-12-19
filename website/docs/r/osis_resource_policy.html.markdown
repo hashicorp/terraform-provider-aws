@@ -110,3 +110,17 @@ Using `terraform import`, import OpenSearch Ingestion Resource Policy using the 
 ```console
 % terraform import aws_osis_resource_policy.example arn:aws:osis:us-east-1:123456789012:pipeline/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `osis:GetResourcePolicy`
+
+### Write (`apply`)
+
+- `osis:DeleteResourcePolicy`
+- `osis:GetResourcePolicy`
+- `osis:PutResourcePolicy`

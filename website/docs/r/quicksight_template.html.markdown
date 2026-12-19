@@ -176,3 +176,26 @@ Using `terraform import`, import a QuickSight Template using the AWS account ID 
 ```console
 % terraform import aws_quicksight_template.example 123456789012,example-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeTemplate`
+- `quicksight:DescribeTemplatePermissions`
+- `quicksight:ListTagsForResource`
+
+### Write (`apply`)
+
+- `quicksight:CreateTemplate`
+- `quicksight:DeleteTemplate`
+- `quicksight:DescribeAnalysis`
+- `quicksight:DescribeTemplate`
+- `quicksight:DescribeTemplatePermissions`
+- `quicksight:ListTagsForResource`
+- `quicksight:TagResource`
+- `quicksight:UntagResource`
+- `quicksight:UpdateTemplate`
+- `quicksight:UpdateTemplatePermissions`

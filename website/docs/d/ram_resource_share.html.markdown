@@ -56,3 +56,12 @@ This data source exports the following attributes in addition to the arguments a
 * `resource_arns` - List of resource ARNs associated with the resource share.
 * `status` - Status of the resource share.
 * `tags` - Tags attached to the resource share.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ram:GetResourceShares`
+- `ram:ListResources`

@@ -244,3 +244,23 @@ Using `terraform import`, import OpenSearch applications using the `id`. For exa
 ```console
 % terraform import aws_opensearch_application.example app-1234567890abcdef0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `es:GetApplication`
+- `es:ListTags`
+
+### Write (`apply`)
+
+- `es:AddTags`
+- `es:CreateApplication`
+- `es:DeleteApplication`
+- `es:GetApplication`
+- `es:ListTags`
+- `es:RemoveTags`
+- `es:UpdateApplication`
+- `iam:PassRole`

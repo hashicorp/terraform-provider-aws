@@ -59,3 +59,16 @@ Using `terraform import`, import QuickSight IP restriction using the AWS account
 ```console
 % terraform import aws_quicksight_ip_restriction.example "012345678901"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeIpRestriction`
+
+### Write (`apply`)
+
+- `quicksight:DescribeIpRestriction`
+- `quicksight:UpdateIpRestriction`

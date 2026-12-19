@@ -117,3 +117,25 @@ Using `terraform import`, import a QuickSight folder using the AWS account ID an
 ```console
 % terraform import aws_quicksight_folder.example 123456789012,example-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeFolder`
+- `quicksight:DescribeFolderPermissions`
+- `quicksight:ListTagsForResource`
+
+### Write (`apply`)
+
+- `quicksight:CreateFolder`
+- `quicksight:DeleteFolder`
+- `quicksight:DescribeFolder`
+- `quicksight:DescribeFolderPermissions`
+- `quicksight:ListTagsForResource`
+- `quicksight:TagResource`
+- `quicksight:UntagResource`
+- `quicksight:UpdateFolder`
+- `quicksight:UpdateFolderPermissions`

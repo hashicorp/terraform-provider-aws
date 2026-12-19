@@ -75,3 +75,17 @@ Using `terraform import`, import RAM Resource Associations using their Resource 
 ```console
 % terraform import aws_ram_resource_association.example arn:aws:ram:eu-west-1:123456789012:resource-share/73da1ab9-b94a-4ba3-8eb4-45917f7f4b12,arn:aws:ec2:eu-west-1:123456789012:subnet/subnet-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ram:GetResourceShareAssociations`
+
+### Write (`apply`)
+
+- `ram:AssociateResourceShare`
+- `ram:DisassociateResourceShare`
+- `ram:GetResourceShareAssociations`

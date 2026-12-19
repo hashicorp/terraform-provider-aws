@@ -57,3 +57,22 @@ Using `terraform import`, import QuickSight Folder Membership using the AWS acco
 ```console
 % terraform import aws_quicksight_folder_membership.example 123456789012,example-folder,DATASET,example-dataset
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:ListFolderMembers`
+
+### Write (`apply`)
+
+- `quicksight:CreateFolderMembership`
+- `quicksight:DeleteFolderMembership`
+- `quicksight:ListFolderMembers`
+- `quicksight:UpdateAnalysisPermissions`
+- `quicksight:UpdateDashboardPermissions`
+- `quicksight:UpdateDataSetPermissions`
+- `quicksight:UpdateDataSourcePermissions`
+- `quicksight:UpdateTopicPermissions`

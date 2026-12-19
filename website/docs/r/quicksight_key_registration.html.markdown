@@ -60,3 +60,20 @@ Using `terraform import`, import QuickSight key registration using the AWS accou
 ```console
 % terraform import aws_quicksight_key_registration.example "012345678901"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeKeyRegistration`
+- `quicksight:ListCustomerManagedKeys`
+
+### Write (`apply`)
+
+- `quicksight:DescribeKeyRegistration`
+- `quicksight:ListCustomerManagedKeys`
+- `quicksight:RegisterCustomerManagedKey`
+- `quicksight:RemoveCustomerManagedKey`
+- `quicksight:UpdateKeyRegistration`
