@@ -17,6 +17,7 @@ var (
 	ResourceGlobalNetwork                        = resourceGlobalNetwork
 	ResourceLink                                 = resourceLink
 	ResourceLinkAssociation                      = resourceLinkAssociation
+	ResourceOrganizationsAccess                  = newOrganizationsAccessResource
 	ResourcePrefixListAssociation                = newPrefixListAssociationResource
 	ResourceSite                                 = resourceSite
 	ResourceSiteToSiteVPNAttachment              = resourceSiteToSiteVPNAttachment
@@ -38,6 +39,7 @@ var (
 	FindGlobalNetworkByID                                   = findGlobalNetworkByID
 	FindLinkAssociationByThreePartKey                       = findLinkAssociationByThreePartKey
 	FindLinkByTwoPartKey                                    = findLinkByTwoPartKey
+	FindOrganizationsAccess                                 = findOrganizationsAccess
 	FindPrefixListAssociationByTwoPartKey                   = findPrefixListAssociationByTwoPartKey
 	FindSiteByTwoPartKey                                    = findSiteByTwoPartKey
 	FindSiteToSiteVPNAttachmentByID                         = findSiteToSiteVPNAttachmentByID

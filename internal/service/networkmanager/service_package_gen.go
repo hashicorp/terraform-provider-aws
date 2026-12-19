@@ -47,6 +47,16 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 			Region:   inttypes.ResourceRegionDisabled(),
 		},
 		{
+			Factory:  newOrganizationsAccessResource,
+			TypeName: "aws_networkmanager_organizations_access",
+			Name:     "Organizations Access",
+			Region:   inttypes.ResourceRegionDisabled(),
+			Identity: inttypes.GlobalSingletonIdentity(),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+			},
+		},
+		{
 			Factory:  newPrefixListAssociationResource,
 			TypeName: "aws_networkmanager_prefix_list_association",
 			Name:     "Prefix List Association",
