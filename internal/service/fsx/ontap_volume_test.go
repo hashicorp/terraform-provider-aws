@@ -6,6 +6,7 @@ package fsx_test
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strconv"
 	"testing"
 
@@ -20,6 +21,74 @@ import (
 	tffsx "github.com/hashicorp/terraform-provider-aws/internal/service/fsx"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
+
+func TestExpandAggregateConfiguration(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]struct {
+		tfMap             map[string]any
+		wantNil           bool
+		wantAggregates    []string
+		wantAggregatesNil bool
+		wantConstituents  *int32
+	}{
+		"nil map": {
+			tfMap:   nil,
+			wantNil: true,
+		},
+		"constituents only": {
+			tfMap: map[string]any{
+				"aggregates":                 []any{},
+				"constituents_per_aggregate": 8,
+			},
+			wantAggregatesNil: true,
+			wantConstituents:  aws.Int32(8),
+		},
+		"aggregates and constituents": {
+			tfMap: map[string]any{
+				"aggregates":                 []any{"aggr1", "aggr2"},
+				"constituents_per_aggregate": 8,
+			},
+			wantAggregates:   []string{"aggr1", "aggr2"},
+			wantConstituents: aws.Int32(8),
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			got := tffsx.ExpandAggregateConfiguration(testCase.tfMap)
+
+			if testCase.wantNil {
+				if got != nil {
+					t.Fatalf("got %#v, want nil", got)
+				}
+				return
+			}
+
+			if got == nil {
+				t.Fatal("got nil, want non-nil")
+			}
+
+			if testCase.wantAggregatesNil {
+				if got.Aggregates != nil {
+					t.Errorf("Aggregates = %#v, want nil", got.Aggregates)
+				}
+			} else if !slices.Equal(got.Aggregates, testCase.wantAggregates) {
+				t.Errorf("Aggregates = %#v, want %#v", got.Aggregates, testCase.wantAggregates)
+			}
+
+			if testCase.wantConstituents == nil {
+				if got.ConstituentsPerAggregate != nil {
+					t.Errorf("ConstituentsPerAggregate = %d, want nil", aws.ToInt32(got.ConstituentsPerAggregate))
+				}
+			} else if got.ConstituentsPerAggregate == nil || aws.ToInt32(got.ConstituentsPerAggregate) != aws.ToInt32(testCase.wantConstituents) {
+				t.Errorf("ConstituentsPerAggregate = %v, want %d", got.ConstituentsPerAggregate, aws.ToInt32(testCase.wantConstituents))
+			}
+		})
+	}
+}
 
 func TestAccFSxONTAPVolume_basic(t *testing.T) {
 	ctx := acctest.Context(t)

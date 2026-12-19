@@ -834,7 +834,7 @@ func expandAggregateConfiguration(tfMap map[string]any) *awstypes.CreateAggregat
 
 	apiObject := &awstypes.CreateAggregateConfiguration{}
 
-	if v, ok := tfMap["aggregates"].([]any); ok && v != nil {
+	if v, ok := tfMap["aggregates"].([]any); ok && len(v) > 0 {
 		apiObject.Aggregates = flex.ExpandStringValueList(v)
 	}
 
