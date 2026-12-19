@@ -38,3 +38,11 @@ This data source exports the following attributes in addition to the arguments a
 * `prometheus_endpoint` - Endpoint of the Prometheus workspace.
 * `status` - Status of the Prometheus workspace.
 * `tags` - Tags assigned to the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `aps:DescribeWorkspace`

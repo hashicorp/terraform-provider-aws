@@ -457,3 +457,22 @@ Using `terraform import`, import App Mesh virtual routes using `mesh_name` and `
 ```console
 % terraform import aws_appmesh_route.serviceb simpleapp/serviceB/serviceB-route
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appmesh:DescribeRoute`
+- `appmesh:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appmesh:CreateRoute`
+- `appmesh:DeleteRoute`
+- `appmesh:DescribeRoute`
+- `appmesh:ListTagsForResource`
+- `appmesh:TagResource`
+- `appmesh:UntagResource`
+- `appmesh:UpdateRoute`

@@ -71,3 +71,19 @@ Using `terraform import`, import AppSync Source API Association using the `assoc
 ```console
 % terraform import aws_appsync_source_api_association.example gzos6bteufdunffzzifiowisoe,243685a0-9347-4a1a-89c1-9b57dea01e31
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appsync:GetSourceApiAssociation`
+
+### Write (`apply`)
+
+- `appsync:AssociateMergedGraphqlApi`
+- `appsync:AssociateSourceGraphqlApi`
+- `appsync:DisassociateSourceGraphqlApi`
+- `appsync:GetSourceApiAssociation`
+- `appsync:UpdateSourceApiAssociation`

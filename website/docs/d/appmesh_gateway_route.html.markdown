@@ -40,3 +40,12 @@ This data source exports the following attributes in addition to the arguments a
 * `resource_owner` - Resource owner's AWS account ID.
 * `spec` - Gateway route specification. See the [`aws_appmesh_gateway_route`](/docs/providers/aws/r/appmesh_gateway_route.html#spec) resource for details.
 * `tags` - Map of tags.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `appmesh:DescribeGatewayRoute`
+- `appmesh:ListTagsForResource`

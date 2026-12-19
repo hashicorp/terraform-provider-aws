@@ -76,3 +76,21 @@ Using `terraform import`, import App Runner VPC connector using the `arn`. For e
 ```console
 % terraform import aws_apprunner_vpc_connector.example arn:aws:apprunner:us-east-1:1234567890:vpcconnector/example/1/0a03292a89764e5882c41d8f991c82fe
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apprunner:DescribeVpcConnector`
+- `apprunner:ListTagsForResource`
+
+### Write (`apply`)
+
+- `apprunner:CreateVpcConnector`
+- `apprunner:DeleteVpcConnector`
+- `apprunner:DescribeVpcConnector`
+- `apprunner:ListTagsForResource`
+- `apprunner:TagResource`
+- `apprunner:UntagResource`

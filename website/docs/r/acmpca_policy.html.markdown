@@ -111,3 +111,17 @@ Using `terraform import`, import `aws_acmpca_policy` using the `resource_arn` va
 ```console
 % terraform import aws_acmpca_policy.example arn:aws:acm-pca:us-east-1:123456789012:certificate-authority/12345678-1234-1234-1234-123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `acm-pca:GetPolicy`
+
+### Write (`apply`)
+
+- `acm-pca:DeletePolicy`
+- `acm-pca:GetPolicy`
+- `acm-pca:PutPolicy`

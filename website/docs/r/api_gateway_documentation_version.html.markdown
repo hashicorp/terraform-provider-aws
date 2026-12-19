@@ -63,3 +63,18 @@ Using `terraform import`, import API Gateway documentation versions using `REST-
 ```console
 % terraform import aws_api_gateway_documentation_version.example 5i4e1ko720/example-version
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:POST`

@@ -56,3 +56,18 @@ Using `terraform import`, import the prometheus alert manager definition using t
 ```console
 % terraform import aws_prometheus_alert_manager_definition.demo ws-C6DCB907-F2D7-4D96-957B-66691F865D8B
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aps:DescribeAlertManagerDefinition`
+
+### Write (`apply`)
+
+- `aps:CreateAlertManagerDefinition`
+- `aps:DeleteAlertManagerDefinition`
+- `aps:DescribeAlertManagerDefinition`
+- `aps:PutAlertManagerDefinition`

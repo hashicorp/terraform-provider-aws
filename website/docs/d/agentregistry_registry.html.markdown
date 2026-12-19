@@ -120,3 +120,12 @@ One of the following is returned:
 ### `encryption_configuration` Block
 
 * `kms_key_arn` - ARN of the customer-managed AWS KMS key used to encrypt the registry's content.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `agent-registry:GetRegistry`
+- `agent-registry:ListTagsForResource`

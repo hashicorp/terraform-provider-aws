@@ -136,3 +136,17 @@ Using `terraform import`, import `aws_api_gateway_integration_response` using `R
 ```console
 % terraform import aws_api_gateway_integration_response.example 12345abcde/67890fghij/GET/200
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PUT`

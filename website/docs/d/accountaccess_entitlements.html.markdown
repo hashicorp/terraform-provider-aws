@@ -123,3 +123,11 @@ The `entitlements.entitlement.principal_role.principal.identity_center` block co
 
 * `group_id` - IAM Identity Center group ID.
 * `user_id` - IAM Identity Center user ID.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `account-access:ListEntitlements`

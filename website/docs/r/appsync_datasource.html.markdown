@@ -195,3 +195,20 @@ Using `terraform import`, import `aws_appsync_datasource` using the `api_id`, a 
 ```console
 % terraform import aws_appsync_datasource.example abcdef123456-example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appsync:GetDataSource`
+
+### Write (`apply`)
+
+- `appsync:CreateDataSource`
+- `appsync:DeleteDataSource`
+- `appsync:GetDataSource`
+- `appsync:UpdateDataSource`
+- `iam:PassRole`
+- `lambda:PassNetworkConnector`

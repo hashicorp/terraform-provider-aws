@@ -72,3 +72,18 @@ Using `terraform import`, import `aws_appstream_directory_config` using the ID. 
 ```console
 % terraform import aws_appstream_directory_config.example directoryNameExample
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appstream:DescribeDirectoryConfigs`
+
+### Write (`apply`)
+
+- `appstream:CreateDirectoryConfig`
+- `appstream:DeleteDirectoryConfig`
+- `appstream:DescribeDirectoryConfigs`
+- `appstream:UpdateDirectoryConfig`

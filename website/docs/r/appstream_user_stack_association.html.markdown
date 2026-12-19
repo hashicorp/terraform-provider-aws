@@ -64,3 +64,17 @@ Using `terraform import`, import AppStream User Stack Association using the `use
 ```console
 % terraform import aws_appstream_user_stack_association.example userName/auhtenticationType/stackName
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appstream:DescribeUserStackAssociations`
+
+### Write (`apply`)
+
+- `appstream:BatchAssociateUserStack`
+- `appstream:BatchDisassociateUserStack`
+- `appstream:DescribeUserStackAssociations`

@@ -75,3 +75,22 @@ Using `terraform import`, import Amazon AppIntegrations Data Integrations using 
 ```console
 % terraform import aws_appintegrations_data_integration.example 12345678-1234-1234-1234-123456789123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `app-integrations:GetDataIntegration`
+- `app-integrations:ListTagsForResource`
+
+### Write (`apply`)
+
+- `app-integrations:CreateDataIntegration`
+- `app-integrations:DeleteDataIntegration`
+- `app-integrations:GetDataIntegration`
+- `app-integrations:ListTagsForResource`
+- `app-integrations:TagResource`
+- `app-integrations:UntagResource`
+- `app-integrations:UpdateDataIntegration`

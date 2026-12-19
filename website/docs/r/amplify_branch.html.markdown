@@ -202,3 +202,23 @@ Using `terraform import`, import Amplify branch using `app_id` and `branch_name`
 ```console
 % terraform import aws_amplify_branch.master d2ypk4k47z8u6/master
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `amplify:GetBranch`
+- `amplify:ListTagsForResource`
+
+### Write (`apply`)
+
+- `amplify:CreateBranch`
+- `amplify:DeleteBranch`
+- `amplify:GetBranch`
+- `amplify:ListTagsForResource`
+- `amplify:TagResource`
+- `amplify:UntagResource`
+- `amplify:UpdateBranch`
+- `iam:PassRole`

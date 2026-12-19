@@ -52,3 +52,19 @@ Using `terraform import`, import `aws_appsync_domain_name` using the AppSync dom
 ```console
 % terraform import aws_appsync_domain_name.example example.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appsync:GetDomainName`
+
+### Write (`apply`)
+
+- `appsync:CreateDomainName`
+- `appsync:DeleteDomainName`
+- `appsync:GetDomainName`
+- `appsync:TagResource`
+- `appsync:UpdateDomainName`

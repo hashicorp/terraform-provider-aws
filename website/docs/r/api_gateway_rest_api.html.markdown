@@ -322,3 +322,21 @@ Using `terraform import`, import `aws_api_gateway_rest_api` using the REST API I
 ```
 
 ~> **NOTE:** Resource import does not currently support the `body` attribute.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:POST`
+- `apigateway:PUT`
+- `apigateway:UpdateRestApiPolicy`
+- `iam:PassRole`

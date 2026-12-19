@@ -60,3 +60,19 @@ Using `terraform import`, import `aws_appstream_user` using the `user_name` and 
 ```console
 % terraform import aws_appstream_user.example UserName/AuthenticationType
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appstream:DescribeUsers`
+
+### Write (`apply`)
+
+- `appstream:CreateUser`
+- `appstream:DeleteUser`
+- `appstream:DescribeUsers`
+- `appstream:DisableUser`
+- `appstream:EnableUser`

@@ -100,3 +100,22 @@ Using `terraform import`, import `aws_appstream_image_builder` using the `name`.
 ```console
 % terraform import aws_appstream_image_builder.example imageBuilderExample
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appstream:DescribeImageBuilders`
+- `appstream:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appstream:CreateImageBuilder`
+- `appstream:DeleteImageBuilder`
+- `appstream:DescribeImageBuilders`
+- `appstream:ListTagsForResource`
+- `appstream:TagResource`
+- `appstream:UntagResource`
+- `iam:PassRole`

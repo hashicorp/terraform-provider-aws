@@ -82,3 +82,18 @@ import {
   id = "ws-12345678-90ab-cdef-1234-567890abcdef"
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aps:DescribeQueryLoggingConfiguration`
+
+### Write (`apply`)
+
+- `aps:CreateQueryLoggingConfiguration`
+- `aps:DeleteQueryLoggingConfiguration`
+- `aps:DescribeQueryLoggingConfiguration`
+- `aps:UpdateQueryLoggingConfiguration`

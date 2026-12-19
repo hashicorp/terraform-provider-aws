@@ -58,3 +58,18 @@ Using `terraform import`, import `aws_apigatewayv2_route_response` using the API
 ```console
 % terraform import aws_apigatewayv2_route_response.example aabbccddee/1122334/998877
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:POST`

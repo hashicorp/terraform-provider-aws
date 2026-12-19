@@ -449,3 +449,20 @@ Using `terraform import`, import AppFlow Connector Profile using the connector p
 ```console
 % terraform import aws_appflow_connector_profile.example example-profile
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appflow:DescribeConnectorProfiles`
+
+### Write (`apply`)
+
+- `appflow:CreateConnectorProfile`
+- `appflow:DeleteConnectorProfile`
+- `appflow:DescribeConnector`
+- `appflow:DescribeConnectorProfiles`
+- `appflow:UpdateConnectorProfile`
+- `iam:PassRole`

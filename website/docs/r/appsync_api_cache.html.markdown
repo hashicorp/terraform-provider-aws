@@ -60,3 +60,18 @@ Using `terraform import`, import `aws_appsync_api_cache` using the AppSync API I
 ```console
 % terraform import aws_appsync_api_cache.example xxxxx
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appsync:GetApiCache`
+
+### Write (`apply`)
+
+- `appsync:CreateApiCache`
+- `appsync:DeleteApiCache`
+- `appsync:GetApiCache`
+- `appsync:UpdateApiCache`

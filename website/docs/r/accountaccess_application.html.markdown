@@ -125,3 +125,21 @@ Using `terraform import`, import Account Access Applications using the Applicati
 ```console
 % terraform import aws_accountaccess_application.example arn:aws:account-access:us-east-1:123456789012:application/aam-0123456789abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `account-access:GetApplication`
+- `account-access:ListTagsForResource`
+
+### Write (`apply`)
+
+- `account-access:CreateApplication`
+- `account-access:DeleteApplication`
+- `account-access:GetApplication`
+- `account-access:ListTagsForResource`
+- `account-access:TagResource`
+- `account-access:UntagResource`

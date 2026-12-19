@@ -41,3 +41,11 @@ This data source exports the following attributes in addition to the arguments a
 `event_filter` has the following attributes:
 
 * `source` - Source of the events.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `app-integrations:GetEventIntegration`

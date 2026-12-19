@@ -323,3 +323,25 @@ Using `terraform import`, import AppSync GraphQL API using the GraphQL API ID. F
 ```console
 % terraform import aws_appsync_graphql_api.example 0123456789
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appsync:GetGraphqlApi`
+- `appsync:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appsync:CreateGraphqlApi`
+- `appsync:DeleteGraphqlApi`
+- `appsync:GetGraphqlApi`
+- `appsync:GetSchemaCreationStatus`
+- `appsync:ListTagsForResource`
+- `appsync:StartSchemaCreation`
+- `appsync:TagResource`
+- `appsync:UntagResource`
+- `appsync:UpdateGraphqlApi`
+- `iam:PassRole`

@@ -151,3 +151,17 @@ Using `terraform import`, import AppConfig Hosted Configuration Versions using t
 ```console
 % terraform import aws_appconfig_hosted_configuration_version.example 71abcde/11xxxxx/2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appconfig:GetHostedConfigurationVersion`
+
+### Write (`apply`)
+
+- `appconfig:CreateHostedConfigurationVersion`
+- `appconfig:DeleteHostedConfigurationVersion`
+- `appconfig:GetHostedConfigurationVersion`

@@ -104,3 +104,18 @@ Using `terraform import`, import API Gateway V2 Routing Rule using the `routing_
 ```console
 % terraform import aws_apigatewayv2_routing_rule.example arn:aws:apigateway:us-east-1:123456789012:/domainnames/example.com/routingrules/rule1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GetRoutingRule`
+
+### Write (`apply`)
+
+- `apigateway:CreateRoutingRule`
+- `apigateway:DeleteRoutingRule`
+- `apigateway:GetRoutingRule`
+- `apigateway:UpdateRoutingRule`

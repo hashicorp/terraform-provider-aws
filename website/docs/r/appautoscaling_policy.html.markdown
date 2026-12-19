@@ -474,3 +474,17 @@ Using `terraform import`, import Application Auto Scaling Policy using the `serv
 ```console
 % terraform import aws_appautoscaling_policy.test-policy service-namespace/resource-id/scalable-dimension/policy-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `application-autoscaling:DescribeScalingPolicies`
+
+### Write (`apply`)
+
+- `application-autoscaling:DeleteScalingPolicy`
+- `application-autoscaling:DescribeScalingPolicies`
+- `application-autoscaling:PutScalingPolicy`

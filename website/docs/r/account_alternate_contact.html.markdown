@@ -82,3 +82,17 @@ Import the Alternate Contact for another account using the `account_id` and `alt
 ```console
 % terraform import aws_account_alternate_contact.operations 1234567890/OPERATIONS
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `account:GetAlternateContact`
+
+### Write (`apply`)
+
+- `account:DeleteAlternateContact`
+- `account:GetAlternateContact`
+- `account:PutAlternateContact`

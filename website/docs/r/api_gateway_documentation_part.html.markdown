@@ -71,3 +71,18 @@ Using `terraform import`, import API Gateway documentation_parts using `REST-API
 ```console
 % terraform import aws_api_gateway_documentation_part.example 5i4e1ko720/3oyy3t
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:POST`

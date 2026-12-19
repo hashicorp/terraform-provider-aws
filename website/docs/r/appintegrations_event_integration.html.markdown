@@ -67,3 +67,22 @@ Using `terraform import`, import Amazon AppIntegrations Event Integrations using
 ```console
 % terraform import aws_appintegrations_event_integration.example example-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `app-integrations:GetEventIntegration`
+- `app-integrations:ListTagsForResource`
+
+### Write (`apply`)
+
+- `app-integrations:CreateEventIntegration`
+- `app-integrations:DeleteEventIntegration`
+- `app-integrations:GetEventIntegration`
+- `app-integrations:ListTagsForResource`
+- `app-integrations:TagResource`
+- `app-integrations:UntagResource`
+- `app-integrations:UpdateEventIntegration`

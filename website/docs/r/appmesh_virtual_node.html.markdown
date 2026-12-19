@@ -548,3 +548,23 @@ Using `terraform import`, import App Mesh virtual nodes using `mesh_name` togeth
 ```console
 % terraform import aws_appmesh_virtual_node.serviceb1 simpleapp/serviceBv1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appmesh:DescribeVirtualNode`
+- `appmesh:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appmesh:CreateVirtualNode`
+- `appmesh:DeleteVirtualNode`
+- `appmesh:DescribeVirtualNode`
+- `appmesh:ListTagsForResource`
+- `appmesh:TagResource`
+- `appmesh:UntagResource`
+- `appmesh:UpdateVirtualNode`
+- `iam:PassRole`

@@ -38,3 +38,11 @@ This data source exports the following attributes in addition to the arguments a
 * `postal_code` - The postal code of the primary contact address.
 * `state_or_region` - The state or region of the primary contact address.
 * `website_url` - The URL of the website associated with the primary contact information.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `account:GetContactInformation`

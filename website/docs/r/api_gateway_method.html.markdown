@@ -138,3 +138,19 @@ Using `terraform import`, import `aws_api_gateway_method` using `REST-API-ID/RES
 ```console
 % terraform import aws_api_gateway_method.example 12345abcde/67890fghij/GET
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:PUT`
+- `iam:PassRole`

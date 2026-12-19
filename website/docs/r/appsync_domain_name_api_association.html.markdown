@@ -49,3 +49,17 @@ Using `terraform import`, import `aws_appsync_domain_name_api_association` using
 ```console
 % terraform import aws_appsync_domain_name_api_association.example example.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appsync:GetApiAssociation`
+
+### Write (`apply`)
+
+- `appsync:AssociateApi`
+- `appsync:DisassociateApi`
+- `appsync:GetApiAssociation`
