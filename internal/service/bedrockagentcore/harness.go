@@ -1089,7 +1089,9 @@ func (r *harnessResource) Update(ctx context.Context, request resource.UpdateReq
 		}
 	} else {
 		// Copy computed attributes during tag-only updates
+		plan.EnvironmentActual = state.EnvironmentActual
 		plan.EnvironmentVariables = state.EnvironmentVariables
+		plan.MemoryActual = state.MemoryActual
 	}
 
 	smerr.AddEnrich(ctx, &response.Diagnostics, response.State.Set(ctx, &plan))
