@@ -1,0 +1,8 @@
+kind: bug
+time: 2026-12-15T16:52:15.000000+01:00
+custom:
+  Body: Preserve the parent Web ACL's `data_protection_config`, `monetization_config`, and `on_source_ddos_protection_config`
+  Impact: |-
+    resource/aws_wafv2_web_acl_rule
+    resource/aws_wafv2_web_acl_rule_group_association
+  PullRequest: "49390"
