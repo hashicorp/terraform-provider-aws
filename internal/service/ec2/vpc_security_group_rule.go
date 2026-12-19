@@ -640,6 +640,10 @@ func findSecurityGroupRuleMatch(p awstypes.IpPermission, securityGroupRules []aw
 			continue
 		}
 
+		if ruleType == securityGroupRuleTypeEgress && !aws.ToBool(r.IsEgress) {
+			continue
+		}
+
 		if p.ToPort != nil && r.ToPort != nil && aws.ToInt32(p.ToPort) != aws.ToInt32(r.ToPort) {
 			continue
 		}

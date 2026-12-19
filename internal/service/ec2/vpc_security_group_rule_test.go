@@ -20,6 +20,85 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
+func TestFindSecurityGroupRuleMatch(t *testing.T) {
+	t.Parallel()
+
+	permission := awstypes.IpPermission{
+		IpProtocol: aws.String("tcp"),
+		FromPort:   aws.Int32(443),
+		ToPort:     aws.Int32(443),
+		IpRanges: []awstypes.IpRange{
+			{
+				CidrIp: aws.String("10.0.0.0/8"),
+			},
+		},
+	}
+	ingressRule := awstypes.SecurityGroupRule{
+		SecurityGroupRuleId: aws.String("sgr-ingress"),
+		IsEgress:            aws.Bool(false),
+		IpProtocol:          aws.String("tcp"),
+		FromPort:            aws.Int32(443),
+		ToPort:              aws.Int32(443),
+		CidrIpv4:            aws.String("10.0.0.0/8"),
+	}
+	egressRule := awstypes.SecurityGroupRule{
+		SecurityGroupRuleId: aws.String("sgr-egress"),
+		IsEgress:            aws.Bool(true),
+		IpProtocol:          aws.String("tcp"),
+		FromPort:            aws.Int32(443),
+		ToPort:              aws.Int32(443),
+		CidrIpv4:            aws.String("10.0.0.0/8"),
+	}
+
+	// An ingress rule and an egress rule can have the same protocol, ports and CIDR.
+	// EC2 returns them in no particular order.
+	cases := map[string]struct {
+		rules    []awstypes.SecurityGroupRule
+		egress   bool
+		expected string
+	}{
+		"ingress, ingress rule first": {
+			rules:    []awstypes.SecurityGroupRule{ingressRule, egressRule},
+			egress:   false,
+			expected: "sgr-ingress",
+		},
+		"ingress, egress rule first": {
+			rules:    []awstypes.SecurityGroupRule{egressRule, ingressRule},
+			egress:   false,
+			expected: "sgr-ingress",
+		},
+		"egress, ingress rule first": {
+			rules:    []awstypes.SecurityGroupRule{ingressRule, egressRule},
+			egress:   true,
+			expected: "sgr-egress",
+		},
+		"egress, egress rule first": {
+			rules:    []awstypes.SecurityGroupRule{egressRule, ingressRule},
+			egress:   true,
+			expected: "sgr-egress",
+		},
+		"egress, no egress rule": {
+			rules:    []awstypes.SecurityGroupRule{ingressRule},
+			egress:   true,
+			expected: "",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			got := tfec2.FindSecurityGroupRuleMatch(permission, tc.rules, "ingress")
+			if tc.egress {
+				got = tfec2.FindSecurityGroupRuleMatch(permission, tc.rules, "egress")
+			}
+			if got != tc.expected {
+				t.Errorf("got %q, expected %q", got, tc.expected)
+			}
+		})
+	}
+}
+
 func TestSecurityGroupRuleCreateID(t *testing.T) {
 	t.Parallel()
 
