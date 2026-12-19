@@ -49,3 +49,17 @@ Using `terraform import`, import CodeCommit approval rule template associations 
 ```console
 % terraform import aws_codecommit_approval_rule_template_association.example approver-rule-for-example,MyExampleRepo
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codecommit:ListRepositoriesForApprovalRuleTemplate`
+
+### Write (`apply`)
+
+- `codecommit:AssociateApprovalRuleTemplateWithRepository`
+- `codecommit:DisassociateApprovalRuleTemplateFromRepository`
+- `codecommit:ListRepositoriesForApprovalRuleTemplate`

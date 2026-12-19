@@ -56,3 +56,13 @@ This data source exports the following attributes in addition to the arguments a
 * `status` - State of the instance.
 * `service_role` - Service role of the instance.
 * `tags` - A map of tags to assigned to the instance.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `connect:DescribeInstance`
+- `connect:DescribeInstanceAttribute`
+- `connect:ListInstances`

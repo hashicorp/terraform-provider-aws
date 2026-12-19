@@ -102,3 +102,19 @@ Using `terraform import`, import `aws_continuum_collector` using the `collector_
 ```console
 % terraform import aws_continuum_collector.example abcdef1234567890
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `continuum:GetCollector`
+
+### Write (`apply`)
+
+- `continuum:CreateCollector`
+- `continuum:DeleteCollector`
+- `continuum:GetCollector`
+- `continuum:UpdateCollector`
+- `iam:PassRole`

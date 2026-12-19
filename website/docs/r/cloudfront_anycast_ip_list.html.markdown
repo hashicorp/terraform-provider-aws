@@ -64,3 +64,21 @@ Using `terraform import`, import CloudFront Anycast IP List using the `id`. For 
 ```console
 % terraform import aws_cloudfront_anycast_ip_list.example abcd-1234 
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetAnycastIpList`
+- `cloudfront:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudfront:CreateAnycastIpList`
+- `cloudfront:DeleteAnycastIpList`
+- `cloudfront:GetAnycastIpList`
+- `cloudfront:ListTagsForResource`
+- `cloudfront:TagResource`
+- `cloudfront:UntagResource`

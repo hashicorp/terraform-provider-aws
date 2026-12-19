@@ -72,3 +72,12 @@ A `user_config` block contains the following arguments:
 
 * `contact_flow_id` - Identifier of the contact flow.
 * `user_id` - Identifier for the user.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `connect:DescribeQuickConnect`
+- `connect:ListQuickConnects`

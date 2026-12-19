@@ -362,3 +362,27 @@ Using `terraform import`, import Cognito User Pools using the `id`. For example:
 ```console
 % terraform import aws_cognito_user_pool.pool us-west-2_abc123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cognito-idp:DescribeUserPool`
+- `cognito-idp:GetUserPoolMfaConfig`
+- `cognito-idp:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cognito-idp:AddCustomAttributes`
+- `cognito-idp:CreateUserPool`
+- `cognito-idp:DeleteUserPool`
+- `cognito-idp:DescribeUserPool`
+- `cognito-idp:GetUserPoolMfaConfig`
+- `cognito-idp:ListTagsForResource`
+- `cognito-idp:SetUserPoolMfaConfig`
+- `cognito-idp:TagResource`
+- `cognito-idp:UntagResource`
+- `cognito-idp:UpdateUserPool`
+- `iam:PassRole`

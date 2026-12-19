@@ -259,3 +259,29 @@ Using `terraform import`, import a CloudWatch Omni Alert using the `space_id` an
 ```console
 % terraform import aws_cloudwatchomni_alert.example 12345678-1234-1234-1234-123456789012,0123456789abcdef0123456789abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:GetAlert`
+- `cloudwatch:GetSpace`
+- `cloudwatch:ListSpaces`
+- `cloudwatch:ListTagsForResource`
+- `oam:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudwatch:DeleteAlert`
+- `cloudwatch:GetAlert`
+- `cloudwatch:GetSpace`
+- `cloudwatch:ListSpaces`
+- `cloudwatch:ListTagsForResource`
+- `cloudwatch:TagResource`
+- `cloudwatch:UntagResource`
+- `cloudwatch:UpdateAlert`
+- `oam:ListTagsForResource`
+- `oam:TagResource`
+- `oam:UntagResource`

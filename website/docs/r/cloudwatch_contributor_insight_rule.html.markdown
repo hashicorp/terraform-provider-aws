@@ -82,3 +82,27 @@ Using `terraform import`, import Contributor Insight Rules using `rule_name`. Fo
 ```console
 % terraform import aws_cloudwatch_contributor_insight_rule.example example-rule
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:DescribeInsightRules`
+- `cloudwatch:ListTagsForResource`
+- `oam:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudwatch:DeleteInsightRules`
+- `cloudwatch:DescribeInsightRules`
+- `cloudwatch:DisableInsightRules`
+- `cloudwatch:EnableInsightRules`
+- `cloudwatch:ListTagsForResource`
+- `cloudwatch:PutInsightRule`
+- `cloudwatch:TagResource`
+- `cloudwatch:UntagResource`
+- `oam:ListTagsForResource`
+- `oam:TagResource`
+- `oam:UntagResource`

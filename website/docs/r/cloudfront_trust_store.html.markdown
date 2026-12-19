@@ -101,3 +101,22 @@ Using `terraform import`, import CloudFront Trust Store using the trust store ID
 ```console
 % terraform import aws_cloudfront_trust_store.example ts_12abcXYZhA4Q6RS6tuvW5Xy0ZZZ
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetTrustStore`
+- `cloudfront:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudfront:CreateTrustStore`
+- `cloudfront:DeleteTrustStore`
+- `cloudfront:GetTrustStore`
+- `cloudfront:ListTagsForResource`
+- `cloudfront:TagResource`
+- `cloudfront:UntagResource`
+- `cloudfront:UpdateTrustStore`

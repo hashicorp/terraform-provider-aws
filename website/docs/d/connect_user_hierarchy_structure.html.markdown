@@ -44,3 +44,11 @@ Each level block supports the following attributes:
 * `arn` -  ARN of the hierarchy level.
 * `id` -  The identifier of the hierarchy level.
 * `name` - Name of the user hierarchy level. Must not be more than 50 characters.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `connect:DescribeUserHierarchyStructure`

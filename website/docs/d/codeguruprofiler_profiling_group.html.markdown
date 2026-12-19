@@ -38,3 +38,11 @@ This data source exports the following attributes in addition to the arguments a
 * `profiling_status` - The status of the Profiling Group.
 * `tags` - Mapping of Key-Value tags for the resource.
 * `updated_at` -  Timestamp when Profiling Group was updated.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `codeguru-profiler:DescribeProfilingGroup`

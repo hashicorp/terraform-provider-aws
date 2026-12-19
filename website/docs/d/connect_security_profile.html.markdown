@@ -51,3 +51,13 @@ This data source exports the following attributes in addition to the arguments a
 * `organization_resource_id` - The organization resource identifier for the security profile.
 * `permissions` - List of permissions assigned to the security profile.
 * `tags` - Map of tags to assign to the Security Profile.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `connect:DescribeSecurityProfile`
+- `connect:ListSecurityProfilePermissions`
+- `connect:ListSecurityProfiles`

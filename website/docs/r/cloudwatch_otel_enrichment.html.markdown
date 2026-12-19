@@ -127,3 +127,18 @@ Using `terraform import`, import CloudWatch OTel Enrichment using the region. Fo
 ```console
 % terraform import aws_cloudwatch_otel_enrichment.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:GetOTelEnrichment`
+
+### Write (`apply`)
+
+- `cloudwatch:GetOTelEnrichment`
+- `cloudwatch:StartOTelEnrichment`
+- `cloudwatch:StopOTelEnrichment`
+- `cloudwatch:UpdateOTelEnrichment`

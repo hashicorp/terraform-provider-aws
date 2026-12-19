@@ -31,3 +31,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `client_ids` - List of Cognito user pool client IDs.
 * `client_names` - List of Cognito user pool client names.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `cognito-idp:ListUserPoolClients`

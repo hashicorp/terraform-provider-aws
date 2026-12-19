@@ -51,3 +51,12 @@ This data source exports the following attributes in addition to the arguments a
 * `tags` - Map of tags to assign to the Contact Flow Module.
 * `state` - Type of Contact Flow Module Module. Values are either `ACTIVE` or `ARCHIVED`.
 * `status` - Status of the Contact Flow Module Module. Values are either `PUBLISHED` or `SAVED`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `connect:DescribeContactFlowModule`
+- `connect:ListContactFlowModules`

@@ -112,3 +112,18 @@ Using `terraform import`, import Dashboards using `dashboard_name`. For example:
 ```console
 % terraform import aws_cloudwatch_dashboard.example example-dashboard
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:GetDashboard`
+
+### Write (`apply`)
+
+- `cloudwatch:DeleteDashboards`
+- `cloudwatch:GetDashboard`
+- `cloudwatch:PutDashboard`
+- `cloudwatch:TagResource`

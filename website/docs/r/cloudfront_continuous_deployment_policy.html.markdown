@@ -152,3 +152,18 @@ Using `terraform import`, import CloudFront Continuous Deployment Policy using t
 ```console
 % terraform import aws_cloudfront_continuous_deployment_policy.example abcd-1234 
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetContinuousDeploymentPolicy`
+
+### Write (`apply`)
+
+- `cloudfront:CreateContinuousDeploymentPolicy`
+- `cloudfront:DeleteContinuousDeploymentPolicy`
+- `cloudfront:GetContinuousDeploymentPolicy`
+- `cloudfront:UpdateContinuousDeploymentPolicy`

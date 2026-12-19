@@ -64,3 +64,12 @@ A level block supports the following attributes:
 * `arn` -  ARN of the hierarchy group.
 * `id` -  The identifier of the hierarchy group.
 * `name` - Name of the hierarchy group.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `connect:DescribeUserHierarchyGroup`
+- `connect:ListUserHierarchyGroups`

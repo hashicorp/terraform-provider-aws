@@ -114,3 +114,28 @@ Using `terraform import`, import Amazon Connect Queues using the `instance_id` a
 ```console
 % terraform import aws_connect_queue.example f1288a1f-6193-445a-b47e-af739b2:c1d4e5f6-1b3c-1b3c-1b3c-c1d4e5f6c1d4e5
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `connect:DescribeQueue`
+- `connect:ListQueueQuickConnects`
+
+### Write (`apply`)
+
+- `connect:AssociateQueueQuickConnects`
+- `connect:CreateQueue`
+- `connect:DeleteQueue`
+- `connect:DescribeQueue`
+- `connect:DisassociateQueueQuickConnects`
+- `connect:ListQueueQuickConnects`
+- `connect:TagResource`
+- `connect:UntagResource`
+- `connect:UpdateQueueHoursOfOperation`
+- `connect:UpdateQueueMaxContacts`
+- `connect:UpdateQueueName`
+- `connect:UpdateQueueOutboundCallerConfig`
+- `connect:UpdateQueueStatus`

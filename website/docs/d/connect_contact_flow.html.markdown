@@ -50,3 +50,12 @@ This data source exports the following attributes in addition to the arguments a
 * `description` - Description of the Contact Flow.
 * `tags` - Tags to assign to the Contact Flow.
 * `type` - Type of Contact Flow.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `connect:DescribeContactFlow`
+- `connect:ListContactFlows`

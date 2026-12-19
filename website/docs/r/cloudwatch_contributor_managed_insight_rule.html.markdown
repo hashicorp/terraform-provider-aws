@@ -85,3 +85,27 @@ Using `terraform import`, import Contributor Managed Insight Rules using `resour
 ```console
 % terraform import aws_cloudwatch_contributor_managed_insight_rule.example arn:aws:ec2:us-east-1:123456789012:vpc-endpoint-service/vpce-svc-0123456789abcdef0,VpcEndpointService-BytesByEndpointId-v1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:ListManagedInsightRules`
+- `cloudwatch:ListTagsForResource`
+- `oam:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudwatch:DeleteInsightRules`
+- `cloudwatch:DisableInsightRules`
+- `cloudwatch:EnableInsightRules`
+- `cloudwatch:ListManagedInsightRules`
+- `cloudwatch:ListTagsForResource`
+- `cloudwatch:PutManagedInsightRules`
+- `cloudwatch:TagResource`
+- `cloudwatch:UntagResource`
+- `oam:ListTagsForResource`
+- `oam:TagResource`
+- `oam:UntagResource`

@@ -91,3 +91,18 @@ Using `terraform import`, import CloudFront Origin Request Policies using the `i
 ```console
 % terraform import aws_cloudfront_origin_request_policy.policy ccca32ef-dce3-4df3-80df-1bd3000bc4d3
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetOriginRequestPolicy`
+
+### Write (`apply`)
+
+- `cloudfront:CreateOriginRequestPolicy`
+- `cloudfront:DeleteOriginRequestPolicy`
+- `cloudfront:GetOriginRequestPolicy`
+- `cloudfront:UpdateOriginRequestPolicy`

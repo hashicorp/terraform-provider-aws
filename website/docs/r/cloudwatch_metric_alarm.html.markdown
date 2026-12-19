@@ -413,3 +413,25 @@ Using `terraform import`, import CloudWatch Metric Alarm using the `alarm_name`.
 ```console
 % terraform import aws_cloudwatch_metric_alarm.example alarm-12345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:DescribeAlarms`
+- `cloudwatch:ListTagsForResource`
+- `oam:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudwatch:DeleteAlarms`
+- `cloudwatch:DescribeAlarms`
+- `cloudwatch:ListTagsForResource`
+- `cloudwatch:PutMetricAlarm`
+- `cloudwatch:TagResource`
+- `cloudwatch:UntagResource`
+- `oam:ListTagsForResource`
+- `oam:TagResource`
+- `oam:UntagResource`

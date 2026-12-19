@@ -98,3 +98,30 @@ Using `terraform import`, import a CloudWatch Omni Dashboard using the `space_id
 ```console
 % terraform import aws_cloudwatchomni_dashboard.example 12345678-1234-1234-1234-123456789012,87654321-4321-4321-4321-210987654321
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:GetOmniDashboard`
+- `cloudwatch:GetSpace`
+- `cloudwatch:ListSpaces`
+- `cloudwatch:ListTagsForResource`
+- `oam:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudwatch:CreateOmniDashboard`
+- `cloudwatch:DeleteOmniDashboard`
+- `cloudwatch:GetOmniDashboard`
+- `cloudwatch:GetSpace`
+- `cloudwatch:ListSpaces`
+- `cloudwatch:ListTagsForResource`
+- `cloudwatch:TagResource`
+- `cloudwatch:UntagResource`
+- `cloudwatch:UpdateOmniDashboard`
+- `oam:ListTagsForResource`
+- `oam:TagResource`
+- `oam:UntagResource`

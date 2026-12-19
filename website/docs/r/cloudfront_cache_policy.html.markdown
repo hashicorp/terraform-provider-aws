@@ -104,3 +104,18 @@ Using `terraform import`, import CloudFront cache policies using the `id` of the
 ```console
 % terraform import aws_cloudfront_cache_policy.policy 658327ea-f89d-4fab-a63d-7e88639e58f6
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetCachePolicy`
+
+### Write (`apply`)
+
+- `cloudfront:CreateCachePolicy`
+- `cloudfront:DeleteCachePolicy`
+- `cloudfront:GetCachePolicy`
+- `cloudfront:UpdateCachePolicy`

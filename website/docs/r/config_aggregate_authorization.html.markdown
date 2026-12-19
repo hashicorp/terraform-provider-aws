@@ -51,3 +51,21 @@ Using `terraform import`, import Config aggregate authorizations using `account_
 ```console
 % terraform import aws_config_aggregate_authorization.example 123456789012:us-east-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `config:DescribeAggregationAuthorizations`
+- `config:ListTagsForResource`
+
+### Write (`apply`)
+
+- `config:DeleteAggregationAuthorization`
+- `config:DescribeAggregationAuthorizations`
+- `config:ListTagsForResource`
+- `config:PutAggregationAuthorization`
+- `config:TagResource`
+- `config:UntagResource`

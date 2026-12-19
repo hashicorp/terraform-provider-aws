@@ -90,3 +90,21 @@ Using `terraform import`, import Amazon Connect Quick Connects using the `instan
 ```console
 % terraform import aws_connect_quick_connect.example f1288a1f-6193-445a-b47e-af739b2:c1d4e5f6-1b3c-1b3c-1b3c-c1d4e5f6c1d4e5
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `connect:DescribeQuickConnect`
+
+### Write (`apply`)
+
+- `connect:CreateQuickConnect`
+- `connect:DeleteQuickConnect`
+- `connect:DescribeQuickConnect`
+- `connect:TagResource`
+- `connect:UntagResource`
+- `connect:UpdateQuickConnectConfig`
+- `connect:UpdateQuickConnectName`

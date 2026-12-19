@@ -87,3 +87,18 @@ Using `terraform import`, import CloudFront KeyValueStore Key using the `key_val
 ```console
 % terraform import aws_cloudfrontkeyvaluestore_key.example arn:aws:cloudfront::111111111111:key-value-store/8562g61f-caba-2845-9d99-b97diwae5d3c,someKey
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront-keyvaluestore:GetKey`
+
+### Write (`apply`)
+
+- `cloudfront-keyvaluestore:DeleteKey`
+- `cloudfront-keyvaluestore:DescribeKeyValueStore`
+- `cloudfront-keyvaluestore:GetKey`
+- `cloudfront-keyvaluestore:PutKey`

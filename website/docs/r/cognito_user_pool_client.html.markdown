@@ -223,3 +223,19 @@ Using `terraform import`, import Cognito User Pool Clients using the `id` of the
 ```console
 % terraform import aws_cognito_user_pool_client.client us-west-2_abc123/3ho4ek12345678909nh3fmhpko
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cognito-idp:DescribeUserPoolClient`
+
+### Write (`apply`)
+
+- `cognito-idp:CreateUserPoolClient`
+- `cognito-idp:DeleteUserPoolClient`
+- `cognito-idp:DescribeUserPoolClient`
+- `cognito-idp:UpdateUserPoolClient`
+- `iam:PassRole`

@@ -76,3 +76,16 @@ Using `terraform import`, import Cognito Identity Pool Roles Attachment using th
 ```console
 % terraform import aws_cognito_identity_pool_provider_principal_tag.example us-west-2_abc123:CorpAD
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cognito-identity:GetPrincipalTagAttributeMap`
+
+### Write (`apply`)
+
+- `cognito-identity:GetPrincipalTagAttributeMap`
+- `cognito-identity:SetPrincipalTagAttributeMap`

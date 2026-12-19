@@ -41,3 +41,11 @@ The `lex_bot` configuration block supports the following:
 ## Attribute Reference
 
 This data source exports no additional attributes.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `connect:ListBots`

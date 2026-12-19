@@ -129,3 +129,17 @@ Using `terraform import`, import Delivery Channels using the `name`. For example
 ```console
 % terraform import aws_config_delivery_channel.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `config:DescribeDeliveryChannels`
+
+### Write (`apply`)
+
+- `config:DeleteDeliveryChannel`
+- `config:DescribeDeliveryChannels`
+- `config:PutDeliveryChannel`

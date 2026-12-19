@@ -41,3 +41,11 @@ This data source exports the following attributes in addition to the arguments a
 * `iam_arns` - Set of ARNs of the matched origin access identities.
 * `ids` - Set of IDs of the matched origin access identities.
 * `s3_canonical_user_ids` - Set of S3 canonical user IDs of the matched origin access identities.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `cloudfront:ListCloudFrontOriginAccessIdentities`

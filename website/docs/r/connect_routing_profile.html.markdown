@@ -119,3 +119,26 @@ Using `terraform import`, import Amazon Connect Routing Profiles using the `inst
 ```console
 % terraform import aws_connect_routing_profile.example f1288a1f-6193-445a-b47e-af739b2:c1d4e5f6-1b3c-1b3c-1b3c-c1d4e5f6c1d4e5
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `connect:DescribeRoutingProfile`
+- `connect:ListRoutingProfileQueues`
+
+### Write (`apply`)
+
+- `connect:AssociateRoutingProfileQueues`
+- `connect:CreateRoutingProfile`
+- `connect:DeleteRoutingProfile`
+- `connect:DescribeRoutingProfile`
+- `connect:DisassociateRoutingProfileQueues`
+- `connect:ListRoutingProfileQueues`
+- `connect:TagResource`
+- `connect:UntagResource`
+- `connect:UpdateRoutingProfileConcurrency`
+- `connect:UpdateRoutingProfileDefaultOutboundQueue`
+- `connect:UpdateRoutingProfileName`

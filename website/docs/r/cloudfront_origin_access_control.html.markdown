@@ -73,3 +73,18 @@ Using `terraform import`, import CloudFront Origin Access Control using the `id`
 ```console
 % terraform import aws_cloudfront_origin_access_control.example E327GJI25M56DG
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetOriginAccessControl`
+
+### Write (`apply`)
+
+- `cloudfront:CreateOriginAccessControl`
+- `cloudfront:DeleteOriginAccessControl`
+- `cloudfront:GetOriginAccessControl`
+- `cloudfront:UpdateOriginAccessControl`

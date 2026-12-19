@@ -128,3 +128,11 @@ This data source exports the following attributes in addition to the arguments a
 ### advanced security additional flows
 
 * `custom_auth_mode` - Mode of threat protection operation in custom authentication.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `cognito-idp:DescribeUserPool`

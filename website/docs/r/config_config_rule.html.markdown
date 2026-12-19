@@ -238,3 +238,21 @@ Using `terraform import`, import Config Rules using the `name`. For example:
 ```console
 % terraform import aws_config_config_rule.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `config:DescribeConfigRules`
+- `config:ListTagsForResource`
+
+### Write (`apply`)
+
+- `config:DeleteConfigRule`
+- `config:DescribeConfigRules`
+- `config:ListTagsForResource`
+- `config:PutConfigRule`
+- `config:TagResource`
+- `config:UntagResource`

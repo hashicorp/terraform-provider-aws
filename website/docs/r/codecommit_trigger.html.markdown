@@ -48,3 +48,16 @@ This resource supports the following arguments:
 This resource exports the following attributes in addition to the arguments above:
 
 * `configuration_id` - System-generated unique identifier.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codecommit:GetRepositoryTriggers`
+
+### Write (`apply`)
+
+- `codecommit:GetRepositoryTriggers`
+- `codecommit:PutRepositoryTriggers`

@@ -135,3 +135,19 @@ Using `terraform import`, import CodeBuild Fleet using the `name`. For example:
 ```console
 % terraform import aws_codebuild_fleet.name fleet-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codebuild:BatchGetFleets`
+
+### Write (`apply`)
+
+- `codebuild:BatchGetFleets`
+- `codebuild:CreateFleet`
+- `codebuild:DeleteFleet`
+- `codebuild:UpdateFleet`
+- `iam:PassRole`

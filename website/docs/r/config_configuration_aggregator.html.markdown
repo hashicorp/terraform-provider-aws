@@ -141,3 +141,22 @@ Using `terraform import`, import Configuration Aggregators using the `name`. For
 ```console
 % terraform import aws_config_configuration_aggregator.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `config:DescribeConfigurationAggregators`
+- `config:ListTagsForResource`
+
+### Write (`apply`)
+
+- `config:DeleteConfigurationAggregator`
+- `config:DescribeConfigurationAggregators`
+- `config:ListTagsForResource`
+- `config:PutConfigurationAggregator`
+- `config:TagResource`
+- `config:UntagResource`
+- `iam:PassRole`

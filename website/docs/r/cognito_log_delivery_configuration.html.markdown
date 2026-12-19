@@ -244,3 +244,16 @@ Using `terraform import`, import Cognito IDP (Identity Provider) Log Delivery Co
 ```console
 % terraform import aws_cognito_log_delivery_configuration.example us-west-2_example123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cognito-idp:GetLogDeliveryConfiguration`
+
+### Write (`apply`)
+
+- `cognito-idp:GetLogDeliveryConfiguration`
+- `cognito-idp:SetLogDeliveryConfiguration`

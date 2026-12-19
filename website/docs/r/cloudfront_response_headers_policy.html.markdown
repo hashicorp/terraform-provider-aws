@@ -240,3 +240,18 @@ Using `terraform import`, import CloudFront response header policies using the `
 ```console
 % terraform import aws_cloudfront_response_headers_policy.policy 658327ea-f89d-4fab-a63d-7e88639e58f9
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetResponseHeadersPolicy`
+
+### Write (`apply`)
+
+- `cloudfront:CreateResponseHeadersPolicy`
+- `cloudfront:DeleteResponseHeadersPolicy`
+- `cloudfront:GetResponseHeadersPolicy`
+- `cloudfront:UpdateResponseHeadersPolicy`

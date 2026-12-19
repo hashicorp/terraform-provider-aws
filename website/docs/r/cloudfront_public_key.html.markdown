@@ -55,3 +55,18 @@ Using `terraform import`, import CloudFront Public Key using the `id`. For examp
 ```console
 % terraform import aws_cloudfront_public_key.example K3D5EWEUDCCXON
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetPublicKey`
+
+### Write (`apply`)
+
+- `cloudfront:CreatePublicKey`
+- `cloudfront:DeletePublicKey`
+- `cloudfront:GetPublicKey`
+- `cloudfront:UpdatePublicKey`

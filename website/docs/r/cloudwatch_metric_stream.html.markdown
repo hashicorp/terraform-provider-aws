@@ -265,3 +265,26 @@ Using `terraform import`, import Metric Streams using `name`. For example:
 ```console
 % terraform import aws_cloudwatch_metric_stream.example example-stream
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:GetMetricStream`
+- `cloudwatch:ListTagsForResource`
+- `oam:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudwatch:DeleteMetricStream`
+- `cloudwatch:GetMetricStream`
+- `cloudwatch:ListTagsForResource`
+- `cloudwatch:PutMetricStream`
+- `cloudwatch:TagResource`
+- `cloudwatch:UntagResource`
+- `iam:PassRole`
+- `oam:ListTagsForResource`
+- `oam:TagResource`
+- `oam:UntagResource`

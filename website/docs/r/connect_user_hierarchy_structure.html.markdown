@@ -105,3 +105,16 @@ Using `terraform import`, import Amazon Connect User Hierarchy Structures using 
 ```console
 % terraform import aws_connect_user_hierarchy_structure.example f1288a1f-6193-445a-b47e-af739b2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `connect:DescribeUserHierarchyStructure`
+
+### Write (`apply`)
+
+- `connect:DescribeUserHierarchyStructure`
+- `connect:UpdateUserHierarchyStructure`

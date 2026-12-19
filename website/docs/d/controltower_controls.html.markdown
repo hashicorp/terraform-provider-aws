@@ -42,3 +42,12 @@ This data source supports the following arguments:
 This data source exports the following attributes in addition to the arguments above:
 
 * `enabled_controls` - List of all the ARNs for the controls applied to the `target_identifier`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `controltower:ListEnabledControls`
+- `controltower:ListGuardrailsForTarget`
