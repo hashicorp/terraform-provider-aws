@@ -72,3 +72,12 @@ This data source exports the following attributes in addition to the arguments a
 * `id` - Name of the bucket.
 * `website_domain` - Domain of the website endpoint, if the bucket is configured with a website. If not, this will be an empty string. This is used to create Route 53 alias records.
 * `website_endpoint` - Website endpoint, if the bucket is configured with a website. If not, this will be an empty string.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `s3:GetBucketWebsite`
+- `s3:ListBucket`

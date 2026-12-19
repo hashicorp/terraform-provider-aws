@@ -56,3 +56,23 @@ Using `terraform import`, import SageMaker AI Code Images using the `name`. For 
 ```console
 % terraform import aws_sagemaker_image.test_image my-code-repo
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeImage`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateImage`
+- `sagemaker:DeleteImage`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeImage`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateImage`

@@ -98,3 +98,19 @@ Using `terraform state mv`, import Savings Plans using the `id`. For example:
 ```console
 % terraform import aws_savingsplans_savings_plan.example sp-12345678901234567
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `savingsplans:DescribeSavingsPlans`
+
+### Write (`apply`)
+
+- `savingsplans:CreateSavingsPlan`
+- `savingsplans:DeleteQueuedSavingsPlan`
+- `savingsplans:DescribeSavingsPlans`
+- `savingsplans:TagResource`
+- `savingsplans:UntagResource`

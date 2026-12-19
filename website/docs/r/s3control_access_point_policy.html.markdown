@@ -83,3 +83,19 @@ Using `terraform import`, import Access Point policies using the `access_point_a
 ```console
 % terraform import aws_s3control_access_point_policy.example arn:aws:s3:us-west-2:123456789012:accesspoint/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetAccessPointPolicy`
+- `s3:GetAccessPointPolicyStatus`
+
+### Write (`apply`)
+
+- `s3:DeleteAccessPointPolicy`
+- `s3:GetAccessPointPolicy`
+- `s3:GetAccessPointPolicyStatus`
+- `s3:PutAccessPointPolicy`

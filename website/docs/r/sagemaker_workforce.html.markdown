@@ -123,3 +123,19 @@ Using `terraform import`, import SageMaker AI Workforces using the `workforce_na
 ```console
 % terraform import aws_sagemaker_workforce.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeWorkforce`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:CreateWorkforce`
+- `sagemaker:DeleteWorkforce`
+- `sagemaker:DescribeWorkforce`
+- `sagemaker:UpdateWorkforce`

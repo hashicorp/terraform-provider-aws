@@ -49,3 +49,12 @@ See [`standards_control_associations`](#standards_control_associations-attribute
 * `standards_control_title` - Title of the standard.
 * `updated_at` - Last time that a control's enablement status in a specified standard was updated.
 * `updated_reason` - Reason for updating a control's enablement status in a specified standard.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `securityhub:DescribeStandardsControls`
+- `securityhub:ListStandardsControlAssociations`

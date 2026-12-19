@@ -91,3 +91,18 @@ Using `terraform import`, import S3 Tables Table Bucket Replication using the `t
 ```console
 % terraform import aws_s3tables_table_bucket_replication.example 'arn:aws:s3tables:us-west-2:123456789012:bucket/example-bucket'
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3tables:GetTableBucketReplication`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `s3tables:DeleteTableBucketReplication`
+- `s3tables:GetTableBucketReplication`
+- `s3tables:PutTableBucketReplication`

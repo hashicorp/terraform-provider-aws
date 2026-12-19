@@ -63,3 +63,18 @@ Using `terraform import`, import Security Hub invite acceptance using the accoun
 ```console
 % terraform import aws_securityhub_invite_accepter.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:GetMasterAccount`
+
+### Write (`apply`)
+
+- `securityhub:AcceptInvitation`
+- `securityhub:DisassociateFromMasterAccount`
+- `securityhub:GetMasterAccount`
+- `securityhub:ListInvitations`

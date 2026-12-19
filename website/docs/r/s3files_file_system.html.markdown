@@ -96,3 +96,22 @@ Using `terraform import`, import S3 Files File System using `id`. For example:
 ```console
 % terraform import aws_s3files_file_system.example fs-1234567890abcdef0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3files:GetFileSystem`
+- `s3files:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `s3files:CreateFileSystem`
+- `s3files:DeleteFileSystem`
+- `s3files:GetFileSystem`
+- `s3files:ListTagsForResource`
+- `s3files:TagResource`
+- `s3files:UntagResource`

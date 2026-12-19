@@ -272,3 +272,23 @@ Using `terraform import`, import SageMaker AI User Profiles using the `arn`. For
 ```console
 % terraform import aws_sagemaker_user_profile.example arn:aws:sagemaker:us-west-2:123456789012:user-profile/domain-id/profile-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeUserProfile`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateUserProfile`
+- `sagemaker:DeleteTags`
+- `sagemaker:DeleteUserProfile`
+- `sagemaker:DescribeUserProfile`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateUserProfile`

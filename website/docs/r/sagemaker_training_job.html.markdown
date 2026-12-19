@@ -590,3 +590,29 @@ Using `terraform import`, import SageMaker AI Training Job using the `training_j
 ```console
 % terraform import aws_sagemaker_training_job.example my-training-job
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeTrainingJob`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `ec2:DeleteNetworkInterface`
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DetachNetworkInterface`
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateTrainingJob`
+- `sagemaker:DeleteModelPackage`
+- `sagemaker:DeleteTags`
+- `sagemaker:DeleteTrainingJob`
+- `sagemaker:DescribeTrainingJob`
+- `sagemaker:ListModelPackages`
+- `sagemaker:ListTags`
+- `sagemaker:StopTrainingJob`
+- `sagemaker:UpdateTrainingJob`

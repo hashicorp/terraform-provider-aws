@@ -92,3 +92,16 @@ Using `terraform import`, import Security Hub standards controls using `standard
 ```console
 % terraform import aws_securityhub_standards_control.example arn:aws:securityhub:us-east-1:123456789012:control/cis-aws-foundations-benchmark/v/1.2.0/1.10
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:DescribeStandardsControls`
+
+### Write (`apply`)
+
+- `securityhub:DescribeStandardsControls`
+- `securityhub:UpdateStandardsControl`

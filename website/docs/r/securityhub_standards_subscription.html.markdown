@@ -99,3 +99,17 @@ Using `terraform import`, import Security Hub standards subscriptions using `arn
 ```console
 % terraform import aws_securityhub_standards_subscription.example arn:aws:securityhub:eu-west-1:123456789012:subscription/cis-aws-foundations-benchmark/v/1.2.0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:GetEnabledStandards`
+
+### Write (`apply`)
+
+- `securityhub:BatchDisableStandards`
+- `securityhub:BatchEnableStandards`
+- `securityhub:GetEnabledStandards`

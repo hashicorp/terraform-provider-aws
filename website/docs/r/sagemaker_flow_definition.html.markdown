@@ -182,3 +182,22 @@ Using `terraform import`, import SageMaker AI Flow Definitions using the `flow_d
 ```console
 % terraform import aws_sagemaker_flow_definition.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeFlowDefinition`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateFlowDefinition`
+- `sagemaker:DeleteFlowDefinition`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeFlowDefinition`
+- `sagemaker:ListTags`

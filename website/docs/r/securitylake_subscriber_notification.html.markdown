@@ -68,3 +68,19 @@ This resource exports the following attributes in addition to the arguments abov
 
 * `endpoint_id` - (**Deprecated**) The subscriber endpoint to which exception messages are posted.
 * `subscriber_endpoint` - The subscriber endpoint to which exception messages are posted.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securitylake:GetSubscriber`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `securitylake:CreateSubscriberNotification`
+- `securitylake:DeleteSubscriberNotification`
+- `securitylake:GetSubscriber`
+- `securitylake:UpdateSubscriberNotification`

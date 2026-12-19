@@ -53,3 +53,21 @@ Using `terraform import`, import SageMaker AI Model Package Groups using the `na
 ```console
 % terraform import aws_sagemaker_model_package_group.test_model_package_group my-code-repo
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeModelPackageGroup`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:CreateModelPackageGroup`
+- `sagemaker:DeleteModelPackageGroup`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeModelPackageGroup`
+- `sagemaker:ListTags`

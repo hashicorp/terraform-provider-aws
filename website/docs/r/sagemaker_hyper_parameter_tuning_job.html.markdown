@@ -441,3 +441,23 @@ Using `terraform import`, import SageMaker AI Hyper Parameter Tuning Jobs using 
 ```console
 % terraform import aws_sagemaker_hyper_parameter_tuning_job.example example-hyper-parameter-tuning-job
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeHyperParameterTuningJob`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateHyperParameterTuningJob`
+- `sagemaker:DeleteHyperParameterTuningJob`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeHyperParameterTuningJob`
+- `sagemaker:ListTags`
+- `sagemaker:StopHyperParameterTuningJob`

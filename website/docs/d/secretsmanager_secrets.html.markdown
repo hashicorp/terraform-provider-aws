@@ -41,3 +41,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `arns` - Set of ARNs of the matched Secrets Manager secrets.
 * `names` - Set of names of the matched Secrets Manager secrets.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `secretsmanager:ListSecrets`

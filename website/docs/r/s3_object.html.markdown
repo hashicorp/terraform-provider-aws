@@ -292,3 +292,45 @@ Import using S3 URL syntax:
 ```console
 % terraform import aws_s3_object.example s3://some-bucket-name/some/key.txt
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3-object-lambda:GetObject`
+- `s3-object-lambda:GetObjectTagging`
+- `s3:GetObject`
+- `s3:GetObjectLegalHold`
+- `s3:GetObjectRetention`
+- `s3:GetObjectTagging`
+- `s3:GetObjectVersionTagging`
+
+### Write (`apply`)
+
+- `s3-object-lambda:DeleteObject`
+- `s3-object-lambda:DeleteObjectTagging`
+- `s3-object-lambda:GetObject`
+- `s3-object-lambda:GetObjectTagging`
+- `s3-object-lambda:PutObjectAcl`
+- `s3-object-lambda:PutObjectLegalHold`
+- `s3-object-lambda:PutObjectRetention`
+- `s3-object-lambda:PutObjectTagging`
+- `s3:BypassGovernanceRetention`
+- `s3:DeleteObject`
+- `s3:DeleteObjectTagging`
+- `s3:DeleteObjectVersion`
+- `s3:DeleteObjectVersionTagging`
+- `s3:GetObject`
+- `s3:GetObjectLegalHold`
+- `s3:GetObjectRetention`
+- `s3:GetObjectTagging`
+- `s3:GetObjectVersionTagging`
+- `s3:ListBucketVersions`
+- `s3:PutObjectAcl`
+- `s3:PutObjectLegalHold`
+- `s3:PutObjectRetention`
+- `s3:PutObjectTagging`
+- `s3:PutObjectVersionAcl`
+- `s3:PutObjectVersionTagging`

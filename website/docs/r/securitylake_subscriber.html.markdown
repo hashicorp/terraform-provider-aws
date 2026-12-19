@@ -166,3 +166,22 @@ Using `terraform import`, import Security Lake subscriber using the subscriber I
 ```console
 % terraform import aws_securitylake_subscriber.example 9f3bfe79-d543-474d-a93c-f3846805d208
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securitylake:GetSubscriber`
+- `securitylake:ListTagsForResource`
+
+### Write (`apply`)
+
+- `securitylake:CreateSubscriber`
+- `securitylake:DeleteSubscriber`
+- `securitylake:GetSubscriber`
+- `securitylake:ListTagsForResource`
+- `securitylake:TagResource`
+- `securitylake:UntagResource`
+- `securitylake:UpdateSubscriber`

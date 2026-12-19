@@ -761,3 +761,22 @@ Using `terraform import`, import SageMaker AI Algorithms using `algorithm_name`.
 ```console
 % terraform import aws_sagemaker_algorithm.example example-algorithm
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeAlgorithm`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateAlgorithm`
+- `sagemaker:DeleteAlgorithm`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeAlgorithm`
+- `sagemaker:ListTags`

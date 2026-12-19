@@ -136,3 +136,45 @@ This resource exports the following attributes in addition to the arguments abov
 * `source_version_id` - Version of the copied object in the source bucket.
 * `tags_all` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
 * `version_id` - Version ID of the newly created copy.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3-object-lambda:GetObject`
+- `s3-object-lambda:GetObjectTagging`
+- `s3:GetObject`
+- `s3:GetObjectLegalHold`
+- `s3:GetObjectRetention`
+- `s3:GetObjectTagging`
+- `s3:GetObjectVersionTagging`
+
+### Write (`apply`)
+
+- `s3-object-lambda:DeleteObject`
+- `s3-object-lambda:DeleteObjectTagging`
+- `s3-object-lambda:GetObject`
+- `s3-object-lambda:GetObjectTagging`
+- `s3-object-lambda:PutObject`
+- `s3-object-lambda:PutObjectLegalHold`
+- `s3-object-lambda:PutObjectTagging`
+- `s3:BypassGovernanceRetention`
+- `s3:DeleteObject`
+- `s3:DeleteObjectTagging`
+- `s3:DeleteObjectVersion`
+- `s3:DeleteObjectVersionTagging`
+- `s3:GetObject`
+- `s3:GetObjectLegalHold`
+- `s3:GetObjectRetention`
+- `s3:GetObjectTagging`
+- `s3:GetObjectVersion`
+- `s3:GetObjectVersionTagging`
+- `s3:ListBucketVersions`
+- `s3:PutObject`
+- `s3:PutObjectAcl`
+- `s3:PutObjectLegalHold`
+- `s3:PutObjectRetention`
+- `s3:PutObjectTagging`
+- `s3:PutObjectVersionTagging`

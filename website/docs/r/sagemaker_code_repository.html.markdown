@@ -87,3 +87,22 @@ Using `terraform import`, import SageMaker AI Code Repositories using the `name`
 ```console
 % terraform import aws_sagemaker_code_repository.test_code_repository my-code-repo
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeCodeRepository`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:CreateCodeRepository`
+- `sagemaker:DeleteCodeRepository`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeCodeRepository`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateCodeRepository`

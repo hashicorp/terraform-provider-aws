@@ -177,3 +177,23 @@ Using `terraform import`, import monitoring schedules using the `name`. For exam
 ```console
 % terraform import aws_sagemaker_monitoring_schedule.test_monitoring_schedule monitoring-schedule-foo
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeMonitoringSchedule`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateMonitoringSchedule`
+- `sagemaker:DeleteMonitoringSchedule`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeMonitoringSchedule`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateMonitoringSchedule`

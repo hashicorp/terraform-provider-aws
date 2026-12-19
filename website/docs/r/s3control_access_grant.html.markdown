@@ -90,3 +90,24 @@ Using `terraform import`, import S3 Access Grants using the `account_id` and `ac
 ```console
 % terraform import aws_s3control_access_grant.example 123456789012,04549c5e-2f3c-4a07-824d-2cafe720aa22
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetAccessGrant`
+- `s3:ListTagsForResource`
+
+### Write (`apply`)
+
+- `identitystore:DescribeUser`
+- `s3:CreateAccessGrant`
+- `s3:DeleteAccessGrant`
+- `s3:GetAccessGrant`
+- `s3:ListTagsForResource`
+- `s3:TagResource`
+- `s3:UntagResource`
+- `sso:DescribeApplication`
+- `sso:DescribeInstance`

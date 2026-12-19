@@ -89,3 +89,19 @@ Using `terraform import`, import Object Lambda Access Point policies using the `
 ```console
 % terraform import aws_s3control_object_lambda_access_point_policy.example 123456789012:example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetAccessPointPolicyForObjectLambda`
+- `s3:GetAccessPointPolicyStatusForObjectLambda`
+
+### Write (`apply`)
+
+- `s3:DeleteAccessPointPolicyForObjectLambda`
+- `s3:GetAccessPointPolicyForObjectLambda`
+- `s3:GetAccessPointPolicyStatusForObjectLambda`
+- `s3:PutAccessPointPolicyForObjectLambda`

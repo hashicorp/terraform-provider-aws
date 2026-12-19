@@ -75,3 +75,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `dependency_copy_path` - Hub content dependency copy path.
 * `dependency_origin_path` - Hub content dependency origin path.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeHubContent`

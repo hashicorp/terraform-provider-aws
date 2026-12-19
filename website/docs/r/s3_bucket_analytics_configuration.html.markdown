@@ -118,3 +118,16 @@ Using `terraform import`, import S3 bucket analytics configurations using `bucke
 ```console
 % terraform import aws_s3_bucket_analytics_configuration.my-bucket-entire-bucket my-bucket:EntireBucket
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetAnalyticsConfiguration`
+
+### Write (`apply`)
+
+- `s3:GetAnalyticsConfiguration`
+- `s3:PutAnalyticsConfiguration`

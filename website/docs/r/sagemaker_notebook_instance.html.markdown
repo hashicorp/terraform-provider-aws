@@ -101,3 +101,25 @@ Using `terraform import`, import SageMaker AI Notebook Instances using the `name
 ```console
 % terraform import aws_sagemaker_notebook_instance.test_notebook_instance my-notebook-instance
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeNotebookInstance`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateNotebookInstance`
+- `sagemaker:DeleteNotebookInstance`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeNotebookInstance`
+- `sagemaker:ListTags`
+- `sagemaker:StartNotebookInstance`
+- `sagemaker:StopNotebookInstance`
+- `sagemaker:UpdateNotebookInstance`

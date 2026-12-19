@@ -447,3 +447,16 @@ Using `terraform import`, import S3 bucket notification using the `bucket`. For 
 ```console
 % terraform import aws_s3_bucket_notification.bucket_notification bucket-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetBucketNotification`
+
+### Write (`apply`)
+
+- `s3:GetBucketNotification`
+- `s3:PutBucketNotification`
