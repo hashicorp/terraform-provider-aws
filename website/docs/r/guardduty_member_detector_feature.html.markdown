@@ -77,3 +77,16 @@ The `additional_configuration` block supports the following:
 ## Attribute Reference
 
 This resource exports no additional attributes.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `guardduty:GetMemberDetectors`
+
+### Write (`apply`)
+
+- `guardduty:GetMemberDetectors`
+- `guardduty:UpdateMemberDetectors`

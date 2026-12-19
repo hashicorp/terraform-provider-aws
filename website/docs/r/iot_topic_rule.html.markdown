@@ -257,3 +257,25 @@ Using `terraform import`, import IoT Topic Rules using the `name`. For example:
 ```console
 % terraform import aws_iot_topic_rule.rule <name>
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:GetTopicRule`
+- `iot:ListTagsForResource`
+- `iot:ListTopicRules`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `iot:CreateTopicRule`
+- `iot:DeleteTopicRule`
+- `iot:GetTopicRule`
+- `iot:ListTagsForResource`
+- `iot:ListTopicRules`
+- `iot:ReplaceTopicRule`
+- `iot:TagResource`
+- `iot:UntagResource`

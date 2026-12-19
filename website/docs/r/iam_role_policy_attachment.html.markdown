@@ -109,3 +109,17 @@ Using `terraform import`, import IAM role policy attachments using the role name
 ```console
 % terraform import aws_iam_role_policy_attachment.example test-role/arn:aws:iam::xxxxxxxxxxxx:policy/test-policy
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:ListAttachedRolePolicies`
+
+### Write (`apply`)
+
+- `iam:AttachRolePolicy`
+- `iam:DetachRolePolicy`
+- `iam:ListAttachedRolePolicies`

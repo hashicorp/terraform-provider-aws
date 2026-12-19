@@ -77,3 +77,24 @@ Using `terraform import`, import IoT policies using the `name`. For example:
 ```console
 % terraform import aws_iot_policy.pubsub PubSubToAnyTopic
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:GetPolicy`
+- `iot:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iot:CreatePolicy`
+- `iot:CreatePolicyVersion`
+- `iot:DeletePolicy`
+- `iot:DeletePolicyVersion`
+- `iot:GetPolicy`
+- `iot:ListPolicyVersions`
+- `iot:ListTagsForResource`
+- `iot:TagResource`
+- `iot:UntagResource`

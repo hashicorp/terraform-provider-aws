@@ -51,3 +51,11 @@ This data source exports the following attributes in addition to the arguments a
 * `stack_set_name` - AWS CloudFormation stack set name that provisions IAM roles to be used by the workspace.
 * `status` - Status of the Grafana workspace.
 * `tags` - Tags assigned to the resource
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `grafana:DescribeWorkspace`

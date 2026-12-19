@@ -104,3 +104,17 @@ Using `terraform import`, import IAM User Policies using a `:` delimited string 
 ```console
 % terraform import aws_iam_user_policy.example my-user:my-policy
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetUserPolicy`
+
+### Write (`apply`)
+
+- `iam:DeleteUserPolicy`
+- `iam:GetUserPolicy`
+- `iam:PutUserPolicy`

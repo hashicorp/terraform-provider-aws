@@ -97,3 +97,23 @@ This resource exports the following attributes in addition to the arguments abov
 * `validity` - When the CA certificate is valid.
     * `not_after` - The certificate is not valid after this date.
     * `not_before` - The certificate is not valid before this date.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:DescribeCACertificate`
+- `iot:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `iot:DeleteCACertificate`
+- `iot:DescribeCACertificate`
+- `iot:ListTagsForResource`
+- `iot:RegisterCACertificate`
+- `iot:TagResource`
+- `iot:UntagResource`
+- `iot:UpdateCACertificate`

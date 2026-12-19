@@ -123,3 +123,24 @@ Using `terraform import`, import IoT fleet provisioning templates using the `nam
 ```console
 % terraform import aws_iot_provisioning_template.fleet FleetProvisioningTemplate
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:DescribeProvisioningTemplate`
+- `iot:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `iot:CreateProvisioningTemplate`
+- `iot:CreateProvisioningTemplateVersion`
+- `iot:DeleteProvisioningTemplate`
+- `iot:DescribeProvisioningTemplate`
+- `iot:ListTagsForResource`
+- `iot:TagResource`
+- `iot:UntagResource`
+- `iot:UpdateProvisioningTemplate`

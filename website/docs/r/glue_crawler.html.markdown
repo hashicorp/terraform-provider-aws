@@ -259,3 +259,23 @@ Using `terraform import`, import Glue Crawlers using `name`. For example:
 ```console
 % terraform import aws_glue_crawler.MyJob MyJob
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetCrawler`
+- `glue:GetTags`
+
+### Write (`apply`)
+
+- `glue:CreateCrawler`
+- `glue:DeleteCrawler`
+- `glue:GetCrawler`
+- `glue:GetTags`
+- `glue:TagResource`
+- `glue:UntagResource`
+- `glue:UpdateCrawler`
+- `iam:PassRole`

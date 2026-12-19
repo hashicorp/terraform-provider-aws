@@ -120,3 +120,20 @@ Using `terraform import`, import IAM Access Keys using the identifier. For examp
 ```
 
 Resource attributes such as `encrypted_secret`, `key_fingerprint`, `pgp_key`, `secret`, `ses_smtp_password_v4`, and `encrypted_ses_smtp_password_v4` are not available for imported resources as this information cannot be read from the IAM API.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetAccessKeyLastUsed`
+- `iam:ListAccessKeys`
+
+### Write (`apply`)
+
+- `iam:CreateAccessKey`
+- `iam:DeleteAccessKey`
+- `iam:GetAccessKeyLastUsed`
+- `iam:ListAccessKeys`
+- `iam:UpdateAccessKey`

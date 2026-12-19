@@ -187,3 +187,23 @@ Using `terraform import`, import Glue ML Transforms using `id`. For example:
 ```console
 % terraform import aws_glue_ml_transform.example tfm-c2cafbe83b1c575f49eaca9939220e2fcd58e2d5
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetMLTransform`
+- `glue:GetTags`
+
+### Write (`apply`)
+
+- `glue:CreateMLTransform`
+- `glue:DeleteMLTransform`
+- `glue:GetMLTransform`
+- `glue:GetTags`
+- `glue:TagResource`
+- `glue:UntagResource`
+- `glue:UpdateMLTransform`
+- `iam:PassRole`

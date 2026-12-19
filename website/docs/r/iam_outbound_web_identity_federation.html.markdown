@@ -61,3 +61,17 @@ Using `terraform import`, import IAM Outbound Web Identity Federation resources 
 ```console
 % terraform import aws_iam_outbound_web_identity_federation.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetOutboundWebIdentityFederationInfo`
+
+### Write (`apply`)
+
+- `iam:DisableOutboundWebIdentityFederation`
+- `iam:EnableOutboundWebIdentityFederation`
+- `iam:GetOutboundWebIdentityFederationInfo`

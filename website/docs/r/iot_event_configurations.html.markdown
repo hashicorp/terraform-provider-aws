@@ -81,3 +81,16 @@ Using `terraform import`, import IoT Event Configurations using the AWS Region. 
 ```console
 % terraform import aws_iot_event_configurations.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:DescribeEventConfigurations`
+
+### Write (`apply`)
+
+- `iot:DescribeEventConfigurations`
+- `iot:UpdateEventConfigurations`

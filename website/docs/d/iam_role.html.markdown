@@ -46,3 +46,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `region` - The name of the AWS Region in which the role was last used.
 * `last_used_date` - The date and time, in RFC 3339 format, that the role was last used.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `iam:GetRole`

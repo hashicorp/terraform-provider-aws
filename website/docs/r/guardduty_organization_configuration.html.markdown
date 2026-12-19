@@ -119,3 +119,16 @@ Using `terraform import`, import GuardDuty Organization Configurations using the
 ```console
 % terraform import aws_guardduty_organization_configuration.example 00b00fd5aecc0ab60a708659477e9617
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `guardduty:DescribeOrganizationConfiguration`
+
+### Write (`apply`)
+
+- `guardduty:DescribeOrganizationConfiguration`
+- `guardduty:UpdateOrganizationConfiguration`

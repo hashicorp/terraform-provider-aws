@@ -64,3 +64,17 @@ Using `terraform import`, import exclusive management of inline policy assignmen
 ```console
 % terraform import aws_iam_role_policies_exclusive.example MyRole
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:ListRolePolicies`
+
+### Write (`apply`)
+
+- `iam:DeleteRolePolicy`
+- `iam:ListRolePolicies`
+- `iam:PutRolePolicy`

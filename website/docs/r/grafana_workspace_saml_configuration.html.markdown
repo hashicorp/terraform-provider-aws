@@ -97,3 +97,17 @@ Using `terraform import`, import Grafana Workspace SAML configuration using the 
 ```console
 % terraform import aws_grafana_workspace_saml_configuration.example g-2054c75a02
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `grafana:DescribeWorkspaceAuthentication`
+
+### Write (`apply`)
+
+- `grafana:DescribeWorkspace`
+- `grafana:DescribeWorkspaceAuthentication`
+- `grafana:UpdateWorkspaceAuthentication`

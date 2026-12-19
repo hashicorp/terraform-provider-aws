@@ -68,3 +68,23 @@ Using `terraform import`, import IoT Role Alias using the alias. For example:
 ```console
 % terraform import aws_iot_role_alias.example myalias
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:DescribeRoleAlias`
+- `iot:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `iot:CreateRoleAlias`
+- `iot:DeleteRoleAlias`
+- `iot:DescribeRoleAlias`
+- `iot:ListTagsForResource`
+- `iot:TagResource`
+- `iot:UntagResource`
+- `iot:UpdateRoleAlias`

@@ -79,3 +79,22 @@ Using `terraform import`, import domain configurations using the name. For examp
 ```console
 % terraform import aws_iot_domain_configuration.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:DescribeDomainConfiguration`
+- `iot:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iot:CreateDomainConfiguration`
+- `iot:DeleteDomainConfiguration`
+- `iot:DescribeDomainConfiguration`
+- `iot:ListTagsForResource`
+- `iot:TagResource`
+- `iot:UntagResource`
+- `iot:UpdateDomainConfiguration`

@@ -58,3 +58,17 @@ Using `terraform import`, import Inspector Delegated Admin Account using the `ac
 ```console
 % terraform import aws_inspector2_delegated_admin_account.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `inspector2:ListDelegatedAdminAccounts`
+
+### Write (`apply`)
+
+- `inspector2:DisableDelegatedAdminAccount`
+- `inspector2:EnableDelegatedAdminAccount`
+- `inspector2:ListDelegatedAdminAccounts`

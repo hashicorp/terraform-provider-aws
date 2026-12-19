@@ -84,3 +84,17 @@ Using `terraform import`, import Grafana workspace license association using the
 ```console
 % terraform import aws_grafana_license_association.example g-2054c75a02
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `grafana:DescribeWorkspace`
+
+### Write (`apply`)
+
+- `grafana:AssociateLicense`
+- `grafana:DescribeWorkspace`
+- `grafana:DisassociateLicense`

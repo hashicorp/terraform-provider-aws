@@ -65,3 +65,17 @@ Using `terraform import`, import exclusive management of managed IAM policy assi
 ```console
 % terraform import aws_iam_role_policy_attachments_exclusive.example MyRole
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:ListAttachedRolePolicies`
+
+### Write (`apply`)
+
+- `iam:AttachRolePolicy`
+- `iam:DetachRolePolicy`
+- `iam:ListAttachedRolePolicies`

@@ -89,3 +89,12 @@ This data source exports the following attributes in addition to the arguments a
 * `availability_zone` - Availability Zone used by the connection.
 * `security_group_id_list` - List of security group IDs used by the connection.
 * `subnet_id` - Subnet ID used by the connection.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `glue:GetConnection`
+- `glue:GetTags`

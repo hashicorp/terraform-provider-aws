@@ -118,3 +118,21 @@ Using `terraform import`, import EC2 Image Builder Workflow using the `arn`. For
 ```
 
 Certain resource arguments, such as `uri`, cannot be read via the API and imported into Terraform. Terraform will display a difference for these arguments the first run after import if declared in the Terraform configuration for an imported resource.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `imagebuilder:GetWorkflow`
+- `imagebuilder:ListTagsForResource`
+
+### Write (`apply`)
+
+- `imagebuilder:CreateWorkflow`
+- `imagebuilder:DeleteWorkflow`
+- `imagebuilder:GetWorkflow`
+- `imagebuilder:ListTagsForResource`
+- `imagebuilder:TagResource`
+- `imagebuilder:UntagResource`

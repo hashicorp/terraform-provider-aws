@@ -64,3 +64,17 @@ Using `terraform import`, import exclusive management of inline policy assignmen
 ```console
 % terraform import aws_iam_user_policies_exclusive.example MyUser
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:ListUserPolicies`
+
+### Write (`apply`)
+
+- `iam:DeleteUserPolicy`
+- `iam:ListUserPolicies`
+- `iam:PutUserPolicy`

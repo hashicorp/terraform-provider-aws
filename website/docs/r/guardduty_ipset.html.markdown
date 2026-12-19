@@ -78,3 +78,22 @@ Using `terraform import`, import GuardDuty IPSet using the primary GuardDuty det
 ```console
 % terraform import aws_guardduty_ipset.MyIPSet 00b00fd5aecc0ab60a708659477e9617:123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `guardduty:GetIPSet`
+- `guardduty:ListTagsForResource`
+
+### Write (`apply`)
+
+- `guardduty:CreateIPSet`
+- `guardduty:DeleteIPSet`
+- `guardduty:GetIPSet`
+- `guardduty:ListTagsForResource`
+- `guardduty:TagResource`
+- `guardduty:UntagResource`
+- `guardduty:UpdateIPSet`

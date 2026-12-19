@@ -59,3 +59,17 @@ This resource exports the following attributes in addition to the arguments abov
 * `name` - The name to identify the Group Membership
 * `users` - list of IAM User names
 * `group` - IAM Group name
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetGroup`
+
+### Write (`apply`)
+
+- `iam:AddUserToGroup`
+- `iam:GetGroup`
+- `iam:RemoveUserFromGroup`

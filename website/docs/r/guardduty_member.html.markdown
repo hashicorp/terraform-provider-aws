@@ -73,3 +73,19 @@ Using `terraform import`, import GuardDuty members using the primary GuardDuty d
 ```console
 % terraform import aws_guardduty_member.MyMember 00b00fd5aecc0ab60a708659477e9617:123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `guardduty:GetMembers`
+
+### Write (`apply`)
+
+- `guardduty:CreateMembers`
+- `guardduty:DeleteMembers`
+- `guardduty:DisassociateMembers`
+- `guardduty:GetMembers`
+- `guardduty:InviteMembers`

@@ -51,3 +51,11 @@ This data source exports the following attributes in addition to the arguments a
     * `iot:Data`: `IDENTIFIER.iot.REGION.amazonaws.com`
     * `iot:Data-ATS`: `IDENTIFIER-ats.iot.REGION.amazonaws.com`
     * `iot:Jobs`: `IDENTIFIER.jobs.iot.REGION.amazonaws.com`
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `iot:DescribeEndpoint`

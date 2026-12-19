@@ -251,3 +251,11 @@ This data source exports the following attributes in addition to the arguments a
 * `id` - AWS Region.
 * `python_script` - Python script generated from the DAG when the `language` argument is set to `PYTHON`.
 * `scala_code` - Scala code generated from the DAG when the `language` argument is set to `SCALA`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `glue:CreateScript`

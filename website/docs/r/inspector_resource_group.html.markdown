@@ -33,3 +33,16 @@ This resource supports the following arguments:
 This resource exports the following attributes in addition to the arguments above:
 
 * `arn` - The resource group ARN.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `inspector:DescribeResourceGroups`
+
+### Write (`apply`)
+
+- `inspector:CreateResourceGroup`
+- `inspector:DescribeResourceGroups`

@@ -186,3 +186,22 @@ Using `terraform import`, import Inspector Filter using the `arn`. For example:
 ```console
 % terraform import aws_inspector2_filter.example "arn:aws:inspector2:us-east-1:111222333444:owner/111222333444/filter/abcdefgh12345678"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `inspector2:ListFilters`
+- `inspector2:ListTagsForResource`
+
+### Write (`apply`)
+
+- `inspector2:CreateFilter`
+- `inspector2:DeleteFilter`
+- `inspector2:ListFilters`
+- `inspector2:ListTagsForResource`
+- `inspector2:TagResource`
+- `inspector2:UntagResource`
+- `inspector2:UpdateFilter`

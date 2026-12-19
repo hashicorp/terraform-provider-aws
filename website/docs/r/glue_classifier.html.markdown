@@ -129,3 +129,18 @@ Using `terraform import`, import Glue Classifiers using their name. For example:
 ```console
 % terraform import aws_glue_classifier.MyClassifier MyClassifier
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetClassifier`
+
+### Write (`apply`)
+
+- `glue:CreateClassifier`
+- `glue:DeleteClassifier`
+- `glue:GetClassifier`
+- `glue:UpdateClassifier`

@@ -32,3 +32,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `account_alias` - Alias associated with the AWS account.
 * `id` - Alias associated with the AWS account.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `iam:ListAccountAliases`

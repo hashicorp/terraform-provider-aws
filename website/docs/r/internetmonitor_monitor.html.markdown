@@ -66,3 +66,22 @@ Using `terraform import`, import Internet Monitor Monitors using the `monitor_na
 ```console
 % terraform import aws_internetmonitor_monitor.some some-monitor
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `internetmonitor:GetMonitor`
+- `internetmonitor:ListTagsForResource`
+
+### Write (`apply`)
+
+- `internetmonitor:CreateMonitor`
+- `internetmonitor:DeleteMonitor`
+- `internetmonitor:GetMonitor`
+- `internetmonitor:ListTagsForResource`
+- `internetmonitor:TagResource`
+- `internetmonitor:UntagResource`
+- `internetmonitor:UpdateMonitor`

@@ -40,3 +40,17 @@ This resource supports the following arguments:
 ## Attribute Reference
 
 This resource exports no additional attributes.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:ListThingPrincipalsV2`
+
+### Write (`apply`)
+
+- `iot:AttachThingPrincipal`
+- `iot:DetachThingPrincipal`
+- `iot:ListThingPrincipalsV2`

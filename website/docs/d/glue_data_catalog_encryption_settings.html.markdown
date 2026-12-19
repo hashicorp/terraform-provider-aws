@@ -47,3 +47,11 @@ This data source exports the following attributes in addition to the arguments a
 * `catalog_encryption_mode` - Encryption-at-rest mode for encrypting Data Catalog data.
 * `catalog_encryption_service_role` - ARN of the AWS IAM role used for accessing encrypted Data Catalog data.
 * `sse_aws_kms_key_id` - ARN of the AWS KMS key to use for encryption at rest.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `glue:GetDataCatalogEncryptionSettings`

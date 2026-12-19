@@ -106,3 +106,43 @@ Using `terraform import`, import IAM Users using the `name`. For example:
 ```console
 % terraform import aws_iam_user.example example-user
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetUser`
+- `iam:ListUserTags`
+
+### Write (`apply`)
+
+- `iam:CreateUser`
+- `iam:DeactivateMFADevice`
+- `iam:DeleteAccessKey`
+- `iam:DeleteLoginProfile`
+- `iam:DeleteSSHPublicKey`
+- `iam:DeleteServiceSpecificCredential`
+- `iam:DeleteSigningCertificate`
+- `iam:DeleteUser`
+- `iam:DeleteUserPermissionsBoundary`
+- `iam:DeleteUserPolicy`
+- `iam:DeleteVirtualMFADevice`
+- `iam:DetachUserPolicy`
+- `iam:GetUser`
+- `iam:ListAccessKeys`
+- `iam:ListAttachedUserPolicies`
+- `iam:ListGroupsForUser`
+- `iam:ListMFADevices`
+- `iam:ListSSHPublicKeys`
+- `iam:ListServiceSpecificCredentials`
+- `iam:ListSigningCertificates`
+- `iam:ListUserPolicies`
+- `iam:ListUserTags`
+- `iam:ListVirtualMFADevices`
+- `iam:PutUserPermissionsBoundary`
+- `iam:RemoveUserFromGroup`
+- `iam:TagUser`
+- `iam:UntagUser`
+- `iam:UpdateUser`

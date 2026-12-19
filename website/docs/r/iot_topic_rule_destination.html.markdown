@@ -66,3 +66,21 @@ Using `terraform import`, import IoT topic rule destinations using the `arn`. Fo
 ```console
 % terraform import aws_iot_topic_rule_destination.example arn:aws:iot:us-west-2:123456789012:ruledestination/vpc/2ce781c8-68a6-4c52-9c62-63fe489ecc60
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:GetTopicRuleDestination`
+- `iot:ListTopicRuleDestinations`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `iot:CreateTopicRuleDestination`
+- `iot:DeleteTopicRuleDestination`
+- `iot:GetTopicRuleDestination`
+- `iot:ListTopicRuleDestinations`
+- `iot:UpdateTopicRuleDestination`

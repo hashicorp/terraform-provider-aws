@@ -56,3 +56,17 @@ Using `terraform import`, import Managed Grafana Workspace Service Account using
 ```console
 % terraform import aws_grafana_workspace_service_account.example g-abc12345,1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `grafana:ListWorkspaceServiceAccounts`
+
+### Write (`apply`)
+
+- `grafana:CreateWorkspaceServiceAccount`
+- `grafana:DeleteWorkspaceServiceAccount`
+- `grafana:ListWorkspaceServiceAccounts`
