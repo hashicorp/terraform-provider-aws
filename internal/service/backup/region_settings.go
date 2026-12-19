@@ -41,6 +41,12 @@ func resourceRegionSettings() *schema.Resource {
 					Computed: true,
 					Elem:     &schema.Schema{Type: schema.TypeBool},
 				},
+				"resource_type_opt_in_incremental": {
+					Type:     schema.TypeMap,
+					Optional: true,
+					Computed: true,
+					Elem:     &schema.Schema{Type: schema.TypeBool},
+				},
 				"resource_type_opt_in_preference": {
 					Type:     schema.TypeMap,
 					Required: true,
@@ -59,6 +65,10 @@ func resourceRegionSettingsUpdate(ctx context.Context, d *schema.ResourceData, m
 
 	if v, ok := d.GetOk("resource_type_management_preference"); ok && len(v.(map[string]any)) > 0 {
 		input.ResourceTypeManagementPreference = flex.ExpandBoolValueMap(v.(map[string]any))
+	}
+
+	if v, ok := d.GetOk("resource_type_opt_in_incremental"); ok && len(v.(map[string]any)) > 0 {
+		input.ResourceTypeOptInIncremental = flex.ExpandBoolValueMap(v.(map[string]any))
 	}
 
 	if v, ok := d.GetOk("resource_type_opt_in_preference"); ok && len(v.(map[string]any)) > 0 {
@@ -96,6 +106,9 @@ func resourceRegionSettingsRead(ctx context.Context, d *schema.ResourceData, met
 
 	d.Set("resource_type_opt_in_preference", output.ResourceTypeOptInPreference)
 	d.Set("resource_type_management_preference", output.ResourceTypeManagementPreference)
+	if err := d.Set("resource_type_opt_in_incremental", output.ResourceTypeOptInIncremental); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting resource_type_opt_in_incremental: %s", err)
+	}
 
 	return diags
 }
