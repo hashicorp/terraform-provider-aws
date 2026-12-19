@@ -377,3 +377,23 @@ Using `terraform import`, import CodeDeploy Deployment Groups using `app_name`, 
 ```console
 % terraform import aws_codedeploy_deployment_group.example my-application:my-deployment-group
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codedeploy:GetDeploymentGroup`
+- `codedeploy:ListTagsForResource`
+
+### Write (`apply`)
+
+- `codedeploy:CreateDeploymentGroup`
+- `codedeploy:DeleteDeploymentGroup`
+- `codedeploy:GetDeploymentGroup`
+- `codedeploy:ListTagsForResource`
+- `codedeploy:TagResource`
+- `codedeploy:UntagResource`
+- `codedeploy:UpdateDeploymentGroup`
+- `iam:PassRole`

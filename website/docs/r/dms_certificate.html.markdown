@@ -61,3 +61,21 @@ Using `terraform import`, import certificates using the `certificate_id`. For ex
 ```console
 % terraform import aws_dms_certificate.test test-dms-certificate-tf
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dms:DescribeCertificates`
+- `dms:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dms:AddTagsToResource`
+- `dms:DeleteCertificate`
+- `dms:DescribeCertificates`
+- `dms:ImportCertificate`
+- `dms:ListTagsForResource`
+- `dms:RemoveTagsFromResource`

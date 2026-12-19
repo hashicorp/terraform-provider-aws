@@ -126,3 +126,22 @@ Using `terraform import`, import DSQL Stream using the `cluster_identifier` and 
 ```console
 % terraform import aws_dsql_stream.example "cluster-identifier-0123456789abcdef0,stream-identifier-0123456789abcdef0"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dsql:GetStream`
+- `dsql:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dsql:CreateStream`
+- `dsql:DeleteStream`
+- `dsql:GetStream`
+- `dsql:ListTagsForResource`
+- `dsql:TagResource`
+- `dsql:UntagResource`
+- `iam:PassRole`

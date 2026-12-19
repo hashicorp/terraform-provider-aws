@@ -147,3 +147,19 @@ Using `terraform import`, import exclusive management of IP routes using the dir
 ```console
 % terraform import aws_directory_service_ip_routes_exclusive.example d-1234567890
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ds:DescribeDirectories`
+- `ds:ListIpRoutes`
+
+### Write (`apply`)
+
+- `ds:AddIpRoutes`
+- `ds:DescribeDirectories`
+- `ds:ListIpRoutes`
+- `ds:RemoveIpRoutes`

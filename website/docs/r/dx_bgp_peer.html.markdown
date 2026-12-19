@@ -50,3 +50,17 @@ This resource exports the following attributes in addition to the arguments abov
 
 - `create` - (Default `10m`)
 - `delete` - (Default `10m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `directconnect:DescribeVirtualInterfaces`
+
+### Write (`apply`)
+
+- `directconnect:CreateBGPPeer`
+- `directconnect:DeleteBGPPeer`
+- `directconnect:DescribeVirtualInterfaces`

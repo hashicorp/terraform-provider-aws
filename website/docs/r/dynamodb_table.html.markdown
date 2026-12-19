@@ -540,3 +540,50 @@ Using `terraform import`, import DynamoDB tables using the `name`. For example:
 ```console
 % terraform import aws_dynamodb_table.basic-dynamodb-table GameScores
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dynamodb:DescribeContinuousBackups`
+- `dynamodb:DescribeTable`
+- `dynamodb:DescribeTimeToLive`
+- `dynamodb:ListTagsOfResource`
+- `dynamodb:ReadDataForReplication`
+- `dynamodb:ReplicateSettings`
+- `kms:DescribeKey`
+
+### Write (`apply`)
+
+- `dynamodb:AssociateTableReplica`
+- `dynamodb:BatchWriteItem`
+- `dynamodb:CreateGlobalTableWitness`
+- `dynamodb:CreateTable`
+- `dynamodb:CreateTableReplica`
+- `dynamodb:DeleteGlobalTableWitness`
+- `dynamodb:DeleteItem`
+- `dynamodb:DeleteTable`
+- `dynamodb:DescribeContinuousBackups`
+- `dynamodb:DescribeImport`
+- `dynamodb:DescribeTable`
+- `dynamodb:DescribeTimeToLive`
+- `dynamodb:GetItem`
+- `dynamodb:ImportTable`
+- `dynamodb:ListTagsOfResource`
+- `dynamodb:PutItem`
+- `dynamodb:PutResourcePolicy`
+- `dynamodb:Query`
+- `dynamodb:ReadDataForReplication`
+- `dynamodb:ReplicateSettings`
+- `dynamodb:RestoreTableFromBackup`
+- `dynamodb:Scan`
+- `dynamodb:TagResource`
+- `dynamodb:UntagResource`
+- `dynamodb:UpdateContinuousBackups`
+- `dynamodb:UpdateItem`
+- `dynamodb:UpdateTable`
+- `dynamodb:UpdateTimeToLive`
+- `dynamodb:WriteDataForReplication`
+- `kms:DescribeKey`

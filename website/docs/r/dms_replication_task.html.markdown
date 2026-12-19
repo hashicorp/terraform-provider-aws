@@ -75,3 +75,26 @@ Using `terraform import`, import replication tasks using the `replication_task_i
 ```console
 % terraform import aws_dms_replication_task.test test-dms-replication-task-tf
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dms:DescribeReplicationTasks`
+- `dms:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dms:AddTagsToResource`
+- `dms:CreateReplicationTask`
+- `dms:DeleteReplicationTask`
+- `dms:DescribeReplicationTasks`
+- `dms:ListTagsForResource`
+- `dms:ModifyReplicationTask`
+- `dms:MoveReplicationTask`
+- `dms:RemoveTagsFromResource`
+- `dms:StartReplicationTask`
+- `dms:StopReplicationTask`
+- `iam:PassRole`

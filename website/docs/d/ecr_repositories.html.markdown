@@ -30,3 +30,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `id` - AWS Region.
 * `names` - A list if AWS Elastic Container Registries for the region.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ecr:DescribeRepositories`

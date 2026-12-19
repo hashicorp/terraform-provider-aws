@@ -113,3 +113,22 @@ Using `terraform import`, import `aws_datasync_agent` using the DataSync Agent A
 ```console
 % terraform import aws_datasync_agent.example arn:aws:datasync:us-east-1:123456789012:agent/agent-12345678901234567
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datasync:DescribeAgent`
+- `datasync:ListTagsForResource`
+
+### Write (`apply`)
+
+- `datasync:CreateAgent`
+- `datasync:DeleteAgent`
+- `datasync:DescribeAgent`
+- `datasync:ListTagsForResource`
+- `datasync:TagResource`
+- `datasync:UntagResource`
+- `datasync:UpdateAgent`

@@ -474,3 +474,23 @@ Using `terraform import`, import DLM lifecycle policies using their policy ID. F
 ```console
 % terraform import aws_dlm_lifecycle_policy.example policy-abcdef12345678901
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dlm:GetLifecyclePolicy`
+- `dlm:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dlm:CreateLifecyclePolicy`
+- `dlm:DeleteLifecyclePolicy`
+- `dlm:GetLifecyclePolicy`
+- `dlm:ListTagsForResource`
+- `dlm:TagResource`
+- `dlm:UntagResource`
+- `dlm:UpdateLifecyclePolicy`
+- `iam:PassRole`

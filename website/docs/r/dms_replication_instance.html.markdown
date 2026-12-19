@@ -159,3 +159,23 @@ Using `terraform import`, import replication instances using the `replication_in
 ```console
 % terraform import aws_dms_replication_instance.test test-dms-replication-instance-tf
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dms:DescribeReplicationInstances`
+- `dms:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dms:AddTagsToResource`
+- `dms:CreateReplicationInstance`
+- `dms:DeleteReplicationInstance`
+- `dms:DescribeReplicationInstances`
+- `dms:ListTagsForResource`
+- `dms:ModifyReplicationInstance`
+- `dms:RemoveTagsFromResource`
+- `iam:PassRole`

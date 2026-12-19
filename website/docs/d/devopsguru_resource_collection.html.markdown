@@ -43,3 +43,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `app_boundary_key` - An AWS tag key that is used to identify the AWS resources that DevOps Guru analyzes.
 * `tag_values` - Array of tag values.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `devops-guru:GetResourceCollection`

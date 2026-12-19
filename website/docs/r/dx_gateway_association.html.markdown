@@ -187,3 +187,21 @@ Using `terraform import`, import Direct Connect gateway associations using `dx_g
 ```console
 % terraform import aws_dx_gateway_association.example 345508c3-7215-4aef-9832-07c125d5bd0f/vgw-98765432
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `directconnect:DescribeDirectConnectGatewayAssociations`
+- `ec2:DescribeTransitGatewayAttachments`
+
+### Write (`apply`)
+
+- `directconnect:AcceptDirectConnectGatewayAssociationProposal`
+- `directconnect:CreateDirectConnectGatewayAssociation`
+- `directconnect:DeleteDirectConnectGatewayAssociation`
+- `directconnect:DescribeDirectConnectGatewayAssociations`
+- `directconnect:UpdateDirectConnectGatewayAssociation`
+- `ec2:DescribeTransitGatewayAttachments`

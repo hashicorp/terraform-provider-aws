@@ -132,3 +132,22 @@ Using `terraform import`, import the ECR Repository Creating Templates using the
 ```console
 % terraform import aws_ecr_repository_creation_template.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecr:DescribeRepositoryCreationTemplates`
+
+### Write (`apply`)
+
+- `ecr:CreateRepository`
+- `ecr:CreateRepositoryCreationTemplate`
+- `ecr:DeleteRepositoryCreationTemplate`
+- `ecr:DescribeRepositoryCreationTemplates`
+- `ecr:PutLifecyclePolicy`
+- `ecr:SetRepositoryPolicy`
+- `ecr:UpdateRepositoryCreationTemplate`
+- `iam:PassRole`

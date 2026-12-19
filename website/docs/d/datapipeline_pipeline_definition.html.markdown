@@ -59,3 +59,11 @@ This data source exports the following attributes in addition to the arguments a
 * `key` - Field identifier.
 * `ref_value` - Field value, expressed as the identifier of another object
 * `string_value` - Field value, expressed as a String.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `datapipeline:GetPipelineDefinition`

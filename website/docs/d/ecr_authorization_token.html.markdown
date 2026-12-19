@@ -34,3 +34,11 @@ This data source exports the following attributes in addition to the arguments a
 * `password` - Password decoded from the authorization token.
 * `proxy_endpoint` - Registry URL to use in the docker login command.
 * `user_name` - User name decoded from the authorization token.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ecr:GetAuthorizationToken`

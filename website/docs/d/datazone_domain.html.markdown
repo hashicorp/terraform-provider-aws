@@ -41,3 +41,12 @@ This data source exports the following attributes in addition to the arguments a
 * `portal_url` - URL of the Domain.
 * `root_domain_unit_id` - ID of the root domain unit.
 * `status` - Status of the Domain.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `datazone:GetDomain`
+- `datazone:ListDomains`

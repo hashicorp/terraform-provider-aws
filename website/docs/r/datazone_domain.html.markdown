@@ -224,3 +224,23 @@ Using `terraform import`, import DataZone Domain using the `domain_id`. For exam
 ```console
 % terraform import aws_datazone_domain.example domain-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datazone:GetDomain`
+- `datazone:ListTagsForResource`
+
+### Write (`apply`)
+
+- `datazone:CreateDomain`
+- `datazone:DeleteDomain`
+- `datazone:GetDomain`
+- `datazone:ListTagsForResource`
+- `datazone:TagResource`
+- `datazone:UntagResource`
+- `datazone:UpdateDomain`
+- `iam:PassRole`

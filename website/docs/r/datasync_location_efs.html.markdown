@@ -92,3 +92,22 @@ Using `terraform import`, import `aws_datasync_location_efs` using the DataSync 
 ```console
 % terraform import aws_datasync_location_efs.example arn:aws:datasync:us-east-1:123456789012:location/loc-12345678901234567
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datasync:DescribeLocationEfs`
+- `datasync:ListTagsForResource`
+
+### Write (`apply`)
+
+- `datasync:CreateLocationEfs`
+- `datasync:DeleteLocation`
+- `datasync:DescribeLocationEfs`
+- `datasync:ListTagsForResource`
+- `datasync:TagResource`
+- `datasync:UntagResource`
+- `iam:PassRole`

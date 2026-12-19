@@ -77,3 +77,17 @@ Using `terraform import`, import DynamoDB Resource Policy using the `resource_ar
 ```console
 % terraform import aws_dynamodb_resource_policy.example arn:aws:dynamodb:us-east-1:1234567890:table/my-table
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dynamodb:GetResourcePolicy`
+
+### Write (`apply`)
+
+- `dynamodb:DeleteResourcePolicy`
+- `dynamodb:GetResourcePolicy`
+- `dynamodb:PutResourcePolicy`

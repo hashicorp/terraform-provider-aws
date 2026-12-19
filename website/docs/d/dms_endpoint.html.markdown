@@ -32,3 +32,12 @@ This data source supports the following arguments:
 This data source exports the following attributes in addition to the arguments above:
 
 See the [`aws_dms_endpoint` resource](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/dms_endpoint) for details on the returned attributes - they are identical.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `dms:DescribeEndpoints`
+- `dms:ListTagsForResource`

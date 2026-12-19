@@ -78,3 +78,17 @@ Using `terraform import`, import DevOps Guru Notification Channel using the `id`
 ```console
 % terraform import aws_devopsguru_notification_channel.example id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `devops-guru:ListNotificationChannels`
+
+### Write (`apply`)
+
+- `devops-guru:AddNotificationChannel`
+- `devops-guru:ListNotificationChannels`
+- `devops-guru:RemoveNotificationChannel`

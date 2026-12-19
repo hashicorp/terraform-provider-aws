@@ -121,3 +121,17 @@ Using `terraform import`, import DynamoDB Global Tables using the global table n
 ```console
 % terraform import aws_dynamodb_global_table.MyTable MyTable
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dynamodb:DescribeGlobalTable`
+
+### Write (`apply`)
+
+- `dynamodb:CreateGlobalTable`
+- `dynamodb:DescribeGlobalTable`
+- `dynamodb:UpdateGlobalTable`

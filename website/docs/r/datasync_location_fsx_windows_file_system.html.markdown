@@ -60,3 +60,22 @@ Using `terraform import`, import `aws_datasync_location_fsx_windows_file_system`
 ```console
 % terraform import aws_datasync_location_fsx_windows_file_system.example arn:aws:datasync:us-west-2:123456789012:location/loc-12345678901234567#arn:aws:fsx:us-west-2:476956259333:file-system/fs-08e04cd442c1bb94a
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datasync:DescribeLocationFsxWindows`
+- `datasync:ListTagsForResource`
+
+### Write (`apply`)
+
+- `datasync:CreateLocationFsxWindows`
+- `datasync:DeleteLocation`
+- `datasync:DescribeLocationFsxWindows`
+- `datasync:ListTagsForResource`
+- `datasync:TagResource`
+- `datasync:UntagResource`
+- `iam:PassRole`

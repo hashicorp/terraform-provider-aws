@@ -111,3 +111,22 @@ Using `terraform import`, import replication subnet groups using the `replicatio
 ```console
 % terraform import aws_dms_replication_subnet_group.test test-dms-replication-subnet-group-tf
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dms:DescribeReplicationSubnetGroups`
+- `dms:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dms:AddTagsToResource`
+- `dms:CreateReplicationSubnetGroup`
+- `dms:DeleteReplicationSubnetGroup`
+- `dms:DescribeReplicationSubnetGroups`
+- `dms:ListTagsForResource`
+- `dms:ModifyReplicationSubnetGroup`
+- `dms:RemoveTagsFromResource`

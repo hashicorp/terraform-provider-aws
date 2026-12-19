@@ -48,3 +48,12 @@ The following arguments are optional:
 This data source exports the following attributes in addition to the arguments above:
 
 * `item` - JSON representation of a map of attribute names to [AttributeValue](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_AttributeValue.html) objects, as specified by ProjectionExpression.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `dynamodb:GetItem`
+- `dynamodb:ReadDataForReplication`

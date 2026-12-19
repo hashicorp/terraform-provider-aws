@@ -34,3 +34,12 @@ This data source exports the following attributes in addition to the arguments a
 * `replication_subnet_group_description` - Description for the subnet group.
 * `subnet_ids` - List of at least 2 EC2 subnet IDs for the subnet group. The subnets must cover at least 2 availability zones.
 * `vpc_id` - The ID of the VPC the subnet group is in.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `dms:DescribeReplicationSubnetGroups`
+- `dms:ListTagsForResource`

@@ -102,3 +102,16 @@ Using `terraform import`, import a directory setting using `directory_id,name`. 
 ```console
 % terraform import aws_directory_service_directory_setting.example d-1234567890,TLS_1_0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ds:DescribeSettings`
+
+### Write (`apply`)
+
+- `ds:DescribeSettings`
+- `ds:UpdateSettings`

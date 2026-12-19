@@ -121,3 +121,17 @@ Using `terraform import`, import ECR (Elastic Container Registry) Pull Time Upda
 ```console
 % terraform import aws_ecr_pull_time_update_exclusion.example arn:aws:iam::123456789012:role/example-role
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecr:ListPullTimeUpdateExclusions`
+
+### Write (`apply`)
+
+- `ecr:DeregisterPullTimeUpdateExclusion`
+- `ecr:ListPullTimeUpdateExclusions`
+- `ecr:RegisterPullTimeUpdateExclusion`

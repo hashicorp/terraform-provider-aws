@@ -31,3 +31,16 @@ This data source exports the following attributes in addition to the arguments a
 
 See the [DynamoDB Table Resource](/docs/providers/aws/r/dynamodb_table.html) for details on the
 returned attributes - they are identical.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `dynamodb:DescribeContinuousBackups`
+- `dynamodb:DescribeTable`
+- `dynamodb:DescribeTimeToLive`
+- `dynamodb:ListTagsOfResource`
+- `dynamodb:ReadDataForReplication`
+- `dynamodb:ReplicateSettings`

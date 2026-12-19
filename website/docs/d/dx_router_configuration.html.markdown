@@ -61,3 +61,11 @@ A `router` block supports the following attributes:
 * `vendor` - Router vendor
 * `xslt_template_name` - Router XSLT Template Name
 * `xslt_template_name_for_mac` - Router XSLT Template Name for MacSec
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `directconnect:DescribeRouterConfiguration`

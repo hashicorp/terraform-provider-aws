@@ -155,3 +155,16 @@ Using `terraform import`, import DynamoDB table exports using the `arn`. For exa
 ```console
 % terraform import aws_dynamodb_table_export.example arn:aws:dynamodb:us-west-2:12345678911:table/my-table-1/export/01580735656614-2c2f422e
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dynamodb:DescribeExport`
+
+### Write (`apply`)
+
+- `dynamodb:DescribeExport`
+- `dynamodb:ExportTableToPointInTime`

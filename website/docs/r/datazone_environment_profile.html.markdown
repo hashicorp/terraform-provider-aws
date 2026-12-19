@@ -174,3 +174,18 @@ Using `terraform import`, import DataZone Environment Profile using a comma-deli
 ```console
 % terraform import aws_datazone_environment_profile.example environment_profile-id-12345678,domain-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datazone:GetEnvironmentProfile`
+
+### Write (`apply`)
+
+- `datazone:CreateEnvironmentProfile`
+- `datazone:DeleteEnvironmentProfile`
+- `datazone:GetEnvironmentProfile`
+- `datazone:UpdateEnvironmentProfile`

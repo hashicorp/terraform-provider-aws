@@ -284,3 +284,33 @@ Using `terraform import`, import DynamoDB tables using the `table_name` and `ind
 ```console
 % terraform import aws_dynamodb_global_secondary_index.example 'example-table,example-index'
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dynamodb:DescribeTable`
+- `dynamodb:ReadDataForReplication`
+- `dynamodb:ReplicateSettings`
+
+### Write (`apply`)
+
+- `dynamodb:BatchWriteItem`
+- `dynamodb:CreateGlobalTableWitness`
+- `dynamodb:CreateTable`
+- `dynamodb:CreateTableReplica`
+- `dynamodb:DeleteGlobalTableWitness`
+- `dynamodb:DeleteItem`
+- `dynamodb:DescribeTable`
+- `dynamodb:GetItem`
+- `dynamodb:PutItem`
+- `dynamodb:Query`
+- `dynamodb:ReadDataForReplication`
+- `dynamodb:ReplicateSettings`
+- `dynamodb:Scan`
+- `dynamodb:TagResource`
+- `dynamodb:UpdateItem`
+- `dynamodb:UpdateTable`
+- `dynamodb:WriteDataForReplication`

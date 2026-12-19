@@ -132,3 +132,18 @@ Using `terraform import`, import `aws_datapipeline_pipeline_definition` using th
 ```console
 % terraform import aws_datapipeline_pipeline_definition.example df-1234567890
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datapipeline:GetPipelineDefinition`
+
+### Write (`apply`)
+
+- `datapipeline:ActivatePipeline`
+- `datapipeline:GetPipelineDefinition`
+- `datapipeline:PutPipelineDefinition`
+- `iam:PassRole`

@@ -71,3 +71,22 @@ Using `terraform import`, import event subscriptions using the `name`. For examp
 ```console
 % terraform import aws_dms_event_subscription.test my-awesome-event-subscription
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dms:DescribeEventSubscriptions`
+- `dms:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dms:AddTagsToResource`
+- `dms:CreateEventSubscription`
+- `dms:DeleteEventSubscription`
+- `dms:DescribeEventSubscriptions`
+- `dms:ListTagsForResource`
+- `dms:ModifyEventSubscription`
+- `dms:RemoveTagsFromResource`
