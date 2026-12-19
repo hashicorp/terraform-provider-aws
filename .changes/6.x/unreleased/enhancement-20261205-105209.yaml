@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-05T10:52:09.000000-06:00
+custom:
+    Body: Add `cross_region_traffic_config` argument
+    Impact: resource/aws_sagemaker_endpoint_configuration
