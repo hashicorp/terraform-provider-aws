@@ -97,7 +97,7 @@ func TestAccEventsBus_basic(t *testing.T) {
 
 func TestAccEventsBus_kmsKeyIdentifier(t *testing.T) {
 	ctx := acctest.Context(t)
-	var v1, v2 eventbridge.DescribeEventBusOutput
+	var v1, v2, v3 eventbridge.DescribeEventBusOutput
 	busName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_cloudwatch_event_bus.test"
 
@@ -123,7 +123,16 @@ func TestAccEventsBus_kmsKeyIdentifier(t *testing.T) {
 				Config: testAccBusConfig_kmsKeyIdentifier2(busName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckBusExists(ctx, t, resourceName, &v2),
+					testAccCheckBusNotRecreated(&v1, &v2),
 					resource.TestCheckResourceAttrPair(resourceName, "kms_key_identifier", "aws_kms_key.test2", names.AttrARN),
+				),
+			},
+			{
+				Config: testAccBusConfig_kmsKeyIdentifierUnset(busName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckBusExists(ctx, t, resourceName, &v3),
+					testAccCheckBusNotRecreated(&v2, &v3),
+					resource.TestCheckResourceAttr(resourceName, "kms_key_identifier", ""),
 				),
 			},
 		},
@@ -260,7 +269,7 @@ func TestAccEventsBus_partnerEventSource(t *testing.T) {
 
 func TestAccEventsBus_deadLetterConfig(t *testing.T) {
 	ctx := acctest.Context(t)
-	var v1, v2 eventbridge.DescribeEventBusOutput
+	var v1, v2, v3 eventbridge.DescribeEventBusOutput
 	busName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_cloudwatch_event_bus.test"
 
@@ -287,8 +296,17 @@ func TestAccEventsBus_deadLetterConfig(t *testing.T) {
 				Config: testAccBusConfig_deadLetterConfig2(busName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckBusExists(ctx, t, resourceName, &v2),
+					testAccCheckBusNotRecreated(&v1, &v2),
 					resource.TestCheckResourceAttr(resourceName, "dead_letter_config.#", "1"),
 					resource.TestCheckResourceAttrPair(resourceName, "dead_letter_config.0.arn", "aws_sqs_queue.test2", names.AttrARN),
+				),
+			},
+			{
+				Config: testAccBusConfig_basic(busName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckBusExists(ctx, t, resourceName, &v3),
+					testAccCheckBusNotRecreated(&v2, &v3),
+					resource.TestCheckResourceAttr(resourceName, "dead_letter_config.#", "0"),
 				),
 			},
 		},
@@ -551,6 +569,13 @@ resource "aws_cloudwatch_event_bus" "test" {
   kms_key_identifier = aws_kms_key.test2.arn
 }
 `, name))
+}
+
+func testAccBusConfig_kmsKeyIdentifierUnset(name string) string {
+	return acctest.ConfigCompose(
+		testAccBusConfig_kmsKeyIdentifierBase(),
+		testAccBusConfig_basic(name),
+	)
 }
 
 func testAccBusConfig_deadLetterConfig1(name string) string {
