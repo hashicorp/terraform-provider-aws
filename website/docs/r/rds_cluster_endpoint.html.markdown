@@ -114,3 +114,22 @@ Using `terraform import`, import RDS Clusters Endpoint using the `cluster_endpoi
 ```console
 % terraform import aws_rds_cluster_endpoint.custom_reader aurora-prod-cluster-custom-reader
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusterEndpoints`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateDBClusterEndpoint`
+- `rds:DeleteDBClusterEndpoint`
+- `rds:DescribeDBClusterEndpoints`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBClusterEndpoint`
+- `rds:RemoveTagsFromResource`

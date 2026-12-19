@@ -55,3 +55,23 @@ Using `terraform import`, import Redshift Snapshot Schedule using the `identifie
 ```console
 % terraform import aws_redshift_snapshot_schedule.default tf-redshift-snapshot-schedule
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeSnapshotSchedules`
+- `redshift:DescribeTags`
+
+### Write (`apply`)
+
+- `redshift:CreateSnapshotSchedule`
+- `redshift:CreateTags`
+- `redshift:DeleteSnapshotSchedule`
+- `redshift:DeleteTags`
+- `redshift:DescribeSnapshotSchedules`
+- `redshift:DescribeTags`
+- `redshift:ModifyClusterSnapshotSchedule`
+- `redshift:ModifySnapshotSchedule`

@@ -484,3 +484,43 @@ Using `terraform import`, import RDS Clusters using the `cluster_identifier`. Fo
 ```console
 % terraform import aws_rds_cluster.aurora_cluster aurora-prod-cluster
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusters`
+- `rds:DescribeGlobalClusters`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rds:AddRoleToDBCluster`
+- `rds:AddTagsToResource`
+- `rds:CreateDBCluster`
+- `rds:CreateDBClusterSnapshot`
+- `rds:CreateDBInstance`
+- `rds:DeleteDBCluster`
+- `rds:DeleteDBInstance`
+- `rds:DescribeDBClusters`
+- `rds:DescribeEvents`
+- `rds:DescribeGlobalClusters`
+- `rds:DisableHttpEndpoint`
+- `rds:DisableInternetAccessGateway`
+- `rds:DisableVpcNetworking`
+- `rds:EnableHttpEndpoint`
+- `rds:EnableInternetAccessGateway`
+- `rds:EnableVpcNetworking`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBCluster`
+- `rds:ModifyDBInstance`
+- `rds:PromoteReadReplicaDBCluster`
+- `rds:RemoveFromGlobalCluster`
+- `rds:RemoveRoleFromDBCluster`
+- `rds:RemoveTagsFromResource`
+- `rds:RestoreDBClusterFromS3`
+- `rds:RestoreDBClusterFromSnapshot`
+- `rds:RestoreDBClusterToPointInTime`

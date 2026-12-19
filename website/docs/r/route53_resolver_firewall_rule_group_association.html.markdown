@@ -61,3 +61,22 @@ Using `terraform import`, import Route 53 Resolver DNS Firewall rule group assoc
 ```console
 % terraform import aws_route53_resolver_firewall_rule_group_association.example rslvr-frgassoc-0123456789abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53resolver:GetFirewallRuleGroupAssociation`
+- `route53resolver:ListTagsForResource`
+
+### Write (`apply`)
+
+- `route53resolver:AssociateFirewallRuleGroup`
+- `route53resolver:DisassociateFirewallRuleGroup`
+- `route53resolver:GetFirewallRuleGroupAssociation`
+- `route53resolver:ListTagsForResource`
+- `route53resolver:TagResource`
+- `route53resolver:UntagResource`
+- `route53resolver:UpdateFirewallRuleGroupAssociation`

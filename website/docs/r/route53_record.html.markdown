@@ -336,3 +336,19 @@ If the record also contains a set identifier, append it:
 ```console
 % terraform import aws_route53_record.example Z4KAPRWWNC7JR_dev_NS_dev
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53:GetHostedZone`
+- `route53:ListResourceRecordSets`
+
+### Write (`apply`)
+
+- `route53:ChangeResourceRecordSets`
+- `route53:GetChange`
+- `route53:GetHostedZone`
+- `route53:ListResourceRecordSets`

@@ -41,3 +41,11 @@ This data source exports the following attributes in addition to the arguments a
 * `fixed_price` - Fixed price charged for this reserved DB instance.
 * `id` - Unique identifier for the reservation. Same as `offering_id`.
 * `offering_id` - Unique identifier for the reservation.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeReservedDBInstancesOfferings`

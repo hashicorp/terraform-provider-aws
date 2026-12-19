@@ -37,3 +37,13 @@ This data source exports the following attributes in addition to the arguments a
 
 * `db_password` - Temporary password that authorizes the user name returned by `db_user` to log on to the database `db_name`.
 * `expiration` - Date and time the password in `db_password` expires.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `redshift:CreateClusterUser`
+- `redshift:GetClusterCredentials`
+- `redshift:JoinGroup`

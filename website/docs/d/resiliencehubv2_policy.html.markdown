@@ -60,3 +60,12 @@ This data source exports the following attributes in addition to the arguments a
 * `disaster_recovery_approach` - Disaster recovery approach.
 * `rpo_in_minutes` - Recovery point objective in minutes.
 * `rto_in_minutes` - Recovery time objective in minutes.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `resiliencehub:GetPolicy`
+- `resiliencehub:ListTagsForResource`

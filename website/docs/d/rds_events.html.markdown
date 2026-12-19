@@ -61,3 +61,11 @@ This data source exports the following attributes in addition to the arguments a
 * `source_arn` - ARN of the event source.
 * `source_identifier` - Identifier of the event source.
 * `source_type` - Type of the event source.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeEvents`

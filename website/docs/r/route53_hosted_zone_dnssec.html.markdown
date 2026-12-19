@@ -115,3 +115,18 @@ Using `terraform import`, import `aws_route53_hosted_zone_dnssec` resources usin
 ```console
 % terraform import aws_route53_hosted_zone_dnssec.example Z1D633PJN98FT9
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53:GetDNSSEC`
+
+### Write (`apply`)
+
+- `route53:DisableHostedZoneDNSSEC`
+- `route53:EnableHostedZoneDNSSEC`
+- `route53:GetChange`
+- `route53:GetDNSSEC`

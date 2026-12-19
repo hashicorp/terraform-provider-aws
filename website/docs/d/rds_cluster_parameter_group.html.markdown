@@ -32,3 +32,11 @@ This data source exports the following attributes in addition to the arguments a
 * `arn` - ARN of the cluster parameter group.
 * `description` - Description of the cluster parameter group.
 * `family` - Family of the cluster parameter group.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusterParameterGroups`

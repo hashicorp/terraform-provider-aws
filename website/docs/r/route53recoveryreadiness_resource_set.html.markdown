@@ -93,3 +93,22 @@ Using `terraform import`, import Route53 Recovery Readiness resource set name us
 ```console
 % terraform import aws_route53recoveryreadiness_resource_set.my-cw-alarm-set example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53-recovery-readiness:GetResourceSet`
+- `route53-recovery-readiness:ListTagsForResources`
+
+### Write (`apply`)
+
+- `route53-recovery-readiness:CreateResourceSet`
+- `route53-recovery-readiness:DeleteResourceSet`
+- `route53-recovery-readiness:GetResourceSet`
+- `route53-recovery-readiness:ListTagsForResources`
+- `route53-recovery-readiness:TagResource`
+- `route53-recovery-readiness:UntagResource`
+- `route53-recovery-readiness:UpdateResourceSet`

@@ -59,3 +59,18 @@ Using `terraform import`, import Redshift Serverless Usage Limits using the `id`
 ```console
 % terraform import aws_redshiftserverless_usage_limit.example example-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift-serverless:GetUsageLimit`
+
+### Write (`apply`)
+
+- `redshift-serverless:CreateUsageLimit`
+- `redshift-serverless:DeleteUsageLimit`
+- `redshift-serverless:GetUsageLimit`
+- `redshift-serverless:UpdateUsageLimit`

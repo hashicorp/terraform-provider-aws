@@ -45,3 +45,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `event_categories` - List of the event categories.
 * `id` - Region of the event categories.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeEventCategories`

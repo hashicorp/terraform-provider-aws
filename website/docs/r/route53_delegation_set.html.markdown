@@ -60,3 +60,17 @@ Using `terraform import`, import Route53 Delegation Sets using the delegation se
 ```console
 % terraform import aws_route53_delegation_set.set1 N1PA6795SAMPLE
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53:GetReusableDelegationSet`
+
+### Write (`apply`)
+
+- `route53:CreateReusableDelegationSet`
+- `route53:DeleteReusableDelegationSet`
+- `route53:GetReusableDelegationSet`

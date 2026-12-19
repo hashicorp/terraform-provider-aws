@@ -359,3 +359,23 @@ Using `terraform import`, import Rekognition Stream Processor using the `name`. 
 ```console
 % terraform import aws_rekognition_stream_processor.example my-stream 
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rekognition:DescribeStreamProcessor`
+- `rekognition:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rekognition:CreateStreamProcessor`
+- `rekognition:DeleteStreamProcessor`
+- `rekognition:DescribeStreamProcessor`
+- `rekognition:ListTagsForResource`
+- `rekognition:TagResource`
+- `rekognition:UntagResource`
+- `rekognition:UpdateStreamProcessor`

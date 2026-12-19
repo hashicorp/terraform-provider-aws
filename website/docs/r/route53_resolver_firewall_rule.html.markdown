@@ -111,3 +111,18 @@ Using `terraform import`, import Route 53 Resolver DNS Firewall rules using the 
 ```console
 % terraform import aws_route53_resolver_firewall_rule.example rslvr-frg-0123456789abcdef:rslvr-fdl-0123456789abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53resolver:ListFirewallRules`
+
+### Write (`apply`)
+
+- `route53resolver:CreateFirewallRule`
+- `route53resolver:DeleteFirewallRule`
+- `route53resolver:ListFirewallRules`
+- `route53resolver:UpdateFirewallRule`

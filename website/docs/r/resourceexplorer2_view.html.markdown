@@ -100,3 +100,26 @@ Using `terraform import`, import Resource Explorer views using the `arn`. For ex
 ```console
 % terraform import aws_resourceexplorer2_view.example arn:aws:resource-explorer-2:us-west-2:123456789012:view/exampleview/e0914f6c-6c27-4b47-b5d4-6b28381a2421
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `resource-explorer-2:GetDefaultView`
+- `resource-explorer-2:GetView`
+- `resource-explorer-2:ListTagsForResource`
+
+### Write (`apply`)
+
+- `resource-explorer-2:AssociateDefaultView`
+- `resource-explorer-2:CreateView`
+- `resource-explorer-2:DeleteView`
+- `resource-explorer-2:DisassociateDefaultView`
+- `resource-explorer-2:GetDefaultView`
+- `resource-explorer-2:GetView`
+- `resource-explorer-2:ListTagsForResource`
+- `resource-explorer-2:TagResource`
+- `resource-explorer-2:UntagResource`
+- `resource-explorer-2:UpdateView`

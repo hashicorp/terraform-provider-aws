@@ -160,3 +160,22 @@ Using `terraform import`, import RDS (Relational Database) Integration using the
 ```console
 % terraform import aws_rds_integration.example arn:aws:rds:us-west-2:123456789012:integration:abcdefgh-0000-1111-2222-123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeIntegrations`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateIntegration`
+- `rds:DeleteIntegration`
+- `rds:DescribeIntegrations`
+- `rds:ListTagsForResource`
+- `rds:ModifyIntegration`
+- `rds:RemoveTagsFromResource`

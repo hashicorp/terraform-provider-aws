@@ -127,3 +127,17 @@ Using `terraform import`, import Route 53 VPC Association Authorizations using t
 ```console
 % terraform import aws_route53_vpc_association_authorization.example Z123456ABCDEFG:vpc-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53:ListVPCAssociationAuthorizations`
+
+### Write (`apply`)
+
+- `route53:CreateVPCAssociationAuthorization`
+- `route53:DeleteVPCAssociationAuthorization`
+- `route53:ListVPCAssociationAuthorizations`

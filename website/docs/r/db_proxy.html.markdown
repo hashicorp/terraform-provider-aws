@@ -153,3 +153,23 @@ Using `terraform import`, import DB proxies using the `name`. For example:
 ```console
 % terraform import aws_db_proxy.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBProxies`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rds:AddTagsToResource`
+- `rds:CreateDBProxy`
+- `rds:DeleteDBProxy`
+- `rds:DescribeDBProxies`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBProxy`
+- `rds:RemoveTagsFromResource`

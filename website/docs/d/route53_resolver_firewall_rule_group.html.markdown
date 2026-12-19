@@ -43,3 +43,12 @@ This data source exports the following attributes in addition to the arguments a
 * `share_status` - Whether the rule group is shared with other Amazon Web Services accounts, or was shared with the current account by another Amazon Web Services account.
 * `status` - The status of the rule group.
 * `status_message` - Additional information about the status of the rule group, if available.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `route53resolver:AssociateFirewallRuleGroupWithService`
+- `route53resolver:GetFirewallRuleGroup`

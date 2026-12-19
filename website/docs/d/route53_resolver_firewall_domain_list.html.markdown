@@ -42,3 +42,11 @@ This data source exports the following attributes in addition to the arguments a
 * `modification_time` - The date and time that the domain list was last modified, in Unix time format and Coordinated Universal Time (UTC).
 * `status` - The status of the domain list.
 * `status_message` - Additional information about the status of the list, if available.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `route53resolver:GetFirewallDomainList`

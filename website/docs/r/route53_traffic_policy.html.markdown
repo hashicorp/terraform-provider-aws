@@ -68,3 +68,21 @@ Using `terraform import`, import Route53 Traffic Policy using the `id` and `vers
 ```console
 % terraform import aws_route53_traffic_policy.example 01a52019-d16f-422a-ae72-c306d2b6df7e/1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53:GetTrafficPolicy`
+- `route53:ListTrafficPolicies`
+
+### Write (`apply`)
+
+- `route53:CreateTrafficPolicy`
+- `route53:DeleteTrafficPolicy`
+- `route53:GetTrafficPolicy`
+- `route53:ListTrafficPolicies`
+- `route53:ListTrafficPolicyVersions`
+- `route53:UpdateTrafficPolicyComment`

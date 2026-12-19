@@ -69,3 +69,18 @@ Using `terraform import`, import Redshift Serverless Endpoint Access using the `
 ```console
 % terraform import aws_redshiftserverless_endpoint_access.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift-serverless:GetEndpointAccess`
+
+### Write (`apply`)
+
+- `redshift-serverless:CreateEndpointAccess`
+- `redshift-serverless:DeleteEndpointAccess`
+- `redshift-serverless:GetEndpointAccess`
+- `redshift-serverless:UpdateEndpointAccess`

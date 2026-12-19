@@ -143,3 +143,18 @@ Using `terraform import`, import delegation signer records using the domain name
 ```console
 % terraform import aws_route53domains_delegation_signer_record.example example.com,257,13,M1jizbcdK5IBt7d4lRIiFTx+N06BJzaeScK215EOfa8efd2akkUWmxD5OhodZCIiRMvL5ZnStUP5UReIeUmBeA==
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53domains:GetDomainDetail`
+
+### Write (`apply`)
+
+- `route53domains:AssociateDelegationSignerToDomain`
+- `route53domains:DisassociateDelegationSignerFromDomain`
+- `route53domains:GetDomainDetail`
+- `route53domains:GetOperationDetail`

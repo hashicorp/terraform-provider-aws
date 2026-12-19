@@ -78,3 +78,16 @@ Using `terraform import`, import Redshift Data Statements using the `id`. For ex
 ```console
 % terraform import aws_redshiftdata_statement.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift-data:DescribeStatement`
+
+### Write (`apply`)
+
+- `redshift-data:DescribeStatement`
+- `redshift-data:ExecuteStatement`

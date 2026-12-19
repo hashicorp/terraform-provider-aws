@@ -70,3 +70,17 @@ Using `terraform import`, import an AWS Resource Groups Resource using `group_ar
 ```console
 % terraform import aws_resourcegroups_resource.example arn:aws:resource-groups:us-west-2:012345678901:group/example,arn:aws:lambda:us-west-2:012345678901:function:example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `resource-groups:ListGroupResources`
+
+### Write (`apply`)
+
+- `resource-groups:GroupResources`
+- `resource-groups:ListGroupResources`
+- `resource-groups:UngroupResources`

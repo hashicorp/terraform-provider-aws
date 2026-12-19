@@ -77,3 +77,11 @@ This data source exports the following attributes in addition to the arguments a
 * `min_storage_size` - Minimum storage size for a DB instance.
 * `multi_az_capable` - Whether a DB instance is Multi-AZ capable.
 * `outpost_capable` - Whether a DB instance supports RDS on Outposts.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeOrderableDBInstanceOptions`

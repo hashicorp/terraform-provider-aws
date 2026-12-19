@@ -61,3 +61,16 @@ Using `terraform import`, import Redshift Snapshot Schedule Association using th
 ```console
 % terraform import aws_redshift_snapshot_schedule_association.default tf-redshift-cluster/tf-redshift-snapshot-schedule
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeSnapshotSchedules`
+
+### Write (`apply`)
+
+- `redshift:DescribeSnapshotSchedules`
+- `redshift:ModifyClusterSnapshotSchedule`

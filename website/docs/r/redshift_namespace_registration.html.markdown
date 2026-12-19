@@ -163,3 +163,21 @@ For provisioned clusters:
 ```console
 % terraform import aws_redshift_namespace_registration.example DataCatalog/123456789012,example-cluster
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift-serverless:GetNamespace`
+- `redshift:DescribeClusters`
+- `redshift:DescribeDataShares`
+
+### Write (`apply`)
+
+- `redshift-serverless:GetNamespace`
+- `redshift:DeregisterNamespace`
+- `redshift:DescribeClusters`
+- `redshift:DescribeDataShares`
+- `redshift:RegisterNamespace`

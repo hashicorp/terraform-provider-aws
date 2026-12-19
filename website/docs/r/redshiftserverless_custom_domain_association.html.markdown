@@ -64,3 +64,18 @@ Using `terraform import`, import Redshift Serverless Custom Domain Association u
 ```console
 % terraform import aws_redshiftserverless_custom_domain_association.example example-workgroup,example.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift-serverless:GetCustomDomainAssociation`
+
+### Write (`apply`)
+
+- `redshift-serverless:CreateCustomDomainAssociation`
+- `redshift-serverless:DeleteCustomDomainAssociation`
+- `redshift-serverless:GetCustomDomainAssociation`
+- `redshift-serverless:UpdateCustomDomainAssociation`
