@@ -43,6 +43,7 @@ func TestAccVPCLatticeService_basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckServiceExists(ctx, t, resourceName, &service),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName),
+					resource.TestCheckResourceAttr(resourceName, "max_request_duration_seconds", "900"),
 					acctest.MatchResourceAttrRegionalARN(ctx, resourceName, names.AttrARN, "vpc-lattice", regexache.MustCompile("service/.+$")),
 				),
 			},
@@ -162,6 +163,51 @@ func TestAccVPCLatticeService_idleTimeoutSeconds(t *testing.T) {
 					testAccCheckServiceExists(ctx, t, resourceName, &service),
 					resource.TestCheckResourceAttr(resourceName, "idle_timeout_seconds", "300"),
 				),
+			},
+		},
+	})
+}
+
+func TestAccVPCLatticeService_maxRequestDurationSeconds(t *testing.T) {
+	ctx := acctest.Context(t)
+
+	var service vpclattice.GetServiceOutput
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_vpclattice_service.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.VPCLatticeEndpointID)
+			testAccPreCheck(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.VPCLatticeServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckServiceDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccServiceConfig_maxRequestDurationSeconds(rName, 60),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckServiceExists(ctx, t, resourceName, &service),
+					resource.TestCheckResourceAttr(resourceName, "max_request_duration_seconds", "60"),
+				),
+			},
+			{
+				Config: testAccServiceConfig_maxRequestDurationSeconds(rName, 1800),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckServiceExists(ctx, t, resourceName, &service),
+					resource.TestCheckResourceAttr(resourceName, "max_request_duration_seconds", "1800"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 		},
 	})
@@ -315,6 +361,15 @@ resource "aws_vpclattice_service" "test" {
   idle_timeout_seconds = %[2]d
 }
 `, rName, idleTimeoutSeconds)
+}
+
+func testAccServiceConfig_maxRequestDurationSeconds(rName string, seconds int) string {
+	return fmt.Sprintf(`
+resource "aws_vpclattice_service" "test" {
+  name                         = %[1]q
+  max_request_duration_seconds = %[2]d
+}
+`, rName, seconds)
 }
 
 func testAccServiceConfig_tags1(rName, tagKey1, tagValue1 string) string {
