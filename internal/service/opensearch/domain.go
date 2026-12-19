@@ -792,6 +792,11 @@ func resourceDomain() *schema.Resource {
 								Optional: true,
 								Computed: true,
 							},
+							"use_latest_service_software_for_blue_green": {
+								Type:     schema.TypeBool,
+								Optional: true,
+								Computed: true,
+							},
 						},
 					},
 				},
@@ -981,7 +986,7 @@ func resourceDomainCreate(ctx context.Context, d *schema.ResourceData, meta any)
 	}
 
 	if v, ok := d.GetOk("software_update_options"); ok {
-		input.SoftwareUpdateOptions = expandSoftwareUpdateOptions(v.([]any))
+		input.SoftwareUpdateOptions = expandSoftwareUpdateOptions(v.([]any), softwareUpdateOptionsUseLatestConfigured(d))
 	}
 
 	if v, ok := d.GetOk("vpc_options"); ok {
@@ -1392,7 +1397,7 @@ func resourceDomainUpdate(ctx context.Context, d *schema.ResourceData, meta any)
 		}
 
 		if d.HasChange("software_update_options") {
-			input.SoftwareUpdateOptions = expandSoftwareUpdateOptions(d.Get("software_update_options").([]any))
+			input.SoftwareUpdateOptions = expandSoftwareUpdateOptions(d.Get("software_update_options").([]any), softwareUpdateOptionsUseLatestConfigured(d))
 		}
 
 		if d.HasChange("vpc_options") {
