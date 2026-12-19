@@ -9,7 +9,8 @@ var (
 	ResourceAsset      = newAssetResource
 	ResourceAssetFile  = newAssetFileResource
 
-	FindAgentSpaceByID          = findAgentSpaceByID
-	FindAssetByTwoPartKey       = findAssetByTwoPartKey
-	FindAssetFileByThreePartKey = findAssetFileByThreePartKey
+	FindAgentSpaceByID            = findAgentSpaceByID
+	FindOperatorAppByAgentSpaceID = findOperatorAppByAgentSpaceID
+	FindAssetByTwoPartKey         = findAssetByTwoPartKey
+	FindAssetFileByThreePartKey   = findAssetFileByThreePartKey
 )

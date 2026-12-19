@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-15T12:00:00.000000+01:00
+custom:
+    Body: Add `operator_app` configuration block
+    Impact: resource/aws_devopsagent_agent_space
