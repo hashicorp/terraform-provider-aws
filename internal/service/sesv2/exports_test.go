@@ -31,4 +31,6 @@ var (
 	FindMultiRegionEndpointByName                    = findMultiRegionEndpointByName
 	FindTenantByName                                 = findTenantByName
 	FindTenantResourceAssociationByID                = findTenantResourceAssociationByTwoPartKey
+
+	FlattenDeliveryOptions = flattenDeliveryOptions
 )

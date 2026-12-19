@@ -268,8 +268,8 @@ func resourceConfigurationSetRead(ctx context.Context, d *schema.ResourceData, m
 
 	d.Set(names.AttrARN, configurationSetARN(ctx, meta.(*conns.AWSClient), aws.ToString(output.ConfigurationSetName)))
 	d.Set("configuration_set_name", output.ConfigurationSetName)
-	if output.DeliveryOptions != nil {
-		if err := d.Set("delivery_options", []any{flattenDeliveryOptions(output.DeliveryOptions)}); err != nil {
+	if tfMap := flattenDeliveryOptions(output.DeliveryOptions); len(tfMap) > 0 {
+		if err := d.Set("delivery_options", []any{tfMap}); err != nil {
 			return sdkdiag.AppendErrorf(diags, "setting delivery_options: %s", err)
 		}
 	} else {
@@ -502,9 +502,7 @@ func flattenDeliveryOptions(apiObject *types.DeliveryOptions) map[string]any {
 		return nil
 	}
 
-	tfMap := map[string]any{
-		"tls_policy": apiObject.TlsPolicy,
-	}
+	tfMap := map[string]any{}
 
 	if v := apiObject.MaxDeliverySeconds; v != nil {
 		tfMap["max_delivery_seconds"] = aws.ToInt64(v)
@@ -512,6 +510,14 @@ func flattenDeliveryOptions(apiObject *types.DeliveryOptions) map[string]any {
 
 	if v := apiObject.SendingPoolName; v != nil {
 		tfMap["sending_pool_name"] = aws.ToString(v)
+	}
+
+	if v := apiObject.TlsPolicy; v != "" {
+		tfMap["tls_policy"] = v
+	}
+
+	if len(tfMap) == 0 {
+		return nil
 	}
 
 	return tfMap
