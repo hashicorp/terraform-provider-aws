@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-14T11:26:23.401923+01:00
+custom:
+    Body: Fix drift caused by `managed_rule_group_statement.version` being stored as `null` for unchanged rules when another rule is updated
+    Impact: resource/aws_wafv2_web_acl
