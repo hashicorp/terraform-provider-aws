@@ -96,7 +96,7 @@ jobs:
           || steps.dependencies.outcome != 'skipped'
         shell: bash
         run: |
-          { echo $START_TEXT; echo "---"; cat note.md; } > tmpnote && mv tmpnote note.md
+          { echo "$START_TEXT"; echo "---"; cat note.md; } > tmpnote && mv tmpnote note.md
 
       - name: Check for Existing Comment
         id: prc

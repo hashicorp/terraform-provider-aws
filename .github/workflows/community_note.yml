@@ -31,7 +31,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          echo "contributions=$(gh $GH_CLI_SUBCOMMAND list --repo hashicorp/terraform-provider-aws --state all --json url --jq '.[].url' --author $AUTHOR | wc -l)" >> "$GITHUB_OUTPUT"
+          echo "contributions=$(gh "$GH_CLI_SUBCOMMAND" list --repo hashicorp/terraform-provider-aws --state all --json url --jq '.[].url' --author "$AUTHOR" | wc -l)" >> "$GITHUB_OUTPUT"
 
       - name: First Interaction Snippet
         if: steps.first_check.outputs.contributions == 0
@@ -84,4 +84,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_URL: ${{ github.event.issue.html_url ||  github.event.pull_request.html_url }}
         shell: bash
-        run: gh $GH_CLI_SUBCOMMAND comment $ISSUE_URL --body-file note.md
+        run: gh "$GH_CLI_SUBCOMMAND" comment "$ISSUE_URL" --body-file note.md

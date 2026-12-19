@@ -49,7 +49,7 @@ jobs:
           GH_CLI_SUBCOMMAND: ${{ github.event_name == 'issues' && 'issue' || 'pr' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
-        run: gh $GH_CLI_SUBCOMMAND edit $ISSUE_URL --add-label needs-triage
+        run: gh "$GH_CLI_SUBCOMMAND" edit "$ISSUE_URL" --add-label needs-triage
 
       - name: Apply Pull Request Service Labels
         if: github.event_name == 'pull_request_target'
@@ -108,7 +108,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          gh pr edit $ISSUE_URL --add-label external-maintainer
+          gh pr edit "$ISSUE_URL" --add-label external-maintainer
 
       - name: Credit Partner Contributions
         if: |
@@ -119,4 +119,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          gh pr edit $ISSUE_URL --add-label partner
+          gh pr edit "$ISSUE_URL" --add-label partner

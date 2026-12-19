@@ -190,6 +190,6 @@ jobs:
           ref="${{ github.ref }}"
 
           echo "### What's next?" >> "$GITHUB_STEP_SUMMARY"
-          echo "#### For a release branch (see \`.release/ci.hcl\`)" >> $GITHUB_STEP_SUMMARY
+          echo "#### For a release branch (see \`.release/ci.hcl\`)" >> "$GITHUB_STEP_SUMMARY"
           echo "After this \`build\` workflow run completes successfully, you can expect the CRT \`prepare\` workflow to begin momentarily." >> "$GITHUB_STEP_SUMMARY"
           echo "To find the \`prepare\` workflow run, [view the checks for this commit]($github_dot_com/$owner_with_name/commits/$ref)" >> "$GITHUB_STEP_SUMMARY"

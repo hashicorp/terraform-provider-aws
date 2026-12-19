@@ -31,7 +31,7 @@ jobs:
       - name: Get Changes Directory
         id: changes-dir
         shell: bash
-        run: echo "changes_dir=$(yq eval '.changesDir' .changie.yaml)" >> $GITHUB_OUTPUT
+        run: echo "changes_dir=$(yq eval '.changesDir' .changie.yaml)" >> "$GITHUB_OUTPUT"
 
       - name: Check File Changes
         id: filter
