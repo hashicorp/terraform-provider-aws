@@ -21,6 +21,7 @@ var (
 	DaemonNameFromARN                       = daemonNameFromARN
 	FindCapacityProviderByARN               = findCapacityProviderByARN
 	FindClusterByNameOrARN                  = findClusterByNameOrARN
+	FindDaemon                              = findDaemon
 	FindDaemonByARN                         = findDaemonByARN
 	FindDaemonTaskDefinitionByARN           = findDaemonTaskDefinitionByARN
 	FindEffectiveAccountSettingByName       = findEffectiveAccountSettingByName
