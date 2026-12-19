@@ -7,7 +7,9 @@ package iam
 
 import (
 	"context"
+	"fmt"
 	"log"
+	"maps"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/iam"
@@ -20,6 +22,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -38,10 +41,66 @@ func resourceOpenIDConnectProvider() *schema.Resource {
 		DeleteWithoutTimeout: resourceOpenIDConnectProviderDelete,
 
 		SchemaFunc: func() map[string]*schema.Schema {
+			keyDefinition := &schema.Resource{SchemaFunc: func() map[string]*schema.Schema {
+				return map[string]*schema.Schema{
+					"source_key": {
+						Type:         schema.TypeString,
+						Required:     true,
+						ValidateFunc: validateOIDCContextProviderKey,
+					},
+					"target_key": {
+						Type:         schema.TypeString,
+						Optional:     true,
+						Computed:     true,
+						ValidateFunc: validateOIDCContextProviderKey,
+					},
+				}
+			}}
+			hashKeyDefinition := schema.HashResource(keyDefinition)
+
 			return map[string]*schema.Schema{
 				names.AttrARN: {
 					Type:     schema.TypeString,
 					Computed: true,
+				},
+				"context_provider": {
+					Type:     schema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &schema.Resource{Schema: map[string]*schema.Schema{
+						"subject_source_key": {
+							Type:         schema.TypeString,
+							Required:     true,
+							ValidateFunc: validateOIDCContextProviderKey,
+						},
+						"subject_type_value": {
+							Type:          schema.TypeString,
+							Optional:      true,
+							ConflictsWith: []string{"context_provider.0.subject_type_source_key"},
+							ValidateFunc:  validation.StringLenBetween(0, 128),
+						},
+						"subject_type_source_key": {
+							Type:          schema.TypeString,
+							Optional:      true,
+							ConflictsWith: []string{"context_provider.0.subject_type_value"},
+							ValidateFunc:  validateOIDCContextProviderKey,
+						},
+						"key_definition": {
+							Type:     schema.TypeSet,
+							Optional: true,
+							MaxItems: 10,
+							Elem:     keyDefinition,
+							Set: func(v any) int {
+								m := v.(map[string]any)
+								// IAM returns the source key as the target when the request omits it.
+								if m["target_key"] == nil || m["target_key"] == "" {
+									m = maps.Clone(m)
+									m["target_key"] = m["source_key"]
+								}
+								return hashKeyDefinition(m)
+							},
+						},
+					}},
 				},
 				"client_id_list": {
 					Type:     schema.TypeSet,
@@ -86,6 +145,10 @@ func resourceOpenIDConnectProviderCreate(ctx context.Context, d *schema.Resource
 
 	if v, ok := d.GetOk("thumbprint_list"); ok {
 		input.ThumbprintList = flex.ExpandStringValueList(v.([]any))
+	}
+
+	if v, ok := d.GetOk("context_provider"); ok {
+		input.ContextProvider = expandOIDCContextProvider(v.([]any))
 	}
 
 	output, err := conn.CreateOpenIDConnectProvider(ctx, input)
@@ -137,23 +200,41 @@ func resourceOpenIDConnectProviderRead(ctx context.Context, d *schema.ResourceDa
 		return sdkdiag.AppendErrorf(diags, "reading IAM OIDC Provider (%s): %s", d.Id(), err)
 	}
 
-	resourceOpenIDConnectProviderFlatten(ctx, output, d)
+	if err := resourceOpenIDConnectProviderFlatten(ctx, output, d); err != nil {
+		return sdkdiag.AppendErrorf(diags, "flattening IAM OIDC Provider (%s): %s", d.Id(), err)
+	}
 
 	return diags
 }
 
-func resourceOpenIDConnectProviderFlatten(ctx context.Context, provider *iam.GetOpenIDConnectProviderOutput, d *schema.ResourceData) {
+func resourceOpenIDConnectProviderFlatten(ctx context.Context, provider *iam.GetOpenIDConnectProviderOutput, d *schema.ResourceData) error {
 	d.Set(names.AttrARN, d.Id())
+	if err := d.Set("context_provider", flattenOIDCContextProvider(provider.ContextProvider)); err != nil {
+		return fmt.Errorf("setting context_provider: %w", err)
+	}
 	d.Set("client_id_list", provider.ClientIDList)
 	d.Set("thumbprint_list", provider.ThumbprintList)
 	d.Set(names.AttrURL, provider.Url)
 
 	setTagsOut(ctx, provider.Tags)
+	return nil
 }
 
 func resourceOpenIDConnectProviderUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).IAMClient(ctx)
+
+	if d.HasChange("context_provider") {
+		input := &iam.UpdateOpenIDConnectProviderInput{OpenIDConnectProviderArn: aws.String(d.Id())}
+		if v, ok := d.GetOk("context_provider"); ok {
+			input.ContextProvider = expandOIDCContextProvider(v.([]any))
+		} else {
+			input.RemoveContextProvider = true
+		}
+		if _, err := conn.UpdateOpenIDConnectProvider(ctx, input); err != nil {
+			return sdkdiag.AppendErrorf(diags, "updating IAM OIDC Provider (%s) context provider: %s", d.Id(), err)
+		}
+	}
 
 	if d.HasChange("thumbprint_list") {
 		if v := d.Get("thumbprint_list").([]any); len(v) > 0 {
@@ -277,4 +358,50 @@ func openIDConnectProviderTags(ctx context.Context, conn *iam.Client, identifier
 	}
 
 	return output, nil
+}
+
+var validateOIDCContextProviderKey = validation.All(
+	validation.StringLenBetween(1, 128),
+	lazyvalidation.StringMatch(`^[a-zA-Z0-9_.:/=+@#-]+( [a-zA-Z0-9_.:/=+@#-]+)*$`, "must contain only ASCII letters, digits, and _ . : / = + - @ #, with only single interior spaces"),
+)
+
+func expandOIDCContextProvider(raw []any) *awstypes.ContextProvider {
+	if len(raw) == 0 || raw[0] == nil {
+		return nil
+	}
+	m := raw[0].(map[string]any)
+	result := &awstypes.ContextProvider{SubjectSourceKey: aws.String(m["subject_source_key"].(string))}
+	if v := m["subject_type_value"].(string); v != "" {
+		result.SubjectTypeValue = aws.String(v)
+	}
+	if v := m["subject_type_source_key"].(string); v != "" {
+		result.SubjectTypeSourceKey = aws.String(v)
+	}
+	for _, item := range m["key_definition"].(*schema.Set).List() {
+		k := item.(map[string]any)
+		definition := awstypes.ContextProviderKeyDefinition{
+			SourceKey: aws.String(k["source_key"].(string)),
+		}
+		if v := k["target_key"].(string); v != "" {
+			definition.TargetKey = aws.String(v)
+		}
+		result.KeyDefinitionList = append(result.KeyDefinitionList, definition)
+	}
+	return result
+}
+
+func flattenOIDCContextProvider(v *awstypes.ContextProvider) []any {
+	if v == nil {
+		return nil
+	}
+	keys := make([]any, 0, len(v.KeyDefinitionList))
+	for _, k := range v.KeyDefinitionList {
+		keys = append(keys, map[string]any{"source_key": aws.ToString(k.SourceKey), "target_key": aws.ToString(k.TargetKey)})
+	}
+	return []any{map[string]any{
+		"subject_source_key":      aws.ToString(v.SubjectSourceKey),
+		"subject_type_value":      aws.ToString(v.SubjectTypeValue),
+		"subject_type_source_key": aws.ToString(v.SubjectTypeSourceKey),
+		"key_definition":          keys,
+	}}
 }

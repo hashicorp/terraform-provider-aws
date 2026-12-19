@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/iam"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
@@ -314,6 +316,198 @@ func TestAccIAMOpenIDConnectProvider_clientIDModification(t *testing.T) {
 			},
 		},
 	})
+}
+
+func TestAccIAMOpenIDConnectProvider_contextProvider(t *testing.T) {
+	ctx := acctest.Context(t)
+	rString := acctest.RandString(t, 5)
+	resourceName := "aws_iam_openid_connect_provider.test"
+	const contextPath = "context_provider.0."
+	var arn string
+
+	initial := testAccOpenIDConnectProviderConfig_contextProvider(rString, `
+  context_provider {
+    subject_source_key = "sub"
+    subject_type_value = "workload"
+
+    key_definition {
+      source_key = "repository_id"
+      target_key = "repositoryId"
+    }
+  }
+`)
+	updated := testAccOpenIDConnectProviderConfig_contextProvider(rString, `
+  context_provider {
+    subject_source_key      = "subject"
+    subject_type_source_key = "principal_type"
+  }
+`)
+	expectUpdate := resource.ConfigPlanChecks{
+		PreApply: []plancheck.PlanCheck{
+			plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+		},
+	}
+	checkUpdated := resource.ComposeTestCheckFunc(
+		testAccCheckOpenIDConnectProviderExists(ctx, t, resourceName),
+		resource.TestCheckResourceAttr(resourceName, "context_provider.#", "1"),
+		resource.TestCheckResourceAttr(resourceName, contextPath+"subject_source_key", "subject"),
+		resource.TestCheckResourceAttr(resourceName, contextPath+"subject_type_source_key", "principal_type"),
+		resource.TestCheckResourceAttr(resourceName, contextPath+"subject_type_value", ""),
+		resource.TestCheckResourceAttr(resourceName, contextPath+"key_definition.#", "0"),
+	)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.IAMServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckOpenIDConnectProviderDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: initial,
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckOpenIDConnectProviderExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttrWith(resourceName, names.AttrARN, func(value string) error {
+						arn = value
+						return nil
+					}),
+					resource.TestCheckResourceAttr(resourceName, "context_provider.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, contextPath+"subject_source_key", "sub"),
+					resource.TestCheckResourceAttr(resourceName, contextPath+"subject_type_value", "workload"),
+					resource.TestCheckResourceAttr(resourceName, contextPath+"key_definition.#", "1"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, contextPath+"key_definition.*", map[string]string{
+						"source_key": "repository_id",
+						"target_key": "repositoryId",
+					}),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config:           updated,
+				ConfigPlanChecks: expectUpdate,
+				Check:            checkUpdated,
+			},
+			{
+				PreConfig: func() {
+					conn := acctest.ProviderMeta(ctx, t).IAMClient(ctx)
+					_, err := conn.UpdateOpenIDConnectProvider(ctx, &iam.UpdateOpenIDConnectProviderInput{
+						OpenIDConnectProviderArn: aws.String(arn),
+						RemoveContextProvider:    true,
+					})
+					if err != nil {
+						t.Fatalf("removing context provider to induce drift: %s", err)
+					}
+				},
+				Config:           updated,
+				ConfigPlanChecks: expectUpdate,
+				Check:            checkUpdated,
+			},
+			{
+				Config:           testAccOpenIDConnectProviderConfig_contextProvider(rString, ""),
+				ConfigPlanChecks: expectUpdate,
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckOpenIDConnectProviderExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "context_provider.#", "0"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccIAMOpenIDConnectProvider_contextProviderCreate(t *testing.T) {
+	resourceName := "aws_iam_openid_connect_provider.test"
+
+	for _, tc := range []struct {
+		name         string
+		block        string
+		contextCount string
+		mappingCount string
+		typeSource   string
+	}{
+		{
+			name:         "withoutContext",
+			contextCount: "0",
+		},
+		{
+			name: "subjectOnly",
+			block: `
+  context_provider {
+    subject_source_key = "sub"
+  }
+`,
+			contextCount: "1",
+			mappingCount: "0",
+		},
+		{
+			name: "dynamicSubjectTypeWithMappings",
+			block: `
+  context_provider {
+    subject_source_key      = "sub"
+    subject_type_source_key = "principal_type"
+
+    key_definition {
+      source_key = "department"
+      target_key = "departmentName"
+    }
+
+    key_definition {
+      source_key = "tenant"
+    }
+  }
+`,
+			contextCount: "1",
+			mappingCount: "2",
+			typeSource:   "principal_type",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := acctest.Context(t)
+			rString := acctest.RandString(t, 5)
+			checks := []resource.TestCheckFunc{
+				testAccCheckOpenIDConnectProviderExists(ctx, t, resourceName),
+				resource.TestCheckResourceAttr(resourceName, "context_provider.#", tc.contextCount),
+			}
+			if tc.block != "" {
+				checks = append(checks,
+					resource.TestCheckResourceAttr(resourceName, "context_provider.0.subject_source_key", "sub"),
+					resource.TestCheckResourceAttr(resourceName, "context_provider.0.subject_type_source_key", tc.typeSource),
+					resource.TestCheckResourceAttr(resourceName, "context_provider.0.key_definition.#", tc.mappingCount),
+				)
+			}
+
+			acctest.ParallelTest(ctx, t, resource.TestCase{
+				PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+				ErrorCheck:               acctest.ErrorCheck(t, names.IAMServiceID),
+				ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+				CheckDestroy:             testAccCheckOpenIDConnectProviderDestroy(ctx, t),
+				Steps: []resource.TestStep{
+					{
+						Config: testAccOpenIDConnectProviderConfig_contextProvider(rString, tc.block),
+						Check:  resource.ComposeAggregateTestCheckFunc(checks...),
+					},
+					{
+						ResourceName:      resourceName,
+						ImportState:       true,
+						ImportStateVerify: true,
+					},
+				},
+			})
+		})
+	}
+}
+
+func testAccOpenIDConnectProviderConfig_contextProvider(rName, contextProvider string) string {
+	return fmt.Sprintf(`
+resource "aws_iam_openid_connect_provider" "test" {
+  url             = "https://accounts.testle.com/%s"
+  client_id_list  = ["sts.amazonaws.com"]
+  thumbprint_list = ["cf23df2207d99a74fbe169e3eba035e633b65d94"]
+%s
+}
+`, rName, contextProvider)
 }
 
 func testAccCheckOpenIDConnectProviderDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
