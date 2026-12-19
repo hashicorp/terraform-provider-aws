@@ -7610,3 +7610,448 @@ func findSecondarySubnetByID(ctx context.Context, conn *ec2.Client, id string) (
 
 	return output, nil
 }
+
+func findSecondaryNetworkACL(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondaryNetworkAclsInput) (*awstypes.SecondaryNetworkAcl, error) {
+	output, err := findSecondaryNetworkACLs(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findSecondaryNetworkACLs(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondaryNetworkAclsInput) ([]awstypes.SecondaryNetworkAcl, error) {
+	var output []awstypes.SecondaryNetworkAcl
+
+	for {
+		page, err := conn.DescribeSecondaryNetworkAcls(ctx, input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidSecondaryNetworkACLIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		output = append(output, page.SecondaryNetworkAcls...)
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return output, nil
+}
+
+func findSecondaryNetworkACLByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.SecondaryNetworkAcl, error) {
+	input := ec2.DescribeSecondaryNetworkAclsInput{
+		SecondaryNetworkAclIds: []string{id},
+	}
+
+	output, err := findSecondaryNetworkACL(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// Treat "delete-complete" state as NotFound.
+	if state := output.State; state == awstypes.SecondaryNetworkAclStateDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	// Eventual consistency check.
+	if aws.ToString(output.SecondaryNetworkAclId) != id {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
+
+func findSecondaryNetworkACLAssociation(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondaryNetworkAclAssociationsInput) (*awstypes.SecondaryNetworkAclAssociation, error) {
+	output, err := findSecondaryNetworkACLAssociations(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findSecondaryNetworkACLAssociations(ctx context.Context, conn *ec2.Client, input *ec2.DescribeSecondaryNetworkAclAssociationsInput) ([]awstypes.SecondaryNetworkAclAssociation, error) {
+	var output []awstypes.SecondaryNetworkAclAssociation
+
+	for {
+		page, err := conn.DescribeSecondaryNetworkAclAssociations(ctx, input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidSecondaryNetworkACLAssociationIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		output = append(output, page.SecondaryNetworkAclAssociations...)
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return output, nil
+}
+
+func findSecondaryNetworkACLAssociationByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.SecondaryNetworkAclAssociation, error) {
+	input := ec2.DescribeSecondaryNetworkAclAssociationsInput{
+		SecondaryNetworkAclAssociationIds: []string{id},
+	}
+
+	output, err := findSecondaryNetworkACLAssociation(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// Treat "delete-complete" state as NotFound.
+	if state := output.State; state == awstypes.SecondaryNetworkAclAssociationStateDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	// Eventual consistency check.
+	if aws.ToString(output.SecondaryNetworkAclAssociationId) != id {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
+
+func findVirtualEdgeNetworkGateway(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkGatewaysInput) (*awstypes.VirtualEdgeNetworkGateway, error) {
+	output, err := findVirtualEdgeNetworkGateways(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findVirtualEdgeNetworkGateways(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkGatewaysInput) ([]awstypes.VirtualEdgeNetworkGateway, error) {
+	var output []awstypes.VirtualEdgeNetworkGateway
+
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkGateways(ctx, input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidVirtualEdgeNetworkGatewayIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		output = append(output, page.VirtualEdgeNetworkGateways...)
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return output, nil
+}
+
+func findVirtualEdgeNetworkGatewayByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.VirtualEdgeNetworkGateway, error) {
+	input := ec2.DescribeVirtualEdgeNetworkGatewaysInput{
+		VirtualEdgeNetworkGatewayIds: []string{id},
+	}
+
+	output, err := findVirtualEdgeNetworkGateway(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// Treat "delete-complete" state as NotFound.
+	if state := output.State; state == awstypes.VirtualEdgeNetworkGatewayStateDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	// Eventual consistency check.
+	if aws.ToString(output.VirtualEdgeNetworkGatewayId) != id {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
+
+func findVirtualEdgeNetworkGatewayRouteTable(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkGatewayRouteTablesInput) (*awstypes.VirtualEdgeNetworkGatewayRouteTable, error) {
+	output, err := findVirtualEdgeNetworkGatewayRouteTables(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findVirtualEdgeNetworkGatewayRouteTables(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkGatewayRouteTablesInput) ([]awstypes.VirtualEdgeNetworkGatewayRouteTable, error) {
+	var output []awstypes.VirtualEdgeNetworkGatewayRouteTable
+
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkGatewayRouteTables(ctx, input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidVirtualEdgeNetworkGatewayRouteTableIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		output = append(output, page.VirtualEdgeNetworkGatewayRouteTables...)
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return output, nil
+}
+
+func findVirtualEdgeNetworkGatewayRouteTableByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.VirtualEdgeNetworkGatewayRouteTable, error) {
+	input := ec2.DescribeVirtualEdgeNetworkGatewayRouteTablesInput{
+		VirtualEdgeNetworkGatewayRouteTableIds: []string{id},
+	}
+
+	output, err := findVirtualEdgeNetworkGatewayRouteTable(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// Treat "delete-complete" state as NotFound.
+	if state := output.State; state == awstypes.VirtualEdgeNetworkGatewayRouteTableStateDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	// Eventual consistency check.
+	if aws.ToString(output.VirtualEdgeNetworkGatewayRouteTableId) != id {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
+
+func findVirtualEdgeNetworkGatewayRouteTableAssociation(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput) (*awstypes.VirtualEdgeNetworkGatewayRouteTableAssociation, error) {
+	output, err := findVirtualEdgeNetworkGatewayRouteTableAssociations(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findVirtualEdgeNetworkGatewayRouteTableAssociations(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput) ([]awstypes.VirtualEdgeNetworkGatewayRouteTableAssociation, error) {
+	var output []awstypes.VirtualEdgeNetworkGatewayRouteTableAssociation
+
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkGatewayRouteTableAssociations(ctx, input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidVirtualEdgeNetworkGatewayRouteTableAssociationIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		output = append(output, page.VirtualEdgeNetworkGatewayRouteTableAssociations...)
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return output, nil
+}
+
+func findVirtualEdgeNetworkGatewayRouteTableAssociationByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.VirtualEdgeNetworkGatewayRouteTableAssociation, error) {
+	input := ec2.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput{
+		VirtualEdgeNetworkGatewayRouteTableAssociationIds: []string{id},
+	}
+
+	output, err := findVirtualEdgeNetworkGatewayRouteTableAssociation(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// Treat "delete-complete" state as NotFound.
+	if state := output.State; state == awstypes.VirtualEdgeNetworkGatewayRouteTableAssociationStateDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	// Eventual consistency check.
+	if aws.ToString(output.VirtualEdgeNetworkGatewayRouteTableAssociationId) != id {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
+
+func findVirtualEdgeNetworkRouteServerPeer(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkRouteServerPeersInput) (*awstypes.VirtualEdgeNetworkRouteServerPeer, error) {
+	output, err := findVirtualEdgeNetworkRouteServerPeers(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findVirtualEdgeNetworkRouteServerPeers(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVirtualEdgeNetworkRouteServerPeersInput) ([]awstypes.VirtualEdgeNetworkRouteServerPeer, error) {
+	var output []awstypes.VirtualEdgeNetworkRouteServerPeer
+
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkRouteServerPeers(ctx, input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidVirtualEdgeNetworkRouteServerPeerIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		output = append(output, page.VirtualEdgeNetworkRouteServerPeers...)
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return output, nil
+}
+
+func findVirtualEdgeNetworkRouteServerPeerByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.VirtualEdgeNetworkRouteServerPeer, error) {
+	input := ec2.DescribeVirtualEdgeNetworkRouteServerPeersInput{
+		VirtualEdgeNetworkRouteServerPeerIds: []string{id},
+	}
+
+	output, err := findVirtualEdgeNetworkRouteServerPeer(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// Treat "delete-complete" state as NotFound.
+	if state := output.State; state == awstypes.VirtualEdgeNetworkRouteServerPeerStateDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	// Eventual consistency check.
+	if aws.ToString(output.VirtualEdgeNetworkRouteServerPeerId) != id {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
+}
+
+func findSecondaryNetworkACLEntryByThreePartKey(ctx context.Context, conn *ec2.Client, aclID string, direction awstypes.SecondaryNetworkAclEntryDirection, ruleNumber int32) (*awstypes.SecondaryNetworkAclEntry, error) {
+	var input ec2.DescribeSecondaryNetworkAclEntriesInput
+	var output []awstypes.SecondaryNetworkAclEntry
+
+	for {
+		page, err := conn.DescribeSecondaryNetworkAclEntries(ctx, &input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidSecondaryNetworkACLIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		for _, v := range page.SecondaryNetworkAclEntries {
+			if aws.ToString(v.SecondaryNetworkAclId) == aclID && v.Direction == direction && aws.ToInt32(v.RuleNumber) == ruleNumber {
+				output = append(output, v)
+			}
+		}
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findVirtualEdgeNetworkGatewayRouteByTwoPartKey(ctx context.Context, conn *ec2.Client, routeTableID, destination string) (*awstypes.VirtualEdgeNetworkGatewayRoute, error) {
+	var input ec2.DescribeVirtualEdgeNetworkGatewayRoutesInput
+	var output []awstypes.VirtualEdgeNetworkGatewayRoute
+
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkGatewayRoutes(ctx, &input)
+
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidVirtualEdgeNetworkGatewayRouteTableIdNotFound) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		for _, v := range page.VirtualEdgeNetworkGatewayRoutes {
+			if aws.ToString(v.VirtualEdgeNetworkGatewayRouteTableId) != routeTableID {
+				continue
+			}
+			if aws.ToString(v.Ipv4DestinationCidrBlock) == destination || aws.ToString(v.Ipv6DestinationCidrBlock) == destination {
+				output = append(output, v)
+			}
+		}
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
