@@ -9,12 +9,13 @@ on:
       - crt-post-promote-production
       - crt-post-promote-production::*
 
-permissions:
-  actions: write # required to dispatch workflows
+permissions: {}
 
 jobs:
   dispatch:
     name: ${{ matrix.name }}
+    permissions:
+      actions: write # required to dispatch workflows
     runs-on: ubuntu-latest
     # Long enough to wait out one full hourly GITHUB_TOKEN rate-limit window.
     timeout-minutes: 80
