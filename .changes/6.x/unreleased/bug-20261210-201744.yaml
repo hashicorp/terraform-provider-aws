@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-10T20:17:44.212146246Z
+custom:
+    Body: Fix `InvalidParameterException: ECS was unable to assume the configured ECS Infrastructure Role` IAM eventual consistency errors on Create
+    Impact: resource/aws_ecs_service
+    PullRequest: "50896"
