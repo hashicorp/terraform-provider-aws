@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-13T15:19:00.000000+09:00
+custom:
+  Body: Fix inconsistent final plan error when migrating from `value` to an unknown `insecure_value`
+  Impact: resource/aws_ssm_parameter
