@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-11-30T12:00:00.000000+00:00
+custom:
+    Body: Add `metadata_configuration.text_search_configuration` argument. Changes to `text_search_configuration` no longer force replacement. Requires the `s3vectors:UpdateMetadataConfiguration` IAM permission for updates
+    Impact: resource/aws_s3vectors_index
+    PullRequest: "51465"

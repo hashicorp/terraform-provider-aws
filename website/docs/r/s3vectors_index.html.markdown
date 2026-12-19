@@ -25,6 +25,31 @@ resource "aws_s3vectors_index" "example" {
 }
 ```
 
+### Hybrid Search
+
+```terraform
+resource "aws_s3vectors_index" "example" {
+  index_name         = "example-index"
+  vector_bucket_name = aws_s3vectors_vector_bucket.example.vector_bucket_name
+
+  data_type       = "float32"
+  dimension       = 1024
+  distance_metric = "cosine"
+  index_mode      = "ENHANCED"
+
+  metadata_configuration {
+    text_search_configuration {
+      metadata_key = "title"
+      language     = "en"
+    }
+
+    text_search_configuration {
+      metadata_key = "body"
+    }
+  }
+}
+```
+
 ## Argument Reference
 
 The following arguments are required:
@@ -38,7 +63,8 @@ The following arguments are required:
 The following arguments are optional:
 
 * `encryption_configuration` - (Optional, Forces new resource) Block for encryption configuration for the vector index. See [`encryption_configuration` Block](#encryption_configuration-block) below.
-* `metadata_configuration` - (Optional, Forces new resource) Block for metadata configuration for the vector index. See [`metadata_configuration` Block](#metadata_configuration-block) below.
+* `index_mode` - (Optional) Mode that determines how the vector index processes queries. Valid values: `CLASSIC` (applies metadata filters during the vector search), `ENHANCED` (applies metadata filters before the vector search). `CLASSIC` can only be set for an index in a vector bucket created before September 30, 2026. Defaults to the vector bucket's default index mode.
+* `metadata_configuration` - (Optional) Block for metadata configuration for the vector index. See [`metadata_configuration` Block](#metadata_configuration-block) below.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `tags` - (Optional) Key-value map of resource tags. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 
@@ -53,7 +79,15 @@ The `encryption_configuration` block supports the following attributes:
 
 The `metadata_configuration` block supports the following attributes:
 
-* `non_filterable_metadata_keys` - (Required, Forces new resource) List of non-filterable metadata keys.
+* `non_filterable_metadata_keys` - (Optional, Forces new resource) List of non-filterable metadata keys.
+* `text_search_configuration` - (Optional) Configuration blocks for full-text searchable metadata keys. Text search requires `index_mode` to be `ENHANCED`. Terraform doesn't wait for new text search configurations to finish building; check `status`. Amazon S3 Vectors allows one metadata configuration update at a time, so a change made while an earlier one is still building waits for it, up to the `update` timeout. See [`text_search_configuration` Block](#text_search_configuration-block) below.
+
+### `text_search_configuration` Block
+
+The `text_search_configuration` block supports the following attributes:
+
+* `language` - (Optional) Language that the text search analyzer uses. Valid values: `de`, `en`, `es`, `fr`, `it`, `ja`, `ko`, `nl`, `pt`, `zh`. If not specified, the default standard analyzer is used.
+* `metadata_key` - (Required) Metadata key to make full-text searchable. Must be between 1 and 63 characters.
 
 ## Attribute Reference
 
@@ -61,7 +95,14 @@ This resource exports the following attributes in addition to the arguments abov
 
 * `creation_time` - Date and time when the vector index was created.
 * `index_arn` - ARN of the vector index.
+* `metadata_configuration[0].text_search_configuration[*].status` - Backfill status of the text search configuration. Valid values: `ACTIVE`, `BUILDING`.
 * `tags_all` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
+
+## Timeouts
+
+[Configuration options](https://developer.hashicorp.com/terraform/language/resources/syntax#operation-timeouts):
+
+* `update` - (Default `30m`)
 
 ## Import
 
