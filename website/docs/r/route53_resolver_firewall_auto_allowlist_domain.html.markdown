@@ -25,6 +25,8 @@ resource "aws_route53_resolver_firewall_auto_allowlist_domain" "example" {
 
 ### Approve Observed Domains
 
+Use the [`aws_route53_resolver_firewall_rule_domains`](/docs/providers/aws/d/route53_resolver_firewall_rule_domains.html) data source to read the rule's review queue and approve the domains it observed.
+
 ```terraform
 data "aws_route53_resolver_firewall_rule_domains" "observed" {
   firewall_rule_group_id        = aws_route53_resolver_firewall_rule.example.firewall_rule_group_id
