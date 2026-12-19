@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-01T05:01:05.564632225Z
+custom:
+    Body: Add `request_macsec`, `encryption_mode` arguments and `macsec_capable` attribute for MAC Security (MACsec) support
+    Impact: resource/aws_dx_lag
+    PullRequest: "48172"
