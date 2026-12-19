@@ -44,7 +44,7 @@ jobs:
         env:
           VERSION: ${{ steps.github-release.outputs.tag || format('v{0}', inputs.version) }}
         run: |
-          BASE_MESSAGE_BLOCKS=$(jq -nc --arg version $VERSION '[
+          BASE_MESSAGE_BLOCKS=$(jq -nc --arg version "$VERSION" '[
             {
               "type": "header",
               "text": {
@@ -80,7 +80,7 @@ jobs:
             }
           ]')
 
-          INITIAL_MESSAGE_ADDITION=$(jq -nc --arg version $VERSION '[
+          INITIAL_MESSAGE_ADDITION=$(jq -nc --arg version "$VERSION" '[
             {
               "type": "rich_text",
               "elements": [
@@ -101,9 +101,9 @@ jobs:
             }
           ]')
 
-          echo "base-message-blocks=$(echo $BASE_MESSAGE_BLOCKS | jq '. | @json')" >> "$GITHUB_OUTPUT"
+          echo "base-message-blocks=$(echo "$BASE_MESSAGE_BLOCKS" | jq '. | @json')" >> "$GITHUB_OUTPUT"
 
-          echo "initial-message-blocks=$(echo $BASE_MESSAGE_BLOCKS | jq --argjson addition "$INITIAL_MESSAGE_ADDITION" '. += $addition | @json')" >> "$GITHUB_OUTPUT"
+          echo "initial-message-blocks=$(echo "$BASE_MESSAGE_BLOCKS" | jq --argjson addition "$INITIAL_MESSAGE_ADDITION" '. += $addition | @json')" >> "$GITHUB_OUTPUT"
 
       - name: Post Initial Slack Message
         id: message
@@ -124,16 +124,17 @@ jobs:
         id: registry-ingest
         env:
           VERSION: ${{ steps.github-release.outputs.tag || format('v{0}', inputs.version) }}
+          TIMEOUT_MINUTES: ${{ inputs.timeout }}
         run: |
           SECONDS=0
 
           while :
           do
 
-            REGISTRY_DATA=$(curl -s "https://registry.terraform.io/v2/providers/323/provider-versions" | jq --arg version $VERSION '.data[] | select(.attributes.tag == $version)')
+            REGISTRY_DATA=$(curl -s "https://registry.terraform.io/v2/providers/323/provider-versions" | jq --arg version "$VERSION" '.data[] | select(.attributes.tag == $version)')
 
             if ! [[ -z $REGISTRY_DATA ]]; then
-              echo "slack-payload-blocks=$(echo ${{ steps.parent.outputs.base-message-blocks }} | jq --arg version $VERSION '. += [
+              echo "slack-payload-blocks=$(echo ${{ steps.parent.outputs.base-message-blocks }} | jq --arg version "$VERSION" '. += [
                 {
                   "type": "rich_text",
                   "elements": [
@@ -156,11 +157,11 @@ jobs:
 
               echo "Registry has ingested version $VERSION"
               echo "elapsed-time=$SECONDS" >> "$GITHUB_OUTPUT"
-              echo "version=$(echo $REGISTRY_DATA | jq -r '.attributes.version')" >> "$GITHUB_OUTPUT"
+              echo "version=$(echo "$REGISTRY_DATA" | jq -r '.attributes.version')" >> "$GITHUB_OUTPUT"
               break
 
-            elif [[ $(($SECONDS/60)) -ge ${{ inputs.timeout }} ]]; then
-              echo "slack-payload-blocks=$(echo ${{ steps.parent.outputs.base-message-blocks }} | jq --arg version $VERSION '. += [
+            elif [[ $((SECONDS / 60)) -ge "$TIMEOUT_MINUTES" ]]; then
+              echo "slack-payload-blocks=$(echo ${{ steps.parent.outputs.base-message-blocks }} | jq --arg version "$VERSION" '. += [
                 {
                   "type": "rich_text",
                   "elements": [
@@ -273,6 +274,8 @@ jobs:
       # https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions#defaultsrunshell
       - name: Initialize
         id: init
+        env:
+          TIMEOUT_MINUTES: ${{ inputs.timeout }}
         run: |
           set +o pipefail
 
@@ -307,8 +310,8 @@ jobs:
 
               break
 
-            elif [[ $(($SECONDS/60)) -ge ${{ inputs.timeout }} ]]; then
-              echo "payload=$(echo $ERROR | jq -c '[
+            elif [[ $((SECONDS / 60)) -ge "$TIMEOUT_MINUTES" ]]; then
+              echo "payload=$(echo "$ERROR" | jq -c '[
                 {
                   "type": "rich_text",
                   "elements": [
@@ -347,13 +350,15 @@ jobs:
                 }
               ] | @json')" >> "$GITHUB_OUTPUT"
 
-              echo "Timeout was reached before a successful initialization." >> "$GITHUB_STEP_SUMMARY"
-              echo >> "$GITHUB_STEP_SUMMARY"
-              echo "Error received during initialization:" >> "$GITHUB_STEP_SUMMARY"
-              echo >> "$GITHUB_STEP_SUMMARY"
-              echo '```console' >> "$GITHUB_STEP_SUMMARY"
-              echo $ERROR | jq --raw-output '.["@message"] + "\n\n" + .diagnostic.detail' >> "$GITHUB_STEP_SUMMARY"
-              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              {
+                echo "Timeout was reached before a successful initialization."
+                echo
+                echo "Error received during initialization:"
+                echo
+                echo '```console'
+                echo "$ERROR" | jq --raw-output '.["@message"] + "\n\n" + .diagnostic.detail'
+                echo '```'
+              } >> "$GITHUB_STEP_SUMMARY"
               exit 1
 
             else

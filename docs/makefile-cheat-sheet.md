@@ -134,7 +134,7 @@ Variables are often defined before the `make` call on the same line, such as `MY
 | `gen-check`<sup>D</sup> | Provider Checks / go_generate | ✔️ |  |  |
 | `gen-raw` | Run all Go generators (without Go version check) |  |  | `GO_VER` |
 | `generate-changelog` | [DEPRECATED] Generate changelog; use Changie workflows instead |  | ✔️ |  |
-| `gh-workflow-lint` | Workflow Linting / actionlint | ✔️ |  |  |
+| `gh-workflow-lint` | Workflow Linting / actionlint with ShellCheck at all severity levels | ✔️ |  |  |
 | `go-build` | Provider Checks / go-build | ✔️ |  |  |
 | `go-fix-check-shard` | Go Fix Check / go fix for a specific shard | ✔️ |  | `GO_VER`, `SHARD`, `TOTAL_SHARDS` |
 | `golangci-lint`<sup>M</sup> | All golangci-lint Checks | ✔️ |  | `K`, `PKG`, `TEST` |
