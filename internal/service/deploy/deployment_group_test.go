@@ -1643,6 +1643,67 @@ func TestAccDeployDeploymentGroup_TermationHook_disabled(t *testing.T) {
 	})
 }
 
+func TestAccDeployDeploymentGroup_ec2DeploymentOptions(t *testing.T) {
+	ctx := acctest.Context(t)
+	var group types.DeploymentGroupInfo
+	resourceName := "aws_codedeploy_deployment_group.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.DeployServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckDeploymentGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccDeploymentGroupConfig_ec2Options(rName, `"Terminate", "AZRebalance"`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckDeploymentGroupExists(ctx, t, resourceName, &group),
+					resource.TestCheckResourceAttr(resourceName, "ec2_deployment_options.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "ec2_deployment_options.0.auto_scaling_group_processes_to_suspend.#", "2"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "ec2_deployment_options.0.auto_scaling_group_processes_to_suspend.*", string(types.AutoScalingGroupProcessTerminate)),
+					resource.TestCheckTypeSetElemAttr(resourceName, "ec2_deployment_options.0.auto_scaling_group_processes_to_suspend.*", string(types.AutoScalingGroupProcessAzRebalance)),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateIdFunc: testAccDeploymentGroupImportStateIdFunc(resourceName),
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccDeploymentGroupConfig_ec2Options(rName, `"Terminate", "InstanceRefresh", "ScheduledActions"`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckDeploymentGroupExists(ctx, t, resourceName, &group),
+					resource.TestCheckResourceAttr(resourceName, "ec2_deployment_options.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "ec2_deployment_options.0.auto_scaling_group_processes_to_suspend.#", "3"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "ec2_deployment_options.0.auto_scaling_group_processes_to_suspend.*", string(types.AutoScalingGroupProcessTerminate)),
+					resource.TestCheckTypeSetElemAttr(resourceName, "ec2_deployment_options.0.auto_scaling_group_processes_to_suspend.*", string(types.AutoScalingGroupProcessInstanceRefresh)),
+					resource.TestCheckTypeSetElemAttr(resourceName, "ec2_deployment_options.0.auto_scaling_group_processes_to_suspend.*", string(types.AutoScalingGroupProcessScheduledActions)),
+				),
+			},
+			{
+				Config: testAccDeploymentGroupConfig_ec2OptionsNone(rName),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckDeploymentGroupExists(ctx, t, resourceName, &group),
+					testAccCheckDeploymentGroupNoProcessesToSuspend(&group),
+					resource.TestCheckResourceAttr(resourceName, "ec2_deployment_options.#", "0"),
+				),
+			},
+		},
+	})
+}
+
 func testAccCheckDeploymentGroupTriggerEvents(group *types.DeploymentGroupInfo, triggerName string, expectedEvents []string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		found := false
@@ -1695,6 +1756,16 @@ func testAccCheckDeploymentGroupTriggerTargetARN(group *types.DeploymentGroupInf
 		} else {
 			return fmt.Errorf("trigger configuration %q not found", triggerName)
 		}
+	}
+}
+
+func testAccCheckDeploymentGroupNoProcessesToSuspend(group *types.DeploymentGroupInfo) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		if v := group.Ec2DeploymentOptions; v != nil && len(v.AutoScalingGroupProcessesToSuspend) > 0 {
+			return fmt.Errorf("CodeDeploy Deployment Group still suspends Auto Scaling processes: %v", v.AutoScalingGroupProcessesToSuspend)
+		}
+
+		return nil
 	}
 }
 
@@ -1779,6 +1850,8 @@ resource "aws_iam_role_policy" "test" {
         "autoscaling:DescribeLifecycleHooks",
         "autoscaling:PutLifecycleHook",
         "autoscaling:RecordLifecycleActionHeartbeat",
+        "autoscaling:ResumeProcesses",
+        "autoscaling:SuspendProcesses",
         "codedeploy:*",
         "ec2:DescribeInstances",
         "ec2:DescribeInstanceStatus",
@@ -2972,6 +3045,59 @@ resource "aws_codedeploy_deployment_group" "test" {
   deployment_group_name    = %[1]q
   service_role_arn         = aws_iam_role.test.arn
   termination_hook_enabled = false
+}
+`, rName))
+}
+
+func testAccDeploymentGroupConfig_baseEC2Options(rName string) string {
+	return acctest.ConfigCompose(
+		testAccDeploymentGroupConfig_base(rName),
+		acctest.ConfigVPCWithSubnets(rName, 1),
+		acctest.ConfigLatestAmazonLinux2HVMEBSX8664AMI(),
+		fmt.Sprintf(`
+resource "aws_launch_template" "test" {
+  name          = %[1]q
+  image_id      = data.aws_ami.amzn2-ami-minimal-hvm-ebs-x86_64.id
+  instance_type = "t3.micro"
+}
+
+resource "aws_autoscaling_group" "test" {
+  name                = %[1]q
+  max_size            = 0
+  min_size            = 0
+  desired_capacity    = 0
+  vpc_zone_identifier = aws_subnet.test[*].id
+
+  launch_template {
+    id      = aws_launch_template.test.id
+    version = "$Latest"
+  }
+}
+`, rName))
+}
+
+func testAccDeploymentGroupConfig_ec2Options(rName, processes string) string {
+	return acctest.ConfigCompose(testAccDeploymentGroupConfig_baseEC2Options(rName), fmt.Sprintf(`
+resource "aws_codedeploy_deployment_group" "test" {
+  app_name              = aws_codedeploy_app.test.name
+  deployment_group_name = %[1]q
+  service_role_arn      = aws_iam_role.test.arn
+  autoscaling_groups    = [aws_autoscaling_group.test.name]
+
+  ec2_deployment_options {
+    auto_scaling_group_processes_to_suspend = [%[2]s]
+  }
+}
+`, rName, processes))
+}
+
+func testAccDeploymentGroupConfig_ec2OptionsNone(rName string) string {
+	return acctest.ConfigCompose(testAccDeploymentGroupConfig_baseEC2Options(rName), fmt.Sprintf(`
+resource "aws_codedeploy_deployment_group" "test" {
+  app_name              = aws_codedeploy_app.test.name
+  deployment_group_name = %[1]q
+  service_role_arn      = aws_iam_role.test.arn
+  autoscaling_groups    = [aws_autoscaling_group.test.name]
 }
 `, rName))
 }
