@@ -89,6 +89,8 @@ jobs:
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PEM }}
+          repositories: ${{ github.repository }}
+          permission-issues: write
 
       - name: Apply Issue Labels that Trigger Events
         if: github.event_name == 'issues'
