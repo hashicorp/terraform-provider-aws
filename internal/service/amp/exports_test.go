@@ -13,6 +13,7 @@ var (
 	ResourceScraperLoggingConfiguration = newScraperLoggingConfigurationResource
 	ResourceWorkspace                   = resourceWorkspace
 	ResourceResourcePolicy              = newResourcePolicyResource
+	ResourceWorkspaceConfiguration      = newWorkspaceConfigurationResource
 
 	FindAlertManagerDefinitionByID      = findAlertManagerDefinitionByID
 	FindAnomalyDetectorByID             = findAnomalyDetectorByID

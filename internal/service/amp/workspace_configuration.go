@@ -62,7 +62,7 @@ func (r *workspaceConfigurationResource) Schema(ctx context.Context, request res
 				Optional: true,
 				Computed: true,
 				Validators: []validator.Int32{
-					int32validator.Between(0, 600),
+					int32validator.AtLeast(0),
 				},
 				PlanModifiers: []planmodifier.Int32{
 					int32planmodifier.UseStateForUnknown(),
