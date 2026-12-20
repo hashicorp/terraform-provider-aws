@@ -56,6 +56,11 @@ func resourceNetworkInterface() *schema.Resource {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
+				"associate_public_ip_address": {
+					Type:     schema.TypeBool,
+					Optional: true,
+					Computed: true,
+				},
 				"attachment": {
 					Type:     schema.TypeSet,
 					Optional: true,
@@ -513,6 +518,19 @@ func resourceNetworkInterfaceCreate(ctx context.Context, d *schema.ResourceData,
 
 	if _, err := waitNetworkInterfaceCreated(ctx, conn, d.Id(), d.Timeout(schema.TimeoutCreate)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "waiting for EC2 Network Interface (%s) create: %s", d.Id(), err)
+	}
+
+	if v, ok := d.GetOk("associate_public_ip_address"); ok {
+		input := ec2.ModifyNetworkInterfaceAttributeInput{
+			AssociatePublicIpAddress: aws.Bool(v.(bool)),
+			NetworkInterfaceId:       aws.String(d.Id()),
+		}
+
+		_, err := conn.ModifyNetworkInterfaceAttribute(ctx, &input)
+
+		if err != nil {
+			return sdkdiag.AppendErrorf(diags, "modifying EC2 Network Interface (%s) AssociatePublicIpAddress: %s", d.Id(), err)
+		}
 	}
 
 	if !d.Get("private_ip_list_enabled").(bool) {
@@ -1066,6 +1084,19 @@ func resourceNetworkInterfaceUpdate(ctx context.Context, d *schema.ResourceData,
 					return sdkdiag.AppendErrorf(diags, "unassigning EC2 Network Interface (%s) IPv6 addresses: %s", d.Id(), err)
 				}
 			}
+		}
+	}
+
+	if d.HasChange("associate_public_ip_address") {
+		input := ec2.ModifyNetworkInterfaceAttributeInput{
+			AssociatePublicIpAddress: aws.Bool(d.Get("associate_public_ip_address").(bool)),
+			NetworkInterfaceId:       aws.String(d.Id()),
+		}
+
+		_, err := conn.ModifyNetworkInterfaceAttribute(ctx, &input)
+
+		if err != nil {
+			return sdkdiag.AppendErrorf(diags, "modifying EC2 Network Interface (%s) AssociatePublicIpAddress: %s", d.Id(), err)
 		}
 	}
 
@@ -1665,8 +1696,18 @@ func flattenConnectionTrackingConfiguration(apiObject *awstypes.ConnectionTracki
 }
 
 func resourceNetworkInterfaceFlatten(ctx context.Context, awsClient *conns.AWSClient, eni *awstypes.NetworkInterface, d *schema.ResourceData) error {
+	conn := awsClient.EC2Client(ctx)
 	ownerID := aws.ToString(eni.OwnerId)
 	d.Set(names.AttrARN, networkInterfaceARN(ctx, awsClient, ownerID, d.Id()))
+	if out, err := conn.DescribeNetworkInterfaceAttribute(ctx,
+		&ec2.DescribeNetworkInterfaceAttributeInput{
+			NetworkInterfaceId: eni.NetworkInterfaceId,
+			Attribute:          awstypes.NetworkInterfaceAttributeAssociatePublicIpAddress,
+		}); err != nil {
+		return fmt.Errorf("setting %s: %w", "associate_public_ip_address", err)
+	} else {
+		d.Set("associate_public_ip_address", *out.AssociatePublicIpAddress)
+	}
 	if eni.Attachment != nil {
 		if err := d.Set("attachment", []any{flattenNetworkInterfaceAttachment(eni.Attachment)}); err != nil {
 			return fmt.Errorf("setting attachment: %w", err)

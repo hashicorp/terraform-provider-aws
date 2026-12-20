@@ -50,6 +50,7 @@ The following arguments are required:
 
 The following arguments are optional:
 
+* `associate_public_ip_address` - (Optional) Assign a public IPv4 address to the network interface. This option can be enabled for any network interface but will only apply to the primary network interface.
 * `attachment` - (Optional) Configuration block to define the attachment of the ENI. See [`attachment` Block](#attachment-block) below for more details!
 * `connection_tracking_specification` - (Optional) Configures the [connection tracking timeouts](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html#connection-tracking-timeouts) for the network interface. See [`connection_tracking_specification` Block](#connection_tracking_specification-block) below for more details.
 * `description` - (Optional) Description for the network interface.
