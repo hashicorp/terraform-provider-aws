@@ -22,6 +22,12 @@ type servicePackage struct{}
 func (p *servicePackage) Actions(ctx context.Context) []*inttypes.ServicePackageAction {
 	return []*inttypes.ServicePackageAction{
 		{
+			Factory:  newExecuteCoreNetworkChangeSetAction,
+			TypeName: "aws_networkmanager_execute_core_network_change_set",
+			Name:     "Execute Core Network Change Set",
+			Region:   inttypes.ResourceRegionDisabled(),
+		},
+		{
 			Factory:  newStartCoreNetworkPolicyDryRunAction,
 			TypeName: "aws_networkmanager_start_core_network_policy_dry_run",
 			Name:     "Start Core Network Policy Dry Run",
