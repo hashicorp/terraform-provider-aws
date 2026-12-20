@@ -39,6 +39,12 @@ func (p *servicePackage) FrameworkDataSources(ctx context.Context) []*inttypes.S
 			Tags:     inttypes.ResourceTagsAttribute(names.AttrARN),
 			Region:   inttypes.ResourceRegionDisabled(),
 		},
+		{
+			Factory:  newCoreNetworkDryRunRoutesDataSource,
+			TypeName: "aws_networkmanager_core_network_dry_run_routes",
+			Name:     "Core Network Dry Run Routes",
+			Region:   inttypes.ResourceRegionDisabled(),
+		},
 	}
 }
 
