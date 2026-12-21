@@ -506,6 +506,7 @@ func resourceClusterCreate(ctx context.Context, d *schema.ResourceData, meta any
 func resourceClusterRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ElastiCacheClient(ctx)
+	partition := meta.(*conns.AWSClient).Partition(ctx)
 
 	c, err := findCacheClusterWithNodeInfoByID(ctx, conn, d.Id())
 
@@ -563,6 +564,14 @@ func resourceClusterRead(ctx context.Context, d *schema.ResourceData, meta any) 
 	d.Set("network_type", c.NetworkType)
 	d.Set("preferred_outpost_arn", c.PreferredOutpostArn)
 	d.Set("transit_encryption_enabled", c.TransitEncryptionEnabled)
+
+	tags, err := listCacheClusterTags(ctx, conn, c)
+
+	if err != nil && !errs.IsUnsupportedOperationInPartitionError(partition, err) {
+		return sdkdiag.AppendErrorf(diags, "listing tags for ElastiCache Cache Cluster (%s): %s", d.Id(), err)
+	}
+
+	setTagsOut(ctx, svcTags(tags))
 
 	return diags
 }
@@ -849,6 +858,23 @@ func findCacheClusters(ctx context.Context, conn *elasticache.Client, input *ela
 	}
 
 	return output, nil
+}
+
+func listCacheClusterTags(ctx context.Context, conn *elasticache.Client, c *awstypes.CacheCluster) (tftags.KeyValueTags, error) {
+	const (
+		timeout = 15 * time.Minute
+	)
+	arn := aws.ToString(c.ARN)
+
+	switch aws.ToString(c.CacheClusterStatus) {
+	case cacheClusterStatusAvailable, cacheClusterStatusCreating, cacheClusterStatusModifying, cacheClusterStatusRebootingClusterNodes, cacheClusterStatusSnapshotting:
+		// ListTagsForResource returns CacheClusterNotFound while an existing cluster is not available.
+		return tfresource.RetryWhenIsA[tftags.KeyValueTags, *awstypes.CacheClusterNotFoundFault](ctx, timeout, func(ctx context.Context) (tftags.KeyValueTags, error) {
+			return listTags(ctx, conn, arn)
+		})
+	default:
+		return listTags(ctx, conn, arn)
+	}
 }
 
 func statusCacheCluster(conn *elasticache.Client, cacheClusterID string) retry.StateRefreshFunc {

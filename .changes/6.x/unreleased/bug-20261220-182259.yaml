@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-20T18:22:59.796001-05:00
+custom:
+  Body: Fix `CacheClusterNotFound` error when reading tags while the cluster is not `available`, for example during a snapshot
+  Impact: resource/aws_elasticache_cluster
