@@ -20,8 +20,8 @@ if err != nil {
 // {{ .ListTagsFunc }} lists {{ .ServicePackage }} service tags.
 // The identifier is typically the Amazon Resource Name (ARN), although
 // it may also be a different identifier depending on the service.
-func {{ .ListTagsFunc }}(ctx context.Context, conn {{ .ClientType }}, identifier{{ if .TagResTypeElem }}, resourceType{{ end }} string, optFns ...func(*{{ .AWSService }}.Options)) (tftags.KeyValueTags, error) {
-	input := {{ .AWSService }}.{{ .ListTagsOp }}Input{
+func {{ .ListTagsFunc }}(ctx context.Context, conn {{ .ClientType }}, identifier{{ if .TagResTypeElem }}, resourceType{{ end }} string, optFns ...func(*{{ .AWSServiceAlias }}.Options)) (tftags.KeyValueTags, error) {
+	input := {{ .AWSServiceAlias }}.{{ .ListTagsOp }}Input{
 		{{- if .ListTagsInFiltIDName }}
 		Filters: []awstypes.Filter{
 			{
@@ -46,11 +46,11 @@ func {{ .ListTagsFunc }}(ctx context.Context, conn {{ .ClientType }}, identifier
 	}
 {{- if .ListTagsOpPaginated }}
     {{- if .RetryTagOps }}
-		output, err := tfresource.RetryWhenIsAErrorMessageContains[*{{ .AWSService }}.{{ .RetryTagsListTagsType }}, *{{ .RetryErrorCode }}](ctx, {{ .RetryTimeout }},
-			func(ctx context.Context) (*{{ .AWSService }}.{{ .RetryTagsListTagsType }}, error) {
+		output, err := tfresource.RetryWhenIsAErrorMessageContains[*{{ .AWSServiceAlias }}.{{ .RetryTagsListTagsType }}, *{{ .RetryErrorCode }}](ctx, {{ .RetryTimeout }},
+			func(ctx context.Context) (*{{ .AWSServiceAlias }}.{{ .RetryTagsListTagsType }}, error) {
 				var output []awstypes.{{ or .TagType2 .TagType }}
 
-				pages := {{ .AWSService }}.New{{ .ListTagsOp }}Paginator(conn, &input)
+				pages := {{ .AWSServiceAlias }}.New{{ .ListTagsOp }}Paginator(conn, &input)
 				for pages.HasMorePages() {
 					page, err := pages.NextPage(ctx, optFns...)
 					{{- template "handleErr" . }}
@@ -68,7 +68,7 @@ func {{ .ListTagsFunc }}(ctx context.Context, conn {{ .ClientType }}, identifier
 		{{- end }}
 
 		{{ if .ListTagsOpPaginatorCustom }}
-			err := {{ .ListTagsOp | FirstLower }}Pages(ctx, conn, &input, func(page *{{ .AWSService }}.{{ .ListTagsOp }}Output, lastPage bool) bool {
+			err := {{ .ListTagsOp | FirstLower }}Pages(ctx, conn, &input, func(page *{{ .AWSServiceAlias }}.{{ .ListTagsOp }}Output, lastPage bool) bool {
 				if page == nil {
 					return !lastPage
 				}
@@ -83,7 +83,7 @@ func {{ .ListTagsFunc }}(ctx context.Context, conn {{ .ClientType }}, identifier
 			}, optFns...)
 			{{- template "handleErr" . }}
 		{{- else }}
-			pages := {{ .AWSService }}.New{{ .ListTagsOp }}Paginator(conn, &input)
+			pages := {{ .AWSServiceAlias }}.New{{ .ListTagsOp }}Paginator(conn, &input)
 			for pages.HasMorePages() {
 				page, err := pages.NextPage(ctx, optFns...)
 				{{- template "handleErr" . }}
@@ -99,8 +99,8 @@ func {{ .ListTagsFunc }}(ctx context.Context, conn {{ .ClientType }}, identifier
 	return {{ .KeyValueTagsFunc }}(ctx, output{{ if .TagTypeIDElem }}, identifier{{ if .TagResTypeElem }}, resourceType{{ end }}{{ end }}), nil
 {{- else -}}
     {{ if .RetryTagOps }}
-		output, err := tfresource.RetryWhenIsAErrorMessageContains[*{{ .AWSService }}.{{ .RetryTagsListTagsType }}, *{{ .RetryErrorCode }}](ctx, {{ .RetryTimeout }},
-			func(ctx context.Context) (*{{ .AWSService }}.{{ .RetryTagsListTagsType }}, error) {
+		output, err := tfresource.RetryWhenIsAErrorMessageContains[*{{ .AWSServiceAlias }}.{{ .RetryTagsListTagsType }}, *{{ .RetryErrorCode }}](ctx, {{ .RetryTimeout }},
+			func(ctx context.Context) (*{{ .AWSServiceAlias }}.{{ .RetryTagsListTagsType }}, error) {
 				return conn.{{ .ListTagsOp }}(ctx, &input, optFns...)
 			},
 			"{{ .RetryErrorMessage }}",

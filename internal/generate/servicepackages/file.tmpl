@@ -11,14 +11,14 @@ import (
 
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 {{- range .Services }}
-	"github.com/hashicorp/terraform-provider-aws/internal/service/{{ .ProviderPackage }}"
+	{{ if ne .ProviderPackageAlias .ProviderPackage }}{{ .ProviderPackageAlias }} {{ end }}"github.com/hashicorp/terraform-provider-aws/internal/service/{{ .ProviderPackage }}"
 {{- end }}
 )
 
 func servicePackages(ctx context.Context) []conns.ServicePackage {
 	v := []conns.ServicePackage{
 {{- range .Services }}
-		{{ .ProviderPackage }}.ServicePackage(ctx),
+		{{ .ProviderPackageAlias }}.ServicePackage(ctx),
 {{- end }}
 }
 
