@@ -49,7 +49,7 @@ func (p *servicePackage) SDKResources(ctx context.Context) []*inttypes.ServicePa
 		{
 			Factory:  ResourceSipRule,
 			TypeName: "aws_chimesdkvoice_sip_rule",
-			Name:     "Sip Rule",
+			Name:     "SIP Rule",
 			Region:   inttypes.ResourceRegionDefault(),
 		},
 		{
