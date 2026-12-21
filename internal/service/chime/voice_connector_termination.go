@@ -213,24 +213,29 @@ func resourceVoiceConnectorTerminationDelete(ctx context.Context, d *schema.Reso
 }
 
 func findVoiceConnectorTerminationByID(ctx context.Context, conn *chimesdkvoice.Client, id string) (*awstypes.Termination, error) {
-	input := &chimesdkvoice.GetVoiceConnectorTerminationInput{
+	input := chimesdkvoice.GetVoiceConnectorTerminationInput{
 		VoiceConnectorId: aws.String(id),
 	}
 
-	resp, err := conn.GetVoiceConnectorTermination(ctx, input)
+	return findVoiceConnectorTermination(ctx, conn, &input)
+}
+
+func findVoiceConnectorTermination(ctx context.Context, conn *chimesdkvoice.Client, input *chimesdkvoice.GetVoiceConnectorTerminationInput) (*awstypes.Termination, error) {
+	output, err := conn.GetVoiceConnectorTermination(ctx, input)
+
+	if err != nil {
+		return nil, err
+	}
+
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
 			LastError: err,
 		}
 	}
 
-	if resp == nil || resp.Termination == nil {
+	if output == nil || output.Termination == nil {
 		return nil, tfresource.NewEmptyResultError()
 	}
 
-	if err != nil {
-		return nil, err
-	}
-
-	return resp.Termination, nil
+	return output.Termination, nil
 }

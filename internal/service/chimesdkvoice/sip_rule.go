@@ -214,11 +214,15 @@ func flattenSipRuleTargetApplications(apiObject []awstypes.SipRuleTargetApplicat
 }
 
 func findSIPRuleByID(ctx context.Context, conn *chimesdkvoice.Client, id string) (*awstypes.SipRule, error) {
-	in := &chimesdkvoice.GetSipRuleInput{
+	input := chimesdkvoice.GetSipRuleInput{
 		SipRuleId: aws.String(id),
 	}
 
-	resp, err := conn.GetSipRule(ctx, in)
+	return findSIPRule(ctx, conn, &input)
+}
+
+func findSIPRule(ctx context.Context, conn *chimesdkvoice.Client, input *chimesdkvoice.GetSipRuleInput) (*awstypes.SipRule, error) {
+	output, err := conn.GetSipRule(ctx, input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
@@ -226,13 +230,13 @@ func findSIPRuleByID(ctx context.Context, conn *chimesdkvoice.Client, id string)
 		}
 	}
 
-	if resp == nil || resp.SipRule == nil {
-		return nil, tfresource.NewEmptyResultError()
-	}
-
 	if err != nil {
 		return nil, err
 	}
 
-	return resp.SipRule, nil
+	if output == nil || output.SipRule == nil {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	return output.SipRule, nil
 }

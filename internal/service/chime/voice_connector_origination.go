@@ -229,11 +229,15 @@ func flattenOriginationRoutes(routes []awstypes.OriginationRoute) []any {
 }
 
 func findVoiceConnectorOriginationByID(ctx context.Context, conn *chimesdkvoice.Client, id string) (*awstypes.Origination, error) {
-	in := &chimesdkvoice.GetVoiceConnectorOriginationInput{
+	input := chimesdkvoice.GetVoiceConnectorOriginationInput{
 		VoiceConnectorId: aws.String(id),
 	}
 
-	resp, err := conn.GetVoiceConnectorOrigination(ctx, in)
+	return findVoiceConnectorOrigination(ctx, conn, &input)
+}
+
+func findVoiceConnectorOrigination(ctx context.Context, conn *chimesdkvoice.Client, input *chimesdkvoice.GetVoiceConnectorOriginationInput) (*awstypes.Origination, error) {
+	output, err := conn.GetVoiceConnectorOrigination(ctx, input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
@@ -241,13 +245,13 @@ func findVoiceConnectorOriginationByID(ctx context.Context, conn *chimesdkvoice.
 		}
 	}
 
-	if resp == nil || resp.Origination == nil {
-		return nil, tfresource.NewEmptyResultError()
-	}
-
 	if err != nil {
 		return nil, err
 	}
 
-	return resp.Origination, nil
+	if output == nil || output.Origination == nil {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	return output.Origination, nil
 }

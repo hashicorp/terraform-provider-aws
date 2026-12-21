@@ -158,15 +158,16 @@ func resourceVoiceConnectorGroupDelete(ctx context.Context, d *schema.ResourceDa
 		}
 	}
 
-	input := &chimesdkvoice.DeleteVoiceConnectorGroupInput{
+	input := chimesdkvoice.DeleteVoiceConnectorGroupInput{
 		VoiceConnectorGroupId: aws.String(d.Id()),
 	}
+	_, err := conn.DeleteVoiceConnectorGroup(ctx, &input)
 
-	if _, err := conn.DeleteVoiceConnectorGroup(ctx, input); err != nil {
-		if errs.IsA[*awstypes.NotFoundException](err) {
-			log.Printf("[WARN] Chime Voice conector group %s not found", d.Id())
-			return diags
-		}
+	if errs.IsA[*awstypes.NotFoundException](err) {
+		return diags
+	}
+
+	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector group (%s): %s", d.Id(), err)
 	}
 
@@ -201,11 +202,15 @@ func flattenVoiceConnectorItems(connectors []awstypes.VoiceConnectorItem) []any 
 }
 
 func findVoiceConnectorGroupByID(ctx context.Context, conn *chimesdkvoice.Client, id string) (*awstypes.VoiceConnectorGroup, error) {
-	in := &chimesdkvoice.GetVoiceConnectorGroupInput{
+	input := chimesdkvoice.GetVoiceConnectorGroupInput{
 		VoiceConnectorGroupId: aws.String(id),
 	}
 
-	resp, err := conn.GetVoiceConnectorGroup(ctx, in)
+	return findVoiceConnectorGroup(ctx, conn, &input)
+}
+
+func findVoiceConnectorGroup(ctx context.Context, conn *chimesdkvoice.Client, input *chimesdkvoice.GetVoiceConnectorGroupInput) (*awstypes.VoiceConnectorGroup, error) {
+	output, err := conn.GetVoiceConnectorGroup(ctx, input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
@@ -213,13 +218,13 @@ func findVoiceConnectorGroupByID(ctx context.Context, conn *chimesdkvoice.Client
 		}
 	}
 
-	if resp == nil || resp.VoiceConnectorGroup == nil {
-		return nil, tfresource.NewEmptyResultError()
-	}
-
 	if err != nil {
 		return nil, err
 	}
 
-	return resp.VoiceConnectorGroup, nil
+	if output == nil || output.VoiceConnectorGroup == nil {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	return output.VoiceConnectorGroup, nil
 }

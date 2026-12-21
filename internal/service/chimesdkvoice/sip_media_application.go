@@ -185,11 +185,15 @@ func flattenSipMediaApplicationEndpoints(apiObject []awstypes.SipMediaApplicatio
 }
 
 func findSIPMediaApplicationByID(ctx context.Context, conn *chimesdkvoice.Client, id string) (*awstypes.SipMediaApplication, error) {
-	in := &chimesdkvoice.GetSipMediaApplicationInput{
+	input := chimesdkvoice.GetSipMediaApplicationInput{
 		SipMediaApplicationId: aws.String(id),
 	}
 
-	resp, err := conn.GetSipMediaApplication(ctx, in)
+	return findSIPMediaApplication(ctx, conn, &input)
+}
+
+func findSIPMediaApplication(ctx context.Context, conn *chimesdkvoice.Client, input *chimesdkvoice.GetSipMediaApplicationInput) (*awstypes.SipMediaApplication, error) {
+	output, err := conn.GetSipMediaApplication(ctx, input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
@@ -197,13 +201,13 @@ func findSIPMediaApplicationByID(ctx context.Context, conn *chimesdkvoice.Client
 		}
 	}
 
-	if resp == nil || resp.SipMediaApplication == nil {
-		return nil, tfresource.NewEmptyResultError()
-	}
-
 	if err != nil {
 		return nil, err
 	}
 
-	return resp.SipMediaApplication, nil
+	if output == nil || output.SipMediaApplication == nil {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	return output.SipMediaApplication, nil
 }

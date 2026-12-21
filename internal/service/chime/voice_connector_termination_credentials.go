@@ -183,11 +183,15 @@ func expandCredentials(data []any) []awstypes.Credential {
 }
 
 func findVoiceConnectorTerminationCredentialsByID(ctx context.Context, conn *chimesdkvoice.Client, id string) (*chimesdkvoice.ListVoiceConnectorTerminationCredentialsOutput, error) {
-	in := &chimesdkvoice.ListVoiceConnectorTerminationCredentialsInput{
+	input := chimesdkvoice.ListVoiceConnectorTerminationCredentialsInput{
 		VoiceConnectorId: aws.String(id),
 	}
 
-	resp, err := conn.ListVoiceConnectorTerminationCredentials(ctx, in)
+	return findVoiceConnectorTerminationCredentials(ctx, conn, &input)
+}
+
+func findVoiceConnectorTerminationCredentials(ctx context.Context, conn *chimesdkvoice.Client, input *chimesdkvoice.ListVoiceConnectorTerminationCredentialsInput) (*chimesdkvoice.ListVoiceConnectorTerminationCredentialsOutput, error) {
+	output, err := conn.ListVoiceConnectorTerminationCredentials(ctx, input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
@@ -195,13 +199,13 @@ func findVoiceConnectorTerminationCredentialsByID(ctx context.Context, conn *chi
 		}
 	}
 
-	if resp == nil || resp.Usernames == nil {
-		return nil, tfresource.NewEmptyResultError()
-	}
-
 	if err != nil {
 		return nil, err
 	}
 
-	return resp, nil
+	if output == nil || output.Usernames == nil {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	return output, nil
 }

@@ -152,11 +152,15 @@ func resourceVoiceConnectorLoggingDelete(ctx context.Context, d *schema.Resource
 }
 
 func findVoiceConnectorLoggingByID(ctx context.Context, conn *chimesdkvoice.Client, id string) (*awstypes.LoggingConfiguration, error) {
-	in := &chimesdkvoice.GetVoiceConnectorLoggingConfigurationInput{
+	input := chimesdkvoice.GetVoiceConnectorLoggingConfigurationInput{
 		VoiceConnectorId: aws.String(id),
 	}
 
-	resp, err := conn.GetVoiceConnectorLoggingConfiguration(ctx, in)
+	return findVoiceConnectorLogging(ctx, conn, &input)
+}
+
+func findVoiceConnectorLogging(ctx context.Context, conn *chimesdkvoice.Client, input *chimesdkvoice.GetVoiceConnectorLoggingConfigurationInput) (*awstypes.LoggingConfiguration, error) {
+	output, err := conn.GetVoiceConnectorLoggingConfiguration(ctx, input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
@@ -164,13 +168,13 @@ func findVoiceConnectorLoggingByID(ctx context.Context, conn *chimesdkvoice.Clie
 		}
 	}
 
-	if resp == nil || resp.LoggingConfiguration == nil {
-		return nil, tfresource.NewEmptyResultError()
-	}
-
 	if err != nil {
 		return nil, err
 	}
 
-	return resp.LoggingConfiguration, nil
+	if output == nil || output.LoggingConfiguration == nil {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	return output.LoggingConfiguration, nil
 }
