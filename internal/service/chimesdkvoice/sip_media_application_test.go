@@ -76,7 +76,7 @@ func TestAccChimeSDKVoiceSipMediaApplication_disappears(t *testing.T) {
 				Config: testAccSipMediaApplicationConfig_basic(rName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckSipMediaApplicationExists(ctx, t, resourceName, &chimeSipMediaApplication),
-					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceSipMediaApplication(), resourceName),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceSIPMediaApplication(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -201,9 +201,7 @@ func testAccCheckSipMediaApplicationExists(ctx context.Context, t *testing.T, na
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		resp, err := tfchimesdkvoice.FindSIPResourceWithRetry(ctx, false, func() (*awstypes.SipMediaApplication, error) {
-			return tfchimesdkvoice.FindSIPMediaApplicationByID(ctx, conn, rs.Primary.ID)
-		})
+		resp, err := tfchimesdkvoice.FindSIPMediaApplicationByID(ctx, conn, rs.Primary.ID)
 
 		if err != nil {
 			return err
@@ -223,9 +221,7 @@ func testAccCheckSipMediaApplicationDestroy(ctx context.Context, t *testing.T) r
 			}
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-			_, err := tfchimesdkvoice.FindSIPResourceWithRetry(ctx, false, func() (*awstypes.SipMediaApplication, error) {
-				return tfchimesdkvoice.FindSIPMediaApplicationByID(ctx, conn, rs.Primary.ID)
-			})
+			_, err := tfchimesdkvoice.FindSIPMediaApplicationByID(ctx, conn, rs.Primary.ID)
 
 			if retry.NotFound(err) {
 				continue
@@ -242,7 +238,7 @@ func testAccCheckSipMediaApplicationDestroy(ctx context.Context, t *testing.T) r
 	}
 }
 
-func testAccSipMediaApplicationConfigBase(rName string) string {
+func testAccSipMediaApplicationConfig_base(rName string) string {
 	return fmt.Sprintf(`
 data "aws_region" "current" {}
 
@@ -279,7 +275,7 @@ resource "aws_lambda_function" "test" {
 
 func testAccSipMediaApplicationConfig_basic(rName string) string {
 	return acctest.ConfigCompose(
-		testAccSipMediaApplicationConfigBase(rName),
+		testAccSipMediaApplicationConfig_base(rName),
 		fmt.Sprintf(`
 resource "aws_chimesdkvoice_sip_media_application" "test" {
   name       = %[1]q
@@ -293,7 +289,7 @@ resource "aws_chimesdkvoice_sip_media_application" "test" {
 
 func testAccSipMediaApplicationConfig_tags1(rName, tagKey1, tagValue1 string) string {
 	return acctest.ConfigCompose(
-		testAccSipMediaApplicationConfigBase(rName),
+		testAccSipMediaApplicationConfig_base(rName),
 		fmt.Sprintf(`
 resource "aws_chimesdkvoice_sip_media_application" "test" {
   name       = %[1]q
@@ -311,7 +307,7 @@ resource "aws_chimesdkvoice_sip_media_application" "test" {
 
 func testAccSipMediaApplicationConfig_tags2(rName, tagKey1, tagValue1, tagKey2, tagValue2 string) string {
 	return acctest.ConfigCompose(
-		testAccSipMediaApplicationConfigBase(rName),
+		testAccSipMediaApplicationConfig_base(rName),
 		fmt.Sprintf(`
 resource "aws_chimesdkvoice_sip_media_application" "test" {
   name       = %[1]q

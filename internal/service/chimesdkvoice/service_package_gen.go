@@ -40,14 +40,14 @@ func (p *servicePackage) SDKResources(ctx context.Context) []*inttypes.ServicePa
 			Region:   inttypes.ResourceRegionDisabled(),
 		},
 		{
-			Factory:  ResourceSipMediaApplication,
+			Factory:  resourceSIPMediaApplication,
 			TypeName: "aws_chimesdkvoice_sip_media_application",
-			Name:     "Sip Media Application",
+			Name:     "SIP Media Application",
 			Tags:     inttypes.ResourceTagsAttribute(names.AttrARN),
 			Region:   inttypes.ResourceRegionDefault(),
 		},
 		{
-			Factory:  ResourceSipRule,
+			Factory:  resourceSIPRule,
 			TypeName: "aws_chimesdkvoice_sip_rule",
 			Name:     "SIP Rule",
 			Region:   inttypes.ResourceRegionDefault(),

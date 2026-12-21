@@ -8,6 +8,7 @@ package chimesdkvoice
 import (
 	"context"
 	"log"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/chimesdkvoice"
@@ -27,7 +28,7 @@ import (
 
 // @SDKResource("aws_chimesdkvoice_sip_media_application", name="SIP Media Application")
 // @Tags(identifierAttribute="arn")
-func ResourceSipMediaApplication() *schema.Resource {
+func resourceSIPMediaApplication() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceSipMediaApplicationCreate,
 		ReadWithoutTimeout:   resourceSipMediaApplicationRead,
@@ -101,9 +102,12 @@ func resourceSipMediaApplicationRead(ctx context.Context, d *schema.ResourceData
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	resp, err := FindSIPResourceWithRetry(ctx, d.IsNewResource(), func() (*awstypes.SipMediaApplication, error) {
+	const (
+		timeout = 5 * time.Second
+	)
+	application, err := tfresource.RetryWhenNewResourceNotFound(ctx, timeout, func(ctx context.Context) (*awstypes.SipMediaApplication, error) {
 		return findSIPMediaApplicationByID(ctx, conn, d.Id())
-	})
+	}, d.IsNewResource())
 
 	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] ChimeSDKVoice SIP Media Application (%s) not found, removing from state", d.Id())
@@ -115,10 +119,12 @@ func resourceSipMediaApplicationRead(ctx context.Context, d *schema.ResourceData
 		return sdkdiag.AppendErrorf(diags, "reading ChimeSDKVoice SIP Media Application (%s): %s", d.Id(), err)
 	}
 
-	d.Set(names.AttrARN, resp.SipMediaApplicationArn)
-	d.Set("aws_region", resp.AwsRegion)
-	d.Set(names.AttrName, resp.Name)
-	d.Set(names.AttrEndpoints, flattenSipMediaApplicationEndpoints(resp.Endpoints))
+	d.Set(names.AttrARN, application.SipMediaApplicationArn)
+	d.Set("aws_region", application.AwsRegion)
+	if err := d.Set(names.AttrEndpoints, flattenSipMediaApplicationEndpoints(application.Endpoints)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting endpoints: %s", err)
+	}
+	d.Set(names.AttrName, application.Name)
 
 	return diags
 }

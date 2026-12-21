@@ -5,6 +5,9 @@ package chimesdkvoice
 
 // Exports for use in tests only.
 var (
+	ResourceSIPRule             = resourceSIPRule
+	ResourceSIPMediaApplication = resourceSIPMediaApplication
+
 	FindSIPMediaApplicationByID = findSIPMediaApplicationByID
 	FindSIPRuleByID             = findSIPRuleByID
 )

@@ -8,6 +8,7 @@ package chimesdkvoice
 import (
 	"context"
 	"log"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/chimesdkvoice"
@@ -25,7 +26,7 @@ import (
 )
 
 // @SDKResource("aws_chimesdkvoice_sip_rule", name="SIP Rule")
-func ResourceSipRule() *schema.Resource {
+func resourceSIPRule() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceSipRuleCreate,
 		ReadWithoutTimeout:   resourceSipRuleRead,
@@ -117,9 +118,12 @@ func resourceSipRuleRead(ctx context.Context, d *schema.ResourceData, meta any) 
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	resp, err := FindSIPResourceWithRetry(ctx, d.IsNewResource(), func() (*awstypes.SipRule, error) {
+	const (
+		timeout = 5 * time.Second
+	)
+	rule, err := tfresource.RetryWhenNewResourceNotFound(ctx, timeout, func(ctx context.Context) (*awstypes.SipRule, error) {
 		return findSIPRuleByID(ctx, conn, d.Id())
-	})
+	}, d.IsNewResource())
 
 	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] ChimeSDKVoice SIP Rule (%s) not found, removing from state", d.Id())
@@ -131,11 +135,14 @@ func resourceSipRuleRead(ctx context.Context, d *schema.ResourceData, meta any) 
 		return sdkdiag.AppendErrorf(diags, "reading ChimeSDKVoice SIP Rule (%s): %s", d.Id(), err)
 	}
 
-	d.Set(names.AttrName, resp.Name)
-	d.Set("disabled", resp.Disabled)
-	d.Set("trigger_type", resp.TriggerType)
-	d.Set("trigger_value", resp.TriggerValue)
-	d.Set("target_applications", flattenSipRuleTargetApplications(resp.TargetApplications))
+	d.Set(names.AttrName, rule.Name)
+	d.Set("disabled", rule.Disabled)
+	if err := d.Set("target_applications", flattenSipRuleTargetApplications(rule.TargetApplications)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting target_applications: %s", err)
+	}
+	d.Set("trigger_type", rule.TriggerType)
+	d.Set("trigger_value", rule.TriggerValue)
+
 	return diags
 }
 
