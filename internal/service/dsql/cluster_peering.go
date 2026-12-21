@@ -7,6 +7,7 @@ package dsql
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -188,6 +189,10 @@ func waitClusterPeeringCreated(ctx context.Context, conn *dsql.Client, id string
 	outputRaw, err := stateConf.WaitForStateContext(ctx)
 
 	if output, ok := outputRaw.(*dsql.GetClusterOutput); ok {
+		if v := output.StatusReason; v != nil {
+			retry.SetLastError(err, errors.New(string(v.Error)))
+		}
+
 		return output, err
 	}
 
