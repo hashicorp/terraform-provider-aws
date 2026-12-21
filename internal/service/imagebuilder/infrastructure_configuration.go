@@ -254,7 +254,7 @@ func resourceInfrastructureConfigurationCreate(ctx context.Context, d *schema.Re
 			return conn.CreateInfrastructureConfiguration(ctx, input)
 		},
 		func(err error) (bool, error) {
-			if errs.Contains(err, "instance profile does not exist") {
+			if errs.Contains(err, "instance profile does not exist") || errs.Contains(err, "instance profile does not have a role") {
 				return true, err
 			}
 
@@ -399,7 +399,7 @@ func resourceInfrastructureConfigurationUpdate(ctx context.Context, d *schema.Re
 				return conn.UpdateInfrastructureConfiguration(ctx, input)
 			},
 			func(err error) (bool, error) {
-				if errs.Contains(err, "instance profile does not exist") {
+				if errs.Contains(err, "instance profile does not exist") || errs.Contains(err, "instance profile does not have a role") {
 					return true, err
 				}
 
