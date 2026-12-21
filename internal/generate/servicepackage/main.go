@@ -135,6 +135,7 @@ func main() {
 			EndpointFIPSSupport:     l.EndpointFIPSSupport(),
 			EndpointRegionOverrides: l.EndpointRegionOverrides(),
 			GoV2Package:             l.GoV2Package(),
+			GoV2PackageAlias:        l.GoV2PackageAlias(),
 			ProviderPackage:         p,
 			ProviderNameUpper:       l.ProviderNameUpper(),
 			Actions:                 v.actions,
@@ -265,6 +266,7 @@ type ServiceDatum struct {
 	EndpointFIPSSupport     bool
 	EndpointRegionOverrides map[string]string
 	GoV2Package             string // AWS SDK for Go v2 package name
+	GoV2PackageAlias        string
 	ProviderPackage         string
 	ProviderNameUpper       string
 	Actions                 map[string]ResourceDatum

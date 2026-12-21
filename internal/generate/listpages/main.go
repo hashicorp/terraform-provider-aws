@@ -35,6 +35,7 @@ func usage() {
 type TemplateData struct {
 	Parameters      string
 	AWSService      string
+	AWSServiceAlias string
 	ServicePackage  string
 	InputPaginator  string
 	OutputPaginator string
@@ -88,6 +89,7 @@ func main() {
 	templateData := TemplateData{
 		Parameters:      strings.Join(os.Args[1:], " "),
 		AWSService:      awsPkg,
+		AWSServiceAlias: service.GoV2PackageAlias(),
 		ServicePackage:  servicePackage,
 		InputPaginator:  *inputPaginator,
 		OutputPaginator: *outputPaginator,
