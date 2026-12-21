@@ -72,6 +72,7 @@ jobs:
           && steps.community_check.outputs.maintainer == 'false'
         shell: bash
         run: |
+          # shellcheck disable=SC2016 # Markdown backticks are literal.
           echo '<details><summary>:x: Dependency Changes (Click to expand)</summary><br>
 
           Typically Go dependency changes are handled in this repository by dependabot or the maintainers. This is to prevent pull request merge conflicts and further delay reviews of contributions. For more information, see the [Dependency Updates](https://hashicorp.github.io/terraform-provider-aws/dependency-updates/) section of the contributing guide.
@@ -95,7 +96,7 @@ jobs:
           || steps.dependencies.outcome != 'skipped'
         shell: bash
         run: |
-          { echo $START_TEXT; echo "---"; cat note.md; } > tmpnote && mv tmpnote note.md
+          { echo "$START_TEXT"; echo "---"; cat note.md; } > tmpnote && mv tmpnote note.md
 
       - name: Check for Existing Comment
         id: prc

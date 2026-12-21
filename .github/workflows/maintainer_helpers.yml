@@ -78,7 +78,7 @@ jobs:
         if: |
           ((steps.workboard_maintainer.outcome != 'skipped' && github.actor != 'dependabot[bot]') || contains(fromJSON('["crash", "regression"]'), github.event.label.name))
           && !contains(fromJSON(env.CURRENT_LABELS), 'prioritized')
-        run: gh $GH_CLI_SUBCOMMAND edit $ISSUE_URL --add-label prioritized
+        run: gh "$GH_CLI_SUBCOMMAND" edit "$ISSUE_URL" --add-label prioritized
 
       - name: Add Prioritized Items
         if: contains(fromJSON('["crash", "prioritized", "regression"]'), github.event.label.name)
@@ -240,7 +240,7 @@ jobs:
         id: changes-dir
         if: github.event.pull_request.merged
         shell: bash
-        run: echo "changes_dir=$(yq eval '.changesDir' .changie.yaml)" >> $GITHUB_OUTPUT
+        run: echo "changes_dir=$(yq eval '.changesDir' .changie.yaml)" >> "$GITHUB_OUTPUT"
 
       - name: Check for Missing CHANGELOG Fragment
         id: fragment-filter

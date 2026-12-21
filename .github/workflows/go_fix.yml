@@ -41,8 +41,8 @@ jobs:
       # See also: https://github.com/actions/setup-go/issues/54
       - name: go env
         run: |
-          echo "GOCACHE=$(go env GOCACHE)" >> $GITHUB_ENV
-          echo "CACHE_DATE=$(date +%Y-%m-%d)" >> $GITHUB_ENV
+          echo "GOCACHE=$(go env GOCACHE)" >> "$GITHUB_ENV"
+          echo "CACHE_DATE=$(date +%Y-%m-%d)" >> "$GITHUB_ENV"
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         continue-on-error: true
         timeout-minutes: 2
