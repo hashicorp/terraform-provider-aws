@@ -25,7 +25,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-// @SDKResource("aws_chimesdkvoice_sip_media_application", name="Sip Media Application")
+// @SDKResource("aws_chimesdkvoice_sip_media_application", name="SIP Media Application")
 // @Tags(identifierAttribute="arn")
 func ResourceSipMediaApplication() *schema.Resource {
 	return &schema.Resource{
@@ -79,19 +79,21 @@ func resourceSipMediaApplicationCreate(ctx context.Context, d *schema.ResourceDa
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	createInput := &chimesdkvoice.CreateSipMediaApplicationInput{
+	name := d.Get(names.AttrName).(string)
+	input := chimesdkvoice.CreateSipMediaApplicationInput{
 		AwsRegion: aws.String(d.Get("aws_region").(string)),
-		Name:      aws.String(d.Get(names.AttrName).(string)),
 		Endpoints: expandSipMediaApplicationEndpoints(d.Get(names.AttrEndpoints).([]any)),
+		Name:      aws.String(name),
 		Tags:      getTagsIn(ctx),
 	}
+	output, err := conn.CreateSipMediaApplication(ctx, &input)
 
-	resp, err := conn.CreateSipMediaApplication(ctx, createInput)
-	if err != nil || resp.SipMediaApplication == nil {
-		return sdkdiag.AppendErrorf(diags, "creating Chime Sip Media Application: %s", err)
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "creating ChimeSDKVoice SIP Media Application (%s): %s", name, err)
 	}
 
-	d.SetId(aws.ToString(resp.SipMediaApplication.SipMediaApplicationId))
+	d.SetId(aws.ToString(output.SipMediaApplication.SipMediaApplicationId))
+
 	return append(diags, resourceSipMediaApplicationRead(ctx, d, meta)...)
 }
 
@@ -104,13 +106,13 @@ func resourceSipMediaApplicationRead(ctx context.Context, d *schema.ResourceData
 	})
 
 	if !d.IsNewResource() && retry.NotFound(err) {
-		log.Printf("[WARN] Chime Sip Media Application %s not found", d.Id())
+		log.Printf("[WARN] ChimeSDKVoice SIP Media Application (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "reading Chime Sip Media Application (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading ChimeSDKVoice SIP Media Application (%s): %s", d.Id(), err)
 	}
 
 	d.Set(names.AttrARN, resp.SipMediaApplicationArn)
@@ -126,14 +128,15 @@ func resourceSipMediaApplicationUpdate(ctx context.Context, d *schema.ResourceDa
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
 	if d.HasChanges(names.AttrName, names.AttrEndpoints) {
-		updateInput := &chimesdkvoice.UpdateSipMediaApplicationInput{
-			SipMediaApplicationId: aws.String(d.Id()),
-			Name:                  aws.String(d.Get(names.AttrName).(string)),
+		input := chimesdkvoice.UpdateSipMediaApplicationInput{
 			Endpoints:             expandSipMediaApplicationEndpoints(d.Get(names.AttrEndpoints).([]any)),
+			Name:                  aws.String(d.Get(names.AttrName).(string)),
+			SipMediaApplicationId: aws.String(d.Id()),
 		}
+		_, err := conn.UpdateSipMediaApplication(ctx, &input)
 
-		if _, err := conn.UpdateSipMediaApplication(ctx, updateInput); err != nil {
-			return sdkdiag.AppendErrorf(diags, "updating Sip Media Application (%s): %s", d.Id(), err)
+		if err != nil {
+			return sdkdiag.AppendErrorf(diags, "updating ChimeSDKVoice SIP Media Application (%s): %s", d.Id(), err)
 		}
 	}
 
@@ -144,16 +147,18 @@ func resourceSipMediaApplicationDelete(ctx context.Context, d *schema.ResourceDa
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	input := &chimesdkvoice.DeleteSipMediaApplicationInput{
+	log.Printf("[INFO] Deleting ChimeSDKVoice SIP Media Application: %s", d.Id())
+	input := chimesdkvoice.DeleteSipMediaApplicationInput{
 		SipMediaApplicationId: aws.String(d.Id()),
 	}
+	_, err := conn.DeleteSipMediaApplication(ctx, &input)
 
-	if _, err := conn.DeleteSipMediaApplication(ctx, input); err != nil {
-		if errs.IsA[*awstypes.NotFoundException](err) {
-			log.Printf("[WARN] Chime Sip Media Application %s not found", d.Id())
-			return diags
-		}
-		return sdkdiag.AppendErrorf(diags, "deleting Sip Media Application (%s)", d.Id())
+	if errs.IsA[*awstypes.NotFoundException](err) {
+		return diags
+	}
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "deleting ChimeSDKVoice SIP Media Application (%s): %s", d.Id(), err)
 	}
 
 	return diags
