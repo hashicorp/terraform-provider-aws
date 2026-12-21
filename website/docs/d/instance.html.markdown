@@ -78,6 +78,7 @@ interpolation.
     * `encrypted` - If the EBS volume is encrypted.
     * `iops` - `0` If the EBS volume is not a provisioned IOPS image, otherwise the supported IOPS count.
     * `kms_key_arn` - ARN of KMS Key, if EBS volume is encrypted.
+    * `multi_availability_zone_configuration` - EBS Multi-AZ configuration with one standby AZ. See [`multi_availability_zone_configuration`](#multi_availability_zone_configuration-block) below.
     * `snapshot_id` - ID of the snapshot.
     * `throughput` - Throughput of the volume, in MiB/s.
     * `volume_size` - Size of the volume, in GiB.
@@ -126,6 +127,7 @@ interpolation.
     * `encrypted` - If the EBS volume is encrypted.
     * `iops` - `0` If the volume is not a provisioned IOPS image, otherwise the supported IOPS count.
     * `kms_key_arn` - ARN of KMS Key, if EBS volume is encrypted.
+    * `multi_availability_zone_configuration` - EBS Multi-AZ configuration with one standby AZ. See [`multi_availability_zone_configuration`](#multi_availability_zone_configuration-block) below.
     * `throughput` - Throughput of the volume, in MiB/s.
     * `volume_size` - Size of the volume, in GiB.
     * `volume_type` - Type of the volume.
@@ -138,6 +140,18 @@ interpolation.
 * `user_data` - SHA-1 hash of User Data supplied to the Instance.
 * `user_data_base64` - Base64 encoded contents of User Data supplied to the Instance. Valid UTF-8 contents can be decoded with the [`base64decode` function](https://www.terraform.io/docs/configuration/functions/base64decode.html). This attribute is only exported if `get_user_data` is true.
 * `vpc_security_group_ids` - Associated security groups in a non-default VPC.
+
+### `multi_availability_zone_configuration` Block
+
+For Multi-AZ block devices, the active and standby AZ attributes report the current volume roles. After volume failover, these attributes exchange roles. The `availability_zone` attribute continues to report the instance location.
+
+The `multi_availability_zone_configuration` objects in `ebs_block_device` and `root_block_device` export:
+
+* `active_availability_zone` - Name of the active AZ.
+* `active_availability_zone_id` - ID of the active AZ.
+* `configuration_type` - Multi-AZ configuration type.
+* `standby_availability_zone` - Name of the standby AZ.
+* `standby_availability_zone_id` - ID of the standby AZ.
 
 ## Timeouts
 

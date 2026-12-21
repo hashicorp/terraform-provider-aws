@@ -1,0 +1,10 @@
+kind: enhancement
+time: 2026-12-04T13:31:13.990496663Z
+custom:
+    Body: Add support for EBS Multi-AZ volumes
+    Impact: |-
+        resource/aws_ebs_volume
+        resource/aws_instance
+        data-source/aws_ebs_volume
+        data-source/aws_instance
+    PullRequest: ""

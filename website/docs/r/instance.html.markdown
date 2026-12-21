@@ -178,6 +178,43 @@ resource "aws_instance" "example" {
 }
 ```
 
+### Multi-AZ EBS block devices
+
+Use Multi-AZ EBS volumes with [supported EC2 instances](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-multi-az-volumes.html#ebs-maz-supported). Multi-AZ EBS volumes are unavailable for Spot Instances.
+
+```terraform
+data "aws_ssm_parameter" "example" {
+  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+}
+
+resource "aws_instance" "example" {
+  ami               = data.aws_ssm_parameter.example.value
+  availability_zone = "us-west-2a"
+  instance_type     = "m7i.large"
+
+  root_block_device {
+    volume_type = "gp3"
+
+    multi_availability_zone_configuration {
+      configuration_type        = "multi-az-1"
+      standby_availability_zone = "us-west-2b"
+    }
+  }
+
+  ebs_block_device {
+    device_name = "/dev/sdh"
+    iops        = 3000
+    volume_size = 100
+    volume_type = "io2"
+
+    multi_availability_zone_configuration {
+      configuration_type        = "multi-az-1"
+      standby_availability_zone = "us-west-2b"
+    }
+  }
+}
+```
+
 ### Host resource group or License Manager registered AMI example
 
 A host resource group is a collection of Dedicated Hosts that you can manage as a single entity. As you launch instances, License Manager allocates the hosts and launches instances on them based on the settings that you configured. You can add existing Dedicated Hosts to a host resource group and take advantage of automated host management through License Manager.
@@ -311,6 +348,7 @@ The `root_block_device` block supports the following:
 * `encrypted` - (Optional) Whether to enable volume encryption. Defaults to `false`. Must be configured to perform drift detection.
 * `iops` - (Optional) Amount of provisioned [IOPS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-io-characteristics.html). Only valid for volume_type of `io1`, `io2` or `gp3`.
 * `kms_key_id` - (Optional) ARN of the KMS Key to use when encrypting the volume. Must be configured to perform drift detection.
+* `multi_availability_zone_configuration` - (Optional) EBS Multi-AZ configuration with one standby AZ. See [`multi_availability_zone_configuration` Block](#multi_availability_zone_configuration-block) below.
 * `tags` - (Optional) Map of tags to assign to the device. **Note:** Tags specified here are applied after instance creation via a separate API call. This means they cannot be used with IAM policies that require tags during resource creation (e.g., ABAC policies with `ec2:CreateAction` conditions or SCPs requiring volume tags). For ABAC compliance, use `volume_tags` instead, which applies uniform tags to all volumes during instance creation.
 * `throughput` - (Optional) Throughput to provision for a volume in mebibytes per second (MiB/s). This is only valid for `volume_type` of `gp3`.
 * `volume_size` - (Optional) Size of the volume in gibibytes (GiB).
@@ -325,6 +363,7 @@ Each `ebs_block_device` block supports the following:
 * `encrypted` - (Optional) Enables [EBS encryption](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSEncryption.html) on the volume. Defaults to `false`. Cannot be used with `snapshot_id`. Must be configured to perform drift detection.
 * `iops` - (Optional) Amount of provisioned [IOPS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-io-characteristics.html). Only valid for volume_type of `io1`, `io2` or `gp3`.
 * `kms_key_id` - (Optional) ARN of the KMS Key to use when encrypting the volume. Must be configured to perform drift detection.
+* `multi_availability_zone_configuration` - (Optional) EBS Multi-AZ configuration with one standby AZ. See [`multi_availability_zone_configuration` Block](#multi_availability_zone_configuration-block) below.
 * `snapshot_id` - (Optional) Snapshot ID to mount.
 * `tags` - (Optional) Map of tags to assign to the device. **Note:** Tags specified here are applied after instance creation via a separate API call. This means they cannot be used with IAM policies that require tags during resource creation (e.g., ABAC policies with `ec2:CreateAction` conditions or SCPs requiring volume tags). For ABAC compliance, use `volume_tags` instead, which applies uniform tags to all volumes during instance creation.
 * `throughput` - (Optional) Throughput to provision for a volume in mebibytes per second (MiB/s). This is only valid for `volume_type` of `gp3`.
@@ -340,6 +379,28 @@ Each `ephemeral_block_device` block supports the following:
 * `virtual_name` - (Optional) [Instance Store Device Name](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html#InstanceStoreDeviceNames) (e.g., `ephemeral0`).
 
 Each AWS Instance type has a different set of Instance Store block devices available for attachment. AWS [publishes a list](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html#StorageOnInstanceTypes) of which ephemeral devices are available on each type. The devices are always identified by the `virtual_name` in the format `ephemeral{0..N}`.
+
+#### `multi_availability_zone_configuration` Block
+
+The `multi_availability_zone_configuration` block supports:
+
+* `configuration_type` - (Required) Multi-AZ configuration type. Valid value is `multi-az-1`.
+* `standby_availability_zone` - (Optional) Name of the standby AZ. Configure exactly one of `standby_availability_zone` or `standby_availability_zone_id`.
+* `standby_availability_zone_id` - (Optional) ID of the standby AZ. Configure exactly one of `standby_availability_zone` or `standby_availability_zone_id`.
+* `active_availability_zone` - (Computed) Name of the active AZ.
+* `active_availability_zone_id` - (Computed) ID of the active AZ.
+
+Terraform sends this configuration only at instance creation. Changing the configured standby AZ replaces the instance. If you omit the block, Terraform retains the topology reported by EC2, including settings inherited from a launch template. To replace an instance with a single-AZ block device, set `multi_availability_zone_configuration = []` and remove any Multi-AZ configuration for that device from its launch template.
+
+Multi-AZ block devices support only `gp3` and `io2`. They do not support Multi-Attach or instances on Outposts.
+
+If you specify both `availability_zone` and `standby_availability_zone_id`, planning a new instance requires the `ec2:DescribeAvailabilityZones` permission to verify that they identify different AZs.
+
+EC2 prevents in-place changes to `instance_type` while a Multi-AZ volume is attached.
+
+Use `root_block_device` for the root volume. Import does not restore a root mapping in `ebs_block_device`.
+
+At creation, the instance AZ is the active AZ for each Multi-AZ volume. After volume failover and refresh, the active and standby AZ attributes exchange roles. The instance `availability_zone` continues to report the instance location.
 
 ### Enclave Options
 

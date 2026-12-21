@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfec2 "github.com/hashicorp/terraform-provider-aws/internal/service/ec2"
@@ -970,6 +971,152 @@ func TestAccEC2EBSVolume_finalSnapshot(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckVolumeFinalSnapshotExists(ctx, t, &v),
 				),
+			},
+		},
+	})
+}
+
+func TestAccEC2EBSVolume_multiAvailabilityZone(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+	zones := testAccEBSMultiAZZones(ctx, t, 2)
+
+	var volumeBefore, volumeAfter awstypes.Volume
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_ebs_volume.test"
+	dataSourceName := "data.aws_ebs_volume.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.EC2)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckVolumeDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccEBSVolumeConfig_multiAvailabilityZone(rName, zones),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckVolumeExists(ctx, t, resourceName, &volumeBefore),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, string(awstypes.VolumeTypeGp3)),
+					resource.TestCheckResourceAttr(resourceName, multiAvailabilityZoneConfigurationPath(".#"), "1"),
+					resource.TestCheckResourceAttr(resourceName, multiAvailabilityZoneConfigurationPath(".0.configuration_type"), "multi-az-1"),
+					resource.TestCheckResourceAttrPair(resourceName, names.AttrAvailabilityZone, resourceName, multiAvailabilityZoneConfigurationPath(".0.active_availability_zone")),
+					resource.TestCheckResourceAttr(resourceName, multiAvailabilityZoneConfigurationPath(".0.active_availability_zone_id"), zones[0].id),
+					resource.TestCheckResourceAttr(resourceName, multiAvailabilityZoneConfigurationPath(".0.standby_availability_zone"), zones[1].name),
+					resource.TestCheckResourceAttr(resourceName, multiAvailabilityZoneConfigurationPath(".0.standby_availability_zone_id"), zones[1].id),
+					resource.TestCheckResourceAttrPair(resourceName, multiAvailabilityZoneConfigurationPath(".0.standby_availability_zone"), dataSourceName, multiAvailabilityZoneConfigurationPath(".0.standby_availability_zone")),
+					resource.TestCheckResourceAttrPair(dataSourceName, names.AttrAvailabilityZone, dataSourceName, multiAvailabilityZoneConfigurationPath(".0.active_availability_zone")),
+					resource.TestCheckResourceAttr(dataSourceName, multiAvailabilityZoneConfigurationPath(".0.configuration_type"), "multi-az-1"),
+					resource.TestCheckResourceAttrSet(dataSourceName, multiAvailabilityZoneConfigurationPath(".0.active_availability_zone_id")),
+					resource.TestCheckResourceAttrSet(dataSourceName, multiAvailabilityZoneConfigurationPath(".0.standby_availability_zone_id")),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"final_snapshot"},
+			},
+			{
+				Config: testAccEBSVolumeConfig_singleAvailabilityZone(rName, zones),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionDestroyBeforeCreate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckVolumeExists(ctx, t, resourceName, &volumeAfter),
+					testAccCheckVolumeRecreated(&volumeBefore, &volumeAfter),
+					resource.TestCheckResourceAttr(resourceName, multiAvailabilityZoneConfigurationPath(".#"), "0"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccEC2EBSVolume_multiAvailabilityZoneStandbyUpdate(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+	zones := testAccEBSMultiAZZones(ctx, t, 3)
+
+	var volumeBefore, volumeAfter awstypes.Volume
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_ebs_volume.test"
+	initialConfig := testAccEBSVolumeConfig_multiAvailabilityZoneUpdate(rName, zones[0], zones[1], false)
+	failoverConfig := acctest.ConfigCompose(initialConfig, testAccEBSMAZFailoverActionConfig(
+		"aws_ebs_volume.test.id", fmt.Sprintf("%q", zones[0].name), "failover",
+	))
+	updateConfig := testAccEBSVolumeConfig_multiAvailabilityZoneUpdate(rName, zones[0], zones[2], true)
+	checkUpdated := resource.ComposeTestCheckFunc(
+		testAccCheckVolumeExists(ctx, t, resourceName, &volumeAfter),
+		testAccCheckVolumeNotRecreated(&volumeBefore, &volumeAfter),
+		resource.TestCheckResourceAttr(resourceName, names.AttrThroughput, "250"),
+		resource.TestCheckResourceAttr(resourceName, names.AttrAvailabilityZone, zones[1].name),
+		testAccCheckEBSMAZTopologyState(resourceName, "multi_availability_zone_configuration", zones[1].name, zones[1].id, zones[2].name, zones[2].id),
+	)
+	noOpPlanChecks := []plancheck.PlanCheck{plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop)}
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.EC2)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckVolumeDestroy(ctx, t),
+		TerraformVersionChecks:   []tfversion.TerraformVersionCheck{tfversion.SkipBelow(tfversion.Version1_14_0)},
+		Steps: []resource.TestStep{
+			{
+				Config: initialConfig,
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckVolumeExists(ctx, t, resourceName, &volumeBefore),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, string(awstypes.VolumeTypeGp3)),
+					resource.TestCheckResourceAttr(resourceName, names.AttrSize, "1"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrThroughput, "250"),
+					resource.TestCheckResourceAttr(resourceName, multiAvailabilityZoneConfigurationPath(".0.configuration_type"), "multi-az-1"),
+					resource.TestCheckResourceAttr(resourceName, multiAvailabilityZoneConfigurationPath(".0.standby_availability_zone_id"), zones[1].id),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"final_snapshot"},
+			},
+			{
+				Config: testAccEBSVolumeConfig_multiAvailabilityZoneUpdate(rName, zones[0], zones[1], true),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             noOpPlanChecks,
+					PostApplyPostRefresh: noOpPlanChecks,
+				},
+			},
+			{
+				Config:           failoverConfig,
+				ConfigPlanChecks: resource.ConfigPlanChecks{PostApplyPostRefresh: noOpPlanChecks},
+			},
+			{
+				Config: updateConfig,
+				Check:  checkUpdated,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: noOpPlanChecks,
+				},
+			},
+			{
+				Config: testAccEBSVolumeConfig_multiAvailabilityZoneUpdate(rName, zones[0], zones[2], false),
+				Check:  checkUpdated,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             noOpPlanChecks,
+					PostApplyPostRefresh: noOpPlanChecks,
+				},
 			},
 		},
 	})

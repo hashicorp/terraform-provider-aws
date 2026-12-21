@@ -143,6 +143,7 @@ const (
 	errCodeInvalidVerifiedAccessGroupIdNotFound                       = "InvalidVerifiedAccessGroupId.NotFound"
 	errCodeInvalidVerifiedAccessInstanceIdNotFound                    = "InvalidVerifiedAccessInstanceId.NotFound"
 	errCodeInvalidVerifiedAccessTrustProviderIdNotFound               = "InvalidVerifiedAccessTrustProviderId.NotFound"
+	errCodeInvalidVolumeModificationNotFound                          = "InvalidVolumeModification.NotFound"
 	errCodeInvalidVolumeNotFound                                      = "InvalidVolume.NotFound"
 	errCodeNatGatewayNotFound                                         = "NatGatewayNotFound"
 	errCodeNetworkACLEntryAlreadyExists                               = "NetworkAclEntryAlreadyExists"

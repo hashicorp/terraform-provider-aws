@@ -1660,7 +1660,7 @@ func findVolumeModifications(ctx context.Context, conn *ec2.Client, input *ec2.D
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 
-		if tfawserr.ErrCodeEquals(err, errCodeInvalidVolumeNotFound) {
+		if tfawserr.ErrCodeEquals(err, errCodeInvalidVolumeNotFound, errCodeInvalidVolumeModificationNotFound) {
 			return nil, &retry.NotFoundError{
 				LastError: err,
 			}

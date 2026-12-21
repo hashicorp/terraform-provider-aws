@@ -60,6 +60,8 @@ func resourceSpotInstanceRequest() *schema.Resource {
 			delete(s, "instance_lifecycle")
 			delete(s, "instance_market_options")
 			delete(s, "spot_instance_request_id")
+			delete(s["ebs_block_device"].Elem.(*schema.Resource).Schema, multiAvailabilityZoneConfiguration)
+			delete(s["root_block_device"].Elem.(*schema.Resource).Schema, multiAvailabilityZoneConfiguration)
 
 			// Everything on a spot instance is ForceNew (except tags/tags_all).
 			for k, v := range s {
@@ -361,7 +363,7 @@ func readInstance(ctx context.Context, d *schema.ResourceData, meta any) diag.Di
 			"host":         *instance.PrivateIpAddress,
 		})
 	}
-	if err := readBlockDevices(ctx, d, meta.(*conns.AWSClient), instance, false); err != nil {
+	if err := readBlockDevices(ctx, d, meta.(*conns.AWSClient), instance, false, false); err != nil {
 		return sdkdiag.AppendFromErr(diags, err)
 	}
 

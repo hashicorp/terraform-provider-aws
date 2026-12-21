@@ -24,6 +24,12 @@ type servicePackage struct{}
 func (p *servicePackage) Actions(ctx context.Context) []*inttypes.ServicePackageAction {
 	return []*inttypes.ServicePackageAction{
 		{
+			Factory:  newFailoverVolumesAction,
+			TypeName: "aws_ec2_failover_volumes",
+			Name:     "Failover Volumes",
+			Region:   inttypes.ResourceRegionDefault(),
+		},
+		{
 			Factory:  newStopInstanceAction,
 			TypeName: "aws_ec2_stop_instance",
 			Name:     "Stop Instance",
