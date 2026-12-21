@@ -307,6 +307,7 @@ provider "aws" {
 |Roles Anywhere|`rolesanywhere`|`AWS_ENDPOINT_URL_ROLESANYWHERE`|`rolesanywhere`|
 |Route 53|`route53`|`AWS_ENDPOINT_URL_ROUTE_53`|`route_53`|
 |Route 53 Domains|`route53domains`|`AWS_ENDPOINT_URL_ROUTE_53_DOMAINS`|`route_53_domains`|
+|Route 53 Global Resolver|`route53globalresolver`|`AWS_ENDPOINT_URL_ROUTE53GLOBALRESOLVER`|`route53globalresolver`|
 |Route 53 Profiles|`route53profiles`|`AWS_ENDPOINT_URL_ROUTE_53_PROFILES`|`route_53_profiles`|
 |Route 53 Recovery Control Config|`route53recoverycontrolconfig`|`AWS_ENDPOINT_URL_ROUTE53_RECOVERY_CONTROL_CONFIG`|`route53_recovery_control_config`|
 |Route 53 Recovery Readiness|`route53recoveryreadiness`|`AWS_ENDPOINT_URL_ROUTE53_RECOVERY_READINESS`|`route53_recovery_readiness`|
