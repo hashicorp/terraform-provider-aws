@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
+	awstypes "github.com/aws/aws-sdk-go-v2/service/networkmanager/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/structure"
@@ -35,6 +36,8 @@ func resourceCoreNetworkPolicyAttachment() *schema.Resource {
 			StateContext: schema.ImportStatePassthroughContext,
 		},
 
+		CustomizeDiff: resourceCoreNetworkPolicyAttachmentCustomizeDiff,
+
 		Timeouts: &schema.ResourceTimeout{
 			Create: schema.DefaultTimeout(30 * time.Minute),
 			Update: schema.DefaultTimeout(30 * time.Minute),
@@ -51,6 +54,11 @@ func resourceCoreNetworkPolicyAttachment() *schema.Resource {
 						lazyvalidation.StringMatch(`^core-network-([0-9a-f]{8,17})$`, "must be a valid Core Network ID"),
 					),
 				},
+				"execute_change_set": {
+					Type:     schema.TypeBool,
+					Optional: true,
+					Default:  true,
+				},
 				"policy_document": {
 					Type:     schema.TypeString,
 					Required: true,
@@ -63,6 +71,10 @@ func resourceCoreNetworkPolicyAttachment() *schema.Resource {
 						json, _ := structure.NormalizeJsonString(v)
 						return json
 					},
+				},
+				"policy_version_id": {
+					Type:     schema.TypeInt,
+					Computed: true,
 				},
 				names.AttrState: {
 					Type:     schema.TypeString,
@@ -96,15 +108,26 @@ func resourceCoreNetworkPolicyAttachmentRead(ctx context.Context, d *schema.Reso
 		return sdkdiag.AppendErrorf(diags, "reading Network Manager Core Network (%s): %s", d.Id(), err)
 	}
 
+	// On refresh and import there is no configuration. State written before execute_change_set existed,
+	// and imported state, have no value for it: both mean true, the behavior before the argument was added.
+	if rawState := d.GetRawState(); d.GetRawConfig().IsNull() && (rawState.IsNull() || rawState.GetAttr("execute_change_set").IsNull()) {
+		d.Set("execute_change_set", true)
+	}
+
 	d.Set("core_network_id", coreNetwork.CoreNetworkId)
 	d.Set(names.AttrState, coreNetwork.State)
 
-	// getting the policy document uses a different API call
-	// pass in latestPolicyVersionId to get the latest version id by default
-	coreNetworkPolicy, err := findCoreNetworkPolicyByTwoPartKey(ctx, conn, d.Id(), latestPolicyVersionID)
+	// Without an alias or a version, the API returns the LIVE policy. A policy put without being executed is LATEST but not yet LIVE.
+	var coreNetworkPolicy *awstypes.CoreNetworkPolicy
+	if d.Get("execute_change_set").(bool) {
+		coreNetworkPolicy, err = findCoreNetworkPolicyByTwoPartKey(ctx, conn, d.Id(), latestPolicyVersionID)
+	} else {
+		coreNetworkPolicy, err = findCoreNetworkPolicyByAlias(ctx, conn, d.Id(), awstypes.CoreNetworkPolicyAliasLatest)
+	}
 	switch {
 	case retry.NotFound(err):
 		d.Set("policy_document", nil)
+		d.Set("policy_version_id", nil)
 	case err != nil:
 		return sdkdiag.AppendErrorf(diags, "reading Network Manager Core Network (%s) policy: %s", d.Id(), err)
 	default:
@@ -113,6 +136,7 @@ func resourceCoreNetworkPolicyAttachmentRead(ctx context.Context, d *schema.Reso
 			return sdkdiag.AppendFromErr(diags, err)
 		}
 		d.Set("policy_document", encodedPolicyDocument)
+		d.Set("policy_version_id", coreNetworkPolicy.PolicyVersionId)
 	}
 
 	return diags
@@ -122,23 +146,63 @@ func resourceCoreNetworkPolicyAttachmentUpdate(ctx context.Context, d *schema.Re
 	var diags diag.Diagnostics
 
 	conn := meta.(*conns.AWSClient).NetworkManagerClient(ctx)
+	execute := d.Get("execute_change_set").(bool)
 
-	if d.HasChange("policy_document") {
-		timeout := d.Timeout(schema.TimeoutUpdate)
-		if d.IsNewResource() {
-			timeout = d.Timeout(schema.TimeoutCreate)
-		}
+	timeout := d.Timeout(schema.TimeoutUpdate)
+	if d.IsNewResource() {
+		timeout = d.Timeout(schema.TimeoutCreate)
+	}
 
-		err := putAndExecuteCoreNetworkPolicy(ctx, conn, d.Id(), d.Get("policy_document").(string), timeout)
-
+	var policyVersionID int32
+	switch {
+	case d.HasChange("policy_document"):
+		v, err := putCoreNetworkPolicy(ctx, conn, d.Id(), d.Get("policy_document").(string), timeout)
 		if err != nil {
 			return sdkdiag.AppendFromErr(diags, err)
 		}
 
-		if _, err := waitCoreNetworkUpdated(ctx, conn, d.Id(), d.Timeout(schema.TimeoutUpdate)); err != nil {
+		if execute {
+			policyVersionID = v
+		}
+	case d.HasChange("execute_change_set") && execute:
+		// Execute the policy version put while execute_change_set was false, unless it was executed since.
+		v := int32(d.Get("policy_version_id").(int))
+		policy, err := findCoreNetworkPolicyByTwoPartKey(ctx, conn, d.Id(), v)
+		if err != nil {
+			return sdkdiag.AppendErrorf(diags, "reading Network Manager Core Network (%s) policy version (%d): %s", d.Id(), v, err)
+		}
+
+		switch policy.ChangeSetState {
+		case awstypes.ChangeSetStateReadyToExecute:
+			policyVersionID = v
+		case awstypes.ChangeSetStateExecutionSucceeded:
+		default:
+			return sdkdiag.AppendErrorf(diags, "executing Network Manager Core Network (%s) policy version (%d): change set state is %s", d.Id(), v, policy.ChangeSetState)
+		}
+	}
+
+	if policyVersionID != 0 {
+		if err := executeCoreNetworkChangeSet(ctx, conn, d.Id(), policyVersionID); err != nil {
+			return sdkdiag.AppendFromErr(diags, err)
+		}
+
+		if _, err := waitCoreNetworkUpdated(ctx, conn, d.Id(), timeout); err != nil {
 			return sdkdiag.AppendErrorf(diags, "waiting for Network Manager Core Network (%s) update: %s", d.Id(), err)
 		}
 	}
 
 	return append(diags, resourceCoreNetworkPolicyAttachmentRead(ctx, d, meta)...)
+}
+
+func resourceCoreNetworkPolicyAttachmentCustomizeDiff(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+	// A new policy document is put as a new policy version.
+	// HasChange compares the raw configuration with the normalized state, so compare the JSON as the diff suppression does.
+	if !d.NewValueKnown("policy_document") {
+		return d.SetNewComputed("policy_version_id")
+	}
+	if o, n := d.GetChange("policy_document"); !verify.JSONStringsEqual(o.(string), n.(string)) {
+		return d.SetNewComputed("policy_version_id")
+	}
+
+	return nil
 }

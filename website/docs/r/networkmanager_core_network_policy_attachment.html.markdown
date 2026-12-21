@@ -29,6 +29,22 @@ resource "aws_networkmanager_core_network_policy_attachment" "example" {
 }
 ```
 
+### Review a Policy Before Executing It
+
+Set `execute_change_set` to `false` to put a new policy document as a new policy version without executing it, so the core network keeps its current `LIVE` policy while you review the new version. A core network needs a `LIVE` policy before anything can be reviewed against it, so leave `execute_change_set` unset (or `true`) on the first apply, and set it to `false` for the policy changes you want to review.
+
+```terraform
+resource "aws_networkmanager_core_network" "example" {
+  global_network_id = aws_networkmanager_global_network.example.id
+}
+
+resource "aws_networkmanager_core_network_policy_attachment" "example" {
+  core_network_id    = aws_networkmanager_core_network.example.id
+  policy_document    = data.aws_networkmanager_core_network_policy_document.example.json
+  execute_change_set = false
+}
+```
+
 ### With VPC Attachment (Single Region)
 
 The example below illustrates the scenario where your policy document has static routes pointing to VPC attachments and you want to attach your VPCs to the core network before applying the desired policy document. Set the `create_base_policy` argument of the [`aws_networkmanager_core_network` resource](/docs/providers/aws/r/networkmanager_core_network.html) to `true` if your core network does not currently have any `LIVE` policies (e.g. this is the first `terraform apply` with the core network resource), since a `LIVE` policy is required before VPCs can be attached to the core network. Otherwise, if your core network already has a `LIVE` policy, you may exclude the `create_base_policy` argument. There are 2 options to implement this:
@@ -331,12 +347,17 @@ resource "aws_networkmanager_vpc_attachment" "example_us_east_1" {
 The following arguments are required:
 
 * `core_network_id` - (Required) ID of the core network that a policy will be attached to and made `LIVE`.
-* `policy_document` - (Required) Policy document for creating a core network. Note that updating this argument will result in the new policy document version being set as the `LATEST` and `LIVE` policy document. Refer to the [Core network policies documentation](https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-policy-change-sets.html) for more information.
+* `policy_document` - (Required) Policy document for creating a core network. Note that updating this argument will result in the new policy document version being set as the `LATEST` policy document, and also as the `LIVE` policy document unless `execute_change_set` is `false`. Refer to the [Core network policies documentation](https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-policy-change-sets.html) for more information.
+
+The following arguments are optional:
+
+* `execute_change_set` - (Optional) Whether to execute the change set of the policy version put by this resource, making it `LIVE`. Defaults to `true`. If `false`, the policy version is put and left `READY_TO_EXECUTE`, and this resource reads the `LATEST` policy version instead of the `LIVE` one. Changing it from `false` to `true` executes the policy version already put.
 
 ## Attribute Reference
 
 This resource exports the following attributes in addition to the arguments above:
 
+* `policy_version_id` - ID of the policy version this resource manages: the `LIVE` version, or the `LATEST` version if `execute_change_set` is `false`.
 * `state` - Current state of a core network.
 
 ## Timeouts
