@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
-	awstypes "github.com/aws/aws-sdk-go-v2/service/networkmanager/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/structure"
@@ -117,13 +116,8 @@ func resourceCoreNetworkPolicyAttachmentRead(ctx context.Context, d *schema.Reso
 	d.Set("core_network_id", coreNetwork.CoreNetworkId)
 	d.Set(names.AttrState, coreNetwork.State)
 
-	// Without an alias or a version, the API returns the LIVE policy. A policy put without being executed is LATEST but not yet LIVE.
-	var coreNetworkPolicy *awstypes.CoreNetworkPolicy
-	if d.Get("execute_change_set").(bool) {
-		coreNetworkPolicy, err = findCoreNetworkPolicyByTwoPartKey(ctx, conn, d.Id(), latestPolicyVersionID)
-	} else {
-		coreNetworkPolicy, err = findCoreNetworkPolicyByAlias(ctx, conn, d.Id(), awstypes.CoreNetworkPolicyAliasLatest)
-	}
+	// A policy put without being executed is LATEST but not yet LIVE.
+	coreNetworkPolicy, err := findCoreNetworkPolicyManaged(ctx, conn, d.Id(), d.Get("execute_change_set").(bool))
 	switch {
 	case retry.NotFound(err):
 		d.Set("policy_document", nil)
@@ -166,19 +160,12 @@ func resourceCoreNetworkPolicyAttachmentUpdate(ctx context.Context, d *schema.Re
 		}
 	case d.HasChange("execute_change_set") && execute:
 		// Execute the policy version put while execute_change_set was false, unless it was executed since.
-		v := int32(d.Get("policy_version_id").(int))
-		policy, err := findCoreNetworkPolicyByTwoPartKey(ctx, conn, d.Id(), v)
+		v, err := findCoreNetworkPolicyVersionToExecute(ctx, conn, d.Id(), int32(d.Get("policy_version_id").(int)))
 		if err != nil {
-			return sdkdiag.AppendErrorf(diags, "reading Network Manager Core Network (%s) policy version (%d): %s", d.Id(), v, err)
+			return sdkdiag.AppendFromErr(diags, err)
 		}
 
-		switch policy.ChangeSetState {
-		case awstypes.ChangeSetStateReadyToExecute:
-			policyVersionID = v
-		case awstypes.ChangeSetStateExecutionSucceeded:
-		default:
-			return sdkdiag.AppendErrorf(diags, "executing Network Manager Core Network (%s) policy version (%d): change set state is %s", d.Id(), v, policy.ChangeSetState)
-		}
+		policyVersionID = v
 	}
 
 	if policyVersionID != 0 {
