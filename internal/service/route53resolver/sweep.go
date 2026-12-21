@@ -5,13 +5,13 @@ package route53resolver
 
 import (
 	"context"
-	"log"
 	"strings"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/route53resolver"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/route53resolver/types"
 	multierror "github.com/hashicorp/go-multierror"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
@@ -173,7 +173,10 @@ func sweepFirewallRuleGroups(ctx context.Context, client *conns.AWSClient) ([]sw
 			id := aws.ToString(v.Id)
 
 			if shareStatus := v.ShareStatus; shareStatus == awstypes.ShareStatusSharedWithMe {
-				log.Printf("[INFO] Skipping Route53 Resolver Firewall Rule Group %s: ShareStatus=%s", id, shareStatus)
+				tflog.Info(ctx, "Skipping resource", map[string]any{
+					names.AttrID:   id,
+					"share_status": shareStatus,
+				})
 				continue
 			}
 
@@ -210,7 +213,10 @@ func sweepFirewallRules(ctx context.Context, client *conns.AWSClient) ([]sweep.S
 			id := aws.ToString(v.Id)
 
 			if shareStatus := v.ShareStatus; shareStatus == awstypes.ShareStatusSharedWithMe {
-				log.Printf("[INFO] Skipping Route53 Resolver Firewall Rule Group %s: ShareStatus=%s", id, shareStatus)
+				tflog.Info(ctx, "Skipping resource", map[string]any{
+					names.AttrID:   id,
+					"share_status": shareStatus,
+				})
 				continue
 			}
 
@@ -284,6 +290,13 @@ func sweepQueryLogsConfig(ctx context.Context, client *conns.AWSClient) ([]sweep
 		}
 
 		for _, v := range page.ResolverQueryLogConfigs {
+			if name := aws.ToString(v.Name); name == "security-all-vpc" {
+				tflog.Info(ctx, "Skipping resource", map[string]any{
+					names.AttrName: name,
+				})
+				continue
+			}
+
 			r := resourceQueryLogConfig()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.Id))
@@ -311,7 +324,9 @@ func sweepRuleAssociations(ctx context.Context, client *conns.AWSClient) ([]swee
 			id := aws.ToString(v.Id)
 			// Cannot associate or disassociate system defined rules
 			if strings.Contains(strings.ToLower(id), "autodefined") {
-				log.Printf("[INFO] Skipping Route53 Resolver Rule Associations %s: System Defined", id)
+				tflog.Info(ctx, "Skipping resource", map[string]any{
+					names.AttrID: id,
+				})
 				continue
 			}
 
