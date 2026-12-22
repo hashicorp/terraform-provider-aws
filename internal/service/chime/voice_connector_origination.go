@@ -25,7 +25,7 @@ import (
 )
 
 // @SDKResource("aws_chime_voice_connector_origination", name="Voice Connector Origination")
-func ResourceVoiceConnectorOrigination() *schema.Resource {
+func resourceVoiceConnectorOrigination() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceVoiceConnectorOriginationCreate,
 		ReadWithoutTimeout:   resourceVoiceConnectorOriginationRead,
@@ -90,24 +90,24 @@ func ResourceVoiceConnectorOrigination() *schema.Resource {
 
 func resourceVoiceConnectorOriginationCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
 	vcId := d.Get("voice_connector_id").(string)
-
-	input := &chimesdkvoice.PutVoiceConnectorOriginationInput{
-		VoiceConnectorId: aws.String(vcId),
+	input := chimesdkvoice.PutVoiceConnectorOriginationInput{
 		Origination: &awstypes.Origination{
 			Routes: expandOriginationRoutes(d.Get("route").(*schema.Set).List()),
 		},
+		VoiceConnectorId: aws.String(vcId),
 	}
 
 	if v, ok := d.GetOk("disabled"); ok {
 		input.Origination.Disabled = aws.Bool(v.(bool))
 	}
 
-	if _, err := conn.PutVoiceConnectorOrigination(ctx, input); err != nil {
-		return sdkdiag.AppendErrorf(diags, "creating Chime Voice Connector (%s) origination: %s", vcId, err)
+	_, err := conn.PutVoiceConnectorOrigination(ctx, &input)
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "creating Chime Voice Connector Origination (%s): %s", vcId, err)
 	}
 
 	d.SetId(vcId)
@@ -117,54 +117,51 @@ func resourceVoiceConnectorOriginationCreate(ctx context.Context, d *schema.Reso
 
 func resourceVoiceConnectorOriginationRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	resp, err := FindVoiceConnectorResourceWithRetry(ctx, d.IsNewResource(), func() (*awstypes.Origination, error) {
+	resp, err := tfresource.RetryWhenNewResourceNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (*awstypes.Origination, error) {
 		return findVoiceConnectorOriginationByID(ctx, conn, d.Id())
-	})
+	}, d.IsNewResource())
 
 	if !d.IsNewResource() && retry.NotFound(err) {
-		log.Printf("[WARN] Chime Voice Connector (%s) origination not found, removing from state", d.Id())
+		log.Printf("[WARN] Chime Voice Connector Origination (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "getting Chime Voice Connector (%s) origination: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading Chime Voice Connector Origination (%s): %s", d.Id(), err)
 	}
 
 	d.Set("disabled", resp.Disabled)
-	d.Set("voice_connector_id", d.Id())
-
 	if err := d.Set("route", flattenOriginationRoutes(resp.Routes)); err != nil {
-		return sdkdiag.AppendErrorf(diags, "setting Chime Voice Connector (%s) origination routes: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "setting route", err)
 	}
+	d.Set("voice_connector_id", d.Id())
 
 	return diags
 }
 
 func resourceVoiceConnectorOriginationUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
 	if d.HasChanges("route", "disabled") {
-		input := &chimesdkvoice.PutVoiceConnectorOriginationInput{
-			VoiceConnectorId: aws.String(d.Id()),
+		input := chimesdkvoice.PutVoiceConnectorOriginationInput{
 			Origination: &awstypes.Origination{
 				Routes: expandOriginationRoutes(d.Get("route").(*schema.Set).List()),
 			},
+			VoiceConnectorId: aws.String(d.Id()),
 		}
 
 		if v, ok := d.GetOk("disabled"); ok {
 			input.Origination.Disabled = aws.Bool(v.(bool))
 		}
 
-		_, err := conn.PutVoiceConnectorOrigination(ctx, input)
+		_, err := conn.PutVoiceConnectorOrigination(ctx, &input)
 
 		if err != nil {
-			return sdkdiag.AppendErrorf(diags, "updating Chime Voice Connector (%s) origination: %s", d.Id(), err)
+			return sdkdiag.AppendErrorf(diags, "updating Chime Voice Connector Origination (%s): %s", d.Id(), err)
 		}
 	}
 
@@ -173,21 +170,20 @@ func resourceVoiceConnectorOriginationUpdate(ctx context.Context, d *schema.Reso
 
 func resourceVoiceConnectorOriginationDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	input := &chimesdkvoice.DeleteVoiceConnectorOriginationInput{
+	log.Printf("[INFO] Deleting Chime Voice Connector Origination: %s", d.Id())
+	input := chimesdkvoice.DeleteVoiceConnectorOriginationInput{
 		VoiceConnectorId: aws.String(d.Id()),
 	}
-
-	_, err := conn.DeleteVoiceConnectorOrigination(ctx, input)
+	_, err := conn.DeleteVoiceConnectorOrigination(ctx, &input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector (%s) origination: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector Origination (%s): %s", d.Id(), err)
 	}
 
 	return diags

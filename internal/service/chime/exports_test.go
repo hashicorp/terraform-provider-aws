@@ -5,8 +5,9 @@ package chime
 
 // Exports for use in tests only.
 var (
-	ResourceVoiceConnectorGroup   = resourceVoiceConnectorGroup
-	ResourceVoiceConnectorLogging = resourceVoiceConnectorLogging
+	ResourceVoiceConnectorGroup       = resourceVoiceConnectorGroup
+	ResourceVoiceConnectorLogging     = resourceVoiceConnectorLogging
+	ResourceVoiceConnectorOrigination = resourceVoiceConnectorOrigination
 
 	FindVoiceConnectorByID                       = findVoiceConnectorByID
 	FindVoiceConnectorGroupByID                  = findVoiceConnectorGroupByID

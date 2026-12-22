@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"testing"
 
-	awstypes "github.com/aws/aws-sdk-go-v2/service/chimesdkvoice/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
@@ -132,22 +131,16 @@ func testAccVoiceConnectorOrigination_update(t *testing.T) {
 	})
 }
 
-func testAccCheckVoiceConnectorOriginationExists(ctx context.Context, t *testing.T, name string) resource.TestCheckFunc {
+func testAccCheckVoiceConnectorOriginationExists(ctx context.Context, t *testing.T, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		rs, ok := s.RootModule().Resources[name]
+		rs, ok := s.RootModule().Resources[n]
 		if !ok {
-			return fmt.Errorf("not found: %s", name)
-		}
-
-		if rs.Primary.ID == "" {
-			return fmt.Errorf("no Chime voice connector origination ID is set")
+			return fmt.Errorf("Not found: %s", n)
 		}
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		_, err := tfchime.FindVoiceConnectorResourceWithRetry(ctx, false, func() (*awstypes.Origination, error) {
-			return tfchime.FindVoiceConnectorOriginationByID(ctx, conn, rs.Primary.ID)
-		})
+		_, err := tfchime.FindVoiceConnectorOriginationByID(ctx, conn, rs.Primary.ID)
 
 		return err
 	}
@@ -161,9 +154,7 @@ func testAccCheckVoiceConnectorOriginationDestroy(ctx context.Context, t *testin
 			}
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-			_, err := tfchime.FindVoiceConnectorResourceWithRetry(ctx, false, func() (*awstypes.Origination, error) {
-				return tfchime.FindVoiceConnectorOriginationByID(ctx, conn, rs.Primary.ID)
-			})
+			_, err := tfchime.FindVoiceConnectorOriginationByID(ctx, conn, rs.Primary.ID)
 
 			if retry.NotFound(err) {
 				continue
@@ -173,7 +164,7 @@ func testAccCheckVoiceConnectorOriginationDestroy(ctx context.Context, t *testin
 				return err
 			}
 
-			return fmt.Errorf("voice connector origination still exists: (%s)", rs.Primary.ID)
+			return fmt.Errorf("Chime Voice Connector Origination still exists: %s", rs.Primary.ID)
 		}
 
 		return nil
