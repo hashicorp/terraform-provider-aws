@@ -44,10 +44,12 @@ This data source exports the following attributes in addition to the arguments a
 
 * `approval_configuration` - Approval configuration for registry records. [See below](#approval_configuration-block).
 * `created_at` - Timestamp when the registry was created.
+* `custom_metadata_schema_configuration` - Custom metadata schema for the registry. [See below](#custom_metadata_schema_configuration-block).
 * `description` - Description of the registry.
 * `discovery_configuration` - Discovery configuration for the registry. [See below](#discovery_configuration-block).
 * `encryption_configuration` - Server-side encryption configuration for the registry. [See below](#encryption_configuration-block).
 * `name` - Name of the registry.
+* `record_visibility_configuration` - Record visibility configuration in force, as a JSON document. Only the registry owner's account receives it.
 * `registry_arn` - ARN of the registry.
 * `status` - Current status of the registry. Valid values: `CREATING`, `READY`, `UPDATING`, `DELETING`, `CREATE_FAILED`, `UPDATE_FAILED`, `DELETE_FAILED`.
 * `tags` - Map of tags assigned to the registry.
@@ -56,6 +58,16 @@ This data source exports the following attributes in addition to the arguments a
 ### `approval_configuration` Block
 
 * `auto_approval_rules` - Set of rules that determine which registry records are automatically approved on submission. When empty, submitted records require manual review.
+
+### `custom_metadata_schema_configuration` Block
+
+* `default_schema` - JSON Schema with the common attributes that records of every record type can carry.
+* `record_type_schema_override` - Additional fields for individual record types. [See below](#record_type_schema_override-block).
+
+### `record_type_schema_override` Block
+
+* `record_type` - Record type these fields apply to.
+* `schema` - JSON Schema with the fields for this record type.
 
 ### `discovery_configuration` Block
 

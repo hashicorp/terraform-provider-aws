@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-22T01:19:30.97457446Z
+custom:
+    Body: Add `custom_metadata_schema_configuration` and `record_visibility_configuration` attributes
+    Impact: data-source/aws_agentregistry_registry
