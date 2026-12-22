@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-21T11:39:55.154394573+10:00
+custom:
+    Body: Fix `origin.custom_header` block ordering producing inconsistent result after apply when multiple custom headers are configured
+    Impact: resource/aws_cloudfront_multitenant_distribution

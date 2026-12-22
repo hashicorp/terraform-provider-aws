@@ -57,3 +57,7 @@ var (
 	DefaultOriginKeepaliveTimeout = defaultOriginKeepaliveTimeout
 	DefaultOriginReadTimeout      = defaultOriginReadTimeout
 )
+
+// MultiTenantDistributionResourceModel lets unit tests flatten into and expand from the
+// multi-tenant distribution model.
+type MultiTenantDistributionResourceModel = multiTenantDistributionResourceModel

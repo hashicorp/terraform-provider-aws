@@ -454,8 +454,8 @@ func (r *multiTenantDistributionResource) Schema(ctx context.Context, request re
 						},
 					},
 					Blocks: map[string]schema.Block{
-						"custom_header": schema.ListNestedBlock{
-							CustomType: fwtypes.NewListNestedObjectTypeOf[customHeaderModel](ctx),
+						"custom_header": schema.SetNestedBlock{
+							CustomType: fwtypes.NewSetNestedObjectTypeOf[customHeaderModel](ctx),
 							NestedObject: schema.NestedBlockObject{
 								Attributes: map[string]schema.Attribute{
 									"header_name": schema.StringAttribute{
@@ -1107,7 +1107,7 @@ type multiTenantDistributionResourceModel struct {
 type originModel struct {
 	ConnectionAttempts        types.Int32                                              `tfsdk:"connection_attempts"`
 	ConnectionTimeout         types.Int32                                              `tfsdk:"connection_timeout"`
-	CustomHeader              fwtypes.ListNestedObjectValueOf[customHeaderModel]       `tfsdk:"custom_header" autoflex:",xmlwrapper=Items"`
+	CustomHeader              fwtypes.SetNestedObjectValueOf[customHeaderModel]        `tfsdk:"custom_header" autoflex:",xmlwrapper=Items"`
 	CustomOriginConfig        fwtypes.ListNestedObjectValueOf[customOriginConfigModel] `tfsdk:"custom_origin_config" autoflex:",omitempty"`
 	DomainName                types.String                                             `tfsdk:"domain_name"`
 	ID                        types.String                                             `tfsdk:"id"`
