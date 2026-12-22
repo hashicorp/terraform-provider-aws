@@ -729,6 +729,7 @@ func resourceCapacityProviderUpdate(ctx context.Context, d *schema.ResourceData,
 				return conn.UpdateCapacityProvider(ctx, &input)
 			},
 			func(err error) (bool, error) {
+				// "ClientException: The capacity provider could not be updated because a previous update is processing. Try again later."
 				if errs.IsA[*awstypes.UpdateInProgressException](err) || errs.IsAErrorMessageContains[*awstypes.ClientException](err, "a previous update is processing") {
 					return true, err
 				}
