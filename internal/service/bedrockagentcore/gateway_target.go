@@ -653,6 +653,10 @@ func (r *gatewayTargetResource) Schema(ctx context.Context, request resource.Sch
 										Optional:    true,
 										Description: "The URL where the end user's browser is redirected after obtaining the authorization code. Required when grant_type is AUTHORIZATION_CODE.",
 									},
+									"enable_scope_discovery": schema.BoolAttribute{
+										Optional:    true,
+										Description: "Whether the gateway discovers the OAuth scopes an MCP server target requires. When true, the gateway adds scopes from the WWW-Authenticate header of 401 responses to the configured scopes. Has no effect on other target types.",
+									},
 									"grant_type": schema.StringAttribute{
 										Optional:    true,
 										CustomType:  fwtypes.StringEnumType[awstypes.OAuthGrantType](),
@@ -1850,11 +1854,12 @@ type jwtPassthroughCredentialProviderModel struct {
 }
 
 type oauthCredentialProviderModel struct {
-	CustomParameters fwtypes.MapOfString                         `tfsdk:"custom_parameters"`
-	DefaultReturnURL types.String                                `tfsdk:"default_return_url"`
-	GrantType        fwtypes.StringEnum[awstypes.OAuthGrantType] `tfsdk:"grant_type"`
-	ProviderARN      fwtypes.ARN                                 `tfsdk:"provider_arn"`
-	Scopes           fwtypes.SetOfString                         `tfsdk:"scopes"`
+	CustomParameters     fwtypes.MapOfString                         `tfsdk:"custom_parameters"`
+	DefaultReturnURL     types.String                                `tfsdk:"default_return_url"`
+	EnableScopeDiscovery types.Bool                                  `tfsdk:"enable_scope_discovery"`
+	GrantType            fwtypes.StringEnum[awstypes.OAuthGrantType] `tfsdk:"grant_type"`
+	ProviderARN          fwtypes.ARN                                 `tfsdk:"provider_arn"`
+	Scopes               fwtypes.SetOfString                         `tfsdk:"scopes"`
 }
 
 type metadataConfigurationModel struct {
