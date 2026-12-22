@@ -198,15 +198,11 @@ func TestAccChimeSDKVoiceSipMediaApplication_tags(t *testing.T) {
 	})
 }
 
-func testAccCheckSipMediaApplicationExists(ctx context.Context, t *testing.T, name string, vc *awstypes.SipMediaApplication) resource.TestCheckFunc {
+func testAccCheckSipMediaApplicationExists(ctx context.Context, t *testing.T, n string, v *awstypes.SipMediaApplication) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		rs, ok := s.RootModule().Resources[name]
+		rs, ok := s.RootModule().Resources[n]
 		if !ok {
-			return fmt.Errorf("not found: %s", name)
-		}
-
-		if rs.Primary.ID == "" {
-			return fmt.Errorf("no ChimeSdkVoice Sip Media Application ID is set")
+			return fmt.Errorf("Not found: %s", n)
 		}
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
@@ -217,7 +213,7 @@ func testAccCheckSipMediaApplicationExists(ctx context.Context, t *testing.T, na
 			return err
 		}
 
-		*vc = *resp
+		*v = *resp
 
 		return nil
 	}
@@ -229,6 +225,7 @@ func testAccCheckSipMediaApplicationDestroy(ctx context.Context, t *testing.T) r
 			if rs.Type != "aws_chimesdkvoice_sip_media_application" {
 				continue
 			}
+
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
 			_, err := tfchimesdkvoice.FindSIPMediaApplicationByID(ctx, conn, rs.Primary.ID)
@@ -241,7 +238,7 @@ func testAccCheckSipMediaApplicationDestroy(ctx context.Context, t *testing.T) r
 				return err
 			}
 
-			return fmt.Errorf("sip media application still exists: (%s)", rs.Primary.ID)
+			return fmt.Errorf("ChimeSDKVoice SIP Media Application still exists: %s", rs.Primary.ID)
 		}
 
 		return nil

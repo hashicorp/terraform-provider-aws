@@ -136,11 +136,11 @@ func TestAccChimeSDKVoiceSipRule_update(t *testing.T) {
 	})
 }
 
-func testAccCheckSipRuleExists(ctx context.Context, t *testing.T, name string, sr *awstypes.SipRule) resource.TestCheckFunc {
+func testAccCheckSipRuleExists(ctx context.Context, t *testing.T, n string, v *awstypes.SipRule) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		rs, ok := s.RootModule().Resources[name]
+		rs, ok := s.RootModule().Resources[n]
 		if !ok {
-			return fmt.Errorf("not found: %s", name)
+			return fmt.Errorf("Not found: %s", n)
 		}
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
@@ -151,7 +151,7 @@ func testAccCheckSipRuleExists(ctx context.Context, t *testing.T, name string, s
 			return err
 		}
 
-		sr = resp
+		*v = *resp
 
 		return nil
 	}
@@ -163,6 +163,7 @@ func testAccCheckSipRuleDestroy(ctx context.Context, t *testing.T) resource.Test
 			if rs.Type != "aws_chimesdkvoice_sip_rule" {
 				continue
 			}
+
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
 			_, err := tfchimesdkvoice.FindSIPRuleByID(ctx, conn, rs.Primary.ID)
@@ -175,8 +176,9 @@ func testAccCheckSipRuleDestroy(ctx context.Context, t *testing.T) resource.Test
 				return err
 			}
 
-			return fmt.Errorf("sip rule still exists: (%s)", rs.Primary.ID)
+			return fmt.Errorf("ChimeSDKVoice SIP Rule still exists: %s", rs.Primary.ID)
 		}
+
 		return nil
 	}
 }

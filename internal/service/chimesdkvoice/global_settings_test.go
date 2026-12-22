@@ -5,19 +5,16 @@ package chimesdkvoice_test
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"testing"
-	"time"
 
-	"github.com/aws/aws-sdk-go-v2/service/chimesdkvoice"
 	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfchimesdkvoice "github.com/hashicorp/terraform-provider-aws/internal/service/chimesdkvoice"
-	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -48,6 +45,7 @@ func testAccGlobalSettings_basic(t *testing.T) {
 			{
 				Config: testAccGlobalSettingsConfig_basic(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckGlobalSettingsExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttrPair(resourceName, "voice_connector.0.cdr_bucket", bucketResourceName, names.AttrID),
 				),
 			},
@@ -74,6 +72,7 @@ func testAccGlobalSettings_disappears(t *testing.T) {
 			{
 				Config: testAccGlobalSettingsConfig_basic(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckGlobalSettingsExists(ctx, t, resourceName),
 					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceGlobalSettings(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
@@ -109,6 +108,7 @@ func testAccGlobalSettings_update(t *testing.T) {
 			{
 				Config: testAccGlobalSettingsConfig_basic(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckGlobalSettingsExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttrPair(resourceName, "voice_connector.0.cdr_bucket", bucketResourceName, names.AttrID),
 				),
 			},
@@ -125,6 +125,21 @@ func testAccGlobalSettings_update(t *testing.T) {
 	})
 }
 
+func testAccCheckGlobalSettingsExists(ctx context.Context, t *testing.T, n string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		_, ok := s.RootModule().Resources[n]
+		if !ok {
+			return fmt.Errorf("Not found: %s", n)
+		}
+
+		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
+
+		_, err := tfchimesdkvoice.FindGlobalSettings(ctx, conn)
+
+		return err
+	}
+}
+
 func testAccCheckGlobalSettingsDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		for _, rs := range s.RootModule().Resources {
@@ -133,24 +148,20 @@ func testAccCheckGlobalSettingsDestroy(ctx context.Context, t *testing.T) resour
 			}
 
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
-			input := &chimesdkvoice.GetGlobalSettingsInput{}
 
-			const retryTimeout = 10 * time.Second
-			response := &chimesdkvoice.GetGlobalSettingsOutput{}
+			_, err := tfchimesdkvoice.FindGlobalSettings(ctx, conn)
 
-			err := tfresource.Retry(ctx, retryTimeout, func(ctx context.Context) *tfresource.RetryError {
-				var err error
-				response, err = conn.GetGlobalSettings(ctx, input)
-				if err == nil && response.VoiceConnector.CdrBucket != nil {
-					return tfresource.RetryableError(errors.New("error Chime Voice Connector Global settings still exists"))
-				}
-				return nil
-			})
+			if retry.NotFound(err) {
+				continue
+			}
 
 			if err != nil {
-				return fmt.Errorf("error Chime Voice Connector Global settings still exists")
+				return err
 			}
+
+			return fmt.Errorf("ChimeSDKVoice Global Settings still exists: %s", rs.Primary.ID)
 		}
+
 		return nil
 	}
 }
