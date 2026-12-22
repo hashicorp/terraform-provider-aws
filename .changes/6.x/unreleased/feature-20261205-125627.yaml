@@ -1,0 +1,5 @@
+kind: feature
+time: 2026-12-05T12:56:27.000000+01:00
+custom:
+    Name: aws_route53globalresolver_core_network_endpoint
+    NewType: New Resource
