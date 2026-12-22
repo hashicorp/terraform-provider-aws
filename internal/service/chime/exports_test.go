@@ -9,6 +9,7 @@ var (
 	ResourceVoiceConnectorLogging                = resourceVoiceConnectorLogging
 	ResourceVoiceConnectorOrigination            = resourceVoiceConnectorOrigination
 	ResourceVoiceConnectorStreaming              = resourceVoiceConnectorStreaming
+	ResourceVoiceConnectorTermination            = resourceVoiceConnectorTermination
 	ResourceVoiceConnectorTerminationCredentials = resourceVoiceConnectorTerminationCredentials
 
 	FindVoiceConnectorByID                       = findVoiceConnectorByID
