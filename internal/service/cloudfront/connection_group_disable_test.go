@@ -63,7 +63,9 @@ func TestDisableConnectionGroup_preconditionFailed(t *testing.T) {
 						}
 						w.Header().Set("Content-Type", "text/xml")
 						w.WriteHeader(http.StatusPreconditionFailed)
-						fmt.Fprint(w, `<ErrorResponse><Error><Type>Sender</Type><Code>PreconditionFailed</Code><Message>The request failed because it didn't meet the preconditions in one or more request-header fields.</Message></Error></ErrorResponse>`)
+						if _, err := fmt.Fprint(w, `<ErrorResponse><Error><Type>Sender</Type><Code>PreconditionFailed</Code><Message>The request failed because it didn't meet the preconditions in one or more request-header fields.</Message></Error></ErrorResponse>`); err != nil {
+							t.Errorf("writing error response: %s", err)
+						}
 						return
 					}
 					if r.Header.Get("If-Match") != fmt.Sprintf("E%d", etag) {
@@ -79,7 +81,9 @@ func TestDisableConnectionGroup_preconditionFailed(t *testing.T) {
 
 				w.Header().Set("Content-Type", "text/xml")
 				w.Header().Set("ETag", fmt.Sprintf("E%d", etag))
-				fmt.Fprintf(w, `<ConnectionGroup><Id>%[1]s</Id><Name>%[1]s</Name><Enabled>%[2]t</Enabled><Status>%[3]s</Status></ConnectionGroup>`, id, enabled, connectionGroupStatusDeployed)
+				if _, err := fmt.Fprintf(w, `<ConnectionGroup><Id>%[1]s</Id><Name>%[1]s</Name><Enabled>%[2]t</Enabled><Status>%[3]s</Status></ConnectionGroup>`, id, enabled, connectionGroupStatusDeployed); err != nil {
+					t.Errorf("writing response: %s", err)
+				}
 			}))
 			defer server.Close()
 
