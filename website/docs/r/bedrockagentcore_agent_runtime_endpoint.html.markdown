@@ -42,6 +42,7 @@ This resource exports the following attributes in addition to the arguments abov
 
 * `agent_runtime_arn` - ARN of the associated Agent Runtime.
 * `agent_runtime_endpoint_arn` - ARN of the Agent Runtime Endpoint.
+* `quarantine_status` - Quarantine status of the Agent Runtime Endpoint. Set only when the endpoint is quarantined or a quarantine is being applied. Valid values: `QUARANTINING`, `QUARANTINED`, `UNQUARANTINING`.
 * `tags_all` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
 
 ## Timeouts

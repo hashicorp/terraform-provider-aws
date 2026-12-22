@@ -178,6 +178,7 @@ The following arguments are optional:
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `request_header_configuration` - (Optional) Configuration for HTTP request headers that will be passed through to the runtime. See [`request_header_configuration`](#request_header_configuration-block) below.
 * `tags` - (Optional) Key-value map of resource tags. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
+* `workload_identity_template_arn` - (Optional) ARN of the IAM workload identity template that gives the agent runtime an identity, so that the agent's AWS calls carry that identity. The template must be in your own account or owned by your organization, and the caller needs the `iam:PassWorkloadIdentityTemplate` permission. Supported only on an agent runtime that uses `platform_version` `V2`. Removing this argument from the configuration does not remove the template from the agent runtime. Agent and workload identity is in preview.
 
 ### `agent_runtime_artifact` Block
 
@@ -357,6 +358,7 @@ This resource exports the following attributes in addition to the arguments abov
 * `agent_runtime_arn` - ARN of the Agent Runtime.
 * `agent_runtime_id` - Unique identifier of the Agent Runtime.
 * `agent_runtime_version` - Version of the Agent Runtime.
+* `quarantine_status` - Quarantine status of the Agent Runtime. Set only when the agent runtime is quarantined or a quarantine is being applied or lifted. Valid values: `QUARANTINING`, `QUARANTINED`, `UNQUARANTINING`. A quarantined agent runtime can't be invoked.
 * `tags_all` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
 * `workload_identity_details` - Workload identity details for the agent runtime. See [`workload_identity_details`](#workload_identity_details-block) below.
 

@@ -109,6 +109,13 @@ func (r *agentRuntimeResource) Schema(ctx context.Context, request resource.Sche
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
+			"quarantine_status": schema.StringAttribute{
+				CustomType: fwtypes.StringEnumType[awstypes.AgentRuntimeQuarantineStatus](),
+				Computed:   true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
 			names.AttrRoleARN: schema.StringAttribute{
 				CustomType: fwtypes.ARNType,
 				Required:   true,
@@ -116,6 +123,16 @@ func (r *agentRuntimeResource) Schema(ctx context.Context, request resource.Sche
 			names.AttrTags:              tftags.TagsAttribute(),
 			names.AttrTagsAll:           tftags.TagsAttributeComputedOnly(),
 			"workload_identity_details": framework.ResourceComputedListOfObjectsAttribute[workloadIdentityDetailsModel](ctx, listplanmodifier.UseStateForUnknown()),
+			// UpdateAgentRuntime keeps the current template when the field is omitted,
+			// so the template can't be removed in place.
+			"workload_identity_template_arn": schema.StringAttribute{
+				CustomType: fwtypes.ARNType,
+				Optional:   true,
+				Computed:   true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
 		},
 
 		Blocks: map[string]schema.Block{
@@ -830,6 +847,13 @@ func (r *agentRuntimeResource) Update(ctx context.Context, request resource.Upda
 		if updated != nil && !new.PlatformVersion.IsNull() {
 			new.PlatformVersion = fwflex.StringToFramework(ctx, updated.PlatformVersion)
 		}
+
+		// UpdateAgentRuntime doesn't return the quarantine status.
+		if updated != nil {
+			new.QuarantineStatus = flattenAgentRuntimeQuarantineStatus(updated.QuarantineStatus)
+		} else {
+			new.QuarantineStatus = old.QuarantineStatus
+		}
 	} else {
 		new.AgentRuntimeVersion = old.AgentRuntimeVersion
 	}
@@ -973,25 +997,36 @@ func findAgentRuntime(ctx context.Context, conn *bedrockagentcorecontrol.Client,
 
 type agentRuntimeResourceModel struct {
 	framework.WithRegionModel
-	AgentRuntimeARN            types.String                                                     `tfsdk:"agent_runtime_arn"`
-	AgentRuntimeArtifact       fwtypes.ListNestedObjectValueOf[agentRuntimeArtifactModel]       `tfsdk:"agent_runtime_artifact"`
-	AgentRuntimeID             types.String                                                     `tfsdk:"agent_runtime_id"`
-	AgentRuntimeName           types.String                                                     `tfsdk:"agent_runtime_name"`
-	AgentRuntimeVersion        types.String                                                     `tfsdk:"agent_runtime_version"`
-	AuthorizerConfiguration    fwtypes.ListNestedObjectValueOf[authorizerConfigurationModel]    `tfsdk:"authorizer_configuration"`
-	Description                types.String                                                     `tfsdk:"description"`
-	EnvironmentVariables       fwtypes.MapOfString                                              `tfsdk:"environment_variables"`
-	FilesystemConfigurations   fwtypes.ListNestedObjectValueOf[filesystemConfigurationModel]    `tfsdk:"filesystem_configuration"`
-	LifecycleConfiguration     fwtypes.ListNestedObjectValueOf[lifecycleConfigurationModel]     `tfsdk:"lifecycle_configuration"`
-	NetworkConfiguration       fwtypes.ListNestedObjectValueOf[networkConfigurationModel]       `tfsdk:"network_configuration"`
-	PlatformVersion            types.String                                                     `tfsdk:"platform_version"`
-	ProtocolConfiguration      fwtypes.ListNestedObjectValueOf[protocolConfigurationModel]      `tfsdk:"protocol_configuration"`
-	RequestHeaderConfiguration fwtypes.ListNestedObjectValueOf[requestHeaderConfigurationModel] `tfsdk:"request_header_configuration"`
-	RoleARN                    fwtypes.ARN                                                      `tfsdk:"role_arn"`
-	Tags                       tftags.Map                                                       `tfsdk:"tags"`
-	TagsAll                    tftags.Map                                                       `tfsdk:"tags_all"`
-	Timeouts                   timeouts.Value                                                   `tfsdk:"timeouts"`
-	WorkloadIdentityDetails    fwtypes.ListNestedObjectValueOf[workloadIdentityDetailsModel]    `tfsdk:"workload_identity_details"`
+	AgentRuntimeARN             types.String                                                     `tfsdk:"agent_runtime_arn"`
+	AgentRuntimeArtifact        fwtypes.ListNestedObjectValueOf[agentRuntimeArtifactModel]       `tfsdk:"agent_runtime_artifact"`
+	AgentRuntimeID              types.String                                                     `tfsdk:"agent_runtime_id"`
+	AgentRuntimeName            types.String                                                     `tfsdk:"agent_runtime_name"`
+	AgentRuntimeVersion         types.String                                                     `tfsdk:"agent_runtime_version"`
+	AuthorizerConfiguration     fwtypes.ListNestedObjectValueOf[authorizerConfigurationModel]    `tfsdk:"authorizer_configuration"`
+	Description                 types.String                                                     `tfsdk:"description"`
+	EnvironmentVariables        fwtypes.MapOfString                                              `tfsdk:"environment_variables"`
+	FilesystemConfigurations    fwtypes.ListNestedObjectValueOf[filesystemConfigurationModel]    `tfsdk:"filesystem_configuration"`
+	LifecycleConfiguration      fwtypes.ListNestedObjectValueOf[lifecycleConfigurationModel]     `tfsdk:"lifecycle_configuration"`
+	NetworkConfiguration        fwtypes.ListNestedObjectValueOf[networkConfigurationModel]       `tfsdk:"network_configuration"`
+	PlatformVersion             types.String                                                     `tfsdk:"platform_version"`
+	ProtocolConfiguration       fwtypes.ListNestedObjectValueOf[protocolConfigurationModel]      `tfsdk:"protocol_configuration"`
+	QuarantineStatus            fwtypes.StringEnum[awstypes.AgentRuntimeQuarantineStatus]        `tfsdk:"quarantine_status"`
+	RequestHeaderConfiguration  fwtypes.ListNestedObjectValueOf[requestHeaderConfigurationModel] `tfsdk:"request_header_configuration"`
+	RoleARN                     fwtypes.ARN                                                      `tfsdk:"role_arn"`
+	Tags                        tftags.Map                                                       `tfsdk:"tags"`
+	TagsAll                     tftags.Map                                                       `tfsdk:"tags_all"`
+	Timeouts                    timeouts.Value                                                   `tfsdk:"timeouts"`
+	WorkloadIdentityDetails     fwtypes.ListNestedObjectValueOf[workloadIdentityDetailsModel]    `tfsdk:"workload_identity_details"`
+	WorkloadIdentityTemplateARN fwtypes.ARN                                                      `tfsdk:"workload_identity_template_arn"`
+}
+
+// flattenAgentRuntimeQuarantineStatus maps the API's empty quarantine status
+// (the resource isn't quarantined) to null.
+func flattenAgentRuntimeQuarantineStatus(v awstypes.AgentRuntimeQuarantineStatus) fwtypes.StringEnum[awstypes.AgentRuntimeQuarantineStatus] {
+	if v == "" {
+		return fwtypes.StringEnumNull[awstypes.AgentRuntimeQuarantineStatus]()
+	}
+	return fwtypes.StringEnumValue(v)
 }
 
 type agentRuntimeArtifactModel struct {
