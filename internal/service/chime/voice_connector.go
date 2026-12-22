@@ -8,6 +8,7 @@ package chime
 import (
 	"context"
 	"log"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/chimesdkvoice"
@@ -25,9 +26,13 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
+const (
+	voiceConnectorResourcePropagationTimeout = 1 * time.Minute
+)
+
 // @SDKResource("aws_chime_voice_connector", name="Voice Connector")
 // @Tags(identifierAttribute="arn")
-func ResourceVoiceConnector() *schema.Resource {
+func resourceVoiceConnector() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceVoiceConnectorCreate,
 		ReadWithoutTimeout:   resourceVoiceConnectorRead,
@@ -87,22 +92,24 @@ func resourceVoiceConnectorCreate(ctx context.Context, d *schema.ResourceData, m
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	createInput := &chimesdkvoice.CreateVoiceConnectorInput{
+	name := d.Get(names.AttrName).(string)
+	input := chimesdkvoice.CreateVoiceConnectorInput{
 		Name:              aws.String(d.Get(names.AttrName).(string)),
 		RequireEncryption: aws.Bool(d.Get("require_encryption").(bool)),
 		Tags:              getTagsIn(ctx),
 	}
 
 	if v, ok := d.GetOk("aws_region"); ok {
-		createInput.AwsRegion = awstypes.VoiceConnectorAwsRegion(v.(string))
+		input.AwsRegion = awstypes.VoiceConnectorAwsRegion(v.(string))
 	}
 
-	resp, err := conn.CreateVoiceConnector(ctx, createInput)
-	if err != nil || resp.VoiceConnector == nil {
-		return sdkdiag.AppendErrorf(diags, "creating Chime Voice connector: %s", err)
+	output, err := conn.CreateVoiceConnector(ctx, &input)
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "creating Chime Voice Connector (%s): %s", name, err)
 	}
 
-	d.SetId(aws.ToString(resp.VoiceConnector.VoiceConnectorId))
+	d.SetId(aws.ToString(output.VoiceConnector.VoiceConnectorId))
 
 	return append(diags, resourceVoiceConnectorRead(ctx, d, meta)...)
 }
@@ -111,25 +118,25 @@ func resourceVoiceConnectorRead(ctx context.Context, d *schema.ResourceData, met
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	resp, err := FindVoiceConnectorResourceWithRetry(ctx, d.IsNewResource(), func() (*awstypes.VoiceConnector, error) {
+	resp, err := tfresource.RetryWhenNewResourceNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (*awstypes.VoiceConnector, error) {
 		return findVoiceConnectorByID(ctx, conn, d.Id())
-	})
+	}, d.IsNewResource())
 
 	if !d.IsNewResource() && retry.NotFound(err) {
-		log.Printf("[WARN] Chime Voice connector %s not found", d.Id())
+		log.Printf("[WARN] Chime Voice Connector (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "reading Voice Connector (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading Chime Voice Connector (%s): %s", d.Id(), err)
 	}
 
 	d.Set(names.AttrARN, resp.VoiceConnectorArn)
 	d.Set("aws_region", resp.AwsRegion)
+	d.Set(names.AttrName, resp.Name)
 	d.Set("outbound_host_name", resp.OutboundHostName)
 	d.Set("require_encryption", resp.RequireEncryption)
-	d.Set(names.AttrName, resp.Name)
 
 	return diags
 }
@@ -147,7 +154,7 @@ func resourceVoiceConnectorUpdate(ctx context.Context, d *schema.ResourceData, m
 		_, err := conn.UpdateVoiceConnector(ctx, &input)
 
 		if err != nil {
-			return sdkdiag.AppendErrorf(diags, "updating Voice connector (%s): %s", d.Id(), err)
+			return sdkdiag.AppendErrorf(diags, "updating Chime Voice Connector (%s): %s", d.Id(), err)
 		}
 	}
 
@@ -158,18 +165,18 @@ func resourceVoiceConnectorDelete(ctx context.Context, d *schema.ResourceData, m
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
+	log.Printf("[INFO] Deleting Chime Voice Connector: %s", d.Id())
 	input := chimesdkvoice.DeleteVoiceConnectorInput{
 		VoiceConnectorId: aws.String(d.Id()),
 	}
 	_, err := conn.DeleteVoiceConnector(ctx, &input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
-		log.Printf("[WARN] Chime Voice connector %s not found", d.Id())
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "deleting Voice connector (%s)", d.Id())
+		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector (%s): %s", d.Id(), err)
 	}
 
 	return diags

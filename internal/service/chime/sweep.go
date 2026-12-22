@@ -4,62 +4,40 @@
 package chime
 
 import (
-	"fmt"
-	"log"
+	"context"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/chimesdkvoice"
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/sdk"
 )
 
 func RegisterSweepers() {
-	resource.AddTestSweepers("aws_chime_voice_connector", &resource.Sweeper{
-		Name: "aws_chime_voice_connector",
-		F:    sweepVoiceConnectors,
-	})
+	awsv2.Register("aws_chime_voice_connector", sweepVoiceConnectors)
 }
 
-func sweepVoiceConnectors(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("getting client: %w", err)
-	}
-
+func sweepVoiceConnectors(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.ChimeSDKVoiceClient(ctx)
+	var input chimesdkvoice.ListVoiceConnectorsInput
 	sweepResources := make([]sweep.Sweepable, 0)
-	in := &chimesdkvoice.ListVoiceConnectorsInput{}
 
-	pages := chimesdkvoice.NewListVoiceConnectorsPaginator(conn, in)
-
+	pages := chimesdkvoice.NewListVoiceConnectorsPaginator(conn, &input)
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
-		if awsv2.SkipSweepError(err) {
-			log.Printf("[WARN] Skipping Chime Voice Connector sweep for %s: %s", region, err)
-			return nil
-		}
 		if err != nil {
-			return fmt.Errorf("error retrieving Chime Voice Connectors: %w", err)
+			return nil, err
 		}
 
-		for _, vc := range page.VoiceConnectors {
-			id := aws.ToString(vc.VoiceConnectorId)
-
-			r := ResourceVoiceConnector()
+		for _, v := range page.VoiceConnectors {
+			r := resourceVoiceConnector()
 			d := r.Data(nil)
-			d.SetId(id)
+			d.SetId(aws.ToString(v.VoiceConnectorId))
 
-			log.Printf("[INFO] Deleting Chime Voice Connector: %s", id)
 			sweepResources = append(sweepResources, sdk.NewSweepResource(r, d, client))
 		}
 	}
 
-	if err := sweep.SweepOrchestrator(ctx, sweepResources); err != nil {
-		return fmt.Errorf("error sweeping Chime Voice Connectors for %s: %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }

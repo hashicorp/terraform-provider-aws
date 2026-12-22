@@ -227,28 +227,22 @@ resource "aws_chime_voice_connector" "test" {
 `, name, tagKey1, tagValue1, tagKey2, tagValue2)
 }
 
-func testAccCheckVoiceConnectorExists(ctx context.Context, t *testing.T, name string, vc *awstypes.VoiceConnector) resource.TestCheckFunc {
+func testAccCheckVoiceConnectorExists(ctx context.Context, t *testing.T, n string, v *awstypes.VoiceConnector) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		rs, ok := s.RootModule().Resources[name]
+		rs, ok := s.RootModule().Resources[n]
 		if !ok {
-			return fmt.Errorf("not found: %s", name)
-		}
-
-		if rs.Primary.ID == "" {
-			return fmt.Errorf("no Chime voice connector ID is set")
+			return fmt.Errorf("Not found: %s", n)
 		}
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		resp, err := tfchime.FindVoiceConnectorResourceWithRetry(ctx, false, func() (*awstypes.VoiceConnector, error) {
-			return tfchime.FindVoiceConnectorByID(ctx, conn, rs.Primary.ID)
-		})
+		resp, err := tfchime.FindVoiceConnectorByID(ctx, conn, rs.Primary.ID)
 
 		if err != nil {
 			return err
 		}
 
-		vc = resp
+		*v = *resp
 
 		return nil
 	}
@@ -262,9 +256,7 @@ func testAccCheckVoiceConnectorDestroy(ctx context.Context, t *testing.T) resour
 			}
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-			_, err := tfchime.FindVoiceConnectorResourceWithRetry(ctx, false, func() (*awstypes.VoiceConnector, error) {
-				return tfchime.FindVoiceConnectorByID(ctx, conn, rs.Primary.ID)
-			})
+			_, err := tfchime.FindVoiceConnectorByID(ctx, conn, rs.Primary.ID)
 
 			if retry.NotFound(err) {
 				continue
@@ -274,7 +266,7 @@ func testAccCheckVoiceConnectorDestroy(ctx context.Context, t *testing.T) resour
 				return err
 			}
 
-			return fmt.Errorf("voice connector still exists: (%s)", rs.Primary.ID)
+			return fmt.Errorf("Chime Voice Connector still exists: %s", rs.Primary.ID)
 		}
 
 		return nil
