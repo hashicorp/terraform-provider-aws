@@ -393,6 +393,7 @@ func TestAccIAMUser_nameChange(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						plancheck.ExpectUnknownValue(resourceName, tfjsonpath.New(names.AttrARN)),
 					},
 				},
 			},
@@ -449,6 +450,7 @@ func TestAccIAMUser_pathChange(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						plancheck.ExpectUnknownValue(resourceName, tfjsonpath.New(names.AttrARN)),
 					},
 				},
 			},
@@ -458,6 +460,46 @@ func TestAccIAMUser_pathChange(t *testing.T) {
 				ImportStateVerify: true,
 				ImportStateVerifyIgnore: []string{
 					names.AttrForceDestroy,
+				},
+			},
+		},
+	})
+}
+
+// Values derived from the user's ARN must be planned as unknown when the user is renamed.
+// Otherwise, a resource created in the same apply fails with "Provider produced inconsistent final plan".
+func TestAccIAMUser_nameChangeARNReference(t *testing.T) {
+	ctx := acctest.Context(t)
+	var conf awstypes.User
+
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_iam_user.user"
+	policyResourceName := "aws_iam_policy.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.IAMServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckUserDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccUserConfig_basic(rName1),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckUserExists(ctx, t, resourceName, &conf),
+				),
+			},
+			{
+				Config: testAccUserConfig_arnReference(rName2),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckUserExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttrPair(policyResourceName, names.AttrDescription, resourceName, names.AttrARN),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						plancheck.ExpectResourceAction(policyResourceName, plancheck.ResourceActionCreate),
+					},
 				},
 			},
 		},
@@ -895,6 +937,24 @@ resource "aws_iam_user" "user" {
   name = %[1]q
 }
 `, rName)
+}
+
+func testAccUserConfig_arnReference(rName string) string {
+	return acctest.ConfigCompose(testAccUserConfig_basic(rName), fmt.Sprintf(`
+resource "aws_iam_policy" "test" {
+  name        = %[1]q
+  description = aws_iam_user.user.arn
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Action   = "iam:GetUser"
+      Effect   = "Allow"
+      Resource = aws_iam_user.user.arn
+    }]
+  })
+}
+`, rName))
 }
 
 func testAccUserConfig_path(rName, path string) string {
