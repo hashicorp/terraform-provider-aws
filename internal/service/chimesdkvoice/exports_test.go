@@ -8,8 +8,10 @@ var (
 	ResourceGlobalSettings      = resourceGlobalSettings
 	ResourceSIPRule             = resourceSIPRule
 	ResourceSIPMediaApplication = resourceSIPMediaApplication
+	ResourceVoiceProfileDomain  = resourceVoiceProfileDomain
 
 	FindGlobalSettings          = findGlobalSettings
 	FindSIPMediaApplicationByID = findSIPMediaApplicationByID
 	FindSIPRuleByID             = findSIPRuleByID
+	FindVoiceProfileDomainByID  = findVoiceProfileDomainByID
 )
