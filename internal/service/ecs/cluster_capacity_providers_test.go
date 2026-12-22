@@ -776,11 +776,6 @@ resource "aws_ecs_capacity_provider" "test" {
       }
     }
   }
-
-  depends_on = [
-    aws_iam_role_policy_attachment.test,
-    aws_iam_role_policy_attachment.test_instance,
-  ]
 }
 
 resource "aws_ecs_cluster_capacity_providers" "test" {
