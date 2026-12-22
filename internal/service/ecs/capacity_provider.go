@@ -622,8 +622,9 @@ func resourceCapacityProvider() *schema.Resource {
 											Elem: &schema.Resource{
 												Schema: map[string]*schema.Schema{
 													names.AttrIOPS: {
-														Type:     schema.TypeInt,
-														Optional: true,
+														Type:         schema.TypeInt,
+														Optional:     true,
+														ValidateFunc: validation.IntAtLeast(1),
 													},
 													"storage_size_gib": {
 														Type:         schema.TypeInt,
