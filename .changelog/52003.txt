@@ -1,0 +1,3 @@
+```release-note:bug
+resource/aws_iam_user: Mark `arn` as unknown when `name` or `path` changes, fixing `Provider produced inconsistent final plan` errors in resources that reference it
+```
