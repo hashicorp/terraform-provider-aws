@@ -1,0 +1,5 @@
+kind: feature
+time: 2026-12-22T04:38:54.69093974Z
+custom:
+    Name: aws_agentregistry_update_registry_record_status
+    NewType: New Action

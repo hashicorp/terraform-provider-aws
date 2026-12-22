@@ -29,6 +29,12 @@ func (p *servicePackage) Actions(ctx context.Context) []*inttypes.ServicePackage
 			Name:     "Submit Registry Record For Approval",
 			Region:   inttypes.ResourceRegionDefault(),
 		},
+		{
+			Factory:  newUpdateRegistryRecordStatusAction,
+			TypeName: "aws_agentregistry_update_registry_record_status",
+			Name:     "Update Registry Record Status",
+			Region:   inttypes.ResourceRegionDefault(),
+		},
 	}
 }
 
