@@ -8,10 +8,12 @@ package ecs
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
+	ec2types "github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	"github.com/aws/aws-sdk-go-v2/service/ecs"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/ecs/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -89,6 +91,37 @@ func resourceCapacityProvider() *schema.Resource {
 						if len(instanceRequirements) == 0 {
 							return errors.New("instance_requirements must be provided when reservation_preference is RESERVATIONS_ONLY or RESERVATIONS_FIRST")
 						}
+					}
+				}
+
+				const (
+					iopsKey       = "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.iops"
+					throughputKey = "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.throughput"
+					volumeTypeKey = "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.volume_type"
+				)
+				if diff.NewValueKnown(iopsKey) && diff.NewValueKnown(throughputKey) && diff.NewValueKnown(volumeTypeKey) {
+					iops := diff.Get(iopsKey).(int)
+					throughput := diff.Get(throughputKey).(int)
+					// ECS uses gp3 when no volume type is specified.
+					volumeType := ec2types.VolumeTypeGp3
+					if v := diff.Get(volumeTypeKey).(string); v != "" {
+						volumeType = ec2types.VolumeType(v)
+					}
+
+					switch volumeType {
+					case ec2types.VolumeTypeIo1, ec2types.VolumeTypeIo2:
+						if iops == 0 {
+							return fmt.Errorf("iops must be set when volume_type is %s", volumeType)
+						}
+					case ec2types.VolumeTypeGp3:
+					default:
+						if iops != 0 {
+							return fmt.Errorf("iops must not be set when volume_type is %s", volumeType)
+						}
+					}
+
+					if throughput != 0 && volumeType != ec2types.VolumeTypeGp3 {
+						return fmt.Errorf("throughput must not be set when volume_type is %s", volumeType)
 					}
 				}
 			}
@@ -588,10 +621,24 @@ func resourceCapacityProvider() *schema.Resource {
 											Optional: true,
 											Elem: &schema.Resource{
 												Schema: map[string]*schema.Schema{
+													names.AttrIOPS: {
+														Type:     schema.TypeInt,
+														Optional: true,
+													},
 													"storage_size_gib": {
 														Type:         schema.TypeInt,
 														Required:     true,
 														ValidateFunc: validation.IntAtLeast(1),
+													},
+													names.AttrThroughput: {
+														Type:         schema.TypeInt,
+														Optional:     true,
+														ValidateFunc: validation.IntBetween(125, 2000),
+													},
+													names.AttrVolumeType: {
+														Type:             schema.TypeString,
+														Optional:         true,
+														ValidateDiagFunc: enum.Validate[ec2types.VolumeType](),
 													},
 												},
 											},
@@ -1287,6 +1334,18 @@ func expandManagedInstancesStorageConfiguration(tfList []any) *awstypes.ManagedI
 		apiObject.StorageSizeGiB = aws.Int32(int32(v))
 	}
 
+	if v, ok := tfMap[names.AttrIOPS].(int); ok && v > 0 {
+		apiObject.Iops = aws.Int32(int32(v))
+	}
+
+	if v, ok := tfMap[names.AttrThroughput].(int); ok && v > 0 {
+		apiObject.ThroughputMiBps = aws.Int32(int32(v))
+	}
+
+	if v, ok := tfMap[names.AttrVolumeType].(string); ok && v != "" {
+		apiObject.VolumeType = aws.String(v)
+	}
+
 	return apiObject
 }
 
@@ -1651,7 +1710,10 @@ func flattenInstanceLaunchTemplate(apiObject *awstypes.InstanceLaunchTemplate) [
 
 	if apiObject.StorageConfiguration != nil {
 		tfMap["storage_configuration"] = []map[string]any{{
-			"storage_size_gib": aws.ToInt32(apiObject.StorageConfiguration.StorageSizeGiB),
+			names.AttrIOPS:       aws.ToInt32(apiObject.StorageConfiguration.Iops),
+			"storage_size_gib":   aws.ToInt32(apiObject.StorageConfiguration.StorageSizeGiB),
+			names.AttrThroughput: aws.ToInt32(apiObject.StorageConfiguration.ThroughputMiBps),
+			names.AttrVolumeType: aws.ToString(apiObject.StorageConfiguration.VolumeType),
 		}}
 	}
 
