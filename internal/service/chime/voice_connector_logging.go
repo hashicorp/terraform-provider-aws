@@ -83,7 +83,7 @@ func resourceVoiceConnectorLoggingRead(ctx context.Context, d *schema.ResourceDa
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
 	resp, err := tfresource.RetryWhenNewResourceNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (*awstypes.LoggingConfiguration, error) {
-		return findVoiceConnectorLoggingByID(ctx, conn, d.Id())
+		return findVoiceConnectorLoggingConfigurationByID(ctx, conn, d.Id())
 	}, d.IsNewResource())
 
 	if !d.IsNewResource() && retry.NotFound(err) {
@@ -93,7 +93,7 @@ func resourceVoiceConnectorLoggingRead(ctx context.Context, d *schema.ResourceDa
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "reading Chime Voice Connector logging configuration (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading Chime Voice Connector Logging Configuration (%s): %s", d.Id(), err)
 	}
 
 	d.Set("enable_media_metric_logs", resp.EnableMediaMetricLogs)
@@ -150,15 +150,15 @@ func resourceVoiceConnectorLoggingDelete(ctx context.Context, d *schema.Resource
 	return diags
 }
 
-func findVoiceConnectorLoggingByID(ctx context.Context, conn *chimesdkvoice.Client, id string) (*awstypes.LoggingConfiguration, error) {
+func findVoiceConnectorLoggingConfigurationByID(ctx context.Context, conn *chimesdkvoice.Client, id string) (*awstypes.LoggingConfiguration, error) {
 	input := chimesdkvoice.GetVoiceConnectorLoggingConfigurationInput{
 		VoiceConnectorId: aws.String(id),
 	}
 
-	return findVoiceConnectorLogging(ctx, conn, &input)
+	return findVoiceConnectorLoggingConfiguration(ctx, conn, &input)
 }
 
-func findVoiceConnectorLogging(ctx context.Context, conn *chimesdkvoice.Client, input *chimesdkvoice.GetVoiceConnectorLoggingConfigurationInput) (*awstypes.LoggingConfiguration, error) {
+func findVoiceConnectorLoggingConfiguration(ctx context.Context, conn *chimesdkvoice.Client, input *chimesdkvoice.GetVoiceConnectorLoggingConfigurationInput) (*awstypes.LoggingConfiguration, error) {
 	output, err := conn.GetVoiceConnectorLoggingConfiguration(ctx, input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {

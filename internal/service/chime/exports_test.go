@@ -8,11 +8,13 @@ var (
 	ResourceVoiceConnectorGroup       = resourceVoiceConnectorGroup
 	ResourceVoiceConnectorLogging     = resourceVoiceConnectorLogging
 	ResourceVoiceConnectorOrigination = resourceVoiceConnectorOrigination
+	ResourceVoiceConnectorStreaming   = resourceVoiceConnectorStreaming
 
 	FindVoiceConnectorByID                       = findVoiceConnectorByID
 	FindVoiceConnectorGroupByID                  = findVoiceConnectorGroupByID
-	FindVoiceConnectorLoggingByID                = findVoiceConnectorLoggingByID
+	FindVoiceConnectorLoggingConfigurationByID   = findVoiceConnectorLoggingConfigurationByID
 	FindVoiceConnectorOriginationByID            = findVoiceConnectorOriginationByID
+	FindVoiceConnectorStreamingConfigurationByID = findVoiceConnectorStreamingConfigurationByID
 	FindVoiceConnectorTerminationByID            = findVoiceConnectorTerminationByID
 	FindVoiceConnectorTerminationCredentialsByID = findVoiceConnectorTerminationCredentialsByID
 )

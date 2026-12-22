@@ -19,11 +19,13 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/internal/verify"
 )
 
 // @SDKResource("aws_chime_voice_connector_streaming", name="Voice Connector Streaming")
-func ResourceVoiceConnectorStreaming() *schema.Resource {
+func resourceVoiceConnectorStreaming() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceVoiceConnectorStreamingCreate,
 		ReadWithoutTimeout:   resourceVoiceConnectorStreamingRead,
@@ -87,15 +89,14 @@ func ResourceVoiceConnectorStreaming() *schema.Resource {
 
 func resourceVoiceConnectorStreamingCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
 	vcId := d.Get("voice_connector_id").(string)
-	input := &chimesdkvoice.PutVoiceConnectorStreamingConfigurationInput{
+	input := chimesdkvoice.PutVoiceConnectorStreamingConfigurationInput{
 		VoiceConnectorId: aws.String(vcId),
 	}
 
-	config := &awstypes.StreamingConfiguration{
+	config := awstypes.StreamingConfiguration{
 		DataRetentionInHours: aws.Int32(int32(d.Get("data_retention").(int))),
 		Disabled:             aws.Bool(d.Get("disabled").(bool)),
 	}
@@ -108,10 +109,12 @@ func resourceVoiceConnectorStreamingCreate(ctx context.Context, d *schema.Resour
 		config.MediaInsightsConfiguration = expandMediaInsightsConfiguration(v.([]any))
 	}
 
-	input.StreamingConfiguration = config
+	input.StreamingConfiguration = &config
 
-	if _, err := conn.PutVoiceConnectorStreamingConfiguration(ctx, input); err != nil {
-		return sdkdiag.AppendErrorf(diags, "creating Chime Voice Connector (%s) streaming configuration: %s", vcId, err)
+	_, err := conn.PutVoiceConnectorStreamingConfiguration(ctx, &input)
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "creating Chime Voice Connector Streaming Configuration (%s): %s", vcId, err)
 	}
 
 	d.SetId(vcId)
@@ -121,56 +124,45 @@ func resourceVoiceConnectorStreamingCreate(ctx context.Context, d *schema.Resour
 
 func resourceVoiceConnectorStreamingRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	input := &chimesdkvoice.GetVoiceConnectorStreamingConfigurationInput{
-		VoiceConnectorId: aws.String(d.Id()),
-	}
+	resp, err := tfresource.RetryWhenNewResourceNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (*awstypes.StreamingConfiguration, error) {
+		return findVoiceConnectorStreamingConfigurationByID(ctx, conn, d.Id())
+	}, d.IsNewResource())
 
-	resp, err := conn.GetVoiceConnectorStreamingConfiguration(ctx, input)
-	if !d.IsNewResource() && errs.IsA[*awstypes.NotFoundException](err) {
-		log.Printf("[WARN] Chime Voice Connector (%s) streaming not found, removing from state", d.Id())
+	if !d.IsNewResource() && retry.NotFound(err) {
+		log.Printf("[WARN] Chime Voice Connector Streaming Configuration (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "getting Chime Voice Connector (%s) streaming: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading Chime Voice Connector Streaming Configuration (%s): %s", d.Id(), err)
 	}
 
-	if resp == nil || resp.StreamingConfiguration == nil {
-		return sdkdiag.AppendErrorf(diags, "getting Chime Voice Connector (%s) streaming: empty response", d.Id())
+	d.Set("data_retention", resp.DataRetentionInHours)
+	d.Set("disabled", resp.Disabled)
+	if err := d.Set("media_insights_configuration", flattenMediaInsightsConfiguration(resp.MediaInsightsConfiguration)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting media_insights_configuration: %s", err)
 	}
-
-	d.Set("disabled", resp.StreamingConfiguration.Disabled)
-	d.Set("data_retention", resp.StreamingConfiguration.DataRetentionInHours)
+	if err := d.Set("streaming_notification_targets", flattenStreamingNotificationTargets(resp.StreamingNotificationTargets)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting streaming_notification_targets: %s", err)
+	}
 	d.Set("voice_connector_id", d.Id())
-
-	if err := d.Set("streaming_notification_targets", flattenStreamingNotificationTargets(resp.StreamingConfiguration.StreamingNotificationTargets)); err != nil {
-		return sdkdiag.AppendErrorf(diags, "setting Chime Voice Connector streaming configuration targets (%s): %s", d.Id(), err)
-	}
-
-	if err := d.Set("media_insights_configuration", flattenMediaInsightsConfiguration(resp.StreamingConfiguration.MediaInsightsConfiguration)); err != nil {
-		return sdkdiag.AppendErrorf(diags, "setting Chime Voice Connector streaming configuration media insights configuration (%s): %s", d.Id(), err)
-	}
 
 	return diags
 }
 
 func resourceVoiceConnectorStreamingUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	vcId := d.Get("voice_connector_id").(string)
-
 	if d.HasChanges("data_retention", "disabled", "streaming_notification_targets", "media_insights_configuration") {
-		input := &chimesdkvoice.PutVoiceConnectorStreamingConfigurationInput{
-			VoiceConnectorId: aws.String(vcId),
+		input := chimesdkvoice.PutVoiceConnectorStreamingConfigurationInput{
+			VoiceConnectorId: aws.String(d.Id()),
 		}
 
-		config := &awstypes.StreamingConfiguration{
+		config := awstypes.StreamingConfiguration{
 			DataRetentionInHours: aws.Int32(int32(d.Get("data_retention").(int))),
 			Disabled:             aws.Bool(d.Get("disabled").(bool)),
 		}
@@ -183,10 +175,12 @@ func resourceVoiceConnectorStreamingUpdate(ctx context.Context, d *schema.Resour
 			config.MediaInsightsConfiguration = expandMediaInsightsConfiguration(v.([]any))
 		}
 
-		input.StreamingConfiguration = config
+		input.StreamingConfiguration = &config
 
-		if _, err := conn.PutVoiceConnectorStreamingConfiguration(ctx, input); err != nil {
-			return sdkdiag.AppendErrorf(diags, "updating Chime Voice Connector (%s) streaming configuration: %s", d.Id(), err)
+		_, err := conn.PutVoiceConnectorStreamingConfiguration(ctx, &input)
+
+		if err != nil {
+			return sdkdiag.AppendErrorf(diags, "updating Chime Voice Connector Streaming Configuration (%s): %s", d.Id(), err)
 		}
 	}
 
@@ -195,24 +189,51 @@ func resourceVoiceConnectorStreamingUpdate(ctx context.Context, d *schema.Resour
 
 func resourceVoiceConnectorStreamingDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	input := &chimesdkvoice.DeleteVoiceConnectorStreamingConfigurationInput{
+	log.Printf("[INFO] Deleting Chime Voice Connector Streaming Configuration: %s", d.Id())
+	input := chimesdkvoice.DeleteVoiceConnectorStreamingConfigurationInput{
 		VoiceConnectorId: aws.String(d.Id()),
 	}
-
-	_, err := conn.DeleteVoiceConnectorStreamingConfiguration(ctx, input)
+	_, err := conn.DeleteVoiceConnectorStreamingConfiguration(ctx, &input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector (%s) streaming configuration: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector Streaming Configuration (%s): %s", d.Id(), err)
 	}
 
 	return diags
+}
+
+func findVoiceConnectorStreamingConfigurationByID(ctx context.Context, conn *chimesdkvoice.Client, id string) (*awstypes.StreamingConfiguration, error) {
+	input := chimesdkvoice.GetVoiceConnectorStreamingConfigurationInput{
+		VoiceConnectorId: aws.String(id),
+	}
+
+	return findVoiceConnectorStreamingConfiguration(ctx, conn, &input)
+}
+
+func findVoiceConnectorStreamingConfiguration(ctx context.Context, conn *chimesdkvoice.Client, input *chimesdkvoice.GetVoiceConnectorStreamingConfigurationInput) (*awstypes.StreamingConfiguration, error) {
+	output, err := conn.GetVoiceConnectorStreamingConfiguration(ctx, input)
+
+	if errs.IsA[*awstypes.NotFoundException](err) {
+		return nil, &retry.NotFoundError{
+			LastError: err,
+		}
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	if output == nil || output.StreamingConfiguration == nil {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	return output.StreamingConfiguration, nil
 }
 
 func expandStreamingNotificationTargets(data []any) []awstypes.StreamingNotificationTarget {

@@ -157,7 +157,7 @@ func testAccCheckVoiceConnectorLoggingExists(ctx context.Context, t *testing.T, 
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		_, err := tfchime.FindVoiceConnectorLoggingByID(ctx, conn, rs.Primary.ID)
+		_, err := tfchime.FindVoiceConnectorLoggingConfigurationByID(ctx, conn, rs.Primary.ID)
 
 		return err
 	}

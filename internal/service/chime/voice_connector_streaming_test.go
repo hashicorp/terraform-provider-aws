@@ -9,14 +9,11 @@ import (
 	"testing"
 
 	"github.com/YakDriver/regexache"
-	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/service/chimesdkvoice"
-	awstypes "github.com/aws/aws-sdk-go-v2/service/chimesdkvoice/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
-	"github.com/hashicorp/terraform-provider-aws/internal/errs"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfchime "github.com/hashicorp/terraform-provider-aws/internal/service/chime"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -210,32 +207,18 @@ resource "aws_kinesis_stream" "test" {
 `, name)
 }
 
-func testAccCheckVoiceConnectorStreamingExists(ctx context.Context, t *testing.T, name string) resource.TestCheckFunc {
+func testAccCheckVoiceConnectorStreamingExists(ctx context.Context, t *testing.T, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		rs, ok := s.RootModule().Resources[name]
+		rs, ok := s.RootModule().Resources[n]
 		if !ok {
-			return fmt.Errorf("not found: %s", name)
-		}
-
-		if rs.Primary.ID == "" {
-			return fmt.Errorf("no Chime Voice Connector streaming configuration ID is set")
+			return fmt.Errorf("Not found: %s", n)
 		}
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
-		input := &chimesdkvoice.GetVoiceConnectorStreamingConfigurationInput{
-			VoiceConnectorId: aws.String(rs.Primary.ID),
-		}
 
-		resp, err := conn.GetVoiceConnectorStreamingConfiguration(ctx, input)
-		if err != nil {
-			return err
-		}
+		_, err := tfchime.FindVoiceConnectorStreamingConfigurationByID(ctx, conn, rs.Primary.ID)
 
-		if resp == nil || resp.StreamingConfiguration == nil {
-			return fmt.Errorf("no Chime Voice Connector Streaming configuration (%s) found", rs.Primary.ID)
-		}
-
-		return nil
+		return err
 	}
 }
 
@@ -245,13 +228,12 @@ func testAccCheckVoiceConnectorStreamingDestroy(ctx context.Context, t *testing.
 			if rs.Type != "aws_chime_voice_connector_termination" {
 				continue
 			}
-			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
-			input := &chimesdkvoice.GetVoiceConnectorStreamingConfigurationInput{
-				VoiceConnectorId: aws.String(rs.Primary.ID),
-			}
-			resp, err := conn.GetVoiceConnectorStreamingConfiguration(ctx, input)
 
-			if errs.IsA[*awstypes.NotFoundException](err) {
+			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
+
+			_, err := tfchime.FindVoiceConnectorStreamingConfigurationByID(ctx, conn, rs.Primary.ID)
+
+			if retry.NotFound(err) {
 				continue
 			}
 
@@ -259,9 +241,7 @@ func testAccCheckVoiceConnectorStreamingDestroy(ctx context.Context, t *testing.
 				return err
 			}
 
-			if resp != nil && resp.StreamingConfiguration != nil {
-				return fmt.Errorf("error Chime Voice Connector streaming configuration still exists")
-			}
+			return fmt.Errorf("Chime Voice Connector Streaming Configuration still exists: %s", rs.Primary.ID)
 		}
 
 		return nil
