@@ -112,6 +112,7 @@ val services = mapOf(
     "elasticbeanstalk" to ServiceSpec("Elastic Beanstalk", vpcLock = true),
     "elasticsearch" to ServiceSpec("Elasticsearch", vpcLock = true),
     "elb" to ServiceSpec("ELB Classic", vpcLock = true),
+    "elbproxy" to ServiceSpec("ELB for Envoy"),
     "elbv2" to ServiceSpec("ELB (Elastic Load Balancing)", vpcLock = true),
     "emr" to ServiceSpec("EMR", vpcLock = true),
     "emrcontainers" to ServiceSpec("EMR Containers"),
