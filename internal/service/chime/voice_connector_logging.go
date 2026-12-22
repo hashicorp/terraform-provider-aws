@@ -21,8 +21,8 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 )
 
-// @SDKResource("aws_chime_voice_connector_logging", name="Voice Connector Logging")
-func ResourceVoiceConnectorLogging() *schema.Resource {
+// @SDKResource("aws_chime_voice_connector_logging", name="Voice Connector Logging Configuration")
+func resourceVoiceConnectorLogging() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceVoiceConnectorLoggingCreate,
 		ReadWithoutTimeout:   resourceVoiceConnectorLoggingRead,
@@ -57,37 +57,37 @@ func ResourceVoiceConnectorLogging() *schema.Resource {
 
 func resourceVoiceConnectorLoggingCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
 	vcId := d.Get("voice_connector_id").(string)
-	input := &chimesdkvoice.PutVoiceConnectorLoggingConfigurationInput{
-		VoiceConnectorId: aws.String(vcId),
+	input := chimesdkvoice.PutVoiceConnectorLoggingConfigurationInput{
 		LoggingConfiguration: &awstypes.LoggingConfiguration{
 			EnableMediaMetricLogs: aws.Bool(d.Get("enable_media_metric_logs").(bool)),
 			EnableSIPLogs:         aws.Bool(d.Get("enable_sip_logs").(bool)),
 		},
+		VoiceConnectorId: aws.String(vcId),
 	}
+	_, err := conn.PutVoiceConnectorLoggingConfiguration(ctx, &input)
 
-	if _, err := conn.PutVoiceConnectorLoggingConfiguration(ctx, input); err != nil {
-		return sdkdiag.AppendErrorf(diags, "creating Chime Voice Connector (%s) logging configuration: %s", vcId, err)
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "creating Chime Voice Connector Logging Configuration (%s): %s", vcId, err)
 	}
 
 	d.SetId(vcId)
+
 	return append(diags, resourceVoiceConnectorLoggingRead(ctx, d, meta)...)
 }
 
 func resourceVoiceConnectorLoggingRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	resp, err := FindVoiceConnectorResourceWithRetry(ctx, d.IsNewResource(), func() (*awstypes.LoggingConfiguration, error) {
+	resp, err := tfresource.RetryWhenNewResourceNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (*awstypes.LoggingConfiguration, error) {
 		return findVoiceConnectorLoggingByID(ctx, conn, d.Id())
-	})
+	}, d.IsNewResource())
 
 	if !d.IsNewResource() && retry.NotFound(err) {
-		log.Printf("[WARN] Chime Voice Connector logging configuration %s not found", d.Id())
+		log.Printf("[WARN] Chime Voice Connector Logging Configuration (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
@@ -105,20 +105,20 @@ func resourceVoiceConnectorLoggingRead(ctx context.Context, d *schema.ResourceDa
 
 func resourceVoiceConnectorLoggingUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
 	if d.HasChanges("enable_sip_logs", "enable_media_metric_logs") {
-		input := &chimesdkvoice.PutVoiceConnectorLoggingConfigurationInput{
-			VoiceConnectorId: aws.String(d.Id()),
+		input := chimesdkvoice.PutVoiceConnectorLoggingConfigurationInput{
 			LoggingConfiguration: &awstypes.LoggingConfiguration{
 				EnableMediaMetricLogs: aws.Bool(d.Get("enable_media_metric_logs").(bool)),
 				EnableSIPLogs:         aws.Bool(d.Get("enable_sip_logs").(bool)),
 			},
+			VoiceConnectorId: aws.String(d.Id()),
 		}
+		_, err := conn.PutVoiceConnectorLoggingConfiguration(ctx, &input)
 
-		if _, err := conn.PutVoiceConnectorLoggingConfiguration(ctx, input); err != nil {
-			return sdkdiag.AppendErrorf(diags, "updating Chime Voice Connector (%s) logging configuration: %s", d.Id(), err)
+		if err != nil {
+			return sdkdiag.AppendErrorf(diags, "updating Chime Voice Connector Logging Configuration (%s): %s", d.Id(), err)
 		}
 	}
 
@@ -127,25 +127,24 @@ func resourceVoiceConnectorLoggingUpdate(ctx context.Context, d *schema.Resource
 
 func resourceVoiceConnectorLoggingDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	input := &chimesdkvoice.PutVoiceConnectorLoggingConfigurationInput{
-		VoiceConnectorId: aws.String(d.Id()),
+	log.Printf("[INFO] Deleting Chime Voice Connector Logging Configuration: %s", d.Id())
+	input := chimesdkvoice.PutVoiceConnectorLoggingConfigurationInput{
 		LoggingConfiguration: &awstypes.LoggingConfiguration{
 			EnableSIPLogs:         aws.Bool(false),
 			EnableMediaMetricLogs: aws.Bool(false),
 		},
+		VoiceConnectorId: aws.String(d.Id()),
 	}
-
-	_, err := conn.PutVoiceConnectorLoggingConfiguration(ctx, input)
+	_, err := conn.PutVoiceConnectorLoggingConfiguration(ctx, &input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector (%s) logging configuration: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector Logging Configuration (%s): %s", d.Id(), err)
 	}
 
 	return diags

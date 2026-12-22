@@ -47,9 +47,9 @@ func (p *servicePackage) SDKResources(ctx context.Context) []*inttypes.ServicePa
 			Region:   inttypes.ResourceRegionDefault(),
 		},
 		{
-			Factory:  ResourceVoiceConnectorLogging,
+			Factory:  resourceVoiceConnectorLogging,
 			TypeName: "aws_chime_voice_connector_logging",
-			Name:     "Voice Connector Logging",
+			Name:     "Voice Connector Logging Configuration",
 			Region:   inttypes.ResourceRegionDefault(),
 		},
 		{
