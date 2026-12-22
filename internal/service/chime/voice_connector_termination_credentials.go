@@ -24,7 +24,7 @@ import (
 )
 
 // @SDKResource("aws_chime_voice_connector_termination_credentials", name="Voice Connector Termination Credentials")
-func ResourceVoiceConnectorTerminationCredentials() *schema.Resource {
+func resourceVoiceConnectorTerminationCredentials() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceVoiceConnectorTerminationCredentialsCreate,
 		ReadWithoutTimeout:   resourceVoiceConnectorTerminationCredentialsRead,
@@ -70,18 +70,17 @@ func ResourceVoiceConnectorTerminationCredentials() *schema.Resource {
 
 func resourceVoiceConnectorTerminationCredentialsCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
 	vcId := d.Get("voice_connector_id").(string)
-
-	input := &chimesdkvoice.PutVoiceConnectorTerminationCredentialsInput{
-		VoiceConnectorId: aws.String(vcId),
+	input := chimesdkvoice.PutVoiceConnectorTerminationCredentialsInput{
 		Credentials:      expandCredentials(d.Get("credentials").(*schema.Set).List()),
+		VoiceConnectorId: aws.String(vcId),
 	}
+	_, err := conn.PutVoiceConnectorTerminationCredentials(ctx, &input)
 
-	if _, err := conn.PutVoiceConnectorTerminationCredentials(ctx, input); err != nil {
-		return sdkdiag.AppendErrorf(diags, "creating Chime Voice Connector (%s) termination credentials: %s", vcId, err)
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "creating Chime Voice Connector Termination Credentials (%s): %s", vcId, err)
 	}
 
 	d.SetId(vcId)
@@ -91,21 +90,20 @@ func resourceVoiceConnectorTerminationCredentialsCreate(ctx context.Context, d *
 
 func resourceVoiceConnectorTerminationCredentialsRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	_, err := FindVoiceConnectorResourceWithRetry(ctx, d.IsNewResource(), func() (*chimesdkvoice.ListVoiceConnectorTerminationCredentialsOutput, error) {
+	_, err := tfresource.RetryWhenNewResourceNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (*chimesdkvoice.ListVoiceConnectorTerminationCredentialsOutput, error) {
 		return findVoiceConnectorTerminationCredentialsByID(ctx, conn, d.Id())
-	})
+	}, d.IsNewResource())
 
 	if !d.IsNewResource() && retry.NotFound(err) {
-		log.Printf("[WARN] Chime Voice Connector (%s) termination credentials not found, removing from state", d.Id())
+		log.Printf("[WARN] Chime Voice Connector Termination Credentials (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "getting Chime Voice Connector (%s) termination credentials: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading Chime Voice Connector Termination Credentials (%s): %s", d.Id(), err)
 	}
 
 	d.Set("voice_connector_id", d.Id())
@@ -119,15 +117,14 @@ func resourceVoiceConnectorTerminationCredentialsUpdate(ctx context.Context, d *
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
 	if d.HasChanges("credentials") {
-		input := &chimesdkvoice.PutVoiceConnectorTerminationCredentialsInput{
-			VoiceConnectorId: aws.String(d.Id()),
+		input := chimesdkvoice.PutVoiceConnectorTerminationCredentialsInput{
 			Credentials:      expandCredentials(d.Get("credentials").(*schema.Set).List()),
+			VoiceConnectorId: aws.String(d.Id()),
 		}
-
-		_, err := conn.PutVoiceConnectorTerminationCredentials(ctx, input)
+		_, err := conn.PutVoiceConnectorTerminationCredentials(ctx, &input)
 
 		if err != nil {
-			return sdkdiag.AppendErrorf(diags, "updating Chime Voice Connector (%s) termination credentials: %s", d.Id(), err)
+			return sdkdiag.AppendErrorf(diags, "updating Chime Voice Connector Termination Credentials (%s): %s", d.Id(), err)
 		}
 	}
 
@@ -136,22 +133,21 @@ func resourceVoiceConnectorTerminationCredentialsUpdate(ctx context.Context, d *
 
 func resourceVoiceConnectorTerminationCredentialsDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	input := &chimesdkvoice.DeleteVoiceConnectorTerminationCredentialsInput{
-		VoiceConnectorId: aws.String(d.Id()),
+	log.Printf("[INFO] Deleting Chime Voice Connector Termination Credentials: %s", d.Id())
+	input := chimesdkvoice.DeleteVoiceConnectorTerminationCredentialsInput{
 		Usernames:        expandCredentialsUsernames(d.Get("credentials").(*schema.Set).List()),
+		VoiceConnectorId: aws.String(d.Id()),
 	}
-
-	_, err := conn.DeleteVoiceConnectorTerminationCredentials(ctx, input)
+	_, err := conn.DeleteVoiceConnectorTerminationCredentials(ctx, &input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector (%s) termination credentials: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector Termination Credentials (%s): %s", d.Id(), err)
 	}
 
 	return diags
