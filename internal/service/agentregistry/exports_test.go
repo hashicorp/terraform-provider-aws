@@ -5,7 +5,11 @@ package agentregistry
 
 // Exports for use in tests only.
 var (
-	ResourceRegistry = newRegistryResource
+	ResourceRegistry       = newRegistryResource
+	ResourceRegistryRecord = newRegistryRecordResource
 
-	FindRegistryByID = findRegistryByID
+	FindRegistryByID         = findRegistryByID
+	FindRegistryRecordByARN  = findRegistryRecordByARN
+	RegistryIDFromIdentifier = registryIDFromIdentifier
+	ParseRecordARN           = parseRecordARN
 )
