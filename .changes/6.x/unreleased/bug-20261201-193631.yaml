@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-01T19:36:31.89957-06:00
+custom:
+    Body: Fix perpetual replacement when `function_name` is configured with a qualifier (a qualified function ARN or `name:qualifier`) and `qualifier` is not set
+    Impact: resource/aws_lambda_permission
+    PullRequest: "50396"
