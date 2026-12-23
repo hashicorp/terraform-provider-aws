@@ -149,8 +149,8 @@ github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs v1.96.1 h1:15pVJ7wa62A/xVeHZ
 github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs v1.96.1/go.mod h1:33BNisojOHPQ5hl+CiTADeqyqp80t2E43Z0dlslz+Ps=
 github.com/aws/aws-sdk-go-v2/service/cloudwatchomni v1.8.3 h1:hcQzxan4p+/nQVol/jl0TpNrklLStq8zLbQjr2F6H8g=
 github.com/aws/aws-sdk-go-v2/service/cloudwatchomni v1.8.3/go.mod h1:Qj1LvGh4cOiYTg6xU4oOYBulakHFFwrGMk45xpCeGoo=
-github.com/aws/aws-sdk-go-v2/service/codeartifact v1.50.2 h1:23GekjviH2f6bQ61SNK9xGeNaMSa61Nw2DsSRY3E47k=
-github.com/aws/aws-sdk-go-v2/service/codeartifact v1.50.2/go.mod h1:0QwIpfgm5kbeTxRRN+m2wmQf1URrYiVFo1fz0pGgQv4=
+github.com/aws/aws-sdk-go-v2/service/codeartifact v1.50.3 h1:3aQqV774YJ4GMTzfqBP/Vn1CKsBE37Iwx0kWzAqwajY=
+github.com/aws/aws-sdk-go-v2/service/codeartifact v1.50.3/go.mod h1:18xo0SyqbZf1QOaClc8QHfq2CvjQbMKVMUeQ/SPtGRU=
 github.com/aws/aws-sdk-go-v2/service/codebuild v1.82.1 h1:9DWvGXx91n6M8bVkjCZFIfb+03RKy0F5JRNNnFMVv7k=
 github.com/aws/aws-sdk-go-v2/service/codebuild v1.82.1/go.mod h1:jiViP220NVgB70qMXGYLUtGY4De6Vu6zf9/juOBM54s=
 github.com/aws/aws-sdk-go-v2/service/codecatalyst v1.31.3 h1:r9KxNDC0U8lTrzKUbRVC88uq69rgm3AqLthgzzaIWmI=
