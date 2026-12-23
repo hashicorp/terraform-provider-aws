@@ -52,9 +52,10 @@ func forEachObjectVersionsPage(ctx context.Context, conn *s3.Client, bucket stri
 	var lastErr error
 	var nObjects int64
 
-	pages := s3.NewListObjectVersionsPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
+	// Don't use ListObjectVersionsPaginator. It sends NextKeyMarker back as returned, but S3 URL-encodes
+	// NextKeyMarker in the response and expects an unencoded KeyMarker in the request.
+	for {
+		page, err := conn.ListObjectVersions(ctx, input)
 
 		if err != nil {
 			return nObjects, fmt.Errorf("listing S3 bucket (%s) object versions: %w", bucket, err)
@@ -83,6 +84,17 @@ func forEachObjectVersionsPage(ctx context.Context, conn *s3.Client, bucket stri
 			lastErr = err
 			break
 		}
+
+		if !aws.ToBool(page.IsTruncated) {
+			break
+		}
+
+		keyMarker, err := url.QueryUnescape(aws.ToString(page.NextKeyMarker))
+		if err != nil {
+			return nObjects, fmt.Errorf("listing S3 bucket (%s) object versions: unescaping next key marker: %w", bucket, err)
+		}
+		input.KeyMarker = aws.String(keyMarker)
+		input.VersionIdMarker = page.NextVersionIdMarker
 	}
 
 	if lastErr != nil {
