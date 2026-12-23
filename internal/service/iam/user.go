@@ -87,6 +87,14 @@ func resourceUser() *schema.Resource {
 				},
 			}
 		},
+
+		CustomizeDiff: func(_ context.Context, d *schema.ResourceDiff, meta any) error {
+			if d.HasChanges(names.AttrName, names.AttrPath) {
+				return d.SetNewComputed(names.AttrARN)
+			}
+
+			return nil
+		},
 	}
 }
 
