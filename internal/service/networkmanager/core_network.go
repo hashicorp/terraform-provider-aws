@@ -39,8 +39,6 @@ const (
 	minimumValidPolicyVersionID = 1
 	// Using the following in the FindCoreNetworkPolicyByID function will default to get the latest policy version
 	latestPolicyVersionID = -1
-	// Wait time value for core network policy - the default update for the core network policy of 30 minutes is excessive
-	waitCoreNetworkPolicyCreatedTimeInMinutes = 5
 )
 
 // @SDKResource("aws_networkmanager_core_network", name="Core Network")
@@ -58,6 +56,8 @@ func resourceCoreNetwork() *schema.Resource {
 		Importer: &schema.ResourceImporter{
 			StateContext: schema.ImportStatePassthroughContext,
 		},
+
+		CustomizeDiff: resourceCoreNetworkCustomizeDiff,
 
 		Timeouts: &schema.ResourceTimeout{
 			Create: schema.DefaultTimeout(30 * time.Minute),
@@ -83,7 +83,7 @@ func resourceCoreNetwork() *schema.Resource {
 						json, _ := structure.NormalizeJsonString(v)
 						return json
 					},
-					ConflictsWith: []string{"base_policy_regions"},
+					ConflictsWith: []string{"base_policy_regions", "policy_document"},
 				},
 				"base_policy_regions": {
 					Type:     schema.TypeSet,
@@ -92,12 +92,13 @@ func resourceCoreNetwork() *schema.Resource {
 						Type:         schema.TypeString,
 						ValidateFunc: verify.ValidRegionName,
 					},
-					ConflictsWith: []string{"base_policy_document"},
+					ConflictsWith: []string{"base_policy_document", "policy_document"},
 				},
 				"create_base_policy": {
-					Type:     schema.TypeBool,
-					Optional: true,
-					Default:  false,
+					Type:          schema.TypeBool,
+					Optional:      true,
+					Default:       false,
+					ConflictsWith: []string{"policy_document"},
 				},
 				names.AttrCreatedAt: {
 					Type:     schema.TypeString,
@@ -129,11 +130,34 @@ func resourceCoreNetwork() *schema.Resource {
 						},
 					},
 				},
+				"execute_change_set": {
+					Type:     schema.TypeBool,
+					Optional: true,
+					Default:  true,
+				},
 				"global_network_id": {
 					Type:         schema.TypeString,
 					Required:     true,
 					ForceNew:     true,
 					ValidateFunc: validation.StringLenBetween(0, 50),
+				},
+				"policy_document": {
+					Type:     schema.TypeString,
+					Optional: true,
+					ValidateFunc: validation.All(
+						validation.StringLenBetween(0, 10000000),
+						validation.StringIsJSON,
+					),
+					DiffSuppressFunc: verify.SuppressEquivalentJSONDiffs,
+					StateFunc: func(v any) string {
+						json, _ := structure.NormalizeJsonString(v)
+						return json
+					},
+					ConflictsWith: []string{"base_policy_document", "base_policy_regions", "create_base_policy"},
+				},
+				"policy_version_id": {
+					Type:     schema.TypeInt,
+					Computed: true,
 				},
 				"segments": {
 					Type:     schema.TypeList,
@@ -184,12 +208,15 @@ func resourceCoreNetworkCreate(ctx context.Context, d *schema.ResourceData, meta
 		input.Description = aws.String(v.(string))
 	}
 
-	// check if the user wants to create a base policy document
-	// this creates the core network with a starting policy document set to LIVE
-	// this is required for the first terraform apply if there attachments to the core network
+	// The core network is created with this policy set to LIVE.
+	if v, ok := d.GetOk("policy_document"); ok {
+		input.PolicyDocument = aws.String(v.(string))
+	}
+
+	// A base policy is created and set to LIVE so that attachments and prefix list associations
+	// can be created before the final policy, which references them, is applied.
 	if _, ok := d.GetOk("create_base_policy"); ok {
-		// if user supplies a full base_policy_document for maximum flexibility, use it. Otherwise, use regions list
-		// var policyDocumentTarget string
+		// Use base_policy_document if supplied. Otherwise, build one from the regions list.
 		if v, ok := d.GetOk("base_policy_document"); ok {
 			input.PolicyDocument = aws.String(v.(string))
 		} else {
@@ -255,6 +282,35 @@ func resourceCoreNetworkRead(ctx context.Context, d *schema.ResourceData, meta a
 	}
 	d.Set(names.AttrState, coreNetwork.State)
 
+	// On refresh and import there is no configuration. State written before execute_change_set existed,
+	// and imported state, have no value for it: both mean true, the behavior before the argument was added.
+	if rawState := d.GetRawState(); d.GetRawConfig().IsNull() && (rawState.IsNull() || rawState.GetAttr("execute_change_set").IsNull()) {
+		d.Set("execute_change_set", true)
+	}
+
+	// policy_document is optional. The policy may instead be managed by the
+	// aws_networkmanager_core_network_policy_attachment resource, so only refresh
+	// policy_document when it is managed by this resource (i.e. already in state).
+	if _, ok := d.GetOk("policy_document"); ok {
+		coreNetworkPolicy, err := findCoreNetworkPolicyManaged(ctx, conn, d.Id(), d.Get("execute_change_set").(bool))
+		switch {
+		case retry.NotFound(err):
+			d.Set("policy_document", nil)
+			d.Set("policy_version_id", nil)
+		case err != nil:
+			return sdkdiag.AppendErrorf(diags, "reading Network Manager Core Network (%s) policy: %s", d.Id(), err)
+		default:
+			encodedPolicyDocument, err := structure.NormalizeJsonString(aws.ToString(coreNetworkPolicy.PolicyDocument))
+			if err != nil {
+				return sdkdiag.AppendFromErr(diags, err)
+			}
+			d.Set("policy_document", encodedPolicyDocument)
+			d.Set("policy_version_id", coreNetworkPolicy.PolicyVersionId)
+		}
+	} else {
+		d.Set("policy_version_id", nil)
+	}
+
 	setTagsOut(ctx, coreNetwork.Tags)
 
 	return diags
@@ -281,6 +337,44 @@ func resourceCoreNetworkUpdate(ctx context.Context, d *schema.ResourceData, meta
 		}
 	}
 
+	// Removing policy_document stops managing the policy with this resource.
+	// The current LIVE policy is left in place, as a core network cannot be left without a policy.
+	if document, ok := d.GetOk("policy_document"); ok {
+		execute := d.Get("execute_change_set").(bool)
+		timeout := d.Timeout(schema.TimeoutUpdate)
+
+		var policyVersionID int32
+		switch {
+		case d.HasChange("policy_document"):
+			v, err := putCoreNetworkPolicy(ctx, conn, d.Id(), document.(string), timeout)
+			if err != nil {
+				return sdkdiag.AppendFromErr(diags, err)
+			}
+
+			if execute {
+				policyVersionID = v
+			}
+		case d.HasChange("execute_change_set") && execute:
+			// Execute the policy version put while execute_change_set was false, unless it was executed since.
+			v, err := findCoreNetworkPolicyVersionToExecute(ctx, conn, d.Id(), int32(d.Get("policy_version_id").(int)))
+			if err != nil {
+				return sdkdiag.AppendFromErr(diags, err)
+			}
+
+			policyVersionID = v
+		}
+
+		if policyVersionID != 0 {
+			if err := executeCoreNetworkChangeSet(ctx, conn, d.Id(), policyVersionID); err != nil {
+				return sdkdiag.AppendFromErr(diags, err)
+			}
+
+			if _, err := waitCoreNetworkUpdated(ctx, conn, d.Id(), timeout); err != nil {
+				return sdkdiag.AppendErrorf(diags, "waiting for Network Manager Core Network (%s) update: %s", d.Id(), err)
+			}
+		}
+	}
+
 	if d.HasChange("create_base_policy") {
 		if _, ok := d.GetOk("create_base_policy"); ok {
 			// If user supplies regions, use them in the base policy. Otherwise use current region.
@@ -295,19 +389,26 @@ func resourceCoreNetworkUpdate(ctx context.Context, d *schema.ResourceData, meta
 				return sdkdiag.AppendErrorf(diags, "Formatting Core Network Base Policy: %s", err)
 			}
 
-			err = putAndExecuteCoreNetworkPolicy(ctx, conn, d.Id(), policyDocumentTarget)
-
-			if err != nil {
+			if err := updateCoreNetworkPolicy(ctx, conn, d.Id(), policyDocumentTarget, d.Timeout(schema.TimeoutUpdate)); err != nil {
 				return sdkdiag.AppendFromErr(diags, err)
-			}
-
-			if _, err := waitCoreNetworkUpdated(ctx, conn, d.Id(), d.Timeout(schema.TimeoutUpdate)); err != nil {
-				return sdkdiag.AppendErrorf(diags, "waiting for Network Manager Core Network (%s) update: %s", d.Id(), err)
 			}
 		}
 	}
 
 	return append(diags, resourceCoreNetworkRead(ctx, d, meta)...)
+}
+
+// updateCoreNetworkPolicy puts and executes a policy and waits for the core network to be updated.
+func updateCoreNetworkPolicy(ctx context.Context, conn *networkmanager.Client, coreNetworkID, policyDocument string, timeout time.Duration) error {
+	if err := putAndExecuteCoreNetworkPolicy(ctx, conn, coreNetworkID, policyDocument, timeout); err != nil {
+		return err
+	}
+
+	if _, err := waitCoreNetworkUpdated(ctx, conn, coreNetworkID, timeout); err != nil {
+		return fmt.Errorf("waiting for Network Manager Core Network (%s) update: %w", coreNetworkID, err)
+	}
+
+	return nil
 }
 
 func resourceCoreNetworkDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
@@ -334,6 +435,40 @@ func resourceCoreNetworkDelete(ctx context.Context, d *schema.ResourceData, meta
 	}
 
 	return diags
+}
+
+func resourceCoreNetworkCustomizeDiff(_ context.Context, d *schema.ResourceDiff, meta any) error {
+	documentKnown, executeKnown := d.NewValueKnown("policy_document"), d.NewValueKnown("execute_change_set")
+	o, n := d.GetChange("policy_document")
+	document := n.(string)
+	execute := !executeKnown || d.Get("execute_change_set").(bool)
+
+	if documentKnown && executeKnown && document == "" && !execute {
+		return errors.New("`execute_change_set` requires `policy_document`")
+	}
+
+	// A new policy document is put as a new policy version. Removing policy_document leaves the LIVE policy in place.
+	// ResourceDiff.HasChange compares the raw configuration with the normalized state and ignores
+	// DiffSuppressFunc, so the documents must be compared semantically.
+	documentChanged := !documentKnown || (document != "" && !verify.JSONStringsEqual(o.(string), document))
+	if documentChanged || (documentKnown && document == "" && o.(string) != "") {
+		if err := d.SetNewComputed("policy_version_id"); err != nil {
+			return err
+		}
+	}
+
+	// edges and segments change only when a policy version is executed: a new document while execute_change_set is true,
+	// or execute_change_set set to true for a version already put.
+	if (documentChanged && execute) || (d.HasChange("execute_change_set") && execute && (!documentKnown || document != "")) {
+		if err := d.SetNewComputed("edges"); err != nil {
+			return err
+		}
+		if err := d.SetNewComputed("segments"); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func findCoreNetworkByID(ctx context.Context, conn *networkmanager.Client, id string) (*awstypes.CoreNetwork, error) {
@@ -528,11 +663,23 @@ func flattenCoreNetworkSegments(apiObjects []awstypes.CoreNetworkSegment) []any 
 	return tfList
 }
 
-func putAndExecuteCoreNetworkPolicy(ctx context.Context, conn *networkmanager.Client, coreNetworkID, policyDocument string) error {
+func putAndExecuteCoreNetworkPolicy(ctx context.Context, conn *networkmanager.Client, coreNetworkID, policyDocument string, timeout time.Duration) error {
+	policyVersionID, err := putCoreNetworkPolicy(ctx, conn, coreNetworkID, policyDocument, timeout)
+
+	if err != nil {
+		return err
+	}
+
+	return executeCoreNetworkChangeSet(ctx, conn, coreNetworkID, policyVersionID)
+}
+
+// putCoreNetworkPolicy puts a policy document and waits for its change set to be ready to execute.
+// It returns the ID of the new policy version.
+func putCoreNetworkPolicy(ctx context.Context, conn *networkmanager.Client, coreNetworkID, policyDocument string, timeout time.Duration) (int32, error) {
 	document, err := structure.NormalizeJsonString(policyDocument)
 
 	if err != nil {
-		return fmt.Errorf("decoding Network Manager Core Network (%s) policy document: %w", coreNetworkID, err)
+		return 0, fmt.Errorf("decoding Network Manager Core Network (%s) policy document: %w", coreNetworkID, err)
 	}
 
 	inputPCNP := networkmanager.PutCoreNetworkPolicyInput{
@@ -543,25 +690,66 @@ func putAndExecuteCoreNetworkPolicy(ctx context.Context, conn *networkmanager.Cl
 	output, err := conn.PutCoreNetworkPolicy(ctx, &inputPCNP)
 
 	if err != nil {
-		return fmt.Errorf("putting Network Manager Core Network (%s) policy: %w", coreNetworkID, err)
+		return 0, fmt.Errorf("putting Network Manager Core Network (%s) policy: %w", coreNetworkID, err)
 	}
 
 	policyVersionID := aws.ToInt32(output.CoreNetworkPolicy.PolicyVersionId)
-	if _, err := waitCoreNetworkPolicyCreated(ctx, conn, coreNetworkID, policyVersionID, waitCoreNetworkPolicyCreatedTimeInMinutes*time.Minute); err != nil {
-		return fmt.Errorf("waiting for Network Manager Core Network Policy from Core Network (%s) create: %w", coreNetworkID, err)
+	if _, err := waitCoreNetworkPolicyCreated(ctx, conn, coreNetworkID, policyVersionID, timeout); err != nil {
+		return 0, fmt.Errorf("waiting for Network Manager Core Network Policy from Core Network (%s) create: %w", coreNetworkID, err)
 	}
 
+	return policyVersionID, nil
+}
+
+func executeCoreNetworkChangeSet(ctx context.Context, conn *networkmanager.Client, coreNetworkID string, policyVersionID int32) error {
 	inputECNCS := networkmanager.ExecuteCoreNetworkChangeSetInput{
 		CoreNetworkId:   aws.String(coreNetworkID),
 		PolicyVersionId: aws.Int32(policyVersionID),
 	}
-	_, err = conn.ExecuteCoreNetworkChangeSet(ctx, &inputECNCS)
+	_, err := conn.ExecuteCoreNetworkChangeSet(ctx, &inputECNCS)
 
 	if err != nil {
 		return fmt.Errorf("executing Network Manager Core Network (%s) change set (%d): %w", coreNetworkID, policyVersionID, err)
 	}
 
 	return nil
+}
+
+// findCoreNetworkPolicyManaged returns the policy a resource manages: the LIVE policy when it executes the change sets
+// it puts, otherwise the LATEST policy, which may have been put without being executed.
+func findCoreNetworkPolicyManaged(ctx context.Context, conn *networkmanager.Client, coreNetworkID string, executeChangeSet bool) (*awstypes.CoreNetworkPolicy, error) {
+	if executeChangeSet {
+		return findCoreNetworkPolicyByTwoPartKey(ctx, conn, coreNetworkID, latestPolicyVersionID)
+	}
+
+	return findCoreNetworkPolicyByAlias(ctx, conn, coreNetworkID, awstypes.CoreNetworkPolicyAliasLatest)
+}
+
+// findCoreNetworkPolicyVersionToExecute returns the policy version to execute when execute_change_set is set to true:
+// the version put while it was false, or 0 if that version was executed since.
+func findCoreNetworkPolicyVersionToExecute(ctx context.Context, conn *networkmanager.Client, coreNetworkID string, policyVersionID int32) (int32, error) {
+	policy, err := findCoreNetworkPolicyByTwoPartKey(ctx, conn, coreNetworkID, policyVersionID)
+	if err != nil {
+		return 0, fmt.Errorf("reading Network Manager Core Network (%s) policy version (%d): %w", coreNetworkID, policyVersionID, err)
+	}
+
+	switch policy.ChangeSetState {
+	case awstypes.ChangeSetStateReadyToExecute:
+		return policyVersionID, nil
+	case awstypes.ChangeSetStateExecutionSucceeded:
+		return 0, nil
+	default:
+		return 0, fmt.Errorf("executing Network Manager Core Network (%s) policy version (%d): change set state is %s", coreNetworkID, policyVersionID, policy.ChangeSetState)
+	}
+}
+
+func findCoreNetworkPolicyByAlias(ctx context.Context, conn *networkmanager.Client, coreNetworkID string, alias awstypes.CoreNetworkPolicyAlias) (*awstypes.CoreNetworkPolicy, error) {
+	input := networkmanager.GetCoreNetworkPolicyInput{
+		Alias:         alias,
+		CoreNetworkId: aws.String(coreNetworkID),
+	}
+
+	return findCoreNetworkPolicy(ctx, conn, &input)
 }
 
 func statusCoreNetworkPolicyState(conn *networkmanager.Client, coreNetworkID string, policyVersionID int32) retry.StateRefreshFunc {
