@@ -34,6 +34,49 @@ func (p *servicePackage) SDKDataSources(ctx context.Context) []*inttypes.Service
 func (p *servicePackage) SDKResources(ctx context.Context) []*inttypes.ServicePackageSDKResource {
 	return []*inttypes.ServicePackageSDKResource{
 		{
+			Factory:  resourceVoiceConnector,
+			TypeName: "aws_chime_voice_connector",
+			Name:     "Voice Connector",
+			Tags:     inttypes.ResourceTagsAttribute(names.AttrARN),
+			Region:   inttypes.ResourceRegionDefault(),
+		},
+		{
+			Factory:  resourceVoiceConnectorGroup,
+			TypeName: "aws_chime_voice_connector_group",
+			Name:     "Voice Connector Group",
+			Region:   inttypes.ResourceRegionDefault(),
+		},
+		{
+			Factory:  resourceVoiceConnectorLogging,
+			TypeName: "aws_chime_voice_connector_logging",
+			Name:     "Voice Connector Logging Configuration",
+			Region:   inttypes.ResourceRegionDefault(),
+		},
+		{
+			Factory:  resourceVoiceConnectorOrigination,
+			TypeName: "aws_chime_voice_connector_origination",
+			Name:     "Voice Connector Origination",
+			Region:   inttypes.ResourceRegionDefault(),
+		},
+		{
+			Factory:  resourceVoiceConnectorStreaming,
+			TypeName: "aws_chime_voice_connector_streaming",
+			Name:     "Voice Connector Streaming",
+			Region:   inttypes.ResourceRegionDefault(),
+		},
+		{
+			Factory:  resourceVoiceConnectorTermination,
+			TypeName: "aws_chime_voice_connector_termination",
+			Name:     "Voice Connector Termination",
+			Region:   inttypes.ResourceRegionDefault(),
+		},
+		{
+			Factory:  resourceVoiceConnectorTerminationCredentials,
+			TypeName: "aws_chime_voice_connector_termination_credentials",
+			Name:     "Voice Connector Termination Credentials",
+			Region:   inttypes.ResourceRegionDefault(),
+		},
+		{
 			Factory:  resourceGlobalSettings,
 			TypeName: "aws_chimesdkvoice_global_settings",
 			Name:     "Global Settings",

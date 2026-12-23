@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package chime
+package chimesdkvoice
 
 import (
 	"context"

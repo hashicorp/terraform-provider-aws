@@ -5,13 +5,27 @@ package chimesdkvoice
 
 // Exports for use in tests only.
 var (
-	ResourceGlobalSettings      = resourceGlobalSettings
-	ResourceSIPRule             = resourceSIPRule
-	ResourceSIPMediaApplication = resourceSIPMediaApplication
-	ResourceVoiceProfileDomain  = resourceVoiceProfileDomain
+	ResourceGlobalSettings                       = resourceGlobalSettings
+	ResourceSIPRule                              = resourceSIPRule
+	ResourceSIPMediaApplication                  = resourceSIPMediaApplication
+	ResourceVoiceConnector                       = resourceVoiceConnector
+	ResourceVoiceConnectorGroup                  = resourceVoiceConnectorGroup
+	ResourceVoiceConnectorLogging                = resourceVoiceConnectorLogging
+	ResourceVoiceConnectorOrigination            = resourceVoiceConnectorOrigination
+	ResourceVoiceConnectorStreaming              = resourceVoiceConnectorStreaming
+	ResourceVoiceConnectorTermination            = resourceVoiceConnectorTermination
+	ResourceVoiceConnectorTerminationCredentials = resourceVoiceConnectorTerminationCredentials
+	ResourceVoiceProfileDomain                   = resourceVoiceProfileDomain
 
-	FindGlobalSettings          = findGlobalSettings
-	FindSIPMediaApplicationByID = findSIPMediaApplicationByID
-	FindSIPRuleByID             = findSIPRuleByID
-	FindVoiceProfileDomainByID  = findVoiceProfileDomainByID
+	FindGlobalSettings                           = findGlobalSettings
+	FindSIPMediaApplicationByID                  = findSIPMediaApplicationByID
+	FindSIPRuleByID                              = findSIPRuleByID
+	FindVoiceConnectorByID                       = findVoiceConnectorByID
+	FindVoiceConnectorGroupByID                  = findVoiceConnectorGroupByID
+	FindVoiceConnectorLoggingConfigurationByID   = findVoiceConnectorLoggingConfigurationByID
+	FindVoiceConnectorOriginationByID            = findVoiceConnectorOriginationByID
+	FindVoiceConnectorStreamingConfigurationByID = findVoiceConnectorStreamingConfigurationByID
+	FindVoiceConnectorTerminationByID            = findVoiceConnectorTerminationByID
+	FindVoiceConnectorTerminationCredentialsByID = findVoiceConnectorTerminationCredentialsByID
+	FindVoiceProfileDomainByID                   = findVoiceProfileDomainByID
 )
