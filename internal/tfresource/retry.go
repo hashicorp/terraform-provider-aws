@@ -115,13 +115,13 @@ func RetryWhenIsAErrorMessageContains[T any, E errs.ErrorWithErrorMessage](ctx c
 }
 
 // RetryUntilEqual retries the specified function until it returns a value equal to `target`.
-func RetryUntilEqual[T comparable](ctx context.Context, timeout time.Duration, target T, f func(context.Context) (T, error), opts ...backoff.Option) (T, error) {
+func RetryUntilEqual[T comparable](ctx context.Context, timeout time.Duration, target T, f func(context.Context) (T, error), optFns ...OptionsFunc) (T, error) {
 	t, err := retry.Op(f).If(func(t T, err error) (bool, error) {
 		if err != nil {
 			return false, err
 		}
 		return t != target, nil
-	})(ctx, timeout, opts...)
+	})(ctx, timeout, OptionsFuncs(optFns).BackoffOptions()...)
 
 	if TimedOut(err) {
 		err = fmt.Errorf("output = %v, want %v", t, target)
@@ -131,24 +131,24 @@ func RetryUntilEqual[T comparable](ctx context.Context, timeout time.Duration, t
 }
 
 // RetryUntilNotFound retries the specified function until it returns a retry.NotFoundError.
-func RetryUntilNotFound(ctx context.Context, timeout time.Duration, f func(context.Context) (any, error)) (any, error) {
-	return retry.Op(f).UntilNotFound()(ctx, timeout)
+func RetryUntilNotFound(ctx context.Context, timeout time.Duration, f func(context.Context) (any, error), optFns ...OptionsFunc) (any, error) {
+	return retry.Op(f).UntilNotFound()(ctx, timeout, OptionsFuncs(optFns).BackoffOptions()...)
 }
 
 // RetryWhenNotFound retries the specified function when it returns a retry.NotFoundError.
-func RetryWhenNotFound[T any](ctx context.Context, timeout time.Duration, f func(context.Context) (T, error)) (T, error) {
-	return retry.Op(f).UntilFoundN(1)(ctx, timeout)
+func RetryWhenNotFound[T any](ctx context.Context, timeout time.Duration, f func(context.Context) (T, error), optFns ...OptionsFunc) (T, error) {
+	return retry.Op(f).UntilFoundN(1)(ctx, timeout, OptionsFuncs(optFns).BackoffOptions()...)
 }
 
 // RetryWhenNewResourceNotFound retries the specified function when it returns a retry.NotFoundError and `isNewResource` is true.
-func RetryWhenNewResourceNotFound[T any](ctx context.Context, timeout time.Duration, f func(context.Context) (T, error), isNewResource bool) (T, error) {
+func RetryWhenNewResourceNotFound[T any](ctx context.Context, timeout time.Duration, f func(context.Context) (T, error), isNewResource bool, optFns ...OptionsFunc) (T, error) {
 	return retry.Op(f).If(func(_ T, err error) (bool, error) {
 		if isNewResource && retry.NotFound(err) {
 			return true, err
 		}
 
 		return false, err
-	})(ctx, timeout)
+	})(ctx, timeout, OptionsFuncs(optFns).BackoffOptions()...)
 }
 
 type Options struct {
@@ -182,6 +182,7 @@ func (o Options) Apply(c *retry.StateChangeConf) {
 }
 
 type OptionsFunc func(*Options)
+type OptionsFuncs []OptionsFunc
 
 func WithDelay(delay time.Duration) OptionsFunc {
 	return func(o *Options) {
@@ -229,13 +230,6 @@ func WithContinuousTargetOccurence(continuousTargetOccurence int) OptionsFunc {
 // This is especially useful for AWS services that are prone to throttling, such as Route53, where
 // the default durations cause problems.
 func Retry(ctx context.Context, timeout time.Duration, f func(context.Context) *RetryError, optFns ...OptionsFunc) error {
-	options := Options{
-		MinPollInterval: 500 * time.Millisecond, //nolint:mnd // 500ms is the Plugin SDKv2 default
-	}
-	for _, fn := range optFns {
-		fn(&options)
-	}
-
 	_, err := retryWhen(ctx, timeout,
 		func(ctx context.Context) (any, error) {
 			return nil, f(ctx)
@@ -250,7 +244,7 @@ func Retry(ctx context.Context, timeout time.Duration, f func(context.Context) *
 
 			return false, err
 		},
-		backoff.WithDelay(backoff.SDKv2HelperRetryCompatibleDelay(ctx, options.Delay, options.PollInterval, options.MinPollInterval)),
+		OptionsFuncs(optFns).BackoffOptions()...,
 	)
 
 	return err
@@ -260,4 +254,16 @@ func retryWhen[T any](ctx context.Context, timeout time.Duration, f func(context
 	return retry.Op(f).If(func(_ T, err error) (bool, error) {
 		return retryable(err)
 	})(ctx, timeout, opts...)
+}
+
+func (optFns OptionsFuncs) BackoffOptions() []backoff.Option {
+	options := Options{
+		MinPollInterval: 500 * time.Millisecond, //nolint:mnd // 500ms is the Plugin SDKv2 default
+	}
+	for _, fn := range optFns {
+		fn(&options)
+	}
+	return []backoff.Option{
+		backoff.WithDelay(backoff.SDKv2HelperRetryCompatibleDelay(context.Background(), options.Delay, options.PollInterval, options.MinPollInterval)),
+	}
 }
