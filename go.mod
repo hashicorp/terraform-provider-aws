@@ -57,7 +57,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/chime v1.52.3
 	github.com/aws/aws-sdk-go-v2/service/chimesdkmediapipelines v1.37.3
 	github.com/aws/aws-sdk-go-v2/service/chimesdkvoice v1.41.3
-	github.com/aws/aws-sdk-go-v2/service/cleanrooms v1.64.1
+	github.com/aws/aws-sdk-go-v2/service/cleanrooms v1.64.2
 	github.com/aws/aws-sdk-go-v2/service/cloud9 v1.44.2
 	github.com/aws/aws-sdk-go-v2/service/cloudcontrol v1.40.2
 	github.com/aws/aws-sdk-go-v2/service/cloudformation v1.89.2
