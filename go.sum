@@ -447,8 +447,8 @@ github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.27.3 h1:7zR/EKFSgXJd9hsRE
 github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.27.3/go.mod h1:wpbDKM756HPyqpXX/5yAhMFf0os/o6QhOEsaED+Nk8c=
 github.com/aws/aws-sdk-go-v2/service/pcs v1.38.3 h1:qb7PSWUFwzbun2+8xpC25HqMx2xU9aByVDIR42kdPeE=
 github.com/aws/aws-sdk-go-v2/service/pcs v1.38.3/go.mod h1:woyarxA/EBtlt+iLkjks/zSb+Hja4lsnOzGO+Ww8dhU=
-github.com/aws/aws-sdk-go-v2/service/pinpoint v1.50.2 h1:DipI5fb4HWXlThGu67jLoIoHjo5S/o/OfypQ6C0vksM=
-github.com/aws/aws-sdk-go-v2/service/pinpoint v1.50.2/go.mod h1:OTROHjMEEv69izrMqqeyVw4tvLrLrL02dMIUrrL3nFY=
+github.com/aws/aws-sdk-go-v2/service/pinpoint v1.50.3 h1:pON13HV0c1HPkPCKvV9nCEIPTW6OVDoQVqRPew/n5/o=
+github.com/aws/aws-sdk-go-v2/service/pinpoint v1.50.3/go.mod h1:JMslJNxgw7+HBF1NuppZFeicmgQjzXNkUS8q9Y4H9NY=
 github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.45.1 h1:5SDZeT83L9xeAcmm8CL2ChWugFPu/sVGvwVFDvUVrCI=
 github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.45.1/go.mod h1:ZRxOxr25AZnX6++GayN22G7YhZtmsqo89owCzbu94mQ=
 github.com/aws/aws-sdk-go-v2/service/pipes v1.34.2 h1:xFmrRw77MgPEd+aV5VLIxgsKRVNDi4wxf5fYlPRwt6U=
