@@ -21,6 +21,17 @@ import (
 
 type servicePackage struct{}
 
+func (p *servicePackage) Actions(ctx context.Context) []*inttypes.ServicePackageAction {
+	return []*inttypes.ServicePackageAction{
+		{
+			Factory:  newSubmitRegistryRecordForApprovalAction,
+			TypeName: "aws_agentregistry_submit_registry_record_for_approval",
+			Name:     "Submit Registry Record For Approval",
+			Region:   inttypes.ResourceRegionDefault(),
+		},
+	}
+}
+
 func (p *servicePackage) FrameworkDataSources(ctx context.Context) []*inttypes.ServicePackageFrameworkDataSource {
 	return []*inttypes.ServicePackageFrameworkDataSource{
 		{
@@ -46,6 +57,17 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 				WrappedImport: true,
 			},
 		},
+		{
+			Factory:  newRegistryRecordResource,
+			TypeName: "aws_agentregistry_registry_record",
+			Name:     "Registry Record",
+			Tags:     inttypes.ResourceTagsAttribute("record_arn"),
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalARNIdentityNamed("record_arn"),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+			},
+		},
 	}
 }
 
@@ -58,6 +80,14 @@ func (p *servicePackage) FrameworkListResources(ctx context.Context) iter.Seq[*i
 			Tags:     inttypes.ResourceTagsAttribute("registry_arn"),
 			Region:   inttypes.ResourceRegionDefault(),
 			Identity: inttypes.RegionalSingleParameterIdentity(inttypes.StringIdentityAttribute("registry_id", true)),
+		},
+		{
+			Factory:  newRegistryRecordResourceAsListResource,
+			TypeName: "aws_agentregistry_registry_record",
+			Name:     "Registry Record",
+			Tags:     inttypes.ResourceTagsAttribute("record_arn"),
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalARNIdentityNamed("record_arn"),
 		},
 	})
 }
