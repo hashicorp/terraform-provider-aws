@@ -252,7 +252,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sagemaker v1.301.1
 	github.com/aws/aws-sdk-go-v2/service/savingsplans v1.43.3
 	github.com/aws/aws-sdk-go-v2/service/scheduler v1.29.3
-	github.com/aws/aws-sdk-go-v2/service/schemas v1.45.2
+	github.com/aws/aws-sdk-go-v2/service/schemas v1.45.3
 	github.com/aws/aws-sdk-go-v2/service/secretsmanager v1.53.2
 	github.com/aws/aws-sdk-go-v2/service/securityhub v1.91.1
 	github.com/aws/aws-sdk-go-v2/service/securityir v1.22.2
