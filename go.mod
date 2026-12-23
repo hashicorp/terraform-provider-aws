@@ -41,7 +41,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/arczonalshift v1.36.3
 	github.com/aws/aws-sdk-go-v2/service/athena v1.72.3
 	github.com/aws/aws-sdk-go-v2/service/auditmanager v1.57.3
-	github.com/aws/aws-sdk-go-v2/service/autoscaling v1.84.2
+	github.com/aws/aws-sdk-go-v2/service/autoscaling v1.84.3
 	github.com/aws/aws-sdk-go-v2/service/autoscalingplans v1.41.2
 	github.com/aws/aws-sdk-go-v2/service/backup v1.74.2
 	github.com/aws/aws-sdk-go-v2/service/batch v1.81.2
