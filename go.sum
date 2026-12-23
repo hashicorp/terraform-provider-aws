@@ -179,8 +179,8 @@ github.com/aws/aws-sdk-go-v2/service/comprehend v1.52.3 h1:z+FfYXNpf65DD5STrs0Kb
 github.com/aws/aws-sdk-go-v2/service/comprehend v1.52.3/go.mod h1:EPHP79O5n0xSwLRptjmCIdCiPAT5UMeQCNrOyiuT3hg=
 github.com/aws/aws-sdk-go-v2/service/computeoptimizer v1.65.3 h1:Ma115iuU84+1FH9HyBRfWwu/aN8C+n2XcwnrDJUuVKw=
 github.com/aws/aws-sdk-go-v2/service/computeoptimizer v1.65.3/go.mod h1:C7iUraAAQiTy10vjswlDmOn5SurAKa/XMls0YsQDfzU=
-github.com/aws/aws-sdk-go-v2/service/configservice v1.78.2 h1:mLkAiavdD7zpkkBYQ+FQoduqWXqRgqwgqoi9EEV7Ri8=
-github.com/aws/aws-sdk-go-v2/service/configservice v1.78.2/go.mod h1:2pzy7btvoFYVzBKkzWkQr3bltUE7Es0NqZ/RbME6NSg=
+github.com/aws/aws-sdk-go-v2/service/configservice v1.78.3 h1:HnmHTGbvti4dajvpy8tqhev+gES/kc+CRTZm6zHcQBc=
+github.com/aws/aws-sdk-go-v2/service/configservice v1.78.3/go.mod h1:aerTSS8ruVClzXBj0KJU95UEpf7g6BoXHABQL90/73M=
 github.com/aws/aws-sdk-go-v2/service/connect v1.224.1 h1:WSY4i6ah4gVDjXsMei3XLk0OuqIHsvqnbpuFo10kPJs=
 github.com/aws/aws-sdk-go-v2/service/connect v1.224.1/go.mod h1:kb0CUuFMmq4+d83aoHbf6Ya+RmHEp3cNVgyu/ulvgww=
 github.com/aws/aws-sdk-go-v2/service/connectcases v1.57.0 h1:2TocaW46BOVu/oqYcdwMWae80f9x9NYs5xweu4Ko0Sg=
