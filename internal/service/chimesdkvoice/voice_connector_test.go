@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package chime_test
+package chimesdkvoice_test
 
 import (
 	"context"
@@ -15,14 +15,13 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfchime "github.com/hashicorp/terraform-provider-aws/internal/service/chime"
+	tfchimesdkvoice "github.com/hashicorp/terraform-provider-aws/internal/service/chimesdkvoice"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 func testAccVoiceConnector_basic(t *testing.T) {
 	ctx := acctest.Context(t)
-	var voiceConnector *awstypes.VoiceConnector
-
+	var voiceConnector awstypes.VoiceConnector
 	vcName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chime_voice_connector.test"
 
@@ -38,7 +37,7 @@ func testAccVoiceConnector_basic(t *testing.T) {
 			{
 				Config: testAccVoiceConnectorConfig_basic(vcName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckVoiceConnectorExists(ctx, t, resourceName, voiceConnector),
+					testAccCheckVoiceConnectorExists(ctx, t, resourceName, &voiceConnector),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, fmt.Sprintf("vc-%s", vcName)),
 					resource.TestCheckResourceAttrSet(resourceName, "aws_region"),
 					resource.TestCheckResourceAttr(resourceName, "require_encryption", acctest.CtTrue),
@@ -55,8 +54,7 @@ func testAccVoiceConnector_basic(t *testing.T) {
 
 func testAccVoiceConnector_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
-	var voiceConnector *awstypes.VoiceConnector
-
+	var voiceConnector awstypes.VoiceConnector
 	vcName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chime_voice_connector.test"
 
@@ -72,8 +70,8 @@ func testAccVoiceConnector_disappears(t *testing.T) {
 			{
 				Config: testAccVoiceConnectorConfig_basic(vcName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVoiceConnectorExists(ctx, t, resourceName, voiceConnector),
-					acctest.CheckSDKResourceDisappears(ctx, t, tfchime.ResourceVoiceConnector(), resourceName),
+					testAccCheckVoiceConnectorExists(ctx, t, resourceName, &voiceConnector),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceVoiceConnector(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -91,8 +89,7 @@ func testAccVoiceConnector_disappears(t *testing.T) {
 
 func testAccVoiceConnector_update(t *testing.T) {
 	ctx := acctest.Context(t)
-	var voiceConnector *awstypes.VoiceConnector
-
+	var voiceConnector awstypes.VoiceConnector
 	vcName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chime_voice_connector.test"
 
@@ -108,7 +105,7 @@ func testAccVoiceConnector_update(t *testing.T) {
 			{
 				Config: testAccVoiceConnectorConfig_basic(vcName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckVoiceConnectorExists(ctx, t, resourceName, voiceConnector),
+					testAccCheckVoiceConnectorExists(ctx, t, resourceName, &voiceConnector),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, fmt.Sprintf("vc-%s", vcName)),
 					resource.TestCheckResourceAttrSet(resourceName, "aws_region"),
 					resource.TestCheckResourceAttr(resourceName, "require_encryption", acctest.CtTrue),
@@ -131,8 +128,7 @@ func testAccVoiceConnector_update(t *testing.T) {
 
 func testAccVoiceConnector_tags(t *testing.T) {
 	ctx := acctest.Context(t)
-	var voiceConnector *awstypes.VoiceConnector
-
+	var voiceConnector awstypes.VoiceConnector
 	vcName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chime_voice_connector.test"
 
@@ -148,7 +144,7 @@ func testAccVoiceConnector_tags(t *testing.T) {
 			{
 				Config: testAccVoiceConnectorConfig_tags1(vcName, acctest.CtKey1, acctest.CtValue1),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckVoiceConnectorExists(ctx, t, resourceName, voiceConnector),
+					testAccCheckVoiceConnectorExists(ctx, t, resourceName, &voiceConnector),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, fmt.Sprintf("vc-%s", vcName)),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "1"),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsKey1, acctest.CtValue1),
@@ -162,7 +158,7 @@ func testAccVoiceConnector_tags(t *testing.T) {
 			{
 				Config: testAccVoiceConnectorConfig_tags2(vcName, acctest.CtKey1, acctest.CtValue1Updated, acctest.CtKey2, acctest.CtValue2),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckVoiceConnectorExists(ctx, t, resourceName, voiceConnector),
+					testAccCheckVoiceConnectorExists(ctx, t, resourceName, &voiceConnector),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, fmt.Sprintf("vc-%s", vcName)),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "2"),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsKey1, acctest.CtValue1Updated),
@@ -172,7 +168,7 @@ func testAccVoiceConnector_tags(t *testing.T) {
 			{
 				Config: testAccVoiceConnectorConfig_tags1(vcName, acctest.CtKey2, acctest.CtValue2),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckVoiceConnectorExists(ctx, t, resourceName, voiceConnector),
+					testAccCheckVoiceConnectorExists(ctx, t, resourceName, &voiceConnector),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, fmt.Sprintf("vc-%s", vcName)),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "1"),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsKey2, acctest.CtValue2),
@@ -227,28 +223,22 @@ resource "aws_chime_voice_connector" "test" {
 `, name, tagKey1, tagValue1, tagKey2, tagValue2)
 }
 
-func testAccCheckVoiceConnectorExists(ctx context.Context, t *testing.T, name string, vc *awstypes.VoiceConnector) resource.TestCheckFunc {
+func testAccCheckVoiceConnectorExists(ctx context.Context, t *testing.T, n string, v *awstypes.VoiceConnector) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		rs, ok := s.RootModule().Resources[name]
+		rs, ok := s.RootModule().Resources[n]
 		if !ok {
-			return fmt.Errorf("not found: %s", name)
-		}
-
-		if rs.Primary.ID == "" {
-			return fmt.Errorf("no Chime voice connector ID is set")
+			return fmt.Errorf("Not found: %s", n)
 		}
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		resp, err := tfchime.FindVoiceConnectorResourceWithRetry(ctx, false, func() (*awstypes.VoiceConnector, error) {
-			return tfchime.FindVoiceConnectorByID(ctx, conn, rs.Primary.ID)
-		})
+		resp, err := tfchimesdkvoice.FindVoiceConnectorByID(ctx, conn, rs.Primary.ID)
 
 		if err != nil {
 			return err
 		}
 
-		vc = resp
+		*v = *resp
 
 		return nil
 	}
@@ -262,9 +252,7 @@ func testAccCheckVoiceConnectorDestroy(ctx context.Context, t *testing.T) resour
 			}
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-			_, err := tfchime.FindVoiceConnectorResourceWithRetry(ctx, false, func() (*awstypes.VoiceConnector, error) {
-				return tfchime.FindVoiceConnectorByID(ctx, conn, rs.Primary.ID)
-			})
+			_, err := tfchimesdkvoice.FindVoiceConnectorByID(ctx, conn, rs.Primary.ID)
 
 			if retry.NotFound(err) {
 				continue
@@ -274,7 +262,7 @@ func testAccCheckVoiceConnectorDestroy(ctx context.Context, t *testing.T) resour
 				return err
 			}
 
-			return fmt.Errorf("voice connector still exists: (%s)", rs.Primary.ID)
+			return fmt.Errorf("ChimeSDKVoice Voice Connector still exists: %s", rs.Primary.ID)
 		}
 
 		return nil

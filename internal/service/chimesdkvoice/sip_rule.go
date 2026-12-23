@@ -8,6 +8,7 @@ package chimesdkvoice
 import (
 	"context"
 	"log"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/chimesdkvoice"
@@ -24,8 +25,8 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-// @SDKResource("aws_chimesdkvoice_sip_rule", name="Sip Rule")
-func ResourceSipRule() *schema.Resource {
+// @SDKResource("aws_chimesdkvoice_sip_rule", name="SIP Rule")
+func resourceSIPRule() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceSipRuleCreate,
 		ReadWithoutTimeout:   resourceSipRuleRead,
@@ -90,24 +91,25 @@ func resourceSipRuleCreate(ctx context.Context, d *schema.ResourceData, meta any
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	input := &chimesdkvoice.CreateSipRuleInput{
-		Name:               aws.String(d.Get(names.AttrName).(string)),
+	name := d.Get(names.AttrName).(string)
+	input := chimesdkvoice.CreateSipRuleInput{
+		Name:               aws.String(name),
+		TargetApplications: expandSipRuleTargetApplications(d.Get("target_applications").(*schema.Set).List()),
 		TriggerType:        awstypes.SipRuleTriggerType(d.Get("trigger_type").(string)),
 		TriggerValue:       aws.String(d.Get("trigger_value").(string)),
-		TargetApplications: expandSipRuleTargetApplications(d.Get("target_applications").(*schema.Set).List()),
 	}
 
 	if v, ok := d.GetOk("disabled"); ok {
 		input.Disabled = aws.Bool(v.(bool))
 	}
 
-	resp, err := conn.CreateSipRule(ctx, input)
+	output, err := conn.CreateSipRule(ctx, &input)
 
-	if err != nil || resp.SipRule == nil {
-		return sdkdiag.AppendErrorf(diags, "creating ChimeSKVoice Sip Rule: %s", err)
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "creating ChimeSDKVoice SIP Rule (%s): %s", name, err)
 	}
 
-	d.SetId(aws.ToString(resp.SipRule.SipRuleId))
+	d.SetId(aws.ToString(output.SipRule.SipRuleId))
 
 	return append(diags, resourceSipRuleRead(ctx, d, meta)...)
 }
@@ -116,25 +118,31 @@ func resourceSipRuleRead(ctx context.Context, d *schema.ResourceData, meta any) 
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	resp, err := FindSIPResourceWithRetry(ctx, d.IsNewResource(), func() (*awstypes.SipRule, error) {
+	const (
+		timeout = 5 * time.Second
+	)
+	rule, err := tfresource.RetryWhenNewResourceNotFound(ctx, timeout, func(ctx context.Context) (*awstypes.SipRule, error) {
 		return findSIPRuleByID(ctx, conn, d.Id())
-	})
+	}, d.IsNewResource())
 
 	if !d.IsNewResource() && retry.NotFound(err) {
-		log.Printf("[WARN] ChimeSDKVoice Sip Rule %s not found", d.Id())
+		log.Printf("[WARN] ChimeSDKVoice SIP Rule (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "reading ChimeSKVoice Sip Rule (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading ChimeSDKVoice SIP Rule (%s): %s", d.Id(), err)
 	}
 
-	d.Set(names.AttrName, resp.Name)
-	d.Set("disabled", resp.Disabled)
-	d.Set("trigger_type", resp.TriggerType)
-	d.Set("trigger_value", resp.TriggerValue)
-	d.Set("target_applications", flattenSipRuleTargetApplications(resp.TargetApplications))
+	d.Set(names.AttrName, rule.Name)
+	d.Set("disabled", rule.Disabled)
+	if err := d.Set("target_applications", flattenSipRuleTargetApplications(rule.TargetApplications)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting target_applications: %s", err)
+	}
+	d.Set("trigger_type", rule.TriggerType)
+	d.Set("trigger_value", rule.TriggerValue)
+
 	return diags
 }
 
@@ -142,21 +150,23 @@ func resourceSipRuleUpdate(ctx context.Context, d *schema.ResourceData, meta any
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	updateInput := &chimesdkvoice.UpdateSipRuleInput{
-		SipRuleId: aws.String(d.Id()),
+	input := chimesdkvoice.UpdateSipRuleInput{
 		Name:      aws.String(d.Get(names.AttrName).(string)),
-	}
-
-	if d.HasChanges("target_applications") {
-		updateInput.TargetApplications = expandSipRuleTargetApplications(d.Get("target_applications").(*schema.Set).List())
+		SipRuleId: aws.String(d.Id()),
 	}
 
 	if d.HasChanges("disabled") {
-		updateInput.Disabled = aws.Bool(d.Get("disabled").(bool))
+		input.Disabled = aws.Bool(d.Get("disabled").(bool))
 	}
 
-	if _, err := conn.UpdateSipRule(ctx, updateInput); err != nil {
-		return sdkdiag.AppendErrorf(diags, "updating Sip Rule (%s): %s", d.Id(), err)
+	if d.HasChanges("target_applications") {
+		input.TargetApplications = expandSipRuleTargetApplications(d.Get("target_applications").(*schema.Set).List())
+	}
+
+	_, err := conn.UpdateSipRule(ctx, &input)
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "updating ChimeSDKVoice SIP Rule (%s): %s", d.Id(), err)
 	}
 
 	return append(diags, resourceSipRuleRead(ctx, d, meta)...)
@@ -166,16 +176,18 @@ func resourceSipRuleDelete(ctx context.Context, d *schema.ResourceData, meta any
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	input := &chimesdkvoice.DeleteSipRuleInput{
+	log.Printf("[INFO] Deleting ChimeSDKVoice SIP Rule: %s", d.Id())
+	input := chimesdkvoice.DeleteSipRuleInput{
 		SipRuleId: aws.String(d.Id()),
 	}
+	_, err := conn.DeleteSipRule(ctx, &input)
 
-	if _, err := conn.DeleteSipRule(ctx, input); err != nil {
-		if errs.IsA[*awstypes.NotFoundException](err) {
-			log.Printf("[WARN] ChimeSDKVoice Sip Rule %s not found", d.Id())
-			return diags
-		}
-		return sdkdiag.AppendErrorf(diags, "deleting Sip Rule (%s)", d.Id())
+	if errs.IsA[*awstypes.NotFoundException](err) {
+		return diags
+	}
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "deleting ChimeSDKVoice SIP Rule (%s)", d.Id())
 	}
 
 	return diags
@@ -214,11 +226,15 @@ func flattenSipRuleTargetApplications(apiObject []awstypes.SipRuleTargetApplicat
 }
 
 func findSIPRuleByID(ctx context.Context, conn *chimesdkvoice.Client, id string) (*awstypes.SipRule, error) {
-	in := &chimesdkvoice.GetSipRuleInput{
+	input := chimesdkvoice.GetSipRuleInput{
 		SipRuleId: aws.String(id),
 	}
 
-	resp, err := conn.GetSipRule(ctx, in)
+	return findSIPRule(ctx, conn, &input)
+}
+
+func findSIPRule(ctx context.Context, conn *chimesdkvoice.Client, input *chimesdkvoice.GetSipRuleInput) (*awstypes.SipRule, error) {
+	output, err := conn.GetSipRule(ctx, input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
@@ -226,13 +242,13 @@ func findSIPRuleByID(ctx context.Context, conn *chimesdkvoice.Client, id string)
 		}
 	}
 
-	if resp == nil || resp.SipRule == nil {
-		return nil, tfresource.NewEmptyResultError()
-	}
-
 	if err != nil {
 		return nil, err
 	}
 
-	return resp.SipRule, nil
+	if output == nil || output.SipRule == nil {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	return output.SipRule, nil
 }

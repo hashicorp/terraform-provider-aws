@@ -18,7 +18,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
-	"github.com/hashicorp/terraform-provider-aws/internal/create"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
@@ -33,10 +32,6 @@ import (
 
 const iamPropagationTimeout = 2 * time.Minute
 
-const (
-	ResNameMediaInsightsPipelineConfiguration = "Media Insights Pipeline Configuration"
-)
-
 var (
 	errConvertingElement           = errors.New("unable to convert element")
 	errConvertingRuleConfiguration = errors.New("unable to convert rule configuration")
@@ -49,7 +44,6 @@ var (
 // @Testing(existsType="github.com/aws/aws-sdk-go-v2/service/chimesdkmediapipelines/types;awstypes;awstypes.MediaInsightsPipelineConfiguration")
 func resourceMediaInsightsPipelineConfiguration() *schema.Resource {
 	return &schema.Resource{
-
 		CreateWithoutTimeout: resourceMediaInsightsPipelineConfigurationCreate,
 		ReadWithoutTimeout:   resourceMediaInsightsPipelineConfigurationRead,
 		UpdateWithoutTimeout: resourceMediaInsightsPipelineConfigurationUpdate,
@@ -79,20 +73,16 @@ func resourceMediaInsightsPipelineConfiguration() *schema.Resource {
 								Required:         true,
 								ValidateDiagFunc: enum.Validate[awstypes.MediaInsightsPipelineConfigurationElementType](),
 							},
-							"amazon_transcribe_call_analytics_processor_configuration": AmazonTranscribeCallAnalyticsProcessorConfigurationSchema(),
-							"amazon_transcribe_processor_configuration":                AmazonTranscribeProcessorConfigurationSchema(),
-							"kinesis_data_stream_sink_configuration":                   BasicSinkConfigurationSchema(),
-							"lambda_function_sink_configuration":                       BasicSinkConfigurationSchema(),
-							"sns_topic_sink_configuration":                             BasicSinkConfigurationSchema(),
-							"sqs_queue_sink_configuration":                             BasicSinkConfigurationSchema(),
-							"s3_recording_sink_configuration":                          S3RecordingSinkConfigurationSchema(),
-							"voice_analytics_processor_configuration":                  VoiceAnalyticsProcessorConfigurationSchema(),
+							"amazon_transcribe_call_analytics_processor_configuration": amazonTranscribeCallAnalyticsProcessorConfigurationSchema(),
+							"amazon_transcribe_processor_configuration":                amazonTranscribeProcessorConfigurationSchema(),
+							"kinesis_data_stream_sink_configuration":                   basicSinkConfigurationSchema(),
+							"lambda_function_sink_configuration":                       basicSinkConfigurationSchema(),
+							"sns_topic_sink_configuration":                             basicSinkConfigurationSchema(),
+							"sqs_queue_sink_configuration":                             basicSinkConfigurationSchema(),
+							"s3_recording_sink_configuration":                          s3RecordingSinkConfigurationSchema(),
+							"voice_analytics_processor_configuration":                  voiceAnalyticsProcessorConfigurationSchema(),
 						},
 					},
-				},
-				names.AttrID: {
-					Type:     schema.TypeString,
-					Computed: true,
 				},
 				names.AttrName: {
 					Type:     schema.TypeString,
@@ -103,7 +93,7 @@ func resourceMediaInsightsPipelineConfiguration() *schema.Resource {
 					Required:     true,
 					ValidateFunc: verify.ValidARN,
 				},
-				"real_time_alert_configuration": RealTimeAlertConfigurationSchema(),
+				"real_time_alert_configuration": realTimeAlertConfigurationSchema(),
 				names.AttrTags:                  tftags.TagsSchema(),
 				names.AttrTagsAll:               tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
 			}
@@ -111,7 +101,7 @@ func resourceMediaInsightsPipelineConfiguration() *schema.Resource {
 	}
 }
 
-func AmazonTranscribeCallAnalyticsProcessorConfigurationSchema() *schema.Schema {
+func amazonTranscribeCallAnalyticsProcessorConfigurationSchema() *schema.Schema {
 	return &schema.Schema{
 		Type:     schema.TypeList,
 		Optional: true,
@@ -175,7 +165,7 @@ func AmazonTranscribeCallAnalyticsProcessorConfigurationSchema() *schema.Schema 
 						lazyvalidation.StringMatch(`^[A-Z_, ]+`, "Must be a valid comma-separated list of entity types. For valid types see https://docs.aws.amazon.com/chime-sdk/latest/APIReference/API_media-pipelines-chime_AmazonTranscribeCallAnalyticsProcessorConfiguration.html#chimesdk-Type-media-pipelines-chime_AmazonTranscribeCallAnalyticsProcessorConfiguration-CallAnalyticsStreamCategories"),
 					),
 				},
-				"post_call_analytics_settings": PostCallAnalyticsSettingsSchema(),
+				"post_call_analytics_settings": postCallAnalyticsSettingsSchema(),
 				"vocabulary_filter_method": {
 					Type:             schema.TypeString,
 					Optional:         true,
@@ -202,7 +192,7 @@ func AmazonTranscribeCallAnalyticsProcessorConfigurationSchema() *schema.Schema 
 	}
 }
 
-func PostCallAnalyticsSettingsSchema() *schema.Schema {
+func postCallAnalyticsSettingsSchema() *schema.Schema {
 	return &schema.Schema{
 		Type:     schema.TypeList,
 		Optional: true,
@@ -234,7 +224,7 @@ func PostCallAnalyticsSettingsSchema() *schema.Schema {
 	}
 }
 
-func AmazonTranscribeProcessorConfigurationSchema() *schema.Schema {
+func amazonTranscribeProcessorConfigurationSchema() *schema.Schema {
 	return &schema.Schema{
 		Type:     schema.TypeList,
 		Optional: true,
@@ -315,7 +305,7 @@ func AmazonTranscribeProcessorConfigurationSchema() *schema.Schema {
 	}
 }
 
-func BasicSinkConfigurationSchema() *schema.Schema {
+func basicSinkConfigurationSchema() *schema.Schema {
 	return &schema.Schema{
 		Type:     schema.TypeList,
 		Optional: true,
@@ -332,7 +322,7 @@ func BasicSinkConfigurationSchema() *schema.Schema {
 	}
 }
 
-func S3RecordingSinkConfigurationSchema() *schema.Schema {
+func s3RecordingSinkConfigurationSchema() *schema.Schema {
 	return &schema.Schema{
 		Type:     schema.TypeList,
 		Optional: true,
@@ -349,7 +339,7 @@ func S3RecordingSinkConfigurationSchema() *schema.Schema {
 	}
 }
 
-func VoiceAnalyticsProcessorConfigurationSchema() *schema.Schema {
+func voiceAnalyticsProcessorConfigurationSchema() *schema.Schema {
 	return &schema.Schema{
 		Type:     schema.TypeList,
 		Optional: true,
@@ -371,7 +361,7 @@ func VoiceAnalyticsProcessorConfigurationSchema() *schema.Schema {
 	}
 }
 
-func RealTimeAlertConfigurationSchema() *schema.Schema {
+func realTimeAlertConfigurationSchema() *schema.Schema {
 	return &schema.Schema{
 		Type:     schema.TypeList,
 		Optional: true,
@@ -472,130 +462,113 @@ func RealTimeAlertConfigurationSchema() *schema.Schema {
 
 func resourceMediaInsightsPipelineConfigurationCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKMediaPipelinesClient(ctx)
 
 	elements, err := expandElements(d.Get("elements").([]any))
 	if err != nil {
-		return create.AppendDiagError(diags, names.ChimeSDKMediaPipelines, create.ErrActionCreating,
-			ResNameMediaInsightsPipelineConfiguration, d.Get(names.AttrName).(string), err)
+		return sdkdiag.AppendFromErr(diags, err)
 	}
 
-	in := &chimesdkmediapipelines.CreateMediaInsightsPipelineConfigurationInput{
-		MediaInsightsPipelineConfigurationName: aws.String(d.Get(names.AttrName).(string)),
-		ResourceAccessRoleArn:                  aws.String(d.Get("resource_access_role_arn").(string)),
+	name := d.Get(names.AttrName).(string)
+	input := chimesdkmediapipelines.CreateMediaInsightsPipelineConfigurationInput{
 		Elements:                               elements,
+		MediaInsightsPipelineConfigurationName: aws.String(name),
+		ResourceAccessRoleArn:                  aws.String(d.Get("resource_access_role_arn").(string)),
 		Tags:                                   getTagsIn(ctx),
 	}
 
 	if realTimeAlertConfiguration, ok := d.GetOk("real_time_alert_configuration"); ok && len(realTimeAlertConfiguration.([]any)) > 0 {
 		rtac, err := expandRealTimeAlertConfiguration(realTimeAlertConfiguration.([]any)[0].(map[string]any))
 		if err != nil {
-			return create.AppendDiagError(diags, names.ChimeSDKMediaPipelines, create.ErrActionCreating,
-				ResNameMediaInsightsPipelineConfiguration, d.Get(names.AttrName).(string), err)
+			return sdkdiag.AppendFromErr(diags, err)
 		}
-		in.RealTimeAlertConfiguration = rtac
+		input.RealTimeAlertConfiguration = rtac
 	}
 
 	// Retry when forbidden exception is received; iam role propagation is eventually consistent
-	var out *chimesdkmediapipelines.CreateMediaInsightsPipelineConfigurationOutput
-	createError := tfresource.Retry(ctx, iamPropagationTimeout, func(ctx context.Context) *tfresource.RetryError {
-		var err error
-		out, err = conn.CreateMediaInsightsPipelineConfiguration(ctx, in)
-		if err != nil {
-			if errs.IsA[*awstypes.ForbiddenException](err) {
-				return tfresource.RetryableError(err)
-			}
-			return tfresource.NonRetryableError(err)
-		}
+	output, err := tfresource.RetryWhenIsA[*chimesdkmediapipelines.CreateMediaInsightsPipelineConfigurationOutput, *awstypes.ForbiddenException](
+		ctx,
+		iamPropagationTimeout,
+		func(ctx context.Context) (*chimesdkmediapipelines.CreateMediaInsightsPipelineConfigurationOutput, error) {
+			return conn.CreateMediaInsightsPipelineConfiguration(ctx, &input)
+		},
+	)
 
-		return nil
-	})
-	if createError != nil {
-		return create.AppendDiagError(diags, names.ChimeSDKMediaPipelines, create.ErrActionCreating, ResNameMediaInsightsPipelineConfiguration, d.Get(names.AttrName).(string), createError)
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "creating ChimeSDKMediaPipelines Media Insights Pipeline Configuration (%s): %s", name, err)
 	}
 
-	if out == nil || out.MediaInsightsPipelineConfiguration == nil {
-		return create.AppendDiagError(diags, names.ChimeSDKMediaPipelines, create.ErrActionCreating, ResNameMediaInsightsPipelineConfiguration, d.Get(names.AttrName).(string), errors.New("empty output"))
-	}
-
-	d.SetId(aws.ToString(out.MediaInsightsPipelineConfiguration.MediaInsightsPipelineConfigurationArn))
+	d.SetId(aws.ToString(output.MediaInsightsPipelineConfiguration.MediaInsightsPipelineConfigurationArn))
 
 	return append(diags, resourceMediaInsightsPipelineConfigurationRead(ctx, d, meta)...)
 }
 
 func resourceMediaInsightsPipelineConfigurationRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKMediaPipelinesClient(ctx)
 
 	out, err := findMediaInsightsPipelineConfigurationByID(ctx, conn, d.Id())
 
 	if !d.IsNewResource() && retry.NotFound(err) {
-		log.Printf("[WARN] ChimeSDKMediaPipelines MediaInsightsPipelineConfiguration (%s) not found, removing from state", d.Id())
+		log.Printf("[WARN] ChimeSDKMediaPipelines Media Insights Pipeline Configuration (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 
 	if err != nil {
-		return create.AppendDiagError(diags, names.ChimeSDKMediaPipelines, create.ErrActionReading, ResNameMediaInsightsPipelineConfiguration, d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading ChimeSDKMediaPipelines Media Insights Pipeline Configuration (%s): %s", d.Id(), err)
 	}
 
 	d.Set(names.AttrARN, out.MediaInsightsPipelineConfigurationArn)
-	d.Set(names.AttrName, out.MediaInsightsPipelineConfigurationName)
-	d.Set(names.AttrID, out.MediaInsightsPipelineConfigurationId)
-	d.Set("resource_access_role_arn", out.ResourceAccessRoleArn)
 	if err := d.Set("elements", flattenElements(out.Elements)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting elements: %s", err)
 	}
+	d.Set(names.AttrName, out.MediaInsightsPipelineConfigurationName)
 	if out.RealTimeAlertConfiguration != nil {
 		if err := d.Set("real_time_alert_configuration", flattenRealTimeAlertConfiguration(out.RealTimeAlertConfiguration)); err != nil {
-			return sdkdiag.AppendErrorf(diags, "setting real time alert configuration: %s", err)
+			return sdkdiag.AppendErrorf(diags, "setting real_time_alert_configuration: %s", err)
 		}
 	}
+	d.Set("resource_access_role_arn", out.ResourceAccessRoleArn)
 
 	return diags
 }
 
 func resourceMediaInsightsPipelineConfigurationUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKMediaPipelinesClient(ctx)
 
 	if d.HasChangesExcept(names.AttrTags, names.AttrTagsAll) {
 		elements, err := expandElements(d.Get("elements").([]any))
 		if err != nil {
-			return create.AppendDiagError(diags, names.ChimeSDKMediaPipelines, create.ErrActionUpdating, ResNameMediaInsightsPipelineConfiguration, d.Id(), err)
+			return sdkdiag.AppendFromErr(diags, err)
 		}
 
-		in := &chimesdkmediapipelines.UpdateMediaInsightsPipelineConfigurationInput{
+		input := chimesdkmediapipelines.UpdateMediaInsightsPipelineConfigurationInput{
+			Elements:              elements,
 			Identifier:            aws.String(d.Id()),
 			ResourceAccessRoleArn: aws.String(d.Get("resource_access_role_arn").(string)),
-			Elements:              elements,
 		}
+
 		if realTimeAlertConfiguration, ok := d.GetOk("real_time_alert_configuration"); ok && len(realTimeAlertConfiguration.([]any)) > 0 {
 			rtac, err := expandRealTimeAlertConfiguration(realTimeAlertConfiguration.([]any)[0].(map[string]any))
 			if err != nil {
-				return create.AppendDiagError(diags, names.ChimeSDKMediaPipelines, create.ErrActionUpdating, ResNameMediaInsightsPipelineConfiguration, d.Id(), err)
+				return sdkdiag.AppendFromErr(diags, err)
 			}
-			in.RealTimeAlertConfiguration = rtac
+			input.RealTimeAlertConfiguration = rtac
 		}
 
 		// Retry when forbidden exception is received; iam role propagation is eventually consistent
-		updateError := tfresource.Retry(ctx, iamPropagationTimeout, func(ctx context.Context) *tfresource.RetryError {
-			var err error
-			_, err = conn.UpdateMediaInsightsPipelineConfiguration(ctx, in)
-			if err != nil {
-				if errs.IsA[*awstypes.ForbiddenException](err) {
-					return tfresource.RetryableError(err)
-				}
-				return tfresource.NonRetryableError(err)
-			}
+		_, err = tfresource.RetryWhenIsA[any, *awstypes.ForbiddenException](
+			ctx,
+			iamPropagationTimeout,
+			func(ctx context.Context) (any, error) {
+				return conn.UpdateMediaInsightsPipelineConfiguration(ctx, &input)
+			},
+		)
 
-			return nil
-		})
-		if updateError != nil {
-			return create.AppendDiagError(diags, names.ChimeSDKMediaPipelines, create.ErrActionUpdating, ResNameMediaInsightsPipelineConfiguration, d.Id(), updateError)
+		if err != nil {
+			return sdkdiag.AppendErrorf(diags, "updating ChimeSDKMediaPipelines Media Insights Pipeline Configuration (%s): %s", d.Id(), err)
 		}
 	}
 
@@ -604,16 +577,16 @@ func resourceMediaInsightsPipelineConfigurationUpdate(ctx context.Context, d *sc
 
 func resourceMediaInsightsPipelineConfigurationDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKMediaPipelinesClient(ctx)
 
-	log.Printf("[INFO] Deleting ChimeSDKMediaPipelines MediaInsightsPipelineConfiguration %s", d.Id())
+	log.Printf("[INFO] Deleting ChimeSDKMediaPipelines Media Insights Pipeline Configuration: %s", d.Id())
+	input := chimesdkmediapipelines.DeleteMediaInsightsPipelineConfigurationInput{
+		Identifier: aws.String(d.Id()),
+	}
 
 	// eventual consistency may cause an initial failure
 	_, err := tfresource.RetryWhenAWSErrMessageContains(ctx, 15*time.Second, func(ctx context.Context) (any, error) {
-		return conn.DeleteMediaInsightsPipelineConfiguration(ctx, &chimesdkmediapipelines.DeleteMediaInsightsPipelineConfigurationInput{
-			Identifier: aws.String(d.Id()),
-		})
+		return conn.DeleteMediaInsightsPipelineConfiguration(ctx, &input)
 	}, "ConflictException", "Cannot delete a Media Insights Pipeline Configuration while it is in use by 1 or more Voice Connectors")
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
@@ -621,17 +594,23 @@ func resourceMediaInsightsPipelineConfigurationDelete(ctx context.Context, d *sc
 	}
 
 	if err != nil {
-		return create.AppendDiagError(diags, names.ChimeSDKMediaPipelines, create.ErrActionDeleting, ResNameMediaInsightsPipelineConfiguration, d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "deleting ChimeSDKMediaPipelines Media Insights Pipeline Configuration (%s): %s", d.Id(), err)
 	}
 
 	return diags
 }
 
 func findMediaInsightsPipelineConfigurationByID(ctx context.Context, conn *chimesdkmediapipelines.Client, id string) (*awstypes.MediaInsightsPipelineConfiguration, error) {
-	in := &chimesdkmediapipelines.GetMediaInsightsPipelineConfigurationInput{
+	input := chimesdkmediapipelines.GetMediaInsightsPipelineConfigurationInput{
 		Identifier: aws.String(id),
 	}
-	out, err := conn.GetMediaInsightsPipelineConfiguration(ctx, in)
+
+	return findMediaInsightsPipelineConfiguration(ctx, conn, &input)
+}
+
+func findMediaInsightsPipelineConfiguration(ctx context.Context, conn *chimesdkmediapipelines.Client, input *chimesdkmediapipelines.GetMediaInsightsPipelineConfigurationInput) (*awstypes.MediaInsightsPipelineConfiguration, error) {
+	output, err := conn.GetMediaInsightsPipelineConfiguration(ctx, input)
+
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
 			LastError: err,
@@ -642,11 +621,11 @@ func findMediaInsightsPipelineConfigurationByID(ctx context.Context, conn *chime
 		return nil, err
 	}
 
-	if out == nil || out.MediaInsightsPipelineConfiguration == nil {
+	if output == nil || output.MediaInsightsPipelineConfiguration == nil {
 		return nil, tfresource.NewEmptyResultError()
 	}
 
-	return out.MediaInsightsPipelineConfiguration, nil
+	return output.MediaInsightsPipelineConfiguration, nil
 }
 
 func expandElements(inputElements []any) ([]awstypes.MediaInsightsPipelineConfigurationElement, error) {

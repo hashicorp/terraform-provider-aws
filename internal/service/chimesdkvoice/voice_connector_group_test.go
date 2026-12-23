@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package chime_test
+package chimesdkvoice_test
 
 import (
 	"context"
@@ -13,15 +13,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
-	"github.com/hashicorp/terraform-provider-aws/internal/errs"
-	tfchime "github.com/hashicorp/terraform-provider-aws/internal/service/chime"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	tfchimesdkvoice "github.com/hashicorp/terraform-provider-aws/internal/service/chimesdkvoice"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 func testAccVoiceConnectorGroup_basic(t *testing.T) {
 	ctx := acctest.Context(t)
-	var voiceConnectorGroup *awstypes.VoiceConnectorGroup
-
+	var voiceConnectorGroup awstypes.VoiceConnectorGroup
 	vcgName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chime_voice_connector_group.test"
 
@@ -37,7 +36,7 @@ func testAccVoiceConnectorGroup_basic(t *testing.T) {
 			{
 				Config: testAccVoiceConnectorGroupConfig_basic(vcgName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckVoiceConnectorGroupExists(ctx, t, resourceName, voiceConnectorGroup),
+					testAccCheckVoiceConnectorGroupExists(ctx, t, resourceName, &voiceConnectorGroup),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, fmt.Sprintf("vcg-%s", vcgName)),
 					resource.TestCheckResourceAttr(resourceName, "connector.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "connector.0.priority", "1"),
@@ -54,8 +53,7 @@ func testAccVoiceConnectorGroup_basic(t *testing.T) {
 
 func testAccVoiceConnectorGroup_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
-	var voiceConnectorGroup *awstypes.VoiceConnectorGroup
-
+	var voiceConnectorGroup awstypes.VoiceConnectorGroup
 	vcgName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chime_voice_connector_group.test"
 
@@ -71,8 +69,8 @@ func testAccVoiceConnectorGroup_disappears(t *testing.T) {
 			{
 				Config: testAccVoiceConnectorGroupConfig_basic(vcgName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVoiceConnectorGroupExists(ctx, t, resourceName, voiceConnectorGroup),
-					acctest.CheckSDKResourceDisappears(ctx, t, tfchime.ResourceVoiceConnectorGroup(), resourceName),
+					testAccCheckVoiceConnectorGroupExists(ctx, t, resourceName, &voiceConnectorGroup),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceVoiceConnectorGroup(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -90,8 +88,7 @@ func testAccVoiceConnectorGroup_disappears(t *testing.T) {
 
 func testAccVoiceConnectorGroup_update(t *testing.T) {
 	ctx := acctest.Context(t)
-	var voiceConnectorGroup *awstypes.VoiceConnectorGroup
-
+	var voiceConnectorGroup awstypes.VoiceConnectorGroup
 	vcgName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chime_voice_connector_group.test"
 
@@ -107,7 +104,7 @@ func testAccVoiceConnectorGroup_update(t *testing.T) {
 			{
 				Config: testAccVoiceConnectorGroupConfig_basic(vcgName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckVoiceConnectorGroupExists(ctx, t, resourceName, voiceConnectorGroup),
+					testAccCheckVoiceConnectorGroupExists(ctx, t, resourceName, &voiceConnectorGroup),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, fmt.Sprintf("vcg-%s", vcgName)),
 					resource.TestCheckResourceAttr(resourceName, "connector.#", "1"),
 				),
@@ -164,28 +161,22 @@ resource "aws_chime_voice_connector_group" "test" {
 `, name)
 }
 
-func testAccCheckVoiceConnectorGroupExists(ctx context.Context, t *testing.T, name string, vc *awstypes.VoiceConnectorGroup) resource.TestCheckFunc {
+func testAccCheckVoiceConnectorGroupExists(ctx context.Context, t *testing.T, n string, v *awstypes.VoiceConnectorGroup) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		rs, ok := s.RootModule().Resources[name]
+		rs, ok := s.RootModule().Resources[n]
 		if !ok {
-			return fmt.Errorf("not found: %s", name)
-		}
-
-		if rs.Primary.ID == "" {
-			return fmt.Errorf("no Chime voice connector group ID is set")
+			return fmt.Errorf("Not found: %s", n)
 		}
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		resp, err := tfchime.FindVoiceConnectorResourceWithRetry(ctx, false, func() (*awstypes.VoiceConnectorGroup, error) {
-			return tfchime.FindVoiceConnectorGroupByID(ctx, conn, rs.Primary.ID)
-		})
+		resp, err := tfchimesdkvoice.FindVoiceConnectorGroupByID(ctx, conn, rs.Primary.ID)
 
 		if err != nil {
 			return err
 		}
 
-		vc = resp
+		*v = *resp
 
 		return nil
 	}
@@ -197,13 +188,12 @@ func testAccCheckVoiceConnectorGroupDestroy(ctx context.Context, t *testing.T) r
 			if rs.Type != "aws_chime_voice_connector" {
 				continue
 			}
+
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-			_, err := tfchime.FindVoiceConnectorResourceWithRetry(ctx, false, func() (*awstypes.VoiceConnectorGroup, error) {
-				return tfchime.FindVoiceConnectorGroupByID(ctx, conn, rs.Primary.ID)
-			})
+			_, err := tfchimesdkvoice.FindVoiceConnectorGroupByID(ctx, conn, rs.Primary.ID)
 
-			if errs.IsA[*awstypes.NotFoundException](err) {
+			if retry.NotFound(err) {
 				continue
 			}
 
@@ -211,7 +201,7 @@ func testAccCheckVoiceConnectorGroupDestroy(ctx context.Context, t *testing.T) r
 				return err
 			}
 
-			return fmt.Errorf("voice connector group still exists: (%s)", rs.Primary.ID)
+			return fmt.Errorf("ChimeSDKVoice Voice Connector Group still exists: %s", rs.Primary.ID)
 		}
 
 		return nil
