@@ -229,7 +229,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/redshift v1.75.3
 	github.com/aws/aws-sdk-go-v2/service/redshiftdata v1.54.3
 	github.com/aws/aws-sdk-go-v2/service/redshiftserverless v1.50.3
-	github.com/aws/aws-sdk-go-v2/service/rekognition v1.64.2
+	github.com/aws/aws-sdk-go-v2/service/rekognition v1.64.3
 	github.com/aws/aws-sdk-go-v2/service/resiliencehub v1.46.2
 	github.com/aws/aws-sdk-go-v2/service/resiliencehubv2 v1.17.2
 	github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.35.2
