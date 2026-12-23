@@ -480,7 +480,7 @@ func resourceCertificateCreate(ctx context.Context, d *schema.ResourceData, meta
 		}
 
 		if v, ok := d.GetOk("subject_alternative_names"); ok && v.(*schema.Set).Len() > 0 {
-			input.SubjectAlternativeNames = flex.ExpandStringValueSet(v.(*scfhema.Set))
+			input.SubjectAlternativeNames = flex.ExpandStringValueSet(v.(*schema.Set))
 		}
 
 		if v, ok := d.GetOk("validation_method"); ok {
