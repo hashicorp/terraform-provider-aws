@@ -250,6 +250,7 @@ The `protocol_configuration` block supports the following:
 The `mcp` block supports the following:
 
 * `instructions` - (Optional) Instructions for the MCP protocol configuration.
+* `listing_failure_mode` - (Optional) What the gateway does when an MCP server target that lists its capabilities dynamically fails during an MCP list operation (`tools/list`, `prompts/list`, `resources/list`, or `resources/templates/list`). The setting applies to all such targets on the gateway. Valid values: `FAIL_FAST`, `SKIP_FAILED`. Defaults to `FAIL_FAST` when omitted.
 * `search_type` - (Optional) Search type for MCP. Valid values: `SEMANTIC`.
 * `session_configuration` - (Optional) Configuration block for session settings of the MCP gateway. See [`session_configuration`](#session_configuration-block) below.
 * `streaming_configuration` - (Optional) Configuration block for streaming settings of the MCP gateway. See [`streaming_configuration`](#streaming_configuration-block) below.

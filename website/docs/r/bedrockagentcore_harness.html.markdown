@@ -263,6 +263,7 @@ The `outbound_auth` block supports exactly one of the following:
 
 * `custom_parameters` - (Optional) Map of custom parameters.
 * `default_return_url` - (Optional) Default return URL for OAuth flow.
+* `enable_scope_discovery` - (Optional) Whether the gateway discovers the OAuth scopes an MCP server target requires rather than using only the configured scopes.
 * `grant_type` - (Optional) OAuth grant type.
 * `provider_arn` - (Required) ARN of the OAuth credential provider.
 * `scopes` - (Required) List of OAuth scopes.

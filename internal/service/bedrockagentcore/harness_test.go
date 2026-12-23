@@ -186,6 +186,34 @@ func TestAccBedrockAgentCoreHarness_basic(t *testing.T) {
 	})
 }
 
+func TestAccBedrockAgentCoreHarness_toolGatewayOAuthEnableScopeDiscovery(t *testing.T) {
+	ctx := acctest.Context(t)
+	var harness awstypes.Harness
+	harnessName := randomWithPrefixAndUnderscore(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_bedrockagentcore_harness.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
+			testAccPreCheckHarness(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckHarnessDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccHarnessConfig_toolGatewayOAuthScopeDiscovery(harnessName, rName, true),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckHarnessExists(ctx, t, resourceName, &harness),
+					resource.TestCheckResourceAttr(resourceName, "tool.0.config.0.agentcore_gateway.0.outbound_auth.0.oauth.0.enable_scope_discovery", acctest.CtTrue),
+				),
+			},
+		},
+	})
+}
+
 func TestAccBedrockAgentCoreHarness_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var harness awstypes.Harness
@@ -3074,6 +3102,81 @@ func importCheckSetContains(prefix, value string) resource.ImportStateCheckFunc 
 }
 
 // Config generators.
+
+func testAccHarnessConfig_toolGatewayOAuthScopeDiscovery(harnessName, rName string, enableScopeDiscovery bool) string {
+	return acctest.ConfigCompose(testAccHarnessConfig_iamRole(rName), fmt.Sprintf(`
+resource "aws_bedrockagentcore_gateway" "test_gw" {
+  name     = %[2]q
+  role_arn = aws_iam_role.test.arn
+
+  authorizer_type = "CUSTOM_JWT"
+  authorizer_configuration {
+    custom_jwt_authorizer {
+      discovery_url    = "https://accounts.google.com/.well-known/openid-configuration"
+      allowed_audience = ["test1", "test2"]
+    }
+  }
+
+  protocol_type = "MCP"
+}
+
+resource "aws_bedrockagentcore_oauth2_credential_provider" "test" {
+  name                       = %[2]q
+  credential_provider_vendor = "GithubOauth2"
+
+  oauth2_provider_config {
+    github_oauth2_provider_config {
+      client_id     = "test-client-id"
+      client_secret = "test-client-secret"
+    }
+  }
+}
+
+resource "aws_bedrockagentcore_harness" "test" {
+  harness_name       = %[1]q
+  execution_role_arn = aws_iam_role.test.arn
+
+  model {
+    bedrock_model_config {
+      model_id = "anthropic.claude-sonnet-4-20250514"
+    }
+  }
+
+  system_prompt {
+    text = "You are a helpful assistant."
+  }
+
+  environment {
+    agentcore_runtime_environment {
+      network_configuration {
+        network_mode = "PUBLIC"
+      }
+    }
+  }
+
+  tool {
+    type = "agentcore_gateway"
+    name = "gw"
+
+    config {
+      agentcore_gateway {
+        gateway_arn = aws_bedrockagentcore_gateway.test_gw.gateway_arn
+
+        outbound_auth {
+          oauth {
+            provider_arn           = aws_bedrockagentcore_oauth2_credential_provider.test.credential_provider_arn
+            scopes                 = ["read"]
+            enable_scope_discovery = %[3]t
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [aws_iam_role_policy.test]
+}
+`, harnessName, rName, enableScopeDiscovery))
+}
 
 func testAccHarnessConfig_iamRole(rName string) string {
 	return fmt.Sprintf(`

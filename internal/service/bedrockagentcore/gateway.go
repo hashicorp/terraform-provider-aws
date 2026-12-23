@@ -222,6 +222,11 @@ func (r *gatewayResource) Schema(ctx context.Context, request resource.SchemaReq
 											stringvalidator.LengthBetween(1, 2048),
 										},
 									},
+									"listing_failure_mode": schema.StringAttribute{
+										CustomType:  fwtypes.StringEnumType[awstypes.ListingFailureMode](),
+										Optional:    true,
+										Description: "What the gateway does when an MCP server target that lists its capabilities dynamically fails during an MCP list operation. Valid values are FAIL_FAST and SKIP_FAILED. Defaults to FAIL_FAST when omitted.",
+									},
 									"search_type": schema.StringAttribute{
 										CustomType: fwtypes.StringEnumType[awstypes.SearchType](),
 										Optional:   true,
@@ -670,6 +675,7 @@ func (m gatewayProtocolConfigurationModel) Expand(ctx context.Context) (any, dia
 
 type mcpGatewayConfigurationModel struct {
 	Instructions           types.String                                                 `tfsdk:"instructions"`
+	ListingFailureMode     fwtypes.StringEnum[awstypes.ListingFailureMode]              `tfsdk:"listing_failure_mode"`
 	SearchType             fwtypes.StringEnum[awstypes.SearchType]                      `tfsdk:"search_type"`
 	SessionConfiguration   fwtypes.ListNestedObjectValueOf[sessionConfigurationModel]   `tfsdk:"session_configuration"`
 	StreamingConfiguration fwtypes.ListNestedObjectValueOf[streamingConfigurationModel] `tfsdk:"streaming_configuration"`

@@ -494,6 +494,7 @@ The `oauth` block supports the following:
 
 * `custom_parameters` - (Optional) Map of custom parameters to include in OAuth requests.
 * `default_return_url` - (Optional) URL where the end user's browser is redirected after obtaining the authorization code. Required when `grant_type` is `AUTHORIZATION_CODE`.
+* `enable_scope_discovery` - (Optional) Whether the gateway discovers the OAuth scopes an MCP server target requires. When `true`, the gateway sends unauthenticated requests to the MCP server before requesting an access token and adds the scopes from the `WWW-Authenticate` header of each `401` response to those in `scopes`. When `false` or omitted, only the scopes in `scopes` are used. Has no effect on other target types.
 * `grant_type` - (Optional) OAuth grant type. Valid values: `CLIENT_CREDENTIALS` (machine-to-machine authentication), `AUTHORIZATION_CODE` (user-delegated access), `TOKEN_EXCHANGE` (on-behalf-of token exchange).
 * `provider_arn` - (Required) ARN of the OAuth credential provider.
 * `scopes` - (Required) Set of OAuth scopes to request.

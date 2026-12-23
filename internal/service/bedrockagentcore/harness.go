@@ -795,6 +795,10 @@ func (r *harnessResource) Schema(ctx context.Context, request resource.SchemaReq
 																		"default_return_url": schema.StringAttribute{
 																			Optional: true,
 																		},
+																		"enable_scope_discovery": schema.BoolAttribute{
+																			Optional:    true,
+																			Description: "Whether the gateway discovers the OAuth scopes an MCP server target requires rather than using only the configured scopes.",
+																		},
 																		"grant_type": schema.StringAttribute{
 																			CustomType: fwtypes.StringEnumType[awstypes.OAuthGrantType](),
 																			Optional:   true,
@@ -1973,11 +1977,12 @@ func (m harnessGatewayOutboundAuthModel) Expand(ctx context.Context) (any, diag.
 }
 
 type harnessOAuthCredentialProviderModel struct {
-	CustomParameters fwtypes.MapOfString                         `tfsdk:"custom_parameters"`
-	DefaultReturnURL types.String                                `tfsdk:"default_return_url"`
-	GrantType        fwtypes.StringEnum[awstypes.OAuthGrantType] `tfsdk:"grant_type"`
-	ProviderARN      fwtypes.ARN                                 `tfsdk:"provider_arn"`
-	Scopes           fwtypes.ListOfString                        `tfsdk:"scopes"`
+	CustomParameters     fwtypes.MapOfString                         `tfsdk:"custom_parameters"`
+	DefaultReturnURL     types.String                                `tfsdk:"default_return_url"`
+	EnableScopeDiscovery types.Bool                                  `tfsdk:"enable_scope_discovery"`
+	GrantType            fwtypes.StringEnum[awstypes.OAuthGrantType] `tfsdk:"grant_type"`
+	ProviderARN          fwtypes.ARN                                 `tfsdk:"provider_arn"`
+	Scopes               fwtypes.ListOfString                        `tfsdk:"scopes"`
 }
 
 // Truncation configuration.
