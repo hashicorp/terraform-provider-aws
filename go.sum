@@ -115,8 +115,8 @@ github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.66.3 h1:dKaiGC+2w+SxZ04zi
 github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.66.3/go.mod h1:7duBSEXFUypMnjDfIf7q8q15PETX4LGzcWrDdDMOSxI=
 github.com/aws/aws-sdk-go-v2/service/billing v1.27.2 h1:TLf44KF7yDHnt1f5sm5kncOnWGlCZ4eEvyaonxwZ+Vg=
 github.com/aws/aws-sdk-go-v2/service/billing v1.27.2/go.mod h1:WbLm20Fwr3xG4dwTEFFOP5PFr3XpJfMwJOb/QPVjDFQ=
-github.com/aws/aws-sdk-go-v2/service/budgets v1.56.2 h1:YsiAoIwiNBUehE4F1Ft2cUwn1ThlRJy0esi0OIGEeeE=
-github.com/aws/aws-sdk-go-v2/service/budgets v1.56.2/go.mod h1:xjZtz+ebLu31hbWGs98SNrGZ4YkjIfaavyRnXIRBvpM=
+github.com/aws/aws-sdk-go-v2/service/budgets v1.56.3 h1:CEDWeBMCaLrRF3pBi4+As6G6cG7I68v8VNwENqgmlhA=
+github.com/aws/aws-sdk-go-v2/service/budgets v1.56.3/go.mod h1:sdzdo0oaFGN7Hc4tdSyHdTxv3helCQOZ/Cq7Ou2Z7k0=
 github.com/aws/aws-sdk-go-v2/service/chatbot v1.26.2 h1:lkou7L5KrCAuXeftFD0RKmx6x902h0wyf2NDSt1ogWE=
 github.com/aws/aws-sdk-go-v2/service/chatbot v1.26.2/go.mod h1:6PCF4Rl9vDXMHyqwFYUXMVXJFtzFKIiL9pbPLIu5d+A=
 github.com/aws/aws-sdk-go-v2/service/chime v1.52.2 h1:+zOk3WEHCWfKNpkizFTRJILqmR2DbO0xL7/BteH1E0o=
