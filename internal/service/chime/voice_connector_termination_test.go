@@ -134,7 +134,7 @@ resource "aws_chime_voice_connector" "chime" {
 resource "aws_chime_voice_connector_termination" "test" {
   voice_connector_id = aws_chime_voice_connector.chime.id
 
-  calling_regions = ["US", "RU"]
+  calling_regions = ["US", "MX"]
   cidr_allow_list = ["50.35.78.97/32"]
 }
 `, name)
@@ -150,7 +150,7 @@ resource "aws_chime_voice_connector" "chime" {
 resource "aws_chime_voice_connector_termination" "test" {
   voice_connector_id = aws_chime_voice_connector.chime.id
   disabled           = false
-  calling_regions    = ["US", "RU", "CA"]
+  calling_regions    = ["US", "MX", "CA"]
   cidr_allow_list    = ["100.35.78.97/32"]
 }
 `, name)
