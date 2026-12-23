@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-22T20:49:47.989452-08:00
+custom:
+    Body: Wait for a pending switch of the certificate's validation method to finish
+    Impact: resource/aws_acm_certificate_validation

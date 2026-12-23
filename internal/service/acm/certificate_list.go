@@ -72,7 +72,7 @@ func (l *certificateListResource) List(ctx context.Context, request list.ListReq
 					continue
 				}
 
-				diags := resourceCertificateFlatten(ctx, rd, certificate)
+				diags := resourceCertificateFlatten(ctx, conn, rd, certificate)
 				if diags.HasError() {
 					tflog.Error(ctx, "Reading ACM Certificate", map[string]any{
 						"diags": sdkdiag.DiagnosticsString(diags),

@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -241,6 +242,38 @@ func resourceCertificate() *schema.Resource {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
+				"update_summary": {
+					Type:     schema.TypeList,
+					Computed: true,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"domain_validation_method_update_summary": {
+								Type:     schema.TypeList,
+								Computed: true,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										"from": {
+											Type:     schema.TypeString,
+											Computed: true,
+										},
+										"to": {
+											Type:     schema.TypeString,
+											Computed: true,
+										},
+									},
+								},
+							},
+							names.AttrStatus: {
+								Type:     schema.TypeString,
+								Computed: true,
+							},
+							"updated_at": {
+								Type:     schema.TypeString,
+								Computed: true,
+							},
+						},
+					},
+				},
 				"validation_emails": {
 					Type:     schema.TypeList,
 					Computed: true,
@@ -250,25 +283,26 @@ func resourceCertificate() *schema.Resource {
 					Type:             schema.TypeString,
 					Optional:         true,
 					Computed:         true,
-					ForceNew:         true,
 					ValidateDiagFunc: enum.Validate[types.ValidationMethod](),
 					ConflictsWith:    []string{"certificate_authority_arn", "certificate_body", names.AttrCertificateChain, names.AttrPrivateKey},
+					// Read reports DNS while a switch is pending. If EMAIL is still configured, ignore the difference
+					// rather than replacing the certificate.
+					DiffSuppressFunc: func(_, old, new string, d *schema.ResourceData) bool {
+						return shouldIgnoreValidationMethodChange(old, new, d.Get("update_summary.0.status").(string))
+					},
 				},
 				"validation_option": {
 					Type:     schema.TypeSet,
 					Optional: true,
-					ForceNew: true,
 					Elem: &schema.Resource{
 						Schema: map[string]*schema.Schema{
 							names.AttrDomainName: {
 								Type:     schema.TypeString,
 								Required: true,
-								ForceNew: true,
 							},
 							"validation_domain": {
 								Type:     schema.TypeString,
 								Required: true,
-								ForceNew: true,
 							},
 						},
 					},
@@ -279,8 +313,10 @@ func resourceCertificate() *schema.Resource {
 
 		CustomizeDiff: customdiff.Sequence(
 			func(_ context.Context, diff *schema.ResourceDiff, _ any) error {
-				// Attempt to calculate the domain validation options based on domains present in domain_name and subject_alternative_names
-				if diff.Get("validation_method").(string) == string(types.ValidationMethodDns) && (diff.HasChange(names.AttrDomainName) || diff.HasChange("subject_alternative_names")) {
+				// Attempt to calculate the domain validation options based on domains present in domain_name and
+				// subject_alternative_names. A validation method switch needs them too, so that for_each keys are
+				// known and records can be created in the same apply.
+				if diff.Get("validation_method").(string) == string(types.ValidationMethodDns) && (diff.HasChange(names.AttrDomainName) || diff.HasChange("subject_alternative_names") || diff.HasChange("validation_method")) {
 					domainValidationOptionsList := []any{map[string]any{
 						names.AttrDomainName: diff.Get(names.AttrDomainName).(string),
 					}}
@@ -320,6 +356,19 @@ func resourceCertificate() *schema.Resource {
 				}
 
 				return nil
+			},
+			forceNewIfValidationOptionChanged,
+			forceNewIfValidationMethodChanged,
+			func(_ context.Context, diff *schema.ResourceDiff, _ any) error {
+				if diff.Id() == "" || !diff.HasChange("validation_method") || !canSwitchValidationMethod(diff) {
+					return nil
+				}
+
+				if err := diff.SetNewComputed("update_summary"); err != nil {
+					return err
+				}
+
+				return diff.SetNewComputed("validation_emails")
 			},
 			func(_ context.Context, diff *schema.ResourceDiff, _ any) error {
 				if diff.Id() == "" {
@@ -469,7 +518,7 @@ func resourceCertificateCreate(ctx context.Context, d *schema.ResourceData, meta
 		d.SetId(aws.ToString(output.CertificateArn))
 	}
 
-	if _, err := waitCertificateDomainValidationsAvailable(ctx, conn, d.Id(), certificateDNSValidationAssignmentTimeout); err != nil {
+	if _, err := waitCertificateDomainValidationsAvailable(ctx, conn, d.Id(), false, certificateDNSValidationAssignmentTimeout); err != nil {
 		return sdkdiag.AppendErrorf(diags, "waiting for ACM Certificate (%s) to be issued: %s", d.Id(), err)
 	}
 
@@ -493,13 +542,18 @@ func resourceCertificateRead(ctx context.Context, d *schema.ResourceData, meta a
 		return sdkdiag.AppendErrorf(diags, "reading ACM Certificate (%s): %s", d.Id(), err)
 	}
 
-	return append(diags, resourceCertificateFlatten(ctx, d, certificate)...)
+	return append(diags, resourceCertificateFlatten(ctx, conn, d, certificate)...)
 }
 
-func resourceCertificateFlatten(_ context.Context, d *schema.ResourceData, certificate *types.CertificateDetail) diag.Diagnostics {
+func resourceCertificateFlatten(ctx context.Context, conn *acm.Client, d *schema.ResourceData, certificate *types.CertificateDetail) diag.Diagnostics {
 	var diags diag.Diagnostics
 
-	domainValidationOptions, validationEmails := flattenDomainValidations(certificate.DomainValidationOptions)
+	domainValidations, err := findCurrentDomainValidations(ctx, conn, certificate)
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "reading ACM Certificate (%s) domain validations: %s", d.Id(), err)
+	}
+	domainValidationOptions, _ := flattenDomainValidations(domainValidations)
+	_, validationEmails := flattenDomainValidations(certificate.DomainValidationOptions)
 
 	d.Set(names.AttrARN, certificate.CertificateArn)
 	d.Set("certificate_authority_arn", certificate.CertificateAuthorityArn)
@@ -548,6 +602,9 @@ func resourceCertificateFlatten(_ context.Context, d *schema.ResourceData, certi
 		return sdkdiag.AppendErrorf(diags, "setting subject_alternative_names: %s", err)
 	}
 	d.Set(names.AttrType, certificate.Type)
+	if err := d.Set("update_summary", flattenUpdateSummary(certificate.UpdateSummary)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting update_summary: %s", err)
+	}
 	d.Set("validation_emails", validationEmails)
 	d.Set("validation_method", certificateValidationMethod(certificate))
 
@@ -622,6 +679,26 @@ func resourceCertificateUpdate(ctx context.Context, d *schema.ResourceData, meta
 		}
 	}
 
+	// CustomizeDiff already forces replacement for every change except EMAIL to DNS.
+	if d.HasChange("validation_method") {
+		input := acm.UpdateCertificateOptionsInput{
+			CertificateArn: aws.String(d.Id()),
+			Options: &types.CertificateOptions{
+				ValidationMethod: types.ValidationMethod(d.Get("validation_method").(string)),
+			},
+		}
+
+		_, err := conn.UpdateCertificateOptions(ctx, &input)
+
+		if err != nil {
+			return sdkdiag.AppendErrorf(diags, "updating ACM Certificate validation method (%s): %s", d.Id(), err)
+		}
+
+		if _, err := waitCertificateDomainValidationsAvailable(ctx, conn, d.Id(), true, certificateDNSValidationAssignmentTimeout); err != nil {
+			return sdkdiag.AppendErrorf(diags, "waiting for ACM Certificate (%s) validation records: %s", d.Id(), err)
+		}
+	}
+
 	return append(diags, resourceCertificateRead(ctx, d, meta)...)
 }
 
@@ -650,8 +727,110 @@ func resourceCertificateDelete(ctx context.Context, d *schema.ResourceData, meta
 	return diags
 }
 
+// forceNewIfValidationMethodChanged replaces the certificate on any change to validation_method that can't
+// be made in place, including to a value that isn't known yet.
+func forceNewIfValidationMethodChanged(_ context.Context, diff *schema.ResourceDiff, _ any) error {
+	if diff.Id() == "" {
+		return nil
+	}
+
+	if diff.NewValueKnown("validation_method") {
+		// CustomizeDiff doesn't apply DiffSuppressFunc, so check for an ignored change here too.
+		o, n := diff.GetChange("validation_method")
+
+		if !diff.HasChange("validation_method") || canSwitchValidationMethod(diff) || shouldIgnoreValidationMethodChange(o.(string), n.(string), diff.Get("update_summary.0.status").(string)) {
+			return nil
+		}
+	} else {
+		// ForceNew alone loses that the value is unknown, and plans no change.
+		if err := diff.SetNewComputed("validation_method"); err != nil {
+			return err
+		}
+	}
+
+	return diff.ForceNew("validation_method")
+}
+
+// forceNewIfValidationOptionChanged replaces the certificate on any change to validation_option. The one
+// exception is removing every block when validation_method is DNS, as the blocks only have an effect on
+// email validation.
+func forceNewIfValidationOptionChanged(_ context.Context, diff *schema.ResourceDiff, _ any) error {
+	if diff.Id() == "" {
+		return nil
+	}
+
+	// An unknown set of blocks reads as empty, which mustn't be taken for removing them. NewValueKnown
+	// doesn't report it, so check the configuration.
+	if v := diff.GetRawConfig(); !v.IsNull() && !v.GetAttr("validation_option").IsKnown() {
+		return diff.ForceNew("validation_option")
+	}
+
+	if !diff.HasChange("validation_option") {
+		return nil
+	}
+
+	o, n := diff.GetChange("validation_option")
+	oldMethod, newMethod := diff.GetChange("validation_method")
+
+	if n.(*schema.Set).Len() == 0 && newMethod.(string) == string(types.ValidationMethodDns) {
+		return nil
+	}
+
+	// Restoring the blocks along with EMAIL while a switch is pending mustn't replace the certificate either.
+	if o.(*schema.Set).Len() == 0 && shouldIgnoreValidationMethodChange(oldMethod.(string), newMethod.(string), diff.Get("update_summary.0.status").(string)) {
+		return nil
+	}
+
+	for _, key := range diff.GetChangedKeysPrefix("validation_option") {
+		if !diff.HasChange(key) {
+			continue
+		}
+
+		if err := diff.ForceNew(key); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// canSwitchValidationMethod reports whether a change to validation_method can be made in place. AWS only
+// allows switching the validation method for an issued certificate, and only from EMAIL to DNS.
+func canSwitchValidationMethod(diff *schema.ResourceDiff) bool {
+	o, n := diff.GetChange("validation_method")
+
+	return diff.Get(names.AttrStatus).(string) == string(types.CertificateStatusIssued) &&
+		o.(string) == string(types.ValidationMethodEmail) &&
+		n.(string) == string(types.ValidationMethodDns)
+}
+
+// shouldIgnoreValidationMethodChange reports whether EMAIL is configured while a switch to DNS is
+// pending. ACM can't cancel a switch, so there's nothing to do until it finishes.
+func shouldIgnoreValidationMethodChange(old, new, updateStatus string) bool {
+	return old == string(types.ValidationMethodDns) &&
+		new == string(types.ValidationMethodEmail) &&
+		updateStatus == string(types.UpdateStatusPendingDomainValidation)
+}
+
+func isValidationMethodSwitchPending(certificate *types.CertificateDetail) bool {
+	v := certificate.UpdateSummary
+
+	return v != nil && v.Type == types.UpdateTypeDomainValidationMethod && v.Status == types.UpdateStatusPendingDomainValidation
+}
+
+// certificateValidationMethod returns the method being switched to while a switch is pending, so that it
+// isn't requested again, and the method still in use if the switch failed, so that it is.
 func certificateValidationMethod(certificate *types.CertificateDetail) string {
 	if certificate.Type == types.CertificateTypeAmazonIssued {
+		if v := certificate.UpdateSummary; v != nil && v.DomainValidationMethodUpdateSummary != nil {
+			switch v.Status {
+			case types.UpdateStatusPendingDomainValidation:
+				return string(v.DomainValidationMethodUpdateSummary.To)
+			case types.UpdateStatusFailed:
+				return string(v.DomainValidationMethodUpdateSummary.From)
+			}
+		}
+
 		for _, v := range certificate.DomainValidationOptions {
 			return string(v.ValidationMethod)
 		}
@@ -826,6 +1005,53 @@ func flattenDomainValidations(apiObjects []types.DomainValidation) ([]any, []str
 	return tfList, tfStrings
 }
 
+// pendingDomainValidations returns the DNS validation records of a pending validation method switch in
+// the shape that DescribeCertificate uses, which keeps describing email validation until the switch
+// succeeds. A domain keeps its requested configuration until then, even once validated.
+func pendingDomainValidations(apiObjects []types.DomainValidationSummary) []types.DomainValidation {
+	var domainValidations []types.DomainValidation
+
+	for _, apiObject := range apiObjects {
+		domainValidation := types.DomainValidation{
+			DomainName:       apiObject.DomainName,
+			ValidationMethod: types.ValidationMethodDns,
+		}
+
+		if config := apiObject.RequestedValidationConfiguration; config != nil {
+			if v, ok := config.ValidationChallenge.(*types.ValidationChallengeMemberDnsValidationChallenge); ok {
+				domainValidation.ResourceRecord = v.Value.ResourceRecord
+			}
+		}
+
+		domainValidations = append(domainValidations, domainValidation)
+	}
+
+	return domainValidations
+}
+
+func flattenUpdateSummary(apiObject *types.UpdateSummary) []any {
+	if apiObject == nil {
+		return nil
+	}
+
+	tfMap := map[string]any{
+		names.AttrStatus: apiObject.Status,
+	}
+
+	if v := apiObject.DomainValidationMethodUpdateSummary; v != nil {
+		tfMap["domain_validation_method_update_summary"] = []any{map[string]any{
+			"from": v.From,
+			"to":   v.To,
+		}}
+	}
+
+	if v := apiObject.UpdatedAt; v != nil {
+		tfMap["updated_at"] = aws.ToTime(v).Format(time.RFC3339)
+	}
+
+	return []any{tfMap}
+}
+
 func flattenRenewalSummary(apiObject *types.RenewalSummary) map[string]any {
 	if apiObject == nil {
 		return nil
@@ -914,6 +1140,36 @@ func findCertificateByARN(ctx context.Context, conn *acm.Client, arn string) (*t
 	return output, nil
 }
 
+func findCurrentDomainValidations(ctx context.Context, conn *acm.Client, certificate *types.CertificateDetail) ([]types.DomainValidation, error) {
+	if !isValidationMethodSwitchPending(certificate) {
+		return certificate.DomainValidationOptions, nil
+	}
+
+	input := acm.ListCertificateDomainValidationsInput{
+		CertificateArn: certificate.CertificateArn,
+	}
+	var output []types.DomainValidationSummary
+
+	pages := acm.NewListCertificateDomainValidationsPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+
+		if errs.IsA[*types.ResourceNotFoundException](err) {
+			return nil, &retry.NotFoundError{
+				LastError: err,
+			}
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		output = append(output, page.DomainValidationSummaryList...)
+	}
+
+	return pendingDomainValidations(output), nil
+}
+
 func findCertificateRenewalByARN(ctx context.Context, conn *acm.Client, arn string) (*types.RenewalSummary, error) {
 	certificate, err := findCertificateByARN(ctx, conn, arn)
 
@@ -928,7 +1184,9 @@ func findCertificateRenewalByARN(ctx context.Context, conn *acm.Client, arn stri
 	return certificate.RenewalSummary, nil
 }
 
-func statusCertificateDomainValidationsAvailable(conn *acm.Client, arn string) retry.StateRefreshFunc {
+// statusCertificateDomainValidationsAvailable reports whether ACM has assigned what's needed to validate
+// the certificate. switching must be true after requesting a validation method switch.
+func statusCertificateDomainValidationsAvailable(conn *acm.Client, arn string, switching bool) retry.StateRefreshFunc {
 	return func(ctx context.Context) (any, string, error) {
 		certificate, err := findCertificateByARN(ctx, conn, arn)
 
@@ -938,6 +1196,29 @@ func statusCertificateDomainValidationsAvailable(conn *acm.Client, arn string) r
 
 		if err != nil {
 			return nil, "", err
+		}
+
+		if switching {
+			// Until UpdateSummary appears, the certificate looks as it did before the request.
+			if certificate.UpdateSummary == nil {
+				return certificate, strconv.FormatBool(false), nil
+			}
+
+			if certificate.UpdateSummary.Status == types.UpdateStatusFailed {
+				return nil, "", errors.New("validation method switch failed")
+			}
+
+			domainValidations, err := findCurrentDomainValidations(ctx, conn, certificate)
+
+			if err != nil {
+				return nil, "", err
+			}
+
+			available := len(domainValidations) > 0 && !slices.ContainsFunc(domainValidations, func(v types.DomainValidation) bool {
+				return v.ResourceRecord == nil
+			})
+
+			return certificate, strconv.FormatBool(available), nil
 		}
 
 		domainValidationsAvailable := true
@@ -966,10 +1247,10 @@ func statusCertificateDomainValidationsAvailable(conn *acm.Client, arn string) r
 	}
 }
 
-func waitCertificateDomainValidationsAvailable(ctx context.Context, conn *acm.Client, arn string, timeout time.Duration) (*types.CertificateDetail, error) {
+func waitCertificateDomainValidationsAvailable(ctx context.Context, conn *acm.Client, arn string, switching bool, timeout time.Duration) (*types.CertificateDetail, error) { //nolint:unparam
 	stateConf := &retry.StateChangeConf{
 		Target:  []string{strconv.FormatBool(true)},
-		Refresh: statusCertificateDomainValidationsAvailable(conn, arn),
+		Refresh: statusCertificateDomainValidationsAvailable(conn, arn, switching),
 		Timeout: timeout,
 	}
 

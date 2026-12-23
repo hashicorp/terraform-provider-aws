@@ -57,6 +57,48 @@ resource "aws_acm_certificate" "cert" {
 }
 ```
 
+### Switch From Email to DNS Validation
+
+AWS is [discontinuing email validation](https://aws.amazon.com/blogs/security/aws-certificate-manager-will-discontinue-email-validation-to-prove-domain-validation-for-certificates/). To switch an issued certificate from email to DNS validation without replacing it, change `validation_method` from `EMAIL` to `DNS` and add the validation records, as in this example. The `aws_acm_certificate_validation` resource waits for the switch to finish.
+
+```terraform
+resource "aws_acm_certificate" "example" {
+  domain_name       = "example.com"
+  validation_method = "DNS" # Previously "EMAIL"
+}
+
+data "aws_route53_zone" "example" {
+  name         = "example.com"
+  private_zone = false
+}
+
+resource "aws_route53_record" "example" {
+  for_each = {
+    for dvo in aws_acm_certificate.example.domain_validation_options : dvo.domain_name => {
+      name   = dvo.resource_record_name
+      record = dvo.resource_record_value
+      type   = dvo.resource_record_type
+    }
+  }
+
+  allow_overwrite = true
+  name            = each.value.name
+  records         = [each.value.record]
+  ttl             = 60
+  type            = each.value.type
+  zone_id         = data.aws_route53_zone.example.zone_id
+}
+
+resource "aws_acm_certificate_validation" "example" {
+  certificate_arn         = aws_acm_certificate.example.arn
+  validation_record_fqdns = [for record in aws_route53_record.example : record.fqdn]
+}
+```
+
+`validation_option` blocks only have an effect on email validation, so all of them can be removed when switching.
+
+A switch can't be canceled or reversed once requested. Changing `validation_method` back to `EMAIL` is not supported, and replaces the certificate once the switch finishes.
+
 ### Existing Certificate Body Import
 
 ```terraform
@@ -151,10 +193,10 @@ This resource supports the following arguments:
 * Creating an Amazon issued certificate
     * `domain_name` - (Required) Domain name for which the certificate should be issued
     * `subject_alternative_names` - (Optional) Set of domains that should be SANs in the issued certificate. To remove all elements of a previously configured list, set this value equal to an empty list (`[]`) or use the [`terraform taint` command](https://www.terraform.io/docs/commands/taint.html) to trigger recreation.
-    * `validation_method` - (Optional) Which method to use for validation. `DNS` or `EMAIL` are valid. This parameter must not be set for certificates that were imported into ACM and then into Terraform.
+    * `validation_method` - (Optional) Which method to use for validation. `DNS` or `EMAIL` are valid. This parameter must not be set for certificates that were imported into ACM and then into Terraform. Changing from `EMAIL` to `DNS` on an issued certificate [switches the validation method](#switch-from-email-to-dns-validation) in place. Any other change replaces the certificate.
     * `key_algorithm` - (Optional) Specifies the algorithm of the public and private key pair that your Amazon issued certificate uses to encrypt data. See [ACM Certificate characteristics](https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate.html#algorithms) for more details.
     * `options` - (Optional) Configuration block used to set certificate options. Detailed below.
-    * `validation_option` - (Optional) Configuration block used to specify information about the initial validation of each domain name. Detailed below.
+    * `validation_option` - (Optional) Configuration block used to specify information about the initial validation of each domain name. Detailed below. Removing every block from a `DNS`-validated certificate updates it in place. Any other change replaces the certificate.
 * Importing an existing certificate
     * `private_key` - (Optional) Certificate's PEM-formatted private key. Conflicts with `private_key_wo`.
     * `private_key_wo` - (Optional, Write-Only) Certificate's PEM-formatted private key. Conflicts with `private_key`. If set, requires `private_key_wo_version` to be set.
@@ -195,7 +237,7 @@ This resource exports the following attributes in addition to the arguments abov
 * `domain_name` - Domain name for which the certificate is issued
 * `domain_validation_options` - Set of domain validation objects which can be used to complete certificate validation.
   Can have more than one element, e.g., if SANs are defined.
-  Only set if `DNS`-validation was used.
+  Only set if `DNS`-validation was used, or while switching to it.
 * `not_after` - Expiration date and time of the certificate.
 * `not_before` - Start of the validity period of the certificate.
 * `pending_renewal` - `true` if a Private certificate eligible for managed renewal is within the `early_renewal_duration` period.
@@ -204,6 +246,7 @@ This resource exports the following attributes in addition to the arguments abov
 * `status` - Status of the certificate.
 * `type` - Source of the certificate.
 * `tags_all` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
+* `update_summary` - Information about the most recent switch of the validation method.
 * `validation_emails` - List of addresses that received a validation email. Only set if `EMAIL` validation was used.
 
 Domain validation objects export the following attributes:
@@ -217,6 +260,14 @@ Renewal summary objects export the following attributes:
 
 * `renewal_status` - The status of ACM's managed renewal of the certificate
 * `renewal_status_reason` - The reason that a renewal request was unsuccessful or is pending
+
+Update summary objects export the following attributes:
+
+* `domain_validation_method_update_summary` - Validation methods before and after the update.
+    * `from` - Validation method before the update.
+    * `to` - Validation method requested by the update.
+* `status` - Status of the update. One of `PENDING_DOMAIN_VALIDATION`, `SUCCESS`, or `FAILED`.
+* `updated_at` - Time at which the status last changed.
 
 ## Import
 
