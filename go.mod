@@ -140,7 +140,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/gamelift v1.71.3
 	github.com/aws/aws-sdk-go-v2/service/glacier v1.43.3
 	github.com/aws/aws-sdk-go-v2/service/globalaccelerator v1.47.3
-	github.com/aws/aws-sdk-go-v2/service/glue v1.181.1
+	github.com/aws/aws-sdk-go-v2/service/glue v1.181.2
 	github.com/aws/aws-sdk-go-v2/service/grafana v1.47.2
 	github.com/aws/aws-sdk-go-v2/service/greengrass v1.43.2
 	github.com/aws/aws-sdk-go-v2/service/groundstation v1.54.2
