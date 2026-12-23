@@ -9,6 +9,8 @@ import (
 	"github.com/YakDriver/smarterr"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/networksecuritymanager"
+	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
@@ -32,6 +34,11 @@ func RegisterSweepers() {
 }
 
 func sweepDeployments(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	if region := client.Region(ctx); region == endpoints.UsGovWest1RegionID || region == endpoints.UsGovEast1RegionID {
+		tflog.Info(ctx, "Unsupported Region")
+		return nil, nil
+	}
+
 	var input networksecuritymanager.ListDeploymentsInput
 	conn := client.NetworkSecurityManagerClient(ctx)
 	var sweepResources []sweep.Sweepable
@@ -54,6 +61,11 @@ func sweepDeployments(ctx context.Context, client *conns.AWSClient) ([]sweep.Swe
 }
 
 func sweepTemplates(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	if region := client.Region(ctx); region == endpoints.UsGovWest1RegionID || region == endpoints.UsGovEast1RegionID {
+		tflog.Info(ctx, "Unsupported Region")
+		return nil, nil
+	}
+
 	var input networksecuritymanager.ListTemplatesInput
 	conn := client.NetworkSecurityManagerClient(ctx)
 	var sweepResources []sweep.Sweepable
@@ -76,6 +88,11 @@ func sweepTemplates(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweep
 }
 
 func sweepPolicies(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	if region := client.Region(ctx); region == endpoints.UsGovWest1RegionID || region == endpoints.UsGovEast1RegionID {
+		tflog.Info(ctx, "Unsupported Region")
+		return nil, nil
+	}
+
 	var input networksecuritymanager.ListPoliciesInput
 	conn := client.NetworkSecurityManagerClient(ctx)
 	var sweepResources []sweep.Sweepable
@@ -98,6 +115,11 @@ func sweepPolicies(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepa
 }
 
 func sweepRules(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	if region := client.Region(ctx); region == endpoints.UsGovWest1RegionID || region == endpoints.UsGovEast1RegionID {
+		tflog.Info(ctx, "Unsupported Region")
+		return nil, nil
+	}
+
 	var input networksecuritymanager.ListRulesInput
 	conn := client.NetworkSecurityManagerClient(ctx)
 	var sweepResources []sweep.Sweepable
@@ -120,6 +142,11 @@ func sweepRules(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable
 }
 
 func sweepScopes(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	if region := client.Region(ctx); region == endpoints.UsGovWest1RegionID || region == endpoints.UsGovEast1RegionID {
+		tflog.Info(ctx, "Unsupported Region")
+		return nil, nil
+	}
+
 	var input networksecuritymanager.ListScopesInput
 	conn := client.NetworkSecurityManagerClient(ctx)
 	var sweepResources []sweep.Sweepable
@@ -142,6 +169,11 @@ func sweepScopes(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepabl
 }
 
 func sweepAdminAccounts(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	if region := client.Region(ctx); region == endpoints.UsGovWest1RegionID || region == endpoints.UsGovEast1RegionID {
+		tflog.Info(ctx, "Unsupported Region")
+		return nil, nil
+	}
+
 	var input networksecuritymanager.ListAdminAccountsInput
 	conn := client.NetworkSecurityManagerClient(ctx)
 	var sweepResources []sweep.Sweepable

@@ -4,76 +4,39 @@
 package events
 
 import (
-	"fmt"
-	"log"
+	"context"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/eventbridge"
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
+	"github.com/hashicorp/terraform-provider-aws/internal/conns"
+	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 func RegisterSweepers() {
-	resource.AddTestSweepers("aws_cloudwatch_event_api_destination", &resource.Sweeper{
-		Name: "aws_cloudwatch_event_api_destination",
-		F:    sweepAPIDestination,
-		Dependencies: []string{
-			"aws_cloudwatch_event_connection",
-		},
-	})
-
-	resource.AddTestSweepers("aws_cloudwatch_event_archive", &resource.Sweeper{
-		Name: "aws_cloudwatch_event_archive",
-		F:    sweepArchives,
-		Dependencies: []string{
-			"aws_cloudwatch_event_bus",
-		},
-	})
-
-	resource.AddTestSweepers("aws_cloudwatch_event_bus", &resource.Sweeper{
-		Name: "aws_cloudwatch_event_bus",
-		F:    sweepBuses,
-		Dependencies: []string{
-			"aws_cloudwatch_event_rule",
-			"aws_cloudwatch_event_target",
-			"aws_schemas_discoverer",
-		},
-	})
-
-	resource.AddTestSweepers("aws_cloudwatch_event_connection", &resource.Sweeper{
-		Name: "aws_cloudwatch_event_connection",
-		F:    sweepConnection,
-	})
-
-	resource.AddTestSweepers("aws_cloudwatch_event_rule", &resource.Sweeper{
-		Name: "aws_cloudwatch_event_rule",
-		F:    sweepRules,
-		Dependencies: []string{
-			"aws_cloudwatch_event_target",
-		},
-	})
-
-	resource.AddTestSweepers("aws_cloudwatch_event_target", &resource.Sweeper{
-		Name: "aws_cloudwatch_event_target",
-		F:    sweepTargets,
-	})
+	awsv2.Register("aws_cloudwatch_event_api_destination", sweepAPIDestination, "aws_cloudwatch_event_connection")
+	awsv2.Register("aws_cloudwatch_event_archive", sweepArchives, "aws_cloudwatch_event_bus")
+	awsv2.Register("aws_cloudwatch_event_bus", sweepBuses,
+		"aws_cloudwatch_event_rule",
+		"aws_cloudwatch_event_target",
+		"aws_schemas_discoverer",
+	)
+	awsv2.Register("aws_cloudwatch_event_connection", sweepConnection)
+	awsv2.Register("aws_cloudwatch_event_rule", sweepRules, "aws_cloudwatch_event_target")
+	awsv2.Register("aws_cloudwatch_event_target", sweepTargets)
 }
 
-func sweepAPIDestination(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("Error getting client: %w", err)
-	}
+func sweepAPIDestination(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.EventsClient(ctx)
-	input := &eventbridge.ListApiDestinationsInput{
+	input := eventbridge.ListApiDestinationsInput{
 		Limit: aws.Int32(100),
 	}
-	sweepResources := make([]sweep.Sweepable, 0)
+	var sweepResources []sweep.Sweepable
 
-	err = listAPIDestinationsPages(ctx, conn, input, func(page *eventbridge.ListApiDestinationsOutput, lastPage bool) bool {
+	err := listAPIDestinationsPages(ctx, conn, &input, func(page *eventbridge.ListApiDestinationsOutput, lastPage bool) bool {
 		if page == nil {
 			return !lastPage
 		}
@@ -89,35 +52,19 @@ func sweepAPIDestination(region string) error {
 		return !lastPage
 	})
 
-	if awsv2.SkipSweepError(err) {
-		log.Printf("[WARN] Skipping EventBridge API Destination sweep for %s: %s", region, err)
-		return nil
-	}
-
 	if err != nil {
-		return fmt.Errorf("error listing EventBridge API Destinations (%s): %w", region, err)
+		return nil, err
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		return fmt.Errorf("error sweeping EventBridge API Destinations (%s): %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }
 
-func sweepArchives(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("Error getting client: %w", err)
-	}
+func sweepArchives(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.EventsClient(ctx)
-	input := &eventbridge.ListArchivesInput{}
-	sweepResources := make([]sweep.Sweepable, 0)
+	var input eventbridge.ListArchivesInput
+	var sweepResources []sweep.Sweepable
 
-	err = listArchivesPages(ctx, conn, input, func(page *eventbridge.ListArchivesOutput, lastPage bool) bool {
+	err := listArchivesPages(ctx, conn, &input, func(page *eventbridge.ListArchivesOutput, lastPage bool) bool {
 		if page == nil {
 			return !lastPage
 		}
@@ -133,35 +80,19 @@ func sweepArchives(region string) error {
 		return !lastPage
 	})
 
-	if awsv2.SkipSweepError(err) {
-		log.Printf("[WARN] Skipping EventBridge Archive sweep for %s: %s", region, err)
-		return nil
-	}
-
 	if err != nil {
-		return fmt.Errorf("error listing EventBridge Archives (%s): %w", region, err)
+		return nil, err
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		return fmt.Errorf("error sweeping EventBridge Archives (%s): %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }
 
-func sweepBuses(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("Error getting client: %w", err)
-	}
+func sweepBuses(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.EventsClient(ctx)
-	input := &eventbridge.ListEventBusesInput{}
-	sweepResources := make([]sweep.Sweepable, 0)
+	var input eventbridge.ListEventBusesInput
+	var sweepResources []sweep.Sweepable
 
-	err = listEventBusesPages(ctx, conn, input, func(page *eventbridge.ListEventBusesOutput, lastPage bool) bool {
+	err := listEventBusesPages(ctx, conn, &input, func(page *eventbridge.ListEventBusesOutput, lastPage bool) bool {
 		if page == nil {
 			return !lastPage
 		}
@@ -170,7 +101,9 @@ func sweepBuses(region string) error {
 			name := aws.ToString(eventBus.Name)
 
 			if name == defaultEventBusName {
-				log.Printf("[INFO] Skipping EventBridge Event Bus %s", name)
+				tflog.Info(ctx, "Skipping resource", map[string]any{
+					names.AttrName: name,
+				})
 				continue
 			}
 
@@ -184,37 +117,21 @@ func sweepBuses(region string) error {
 		return !lastPage
 	})
 
-	if awsv2.SkipSweepError(err) {
-		log.Printf("[WARN] Skipping EventBridge Event Bus sweep for %s: %s", region, err)
-		return nil
-	}
-
 	if err != nil {
-		return fmt.Errorf("error listing EventBridge Event Buses (%s): %w", region, err)
+		return nil, err
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		return fmt.Errorf("error sweeping EventBridge Event Buses (%s): %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }
 
-func sweepConnection(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("Error getting client: %w", err)
-	}
+func sweepConnection(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.EventsClient(ctx)
-	input := &eventbridge.ListConnectionsInput{
+	input := eventbridge.ListConnectionsInput{
 		Limit: aws.Int32(100),
 	}
-	sweepResources := make([]sweep.Sweepable, 0)
+	var sweepResources []sweep.Sweepable
 
-	err = listConnectionsPages(ctx, conn, input, func(page *eventbridge.ListConnectionsOutput, lastPage bool) bool {
+	err := listConnectionsPages(ctx, conn, &input, func(page *eventbridge.ListConnectionsOutput, lastPage bool) bool {
 		if page == nil {
 			return !lastPage
 		}
@@ -230,52 +147,44 @@ func sweepConnection(region string) error {
 		return !lastPage
 	})
 
-	if awsv2.SkipSweepError(err) {
-		log.Printf("[WARN] Skipping EventBridge Connection sweep for %s: %s", region, err)
-		return nil
-	}
-
 	if err != nil {
-		return fmt.Errorf("error listing EventBridge Connections (%s): %w", region, err)
+		return nil, err
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		return fmt.Errorf("error sweeping EventBridge Connections (%s): %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }
 
-func sweepRules(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("getting client: %w", err)
-	}
+func sweepRules(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.EventsClient(ctx)
-	input := &eventbridge.ListEventBusesInput{}
-	sweepResources := make([]sweep.Sweepable, 0)
+	var input eventbridge.ListEventBusesInput
+	var sweepResources []sweep.Sweepable
 
-	err = listEventBusesPages(ctx, conn, input, func(page *eventbridge.ListEventBusesOutput, lastPage bool) bool {
+	err := listEventBusesPages(ctx, conn, &input, func(page *eventbridge.ListEventBusesOutput, lastPage bool) bool {
 		if page == nil {
 			return !lastPage
 		}
 
 		for _, v := range page.EventBuses {
 			eventBusName := aws.ToString(v.Name)
-			input := &eventbridge.ListRulesInput{
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey("event_bus_name"), eventBusName)
+			input := eventbridge.ListRulesInput{
 				EventBusName: aws.String(eventBusName),
 			}
 
-			err := listRulesPages(ctx, conn, input, func(page *eventbridge.ListRulesOutput, lastPage bool) bool {
+			err := listRulesPages(ctx, conn, &input, func(page *eventbridge.ListRulesOutput, lastPage bool) bool {
 				if page == nil {
 					return !lastPage
 				}
 
 				for _, v := range page.Rules {
 					ruleName := aws.ToString(v.Name)
+					ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), ruleName)
+					if managedBy := aws.ToString(v.ManagedBy); managedBy != "" {
+						tflog.Info(ctx, "Skipping resource", map[string]any{
+							"managed_by": managedBy,
+						})
+						continue
+					}
 
 					r := resourceRule()
 					d := r.Data(nil)
@@ -296,58 +205,50 @@ func sweepRules(region string) error {
 		return !lastPage
 	})
 
-	if awsv2.SkipSweepError(err) {
-		log.Printf("[WARN] Skipping EventBridge Rule sweep for %s: %s", region, err)
-		return nil
-	}
-
 	if err != nil {
-		return fmt.Errorf("error listing EventBridge Rules (%s): %w", region, err)
+		return nil, err
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		return fmt.Errorf("error sweeping EventBridge Rules (%s): %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }
 
-func sweepTargets(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("getting client: %w", err)
-	}
+func sweepTargets(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.EventsClient(ctx)
-	input := &eventbridge.ListEventBusesInput{}
-	sweepResources := make([]sweep.Sweepable, 0)
+	var input eventbridge.ListEventBusesInput
+	var sweepResources []sweep.Sweepable
 
-	err = listEventBusesPages(ctx, conn, input, func(page *eventbridge.ListEventBusesOutput, lastPage bool) bool {
+	err := listEventBusesPages(ctx, conn, &input, func(page *eventbridge.ListEventBusesOutput, lastPage bool) bool {
 		if page == nil {
 			return !lastPage
 		}
 
 		for _, v := range page.EventBuses {
 			eventBusName := aws.ToString(v.Name)
-			input := &eventbridge.ListRulesInput{
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey("event_bus_name"), eventBusName)
+			input := eventbridge.ListRulesInput{
 				EventBusName: aws.String(eventBusName),
 			}
 
-			err := listRulesPages(ctx, conn, input, func(page *eventbridge.ListRulesOutput, lastPage bool) bool {
+			err := listRulesPages(ctx, conn, &input, func(page *eventbridge.ListRulesOutput, lastPage bool) bool {
 				if page == nil {
 					return !lastPage
 				}
 
 				for _, v := range page.Rules {
 					ruleName := aws.ToString(v.Name)
-					input := &eventbridge.ListTargetsByRuleInput{
+					ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), ruleName)
+					if managedBy := aws.ToString(v.ManagedBy); managedBy != "" {
+						tflog.Info(ctx, "Skipping resource", map[string]any{
+							"managed_by": managedBy,
+						})
+						continue
+					}
+					input := eventbridge.ListTargetsByRuleInput{
 						EventBusName: aws.String(eventBusName),
 						Rule:         aws.String(ruleName),
 					}
 
-					err := listTargetsByRulePages(ctx, conn, input, func(page *eventbridge.ListTargetsByRuleOutput, lastPage bool) bool {
+					err := listTargetsByRulePages(ctx, conn, &input, func(page *eventbridge.ListTargetsByRuleOutput, lastPage bool) bool {
 						if page == nil {
 							return !lastPage
 						}
@@ -385,20 +286,9 @@ func sweepTargets(region string) error {
 		return !lastPage
 	})
 
-	if awsv2.SkipSweepError(err) {
-		log.Printf("[WARN] Skipping EventBridge Target sweep for %s: %s", region, err)
-		return nil
-	}
-
 	if err != nil {
-		return fmt.Errorf("error listing EventBridge Targets (%s): %w", region, err)
+		return nil, err
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		return fmt.Errorf("error sweeping EventBridge Targets (%s): %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }

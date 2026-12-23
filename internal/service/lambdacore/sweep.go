@@ -17,7 +17,7 @@ import (
 )
 
 func RegisterSweepers() {
-	awsv2.Register("aws_lambdacore_network_connector", sweepNetworkConnectors, "aws_lambdamicrovms_microvm")
+	awsv2.Register("aws_lambdacore_network_connector", sweepNetworkConnectors, "aws_lambdamicrovms_microvm", "aws_lambdaweb_function_revision")
 }
 
 func sweepNetworkConnectors(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {

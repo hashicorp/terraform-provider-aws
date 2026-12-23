@@ -20,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
+	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/sdk"
@@ -718,10 +719,9 @@ func roleNameFilter(name string) bool {
 func sweepVirtualMFADevice(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.IAMClient(ctx)
 	var sweepResources []sweep.Sweepable
+	var input iam.ListVirtualMFADevicesInput
 
-	input := &iam.ListVirtualMFADevicesInput{}
-
-	pages := iam.NewListVirtualMFADevicesPaginator(conn, input)
+	pages := iam.NewListVirtualMFADevicesPaginator(conn, &input)
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 		if err != nil {
@@ -730,9 +730,9 @@ func sweepVirtualMFADevice(ctx context.Context, client *conns.AWSClient) ([]swee
 
 		for _, device := range page.VirtualMFADevices {
 			serialNum := aws.ToString(device.SerialNumber)
-
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey("serial_number"), serialNum)
 			if name := serialNum[strings.LastIndex(serialNum, "/")+1:]; !strings.HasPrefix(name, sweep.ResourcePrefix) {
-				log.Printf("[INFO] Skipping IAM Virtual MFA Device: %s", serialNum)
+				tflog.Info(ctx, "Skipping resource")
 				continue
 			}
 
