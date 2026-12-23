@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
-	tfchime "github.com/hashicorp/terraform-provider-aws/internal/service/chime"
+	tfchimesdkvoice "github.com/hashicorp/terraform-provider-aws/internal/service/chimesdkvoice"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -122,7 +122,7 @@ func testAccCheckVoiceConnectorLoggingExists(ctx context.Context, t *testing.T, 
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		_, err := tfchime.FindVoiceConnectorLoggingConfigurationByID(ctx, conn, rs.Primary.ID)
+		_, err := tfchimesdkvoice.FindVoiceConnectorLoggingConfigurationByID(ctx, conn, rs.Primary.ID)
 
 		return err
 	}

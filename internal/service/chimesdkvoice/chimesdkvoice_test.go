@@ -9,10 +9,15 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 )
 
-func TestAccChime_serial(t *testing.T) {
+func TestAccChimeSDKVoice_serial(t *testing.T) {
 	t.Parallel()
 
 	testCases := map[string]map[string]func(t *testing.T){
+		"GlobalSettings": {
+			acctest.CtBasic:      testAccGlobalSettings_basic,
+			acctest.CtDisappears: testAccGlobalSettings_disappears,
+			"update":             testAccGlobalSettings_update,
+		},
 		"VoiceConnector": {
 			acctest.CtBasic:      testAccVoiceConnector_basic,
 			acctest.CtDisappears: testAccVoiceConnector_disappears,
@@ -48,6 +53,12 @@ func TestAccChime_serial(t *testing.T) {
 			acctest.CtBasic:      testAccVoiceConnectorTerminationCredentials_basic,
 			acctest.CtDisappears: testAccVoiceConnectorTerminationCredentials_disappears,
 			"update":             testAccVoiceConnectorTerminationCredentials_update,
+		},
+		"VoiceProfileDomain": {
+			acctest.CtBasic:      testAccVoiceProfileDomain_basic,
+			acctest.CtDisappears: testAccVoiceProfileDomain_disappears,
+			"update":             testAccVoiceProfileDomain_update,
+			"tags":               testAccVoiceProfileDomain_tags,
 		},
 	}
 

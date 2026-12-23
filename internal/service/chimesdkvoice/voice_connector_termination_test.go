@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfchime "github.com/hashicorp/terraform-provider-aws/internal/service/chime"
+	tfchimesdkvoice "github.com/hashicorp/terraform-provider-aws/internal/service/chimesdkvoice"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -68,7 +68,7 @@ func testAccVoiceConnectorTermination_disappears(t *testing.T) {
 				Config: testAccVoiceConnectorTerminationConfig_basic(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckVoiceConnectorTerminationExists(ctx, t, resourceName),
-					acctest.CheckSDKResourceDisappears(ctx, t, tfchime.ResourceVoiceConnectorTermination(), resourceName),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceVoiceConnectorTermination(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -165,7 +165,7 @@ func testAccCheckVoiceConnectorTerminationExists(ctx context.Context, t *testing
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		_, err := tfchime.FindVoiceConnectorTerminationByID(ctx, conn, rs.Primary.ID)
+		_, err := tfchimesdkvoice.FindVoiceConnectorTerminationByID(ctx, conn, rs.Primary.ID)
 
 		return err
 	}
@@ -180,7 +180,7 @@ func testAccCheckVoiceConnectorTerminationDestroy(ctx context.Context, t *testin
 
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-			_, err := tfchime.FindVoiceConnectorTerminationByID(ctx, conn, rs.Primary.ID)
+			_, err := tfchimesdkvoice.FindVoiceConnectorTerminationByID(ctx, conn, rs.Primary.ID)
 
 			if retry.NotFound(err) {
 				continue
@@ -190,7 +190,7 @@ func testAccCheckVoiceConnectorTerminationDestroy(ctx context.Context, t *testin
 				return err
 			}
 
-			return fmt.Errorf("Chime Voice Connector Termination still exists: %s", rs.Primary.ID)
+			return fmt.Errorf("ChimeSDKVoice Voice Connector Termination still exists: %s", rs.Primary.ID)
 		}
 
 		return nil

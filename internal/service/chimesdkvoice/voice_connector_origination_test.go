@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfchime "github.com/hashicorp/terraform-provider-aws/internal/service/chime"
+	tfchimesdkvoice "github.com/hashicorp/terraform-provider-aws/internal/service/chimesdkvoice"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -69,7 +69,7 @@ func testAccVoiceConnectorOrigination_disappears(t *testing.T) {
 				Config: testAccVoiceConnectorOriginationConfig_basic(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckVoiceConnectorOriginationExists(ctx, t, resourceName),
-					acctest.CheckSDKResourceDisappears(ctx, t, tfchime.ResourceVoiceConnectorOrigination(), resourceName),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceVoiceConnectorOrigination(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -140,7 +140,7 @@ func testAccCheckVoiceConnectorOriginationExists(ctx context.Context, t *testing
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		_, err := tfchime.FindVoiceConnectorOriginationByID(ctx, conn, rs.Primary.ID)
+		_, err := tfchimesdkvoice.FindVoiceConnectorOriginationByID(ctx, conn, rs.Primary.ID)
 
 		return err
 	}
@@ -154,7 +154,7 @@ func testAccCheckVoiceConnectorOriginationDestroy(ctx context.Context, t *testin
 			}
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-			_, err := tfchime.FindVoiceConnectorOriginationByID(ctx, conn, rs.Primary.ID)
+			_, err := tfchimesdkvoice.FindVoiceConnectorOriginationByID(ctx, conn, rs.Primary.ID)
 
 			if retry.NotFound(err) {
 				continue
@@ -164,7 +164,7 @@ func testAccCheckVoiceConnectorOriginationDestroy(ctx context.Context, t *testin
 				return err
 			}
 
-			return fmt.Errorf("Chime Voice Connector Origination still exists: %s", rs.Primary.ID)
+			return fmt.Errorf("ChimeSDKVoice Voice Connector Origination still exists: %s", rs.Primary.ID)
 		}
 
 		return nil

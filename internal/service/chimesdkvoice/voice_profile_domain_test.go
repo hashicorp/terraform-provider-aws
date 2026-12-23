@@ -9,7 +9,6 @@ import (
 	"testing"
 
 	"github.com/YakDriver/regexache"
-	"github.com/aws/aws-sdk-go-v2/service/chimesdkvoice"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/chimesdkvoice/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -19,21 +18,6 @@ import (
 	tfchimesdkvoice "github.com/hashicorp/terraform-provider-aws/internal/service/chimesdkvoice"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
-
-func TestAccChimeSDKVoiceVoiceProfileDomain_serial(t *testing.T) {
-	t.Parallel()
-
-	testCases := map[string]map[string]func(t *testing.T){
-		"VoiceProfileDomain": {
-			acctest.CtBasic:      testAccVoiceProfileDomain_basic,
-			acctest.CtDisappears: testAccVoiceProfileDomain_disappears,
-			"update":             testAccVoiceProfileDomain_update,
-			"tags":               testAccVoiceProfileDomain_tags,
-		},
-	}
-
-	acctest.RunSerialTests2Levels(t, testCases, 0)
-}
 
 func testAccVoiceProfileDomain_basic(t *testing.T) {
 	ctx := acctest.Context(t)
@@ -251,21 +235,6 @@ func testAccCheckVoiceProfileDomainExists(ctx context.Context, t *testing.T, n s
 		*v = *resp
 
 		return nil
-	}
-}
-
-func testAccPreCheck(ctx context.Context, t *testing.T) {
-	conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
-
-	input := &chimesdkvoice.ListVoiceProfileDomainsInput{}
-	_, err := conn.ListVoiceProfileDomains(ctx, input)
-
-	if acctest.PreCheckSkipError(err) {
-		t.Skipf("skipping acceptance testing: %s", err)
-	}
-
-	if err != nil {
-		t.Fatalf("unexpected PreCheck error: %s", err)
 	}
 }
 

@@ -114,7 +114,7 @@ func resourceVoiceConnectorStreamingCreate(ctx context.Context, d *schema.Resour
 	_, err := conn.PutVoiceConnectorStreamingConfiguration(ctx, &input)
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "creating Chime Voice Connector Streaming Configuration (%s): %s", vcId, err)
+		return sdkdiag.AppendErrorf(diags, "creating ChimeSDKVoice Voice Connector Streaming Configuration (%s): %s", vcId, err)
 	}
 
 	d.SetId(vcId)
@@ -129,13 +129,13 @@ func resourceVoiceConnectorStreamingRead(ctx context.Context, d *schema.Resource
 	resp, err := findVoiceConnectorResourceWithRetry(ctx, d, conn, findVoiceConnectorStreamingConfigurationByID)
 
 	if !d.IsNewResource() && retry.NotFound(err) {
-		log.Printf("[WARN] Chime Voice Connector Streaming Configuration (%s) not found, removing from state", d.Id())
+		log.Printf("[WARN] ChimeSDKVoice Voice Connector Streaming Configuration (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "reading Chime Voice Connector Streaming Configuration (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading ChimeSDKVoice Voice Connector Streaming Configuration (%s): %s", d.Id(), err)
 	}
 
 	d.Set("data_retention", resp.DataRetentionInHours)
@@ -178,7 +178,7 @@ func resourceVoiceConnectorStreamingUpdate(ctx context.Context, d *schema.Resour
 		_, err := conn.PutVoiceConnectorStreamingConfiguration(ctx, &input)
 
 		if err != nil {
-			return sdkdiag.AppendErrorf(diags, "updating Chime Voice Connector Streaming Configuration (%s): %s", d.Id(), err)
+			return sdkdiag.AppendErrorf(diags, "updating ChimeSDKVoice Voice Connector Streaming Configuration (%s): %s", d.Id(), err)
 		}
 	}
 
@@ -189,7 +189,7 @@ func resourceVoiceConnectorStreamingDelete(ctx context.Context, d *schema.Resour
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	log.Printf("[INFO] Deleting Chime Voice Connector Streaming Configuration: %s", d.Id())
+	log.Printf("[INFO] Deleting ChimeSDKVoice Voice Connector Streaming Configuration: %s", d.Id())
 	input := chimesdkvoice.DeleteVoiceConnectorStreamingConfigurationInput{
 		VoiceConnectorId: aws.String(d.Id()),
 	}
@@ -200,7 +200,7 @@ func resourceVoiceConnectorStreamingDelete(ctx context.Context, d *schema.Resour
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector Streaming Configuration (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "deleting ChimeSDKVoice Voice Connector Streaming Configuration (%s): %s", d.Id(), err)
 	}
 
 	_, err = tfresource.RetryUntilNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (any, error) {
@@ -208,7 +208,7 @@ func resourceVoiceConnectorStreamingDelete(ctx context.Context, d *schema.Resour
 	})
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "waiting for Chime Voice Connector Streaming Configuration (%s) delete: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "waiting for ChimeSDKVoice Voice Connector Streaming Configuration (%s) delete: %s", d.Id(), err)
 	}
 
 	return diags

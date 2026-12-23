@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfchime "github.com/hashicorp/terraform-provider-aws/internal/service/chime"
+	tfchimesdkvoice "github.com/hashicorp/terraform-provider-aws/internal/service/chimesdkvoice"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -70,7 +70,7 @@ func testAccVoiceConnectorGroup_disappears(t *testing.T) {
 				Config: testAccVoiceConnectorGroupConfig_basic(vcgName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckVoiceConnectorGroupExists(ctx, t, resourceName, &voiceConnectorGroup),
-					acctest.CheckSDKResourceDisappears(ctx, t, tfchime.ResourceVoiceConnectorGroup(), resourceName),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceVoiceConnectorGroup(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -170,7 +170,7 @@ func testAccCheckVoiceConnectorGroupExists(ctx context.Context, t *testing.T, n 
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		resp, err := tfchime.FindVoiceConnectorGroupByID(ctx, conn, rs.Primary.ID)
+		resp, err := tfchimesdkvoice.FindVoiceConnectorGroupByID(ctx, conn, rs.Primary.ID)
 
 		if err != nil {
 			return err
@@ -191,7 +191,7 @@ func testAccCheckVoiceConnectorGroupDestroy(ctx context.Context, t *testing.T) r
 
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-			_, err := tfchime.FindVoiceConnectorGroupByID(ctx, conn, rs.Primary.ID)
+			_, err := tfchimesdkvoice.FindVoiceConnectorGroupByID(ctx, conn, rs.Primary.ID)
 
 			if retry.NotFound(err) {
 				continue
@@ -201,7 +201,7 @@ func testAccCheckVoiceConnectorGroupDestroy(ctx context.Context, t *testing.T) r
 				return err
 			}
 
-			return fmt.Errorf("Chime Voice Connector Group still exists: %s", rs.Primary.ID)
+			return fmt.Errorf("ChimeSDKVoice Voice Connector Group still exists: %s", rs.Primary.ID)
 		}
 
 		return nil

@@ -70,7 +70,7 @@ func resourceVoiceConnectorLoggingCreate(ctx context.Context, d *schema.Resource
 	_, err := conn.PutVoiceConnectorLoggingConfiguration(ctx, &input)
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "creating Chime Voice Connector Logging Configuration (%s): %s", vcId, err)
+		return sdkdiag.AppendErrorf(diags, "creating ChimeSDKVoice Voice Connector Logging Configuration (%s): %s", vcId, err)
 	}
 
 	d.SetId(vcId)
@@ -85,13 +85,13 @@ func resourceVoiceConnectorLoggingRead(ctx context.Context, d *schema.ResourceDa
 	resp, err := findVoiceConnectorResourceWithRetry(ctx, d, conn, findVoiceConnectorLoggingConfigurationByID)
 
 	if !d.IsNewResource() && retry.NotFound(err) {
-		log.Printf("[WARN] Chime Voice Connector Logging Configuration (%s) not found, removing from state", d.Id())
+		log.Printf("[WARN] ChimeSDKVoice Voice Connector Logging Configuration (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "reading Chime Voice Connector Logging Configuration (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading ChimeSDKVoice Voice Connector Logging Configuration (%s): %s", d.Id(), err)
 	}
 
 	d.Set("enable_media_metric_logs", resp.EnableMediaMetricLogs)
@@ -116,7 +116,7 @@ func resourceVoiceConnectorLoggingUpdate(ctx context.Context, d *schema.Resource
 		_, err := conn.PutVoiceConnectorLoggingConfiguration(ctx, &input)
 
 		if err != nil {
-			return sdkdiag.AppendErrorf(diags, "updating Chime Voice Connector Logging Configuration (%s): %s", d.Id(), err)
+			return sdkdiag.AppendErrorf(diags, "updating ChimeSDKVoice Voice Connector Logging Configuration (%s): %s", d.Id(), err)
 		}
 	}
 
@@ -127,7 +127,7 @@ func resourceVoiceConnectorLoggingDelete(ctx context.Context, d *schema.Resource
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	log.Printf("[INFO] Deleting Chime Voice Connector Logging Configuration: %s", d.Id())
+	log.Printf("[INFO] Deleting ChimeSDKVoice Voice Connector Logging Configuration: %s", d.Id())
 	input := chimesdkvoice.PutVoiceConnectorLoggingConfigurationInput{
 		LoggingConfiguration: &awstypes.LoggingConfiguration{
 			EnableSIPLogs:         aws.Bool(false),
@@ -142,7 +142,7 @@ func resourceVoiceConnectorLoggingDelete(ctx context.Context, d *schema.Resource
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector Logging Configuration (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "deleting ChimeSDKVoice Voice Connector Logging Configuration (%s): %s", d.Id(), err)
 	}
 
 	return diags

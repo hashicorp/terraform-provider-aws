@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfchime "github.com/hashicorp/terraform-provider-aws/internal/service/chime"
+	tfchimesdkvoice "github.com/hashicorp/terraform-provider-aws/internal/service/chimesdkvoice"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -71,7 +71,7 @@ func testAccVoiceConnector_disappears(t *testing.T) {
 				Config: testAccVoiceConnectorConfig_basic(vcName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckVoiceConnectorExists(ctx, t, resourceName, &voiceConnector),
-					acctest.CheckSDKResourceDisappears(ctx, t, tfchime.ResourceVoiceConnector(), resourceName),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceVoiceConnector(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -232,7 +232,7 @@ func testAccCheckVoiceConnectorExists(ctx context.Context, t *testing.T, n strin
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		resp, err := tfchime.FindVoiceConnectorByID(ctx, conn, rs.Primary.ID)
+		resp, err := tfchimesdkvoice.FindVoiceConnectorByID(ctx, conn, rs.Primary.ID)
 
 		if err != nil {
 			return err
@@ -252,7 +252,7 @@ func testAccCheckVoiceConnectorDestroy(ctx context.Context, t *testing.T) resour
 			}
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-			_, err := tfchime.FindVoiceConnectorByID(ctx, conn, rs.Primary.ID)
+			_, err := tfchimesdkvoice.FindVoiceConnectorByID(ctx, conn, rs.Primary.ID)
 
 			if retry.NotFound(err) {
 				continue
@@ -262,7 +262,7 @@ func testAccCheckVoiceConnectorDestroy(ctx context.Context, t *testing.T) resour
 				return err
 			}
 
-			return fmt.Errorf("Chime Voice Connector still exists: %s", rs.Primary.ID)
+			return fmt.Errorf("ChimeSDKVoice Voice Connector still exists: %s", rs.Primary.ID)
 		}
 
 		return nil

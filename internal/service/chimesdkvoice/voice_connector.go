@@ -101,7 +101,7 @@ func resourceVoiceConnectorCreate(ctx context.Context, d *schema.ResourceData, m
 	output, err := conn.CreateVoiceConnector(ctx, &input)
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "creating Chime Voice Connector (%s): %s", name, err)
+		return sdkdiag.AppendErrorf(diags, "creating ChimeSDKVoice Voice Connector (%s): %s", name, err)
 	}
 
 	d.SetId(aws.ToString(output.VoiceConnector.VoiceConnectorId))
@@ -116,13 +116,13 @@ func resourceVoiceConnectorRead(ctx context.Context, d *schema.ResourceData, met
 	resp, err := findVoiceConnectorResourceWithRetry(ctx, d, conn, findVoiceConnectorByID)
 
 	if !d.IsNewResource() && retry.NotFound(err) {
-		log.Printf("[WARN] Chime Voice Connector (%s) not found, removing from state", d.Id())
+		log.Printf("[WARN] ChimeSDKVoice Voice Connector (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "reading Chime Voice Connector (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading ChimeSDKVoice Voice Connector (%s): %s", d.Id(), err)
 	}
 
 	d.Set(names.AttrARN, resp.VoiceConnectorArn)
@@ -147,7 +147,7 @@ func resourceVoiceConnectorUpdate(ctx context.Context, d *schema.ResourceData, m
 		_, err := conn.UpdateVoiceConnector(ctx, &input)
 
 		if err != nil {
-			return sdkdiag.AppendErrorf(diags, "updating Chime Voice Connector (%s): %s", d.Id(), err)
+			return sdkdiag.AppendErrorf(diags, "updating ChimeSDKVoice Voice Connector (%s): %s", d.Id(), err)
 		}
 	}
 
@@ -158,7 +158,7 @@ func resourceVoiceConnectorDelete(ctx context.Context, d *schema.ResourceData, m
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	log.Printf("[INFO] Deleting Chime Voice Connector: %s", d.Id())
+	log.Printf("[INFO] Deleting ChimeSDKVoice Voice Connector: %s", d.Id())
 	input := chimesdkvoice.DeleteVoiceConnectorInput{
 		VoiceConnectorId: aws.String(d.Id()),
 	}
@@ -169,7 +169,7 @@ func resourceVoiceConnectorDelete(ctx context.Context, d *schema.ResourceData, m
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "deleting ChimeSDKVoice Voice Connector (%s): %s", d.Id(), err)
 	}
 
 	_, err = tfresource.RetryUntilNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (any, error) {
@@ -177,7 +177,7 @@ func resourceVoiceConnectorDelete(ctx context.Context, d *schema.ResourceData, m
 	})
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "waiting for Chime Voice Connector (%s) delete: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "waiting for ChimeSDKVoice Voice Connector (%s) delete: %s", d.Id(), err)
 	}
 
 	return diags

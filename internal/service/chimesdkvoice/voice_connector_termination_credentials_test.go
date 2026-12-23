@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfchime "github.com/hashicorp/terraform-provider-aws/internal/service/chime"
+	tfchimesdkvoice "github.com/hashicorp/terraform-provider-aws/internal/service/chimesdkvoice"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -66,7 +66,7 @@ func testAccVoiceConnectorTerminationCredentials_disappears(t *testing.T) {
 				Config: testAccVoiceConnectorTerminationCredentialsConfig_basic(rName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckVoiceConnectorTerminationCredentialsExists(ctx, t, resourceName),
-					acctest.CheckSDKResourceDisappears(ctx, t, tfchime.ResourceVoiceConnectorTerminationCredentials(), resourceName),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceVoiceConnectorTerminationCredentials(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -123,7 +123,7 @@ func testAccCheckVoiceConnectorTerminationCredentialsExists(ctx context.Context,
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		_, err := tfchime.FindVoiceConnectorTerminationCredentialsByID(ctx, conn, rs.Primary.ID)
+		_, err := tfchimesdkvoice.FindVoiceConnectorTerminationCredentialsByID(ctx, conn, rs.Primary.ID)
 
 		return err
 	}
@@ -138,7 +138,7 @@ func testAccCheckVoiceConnectorTerminationCredentialsDestroy(ctx context.Context
 
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-			_, err := tfchime.FindVoiceConnectorTerminationCredentialsByID(ctx, conn, rs.Primary.ID)
+			_, err := tfchimesdkvoice.FindVoiceConnectorTerminationCredentialsByID(ctx, conn, rs.Primary.ID)
 
 			if retry.NotFound(err) {
 				continue
@@ -148,7 +148,7 @@ func testAccCheckVoiceConnectorTerminationCredentialsDestroy(ctx context.Context
 				return err
 			}
 
-			return fmt.Errorf("Chime Voice Connector Termination Credentials still exists: %s", rs.Primary.ID)
+			return fmt.Errorf("ChimeSDKVoice Voice Connector Termination Credentials still exists: %s", rs.Primary.ID)
 		}
 
 		return nil

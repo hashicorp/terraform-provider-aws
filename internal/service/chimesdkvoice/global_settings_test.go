@@ -18,18 +18,6 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccChimeSDKVoiceGlobalSettings_serial(t *testing.T) {
-	t.Parallel()
-
-	testCases := map[string]func(t *testing.T){
-		acctest.CtBasic:      testAccGlobalSettings_basic,
-		acctest.CtDisappears: testAccGlobalSettings_disappears,
-		"update":             testAccGlobalSettings_update,
-	}
-
-	acctest.RunSerialTests1Level(t, testCases, 0)
-}
-
 func testAccGlobalSettings_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)

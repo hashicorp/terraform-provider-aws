@@ -39,7 +39,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/service/bedrockdataautomation"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/billing"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/budgets"
-	"github.com/hashicorp/terraform-provider-aws/internal/service/chime"
+	"github.com/hashicorp/terraform-provider-aws/internal/service/chimesdkvoice"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/cleanrooms"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/cloud9"
 	"github.com/hashicorp/terraform-provider-aws/internal/service/cloudformation"
@@ -248,7 +248,7 @@ func registerSweepers() {
 	bedrockdataautomation.RegisterSweepers()
 	billing.RegisterSweepers()
 	budgets.RegisterSweepers()
-	chime.RegisterSweepers()
+	chimesdkvoice.RegisterSweepers()
 	cleanrooms.RegisterSweepers()
 	cloud9.RegisterSweepers()
 	cloudformation.RegisterSweepers()

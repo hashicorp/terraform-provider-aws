@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfchime "github.com/hashicorp/terraform-provider-aws/internal/service/chime"
+	tfchimesdkvoice "github.com/hashicorp/terraform-provider-aws/internal/service/chimesdkvoice"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -68,7 +68,7 @@ func testAccVoiceConnectorStreaming_disappears(t *testing.T) {
 				Config: testAccVoiceConnectorStreamingConfig_basic(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckVoiceConnectorStreamingExists(ctx, t, resourceName),
-					acctest.CheckSDKResourceDisappears(ctx, t, tfchime.ResourceVoiceConnectorStreaming(), resourceName),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceVoiceConnectorStreaming(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -216,7 +216,7 @@ func testAccCheckVoiceConnectorStreamingExists(ctx context.Context, t *testing.T
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		_, err := tfchime.FindVoiceConnectorStreamingConfigurationByID(ctx, conn, rs.Primary.ID)
+		_, err := tfchimesdkvoice.FindVoiceConnectorStreamingConfigurationByID(ctx, conn, rs.Primary.ID)
 
 		return err
 	}
@@ -231,7 +231,7 @@ func testAccCheckVoiceConnectorStreamingDestroy(ctx context.Context, t *testing.
 
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-			_, err := tfchime.FindVoiceConnectorStreamingConfigurationByID(ctx, conn, rs.Primary.ID)
+			_, err := tfchimesdkvoice.FindVoiceConnectorStreamingConfigurationByID(ctx, conn, rs.Primary.ID)
 
 			if retry.NotFound(err) {
 				continue
@@ -241,7 +241,7 @@ func testAccCheckVoiceConnectorStreamingDestroy(ctx context.Context, t *testing.
 				return err
 			}
 
-			return fmt.Errorf("Chime Voice Connector Streaming Configuration still exists: %s", rs.Primary.ID)
+			return fmt.Errorf("ChimeSDKVoice Voice Connector Streaming Configuration still exists: %s", rs.Primary.ID)
 		}
 
 		return nil
