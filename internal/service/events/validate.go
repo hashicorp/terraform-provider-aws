@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package events
@@ -7,13 +7,14 @@ import (
 	"fmt"
 
 	"github.com/YakDriver/regexache"
-	"github.com/aws/aws-sdk-go/aws/arn"
-	"github.com/aws/aws-sdk-go/service/eventbridge"
+	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	"github.com/hashicorp/terraform-provider-aws/internal/verify"
+	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func validateRuleName(v interface{}, k string) (ws []string, errors []error) {
+func validateRuleName(v any, k string) (ws []string, errors []error) {
 	value := v.(string)
 	if len(value) > 64 {
 		errors = append(errors, fmt.Errorf(
@@ -31,7 +32,7 @@ func validateRuleName(v interface{}, k string) (ws []string, errors []error) {
 	return
 }
 
-func validateTargetID(v interface{}, k string) (ws []string, errors []error) {
+func validateTargetID(v any, k string) (ws []string, errors []error) {
 	value := v.(string)
 	if len(value) > 64 {
 		errors = append(errors, fmt.Errorf(
@@ -51,7 +52,7 @@ func validateTargetID(v interface{}, k string) (ws []string, errors []error) {
 
 var validArchiveName = validation.All(
 	validation.StringLenBetween(1, 48),
-	validation.StringMatch(regexache.MustCompile(`^`+validNameCharClass+`$`), ""),
+	lazyvalidation.StringMatch(`^`+validNameCharClass+`$`, ""),
 )
 
 var validBusName = validation.All(
@@ -67,7 +68,7 @@ var validBusNameOrARN = validation.All(
 	),
 )
 
-var validBusNameFormat = validation.StringMatch(regexache.MustCompile(`^`+validBusNameCharClass+`$`), "")
+var validBusNameFormat = lazyvalidation.StringMatch(`^`+validBusNameCharClass+`$`, "")
 
 func eventBusARNCheck(v any, k string, arn arn.ARN) (ws []string, errors []error) {
 	if !isEventBusARN(arn) {
@@ -78,16 +79,16 @@ func eventBusARNCheck(v any, k string, arn arn.ARN) (ws []string, errors []error
 
 var validSourceName = validation.All(
 	validation.StringLenBetween(1, 256),
-	validation.StringMatch(regexache.MustCompile(`^aws\.partner(/`+validNameCharClass+`){2,}$`), ""),
+	lazyvalidation.StringMatch(`^aws\.partner(/`+validNameCharClass+`){2,}$`, ""),
 )
 
 var validCustomEventBusName = validation.All(
 	validation.StringLenBetween(1, 256),
-	validation.StringDoesNotMatch(regexache.MustCompile(`^default$`), "cannot be 'default'"),
+	lazyvalidation.StringDoesNotMatch(`^default$`, "cannot be 'default'"),
 )
 
 func isEventBusARN(arn arn.ARN) bool {
-	if arn.Service != eventbridge.EndpointsID {
+	if arn.Service != names.EventsEndpointID {
 		return false
 	}
 

@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package ec2_test
@@ -7,17 +7,109 @@ import (
 	"testing"
 
 	"github.com/YakDriver/regexache"
-	sdkacctest "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/ec2"
+	awstypes "github.com/aws/aws-sdk-go-v2/service/ec2/types"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
+	tfec2 "github.com/hashicorp/terraform-provider-aws/internal/service/ec2"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-func TestAccEC2AMIDataSource_natInstance(t *testing.T) {
+func TestCheckMostRecentAndMissingFilters(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name        string
+		input       *ec2.DescribeImagesInput
+		mostRecent  bool
+		allowUnsafe bool
+		wantDiag    bool
+	}{
+		{
+			name:       "most_recent false",
+			input:      &ec2.DescribeImagesInput{},
+			mostRecent: false,
+		},
+		{
+			name: "image-id filter",
+			input: &ec2.DescribeImagesInput{
+				Filters: []awstypes.Filter{
+					{
+						Name:   aws.String("image-id"),
+						Values: []string{"ami-123"},
+					},
+				},
+			},
+			mostRecent: true,
+		},
+		{
+			name: "owner-id filter",
+			input: &ec2.DescribeImagesInput{
+				Filters: []awstypes.Filter{
+					{
+						Name:   aws.String("owner-id"),
+						Values: []string{"amazon"},
+					},
+				},
+			},
+			mostRecent: true,
+		},
+		{
+			name: "owners argument",
+			input: &ec2.DescribeImagesInput{
+				Owners: []string{"amazon"},
+			},
+			mostRecent: true,
+		},
+		{
+			name: "missing filters",
+			input: &ec2.DescribeImagesInput{
+				Filters: []awstypes.Filter{
+					{
+						Name:   aws.String("name"), // nosemgrep:ci.literal-Name-string-test-constant,ci.literal-name-string-constant
+						Values: []string{"some-ami-name-*"},
+					},
+				},
+			},
+			mostRecent: true,
+			wantDiag:   true,
+		},
+		{
+			name: "missing filters, allow unsafe",
+			input: &ec2.DescribeImagesInput{
+				Filters: []awstypes.Filter{
+					{
+						Name:   aws.String("name"), // nosemgrep:ci.literal-Name-string-test-constant,ci.literal-name-string-constant
+						Values: []string{"some-ami-name-*"},
+					},
+				},
+			},
+			mostRecent:  true,
+			allowUnsafe: true,
+			wantDiag:    true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			got := tfec2.CheckMostRecentAndMissingFilters(diags, tt.input, tt.mostRecent, tt.allowUnsafe)
+			if (len(got) > 0) != tt.wantDiag {
+				t.Errorf("CheckMostRecentAndMissingFilters() diag = %v, wantErr %v", got, tt.wantDiag)
+				return
+			}
+		})
+	}
+}
+
+func TestAccEC2AMIDataSource_linuxInstance(t *testing.T) {
 	ctx := acctest.Context(t)
 	datasourceName := "data.aws_ami.test"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -34,22 +126,23 @@ func TestAccEC2AMIDataSource_natInstance(t *testing.T) {
 					// these attributes set.
 					resource.TestCheckResourceAttr(datasourceName, "architecture", "x86_64"),
 					acctest.MatchResourceAttrRegionalARNNoAccount(datasourceName, names.AttrARN, "ec2", regexache.MustCompile(`image/ami-.+`)),
-					resource.TestCheckResourceAttr(datasourceName, "block_device_mappings.#", acctest.Ct1),
+					resource.TestCheckResourceAttr(datasourceName, "block_device_mappings.#", "1"),
 					resource.TestMatchResourceAttr(datasourceName, names.AttrCreationDate, regexache.MustCompile("^20[0-9]{2}-")),
 					resource.TestMatchResourceAttr(datasourceName, "deprecation_time", regexache.MustCompile("^20[0-9]{2}-")),
-					resource.TestMatchResourceAttr(datasourceName, names.AttrDescription, regexache.MustCompile("^Amazon Linux AMI")),
+					resource.TestMatchResourceAttr(datasourceName, names.AttrDescription, regexache.MustCompile("^Amazon Linux 2023 AMI")),
 					resource.TestCheckResourceAttr(datasourceName, "ena_support", acctest.CtTrue),
 					resource.TestCheckResourceAttr(datasourceName, "hypervisor", "xen"),
 					resource.TestMatchResourceAttr(datasourceName, "image_id", regexache.MustCompile("^ami-")),
 					resource.TestMatchResourceAttr(datasourceName, "image_location", regexache.MustCompile("^amazon/")),
 					resource.TestCheckResourceAttr(datasourceName, "image_owner_alias", "amazon"),
 					resource.TestCheckResourceAttr(datasourceName, "image_type", "machine"),
-					resource.TestCheckResourceAttr(datasourceName, "imds_support", ""),
+					resource.TestCheckResourceAttr(datasourceName, "imds_support", "v2.0"),
+					resource.TestCheckResourceAttr(datasourceName, "last_launched_time", ""),
 					resource.TestCheckResourceAttr(datasourceName, names.AttrMostRecent, acctest.CtTrue),
-					resource.TestMatchResourceAttr(datasourceName, names.AttrName, regexache.MustCompile("^amzn-ami-vpc-nat")),
+					resource.TestMatchResourceAttr(datasourceName, names.AttrName, regexache.MustCompile("^al2023-ami-2023.")),
 					acctest.MatchResourceAttrAccountID(datasourceName, names.AttrOwnerID),
 					resource.TestCheckResourceAttr(datasourceName, "platform_details", "Linux/UNIX"),
-					resource.TestCheckResourceAttr(datasourceName, "product_codes.#", acctest.Ct0),
+					resource.TestCheckResourceAttr(datasourceName, "product_codes.#", "0"),
 					resource.TestCheckResourceAttr(datasourceName, "public", acctest.CtTrue),
 					resource.TestCheckResourceAttr(datasourceName, "root_device_name", "/dev/xvda"),
 					resource.TestCheckResourceAttr(datasourceName, "root_device_type", "ebs"),
@@ -58,7 +151,7 @@ func TestAccEC2AMIDataSource_natInstance(t *testing.T) {
 					resource.TestCheckResourceAttr(datasourceName, names.AttrState, "available"),
 					resource.TestCheckResourceAttr(datasourceName, "state_reason.code", "UNSET"),
 					resource.TestCheckResourceAttr(datasourceName, "state_reason.message", "UNSET"),
-					resource.TestCheckResourceAttr(datasourceName, acctest.CtTagsPercent, acctest.Ct0),
+					resource.TestCheckResourceAttr(datasourceName, acctest.CtTagsPercent, "0"),
 					resource.TestCheckResourceAttr(datasourceName, "usage_operation", "RunInstances"),
 					resource.TestCheckResourceAttr(datasourceName, "virtualization_type", "hvm"),
 				),
@@ -71,7 +164,7 @@ func TestAccEC2AMIDataSource_windowsInstance(t *testing.T) {
 	ctx := acctest.Context(t)
 	datasourceName := "data.aws_ami.test"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -90,12 +183,13 @@ func TestAccEC2AMIDataSource_windowsInstance(t *testing.T) {
 					resource.TestMatchResourceAttr(datasourceName, "image_location", regexache.MustCompile("^amazon/")),
 					resource.TestCheckResourceAttr(datasourceName, "image_owner_alias", "amazon"),
 					resource.TestCheckResourceAttr(datasourceName, "image_type", "machine"),
+					resource.TestCheckResourceAttr(datasourceName, "last_launched_time", ""),
 					resource.TestCheckResourceAttr(datasourceName, names.AttrMostRecent, acctest.CtTrue),
-					resource.TestMatchResourceAttr(datasourceName, names.AttrName, regexache.MustCompile("^Windows_Server-2012-R2")),
+					resource.TestMatchResourceAttr(datasourceName, names.AttrName, regexache.MustCompile("^Windows_Server-2022-")),
 					acctest.MatchResourceAttrAccountID(datasourceName, names.AttrOwnerID),
 					resource.TestCheckResourceAttr(datasourceName, "platform", "windows"),
 					resource.TestMatchResourceAttr(datasourceName, "platform_details", regexache.MustCompile(`Windows`)),
-					resource.TestCheckResourceAttr(datasourceName, "product_codes.#", acctest.Ct0),
+					resource.TestCheckResourceAttr(datasourceName, "product_codes.#", "0"),
 					resource.TestCheckResourceAttr(datasourceName, "public", acctest.CtTrue),
 					resource.TestCheckResourceAttr(datasourceName, "root_device_name", "/dev/sda1"),
 					resource.TestCheckResourceAttr(datasourceName, "root_device_type", "ebs"),
@@ -104,7 +198,7 @@ func TestAccEC2AMIDataSource_windowsInstance(t *testing.T) {
 					resource.TestCheckResourceAttr(datasourceName, names.AttrState, "available"),
 					resource.TestCheckResourceAttr(datasourceName, "state_reason.code", "UNSET"),
 					resource.TestCheckResourceAttr(datasourceName, "state_reason.message", "UNSET"),
-					resource.TestCheckResourceAttr(datasourceName, acctest.CtTagsPercent, acctest.Ct0),
+					resource.TestCheckResourceAttr(datasourceName, acctest.CtTagsPercent, "0"),
 					resource.TestCheckResourceAttr(datasourceName, "tpm_support", ""),
 					resource.TestMatchResourceAttr(datasourceName, "usage_operation", regexache.MustCompile(`^RunInstances`)),
 					resource.TestCheckResourceAttr(datasourceName, "virtualization_type", "hvm"),
@@ -118,7 +212,7 @@ func TestAccEC2AMIDataSource_instanceStore(t *testing.T) {
 	ctx := acctest.Context(t)
 	datasourceName := "data.aws_ami.ubuntu-bionic-ami-hvm-instance-store"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -127,7 +221,7 @@ func TestAccEC2AMIDataSource_instanceStore(t *testing.T) {
 				Config: testAccAMIDataSourceConfig_latestUbuntuBionicHVMInstanceStore(),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(datasourceName, "architecture", "x86_64"),
-					resource.TestCheckResourceAttr(datasourceName, "block_device_mappings.#", acctest.Ct0),
+					resource.TestCheckResourceAttr(datasourceName, "block_device_mappings.#", "0"),
 					resource.TestMatchResourceAttr(datasourceName, names.AttrCreationDate, regexache.MustCompile("^20[0-9]{2}-")),
 					resource.TestMatchResourceAttr(datasourceName, "deprecation_time", regexache.MustCompile("^20[0-9]{2}-")),
 					resource.TestCheckResourceAttr(datasourceName, "ena_support", acctest.CtTrue),
@@ -136,10 +230,11 @@ func TestAccEC2AMIDataSource_instanceStore(t *testing.T) {
 					resource.TestMatchResourceAttr(datasourceName, "image_location", regexache.MustCompile(`ubuntu-images-.*-release/.*/.*/hvm/instance-store`)),
 					resource.TestCheckResourceAttr(datasourceName, "image_type", "machine"),
 					resource.TestCheckResourceAttr(datasourceName, names.AttrMostRecent, acctest.CtTrue),
+					resource.TestCheckResourceAttr(datasourceName, "last_launched_time", ""),
 					resource.TestMatchResourceAttr(datasourceName, names.AttrName, regexache.MustCompile(`ubuntu/images/hvm-instance/.*`)),
 					acctest.MatchResourceAttrAccountID(datasourceName, names.AttrOwnerID),
 					resource.TestCheckResourceAttr(datasourceName, "platform_details", "Linux/UNIX"),
-					resource.TestCheckResourceAttr(datasourceName, "product_codes.#", acctest.Ct0),
+					resource.TestCheckResourceAttr(datasourceName, "product_codes.#", "0"),
 					resource.TestCheckResourceAttr(datasourceName, "public", acctest.CtTrue),
 					resource.TestCheckResourceAttr(datasourceName, "root_device_type", "instance-store"),
 					resource.TestCheckResourceAttr(datasourceName, "root_snapshot_id", ""),
@@ -147,7 +242,7 @@ func TestAccEC2AMIDataSource_instanceStore(t *testing.T) {
 					resource.TestCheckResourceAttr(datasourceName, names.AttrState, "available"),
 					resource.TestCheckResourceAttr(datasourceName, "state_reason.code", "UNSET"),
 					resource.TestCheckResourceAttr(datasourceName, "state_reason.message", "UNSET"),
-					resource.TestCheckResourceAttr(datasourceName, acctest.CtTagsPercent, acctest.Ct0),
+					resource.TestCheckResourceAttr(datasourceName, acctest.CtTagsPercent, "0"),
 					resource.TestCheckResourceAttr(datasourceName, "tpm_support", ""),
 					resource.TestCheckResourceAttr(datasourceName, "usage_operation", "RunInstances"),
 					resource.TestCheckResourceAttr(datasourceName, "virtualization_type", "hvm"),
@@ -161,7 +256,7 @@ func TestAccEC2AMIDataSource_localNameFilter(t *testing.T) {
 	ctx := acctest.Context(t)
 	datasourceName := "data.aws_ami.test"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -180,9 +275,9 @@ func TestAccEC2AMIDataSource_gp3BlockDevice(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_ami.test"
 	datasourceName := "data.aws_ami.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
@@ -195,7 +290,7 @@ func TestAccEC2AMIDataSource_gp3BlockDevice(t *testing.T) {
 					resource.TestCheckResourceAttrPair(datasourceName, "block_device_mappings.#", resourceName, "ebs_block_device.#"),
 					resource.TestCheckResourceAttrPair(datasourceName, names.AttrDescription, resourceName, names.AttrDescription),
 					resource.TestCheckResourceAttrPair(datasourceName, "image_id", resourceName, names.AttrID),
-					acctest.CheckResourceAttrAccountID(datasourceName, names.AttrOwnerID),
+					acctest.CheckResourceAttrAccountID(ctx, datasourceName, names.AttrOwnerID),
 					resource.TestCheckResourceAttrPair(datasourceName, "root_device_name", resourceName, "root_device_name"),
 					resource.TestCheckResourceAttr(datasourceName, "root_device_type", "ebs"),
 					resource.TestCheckResourceAttrPair(datasourceName, "root_snapshot_id", resourceName, "root_snapshot_id"),
@@ -208,6 +303,41 @@ func TestAccEC2AMIDataSource_gp3BlockDevice(t *testing.T) {
 	})
 }
 
+func TestAccEC2AMIDataSource_productCode(t *testing.T) {
+	ctx := acctest.Context(t)
+	datasourceName := "data.aws_ami.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccAMIDataSourceConfig_productCode,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(datasourceName, "product_codes.#", "1"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccEC2AMIDataSource_unsafeFilter(t *testing.T) {
+	ctx := acctest.Context(t)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccAMIDataSourceConfig_unsafeFilter,
+				ExpectError: regexache.MustCompile("Most Recent Image Not Filtered"),
+			},
+		},
+	})
+}
+
 // testAccAMIDataSourceConfig_latestUbuntuBionicHVMInstanceStore returns the configuration for a data source that
 // describes the latest Ubuntu 18.04 AMI using HVM virtualization and an instance store root device.
 // The data source is named 'ubuntu-bionic-ami-hvm-instance-store'.
@@ -215,6 +345,7 @@ func testAccAMIDataSourceConfig_latestUbuntuBionicHVMInstanceStore() string {
 	return `
 data "aws_ami" "ubuntu-bionic-ami-hvm-instance-store" {
   most_recent = true
+  owners      = ["amazon"]
 
   filter {
     name   = "name"
@@ -229,18 +360,20 @@ data "aws_ami" "ubuntu-bionic-ami-hvm-instance-store" {
 `
 }
 
-// Using NAT AMIs for testing - I would expect with NAT gateways now a thing,
-// that this will possibly be deprecated at some point in time. Other candidates
-// for testing this after that may be Ubuntu's AMI's, or Amazon's regular
-// Amazon Linux AMIs.
+// Amazon Linux AMI's test
 const testAccAMIDataSourceConfig_basic = `
 data "aws_ami" "test" {
   most_recent = true
   owners      = ["amazon"]
 
   filter {
+    name   = "architecture"
+    values = ["x86_64"]
+  }
+
+  filter {
     name   = "name"
-    values = ["amzn-ami-vpc-nat*"]
+    values = ["al2023-ami-2023.*"]
   }
 
   filter {
@@ -255,7 +388,7 @@ data "aws_ami" "test" {
 
   filter {
     name   = "block-device-mapping.volume-type"
-    values = ["standard"]
+    values = ["gp3"]
   }
 }
 `
@@ -268,7 +401,7 @@ data "aws_ami" "test" {
 
   filter {
     name   = "name"
-    values = ["Windows_Server-2012-R2*"]
+    values = ["Windows_Server-2022-*"]
   }
 
   filter {
@@ -296,10 +429,10 @@ data "aws_ami" "test" {
 
   filter {
     name   = "name"
-    values = ["amzn-ami-*"]
+    values = ["al2023-ami-2023.*"]
   }
 
-  name_regex = "^amzn-ami-min[a-z]{4}-hvm"
+  name_regex = "^al2023-ami-[0-9]{4}.[0-9]{1}.[0-9]{8}.[0-9]{1}-kernel-*"
 }
 `
 
@@ -319,3 +452,33 @@ data "aws_ami" "test" {
 }
 `)
 }
+
+// Image with product code.
+const testAccAMIDataSourceConfig_productCode = `
+data "aws_ami" "test" {
+  most_recent = true
+  owners      = ["679593333241"]
+
+  filter {
+    name   = "name"
+    values = ["AwsMarketPublished_IBM App Connect v13.0.1.0 and IBM MQ v9.4.0.5 with RapidDeploy 5.1.15 by-422d2ddd-3288-4067-be37-4e2a69450606"]
+  }
+}
+`
+
+// Most recent AMI with no filter on owner or image ID
+const testAccAMIDataSourceConfig_unsafeFilter = `
+data "aws_ami" "test" {
+  most_recent = true
+
+  filter {
+    name   = "architecture"
+    values = ["x86_64"]
+  }
+
+  filter {
+    name   = "name"
+    values = ["al2023-ami-2023.*"]
+  }
+}
+`

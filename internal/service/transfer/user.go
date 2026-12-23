@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package transfer
 
@@ -7,19 +9,23 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/service/transfer"
-	"github.com/hashicorp/aws-sdk-go-base/v2/awsv1shim/v2/tfawserr"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/transfer"
+	awstypes "github.com/aws/aws-sdk-go-v2/service/transfer/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/structure"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
+	"github.com/hashicorp/terraform-provider-aws/internal/enum"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	"github.com/hashicorp/terraform-provider-aws/internal/sdkv2"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/internal/verify"
@@ -28,7 +34,7 @@ import (
 
 // @SDKResource("aws_transfer_user", name="User")
 // @Tags(identifierAttribute="arn")
-func ResourceUser() *schema.Resource {
+func resourceUser() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceUserCreate,
 		ReadWithoutTimeout:   resourceUserRead,
@@ -43,105 +49,95 @@ func ResourceUser() *schema.Resource {
 			Delete: schema.DefaultTimeout(10 * time.Minute),
 		},
 
-		Schema: map[string]*schema.Schema{
-			names.AttrARN: {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
-			"home_directory": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: validation.StringLenBetween(0, 1024),
-			},
-			"home_directory_mappings": {
-				Type:     schema.TypeList,
-				Optional: true,
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						"entry": {
-							Type:         schema.TypeString,
-							Required:     true,
-							ValidateFunc: validation.StringLenBetween(0, 1024),
-						},
-						names.AttrTarget: {
-							Type:         schema.TypeString,
-							Required:     true,
-							ValidateFunc: validation.StringLenBetween(0, 1024),
+		SchemaFunc: func() map[string]*schema.Schema {
+			return map[string]*schema.Schema{
+				names.AttrARN: {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"home_directory": {
+					Type:         schema.TypeString,
+					Optional:     true,
+					ValidateFunc: validation.StringLenBetween(0, 1024),
+				},
+				"home_directory_mappings": {
+					Type:     schema.TypeList,
+					Optional: true,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"entry": {
+								Type:         schema.TypeString,
+								Required:     true,
+								ValidateFunc: validation.StringLenBetween(0, 1024),
+							},
+							names.AttrTarget: {
+								Type:         schema.TypeString,
+								Required:     true,
+								ValidateFunc: validation.StringLenBetween(0, 1024),
+							},
 						},
 					},
 				},
-			},
-			"home_directory_type": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				Default:      transfer.HomeDirectoryTypePath,
-				ValidateFunc: validation.StringInSlice(transfer.HomeDirectoryType_Values(), false),
-			},
-			names.AttrPolicy: {
-				Type:                  schema.TypeString,
-				Optional:              true,
-				ValidateFunc:          verify.ValidIAMPolicyJSON,
-				DiffSuppressFunc:      verify.SuppressEquivalentPolicyDiffs,
-				DiffSuppressOnRefresh: true,
-				StateFunc: func(v interface{}) string {
-					json, _ := structure.NormalizeJsonString(v)
-					return json
+				"home_directory_type": {
+					Type:             schema.TypeString,
+					Optional:         true,
+					Default:          awstypes.HomeDirectoryTypePath,
+					ValidateDiagFunc: enum.Validate[awstypes.HomeDirectoryType](),
 				},
-			},
-			"posix_profile": {
-				Type:     schema.TypeList,
-				MaxItems: 1,
-				Optional: true,
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						"gid": {
-							Type:     schema.TypeInt,
-							Required: true,
-						},
-						"secondary_gids": {
-							Type:     schema.TypeSet,
-							Elem:     &schema.Schema{Type: schema.TypeInt},
-							Optional: true,
-						},
-						"uid": {
-							Type:     schema.TypeInt,
-							Required: true,
+				names.AttrPolicy: sdkv2.IAMPolicyDocumentSchemaOptional(),
+				"posix_profile": {
+					Type:     schema.TypeList,
+					MaxItems: 1,
+					Optional: true,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"gid": {
+								Type:     schema.TypeInt,
+								Required: true,
+							},
+							"secondary_gids": {
+								Type:     schema.TypeSet,
+								Elem:     &schema.Schema{Type: schema.TypeInt},
+								Optional: true,
+							},
+							"uid": {
+								Type:     schema.TypeInt,
+								Required: true,
+							},
 						},
 					},
 				},
-			},
-			names.AttrRole: {
-				Type:         schema.TypeString,
-				Required:     true,
-				ValidateFunc: verify.ValidARN,
-			},
-			"server_id": {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: validServerID,
-			},
-			names.AttrTags:    tftags.TagsSchema(),
-			names.AttrTagsAll: tftags.TagsSchemaComputed(),
-			names.AttrUserName: {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: validUserName,
-			},
+				names.AttrRole: {
+					Type:         schema.TypeString,
+					Required:     true,
+					ValidateFunc: verify.ValidARN,
+				},
+				"server_id": {
+					Type:         schema.TypeString,
+					Required:     true,
+					ForceNew:     true,
+					ValidateFunc: validServerID,
+				},
+				names.AttrTags:    tftags.TagsSchema(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
+				names.AttrUserName: {
+					Type:         schema.TypeString,
+					Required:     true,
+					ForceNew:     true,
+					ValidateFunc: validUserName,
+				},
+			}
 		},
-
-		CustomizeDiff: verify.SetTagsDiff,
 	}
 }
 
-func resourceUserCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceUserCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-	conn := meta.(*conns.AWSClient).TransferConn(ctx)
+	conn := meta.(*conns.AWSClient).TransferClient(ctx)
 
 	serverID := d.Get("server_id").(string)
 	userName := d.Get(names.AttrUserName).(string)
-	id := UserCreateResourceID(serverID, userName)
+	id := userCreateResourceID(serverID, userName)
 	input := &transfer.CreateUserInput{
 		Role:     aws.String(d.Get(names.AttrRole).(string)),
 		ServerId: aws.String(serverID),
@@ -154,11 +150,11 @@ func resourceUserCreate(ctx context.Context, d *schema.ResourceData, meta interf
 	}
 
 	if v, ok := d.GetOk("home_directory_mappings"); ok {
-		input.HomeDirectoryMappings = expandHomeDirectoryMappings(v.([]interface{}))
+		input.HomeDirectoryMappings = expandHomeDirectoryMapEntries(v.([]any))
 	}
 
 	if v, ok := d.GetOk("home_directory_type"); ok {
-		input.HomeDirectoryType = aws.String(v.(string))
+		input.HomeDirectoryType = awstypes.HomeDirectoryType(v.(string))
 	}
 
 	if v, ok := d.GetOk(names.AttrPolicy); ok {
@@ -171,10 +167,10 @@ func resourceUserCreate(ctx context.Context, d *schema.ResourceData, meta interf
 	}
 
 	if v, ok := d.GetOk("posix_profile"); ok {
-		input.PosixProfile = expandUserPOSIXUser(v.([]interface{}))
+		input.PosixProfile = expandPOSIXProfile(v.([]any))
 	}
 
-	_, err := conn.CreateUserWithContext(ctx, input)
+	_, err := conn.CreateUser(ctx, input)
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "creating Transfer User (%s): %s", id, err)
@@ -185,19 +181,18 @@ func resourceUserCreate(ctx context.Context, d *schema.ResourceData, meta interf
 	return append(diags, resourceUserRead(ctx, d, meta)...)
 }
 
-func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-	conn := meta.(*conns.AWSClient).TransferConn(ctx)
+	conn := meta.(*conns.AWSClient).TransferClient(ctx)
 
-	serverID, userName, err := UserParseResourceID(d.Id())
-
+	serverID, userName, err := userParseResourceID(d.Id())
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "parsing Transfer User ID: %s", err)
+		return sdkdiag.AppendFromErr(diags, err)
 	}
 
-	user, err := FindUserByTwoPartKey(ctx, conn, serverID, userName)
+	user, err := findUserByTwoPartKey(ctx, conn, serverID, userName)
 
-	if !d.IsNewResource() && tfresource.NotFound(err) {
+	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] Transfer User (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
@@ -209,18 +204,18 @@ func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta interfac
 
 	d.Set(names.AttrARN, user.Arn)
 	d.Set("home_directory", user.HomeDirectory)
-	if err := d.Set("home_directory_mappings", flattenHomeDirectoryMappings(user.HomeDirectoryMappings)); err != nil {
+	if err := d.Set("home_directory_mappings", flattenHomeDirectoryMapEntries(user.HomeDirectoryMappings)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting home_directory_mappings: %s", err)
 	}
 	d.Set("home_directory_type", user.HomeDirectoryType)
 
-	policyToSet, err := verify.PolicyToSet(d.Get(names.AttrPolicy).(string), aws.StringValue(user.Policy))
+	policyToSet, err := verify.PolicyToSet(d.Get(names.AttrPolicy).(string), aws.ToString(user.Policy))
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "reading Transfer User (%s): %s", d.Id(), err)
 	}
 	d.Set(names.AttrPolicy, policyToSet)
 
-	if err := d.Set("posix_profile", flattenUserPOSIXUser(user.PosixProfile)); err != nil {
+	if err := d.Set("posix_profile", flattenPOSIXProfile(user.PosixProfile)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting posix_profile: %s", err)
 	}
 	d.Set(names.AttrRole, user.Role)
@@ -232,17 +227,16 @@ func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta interfac
 	return diags
 }
 
-func resourceUserUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceUserUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-	conn := meta.(*conns.AWSClient).TransferConn(ctx)
+	conn := meta.(*conns.AWSClient).TransferClient(ctx)
+
+	serverID, userName, err := userParseResourceID(d.Id())
+	if err != nil {
+		return sdkdiag.AppendFromErr(diags, err)
+	}
 
 	if d.HasChangesExcept(names.AttrTags, names.AttrTagsAll) {
-		serverID, userName, err := UserParseResourceID(d.Id())
-
-		if err != nil {
-			return sdkdiag.AppendErrorf(diags, "parsing Transfer User ID: %s", err)
-		}
-
 		input := &transfer.UpdateUserInput{
 			ServerId: aws.String(serverID),
 			UserName: aws.String(userName),
@@ -253,11 +247,11 @@ func resourceUserUpdate(ctx context.Context, d *schema.ResourceData, meta interf
 		}
 
 		if d.HasChange("home_directory_mappings") {
-			input.HomeDirectoryMappings = expandHomeDirectoryMappings(d.Get("home_directory_mappings").([]interface{}))
+			input.HomeDirectoryMappings = expandHomeDirectoryMapEntries(d.Get("home_directory_mappings").([]any))
 		}
 
 		if d.HasChange("home_directory_type") {
-			input.HomeDirectoryType = aws.String(d.Get("home_directory_type").(string))
+			input.HomeDirectoryType = awstypes.HomeDirectoryType(d.Get("home_directory_type").(string))
 		}
 
 		if d.HasChange(names.AttrPolicy) {
@@ -270,14 +264,14 @@ func resourceUserUpdate(ctx context.Context, d *schema.ResourceData, meta interf
 		}
 
 		if d.HasChange("posix_profile") {
-			input.PosixProfile = expandUserPOSIXUser(d.Get("posix_profile").([]interface{}))
+			input.PosixProfile = expandPOSIXProfile(d.Get("posix_profile").([]any))
 		}
 
 		if d.HasChange(names.AttrRole) {
 			input.Role = aws.String(d.Get(names.AttrRole).(string))
 		}
 
-		_, err = conn.UpdateUserWithContext(ctx, input)
+		_, err = conn.UpdateUser(ctx, input)
 
 		if err != nil {
 			return sdkdiag.AppendErrorf(diags, "updating Transfer User (%s): %s", d.Id(), err)
@@ -287,14 +281,13 @@ func resourceUserUpdate(ctx context.Context, d *schema.ResourceData, meta interf
 	return append(diags, resourceUserRead(ctx, d, meta)...)
 }
 
-func resourceUserDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceUserDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-	conn := meta.(*conns.AWSClient).TransferConn(ctx)
+	conn := meta.(*conns.AWSClient).TransferClient(ctx)
 
-	serverID, userName, err := UserParseResourceID(d.Id())
-
+	serverID, userName, err := userParseResourceID(d.Id())
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "parsing Transfer User ID: %s", err)
+		return sdkdiag.AppendFromErr(diags, err)
 	}
 
 	if err := userDelete(ctx, conn, serverID, userName, d.Timeout(schema.TimeoutDelete)); err != nil {
@@ -304,18 +297,36 @@ func resourceUserDelete(ctx context.Context, d *schema.ResourceData, meta interf
 	return diags
 }
 
-func FindUserByTwoPartKey(ctx context.Context, conn *transfer.Transfer, serverID, userName string) (*transfer.DescribedUser, error) {
+const userResourceIDSeparator = "/"
+
+func userCreateResourceID(serverID, userName string) string {
+	parts := []string{serverID, userName}
+	id := strings.Join(parts, userResourceIDSeparator)
+
+	return id
+}
+
+func userParseResourceID(id string) (string, string, error) {
+	parts := strings.Split(id, userResourceIDSeparator)
+
+	if len(parts) == 2 && parts[0] != "" && parts[1] != "" {
+		return parts[0], parts[1], nil
+	}
+
+	return "", "", fmt.Errorf("unexpected format for ID (%[1]s), expected SERVERID%[2]sUSERNAME", id, userResourceIDSeparator)
+}
+
+func findUserByTwoPartKey(ctx context.Context, conn *transfer.Client, serverID, userName string) (*awstypes.DescribedUser, error) {
 	input := &transfer.DescribeUserInput{
 		ServerId: aws.String(serverID),
 		UserName: aws.String(userName),
 	}
 
-	output, err := conn.DescribeUserWithContext(ctx, input)
+	output, err := conn.DescribeUser(ctx, input)
 
-	if tfawserr.ErrCodeEquals(err, transfer.ErrCodeResourceNotFoundException) {
+	if errs.IsA[*awstypes.ResourceNotFoundException](err) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -324,23 +335,23 @@ func FindUserByTwoPartKey(ctx context.Context, conn *transfer.Transfer, serverID
 	}
 
 	if output == nil || output.User == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output.User, nil
 }
 
-func userDelete(ctx context.Context, conn *transfer.Transfer, serverID, userName string, timeout time.Duration) error {
-	id := UserCreateResourceID(serverID, userName)
+func userDelete(ctx context.Context, conn *transfer.Client, serverID, userName string, timeout time.Duration) error {
+	id := userCreateResourceID(serverID, userName)
 	input := &transfer.DeleteUserInput{
 		ServerId: aws.String(serverID),
 		UserName: aws.String(userName),
 	}
 
 	log.Printf("[INFO] Deleting Transfer User: %s", id)
-	_, err := conn.DeleteUserWithContext(ctx, input)
+	_, err := conn.DeleteUser(ctx, input)
 
-	if tfawserr.ErrCodeEquals(err, transfer.ErrCodeResourceNotFoundException) {
+	if errs.IsA[*awstypes.ResourceNotFoundException](err) {
 		return nil
 	}
 
@@ -348,8 +359,8 @@ func userDelete(ctx context.Context, conn *transfer.Transfer, serverID, userName
 		return fmt.Errorf("deleting Transfer User (%s): %w", id, err)
 	}
 
-	_, err = tfresource.RetryUntilNotFound(ctx, timeout, func() (interface{}, error) {
-		return FindUserByTwoPartKey(ctx, conn, serverID, userName)
+	_, err = tfresource.RetryUntilNotFound(ctx, timeout, func(ctx context.Context) (any, error) {
+		return findUserByTwoPartKey(ctx, conn, serverID, userName)
 	})
 
 	if err != nil {
@@ -359,67 +370,72 @@ func userDelete(ctx context.Context, conn *transfer.Transfer, serverID, userName
 	return nil
 }
 
-func expandHomeDirectoryMappings(in []interface{}) []*transfer.HomeDirectoryMapEntry {
-	if len(in) == 0 {
+func expandHomeDirectoryMapEntries(tfList []any) []awstypes.HomeDirectoryMapEntry {
+	if len(tfList) == 0 {
 		return nil
 	}
 
-	mappings := make([]*transfer.HomeDirectoryMapEntry, 0)
+	apiObjects := make([]awstypes.HomeDirectoryMapEntry, 0)
 
-	for _, tConfig := range in {
-		config := tConfig.(map[string]interface{})
-
-		m := &transfer.HomeDirectoryMapEntry{
-			Entry:  aws.String(config["entry"].(string)),
-			Target: aws.String(config[names.AttrTarget].(string)),
+	for _, tfMapRaw := range tfList {
+		tfMap, ok := tfMapRaw.(map[string]any)
+		if !ok {
+			continue
 		}
 
-		mappings = append(mappings, m)
+		apiObject := awstypes.HomeDirectoryMapEntry{
+			Entry:  aws.String(tfMap["entry"].(string)),
+			Target: aws.String(tfMap[names.AttrTarget].(string)),
+		}
+
+		apiObjects = append(apiObjects, apiObject)
 	}
 
-	return mappings
+	return apiObjects
 }
 
-func flattenHomeDirectoryMappings(mappings []*transfer.HomeDirectoryMapEntry) []interface{} {
-	l := make([]interface{}, len(mappings))
-	for i, m := range mappings {
-		l[i] = map[string]interface{}{
-			"entry":          aws.StringValue(m.Entry),
-			names.AttrTarget: aws.StringValue(m.Target),
+func flattenHomeDirectoryMapEntries(apiObjects []awstypes.HomeDirectoryMapEntry) []any {
+	tfList := make([]any, len(apiObjects))
+
+	for i, apiObject := range apiObjects {
+		tfList[i] = map[string]any{
+			"entry":          aws.ToString(apiObject.Entry),
+			names.AttrTarget: aws.ToString(apiObject.Target),
 		}
 	}
-	return l
+
+	return tfList
 }
 
-func expandUserPOSIXUser(pUser []interface{}) *transfer.PosixProfile {
-	if len(pUser) < 1 || pUser[0] == nil {
+func expandPOSIXProfile(tfList []any) *awstypes.PosixProfile {
+	if len(tfList) < 1 || tfList[0] == nil {
 		return nil
 	}
 
-	m := pUser[0].(map[string]interface{})
+	tfMap := tfList[0].(map[string]any)
 
-	posixUser := &transfer.PosixProfile{
-		Gid: aws.Int64(int64(m["gid"].(int))),
-		Uid: aws.Int64(int64(m["uid"].(int))),
+	apiObject := &awstypes.PosixProfile{
+		Gid: aws.Int64(int64(tfMap["gid"].(int))),
+		Uid: aws.Int64(int64(tfMap["uid"].(int))),
 	}
 
-	if v, ok := m["secondary_gids"].(*schema.Set); ok && len(v.List()) > 0 {
-		posixUser.SecondaryGids = flex.ExpandInt64Set(v)
+	if v, ok := tfMap["secondary_gids"].(*schema.Set); ok && len(v.List()) > 0 {
+		apiObject.SecondaryGids = flex.ExpandInt64ValueSet(v)
 	}
 
-	return posixUser
+	return apiObject
 }
 
-func flattenUserPOSIXUser(posixUser *transfer.PosixProfile) []interface{} {
-	if posixUser == nil {
-		return []interface{}{}
+func flattenPOSIXProfile(apiObject *awstypes.PosixProfile) []any {
+	if apiObject == nil {
+		return []any{}
 	}
 
-	m := map[string]interface{}{
-		"gid":            aws.Int64Value(posixUser.Gid),
-		"uid":            aws.Int64Value(posixUser.Uid),
-		"secondary_gids": aws.Int64ValueSlice(posixUser.SecondaryGids),
+	tfMap := map[string]any{
+		"gid":            aws.ToInt64(apiObject.Gid),
+		"secondary_gids": apiObject.SecondaryGids,
+		"uid":            aws.ToInt64(apiObject.Uid),
 	}
 
-	return []interface{}{m}
+	return []any{tfMap}
 }

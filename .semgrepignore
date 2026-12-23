@@ -22,8 +22,15 @@ test/
 tests/
 # *_test.go
 
+# injectr MapSDKCalls test fixtures: mock provider code, including deprecated patterns.
+# Other testdata directories are still scanned.
+/internal/generate/injectr/testdata/sdkmap/
+
 # Semgrep rules folder
 .semgrep
 
 # Semgrep-action log folder
 .semgrep_logs/
+
+# Our Semgrep rules folder
+.ci/semgrep/

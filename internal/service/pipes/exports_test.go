@@ -1,11 +1,16 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package pipes
 
 // Exports for use in tests only.
 var (
-	FindPipeByName = findPipeByName
-
 	ResourcePipe = resourcePipe
+
+	FindPipeByName           = findPipeByName
+	SMKOrARNPattern          = smkOrARNPattern
+	SecretsManagerARNPattern = secretsManagerARNPattern
+
+	ExpandSourceSelfManagedKafkaParameters       = expandPipeSourceSelfManagedKafkaParameters
+	ExpandUpdateSourceSelfManagedKafkaParameters = expandUpdatePipeSourceSelfManagedKafkaParameters
 )

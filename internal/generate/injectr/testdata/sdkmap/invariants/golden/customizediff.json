@@ -1,0 +1,97 @@
+{
+  "resources": [
+    {
+      "service": "customizediff",
+      "resource_type": "aws_customizediff_deeply_nested",
+      "plugin_type": "SDKv2",
+      "expr": "resourceDeeplyNested",
+      "location": "internal/service/customizediff/customizediff.go:53",
+      "customize_diff": {
+        "expr": "customdiff.Sequence(...)",
+        "location": "internal/service/customizediff/customizediff.go:55",
+        "sdk_calls": [
+          "invariants.CheckFirst",
+          "invariants.CheckSecond",
+          "invariants.CheckThird"
+        ],
+        "functions": [
+          {
+            "expr": "first",
+            "location": "internal/service/customizediff/customizediff.go:63",
+            "sdk_calls": [
+              "invariants.CheckFirst"
+            ]
+          },
+          {
+            "expr": "second",
+            "location": "internal/service/customizediff/customizediff.go:69",
+            "sdk_calls": [
+              "invariants.CheckSecond"
+            ]
+          },
+          {
+            "expr": "third",
+            "location": "internal/service/customizediff/customizediff.go:75",
+            "sdk_calls": [
+              "invariants.CheckThird"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "service": "customizediff",
+      "resource_type": "aws_customizediff_empty_combinator",
+      "plugin_type": "SDKv2",
+      "expr": "resourceEmptyCombinator",
+      "location": "internal/service/customizediff/customizediff.go:19",
+      "customize_diff": {
+        "expr": "customdiff.All(...)",
+        "location": "internal/service/customizediff/customizediff.go:21",
+        "sdk_calls": []
+      }
+    },
+    {
+      "service": "customizediff",
+      "resource_type": "aws_customizediff_other_package_combinator",
+      "plugin_type": "SDKv2",
+      "expr": "resourceOtherPackageCombinator",
+      "location": "internal/service/customizediff/customizediff.go:37",
+      "customize_diff": {
+        "expr": "diff.All(...)",
+        "location": "internal/service/customizediff/customizediff.go:39",
+        "sdk_calls": [
+          "invariants.CheckFirst",
+          "invariants.CheckSecond"
+        ]
+      }
+    },
+    {
+      "service": "customizediff",
+      "resource_type": "aws_customizediff_uncalled_combinator",
+      "plugin_type": "SDKv2",
+      "expr": "resourceUncalledCombinator",
+      "location": "internal/service/customizediff/customizediff.go:28",
+      "customize_diff": {
+        "expr": "customdiff.All",
+        "sdk_calls": []
+      }
+    },
+    {
+      "service": "customizediff",
+      "resource_type": "aws_customizediff_unqualified_combinator",
+      "plugin_type": "SDKv2",
+      "expr": "resourceUnqualifiedCombinator",
+      "location": "internal/service/customizediff/customizediff.go:44",
+      "customize_diff": {
+        "expr": "All(...)",
+        "location": "internal/service/customizediff/customizediff.go:46",
+        "sdk_calls": [
+          "invariants.CheckFirst",
+          "invariants.CheckSecond"
+        ]
+      }
+    }
+  ],
+  "dataSources": []
+}

@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package types
@@ -21,10 +21,6 @@ const (
 	// Valid time format is "ddd:hh24:mi".
 	validTimeFormat             = "(sun|mon|tue|wed|thu|fri|sat):([0-1][0-9]|2[0-3]):([0-5][0-9])"
 	validTimeFormatConsolidated = "^(" + validTimeFormat + "-" + validTimeFormat + "|)$"
-)
-
-var (
-	validTimeFormatConsolidatedRegex = regexache.MustCompile(validTimeFormatConsolidated)
 )
 
 var (
@@ -124,27 +120,7 @@ func (OnceAWeekWindow) Type(context.Context) attr.Type {
 }
 
 func (v OnceAWeekWindow) StringSemanticEquals(ctx context.Context, newValuable basetypes.StringValuable) (bool, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	newValue, ok := newValuable.(OnceAWeekWindow)
-	if !ok {
-		return false, diags
-	}
-
-	old, d := v.ToStringValue(ctx)
-	diags.Append(d...)
-	if diags.HasError() {
-		return false, diags
-	}
-
-	new, d := newValue.ToStringValue(ctx)
-	diags.Append(d...)
-	if diags.HasError() {
-		return false, diags
-	}
-
-	// Case insensitive comparison.
-	return strings.EqualFold(old.ValueString(), new.ValueString()), diags
+	return caseInsensitiveStringSemanticEquals(ctx, v, newValuable)
 }
 
 func (v OnceAWeekWindow) ValidateAttribute(ctx context.Context, req xattr.ValidateAttributeRequest, resp *xattr.ValidateAttributeResponse) {
@@ -152,6 +128,7 @@ func (v OnceAWeekWindow) ValidateAttribute(ctx context.Context, req xattr.Valida
 		return
 	}
 
+	validTimeFormatConsolidatedRegex := regexache.MustCompile(validTimeFormatConsolidated)
 	if vs := strings.ToLower(v.ValueString()); !validTimeFormatConsolidatedRegex.MatchString(vs) {
 		resp.Diagnostics.AddAttributeError(
 			req.Path,

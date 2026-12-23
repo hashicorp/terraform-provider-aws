@@ -23,7 +23,7 @@ data "aws_subnet" "selected" {
   id = var.subnet_id
 }
 
-resource "aws_security_group" "subnet" {
+resource "aws_security_group" "subnet_security_group" {
   vpc_id = data.aws_subnet.selected.vpc_id
 
   ingress {
@@ -50,10 +50,9 @@ data "aws_subnet" "selected" {
 
 ## Argument Reference
 
-The arguments of this data source act as filters for querying the available subnets in the current region. The given filters must match exactly one subnet whose data will be exported as attributes.
+This data source supports the following arguments:
 
-The following arguments are optional:
-
+* `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `availability_zone` - (Optional) Availability zone where the subnet must reside.
 * `availability_zone_id` - (Optional) ID of the Availability Zone for the subnet. This argument is not supported in all regions or partitions. If necessary, use `availability_zone` instead.
 * `cidr_block` - (Optional) CIDR block of the desired subnet.
@@ -90,6 +89,7 @@ This data source exports the following attributes in addition to the arguments a
 * `ipv6_native` - Whether this is an IPv6-only subnet.
 * `map_customer_owned_ip_on_launch` - Whether customer owned IP addresses are assigned on network interface creation.
 * `map_public_ip_on_launch` - Whether public IP addresses are assigned on instance launch.
+* `network_firewall_connectivity_type` - Internet connectivity that the Automated Internet Firewall applies to the subnet: `az-unsupported`, `bidirectional`, `exclude`, `flexible` or `outbound-only`. Only set if the subnet's VPC has a firewall.
 * `outpost_arn` - ARN of the Outpost.
 * `owner_id` - ID of the AWS account that owns the subnet.
 * `private_dns_hostname_type_on_launch` - The type of hostnames assigned to instances in the subnet at launch.

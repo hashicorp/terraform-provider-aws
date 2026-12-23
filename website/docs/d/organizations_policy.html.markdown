@@ -21,8 +21,8 @@ data "aws_organizations_policies_for_target" "current" {
   target_id = data.aws_organizations_organization.current.roots[0].id
   filter    = "SERVICE_CONTROL_POLICY"
 }
-data "aws_organizational_policies" "test" {
-  policy_id = data.aws_organizations_organizational_policies.current.policies[0].id
+data "aws_organizations_policy" "test" {
+  policy_id = data.aws_organizations_policies_for_target.current.policies[0].id
 }
 ```
 
@@ -30,15 +30,15 @@ data "aws_organizational_policies" "test" {
 
 The following arguments are required:
 
-* `policy_id` - (Required) The unique identifier (ID) of the policy that you want more details on. Policy id starts with a "p-" followed by 8-28 lowercase or uppercase letters, digits, and underscores.
+* `policy_id` - (Required) Unique identifier (ID) of the policy that you want more details on. Policy ID starts with a "p-" followed by 8-28 lowercase or uppercase letters, digits, and underscores.
 
 ## Attribute Reference
 
 This data source exports the following attributes in addition to the arguments above:
 
-* `arn` - The Amazon Resource Name of the policy.
-* `aws_managed` - Indicates if a policy is an AWS managed policy.
-* `content` - The text content of the policy.
-* `description` - The description of the policy.
-* `name` - The friendly name of the policy.
-* `type` - The type of policy values can be `SERVICE_CONTROL_POLICY | TAG_POLICY | BACKUP_POLICY | AISERVICES_OPT_OUT_POLICY`
+* `arn` - ARN of the policy.
+* `aws_managed` - Whether the policy is an AWS managed policy.
+* `content` - Text content of the policy.
+* `description` - Description of the policy.
+* `name` - Friendly name of the policy.
+* `type` - Type of policy. Values can be `AISERVICES_OPT_OUT_POLICY | BACKUP_POLICY | CHATBOT_POLICY | DECLARATIVE_POLICY_EC2 | RESOURCE_CONTROL_POLICY | SERVICE_CONTROL_POLICY | TAG_POLICY`

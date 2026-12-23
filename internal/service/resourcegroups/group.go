@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package resourcegroups
 
@@ -13,15 +15,15 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/resourcegroups"
 	"github.com/aws/aws-sdk-go-v2/service/resourcegroups/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
-	"github.com/hashicorp/terraform-provider-aws/internal/verify"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -43,80 +45,81 @@ func resourceGroup() *schema.Resource {
 			Update: schema.DefaultTimeout(15 * time.Minute),
 		},
 
-		Schema: map[string]*schema.Schema{
-			names.AttrARN: {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
-			names.AttrConfiguration: {
-				Type:     schema.TypeSet,
-				Optional: true,
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						names.AttrParameters: {
-							Type:     schema.TypeSet,
-							Optional: true,
-							Elem: &schema.Resource{
-								Schema: map[string]*schema.Schema{
-									names.AttrName: {
-										Type:     schema.TypeString,
-										Required: true,
-									},
-									names.AttrValues: {
-										Type:     schema.TypeList,
-										Required: true,
-										Elem: &schema.Schema{
-											Type: schema.TypeString,
+		SchemaFunc: func() map[string]*schema.Schema {
+			return map[string]*schema.Schema{
+				names.AttrARN: {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				names.AttrConfiguration: {
+					Type:     schema.TypeSet,
+					Optional: true,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							names.AttrParameters: {
+								Type:     schema.TypeSet,
+								Optional: true,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										names.AttrName: {
+											Type:     schema.TypeString,
+											Required: true,
+										},
+										names.AttrValues: {
+											Type:     schema.TypeList,
+											Required: true,
+											Elem: &schema.Schema{
+												Type: schema.TypeString,
+											},
 										},
 									},
 								},
 							},
-						},
-						names.AttrType: {
-							Type:     schema.TypeString,
-							Required: true,
-						},
-					},
-				},
-			},
-			names.AttrDescription: {
-				Type:     schema.TypeString,
-				Optional: true,
-			},
-			names.AttrName: {
-				Type:     schema.TypeString,
-				Required: true,
-				ForceNew: true,
-			},
-			"resource_query": {
-				Type:     schema.TypeList,
-				Optional: true,
-				MinItems: 1,
-				MaxItems: 1,
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						"query": {
-							Type:     schema.TypeString,
-							Required: true,
-						},
-						names.AttrType: {
-							Type:         schema.TypeString,
-							Optional:     true,
-							Default:      types.QueryTypeTagFilters10,
-							ValidateFunc: validation.StringInSlice(enum.Slice(types.QueryTypeTagFilters10), false),
+							names.AttrType: {
+								Type:     schema.TypeString,
+								Required: true,
+							},
 						},
 					},
 				},
-			},
-			names.AttrTags:    tftags.TagsSchema(),
-			names.AttrTagsAll: tftags.TagsSchemaComputed(),
+				names.AttrDescription: {
+					Type:     schema.TypeString,
+					Optional: true,
+				},
+				names.AttrName: {
+					Type:     schema.TypeString,
+					Required: true,
+					ForceNew: true,
+				},
+				"resource_query": {
+					Type:     schema.TypeList,
+					Optional: true,
+					MinItems: 1,
+					MaxItems: 1,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"query": {
+								Type:     schema.TypeString,
+								Required: true,
+							},
+							names.AttrType: {
+								Type:         schema.TypeString,
+								Optional:     true,
+								Default:      types.QueryTypeTagFilters10,
+								ValidateFunc: validation.StringInSlice(enum.Slice(types.QueryTypeTagFilters10), false),
+							},
+						},
+					},
+				},
+				names.AttrTags:    tftags.TagsSchema(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
+			}
 		},
-
-		CustomizeDiff: verify.SetTagsDiff,
 	}
 }
 
-func resourceGroupCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ResourceGroupsClient(ctx)
 
 	name := d.Get(names.AttrName).(string)
@@ -135,39 +138,40 @@ func resourceGroupCreate(ctx context.Context, d *schema.ResourceData, meta inter
 
 	if resourceQuery, set := d.GetOk("resource_query"); set {
 		// Only expand and add resource query if its set
-		input.ResourceQuery = expandResourceQuery(resourceQuery.([]interface{}))
+		input.ResourceQuery = expandResourceQuery(resourceQuery.([]any))
 	}
 
 	output, err := conn.CreateGroup(ctx, input)
 
 	if err != nil {
-		return diag.Errorf("creating Resource Groups Group (%s): %s", name, err)
+		return sdkdiag.AppendErrorf(diags, "creating Resource Groups Group (%s): %s", name, err)
 	}
 
 	d.SetId(aws.ToString(output.Group.Name))
 
 	if waitForConfigurationAttached {
 		if _, err := waitGroupConfigurationUpdated(ctx, conn, d.Id(), d.Timeout(schema.TimeoutCreate)); err != nil {
-			return diag.Errorf("waiting for Resource Groups Group (%s) configuration update: %s", d.Id(), err)
+			return sdkdiag.AppendErrorf(diags, "waiting for Resource Groups Group (%s) configuration update: %s", d.Id(), err)
 		}
 	}
 
-	return resourceGroupRead(ctx, d, meta)
+	return append(diags, resourceGroupRead(ctx, d, meta)...)
 }
 
-func resourceGroupRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ResourceGroupsClient(ctx)
 
 	group, err := findGroupByName(ctx, conn, d.Id())
 
-	if !d.IsNewResource() && tfresource.NotFound(err) {
+	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] Resource Groups Group %s not found, removing from state", d.Id())
 		d.SetId("")
-		return nil
+		return diags
 	}
 
 	if err != nil {
-		return diag.Errorf("reading Resource Groups Group (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading Resource Groups Group (%s): %s", d.Id(), err)
 	}
 
 	arn := aws.ToString(group.GroupArn)
@@ -176,7 +180,7 @@ func resourceGroupRead(ctx context.Context, d *schema.ResourceData, meta interfa
 	d.Set(names.AttrName, group.Name)
 
 	q, err := conn.GetGroupQuery(ctx, &resourcegroups.GetGroupQueryInput{
-		GroupName: aws.String(d.Id()),
+		Group: aws.String(d.Id()),
 	})
 
 	hasQuery := true
@@ -185,7 +189,7 @@ func resourceGroupRead(ctx context.Context, d *schema.ResourceData, meta interfa
 			// Attempting to get the query on a configuration group returns BadRequestException.
 			hasQuery = false
 		} else {
-			return diag.Errorf("reading Resource Groups Group (%s) resource query: %s", d.Id(), err)
+			return sdkdiag.AppendErrorf(diags, "reading Resource Groups Group (%s) resource query: %s", d.Id(), err)
 		}
 	}
 
@@ -197,58 +201,59 @@ func resourceGroupRead(ctx context.Context, d *schema.ResourceData, meta interfa
 			// Attempting to get configuration on a query group returns BadRequestException.
 			hasConfiguration = false
 		} else {
-			return diag.Errorf("reading Resource Groups Group (%s) configuration: %s", d.Id(), err)
+			return sdkdiag.AppendErrorf(diags, "reading Resource Groups Group (%s) configuration: %s", d.Id(), err)
 		}
 	}
 
 	if hasQuery {
-		resultQuery := map[string]interface{}{}
+		resultQuery := map[string]any{}
 		resultQuery["query"] = aws.ToString(q.GroupQuery.ResourceQuery.Query)
 		resultQuery[names.AttrType] = q.GroupQuery.ResourceQuery.Type
-		if err := d.Set("resource_query", []map[string]interface{}{resultQuery}); err != nil {
-			return diag.Errorf("setting resource_query: %s", err)
+		if err := d.Set("resource_query", []map[string]any{resultQuery}); err != nil {
+			return sdkdiag.AppendErrorf(diags, "setting resource_query: %s", err)
 		}
 	}
 	if hasConfiguration {
 		if err := d.Set(names.AttrConfiguration, flattenGroupConfigurationItems(groupCfg.Configuration)); err != nil {
-			return diag.Errorf("setting configuration: %s", err)
+			return sdkdiag.AppendErrorf(diags, "setting configuration: %s", err)
 		}
 	}
 
-	return nil
+	return diags
 }
 
-func resourceGroupUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ResourceGroupsClient(ctx)
 
 	// Conversion between a resource-query and configuration group is not possible and vice-versa
 	if d.HasChange(names.AttrConfiguration) && d.HasChange("resource_query") {
-		return diag.Errorf("conversion between resource-query and configuration group types is not possible")
+		return sdkdiag.AppendErrorf(diags, "conversion between resource-query and configuration group types is not possible")
 	}
 
 	if d.HasChange(names.AttrDescription) {
 		input := &resourcegroups.UpdateGroupInput{
 			Description: aws.String(d.Get(names.AttrDescription).(string)),
-			GroupName:   aws.String(d.Id()),
+			Group:       aws.String(d.Id()),
 		}
 
 		_, err := conn.UpdateGroup(ctx, input)
 
 		if err != nil {
-			return diag.Errorf("updating Resource Groups Group (%s): %s", d.Id(), err)
+			return sdkdiag.AppendErrorf(diags, "updating Resource Groups Group (%s): %s", d.Id(), err)
 		}
 	}
 
 	if d.HasChange("resource_query") {
 		input := &resourcegroups.UpdateGroupQueryInput{
-			GroupName:     aws.String(d.Id()),
-			ResourceQuery: expandResourceQuery(d.Get("resource_query").([]interface{})),
+			Group:         aws.String(d.Id()),
+			ResourceQuery: expandResourceQuery(d.Get("resource_query").([]any)),
 		}
 
 		_, err := conn.UpdateGroupQuery(ctx, input)
 
 		if err != nil {
-			return diag.Errorf("updating Resource Groups Group (%s) resource query: %s", d.Id(), err)
+			return sdkdiag.AppendErrorf(diags, "updating Resource Groups Group (%s) resource query: %s", d.Id(), err)
 		}
 	}
 
@@ -261,47 +266,47 @@ func resourceGroupUpdate(ctx context.Context, d *schema.ResourceData, meta inter
 		_, err := conn.PutGroupConfiguration(ctx, input)
 
 		if err != nil {
-			return diag.Errorf("updating Resource Groups Group (%s) configuration: %s", d.Id(), err)
+			return sdkdiag.AppendErrorf(diags, "updating Resource Groups Group (%s) configuration: %s", d.Id(), err)
 		}
 
 		if _, err := waitGroupConfigurationUpdated(ctx, conn, d.Id(), d.Timeout(schema.TimeoutUpdate)); err != nil {
-			return diag.Errorf("waiting for Resource Groups Group (%s) configuration update: %s", d.Id(), err)
+			return sdkdiag.AppendErrorf(diags, "waiting for Resource Groups Group (%s) configuration update: %s", d.Id(), err)
 		}
 	}
 
-	return resourceGroupRead(ctx, d, meta)
+	return append(diags, resourceGroupRead(ctx, d, meta)...)
 }
 
-func resourceGroupDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceGroupDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ResourceGroupsClient(ctx)
 
 	log.Printf("[DEBUG] Deleting Resource Groups Group: %s", d.Id())
 	_, err := conn.DeleteGroup(ctx, &resourcegroups.DeleteGroupInput{
-		GroupName: aws.String(d.Id()),
+		Group: aws.String(d.Id()),
 	})
 
 	if errs.IsA[*types.NotFoundException](err) {
-		return nil
+		return diags
 	}
 
 	if err != nil {
-		return diag.Errorf("deleting Resource Groups Group (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "deleting Resource Groups Group (%s): %s", d.Id(), err)
 	}
 
-	return nil
+	return diags
 }
 
 func findGroupByName(ctx context.Context, conn *resourcegroups.Client, name string) (*types.Group, error) {
 	input := &resourcegroups.GetGroupInput{
-		GroupName: aws.String(name),
+		Group: aws.String(name),
 	}
 
 	output, err := conn.GetGroup(ctx, input)
 
 	if errs.IsA[*types.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -310,7 +315,7 @@ func findGroupByName(ctx context.Context, conn *resourcegroups.Client, name stri
 	}
 
 	if output == nil || output.Group == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output.Group, nil
@@ -325,8 +330,7 @@ func findGroupConfigurationByGroupName(ctx context.Context, conn *resourcegroups
 
 	if errs.IsA[*types.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -335,17 +339,17 @@ func findGroupConfigurationByGroupName(ctx context.Context, conn *resourcegroups
 	}
 
 	if output == nil || output.GroupConfiguration == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output.GroupConfiguration, nil
 }
 
-func statusGroupConfiguration(ctx context.Context, conn *resourcegroups.Client, groupName string) retry.StateRefreshFunc {
-	return func() (interface{}, string, error) {
+func statusGroupConfiguration(conn *resourcegroups.Client, groupName string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
 		output, err := findGroupConfigurationByGroupName(ctx, conn, groupName)
 
-		if tfresource.NotFound(err) {
+		if retry.NotFound(err) {
 			return nil, "", nil
 		}
 
@@ -361,7 +365,7 @@ func waitGroupConfigurationUpdated(ctx context.Context, conn *resourcegroups.Cli
 	stateConf := &retry.StateChangeConf{
 		Pending: enum.Slice(types.GroupConfigurationStatusUpdating),
 		Target:  enum.Slice(types.GroupConfigurationStatusUpdateComplete),
-		Refresh: statusGroupConfiguration(ctx, conn, groupName),
+		Refresh: statusGroupConfiguration(conn, groupName),
 		Timeout: timeout,
 	}
 
@@ -369,7 +373,7 @@ func waitGroupConfigurationUpdated(ctx context.Context, conn *resourcegroups.Cli
 
 	if output, ok := outputRaw.(*types.GroupConfiguration); ok {
 		if status := output.Status; status == types.GroupConfigurationStatusUpdateFailed {
-			tfresource.SetLastError(err, errors.New(aws.ToString(output.FailureReason)))
+			retry.SetLastError(err, errors.New(aws.ToString(output.FailureReason)))
 		}
 
 		return output, err
@@ -378,13 +382,13 @@ func waitGroupConfigurationUpdated(ctx context.Context, conn *resourcegroups.Cli
 	return nil, err
 }
 
-func expandGroupConfigurationParameters(parameterList []interface{}) []types.GroupConfigurationParameter {
+func expandGroupConfigurationParameters(parameterList []any) []types.GroupConfigurationParameter {
 	var parameters []types.GroupConfigurationParameter
 
 	for _, param := range parameterList {
-		parameter := param.(map[string]interface{})
+		parameter := param.(map[string]any)
 		var values []string
-		for _, val := range parameter[names.AttrValues].([]interface{}) {
+		for _, val := range parameter[names.AttrValues].([]any) {
 			values = append(values, val.(string))
 		}
 		parameters = append(parameters, types.GroupConfigurationParameter{
@@ -396,11 +400,11 @@ func expandGroupConfigurationParameters(parameterList []interface{}) []types.Gro
 	return parameters
 }
 
-func expandGroupConfigurationItems(configurationItemList []interface{}) []types.GroupConfigurationItem {
+func expandGroupConfigurationItems(configurationItemList []any) []types.GroupConfigurationItem {
 	var configurationItems []types.GroupConfigurationItem
 
 	for _, configItem := range configurationItemList {
-		configItemMap := configItem.(map[string]interface{})
+		configItemMap := configItem.(map[string]any)
 		configurationItems = append(configurationItems, types.GroupConfigurationItem{
 			Parameters: expandGroupConfigurationParameters(configItemMap[names.AttrParameters].(*schema.Set).List()),
 			Type:       aws.String(configItemMap[names.AttrType].(string)),
@@ -410,8 +414,8 @@ func expandGroupConfigurationItems(configurationItemList []interface{}) []types.
 	return configurationItems
 }
 
-func expandResourceQuery(resourceQueryList []interface{}) *types.ResourceQuery {
-	resourceQuery := resourceQueryList[0].(map[string]interface{})
+func expandResourceQuery(resourceQueryList []any) *types.ResourceQuery {
+	resourceQuery := resourceQueryList[0].(map[string]any)
 
 	return &types.ResourceQuery{
 		Query: aws.String(resourceQuery["query"].(string)),
@@ -419,8 +423,8 @@ func expandResourceQuery(resourceQueryList []interface{}) *types.ResourceQuery {
 	}
 }
 
-func flattenGroupConfigurationParameter(param types.GroupConfigurationParameter) map[string]interface{} {
-	tfMap := map[string]interface{}{}
+func flattenGroupConfigurationParameter(param types.GroupConfigurationParameter) map[string]any {
+	tfMap := map[string]any{}
 
 	if v := param.Name; v != nil {
 		tfMap[names.AttrName] = aws.ToString(param.Name)
@@ -433,15 +437,15 @@ func flattenGroupConfigurationParameter(param types.GroupConfigurationParameter)
 	return tfMap
 }
 
-func flattenGroupConfigurationItem(configuration types.GroupConfigurationItem) map[string]interface{} {
-	tfMap := map[string]interface{}{}
+func flattenGroupConfigurationItem(configuration types.GroupConfigurationItem) map[string]any {
+	tfMap := map[string]any{}
 
 	if v := configuration.Type; v != nil {
 		tfMap[names.AttrType] = aws.ToString(v)
 	}
 
 	if v := configuration.Parameters; v != nil {
-		var params []interface{}
+		var params []any
 		for _, param := range v {
 			params = append(params, flattenGroupConfigurationParameter(param))
 		}
@@ -451,12 +455,12 @@ func flattenGroupConfigurationItem(configuration types.GroupConfigurationItem) m
 	return tfMap
 }
 
-func flattenGroupConfigurationItems(configurationItems []types.GroupConfigurationItem) []interface{} {
+func flattenGroupConfigurationItems(configurationItems []types.GroupConfigurationItem) []any {
 	if len(configurationItems) == 0 {
 		return nil
 	}
 
-	var tfList []interface{}
+	var tfList []any
 
 	for _, configuration := range configurationItems {
 		tfList = append(tfList, flattenGroupConfigurationItem(configuration))

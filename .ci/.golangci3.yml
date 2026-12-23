@@ -1,0 +1,120 @@
+# Copyright IBM Corp. 2014, 2026
+# "SPDX-License-Identifier: MPL-2.0"
+
+version: "2"
+linters:
+  default: none
+  enable:
+    # !! only add f-m linters here
+    - goconst
+    - gocritic
+    - godox
+    - gosec
+    - govet
+    - iface
+    - importas
+    - ineffassign
+    - makezero
+    - mirror
+    - misspell
+    - mnd
+  settings:
+    goconst:
+      min-occurrences: 30
+      ignore-tests: true
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - performance
+      disabled-tags:
+        - experimental
+        - opinionated
+        - style
+      disabled-checks:
+        - hugeParam
+        - rangeValCopy
+    godox:
+      keywords:
+        # for lingering skaff TIP comments
+        - TIP
+    gosec:
+      includes:
+        # https://github.com/securego/gosec/blob/master/RULES.md
+        - G401 # Detect the usage of MD5 or SHA1
+        - G402 # Look for bad TLS connection settings
+        - G403 # Ensure minimum RSA key length of 2048 bits
+        - G404 # Insecure random number source (rand)
+        - G405 # Detect the usage of DES or RC4
+        - G406 # Detect the usage of deprecated MD4 or RIPEMD160
+        - G407 # Use of hardcoded IV/nonce for encryption
+        - G408 # Stateful misuse of ssh.PublicKeyCallback leading to auth bypass
+        - G501 # Import blocklist: crypto/md5
+        - G502 # Import blocklist: crypto/des
+        - G503 # Import blocklist: crypto/rc4
+        - G504 # Import blocklist: net/http/cgi
+        - G505 # Import blocklist: crypto/sha1
+        - G506 # Import blocklist: golang.org/x/crypto/md4
+        - G507 # Import blocklist: golang.org/x/crypto/ripemd160
+    importas:
+      no-unaliased: true
+      alias:
+        - pkg: github.com/hashicorp/terraform-plugin-sdk/v2/helper/id
+          alias: sdkid
+        - pkg: github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry
+          alias: sdkretry
+        - pkg: "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
+          alias: sdkacctest
+        - pkg: github.com/hashicorp/terraform-provider-aws/internal/types
+          alias: inttypes
+        - pkg: github.com/hashicorp/terraform-provider-aws/internal/retry
+          alias: ""
+    mnd:
+      checks:
+        - argument
+      ignored-functions:
+        # AWS Go SDK
+        - aws.Int32
+        - aws.Int64
+        - request.ConstantWaiterDelay
+        - request.WithWaiterMaxAttempts
+        # AWS Provider
+        - nullable.*
+        - tfresource.Retry*
+        - tfresource.With*
+        - verify.StringUTF8LenBetween
+        # Terraform Plugin SDK
+        - retry.RetryContext
+        - schema.DefaultTimeout
+        - validation.*
+        - sdkschema.FloatBetweenSchema
+        - sdkschema.IntBetweenSchema
+        - sdkschema.StringLenBetweenSchema
+        # Terraform Plugin Framework
+        - float32validator.*
+        - float64validator.*
+        - fwactions.TimeoutOr
+        - int32validator.*
+        - int64validator.*
+        - listvalidator.*
+        - mapvalidator.*
+        - setvalidator.*
+        - stringvalidator.*
+        - SetDefaultCreateTimeout
+        - SetDefaultReadTimeout
+        - SetDefaultUpdateTimeout
+        - SetDefaultDeleteTimeout
+        # Go
+        - make
+        - strconv.FormatFloat
+        - strconv.FormatInt
+        - strconv.ParseFloat
+        - strconv.ParseInt
+        - strings.SplitN
+issues:
+  max-issues-per-linter: 10000
+  max-same-issues: 10000
+formatters:
+  enable:
+    - gofmt
+run:
+  timeout: 75m

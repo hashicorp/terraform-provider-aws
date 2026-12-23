@@ -1,0 +1,99 @@
+{
+  "resources": [
+    {
+      "service": "factories",
+      "resource_type": "aws_factories_empty_body",
+      "plugin_type": "Framework",
+      "expr": "newEmptyBodyResource",
+      "location": "internal/service/factories/factories.go:29"
+    },
+    {
+      "service": "factories",
+      "resource_type": "aws_factories_empty_import",
+      "plugin_type": "Framework",
+      "expr": "newEmptyImportResource",
+      "location": "internal/service/factories/factories.go:59",
+      "read": {
+        "expr": "(*emptyImportResource).Read",
+        "location": "internal/service/factories/factories.go:65",
+        "sdk_calls": [
+          "invariants.GetEmptyImport"
+        ]
+      },
+      "import": {
+        "expr": "(*emptyImportResource).ImportState",
+        "location": "internal/service/factories/factories.go:70",
+        "sdk_calls": []
+      }
+    },
+    {
+      "service": "factories",
+      "resource_type": "aws_factories_nil",
+      "plugin_type": "Framework",
+      "expr": "newNilResource",
+      "location": "internal/service/factories/factories.go:33"
+    },
+    {
+      "service": "factories",
+      "resource_type": "aws_factories_no_final_return",
+      "plugin_type": "Framework",
+      "expr": "newNoFinalReturnResource",
+      "location": "internal/service/factories/factories.go:24"
+    },
+    {
+      "service": "factories",
+      "resource_type": "aws_factories_other_package_passthrough",
+      "plugin_type": "Framework",
+      "expr": "newOtherPackagePassthroughResource",
+      "location": "internal/service/factories/factories.go:76",
+      "read": {
+        "expr": "(*otherPackagePassthroughResource).Read",
+        "location": "internal/service/factories/factories.go:82",
+        "sdk_calls": [
+          "invariants.GetOtherPackagePassthrough"
+        ]
+      },
+      "import": {
+        "expr": "(*otherPackagePassthroughResource).ImportState",
+        "location": "internal/service/factories/factories.go:87",
+        "sdk_calls": []
+      }
+    },
+    {
+      "service": "factories",
+      "resource_type": "aws_factories_sdk_nil",
+      "plugin_type": "SDKv2",
+      "expr": "resourceSDKNil",
+      "location": "internal/service/factories/factories.go:103"
+    },
+    {
+      "service": "factories",
+      "resource_type": "aws_factories_sdk_variable",
+      "plugin_type": "SDKv2",
+      "expr": "resourceSDKVariable",
+      "location": "internal/service/factories/factories.go:94"
+    },
+    {
+      "service": "factories",
+      "resource_type": "aws_factories_unknown_function",
+      "plugin_type": "Framework",
+      "expr": "newUnknownFunctionResource",
+      "location": "internal/service/factories/factories.go:38"
+    },
+    {
+      "service": "factories",
+      "resource_type": "aws_factories_value",
+      "plugin_type": "Framework",
+      "expr": "newValueResource",
+      "location": "internal/service/factories/factories.go:45",
+      "read": {
+        "expr": "valueResource.Read",
+        "location": "internal/service/factories/factories.go:51",
+        "sdk_calls": [
+          "invariants.GetValue"
+        ]
+      }
+    }
+  ],
+  "dataSources": []
+}

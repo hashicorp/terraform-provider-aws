@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package ec2_test
@@ -9,40 +9,56 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/service/ec2"
+	"github.com/YakDriver/regexache"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	awstypes "github.com/aws/aws-sdk-go-v2/service/ec2/types"
+	"github.com/hashicorp/terraform-plugin-testing/compare"
 	sdkacctest "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
-	"github.com/hashicorp/terraform-provider-aws/internal/conns"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfec2 "github.com/hashicorp/terraform-provider-aws/internal/service/ec2"
-	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 func TestAccEC2SpotInstanceRequest_basic(t *testing.T) {
 	ctx := acctest.Context(t)
-	var sir ec2.SpotInstanceRequest
+	var sir awstypes.SpotInstanceRequest
 	resourceName := "aws_spot_instance_request.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSpotInstanceRequestConfig_basic(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir),
 					testAccCheckSpotInstanceRequestAttributes(&sir),
 					resource.TestCheckResourceAttr(resourceName, "spot_bid_status", "fulfilled"),
 					resource.TestCheckResourceAttr(resourceName, "spot_request_state", "active"),
 					resource.TestCheckResourceAttr(resourceName, "instance_interruption_behavior", "terminate"),
-					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, acctest.Ct0),
+					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "0"),
 				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("network_interface"), knownvalue.SetExact([]knownvalue.Check{})),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("primary_network_interface_id"), knownvalue.StringRegexp(regexache.MustCompile(`^eni-[0-9a-f]+$`))),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("primary_network_interface"), knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.ObjectExact(map[string]knownvalue.Check{
+							names.AttrDeleteOnTermination: knownvalue.Bool(true),
+							names.AttrNetworkInterfaceID:  knownvalue.StringRegexp(regexache.MustCompile(`^eni-[0-9a-f]+$`)),
+						}),
+					})),
+					statecheck.CompareValuePairs(resourceName, tfjsonpath.New("primary_network_interface").AtSliceIndex(0).AtMapKey(names.AttrNetworkInterfaceID), resourceName, tfjsonpath.New("primary_network_interface_id"), compare.ValuesSame()),
+				},
 			},
 			{
 				ResourceName:            resourceName,
@@ -56,23 +72,31 @@ func TestAccEC2SpotInstanceRequest_basic(t *testing.T) {
 
 func TestAccEC2SpotInstanceRequest_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
-	var sir ec2.SpotInstanceRequest
+	var sir awstypes.SpotInstanceRequest
 	resourceName := "aws_spot_instance_request.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSpotInstanceRequestConfig_basic(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir),
-					acctest.CheckResourceDisappears(ctx, acctest.Provider, tfec2.ResourceSpotInstanceRequest(), resourceName),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfec2.ResourceSpotInstanceRequest(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+				},
 			},
 		},
 	})
@@ -80,21 +104,21 @@ func TestAccEC2SpotInstanceRequest_disappears(t *testing.T) {
 
 func TestAccEC2SpotInstanceRequest_tags(t *testing.T) {
 	ctx := acctest.Context(t)
-	var sir1, sir2, sir3 ec2.SpotInstanceRequest
+	var sir1, sir2, sir3 awstypes.SpotInstanceRequest
 	resourceName := "aws_spot_instance_request.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSpotInstanceRequestConfig_tags1(rName, acctest.CtKey1, acctest.CtValue1),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir1),
-					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, acctest.Ct1),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir1),
+					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "1"),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsKey1, acctest.CtValue1),
 				),
 			},
@@ -107,9 +131,9 @@ func TestAccEC2SpotInstanceRequest_tags(t *testing.T) {
 			{
 				Config: testAccSpotInstanceRequestConfig_tags2(rName, acctest.CtKey1, acctest.CtValue1Updated, acctest.CtKey2, acctest.CtValue2),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir2),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir2),
 					testAccCheckSpotInstanceRequestIDsEqual(&sir2, &sir1),
-					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, acctest.Ct2),
+					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "2"),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsKey1, acctest.CtValue1Updated),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsKey2, acctest.CtValue2),
 				),
@@ -117,9 +141,9 @@ func TestAccEC2SpotInstanceRequest_tags(t *testing.T) {
 			{
 				Config: testAccSpotInstanceRequestConfig_tags1(rName, acctest.CtKey2, acctest.CtValue2),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir3),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir3),
 					testAccCheckSpotInstanceRequestIDsEqual(&sir3, &sir2),
-					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, acctest.Ct1),
+					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "1"),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsKey2, acctest.CtValue2),
 				),
 			},
@@ -129,26 +153,26 @@ func TestAccEC2SpotInstanceRequest_tags(t *testing.T) {
 
 func TestAccEC2SpotInstanceRequest_keyName(t *testing.T) {
 	ctx := acctest.Context(t)
-	var sir ec2.SpotInstanceRequest
+	var sir awstypes.SpotInstanceRequest
 	resourceName := "aws_spot_instance_request.test"
 	keyPairResourceName := "aws_key_pair.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
 	publicKey, _, err := sdkacctest.RandSSHKeyPair(acctest.DefaultEmailAddress)
 	if err != nil {
 		t.Fatalf("error generating random SSH key: %s", err)
 	}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSpotInstanceRequestConfig_keyName(rName, publicKey),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir),
 					resource.TestCheckResourceAttrPair(resourceName, "key_name", keyPairResourceName, "key_name"),
 				),
 			},
@@ -164,20 +188,20 @@ func TestAccEC2SpotInstanceRequest_keyName(t *testing.T) {
 
 func TestAccEC2SpotInstanceRequest_withLaunchGroup(t *testing.T) {
 	ctx := acctest.Context(t)
-	var sir ec2.SpotInstanceRequest
+	var sir awstypes.SpotInstanceRequest
 	resourceName := "aws_spot_instance_request.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSpotInstanceRequestConfig_launchGroup(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir),
 					testAccCheckSpotInstanceRequestAttributes(&sir),
 					resource.TestCheckResourceAttr(resourceName, "spot_bid_status", "fulfilled"),
 					resource.TestCheckResourceAttr(resourceName, "spot_request_state", "active"),
@@ -194,54 +218,22 @@ func TestAccEC2SpotInstanceRequest_withLaunchGroup(t *testing.T) {
 	})
 }
 
-func TestAccEC2SpotInstanceRequest_withBlockDuration(t *testing.T) {
-	ctx := acctest.Context(t)
-	var sir ec2.SpotInstanceRequest
-	resourceName := "aws_spot_instance_request.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-
-	resource.ParallelTest(t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
-		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
-		Steps: []resource.TestStep{
-			{
-				Config: testAccSpotInstanceRequestConfig_blockDuration(rName),
-				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir),
-					testAccCheckSpotInstanceRequestAttributes(&sir),
-					resource.TestCheckResourceAttr(resourceName, "spot_bid_status", "fulfilled"),
-					resource.TestCheckResourceAttr(resourceName, "spot_request_state", "active"),
-					resource.TestCheckResourceAttr(resourceName, "block_duration_minutes", "60"),
-				),
-			},
-			{
-				ResourceName:            resourceName,
-				ImportState:             true,
-				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"user_data_replace_on_change", "wait_for_fulfillment"},
-			},
-		},
-	})
-}
-
 func TestAccEC2SpotInstanceRequest_vpc(t *testing.T) {
 	ctx := acctest.Context(t)
-	var sir ec2.SpotInstanceRequest
+	var sir awstypes.SpotInstanceRequest
 	resourceName := "aws_spot_instance_request.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSpotInstanceRequestConfig_vpc(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir),
 					testAccCheckSpotInstanceRequestAttributes(&sir),
 					testAccCheckSpotInstanceRequestAttributesVPC(&sir),
 					resource.TestCheckResourceAttr(resourceName, "spot_bid_status", "fulfilled"),
@@ -260,21 +252,21 @@ func TestAccEC2SpotInstanceRequest_vpc(t *testing.T) {
 
 func TestAccEC2SpotInstanceRequest_validUntil(t *testing.T) {
 	ctx := acctest.Context(t)
-	var sir ec2.SpotInstanceRequest
+	var sir awstypes.SpotInstanceRequest
 	resourceName := "aws_spot_instance_request.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	validUntil := testAccSpotInstanceRequestValidUntil(t)
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSpotInstanceRequestConfig_validUntil(rName, validUntil),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir),
 					testAccCheckSpotInstanceRequestAttributes(&sir),
 					testAccCheckSpotInstanceRequestAttributesValidUntil(&sir, validUntil),
 					resource.TestCheckResourceAttr(resourceName, "spot_bid_status", "fulfilled"),
@@ -293,20 +285,20 @@ func TestAccEC2SpotInstanceRequest_validUntil(t *testing.T) {
 
 func TestAccEC2SpotInstanceRequest_withoutSpotPrice(t *testing.T) {
 	ctx := acctest.Context(t)
-	var sir ec2.SpotInstanceRequest
+	var sir awstypes.SpotInstanceRequest
 	resourceName := "aws_spot_instance_request.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSpotInstanceRequestConfig_noPrice(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir),
 					testAccCheckSpotInstanceRequestAttributesCheckSIRWithoutSpot(&sir),
 					resource.TestCheckResourceAttr(resourceName, "spot_bid_status", "fulfilled"),
 					resource.TestCheckResourceAttr(resourceName, "spot_request_state", "active"),
@@ -324,21 +316,21 @@ func TestAccEC2SpotInstanceRequest_withoutSpotPrice(t *testing.T) {
 
 func TestAccEC2SpotInstanceRequest_subnetAndSGAndPublicIPAddress(t *testing.T) {
 	ctx := acctest.Context(t)
-	var sir ec2.SpotInstanceRequest
+	var sir awstypes.SpotInstanceRequest
 	resourceName := "aws_spot_instance_request.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSpotInstanceRequestConfig_subnetAndSGAndPublicIPAddress(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir),
-					testAccCheckSpotInstanceRequest_InstanceAttributes(ctx, &sir, rName),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir),
+					testAccCheckSpotInstanceRequest_InstanceAttributes(ctx, t, &sir, rName),
 					resource.TestCheckResourceAttr(resourceName, "associate_public_ip_address", acctest.CtTrue),
 				),
 			},
@@ -354,21 +346,21 @@ func TestAccEC2SpotInstanceRequest_subnetAndSGAndPublicIPAddress(t *testing.T) {
 
 func TestAccEC2SpotInstanceRequest_networkInterfaceAttributes(t *testing.T) {
 	ctx := acctest.Context(t)
-	var sir ec2.SpotInstanceRequest
+	var sir awstypes.SpotInstanceRequest
 	resourceName := "aws_spot_instance_request.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSpotInstanceRequestConfig_subnetAndSGAndPublicIPAddress(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir),
-					testAccCheckSpotInstanceRequest_InstanceAttributes(ctx, &sir, rName),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir),
+					testAccCheckSpotInstanceRequest_InstanceAttributes(ctx, t, &sir, rName),
 					testAccCheckSpotInstanceRequest_NetworkInterfaceAttributes(&sir),
 					resource.TestCheckResourceAttr(resourceName, "associate_public_ip_address", acctest.CtTrue),
 				),
@@ -383,27 +375,59 @@ func TestAccEC2SpotInstanceRequest_networkInterfaceAttributes(t *testing.T) {
 	})
 }
 
+func TestAccEC2SpotInstanceRequest_primaryNetworkInterface(t *testing.T) {
+	ctx := acctest.Context(t)
+	var sir awstypes.SpotInstanceRequest
+	resourceName := "aws_spot_instance_request.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSpotInstanceRequestConfig_primaryNetworkInterface(rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir),
+					resource.TestCheckResourceAttr(resourceName, "network_interface.#", "1"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "network_interface.*", map[string]string{
+						"device_index": "0",
+					}),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"network_interface", "user_data_replace_on_change", "wait_for_fulfillment"},
+			},
+		},
+	})
+}
+
 func TestAccEC2SpotInstanceRequest_getPasswordData(t *testing.T) {
 	ctx := acctest.Context(t)
-	var sir ec2.SpotInstanceRequest
+	var sir awstypes.SpotInstanceRequest
 	resourceName := "aws_spot_instance_request.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
 	publicKey, _, err := sdkacctest.RandSSHKeyPair(acctest.DefaultEmailAddress)
 	if err != nil {
 		t.Fatalf("error generating random SSH key: %s", err)
 	}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSpotInstanceRequestConfig_getPasswordData(rName, publicKey),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir),
 					resource.TestCheckResourceAttrSet(resourceName, "password_data"),
 				),
 			},
@@ -419,20 +443,20 @@ func TestAccEC2SpotInstanceRequest_getPasswordData(t *testing.T) {
 
 func TestAccEC2SpotInstanceRequest_interruptStop(t *testing.T) {
 	ctx := acctest.Context(t)
-	var sir ec2.SpotInstanceRequest
+	var sir awstypes.SpotInstanceRequest
 	resourceName := "aws_spot_instance_request.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccSpotInstanceRequestConfig_interrupt(rName, "stop"),
+				Config: testAccSpotInstanceRequestConfig_interrupt(rName, "stop", acctest.CtFalse),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir),
 					resource.TestCheckResourceAttr(resourceName, "spot_bid_status", "fulfilled"),
 					resource.TestCheckResourceAttr(resourceName, "spot_request_state", "active"),
 					resource.TestCheckResourceAttr(resourceName, "instance_interruption_behavior", "stop"),
@@ -450,20 +474,20 @@ func TestAccEC2SpotInstanceRequest_interruptStop(t *testing.T) {
 
 func TestAccEC2SpotInstanceRequest_interruptHibernate(t *testing.T) {
 	ctx := acctest.Context(t)
-	var sir ec2.SpotInstanceRequest
+	var sir awstypes.SpotInstanceRequest
 	resourceName := "aws_spot_instance_request.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccSpotInstanceRequestConfig_interrupt(rName, "hibernate"),
+				Config: testAccSpotInstanceRequestConfig_interrupt(rName, "hibernate", acctest.CtTrue),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir),
 					resource.TestCheckResourceAttr(resourceName, "spot_bid_status", "fulfilled"),
 					resource.TestCheckResourceAttr(resourceName, "spot_request_state", "active"),
 					resource.TestCheckResourceAttr(resourceName, "instance_interruption_behavior", "hibernate"),
@@ -481,27 +505,27 @@ func TestAccEC2SpotInstanceRequest_interruptHibernate(t *testing.T) {
 
 func TestAccEC2SpotInstanceRequest_interruptUpdate(t *testing.T) {
 	ctx := acctest.Context(t)
-	var sir1, sir2 ec2.SpotInstanceRequest
+	var sir1, sir2 awstypes.SpotInstanceRequest
 	resourceName := "aws_spot_instance_request.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccSpotInstanceRequestConfig_interrupt(rName, "hibernate"),
+				Config: testAccSpotInstanceRequestConfig_interrupt(rName, "hibernate", acctest.CtTrue),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir1),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir1),
 					resource.TestCheckResourceAttr(resourceName, "instance_interruption_behavior", "hibernate"),
 				),
 			},
 			{
-				Config: testAccSpotInstanceRequestConfig_interrupt(rName, "terminate"),
+				Config: testAccSpotInstanceRequestConfig_interrupt(rName, "terminate", acctest.CtFalse),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir2),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir2),
 					testAccCheckSpotInstanceRequestIDsNotEqual(&sir1, &sir2),
 					resource.TestCheckResourceAttr(resourceName, "instance_interruption_behavior", "terminate"),
 				),
@@ -512,20 +536,20 @@ func TestAccEC2SpotInstanceRequest_interruptUpdate(t *testing.T) {
 
 func TestAccEC2SpotInstanceRequest_withInstanceProfile(t *testing.T) {
 	ctx := acctest.Context(t)
-	var sir ec2.SpotInstanceRequest
+	var sir awstypes.SpotInstanceRequest
 	resourceName := "aws_spot_instance_request.test"
-	rName := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx),
+		CheckDestroy:             testAccCheckSpotInstanceRequestDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccSpotInstanceRequestConfig_withInstanceProfile(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSpotInstanceRequestExists(ctx, resourceName, &sir),
+					testAccCheckSpotInstanceRequestExists(ctx, t, resourceName, &sir),
 					resource.TestCheckResourceAttrSet(resourceName, "iam_instance_profile"),
 					resource.TestCheckResourceAttr(resourceName, "spot_bid_status", "fulfilled"),
 					resource.TestCheckResourceAttr(resourceName, "spot_request_state", "active"),
@@ -548,9 +572,9 @@ func testAccSpotInstanceRequestTime(t *testing.T, duration string) string {
 	return n.Add(d).Format(time.RFC3339)
 }
 
-func testAccCheckSpotInstanceRequestDestroy(ctx context.Context) resource.TestCheckFunc {
+func testAccCheckSpotInstanceRequestDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		conn := acctest.Provider.Meta().(*conns.AWSClient).EC2Conn(ctx)
+		conn := acctest.ProviderMeta(ctx, t).EC2Client(ctx)
 
 		for _, rs := range s.RootModule().Resources {
 			if rs.Type != "aws_spot_instance_request" {
@@ -559,12 +583,12 @@ func testAccCheckSpotInstanceRequestDestroy(ctx context.Context) resource.TestCh
 
 			_, err := tfec2.FindSpotInstanceRequestByID(ctx, conn, rs.Primary.ID)
 
-			if tfresource.NotFound(err) {
+			if retry.NotFound(err) {
 				// Now check if the associated Spot Instance was also destroyed.
 				instanceID := rs.Primary.Attributes["spot_instance_id"]
 				_, err := tfec2.FindInstanceByID(ctx, conn, instanceID)
 
-				if tfresource.NotFound(err) {
+				if retry.NotFound(err) {
 					continue
 				}
 
@@ -586,7 +610,7 @@ func testAccCheckSpotInstanceRequestDestroy(ctx context.Context) resource.TestCh
 	}
 }
 
-func testAccCheckSpotInstanceRequestExists(ctx context.Context, n string, v *ec2.SpotInstanceRequest) resource.TestCheckFunc {
+func testAccCheckSpotInstanceRequestExists(ctx context.Context, t *testing.T, n string, v *awstypes.SpotInstanceRequest) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -597,7 +621,7 @@ func testAccCheckSpotInstanceRequestExists(ctx context.Context, n string, v *ec2
 			return fmt.Errorf("No EC2 Spot Instance Request ID is set")
 		}
 
-		conn := acctest.Provider.Meta().(*conns.AWSClient).EC2Conn(ctx)
+		conn := acctest.ProviderMeta(ctx, t).EC2Client(ctx)
 
 		output, err := tfec2.FindSpotInstanceRequestByID(ctx, conn, rs.Primary.ID)
 
@@ -612,23 +636,23 @@ func testAccCheckSpotInstanceRequestExists(ctx context.Context, n string, v *ec2
 }
 
 func testAccCheckSpotInstanceRequestAttributes(
-	sir *ec2.SpotInstanceRequest) resource.TestCheckFunc {
+	sir *awstypes.SpotInstanceRequest) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		if *sir.SpotPrice != "0.050000" {
-			return fmt.Errorf("Unexpected spot price: %s", *sir.SpotPrice)
+		if v := aws.ToString(sir.SpotPrice); v != "0.050000" {
+			return fmt.Errorf("Unexpected spot price: %s", v)
 		}
-		if *sir.State != ec2.SpotInstanceStateActive {
-			return fmt.Errorf("Unexpected request state: %s", *sir.State)
+		if sir.State != awstypes.SpotInstanceStateActive {
+			return fmt.Errorf("Unexpected request state: %s", sir.State)
 		}
-		if *sir.Status.Code != "fulfilled" {
-			return fmt.Errorf("Unexpected bid status: %s", *sir.State)
+		if v := aws.ToString(sir.Status.Code); v != "fulfilled" {
+			return fmt.Errorf("Unexpected bid status: %s", v)
 		}
 		return nil
 	}
 }
 
 func testAccCheckSpotInstanceRequestAttributesValidUntil(
-	sir *ec2.SpotInstanceRequest, validUntil string) resource.TestCheckFunc {
+	sir *awstypes.SpotInstanceRequest, validUntil string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		if sir.ValidUntil.Format(time.RFC3339) != validUntil {
 			return fmt.Errorf("Unexpected valid_until time: %s", sir.ValidUntil.String())
@@ -638,30 +662,30 @@ func testAccCheckSpotInstanceRequestAttributesValidUntil(
 }
 
 func testAccCheckSpotInstanceRequestAttributesCheckSIRWithoutSpot(
-	sir *ec2.SpotInstanceRequest) resource.TestCheckFunc {
+	sir *awstypes.SpotInstanceRequest) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		if *sir.State != ec2.SpotInstanceStateActive {
-			return fmt.Errorf("Unexpected request state: %s", *sir.State)
+		if sir.State != awstypes.SpotInstanceStateActive {
+			return fmt.Errorf("Unexpected request state: %s", sir.State)
 		}
-		if *sir.Status.Code != "fulfilled" {
-			return fmt.Errorf("Unexpected bid status: %s", *sir.State)
+		if v := aws.ToString(sir.Status.Code); v != "fulfilled" {
+			return fmt.Errorf("Unexpected bid status: %s", sir.State)
 		}
 		return nil
 	}
 }
 
-func testAccCheckSpotInstanceRequest_InstanceAttributes(ctx context.Context, v *ec2.SpotInstanceRequest, sgName string) resource.TestCheckFunc {
+func testAccCheckSpotInstanceRequest_InstanceAttributes(ctx context.Context, t *testing.T, v *awstypes.SpotInstanceRequest, sgName string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		conn := acctest.Provider.Meta().(*conns.AWSClient).EC2Conn(ctx)
+		conn := acctest.ProviderMeta(ctx, t).EC2Client(ctx)
 
-		instance, err := tfec2.FindInstanceByID(ctx, conn, aws.StringValue(v.InstanceId))
+		instance, err := tfec2.FindInstanceByID(ctx, conn, aws.ToString(v.InstanceId))
 
 		if err != nil {
 			return err
 		}
 
 		for _, v := range instance.SecurityGroups {
-			if aws.StringValue(v.GroupName) == sgName {
+			if aws.ToString(v.GroupName) == sgName {
 				return nil
 			}
 		}
@@ -671,7 +695,7 @@ func testAccCheckSpotInstanceRequest_InstanceAttributes(ctx context.Context, v *
 }
 
 func testAccCheckSpotInstanceRequest_NetworkInterfaceAttributes(
-	sir *ec2.SpotInstanceRequest) resource.TestCheckFunc {
+	sir *awstypes.SpotInstanceRequest) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		nis := sir.LaunchSpecification.NetworkInterfaces
 		if nis == nil || len(nis) != 1 {
@@ -683,25 +707,18 @@ func testAccCheckSpotInstanceRequest_NetworkInterfaceAttributes(
 }
 
 func testAccCheckSpotInstanceRequestAttributesVPC(
-	sir *ec2.SpotInstanceRequest) resource.TestCheckFunc {
+	sir *awstypes.SpotInstanceRequest) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		nis := sir.LaunchSpecification.NetworkInterfaces
-		if nis == nil || len(nis) != 1 {
-			return fmt.Errorf("Expected exactly 1 network interface, found %d", len(nis))
-		}
-
-		ni := nis[0]
-
-		if ni.SubnetId == nil {
+		if sir.LaunchSpecification.SubnetId == nil {
 			return fmt.Errorf("Expected SubnetId not be non-empty for %s as the instance belongs to a VPC", *sir.InstanceId)
 		}
 		return nil
 	}
 }
 
-func testAccCheckSpotInstanceRequestIDsEqual(sir1, sir2 *ec2.SpotInstanceRequest) resource.TestCheckFunc {
+func testAccCheckSpotInstanceRequestIDsEqual(sir1, sir2 *awstypes.SpotInstanceRequest) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		if aws.StringValue(sir1.SpotInstanceRequestId) != aws.StringValue(sir2.SpotInstanceRequestId) {
+		if aws.ToString(sir1.SpotInstanceRequestId) != aws.ToString(sir2.SpotInstanceRequestId) {
 			return fmt.Errorf("Spot Instance Request IDs are not equal")
 		}
 
@@ -709,9 +726,9 @@ func testAccCheckSpotInstanceRequestIDsEqual(sir1, sir2 *ec2.SpotInstanceRequest
 	}
 }
 
-func testAccCheckSpotInstanceRequestIDsNotEqual(sir1, sir2 *ec2.SpotInstanceRequest) resource.TestCheckFunc {
+func testAccCheckSpotInstanceRequestIDsNotEqual(sir1, sir2 *awstypes.SpotInstanceRequest) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		if aws.StringValue(sir1.SpotInstanceRequestId) == aws.StringValue(sir2.SpotInstanceRequestId) {
+		if aws.ToString(sir1.SpotInstanceRequestId) == aws.ToString(sir2.SpotInstanceRequestId) {
 			return fmt.Errorf("Spot Instance Request IDs are equal")
 		}
 
@@ -894,61 +911,18 @@ resource "aws_ec2_tag" "test" {
 `, rName))
 }
 
-func testAccSpotInstanceRequestConfig_blockDuration(rName string) string {
-	return acctest.ConfigCompose(
-		acctest.ConfigLatestAmazonLinux2HVMEBSX8664AMI(),
-		acctest.AvailableEC2InstanceTypeForRegion("t3.micro", "t2.micro"),
-		fmt.Sprintf(`
-resource "aws_spot_instance_request" "test" {
-  ami                    = data.aws_ami.amzn2-ami-minimal-hvm-ebs-x86_64.id
-  instance_type          = data.aws_ec2_instance_type_offering.available.instance_type
-  spot_price             = "0.05"
-  wait_for_fulfillment   = true
-  block_duration_minutes = 60
-
-  tags = {
-    Name = %[1]q
-  }
-}
-
-resource "aws_ec2_tag" "test" {
-  resource_id = aws_spot_instance_request.test.spot_instance_id
-  key         = "Name"
-  value       = %[1]q
-}
-`, rName))
-}
-
 func testAccSpotInstanceRequestConfig_vpc(rName string) string {
 	return acctest.ConfigCompose(
-		acctest.ConfigAvailableAZsNoOptIn(),
+		acctest.ConfigVPCWithSubnets(rName, 1),
 		acctest.ConfigLatestAmazonLinux2HVMEBSX8664AMI(),
 		acctest.AvailableEC2InstanceTypeForRegion("t3.micro", "t2.micro"),
 		fmt.Sprintf(`
-resource "aws_vpc" "test" {
-  cidr_block = "10.1.0.0/16"
-
-  tags = {
-    Name = %[1]q
-  }
-}
-
-resource "aws_subnet" "test" {
-  availability_zone = data.aws_availability_zones.available.names[0]
-  cidr_block        = "10.1.1.0/24"
-  vpc_id            = aws_vpc.test.id
-
-  tags = {
-    Name = %[1]q
-  }
-}
-
 resource "aws_spot_instance_request" "test" {
   ami                  = data.aws_ami.amzn2-ami-minimal-hvm-ebs-x86_64.id
   instance_type        = data.aws_ec2_instance_type_offering.available.instance_type
   spot_price           = "0.05"
   wait_for_fulfillment = true
-  subnet_id            = aws_subnet.test.id
+  subnet_id            = aws_subnet.test[0].id
 
   tags = {
     Name = %[1]q
@@ -1020,6 +994,44 @@ resource "aws_ec2_tag" "test" {
 `, rName))
 }
 
+func testAccSpotInstanceRequestConfig_primaryNetworkInterface(rName string) string {
+	return acctest.ConfigCompose(
+		acctest.ConfigVPCWithSubnets(rName, 1),
+		acctest.ConfigLatestAmazonLinux2HVMEBSX8664AMI(),
+		acctest.AvailableEC2InstanceTypeForRegion("t3.micro", "t2.micro"),
+		fmt.Sprintf(`
+resource "aws_spot_instance_request" "test" {
+  ami                  = data.aws_ami.amzn2-ami-minimal-hvm-ebs-x86_64.id
+  instance_type        = data.aws_ec2_instance_type_offering.available.instance_type
+  spot_price           = "0.05"
+  wait_for_fulfillment = true
+
+  network_interface {
+    network_interface_id = aws_network_interface.test.id
+    device_index         = 0
+  }
+
+  tags = {
+    Name = %[1]q
+  }
+}
+
+resource "aws_network_interface" "test" {
+  subnet_id = aws_subnet.test[0].id
+
+  tags = {
+    Name = %[1]q
+  }
+}
+
+resource "aws_ec2_tag" "test" {
+  resource_id = aws_spot_instance_request.test.spot_instance_id
+  key         = "Name"
+  value       = %[1]q
+}
+`, rName))
+}
+
 func testAccSpotInstanceRequestConfig_getPasswordData(rName, publicKey string) string {
 	return acctest.ConfigCompose(
 		testAccLatestWindowsServer2016CoreAMIConfig(),
@@ -1055,7 +1067,7 @@ resource "aws_ec2_tag" "test" {
 `, rName, publicKey))
 }
 
-func testAccSpotInstanceRequestConfig_interrupt(rName, interruptionBehavior string) string {
+func testAccSpotInstanceRequestConfig_interrupt(rName, interruptionBehavior, encrypted string) string {
 	return acctest.ConfigCompose(
 		acctest.ConfigLatestAmazonLinux2HVMEBSX8664AMI(),
 		acctest.AvailableEC2InstanceTypeForRegion("c5.large", "c4.large"),
@@ -1067,6 +1079,12 @@ resource "aws_spot_instance_request" "test" {
   wait_for_fulfillment           = true
   instance_interruption_behavior = %[2]q
 
+  root_block_device {
+    encrypted   = %[3]q
+    volume_type = "gp2"
+    volume_size = 11
+  }
+
   tags = {
     Name = %[1]q
   }
@@ -1077,7 +1095,7 @@ resource "aws_ec2_tag" "test" {
   key         = "Name"
   value       = %[1]q
 }
-`, rName, interruptionBehavior))
+`, rName, interruptionBehavior, encrypted))
 }
 
 func testAccSpotInstanceRequestConfig_withInstanceProfile(rName string) string {

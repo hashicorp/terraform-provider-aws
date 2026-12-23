@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package s3
 
@@ -13,18 +15,24 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/structure"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/internal/verify"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 // @SDKResource("aws_s3_bucket_website_configuration", name="Bucket Website Configuration")
+// @IdentityAttribute("bucket")
+// @IdentityVersion(1)
+// @Testing(preIdentityVersion="v6.9.0")
+// @Testing(identityVersion="0;v6.10.0")
+// @Testing(identityVersion="1;v6.31.0")
 func resourceBucketWebsiteConfiguration() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceBucketWebsiteConfigurationCreate,
@@ -32,185 +40,205 @@ func resourceBucketWebsiteConfiguration() *schema.Resource {
 		UpdateWithoutTimeout: resourceBucketWebsiteConfigurationUpdate,
 		DeleteWithoutTimeout: resourceBucketWebsiteConfigurationDelete,
 
-		Importer: &schema.ResourceImporter{
-			StateContext: schema.ImportStatePassthroughContext,
+		SchemaFunc: func() map[string]*schema.Schema {
+			return map[string]*schema.Schema{
+				names.AttrBucket: {
+					Type:         schema.TypeString,
+					Required:     true,
+					ForceNew:     true,
+					ValidateFunc: validation.StringLenBetween(1, 63),
+				},
+				"error_document": {
+					Type:     schema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							names.AttrKey: {
+								Type:     schema.TypeString,
+								Required: true,
+							},
+						},
+					},
+				},
+				names.AttrExpectedBucketOwner: {
+					Type:         schema.TypeString,
+					Optional:     true,
+					ValidateFunc: verify.ValidAccountID,
+					Deprecated:   "expected_bucket_owner is deprecated. It will be removed in a future verion of the provider.",
+				},
+				"index_document": {
+					Type:     schema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"suffix": {
+								Type:     schema.TypeString,
+								Required: true,
+							},
+						},
+					},
+				},
+				"redirect_all_requests_to": {
+					Type:     schema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					ConflictsWith: []string{
+						"error_document",
+						"index_document",
+						"routing_rule",
+						"routing_rules",
+					},
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"host_name": {
+								Type:     schema.TypeString,
+								Required: true,
+							},
+							names.AttrProtocol: {
+								Type:             schema.TypeString,
+								Optional:         true,
+								ValidateDiagFunc: enum.Validate[types.Protocol](),
+							},
+						},
+					},
+				},
+				"routing_rule": {
+					Type:          schema.TypeList,
+					Optional:      true,
+					Computed:      true,
+					ConflictsWith: []string{"routing_rules"},
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							names.AttrCondition: {
+								Type:     schema.TypeList,
+								Optional: true,
+								MaxItems: 1,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										"http_error_code_returned_equals": {
+											Type:     schema.TypeString,
+											Optional: true,
+										},
+										"key_prefix_equals": {
+											Type:     schema.TypeString,
+											Optional: true,
+										},
+									},
+								},
+							},
+							"redirect": {
+								Type:     schema.TypeList,
+								Required: true,
+								MaxItems: 1,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										"host_name": {
+											Type:     schema.TypeString,
+											Optional: true,
+										},
+										"http_redirect_code": {
+											Type:     schema.TypeString,
+											Optional: true,
+										},
+										names.AttrProtocol: {
+											Type:             schema.TypeString,
+											Optional:         true,
+											ValidateDiagFunc: enum.Validate[types.Protocol](),
+										},
+										"replace_key_prefix_with": {
+											Type:     schema.TypeString,
+											Optional: true,
+										},
+										"replace_key_with": {
+											Type:     schema.TypeString,
+											Optional: true,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+				"routing_rules": {
+					Type:          schema.TypeString,
+					Optional:      true,
+					Computed:      true,
+					ConflictsWith: []string{"routing_rule"},
+					ValidateFunc:  validation.StringIsJSON,
+					StateFunc: func(v any) string {
+						json, _ := structure.NormalizeJsonString(v)
+						return json
+					},
+				},
+				"website_domain": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"website_endpoint": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+			}
 		},
 
-		Schema: map[string]*schema.Schema{
-			names.AttrBucket: {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: validation.StringLenBetween(1, 63),
-			},
-			"error_document": {
-				Type:     schema.TypeList,
-				Optional: true,
-				MaxItems: 1,
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						names.AttrKey: {
-							Type:     schema.TypeString,
-							Required: true,
-						},
-					},
-				},
-			},
-			names.AttrExpectedBucketOwner: {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidAccountID,
-			},
-			"index_document": {
-				Type:     schema.TypeList,
-				Optional: true,
-				MaxItems: 1,
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						"suffix": {
-							Type:     schema.TypeString,
-							Required: true,
-						},
-					},
-				},
-			},
-			"redirect_all_requests_to": {
-				Type:     schema.TypeList,
-				Optional: true,
-				MaxItems: 1,
-				ConflictsWith: []string{
-					"error_document",
-					"index_document",
-					"routing_rule",
-					"routing_rules",
-				},
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						"host_name": {
-							Type:     schema.TypeString,
-							Required: true,
-						},
-						names.AttrProtocol: {
-							Type:             schema.TypeString,
-							Optional:         true,
-							ValidateDiagFunc: enum.Validate[types.Protocol](),
-						},
-					},
-				},
-			},
-			"routing_rule": {
-				Type:          schema.TypeList,
-				Optional:      true,
-				Computed:      true,
-				ConflictsWith: []string{"routing_rules"},
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						names.AttrCondition: {
-							Type:     schema.TypeList,
-							Optional: true,
-							MaxItems: 1,
-							Elem: &schema.Resource{
-								Schema: map[string]*schema.Schema{
-									"http_error_code_returned_equals": {
-										Type:     schema.TypeString,
-										Optional: true,
-									},
-									"key_prefix_equals": {
-										Type:     schema.TypeString,
-										Optional: true,
-									},
-								},
-							},
-						},
-						"redirect": {
-							Type:     schema.TypeList,
-							Required: true,
-							MaxItems: 1,
-							Elem: &schema.Resource{
-								Schema: map[string]*schema.Schema{
-									"host_name": {
-										Type:     schema.TypeString,
-										Optional: true,
-									},
-									"http_redirect_code": {
-										Type:     schema.TypeString,
-										Optional: true,
-									},
-									names.AttrProtocol: {
-										Type:             schema.TypeString,
-										Optional:         true,
-										ValidateDiagFunc: enum.Validate[types.Protocol](),
-									},
-									"replace_key_prefix_with": {
-										Type:     schema.TypeString,
-										Optional: true,
-									},
-									"replace_key_with": {
-										Type:     schema.TypeString,
-										Optional: true,
-									},
-								},
-							},
-						},
-					},
-				},
-			},
-			"routing_rules": {
-				Type:          schema.TypeString,
-				Optional:      true,
-				Computed:      true,
-				ConflictsWith: []string{"routing_rule"},
-				ValidateFunc:  validation.StringIsJSON,
-				StateFunc: func(v interface{}) string {
-					json, _ := structure.NormalizeJsonString(v)
-					return json
-				},
-			},
-			"website_domain": {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
-			"website_endpoint": {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
+		CustomizeDiff: func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+			if d.Id() == "" {
+				return nil
+			}
+			if d.HasChange(names.AttrExpectedBucketOwner) {
+				o, n := d.GetChange(names.AttrExpectedBucketOwner)
+				os, ns := o.(string), n.(string)
+				if os == ns {
+					return nil
+				}
+				if os == "" && ns == meta.(*conns.AWSClient).AccountID(ctx) {
+					return nil
+				}
+				return d.ForceNew(names.AttrExpectedBucketOwner)
+			}
+			return nil
 		},
 	}
 }
 
-func resourceBucketWebsiteConfigurationCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceBucketWebsiteConfigurationCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).S3Client(ctx)
 
 	websiteConfig := &types.WebsiteConfiguration{}
 
-	if v, ok := d.GetOk("error_document"); ok && len(v.([]interface{})) > 0 && v.([]interface{})[0] != nil {
-		websiteConfig.ErrorDocument = expandErrorDocument(v.([]interface{}))
+	if v, ok := d.GetOk("error_document"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
+		websiteConfig.ErrorDocument = expandErrorDocument(v.([]any))
 	}
 
-	if v, ok := d.GetOk("index_document"); ok && len(v.([]interface{})) > 0 && v.([]interface{})[0] != nil {
-		websiteConfig.IndexDocument = expandIndexDocument(v.([]interface{}))
+	if v, ok := d.GetOk("index_document"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
+		websiteConfig.IndexDocument = expandIndexDocument(v.([]any))
 	}
 
-	if v, ok := d.GetOk("redirect_all_requests_to"); ok && len(v.([]interface{})) > 0 && v.([]interface{})[0] != nil {
-		websiteConfig.RedirectAllRequestsTo = expandRedirectAllRequestsTo(v.([]interface{}))
+	if v, ok := d.GetOk("redirect_all_requests_to"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
+		websiteConfig.RedirectAllRequestsTo = expandRedirectAllRequestsTo(v.([]any))
 	}
 
-	if v, ok := d.GetOk("routing_rule"); ok && len(v.([]interface{})) > 0 && v.([]interface{})[0] != nil {
-		websiteConfig.RoutingRules = expandRoutingRules(v.([]interface{}))
+	if v, ok := d.GetOk("routing_rule"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
+		websiteConfig.RoutingRules = expandRoutingRules(v.([]any))
 	}
 
 	if v, ok := d.GetOk("routing_rules"); ok {
 		var unmarshalledRules []types.RoutingRule
 		if err := json.Unmarshal([]byte(v.(string)), &unmarshalledRules); err != nil {
-			return diag.FromErr(err)
+			return sdkdiag.AppendFromErr(diags, err)
 		}
 		websiteConfig.RoutingRules = unmarshalledRules
 	}
 
 	bucket := d.Get(names.AttrBucket).(string)
+	if isDirectoryBucket(bucket) {
+		conn = meta.(*conns.AWSClient).S3ExpressClient(ctx)
+	}
 	expectedBucketOwner := d.Get(names.AttrExpectedBucketOwner).(string)
-	input := &s3.PutBucketWebsiteInput{
+	input := s3.PutBucketWebsiteInput{
 		Bucket:               aws.String(bucket),
 		WebsiteConfiguration: websiteConfig,
 	}
@@ -218,69 +246,75 @@ func resourceBucketWebsiteConfigurationCreate(ctx context.Context, d *schema.Res
 		input.ExpectedBucketOwner = aws.String(expectedBucketOwner)
 	}
 
-	_, err := tfresource.RetryWhenAWSErrCodeEquals(ctx, bucketPropagationTimeout, func() (interface{}, error) {
-		return conn.PutBucketWebsite(ctx, input)
+	_, err := tfresource.RetryWhenAWSErrCodeEquals(ctx, bucketPropagationTimeout, func(ctx context.Context) (any, error) {
+		return conn.PutBucketWebsite(ctx, &input)
 	}, errCodeNoSuchBucket)
 
-	if tfawserr.ErrMessageContains(err, errCodeInvalidArgument, "WebsiteConfiguration is not valid, expected CreateBucketConfiguration") {
+	if tfawserr.ErrMessageContains(err, errCodeInvalidArgument, "WebsiteConfiguration is not valid, expected CreateBucketConfiguration") ||
+		tfawserr.ErrMessageContains(err, errCodeNotImplemented, "The information you provided implies functionality that is not implemented") {
 		err = errDirectoryBucket(err)
 	}
 
 	if err != nil {
-		return diag.Errorf("creating S3 Bucket (%s) Website Configuration: %s", bucket, err)
+		return sdkdiag.AppendErrorf(diags, "creating S3 Bucket (%s) Website Configuration: %s", bucket, err)
 	}
 
-	d.SetId(CreateResourceID(bucket, expectedBucketOwner))
+	d.SetId(createResourceID(bucket, expectedBucketOwner))
 
-	_, err = tfresource.RetryWhenNotFound(ctx, bucketPropagationTimeout, func() (interface{}, error) {
+	_, err = tfresource.RetryWhenNotFound(ctx, bucketPropagationTimeout, func(ctx context.Context) (any, error) {
 		return findBucketWebsite(ctx, conn, bucket, expectedBucketOwner)
 	})
 
 	if err != nil {
-		return diag.Errorf("waiting for S3 Bucket Website Configuration (%s) create: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "waiting for S3 Bucket Website Configuration (%s) create: %s", d.Id(), err)
 	}
 
-	return resourceBucketWebsiteConfigurationRead(ctx, d, meta)
+	return append(diags, resourceBucketWebsiteConfigurationRead(ctx, d, meta)...)
 }
 
-func resourceBucketWebsiteConfigurationRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceBucketWebsiteConfigurationRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).S3Client(ctx)
 
-	bucket, expectedBucketOwner, err := ParseResourceID(d.Id())
+	bucket, expectedBucketOwner, err := parseResourceID(d.Id())
 	if err != nil {
-		return diag.FromErr(err)
+		return sdkdiag.AppendFromErr(diags, err)
+	}
+
+	if isDirectoryBucket(bucket) {
+		conn = meta.(*conns.AWSClient).S3ExpressClient(ctx)
 	}
 
 	output, err := findBucketWebsite(ctx, conn, bucket, expectedBucketOwner)
 
-	if !d.IsNewResource() && tfresource.NotFound(err) {
+	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] S3 Bucket Website Configuration (%s) not found, removing from state", d.Id())
 		d.SetId("")
-		return nil
+		return diags
 	}
 
 	if err != nil {
-		return diag.Errorf("reading S3 Bucket Website Configuration (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading S3 Bucket Website Configuration (%s): %s", d.Id(), err)
 	}
 
 	d.Set(names.AttrBucket, bucket)
 	if err := d.Set("error_document", flattenErrorDocument(output.ErrorDocument)); err != nil {
-		return diag.Errorf("setting error_document: %s", err)
+		return sdkdiag.AppendErrorf(diags, "setting error_document: %s", err)
 	}
 	d.Set(names.AttrExpectedBucketOwner, expectedBucketOwner)
 	if err := d.Set("index_document", flattenIndexDocument(output.IndexDocument)); err != nil {
-		return diag.Errorf("setting index_document: %s", err)
+		return sdkdiag.AppendErrorf(diags, "setting index_document: %s", err)
 	}
 	if err := d.Set("redirect_all_requests_to", flattenRedirectAllRequestsTo(output.RedirectAllRequestsTo)); err != nil {
-		return diag.Errorf("setting redirect_all_requests_to: %s", err)
+		return sdkdiag.AppendErrorf(diags, "setting redirect_all_requests_to: %s", err)
 	}
 	if err := d.Set("routing_rule", flattenRoutingRules(output.RoutingRules)); err != nil {
-		return diag.Errorf("setting routing_rule: %s", err)
+		return sdkdiag.AppendErrorf(diags, "setting routing_rule: %s", err)
 	}
 	if output.RoutingRules != nil {
 		rr, err := normalizeRoutingRules(output.RoutingRules)
 		if err != nil {
-			return diag.FromErr(err)
+			return sdkdiag.AppendFromErr(diags, err)
 		}
 		d.Set("routing_rules", rr)
 	} else {
@@ -288,130 +322,139 @@ func resourceBucketWebsiteConfigurationRead(ctx context.Context, d *schema.Resou
 	}
 
 	if output, err := findBucketLocation(ctx, conn, bucket, expectedBucketOwner); err != nil {
-		return diag.Errorf("reading S3 Bucket (%s) Location: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading S3 Bucket (%s) Location: %s", d.Id(), err)
 	} else {
 		endpoint, domain := bucketWebsiteEndpointAndDomain(bucket, string(output.LocationConstraint))
 		d.Set("website_domain", domain)
 		d.Set("website_endpoint", endpoint)
 	}
 
-	return nil
+	return diags
 }
 
-func resourceBucketWebsiteConfigurationUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceBucketWebsiteConfigurationUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).S3Client(ctx)
 
-	bucket, expectedBucketOwner, err := ParseResourceID(d.Id())
+	bucket, expectedBucketOwner, err := parseResourceID(d.Id())
 	if err != nil {
-		return diag.FromErr(err)
+		return sdkdiag.AppendFromErr(diags, err)
 	}
 
-	websiteConfig := &types.WebsiteConfiguration{}
-
-	if v, ok := d.GetOk("error_document"); ok && len(v.([]interface{})) > 0 && v.([]interface{})[0] != nil {
-		websiteConfig.ErrorDocument = expandErrorDocument(v.([]interface{}))
+	if isDirectoryBucket(bucket) {
+		conn = meta.(*conns.AWSClient).S3ExpressClient(ctx)
 	}
 
-	if v, ok := d.GetOk("index_document"); ok && len(v.([]interface{})) > 0 && v.([]interface{})[0] != nil {
-		websiteConfig.IndexDocument = expandIndexDocument(v.([]interface{}))
+	websiteConfig := types.WebsiteConfiguration{}
+
+	if v, ok := d.GetOk("error_document"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
+		websiteConfig.ErrorDocument = expandErrorDocument(v.([]any))
 	}
 
-	if v, ok := d.GetOk("redirect_all_requests_to"); ok && len(v.([]interface{})) > 0 && v.([]interface{})[0] != nil {
-		websiteConfig.RedirectAllRequestsTo = expandRedirectAllRequestsTo(v.([]interface{}))
+	if v, ok := d.GetOk("index_document"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
+		websiteConfig.IndexDocument = expandIndexDocument(v.([]any))
+	}
+
+	if v, ok := d.GetOk("redirect_all_requests_to"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
+		websiteConfig.RedirectAllRequestsTo = expandRedirectAllRequestsTo(v.([]any))
 	}
 
 	if d.HasChanges("routing_rule", "routing_rules") {
 		if d.HasChange("routing_rule") {
-			websiteConfig.RoutingRules = expandRoutingRules(d.Get("routing_rule").([]interface{}))
+			websiteConfig.RoutingRules = expandRoutingRules(d.Get("routing_rule").([]any))
 		} else {
 			var unmarshalledRules []types.RoutingRule
 			if err := json.Unmarshal([]byte(d.Get("routing_rules").(string)), &unmarshalledRules); err != nil {
-				return diag.FromErr(err)
+				return sdkdiag.AppendFromErr(diags, err)
 			}
 			websiteConfig.RoutingRules = unmarshalledRules
 		}
 	} else {
 		// Still send the current RoutingRules configuration
-		if v, ok := d.GetOk("routing_rule"); ok && len(v.([]interface{})) > 0 && v.([]interface{})[0] != nil {
-			websiteConfig.RoutingRules = expandRoutingRules(v.([]interface{}))
+		if v, ok := d.GetOk("routing_rule"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
+			websiteConfig.RoutingRules = expandRoutingRules(v.([]any))
 		}
 
 		if v, ok := d.GetOk("routing_rules"); ok {
 			var unmarshalledRules []types.RoutingRule
 			if err := json.Unmarshal([]byte(v.(string)), &unmarshalledRules); err != nil {
-				return diag.FromErr(err)
+				return sdkdiag.AppendFromErr(diags, err)
 			}
 			websiteConfig.RoutingRules = unmarshalledRules
 		}
 	}
 
-	input := &s3.PutBucketWebsiteInput{
+	input := s3.PutBucketWebsiteInput{
 		Bucket:               aws.String(bucket),
-		WebsiteConfiguration: websiteConfig,
+		WebsiteConfiguration: &websiteConfig,
 	}
 	if expectedBucketOwner != "" {
 		input.ExpectedBucketOwner = aws.String(expectedBucketOwner)
 	}
 
-	_, err = conn.PutBucketWebsite(ctx, input)
+	_, err = conn.PutBucketWebsite(ctx, &input)
 
 	if err != nil {
-		return diag.Errorf("updating S3 Bucket Website Configuration (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "updating S3 Bucket Website Configuration (%s): %s", d.Id(), err)
 	}
 
-	return resourceBucketWebsiteConfigurationRead(ctx, d, meta)
+	return append(diags, resourceBucketWebsiteConfigurationRead(ctx, d, meta)...)
 }
 
-func resourceBucketWebsiteConfigurationDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceBucketWebsiteConfigurationDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).S3Client(ctx)
 
-	bucket, expectedBucketOwner, err := ParseResourceID(d.Id())
+	bucket, expectedBucketOwner, err := parseResourceID(d.Id())
 	if err != nil {
-		return diag.FromErr(err)
+		return sdkdiag.AppendFromErr(diags, err)
 	}
 
-	input := &s3.DeleteBucketWebsiteInput{
+	if isDirectoryBucket(bucket) {
+		conn = meta.(*conns.AWSClient).S3ExpressClient(ctx)
+	}
+
+	input := s3.DeleteBucketWebsiteInput{
 		Bucket: aws.String(bucket),
 	}
 	if expectedBucketOwner != "" {
 		input.ExpectedBucketOwner = aws.String(expectedBucketOwner)
 	}
 
-	_, err = conn.DeleteBucketWebsite(ctx, input)
+	_, err = conn.DeleteBucketWebsite(ctx, &input)
 
 	if tfawserr.ErrCodeEquals(err, errCodeNoSuchBucket, errCodeNoSuchWebsiteConfiguration) {
-		return nil
+		return diags
 	}
 
 	if err != nil {
-		return diag.Errorf("deleting S3 Bucket Website Configuration (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "deleting S3 Bucket Website Configuration (%s): %s", d.Id(), err)
 	}
 
-	_, err = tfresource.RetryUntilNotFound(ctx, bucketPropagationTimeout, func() (interface{}, error) {
+	_, err = tfresource.RetryUntilNotFound(ctx, bucketPropagationTimeout, func(ctx context.Context) (any, error) {
 		return findBucketWebsite(ctx, conn, bucket, expectedBucketOwner)
 	})
 
 	if err != nil {
-		return diag.Errorf("waiting for S3 Bucket Website Configuration (%s) delete: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "waiting for S3 Bucket Website Configuration (%s) delete: %s", d.Id(), err)
 	}
 
-	return nil
+	return diags
 }
 
 func findBucketWebsite(ctx context.Context, conn *s3.Client, bucket, expectedBucketOwner string) (*s3.GetBucketWebsiteOutput, error) {
-	input := &s3.GetBucketWebsiteInput{
+	input := s3.GetBucketWebsiteInput{
 		Bucket: aws.String(bucket),
 	}
 	if expectedBucketOwner != "" {
 		input.ExpectedBucketOwner = aws.String(expectedBucketOwner)
 	}
 
-	output, err := conn.GetBucketWebsite(ctx, input)
+	output, err := conn.GetBucketWebsite(ctx, &input)
 
 	if tfawserr.ErrCodeEquals(err, errCodeNoSuchBucket, errCodeNoSuchWebsiteConfiguration) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -420,7 +463,7 @@ func findBucketWebsite(ctx context.Context, conn *s3.Client, bucket, expectedBuc
 	}
 
 	if output == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output, nil
@@ -438,8 +481,7 @@ func findBucketLocation(ctx context.Context, conn *s3.Client, bucket, expectedBu
 
 	if tfawserr.ErrCodeEquals(err, errCodeNoSuchBucket) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -448,18 +490,18 @@ func findBucketLocation(ctx context.Context, conn *s3.Client, bucket, expectedBu
 	}
 
 	if output == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output, nil
 }
 
-func expandErrorDocument(l []interface{}) *types.ErrorDocument {
+func expandErrorDocument(l []any) *types.ErrorDocument {
 	if len(l) == 0 || l[0] == nil {
 		return nil
 	}
 
-	tfMap, ok := l[0].(map[string]interface{})
+	tfMap, ok := l[0].(map[string]any)
 	if !ok {
 		return nil
 	}
@@ -473,12 +515,12 @@ func expandErrorDocument(l []interface{}) *types.ErrorDocument {
 	return result
 }
 
-func expandIndexDocument(l []interface{}) *types.IndexDocument {
+func expandIndexDocument(l []any) *types.IndexDocument {
 	if len(l) == 0 || l[0] == nil {
 		return nil
 	}
 
-	tfMap, ok := l[0].(map[string]interface{})
+	tfMap, ok := l[0].(map[string]any)
 	if !ok {
 		return nil
 	}
@@ -492,12 +534,12 @@ func expandIndexDocument(l []interface{}) *types.IndexDocument {
 	return result
 }
 
-func expandRedirectAllRequestsTo(l []interface{}) *types.RedirectAllRequestsTo {
+func expandRedirectAllRequestsTo(l []any) *types.RedirectAllRequestsTo {
 	if len(l) == 0 || l[0] == nil {
 		return nil
 	}
 
-	tfMap, ok := l[0].(map[string]interface{})
+	tfMap, ok := l[0].(map[string]any)
 	if !ok {
 		return nil
 	}
@@ -515,22 +557,22 @@ func expandRedirectAllRequestsTo(l []interface{}) *types.RedirectAllRequestsTo {
 	return result
 }
 
-func expandRoutingRules(l []interface{}) []types.RoutingRule {
+func expandRoutingRules(l []any) []types.RoutingRule {
 	var results []types.RoutingRule
 
 	for _, tfMapRaw := range l {
-		tfMap, ok := tfMapRaw.(map[string]interface{})
+		tfMap, ok := tfMapRaw.(map[string]any)
 		if !ok {
 			continue
 		}
 
 		rule := types.RoutingRule{}
 
-		if v, ok := tfMap[names.AttrCondition].([]interface{}); ok && len(v) > 0 && v[0] != nil {
+		if v, ok := tfMap[names.AttrCondition].([]any); ok && len(v) > 0 && v[0] != nil {
 			rule.Condition = expandCondition(v)
 		}
 
-		if v, ok := tfMap["redirect"].([]interface{}); ok && len(v) > 0 && v[0] != nil {
+		if v, ok := tfMap["redirect"].([]any); ok && len(v) > 0 && v[0] != nil {
 			rule.Redirect = expandRedirect(v)
 		}
 
@@ -540,12 +582,12 @@ func expandRoutingRules(l []interface{}) []types.RoutingRule {
 	return results
 }
 
-func expandCondition(l []interface{}) *types.Condition {
+func expandCondition(l []any) *types.Condition {
 	if len(l) == 0 || l[0] == nil {
 		return nil
 	}
 
-	tfMap, ok := l[0].(map[string]interface{})
+	tfMap, ok := l[0].(map[string]any)
 	if !ok {
 		return nil
 	}
@@ -563,12 +605,12 @@ func expandCondition(l []interface{}) *types.Condition {
 	return result
 }
 
-func expandRedirect(l []interface{}) *types.Redirect {
+func expandRedirect(l []any) *types.Redirect {
 	if len(l) == 0 || l[0] == nil {
 		return nil
 	}
 
-	tfMap, ok := l[0].(map[string]interface{})
+	tfMap, ok := l[0].(map[string]any)
 	if !ok {
 		return nil
 	}
@@ -598,40 +640,40 @@ func expandRedirect(l []interface{}) *types.Redirect {
 	return result
 }
 
-func flattenIndexDocument(i *types.IndexDocument) []interface{} {
+func flattenIndexDocument(i *types.IndexDocument) []any {
 	if i == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
-	m := make(map[string]interface{})
+	m := make(map[string]any)
 
 	if i.Suffix != nil {
 		m["suffix"] = aws.ToString(i.Suffix)
 	}
 
-	return []interface{}{m}
+	return []any{m}
 }
 
-func flattenErrorDocument(e *types.ErrorDocument) []interface{} {
+func flattenErrorDocument(e *types.ErrorDocument) []any {
 	if e == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
-	m := make(map[string]interface{})
+	m := make(map[string]any)
 
 	if e.Key != nil {
 		m[names.AttrKey] = aws.ToString(e.Key)
 	}
 
-	return []interface{}{m}
+	return []any{m}
 }
 
-func flattenRedirectAllRequestsTo(r *types.RedirectAllRequestsTo) []interface{} {
+func flattenRedirectAllRequestsTo(r *types.RedirectAllRequestsTo) []any {
 	if r == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
-	m := map[string]interface{}{
+	m := map[string]any{
 		names.AttrProtocol: string(r.Protocol),
 	}
 
@@ -639,14 +681,14 @@ func flattenRedirectAllRequestsTo(r *types.RedirectAllRequestsTo) []interface{} 
 		m["host_name"] = aws.ToString(r.HostName)
 	}
 
-	return []interface{}{m}
+	return []any{m}
 }
 
-func flattenRoutingRules(rules []types.RoutingRule) []interface{} {
-	var results []interface{}
+func flattenRoutingRules(rules []types.RoutingRule) []any {
+	var results []any
 
 	for _, rule := range rules {
-		m := make(map[string]interface{})
+		m := make(map[string]any)
 
 		if rule.Condition != nil {
 			m[names.AttrCondition] = flattenCondition(rule.Condition)
@@ -662,12 +704,12 @@ func flattenRoutingRules(rules []types.RoutingRule) []interface{} {
 	return results
 }
 
-func flattenCondition(c *types.Condition) []interface{} {
+func flattenCondition(c *types.Condition) []any {
 	if c == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
-	m := make(map[string]interface{})
+	m := make(map[string]any)
 
 	if c.KeyPrefixEquals != nil {
 		m["key_prefix_equals"] = aws.ToString(c.KeyPrefixEquals)
@@ -677,15 +719,15 @@ func flattenCondition(c *types.Condition) []interface{} {
 		m["http_error_code_returned_equals"] = aws.ToString(c.HttpErrorCodeReturnedEquals)
 	}
 
-	return []interface{}{m}
+	return []any{m}
 }
 
-func flattenRedirect(r *types.Redirect) []interface{} {
+func flattenRedirect(r *types.Redirect) []any {
 	if r == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
-	m := map[string]interface{}{
+	m := map[string]any{
 		names.AttrProtocol: string(r.Protocol),
 	}
 
@@ -705,7 +747,7 @@ func flattenRedirect(r *types.Redirect) []interface{} {
 		m["replace_key_prefix_with"] = aws.ToString(r.ReplaceKeyPrefixWith)
 	}
 
-	return []interface{}{m}
+	return []any{m}
 }
 
 func normalizeRoutingRules(w []types.RoutingRule) (string, error) {
@@ -714,12 +756,12 @@ func normalizeRoutingRules(w []types.RoutingRule) (string, error) {
 		return "", err
 	}
 
-	var rules []map[string]interface{}
+	var rules []map[string]any
 	if err := json.Unmarshal(withNulls, &rules); err != nil {
 		return "", err
 	}
 
-	var cleanRules []map[string]interface{}
+	var cleanRules []map[string]any
 	for _, rule := range rules {
 		cleanRules = append(cleanRules, removeNilOrEmptyProtocol(rule))
 	}
@@ -733,8 +775,8 @@ func normalizeRoutingRules(w []types.RoutingRule) (string, error) {
 }
 
 // removeNilOrEmptyProtocol removes nils and empty ("") Protocol values from a RoutingRule JSON document.
-func removeNilOrEmptyProtocol(data map[string]interface{}) map[string]interface{} {
-	withoutNil := make(map[string]interface{})
+func removeNilOrEmptyProtocol(data map[string]any) map[string]any {
+	withoutNil := make(map[string]any)
 
 	for k, v := range data {
 		if v == nil {
@@ -742,7 +784,7 @@ func removeNilOrEmptyProtocol(data map[string]interface{}) map[string]interface{
 		}
 
 		switch v := v.(type) {
-		case map[string]interface{}:
+		case map[string]any:
 			withoutNil[k] = removeNilOrEmptyProtocol(v)
 		case string:
 			// With AWS SDK for Go v2 Protocol changed type from *string to types.Protocol.

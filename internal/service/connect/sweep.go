@@ -1,77 +1,56 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package connect
 
 import (
-	"fmt"
-	"log"
+	"context"
+	"errors"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/service/connect"
-	"github.com/hashicorp/go-multierror"
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/connect"
+	awstypes "github.com/aws/aws-sdk-go-v2/service/connect/types"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
+	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
-	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv1"
+	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
 )
 
 func RegisterSweepers() {
-	resource.AddTestSweepers("aws_connect_instance", &resource.Sweeper{
-		Name: "aws_connect_instance",
-		F:    sweepInstance,
-	})
+	awsv2.Register("aws_connect_instance", sweepInstances)
 }
 
-func sweepInstance(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("error getting client: %s", err)
+func sweepInstances(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.ConnectClient(ctx)
+	input := connect.ListInstancesInput{
+		MaxResults: aws.Int32(10),
 	}
+	var sweepResources []sweep.Sweepable
 
-	conn := client.ConnectConn(ctx)
+	pages := connect.NewListInstancesPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
 
-	var errs *multierror.Error
-	sweepResources := make([]sweep.Sweepable, 0)
-
-	// MaxResults:  Maximum value of 10. https://docs.aws.amazon.com/connect/latest/APIReference/API_ListInstances.html
-	input := &connect.ListInstancesInput{MaxResults: aws.Int64(ListInstancesMaxResults)}
-
-	err = conn.ListInstancesPagesWithContext(ctx, input, func(page *connect.ListInstancesOutput, lastPage bool) bool {
-		if page == nil {
-			return !lastPage
+		// The Connect API returns an InvalidRequestException with no message in unsupported regions
+		if v, ok := errors.AsType[*awstypes.InvalidRequestException](err); ok && aws.ToString(v.Message) == "" {
+			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+				"skip_reason": "Unsupported region",
+				"error":       err.Error(),
+			})
+			return sweepResources, nil
+		}
+		if err != nil {
+			return nil, err
 		}
 
-		for _, instanceSummary := range page.InstanceSummaryList {
-			if instanceSummary == nil {
-				continue
-			}
-
-			id := aws.StringValue(instanceSummary.Id)
-
-			log.Printf("[INFO] Deleting Connect Instance (%s)", id)
-			r := ResourceInstance()
+		for _, v := range page.InstanceSummaryList {
+			r := resourceInstance()
 			d := r.Data(nil)
-			d.SetId(id)
+			d.SetId(aws.ToString(v.Id))
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
-
-		return !lastPage
-	})
-
-	if err != nil {
-		errs = multierror.Append(errs, fmt.Errorf("error listing Connect Instances: %w", err))
 	}
 
-	if err = sweep.SweepOrchestrator(ctx, sweepResources); err != nil {
-		errs = multierror.Append(errs, fmt.Errorf("error sweeping Connect Instances for %s: %w", region, err))
-	}
-
-	if awsv1.SkipSweepError(errs.ErrorOrNil()) {
-		log.Printf("[WARN] Skipping Connect Instances sweep for %s: %s", region, errs)
-		return nil
-	}
-
-	return errs.ErrorOrNil()
+	return sweepResources, nil
 }

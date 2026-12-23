@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package ec2
 
@@ -8,24 +10,24 @@ import (
 	"log"
 	"time"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/service/ec2"
-	"github.com/hashicorp/aws-sdk-go-base/v2/awsv1shim/v2/tfawserr"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/ec2"
+	awstypes "github.com/aws/aws-sdk-go-v2/service/ec2/types"
+	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
+	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
-	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
-	"github.com/hashicorp/terraform-provider-aws/internal/verify"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 // @SDKResource("aws_ec2_transit_gateway_multicast_domain", name="Transit Gateway Multicast Domain")
 // @Tags(identifierAttribute="id")
 // @Testing(tagsTest=false)
-func ResourceTransitGatewayMulticastDomain() *schema.Resource {
+func resourceTransitGatewayMulticastDomain() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceTransitGatewayMulticastDomainCreate,
 		ReadWithoutTimeout:   resourceTransitGatewayMulticastDomainRead,
@@ -36,93 +38,93 @@ func ResourceTransitGatewayMulticastDomain() *schema.Resource {
 			StateContext: schema.ImportStatePassthroughContext,
 		},
 
-		CustomizeDiff: verify.SetTagsDiff,
-
 		Timeouts: &schema.ResourceTimeout{
 			Create: schema.DefaultTimeout(10 * time.Minute),
 			Delete: schema.DefaultTimeout(10 * time.Minute),
 		},
 
-		Schema: map[string]*schema.Schema{
-			names.AttrARN: {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
-			"auto_accept_shared_associations": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				Default:      ec2.AutoAcceptSharedAssociationsValueDisable,
-				ValidateFunc: validation.StringInSlice(ec2.AutoAcceptSharedAssociationsValue_Values(), false),
-			},
-			"igmpv2_support": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				Default:      ec2.Igmpv2SupportValueDisable,
-				ValidateFunc: validation.StringInSlice(ec2.Igmpv2SupportValue_Values(), false),
-			},
-			names.AttrOwnerID: {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
-			"static_sources_support": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				Default:      ec2.StaticSourcesSupportValueDisable,
-				ValidateFunc: validation.StringInSlice(ec2.StaticSourcesSupportValue_Values(), false),
-			},
-			names.AttrTags:    tftags.TagsSchema(),
-			names.AttrTagsAll: tftags.TagsSchemaComputed(),
-			names.AttrTransitGatewayID: {
-				Type:     schema.TypeString,
-				ForceNew: true,
-				Required: true,
-			},
+		SchemaFunc: func() map[string]*schema.Schema {
+			return map[string]*schema.Schema{
+				names.AttrARN: {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"auto_accept_shared_associations": {
+					Type:             schema.TypeString,
+					Optional:         true,
+					ForceNew:         true,
+					Default:          awstypes.AutoAcceptSharedAssociationsValueDisable,
+					ValidateDiagFunc: enum.Validate[awstypes.AutoAcceptSharedAssociationsValue](),
+				},
+				"igmpv2_support": {
+					Type:             schema.TypeString,
+					Optional:         true,
+					ForceNew:         true,
+					Default:          awstypes.Igmpv2SupportValueDisable,
+					ValidateDiagFunc: enum.Validate[awstypes.Igmpv2SupportValue](),
+				},
+				names.AttrOwnerID: {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"static_sources_support": {
+					Type:             schema.TypeString,
+					Optional:         true,
+					ForceNew:         true,
+					Default:          awstypes.StaticSourcesSupportValueDisable,
+					ValidateDiagFunc: enum.Validate[awstypes.StaticSourcesSupportValue](),
+				},
+				names.AttrTags:    tftags.TagsSchema(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
+				names.AttrTransitGatewayID: {
+					Type:     schema.TypeString,
+					ForceNew: true,
+					Required: true,
+				},
+			}
 		},
 	}
 }
 
-func resourceTransitGatewayMulticastDomainCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceTransitGatewayMulticastDomainCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
-	conn := meta.(*conns.AWSClient).EC2Conn(ctx)
+	conn := meta.(*conns.AWSClient).EC2Client(ctx)
 
 	input := &ec2.CreateTransitGatewayMulticastDomainInput{
-		Options: &ec2.CreateTransitGatewayMulticastDomainRequestOptions{
-			AutoAcceptSharedAssociations: aws.String(d.Get("auto_accept_shared_associations").(string)),
-			Igmpv2Support:                aws.String(d.Get("igmpv2_support").(string)),
-			StaticSourcesSupport:         aws.String(d.Get("static_sources_support").(string)),
+		Options: &awstypes.CreateTransitGatewayMulticastDomainRequestOptions{
+			AutoAcceptSharedAssociations: awstypes.AutoAcceptSharedAssociationsValue(d.Get("auto_accept_shared_associations").(string)),
+			Igmpv2Support:                awstypes.Igmpv2SupportValue(d.Get("igmpv2_support").(string)),
+			StaticSourcesSupport:         awstypes.StaticSourcesSupportValue(d.Get("static_sources_support").(string)),
 		},
-		TagSpecifications: getTagSpecificationsIn(ctx, ec2.ResourceTypeTransitGatewayMulticastDomain),
+		TagSpecifications: getTagSpecificationsIn(ctx, awstypes.ResourceTypeTransitGatewayMulticastDomain),
 		TransitGatewayId:  aws.String(d.Get(names.AttrTransitGatewayID).(string)),
 	}
 
-	log.Printf("[DEBUG] Creating EC2 Transit Gateway Multicast Domain: %s", input)
-	output, err := conn.CreateTransitGatewayMulticastDomainWithContext(ctx, input)
+	log.Printf("[DEBUG] Creating EC2 Transit Gateway Multicast Domain: %+v", input)
+	output, err := conn.CreateTransitGatewayMulticastDomain(ctx, input)
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "creating EC2 Transit Gateway Multicast Domain: %s", err)
 	}
 
-	d.SetId(aws.StringValue(output.TransitGatewayMulticastDomain.TransitGatewayMulticastDomainId))
+	d.SetId(aws.ToString(output.TransitGatewayMulticastDomain.TransitGatewayMulticastDomainId))
 
-	if _, err := WaitTransitGatewayMulticastDomainCreated(ctx, conn, d.Id(), d.Timeout(schema.TimeoutCreate)); err != nil {
+	if _, err := waitTransitGatewayMulticastDomainCreated(ctx, conn, d.Id(), d.Timeout(schema.TimeoutCreate)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "waiting for EC2 Transit Gateway Multicast Domain (%s) create: %s", d.Id(), err)
 	}
 
 	return append(diags, resourceTransitGatewayMulticastDomainRead(ctx, d, meta)...)
 }
 
-func resourceTransitGatewayMulticastDomainRead(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceTransitGatewayMulticastDomainRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
-	conn := meta.(*conns.AWSClient).EC2Conn(ctx)
+	conn := meta.(*conns.AWSClient).EC2Client(ctx)
 
-	multicastDomain, err := FindTransitGatewayMulticastDomainByID(ctx, conn, d.Id())
+	multicastDomain, err := findTransitGatewayMulticastDomainByID(ctx, conn, d.Id())
 
-	if !d.IsNewResource() && tfresource.NotFound(err) {
+	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] EC2 Transit Gateway Multicast Domain %s not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
@@ -144,21 +146,21 @@ func resourceTransitGatewayMulticastDomainRead(ctx context.Context, d *schema.Re
 	return diags
 }
 
-func resourceTransitGatewayMulticastDomainUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceTransitGatewayMulticastDomainUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	// Tags only.
 	return resourceTransitGatewayMulticastDomainRead(ctx, d, meta)
 }
 
-func resourceTransitGatewayMulticastDomainDelete(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func resourceTransitGatewayMulticastDomainDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
-	conn := meta.(*conns.AWSClient).EC2Conn(ctx)
+	conn := meta.(*conns.AWSClient).EC2Client(ctx)
 
-	groups, err := FindTransitGatewayMulticastGroups(ctx, conn, &ec2.SearchTransitGatewayMulticastGroupsInput{
+	groups, err := findTransitGatewayMulticastGroups(ctx, conn, &ec2.SearchTransitGatewayMulticastGroupsInput{
 		TransitGatewayMulticastDomainId: aws.String(d.Id()),
 	})
 
-	if tfresource.NotFound(err) {
+	if retry.NotFound(err) {
 		err = nil
 	}
 
@@ -167,14 +169,14 @@ func resourceTransitGatewayMulticastDomainDelete(ctx context.Context, d *schema.
 	}
 
 	for _, v := range groups {
-		if aws.BoolValue(v.GroupMember) {
-			err := deregisterTransitGatewayMulticastGroupMember(ctx, conn, d.Id(), aws.StringValue(v.GroupIpAddress), aws.StringValue(v.NetworkInterfaceId))
+		if aws.ToBool(v.GroupMember) {
+			err := deregisterTransitGatewayMulticastGroupMember(ctx, conn, d.Id(), aws.ToString(v.GroupIpAddress), aws.ToString(v.NetworkInterfaceId))
 
 			if err != nil {
 				diags = sdkdiag.AppendFromErr(diags, err)
 			}
-		} else if aws.BoolValue(v.GroupSource) {
-			err := deregisterTransitGatewayMulticastGroupSource(ctx, conn, d.Id(), aws.StringValue(v.GroupIpAddress), aws.StringValue(v.NetworkInterfaceId))
+		} else if aws.ToBool(v.GroupSource) {
+			err := deregisterTransitGatewayMulticastGroupSource(ctx, conn, d.Id(), aws.ToString(v.GroupIpAddress), aws.ToString(v.NetworkInterfaceId))
 
 			if err != nil {
 				diags = sdkdiag.AppendFromErr(diags, err)
@@ -186,11 +188,11 @@ func resourceTransitGatewayMulticastDomainDelete(ctx context.Context, d *schema.
 		return diags
 	}
 
-	associations, err := FindTransitGatewayMulticastDomainAssociations(ctx, conn, &ec2.GetTransitGatewayMulticastDomainAssociationsInput{
+	associations, err := findTransitGatewayMulticastDomainAssociations(ctx, conn, &ec2.GetTransitGatewayMulticastDomainAssociationsInput{
 		TransitGatewayMulticastDomainId: aws.String(d.Id()),
 	})
 
-	if tfresource.NotFound(err) {
+	if retry.NotFound(err) {
 		err = nil
 	}
 
@@ -199,7 +201,7 @@ func resourceTransitGatewayMulticastDomainDelete(ctx context.Context, d *schema.
 	}
 
 	for _, v := range associations {
-		err := disassociateTransitGatewayMulticastDomain(ctx, conn, d.Id(), aws.StringValue(v.TransitGatewayAttachmentId), aws.StringValue(v.Subnet.SubnetId), d.Timeout(schema.TimeoutDelete))
+		err := disassociateTransitGatewayMulticastDomain(ctx, conn, d.Id(), aws.ToString(v.TransitGatewayAttachmentId), aws.ToString(v.Subnet.SubnetId), d.Timeout(schema.TimeoutDelete))
 
 		if err != nil {
 			diags = sdkdiag.AppendFromErr(diags, err)
@@ -211,9 +213,10 @@ func resourceTransitGatewayMulticastDomainDelete(ctx context.Context, d *schema.
 	}
 
 	log.Printf("[DEBUG] Deleting EC2 Transit Gateway Multicast Domain: %s", d.Id())
-	_, err = conn.DeleteTransitGatewayMulticastDomainWithContext(ctx, &ec2.DeleteTransitGatewayMulticastDomainInput{
+	input := ec2.DeleteTransitGatewayMulticastDomainInput{
 		TransitGatewayMulticastDomainId: aws.String(d.Id()),
-	})
+	}
+	_, err = conn.DeleteTransitGatewayMulticastDomain(ctx, &input)
 
 	if tfawserr.ErrCodeEquals(err, errCodeInvalidTransitGatewayMulticastDomainIdNotFound) {
 		return diags
@@ -223,7 +226,7 @@ func resourceTransitGatewayMulticastDomainDelete(ctx context.Context, d *schema.
 		return sdkdiag.AppendErrorf(diags, "deleting EC2 Transit Gateway Multicast Domain (%s): %s", d.Id(), err)
 	}
 
-	if _, err := WaitTransitGatewayMulticastDomainDeleted(ctx, conn, d.Id(), d.Timeout(schema.TimeoutDelete)); err != nil {
+	if _, err := waitTransitGatewayMulticastDomainDeleted(ctx, conn, d.Id(), d.Timeout(schema.TimeoutDelete)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "waiting for EC2 Transit Gateway Multicast Domain (%s) delete: %s", d.Id(), err)
 	}
 
