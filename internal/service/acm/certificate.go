@@ -250,6 +250,11 @@ func resourceCertificate() *schema.Resource {
 					ValidateDiagFunc: enum.Validate[types.ValidationMethod](),
 					ConflictsWith:    []string{"certificate_authority_arn", "certificate_body", names.AttrCertificateChain, names.AttrPrivateKey},
 				},
+				"validation_timeout": {
+					Type:     schema.TypeInt,
+					Optional: true,
+					Default:  5,
+				},
 				"validation_option": {
 					Type:     schema.TypeSet,
 					Optional: true,
