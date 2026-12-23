@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-22T18:02:13.036298-08:00
+custom:
+    Body: Fix destroy reporting success when Lake Formation rejects the revoke because the principal does not hold some of the permissions, leaving the grant in place
+    Impact: resource/aws_lakeformation_permissions
+    PullRequest: "52008"

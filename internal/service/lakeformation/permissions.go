@@ -672,7 +672,7 @@ func resourcePermissionsDelete(ctx context.Context, d *schema.ResourceData, meta
 		return nil
 	})
 
-	if errs.IsAErrorMessageContains[*awstypes.InvalidInputException](err, "No permissions revoked. Grantee") {
+	if isGranteeHasNoPermissionsError(err) {
 		return diags
 	}
 
@@ -700,14 +700,14 @@ func resourcePermissionsDelete(ctx context.Context, d *schema.ResourceData, meta
 		var err error
 		_, err = conn.RevokePermissions(ctx, input)
 
-		if !errs.IsAErrorMessageContains[*awstypes.InvalidInputException](err, "No permissions revoked. Grantee has no") {
+		if !isGranteeHasNoPermissionsError(err) {
 			return tfresource.RetryableError(err)
 		}
 
 		return nil
 	})
 
-	if errs.IsAErrorMessageContains[*awstypes.InvalidInputException](err, "No permissions revoked. Grantee") {
+	if isGranteeHasNoPermissionsError(err) {
 		return diags
 	}
 
@@ -716,6 +716,12 @@ func resourcePermissionsDelete(ctx context.Context, d *schema.ResourceData, meta
 	}
 
 	return diags
+}
+
+// isGranteeHasNoPermissionsError reports whether the principal already holds none of the permissions being revoked.
+// Other "No permissions revoked. Grantee ..." errors, such as "Grantee does not have:[X]", mean nothing was revoked.
+func isGranteeHasNoPermissionsError(err error) bool {
+	return errs.IsAErrorMessageContains[*awstypes.InvalidInputException](err, "No permissions revoked. Grantee has no permissions")
 }
 
 type PermissionsFilter = tfslices.Predicate[awstypes.PrincipalResourcePermissions]
