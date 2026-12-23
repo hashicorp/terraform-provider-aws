@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-11T22:45:00.000000+00:00
+custom:
+  Body: Fix tags-only and `on_domain_takeover`-only changes calling `UpdateDistributionTenant` and waiting for deployment, because `connection_group_id` was always planned as unknown
+  Impact: resource/aws_cloudfront_distribution_tenant
+  PullRequest: "51162"
