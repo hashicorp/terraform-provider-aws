@@ -169,7 +169,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/lakeformation v1.62.3
 	github.com/aws/aws-sdk-go-v2/service/lambda v1.122.2
 	github.com/aws/aws-sdk-go-v2/service/lambdacore v1.16.3
-	github.com/aws/aws-sdk-go-v2/service/lambdamicrovms v1.15.2
+	github.com/aws/aws-sdk-go-v2/service/lambdamicrovms v1.15.3
 	github.com/aws/aws-sdk-go-v2/service/lambdaweb v1.4.2
 	github.com/aws/aws-sdk-go-v2/service/launchwizard v1.26.2
 	github.com/aws/aws-sdk-go-v2/service/lexmodelbuildingservice v1.46.2
