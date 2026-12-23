@@ -105,7 +105,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/devopsagent v1.30.1
 	github.com/aws/aws-sdk-go-v2/service/devopsguru v1.52.3
 	github.com/aws/aws-sdk-go-v2/service/directconnect v1.58.3
-	github.com/aws/aws-sdk-go-v2/service/directoryservice v1.50.2
+	github.com/aws/aws-sdk-go-v2/service/directoryservice v1.50.3
 	github.com/aws/aws-sdk-go-v2/service/directoryservicedata v1.19.2
 	github.com/aws/aws-sdk-go-v2/service/dlm v1.48.2
 	github.com/aws/aws-sdk-go-v2/service/docdb v1.61.2
