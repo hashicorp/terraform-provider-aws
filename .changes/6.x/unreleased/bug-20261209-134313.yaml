@@ -1,0 +1,7 @@
+kind: bug
+time: 2026-12-09T13:43:13.732108+09:00
+custom:
+  Body: Fix perpetual diff when a boolean parameter value is written as `on`/`off` or `true`/`false` instead of `1`/`0`
+  Impact: |-
+    resource/aws_db_parameter_group
+    resource/aws_rds_cluster_parameter_group
