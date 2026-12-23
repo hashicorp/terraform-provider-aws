@@ -99,8 +99,8 @@ github.com/aws/aws-sdk-go-v2/service/autoscalingplans v1.41.3 h1:HUEttUjUjluNdlO
 github.com/aws/aws-sdk-go-v2/service/autoscalingplans v1.41.3/go.mod h1:FIkAU86IxveW4BmnYZBjfcmXpT2tr9/mLUJt0vBo8Lw=
 github.com/aws/aws-sdk-go-v2/service/backup v1.74.3 h1:XRPbRmX0yr1ooXblv/PS4QLnc+Hdm3DIAjTFth6iUDg=
 github.com/aws/aws-sdk-go-v2/service/backup v1.74.3/go.mod h1:nQKiyCgLnE81f87hI2/8787eNYp0/fniIhuQ9MBs/J0=
-github.com/aws/aws-sdk-go-v2/service/batch v1.81.2 h1:3N0ag/4GwdKajFZzwKw3DBTBi/H376auxVnRVeFrlso=
-github.com/aws/aws-sdk-go-v2/service/batch v1.81.2/go.mod h1:tCz9o2aY8wzPrbJ11gBwR3tWjVRvyyHc7uwjlLIqVGE=
+github.com/aws/aws-sdk-go-v2/service/batch v1.81.3 h1:S4MX6vj2AfALme/+7zIQgLbw3CqOQ9teuF5+82gxREg=
+github.com/aws/aws-sdk-go-v2/service/batch v1.81.3/go.mod h1:ktfyhtyzRW6l5SPHVp4EI/myQyiILvjjjyCFdehchUI=
 github.com/aws/aws-sdk-go-v2/service/bcmdataexports v1.27.2 h1:HYisotZE0lxLDSLf7TrkKQR+/FJpKUGx4bz5Mdf53jk=
 github.com/aws/aws-sdk-go-v2/service/bcmdataexports v1.27.2/go.mod h1:kd52+sx3HSnHItP+xBjPUrxOksq6p1OlBBrHTYuNaMQ=
 github.com/aws/aws-sdk-go-v2/service/bedrock v1.77.2 h1:nVjWJjktSsTtxEzoxGkGkCWEPvk5rWA+iAHH0lUpl40=
