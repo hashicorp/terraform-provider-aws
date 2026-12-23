@@ -147,12 +147,19 @@ func resourceVoiceConnectorGroupDelete(ctx context.Context, d *schema.ResourceDa
 	if v, ok := d.GetOk("connector"); ok && v.(*schema.Set).Len() > 0 {
 		// Exit before attempting connector updates if the group does not exist
 		_, err := findVoiceConnectorGroupByID(ctx, conn, d.Id())
+
 		if retry.NotFound(err) {
 			return diags
 		}
 
-		if err := resourceVoiceConnectorGroupUpdate(ctx, d, meta); err != nil {
-			return err
+		if err != nil {
+			return sdkdiag.AppendFromErr(diags, err)
+		}
+
+		diags = append(diags, resourceVoiceConnectorGroupUpdate(ctx, d, meta)...)
+
+		if diags.HasError() {
+			return diags
 		}
 	}
 
