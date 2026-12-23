@@ -167,8 +167,8 @@ github.com/aws/aws-sdk-go-v2/service/codegurureviewer v1.45.3 h1:0cWoqAz/88G+qLG
 github.com/aws/aws-sdk-go-v2/service/codegurureviewer v1.45.3/go.mod h1:Peo7z4AO9nzH/TfcBmy/JZvvH9SbjrChNBjd5ZeAqQU=
 github.com/aws/aws-sdk-go-v2/service/codepipeline v1.59.3 h1:OmGygKB8fs60rOTYqD9MzdOBiKU7TZf5omo7iUEL/c8=
 github.com/aws/aws-sdk-go-v2/service/codepipeline v1.59.3/go.mod h1:/TeRyrdoWZb4dxksFNe730eiN/M+wId9kFS3d9E3JWg=
-github.com/aws/aws-sdk-go-v2/service/codestarconnections v1.46.2 h1:UTjSqnq1QhOQqcj6zU9pUbx07zHVbP8wbrMzE8xIbyM=
-github.com/aws/aws-sdk-go-v2/service/codestarconnections v1.46.2/go.mod h1:0R1KlovtAjwvT0dPxUELGsNOIIcvlrEaih4VcgAL2eY=
+github.com/aws/aws-sdk-go-v2/service/codestarconnections v1.46.3 h1:FLyj3wvBpMO3ko9hGriD0rfG+2mqIWpfzfyRFwK80WU=
+github.com/aws/aws-sdk-go-v2/service/codestarconnections v1.46.3/go.mod h1:hqmJPCjsTtGt7Beehk8UQvUfl9WMbEVk/fiyX5mWJE0=
 github.com/aws/aws-sdk-go-v2/service/codestarnotifications v1.44.2 h1:dvttjkpGpTeTiH8+P5Ke51gCie/EOVGJ/U0Wmyz4l5o=
 github.com/aws/aws-sdk-go-v2/service/codestarnotifications v1.44.2/go.mod h1:9H4Z8v80e24mLeVeXXLUJUya1V7U9qmBnHyz9rc/7H4=
 github.com/aws/aws-sdk-go-v2/service/cognitoidentity v1.44.2 h1:x5hKofdQ+RmpQ02VEGRqH6RrruKcDUdsi63S8aGs3O8=
