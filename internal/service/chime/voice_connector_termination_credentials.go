@@ -205,7 +205,7 @@ func findVoiceConnectorTerminationCredentials(ctx context.Context, conn *chimesd
 		return nil, err
 	}
 
-	if output == nil || output.Usernames == nil {
+	if output == nil || len(output.Usernames) == 0 {
 		return nil, tfresource.NewEmptyResultError()
 	}
 

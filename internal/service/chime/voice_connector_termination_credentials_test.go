@@ -68,7 +68,7 @@ func testAccVoiceConnectorTerminationCredentials_disappears(t *testing.T) {
 					testAccCheckVoiceConnectorTerminationCredentialsExists(ctx, t, resourceName),
 					acctest.CheckSDKResourceDisappears(ctx, t, tfchime.ResourceVoiceConnectorTerminationCredentials(), resourceName),
 				),
-				ExpectNonEmptyPlan: false,
+				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
