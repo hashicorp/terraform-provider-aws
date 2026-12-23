@@ -213,14 +213,14 @@ func findVoiceConnectorTerminationByID(ctx context.Context, conn *chimesdkvoice.
 func findVoiceConnectorTermination(ctx context.Context, conn *chimesdkvoice.Client, input *chimesdkvoice.GetVoiceConnectorTerminationInput) (*awstypes.Termination, error) {
 	output, err := conn.GetVoiceConnectorTermination(ctx, input)
 
-	if err != nil {
-		return nil, err
-	}
-
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
 			LastError: err,
 		}
+	}
+
+	if err != nil {
+		return nil, err
 	}
 
 	if output == nil || output.Termination == nil {
