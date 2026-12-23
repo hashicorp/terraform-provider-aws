@@ -133,16 +133,24 @@ func resourceContainerPolicyDelete(ctx context.Context, d *schema.ResourceData, 
 }
 
 func findContainerPolicyByContainerName(ctx context.Context, conn *mediastore.Client, id string) (*mediastore.GetContainerPolicyOutput, error) {
-	input := &mediastore.GetContainerPolicyInput{
+	input := mediastore.GetContainerPolicyInput{
 		ContainerName: aws.String(id),
 	}
 
+	return findContainerPolicy(ctx, conn, &input)
+}
+
+func findContainerPolicy(ctx context.Context, conn *mediastore.Client, input *mediastore.GetContainerPolicyInput) (*mediastore.GetContainerPolicyOutput, error) {
 	output, err := conn.GetContainerPolicy(ctx, input)
 
 	if errs.IsA[*awstypes.ContainerNotFoundException](err) || errs.IsA[*awstypes.PolicyNotFoundException](err) {
 		return nil, &retry.NotFoundError{
 			LastError: err,
 		}
+	}
+
+	if err != nil {
+		return nil, err
 	}
 
 	if output == nil || output.Policy == nil {

@@ -116,16 +116,24 @@ func resourceTopicDataProtectionPolicyDelete(ctx context.Context, d *schema.Reso
 }
 
 func findDataProtectionPolicyByARN(ctx context.Context, conn *sns.Client, arn string) (*string, error) {
-	input := &sns.GetDataProtectionPolicyInput{
+	input := sns.GetDataProtectionPolicyInput{
 		ResourceArn: aws.String(arn),
 	}
 
+	return findDataProtectionPolicy(ctx, conn, &input)
+}
+
+func findDataProtectionPolicy(ctx context.Context, conn *sns.Client, input *sns.GetDataProtectionPolicyInput) (*string, error) {
 	output, err := conn.GetDataProtectionPolicy(ctx, input)
 
 	if errs.IsA[*types.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
 			LastError: err,
 		}
+	}
+
+	if err != nil {
+		return nil, err
 	}
 
 	if output == nil || aws.ToString(output.DataProtectionPolicy) == "" {
