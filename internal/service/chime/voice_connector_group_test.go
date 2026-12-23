@@ -20,7 +20,7 @@ import (
 
 func testAccVoiceConnectorGroup_basic(t *testing.T) {
 	ctx := acctest.Context(t)
-	var voiceConnectorGroup *awstypes.VoiceConnectorGroup
+	var voiceConnectorGroup awstypes.VoiceConnectorGroup
 	vcgName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chime_voice_connector_group.test"
 
@@ -36,7 +36,7 @@ func testAccVoiceConnectorGroup_basic(t *testing.T) {
 			{
 				Config: testAccVoiceConnectorGroupConfig_basic(vcgName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckVoiceConnectorGroupExists(ctx, t, resourceName, voiceConnectorGroup),
+					testAccCheckVoiceConnectorGroupExists(ctx, t, resourceName, &voiceConnectorGroup),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, fmt.Sprintf("vcg-%s", vcgName)),
 					resource.TestCheckResourceAttr(resourceName, "connector.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "connector.0.priority", "1"),
@@ -53,7 +53,7 @@ func testAccVoiceConnectorGroup_basic(t *testing.T) {
 
 func testAccVoiceConnectorGroup_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
-	var voiceConnectorGroup *awstypes.VoiceConnectorGroup
+	var voiceConnectorGroup awstypes.VoiceConnectorGroup
 	vcgName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chime_voice_connector_group.test"
 
@@ -69,7 +69,7 @@ func testAccVoiceConnectorGroup_disappears(t *testing.T) {
 			{
 				Config: testAccVoiceConnectorGroupConfig_basic(vcgName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVoiceConnectorGroupExists(ctx, t, resourceName, voiceConnectorGroup),
+					testAccCheckVoiceConnectorGroupExists(ctx, t, resourceName, &voiceConnectorGroup),
 					acctest.CheckSDKResourceDisappears(ctx, t, tfchime.ResourceVoiceConnectorGroup(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
@@ -88,7 +88,7 @@ func testAccVoiceConnectorGroup_disappears(t *testing.T) {
 
 func testAccVoiceConnectorGroup_update(t *testing.T) {
 	ctx := acctest.Context(t)
-	var voiceConnectorGroup *awstypes.VoiceConnectorGroup
+	var voiceConnectorGroup awstypes.VoiceConnectorGroup
 	vcgName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chime_voice_connector_group.test"
 
@@ -104,7 +104,7 @@ func testAccVoiceConnectorGroup_update(t *testing.T) {
 			{
 				Config: testAccVoiceConnectorGroupConfig_basic(vcgName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckVoiceConnectorGroupExists(ctx, t, resourceName, voiceConnectorGroup),
+					testAccCheckVoiceConnectorGroupExists(ctx, t, resourceName, &voiceConnectorGroup),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, fmt.Sprintf("vcg-%s", vcgName)),
 					resource.TestCheckResourceAttr(resourceName, "connector.#", "1"),
 				),
