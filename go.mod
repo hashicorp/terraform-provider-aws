@@ -278,7 +278,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/ssoadmin v1.56.1
 	github.com/aws/aws-sdk-go-v2/service/storagegateway v1.55.3
 	github.com/aws/aws-sdk-go-v2/service/sts v1.57.3
-	github.com/aws/aws-sdk-go-v2/service/swf v1.46.2
+	github.com/aws/aws-sdk-go-v2/service/swf v1.46.3
 	github.com/aws/aws-sdk-go-v2/service/synthetics v1.55.2
 	github.com/aws/aws-sdk-go-v2/service/taxsettings v1.32.2
 	github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb v1.35.2
