@@ -283,8 +283,8 @@ github.com/aws/aws-sdk-go-v2/service/fis v1.48.3 h1:QCeChrlKG4fIGCsO7vB+n+6uc1a7
 github.com/aws/aws-sdk-go-v2/service/fis v1.48.3/go.mod h1:M4nSq88Lk5VZ4B9ZTsMN3KJ2f54NkkgKezhUg1YaFlE=
 github.com/aws/aws-sdk-go-v2/service/fms v1.56.3 h1:9Z4gPvYsPUZO7kdpf8ACfCcAxIggImJKwPnJU7Jnoyg=
 github.com/aws/aws-sdk-go-v2/service/fms v1.56.3/go.mod h1:O3lfpwSWmQY6h62yUDbv1pyPCGmmCYSmpQtoi5D4glo=
-github.com/aws/aws-sdk-go-v2/service/fsx v1.78.2 h1:JZbJnkUFeedwFFY5nMs2Pme+k6DtwHR3LEIyIW1Ukb8=
-github.com/aws/aws-sdk-go-v2/service/fsx v1.78.2/go.mod h1:uo/Obl6cXxMX7ZkIks9uc5fNHGnVFlzgIT58bZ7MPmY=
+github.com/aws/aws-sdk-go-v2/service/fsx v1.78.3 h1:HZBh7ckpKuBdKgBnESo+OkcusfOCWMrEacht07m3wdI=
+github.com/aws/aws-sdk-go-v2/service/fsx v1.78.3/go.mod h1:p3B9b3ZHEjhPPLcY5Of511DgQhQYN7e0JH1M1XAS+Kg=
 github.com/aws/aws-sdk-go-v2/service/gamelift v1.71.2 h1:2V2pm4QxFiUXk0nVfr66IZFLOhG3FuBqyI0PvcF161Y=
 github.com/aws/aws-sdk-go-v2/service/gamelift v1.71.2/go.mod h1:T0hVySjtk8Loe5pLrGPQrGFojghJE9XcWMq4bGSeZWY=
 github.com/aws/aws-sdk-go-v2/service/glacier v1.43.2 h1:G0tPnyJbqKYBMymFgfFczdp5UilgFVeoypTht/aBnrY=
