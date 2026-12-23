@@ -177,7 +177,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/licensemanager v1.50.3
 	github.com/aws/aws-sdk-go-v2/service/lightsail v1.74.3
 	github.com/aws/aws-sdk-go-v2/service/location v1.62.3
-	github.com/aws/aws-sdk-go-v2/service/m2 v1.37.2
+	github.com/aws/aws-sdk-go-v2/service/m2 v1.37.3
 	github.com/aws/aws-sdk-go-v2/service/macie2 v1.62.2
 	github.com/aws/aws-sdk-go-v2/service/mailmanager v1.29.2
 	github.com/aws/aws-sdk-go-v2/service/mediaconnect v1.66.2
