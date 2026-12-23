@@ -2199,6 +2199,21 @@ func resourceInstanceFlatten(ctx context.Context, awsClient *conns.AWSClient, v 
 }
 
 func resourceInstanceUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	diags := instanceUpdate(ctx, d, meta)
+
+	// On an error the SDK saves the planned password_wo_version, and a write-only
+	// password can't be read back, so the next plan would show no change and the new
+	// password would never be sent. Keep the prior version so the next apply sends it
+	// again (resending a password that was already applied is harmless).
+	if diags.HasError() && d.HasChange("password_wo_version") {
+		o, _ := d.GetChange("password_wo_version")
+		d.Set("password_wo_version", o)
+	}
+
+	return diags
+}
+
+func instanceUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).RDSClient(ctx)
 	deadline := inttypes.NewDeadline(d.Timeout(schema.TimeoutUpdate))

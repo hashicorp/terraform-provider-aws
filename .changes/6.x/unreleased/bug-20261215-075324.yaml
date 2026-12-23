@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-15T07:53:24.000000-03:00
+custom:
+  Body: Keep the prior `password_wo_version` in state when an update fails, so the next apply sends the new `password_wo` instead of planning no changes
+  Impact: |-
+    resource/aws_db_instance

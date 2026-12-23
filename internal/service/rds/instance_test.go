@@ -1134,11 +1134,23 @@ func TestAccRDSInstance_passwordWriteOnly(t *testing.T) {
 					"skip_final_snapshot",
 				},
 			},
+			// A failed update must not save the new password_wo_version, or the
+			// retry below would plan no changes and never send the password.
+			{
+				Config:      testAccInstanceConfig_passwordWriteOnly(rName, "invalid", 2),
+				ExpectError: regexache.MustCompile(`MasterUserPassword is not a valid password because it is shorter than 8 characters`),
+			},
 			{
 				Config: testAccInstanceConfig_passwordWriteOnly(rName, "valid-password-2", 2),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckDBInstanceExists(ctx, t, resourceName, &v2),
 					testAccCheckDBInstanceNotRecreated(&v1, &v2),
+					resource.TestCheckResourceAttr(resourceName, "password_wo_version", "2"),
 				),
 			},
 		},
