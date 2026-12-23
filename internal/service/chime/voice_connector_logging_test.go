@@ -9,7 +9,6 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	tfchime "github.com/hashicorp/terraform-provider-aws/internal/service/chime"
@@ -42,40 +41,6 @@ func testAccVoiceConnectorLogging_basic(t *testing.T) {
 				ResourceName:      resourceName,
 				ImportState:       true,
 				ImportStateVerify: true,
-			},
-		},
-	})
-}
-
-func testAccVoiceConnectorLogging_disappears(t *testing.T) {
-	ctx := acctest.Context(t)
-	name := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
-	resourceName := "aws_chime_voice_connector_logging.test"
-
-	acctest.Test(ctx, t, resource.TestCase{
-		PreCheck: func() {
-			acctest.PreCheck(ctx, t)
-			testAccPreCheck(ctx, t)
-		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.ChimeSDKVoiceServiceID),
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             acctest.CheckDestroyNoop,
-		Steps: []resource.TestStep{
-			{
-				Config: testAccVoiceConnectorLoggingConfig_basic(name),
-				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVoiceConnectorLoggingExists(ctx, t, resourceName),
-					acctest.CheckSDKResourceDisappears(ctx, t, tfchime.ResourceVoiceConnectorLogging(), resourceName),
-				),
-				ExpectNonEmptyPlan: true,
-				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
-					},
-					PostApplyPostRefresh: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
-					},
-				},
 			},
 		},
 	})

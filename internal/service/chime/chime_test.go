@@ -25,9 +25,9 @@ func TestAccChime_serial(t *testing.T) {
 			"update":             testAccVoiceConnectorGroup_update,
 		},
 		"VoiceConnectorLogging": {
-			acctest.CtBasic:      testAccVoiceConnectorLogging_basic,
-			acctest.CtDisappears: testAccVoiceConnectorLogging_disappears,
-			"update":             testAccVoiceConnectorLogging_update,
+			acctest.CtBasic: testAccVoiceConnectorLogging_basic,
+			// No testAccVoiceConnectorLogging_disappears as deleting the resource leaves the logging configuration in place.
+			"update": testAccVoiceConnectorLogging_update,
 		},
 		"VoiceConnectorOrigination": {
 			acctest.CtBasic:      testAccVoiceConnectorOrigination_basic,

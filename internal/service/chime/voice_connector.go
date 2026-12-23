@@ -8,7 +8,6 @@ package chime
 import (
 	"context"
 	"log"
-	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/chimesdkvoice"
@@ -24,10 +23,6 @@ import (
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
-)
-
-const (
-	voiceConnectorResourcePropagationTimeout = 1 * time.Minute
 )
 
 // @SDKResource("aws_chime_voice_connector", name="Voice Connector")
@@ -118,9 +113,7 @@ func resourceVoiceConnectorRead(ctx context.Context, d *schema.ResourceData, met
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	resp, err := tfresource.RetryWhenNewResourceNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (*awstypes.VoiceConnector, error) {
-		return findVoiceConnectorByID(ctx, conn, d.Id())
-	}, d.IsNewResource())
+	resp, err := findVoiceConnectorResourceWithRetry(ctx, d, conn, findVoiceConnectorByID)
 
 	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] Chime Voice Connector (%s) not found, removing from state", d.Id())
@@ -177,6 +170,14 @@ func resourceVoiceConnectorDelete(ctx context.Context, d *schema.ResourceData, m
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector (%s): %s", d.Id(), err)
+	}
+
+	_, err = tfresource.RetryUntilNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (any, error) {
+		return findVoiceConnectorByID(ctx, conn, d.Id())
+	})
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "waiting for Chime Voice Connector (%s) delete: %s", d.Id(), err)
 	}
 
 	return diags

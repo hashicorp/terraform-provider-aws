@@ -94,9 +94,7 @@ func resourceVoiceConnectorGroupRead(ctx context.Context, d *schema.ResourceData
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	resp, err := tfresource.RetryWhenNewResourceNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (*awstypes.VoiceConnectorGroup, error) {
-		return findVoiceConnectorGroupByID(ctx, conn, d.Id())
-	}, d.IsNewResource())
+	resp, err := findVoiceConnectorResourceWithRetry(ctx, d, conn, findVoiceConnectorGroupByID)
 
 	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] Chime Voice Connector Group (%s) not found, removing from state", d.Id())
@@ -170,6 +168,14 @@ func resourceVoiceConnectorGroupDelete(ctx context.Context, d *schema.ResourceDa
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector Group (%s): %s", d.Id(), err)
+	}
+
+	_, err = tfresource.RetryUntilNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (any, error) {
+		return findVoiceConnectorGroupByID(ctx, conn, d.Id())
+	})
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "waiting for Chime Voice Connector Group (%s) delete: %s", d.Id(), err)
 	}
 
 	return diags

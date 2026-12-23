@@ -123,9 +123,7 @@ func resourceVoiceConnectorTerminationRead(ctx context.Context, d *schema.Resour
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	resp, err := tfresource.RetryWhenNewResourceNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (*awstypes.Termination, error) {
-		return findVoiceConnectorTerminationByID(ctx, conn, d.Id())
-	}, d.IsNewResource())
+	resp, err := findVoiceConnectorResourceWithRetry(ctx, d, conn, findVoiceConnectorTerminationByID)
 
 	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] Chime Voice Connector Termination (%s) not found, removing from state", d.Id())
@@ -197,6 +195,14 @@ func resourceVoiceConnectorTerminationDelete(ctx context.Context, d *schema.Reso
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector Termination (%s): %s", d.Id(), err)
+	}
+
+	_, err = tfresource.RetryUntilNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (any, error) {
+		return findVoiceConnectorTerminationByID(ctx, conn, d.Id())
+	})
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "waiting for Chime Voice Connector Termination (%s) delete: %s", d.Id(), err)
 	}
 
 	return diags

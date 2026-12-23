@@ -82,9 +82,7 @@ func resourceVoiceConnectorLoggingRead(ctx context.Context, d *schema.ResourceDa
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	resp, err := tfresource.RetryWhenNewResourceNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (*awstypes.LoggingConfiguration, error) {
-		return findVoiceConnectorLoggingConfigurationByID(ctx, conn, d.Id())
-	}, d.IsNewResource())
+	resp, err := findVoiceConnectorResourceWithRetry(ctx, d, conn, findVoiceConnectorLoggingConfigurationByID)
 
 	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] Chime Voice Connector Logging Configuration (%s) not found, removing from state", d.Id())

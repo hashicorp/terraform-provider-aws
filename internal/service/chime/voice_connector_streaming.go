@@ -126,9 +126,7 @@ func resourceVoiceConnectorStreamingRead(ctx context.Context, d *schema.Resource
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	resp, err := tfresource.RetryWhenNewResourceNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (*awstypes.StreamingConfiguration, error) {
-		return findVoiceConnectorStreamingConfigurationByID(ctx, conn, d.Id())
-	}, d.IsNewResource())
+	resp, err := findVoiceConnectorResourceWithRetry(ctx, d, conn, findVoiceConnectorStreamingConfigurationByID)
 
 	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] Chime Voice Connector Streaming Configuration (%s) not found, removing from state", d.Id())
@@ -203,6 +201,14 @@ func resourceVoiceConnectorStreamingDelete(ctx context.Context, d *schema.Resour
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector Streaming Configuration (%s): %s", d.Id(), err)
+	}
+
+	_, err = tfresource.RetryUntilNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (any, error) {
+		return findVoiceConnectorStreamingConfigurationByID(ctx, conn, d.Id())
+	})
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "waiting for Chime Voice Connector Streaming Configuration (%s) delete: %s", d.Id(), err)
 	}
 
 	return diags

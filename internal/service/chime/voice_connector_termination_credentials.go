@@ -92,9 +92,7 @@ func resourceVoiceConnectorTerminationCredentialsRead(ctx context.Context, d *sc
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	_, err := tfresource.RetryWhenNewResourceNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (*chimesdkvoice.ListVoiceConnectorTerminationCredentialsOutput, error) {
-		return findVoiceConnectorTerminationCredentialsByID(ctx, conn, d.Id())
-	}, d.IsNewResource())
+	_, err := findVoiceConnectorResourceWithRetry(ctx, d, conn, findVoiceConnectorTerminationCredentialsByID)
 
 	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] Chime Voice Connector Termination Credentials (%s) not found, removing from state", d.Id())
@@ -148,6 +146,14 @@ func resourceVoiceConnectorTerminationCredentialsDelete(ctx context.Context, d *
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector Termination Credentials (%s): %s", d.Id(), err)
+	}
+
+	_, err = tfresource.RetryUntilNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (any, error) {
+		return findVoiceConnectorTerminationCredentialsByID(ctx, conn, d.Id())
+	})
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "waiting for Chime Voice Connector Termination Credentials (%s) delete: %s", d.Id(), err)
 	}
 
 	return diags
