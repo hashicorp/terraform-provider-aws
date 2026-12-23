@@ -11,6 +11,9 @@ var (
 
 	ResourceCertificate           = resourceCertificate
 	ResourceCertificateValidation = resourceCertificateValidation
+
+	CertificateValidationMethod = certificateValidationMethod
+	PendingDomainValidations    = pendingDomainValidations
 )
 
 const (

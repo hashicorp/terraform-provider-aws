@@ -6,6 +6,7 @@ package acm_test
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -15,6 +16,9 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/acm"
 	"github.com/aws/aws-sdk-go-v2/service/acm/types"
+	"github.com/hashicorp/go-cty/cty"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	sdkterraform "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/compare"
 	"github.com/hashicorp/terraform-plugin-testing/config"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -23,12 +27,449 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
+	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	tfknownvalue "github.com/hashicorp/terraform-provider-aws/internal/acctest/knownvalue"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfacm "github.com/hashicorp/terraform-provider-aws/internal/service/acm"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
+
+// unknownValue is how the SDK represents a value that isn't known until apply.
+const unknownValue = "74D93920-ED26-11E3-AC10-0800200C9A66"
+
+func TestCertificateValidationMethodDiff(t *testing.T) {
+	t.Parallel()
+
+	const (
+		domainName = "example.com"
+		wildcard   = "*.example.com"
+	)
+
+	testCases := map[string]struct {
+		status          types.CertificateStatus
+		oldMethod       types.ValidationMethod
+		newMethod       types.ValidationMethod
+		updateStatus    types.UpdateStatus
+		wantReplacement bool
+		wantSwitch      bool
+		wantNoChange    bool
+	}{
+		"issued EMAIL to DNS": {
+			status:     types.CertificateStatusIssued,
+			oldMethod:  types.ValidationMethodEmail,
+			newMethod:  types.ValidationMethodDns,
+			wantSwitch: true,
+		},
+		"unapproved EMAIL to DNS": {
+			status:          types.CertificateStatusPendingValidation,
+			oldMethod:       types.ValidationMethodEmail,
+			newMethod:       types.ValidationMethodDns,
+			wantReplacement: true,
+		},
+		"issued DNS to EMAIL": {
+			status:          types.CertificateStatusIssued,
+			oldMethod:       types.ValidationMethodDns,
+			newMethod:       types.ValidationMethodEmail,
+			wantReplacement: true,
+		},
+		"EMAIL configured while switch pending": {
+			status:       types.CertificateStatusIssued,
+			oldMethod:    types.ValidationMethodDns,
+			newMethod:    types.ValidationMethodEmail,
+			updateStatus: types.UpdateStatusPendingDomainValidation,
+			wantNoChange: true,
+		},
+		"EMAIL configured after switch succeeded": {
+			status:          types.CertificateStatusIssued,
+			oldMethod:       types.ValidationMethodDns,
+			newMethod:       types.ValidationMethodEmail,
+			updateStatus:    types.UpdateStatusSuccess,
+			wantReplacement: true,
+		},
+		"EMAIL to unknown": {
+			status:          types.CertificateStatusIssued,
+			oldMethod:       types.ValidationMethodEmail,
+			newMethod:       unknownValue,
+			wantReplacement: true,
+		},
+		"DNS to unknown": {
+			status:          types.CertificateStatusIssued,
+			oldMethod:       types.ValidationMethodDns,
+			newMethod:       unknownValue,
+			wantReplacement: true,
+		},
+		"issued EMAIL unchanged": {
+			status:    types.CertificateStatusIssued,
+			oldMethod: types.ValidationMethodEmail,
+			newMethod: types.ValidationMethodEmail,
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			hash := schema.HashSchema(&schema.Schema{Type: schema.TypeString})
+			state := &sdkterraform.InstanceState{
+				ID: "arn:aws:acm:us-west-2:123456789012:certificate/example", //lintignore:AWSAT003,AWSAT005
+				Attributes: map[string]string{
+					names.AttrDomainName:                                          domainName,
+					"domain_validation_options.#":                                 "0",
+					"subject_alternative_names.#":                                 "2",
+					fmt.Sprintf("subject_alternative_names.%d", hash(domainName)): domainName,
+					fmt.Sprintf("subject_alternative_names.%d", hash(wildcard)):   wildcard,
+					names.AttrStatus:                                              string(testCase.status),
+					names.AttrType:                                                string(types.CertificateTypeAmazonIssued),
+					"validation_method":                                           string(testCase.oldMethod),
+				},
+			}
+			if testCase.updateStatus != "" {
+				state.Attributes["update_summary.#"] = "1"
+				state.Attributes["update_summary.0.status"] = string(testCase.updateStatus)
+			}
+			config := sdkterraform.NewResourceConfigRaw(map[string]any{
+				names.AttrDomainName:        domainName,
+				"subject_alternative_names": []any{wildcard},
+				"validation_method":         string(testCase.newMethod),
+			})
+
+			diff, err := tfacm.ResourceCertificate().SimpleDiff(t.Context(), state, config, nil)
+
+			if err != nil {
+				t.Fatalf("unexpected error: %s", err)
+			}
+
+			if got := diff != nil && diff.RequiresNew(); got != testCase.wantReplacement {
+				t.Errorf("RequiresNew = %t, want %t", got, testCase.wantReplacement)
+			}
+
+			if testCase.wantNoChange {
+				if diff != nil {
+					if v, ok := diff.Attributes["validation_method"]; ok {
+						t.Errorf("validation_method diff = %q to %q, want none", v.Old, v.New)
+					}
+				}
+			}
+
+			if !testCase.wantSwitch {
+				return
+			}
+
+			// for_each needs the domain names at plan time; the records aren't known until apply.
+			var got []string
+			for k, v := range diff.Attributes {
+				switch {
+				case !strings.HasPrefix(k, "domain_validation_options.") || k == "domain_validation_options.#":
+				case strings.HasSuffix(k, "."+names.AttrDomainName):
+					got = append(got, v.New)
+				case !v.NewComputed:
+					t.Errorf("%s = %q, want unknown", k, v.New)
+				}
+			}
+			slices.Sort(got)
+
+			if want := []string{wildcard, domainName}; !slices.Equal(got, want) {
+				t.Errorf("domain_validation_options domain names = %v, want %v", got, want)
+			}
+
+			for _, k := range []string{"update_summary.#", "validation_emails.#"} {
+				if v := diff.Attributes[k]; v == nil || !v.NewComputed {
+					t.Errorf("%s is not unknown", k)
+				}
+			}
+		})
+	}
+}
+
+func TestCertificateValidationOptionDiff(t *testing.T) {
+	t.Parallel()
+
+	const (
+		domainName = "test.example.com"
+		wildcard   = "*.test.example.com"
+	)
+
+	blocks := func(validationDomain string, domainNames ...string) []any {
+		var tfList []any
+		for _, v := range domainNames {
+			tfList = append(tfList, map[string]any{names.AttrDomainName: v, "validation_domain": validationDomain})
+		}
+		return tfList
+	}
+	both := blocks("example.com", domainName, wildcard)
+
+	testCases := map[string]struct {
+		oldMethod       types.ValidationMethod
+		newMethod       types.ValidationMethod
+		oldBlocks       []any
+		newBlocks       []any
+		unknownBlocks   bool
+		updateStatus    types.UpdateStatus
+		wantReplacement bool
+	}{
+		"unchanged": {
+			oldMethod: types.ValidationMethodDns,
+			newMethod: types.ValidationMethodDns,
+			oldBlocks: both,
+			newBlocks: both,
+		},
+		"DNS, all removed": {
+			oldMethod: types.ValidationMethodDns,
+			newMethod: types.ValidationMethodDns,
+			oldBlocks: both,
+		},
+		"switching to DNS, all removed": {
+			oldMethod: types.ValidationMethodEmail,
+			newMethod: types.ValidationMethodDns,
+			oldBlocks: both,
+		},
+		"EMAIL, all removed": {
+			oldMethod:       types.ValidationMethodEmail,
+			newMethod:       types.ValidationMethodEmail,
+			oldBlocks:       both,
+			wantReplacement: true,
+		},
+		"DNS, one removed": {
+			oldMethod:       types.ValidationMethodDns,
+			newMethod:       types.ValidationMethodDns,
+			oldBlocks:       both,
+			newBlocks:       blocks("example.com", domainName),
+			wantReplacement: true,
+		},
+		"DNS, added": {
+			oldMethod:       types.ValidationMethodDns,
+			newMethod:       types.ValidationMethodDns,
+			newBlocks:       both,
+			wantReplacement: true,
+		},
+		"DNS, changed": {
+			oldMethod:       types.ValidationMethodDns,
+			newMethod:       types.ValidationMethodDns,
+			oldBlocks:       both,
+			newBlocks:       blocks("test.example.com", domainName, wildcard),
+			wantReplacement: true,
+		},
+		"EMAIL, one removed": {
+			oldMethod:       types.ValidationMethodEmail,
+			newMethod:       types.ValidationMethodEmail,
+			oldBlocks:       both,
+			newBlocks:       blocks("example.com", domainName),
+			wantReplacement: true,
+		},
+		"EMAIL, added": {
+			oldMethod:       types.ValidationMethodEmail,
+			newMethod:       types.ValidationMethodEmail,
+			newBlocks:       both,
+			wantReplacement: true,
+		},
+		"EMAIL, changed": {
+			oldMethod:       types.ValidationMethodEmail,
+			newMethod:       types.ValidationMethodEmail,
+			oldBlocks:       both,
+			newBlocks:       blocks("test.example.com", domainName, wildcard),
+			wantReplacement: true,
+		},
+		"DNS, unknown": {
+			oldMethod:       types.ValidationMethodDns,
+			newMethod:       types.ValidationMethodDns,
+			oldBlocks:       both,
+			unknownBlocks:   true,
+			wantReplacement: true,
+		},
+		"EMAIL, unknown": {
+			oldMethod:       types.ValidationMethodEmail,
+			newMethod:       types.ValidationMethodEmail,
+			oldBlocks:       both,
+			unknownBlocks:   true,
+			wantReplacement: true,
+		},
+		"DNS, unknown validation domain": {
+			oldMethod:       types.ValidationMethodDns,
+			newMethod:       types.ValidationMethodDns,
+			oldBlocks:       both,
+			newBlocks:       blocks(unknownValue, domainName, wildcard),
+			wantReplacement: true,
+		},
+		"EMAIL restored while switch pending": {
+			oldMethod:    types.ValidationMethodDns,
+			newMethod:    types.ValidationMethodEmail,
+			newBlocks:    both,
+			updateStatus: types.UpdateStatusPendingDomainValidation,
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			r := tfacm.ResourceCertificate()
+			hashBlock := schema.HashResource(r.SchemaMap()["validation_option"].Elem.(*schema.Resource))
+			state := &sdkterraform.InstanceState{
+				ID: "arn:aws:acm:us-west-2:123456789012:certificate/example", //lintignore:AWSAT003,AWSAT005
+				Attributes: map[string]string{
+					names.AttrDomainName:          domainName,
+					names.AttrStatus:              string(types.CertificateStatusIssued),
+					names.AttrType:                string(types.CertificateTypeAmazonIssued),
+					"validation_method":           string(testCase.oldMethod),
+					"validation_option.#":         strconv.Itoa(len(testCase.oldBlocks)),
+					"subject_alternative_names.#": "0",
+				},
+			}
+			for _, v := range testCase.oldBlocks {
+				prefix := fmt.Sprintf("validation_option.%d.", hashBlock(v))
+				for k, v := range v.(map[string]any) {
+					state.Attributes[prefix+k] = v.(string)
+				}
+			}
+			if testCase.updateStatus != "" {
+				state.Attributes["update_summary.#"] = "1"
+				state.Attributes["update_summary.0.status"] = string(testCase.updateStatus)
+			}
+			config := map[string]any{
+				names.AttrDomainName: domainName,
+				"validation_method":  string(testCase.newMethod),
+			}
+			if testCase.newBlocks != nil {
+				config["validation_option"] = testCase.newBlocks
+			}
+			if testCase.unknownBlocks {
+				config["validation_option"] = unknownValue
+				// Only the raw configuration shows that the whole set is unknown.
+				state.RawConfig = cty.ObjectVal(map[string]cty.Value{"validation_option": cty.UnknownVal(cty.DynamicPseudoType)})
+			}
+
+			diff, err := r.SimpleDiff(t.Context(), state, sdkterraform.NewResourceConfigRaw(config), nil)
+
+			if err != nil {
+				t.Fatalf("unexpected error: %s", err)
+			}
+
+			if got := diff != nil && diff.RequiresNew(); got != testCase.wantReplacement {
+				t.Errorf("RequiresNew = %t, want %t", got, testCase.wantReplacement)
+			}
+		})
+	}
+}
+
+func TestCertificateValidationMethod(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]struct {
+		describedMethod types.ValidationMethod
+		updateStatus    types.UpdateStatus
+		want            types.ValidationMethod
+	}{
+		"no switch": {
+			describedMethod: types.ValidationMethodEmail,
+			want:            types.ValidationMethodEmail,
+		},
+		"pending": {
+			describedMethod: types.ValidationMethodEmail,
+			updateStatus:    types.UpdateStatusPendingDomainValidation,
+			want:            types.ValidationMethodDns,
+		},
+		"succeeded": {
+			describedMethod: types.ValidationMethodDns,
+			updateStatus:    types.UpdateStatusSuccess,
+			want:            types.ValidationMethodDns,
+		},
+		"failed": {
+			describedMethod: types.ValidationMethodEmail,
+			updateStatus:    types.UpdateStatusFailed,
+			want:            types.ValidationMethodEmail,
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			certificate := &types.CertificateDetail{
+				DomainValidationOptions: []types.DomainValidation{{ValidationMethod: testCase.describedMethod}},
+				Type:                    types.CertificateTypeAmazonIssued,
+			}
+			if testCase.updateStatus != "" {
+				certificate.UpdateSummary = &types.UpdateSummary{
+					DomainValidationMethodUpdateSummary: &types.DomainValidationMethodUpdateSummary{
+						From: types.ValidationMethodEmail,
+						To:   types.ValidationMethodDns,
+					},
+					Status: testCase.updateStatus,
+					Type:   types.UpdateTypeDomainValidationMethod,
+				}
+			}
+
+			if got := tfacm.CertificateValidationMethod(certificate); got != string(testCase.want) {
+				t.Errorf("got %s, want %s", got, testCase.want)
+			}
+		})
+	}
+}
+
+func TestPendingDomainValidations(t *testing.T) {
+	t.Parallel()
+
+	dnsConfiguration := func(name string) *types.ValidationConfiguration {
+		var challenge types.DnsValidationChallenge
+		if name != "" {
+			challenge.ResourceRecord = &types.ResourceRecord{Name: aws.String(name)}
+		}
+
+		return &types.ValidationConfiguration{
+			ValidationChallenge: &types.ValidationChallengeMemberDnsValidationChallenge{Value: challenge},
+			ValidationMethod:    types.ValidationMethodDns,
+		}
+	}
+	emailConfiguration := &types.ValidationConfiguration{
+		ValidationChallenge: &types.ValidationChallengeMemberEmailValidationChallenge{},
+		ValidationMethod:    types.ValidationMethodEmail,
+	}
+
+	testCases := map[string]struct {
+		active    *types.ValidationConfiguration
+		requested *types.ValidationConfiguration
+		want      string
+	}{
+		"requested record": {
+			active:    emailConfiguration,
+			requested: dnsConfiguration("requested"),
+			want:      "requested",
+		},
+		"record not yet assigned": {
+			active:    emailConfiguration,
+			requested: dnsConfiguration(""),
+		},
+		"no requested configuration": {
+			active: dnsConfiguration("active"),
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			got := tfacm.PendingDomainValidations([]types.DomainValidationSummary{{
+				ActiveValidationConfiguration:    testCase.active,
+				DomainName:                       aws.String("example.com"),
+				RequestedValidationConfiguration: testCase.requested,
+			}})
+
+			if len(got) != 1 {
+				t.Fatalf("got %d domain validations, want 1", len(got))
+			}
+
+			var record string
+			if v := got[0].ResourceRecord; v != nil {
+				record = aws.ToString(v.Name)
+			}
+
+			if record != testCase.want {
+				t.Errorf("record = %q, want %q", record, testCase.want)
+			}
+		})
+	}
+}
 
 func TestAccACMCertificate_AmazonIssued_emailValidation(t *testing.T) {
 	ctx := acctest.Context(t)
@@ -60,6 +501,7 @@ func TestAccACMCertificate_AmazonIssued_emailValidation(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, names.AttrType, string(types.CertificateTypeAmazonIssued)),
 					resource.TestCheckResourceAttr(resourceName, "renewal_eligibility", string(types.RenewalEligibilityIneligible)),
 					resource.TestCheckResourceAttr(resourceName, "renewal_summary.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "update_summary.#", "0"),
 					acctest.CheckResourceAttrGreaterThanValue(resourceName, "validation_emails.#", 0),
 					resource.TestMatchResourceAttr(resourceName, "validation_emails.0", regexache.MustCompile(`^[^@]+@.+$`)),
 					resource.TestCheckResourceAttr(resourceName, "validation_method", string(types.ValidationMethodEmail)),
@@ -120,6 +562,7 @@ func TestAccACMCertificate_AmazonIssued_dnsValidation(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, names.AttrType, string(types.CertificateTypeAmazonIssued)),
 					resource.TestCheckResourceAttr(resourceName, "renewal_eligibility", string(types.RenewalEligibilityIneligible)),
 					resource.TestCheckResourceAttr(resourceName, "renewal_summary.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "update_summary.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, "validation_emails.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, "validation_method", string(types.ValidationMethodDns)),
 					resource.TestCheckResourceAttr(resourceName, "validation_option.#", "0"),
@@ -129,6 +572,158 @@ func TestAccACMCertificate_AmazonIssued_dnsValidation(t *testing.T) {
 				ResourceName:      resourceName,
 				ImportState:       true,
 				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccACMCertificate_AmazonIssued_validationMethodReplacement(t *testing.T) {
+	ctx := acctest.Context(t)
+	resourceName := "aws_acm_certificate.test"
+	rootDomain := acctest.ACMCertificateDomainFromEnv(t)
+	domain := acctest.ACMCertificateRandomSubDomain(rootDomain)
+	arnChange := statecheck.CompareValue(compare.ValuesDiffer())
+
+	// The certificate is never approved, so ACM can't switch its validation method.
+	step := func(validationMethod types.ValidationMethod, action plancheck.ResourceActionType) resource.TestStep {
+		return resource.TestStep{
+			Config: testAccCertificateConfig_basic(domain, validationMethod),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(resourceName, action),
+				},
+			},
+			ConfigStateChecks: []statecheck.StateCheck{
+				arnChange.AddStateValue(resourceName, tfjsonpath.New(names.AttrARN)),
+				statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("validation_method"), tfknownvalue.StringExact(validationMethod)),
+			},
+		}
+	}
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.ACMServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckCertificateDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			step(types.ValidationMethodEmail, plancheck.ResourceActionCreate),
+			step(types.ValidationMethodDns, plancheck.ResourceActionDestroyBeforeCreate),
+			step(types.ValidationMethodEmail, plancheck.ResourceActionDestroyBeforeCreate),
+		},
+	})
+}
+
+func TestAccACMCertificate_AmazonIssued_emailToDNSValidation(t *testing.T) {
+	// Someone has to approve the validation email while the test runs.
+	emailDomain := acctest.SkipIfEnvVarNotSet(t, "ACM_TEST_CERTIFICATE_EMAIL_VALIDATION_DOMAIN")
+	ctx := acctest.Context(t)
+	resourceName := "aws_acm_certificate.test"
+	validationResourceName := "aws_acm_certificate_validation.test"
+	rootDomain := acctest.ACMCertificateDomainFromEnv(t)
+	domain := acctest.ACMCertificateRandomSubDomain(emailDomain)
+	var v1, v2 types.CertificateDetail
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.ACMServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckCertificateDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCertificateConfig_validationMethodSwitchSetup(emailDomain, domain),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckCertificateExists(ctx, t, resourceName, &v1),
+					resource.TestCheckResourceAttr(resourceName, "domain_validation_options.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "update_summary.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "validation_method", string(types.ValidationMethodEmail)),
+				),
+			},
+			{
+				Config: testAccCertificateConfig_validationMethodSwitch(rootDomain, emailDomain, domain),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						plancheck.ExpectResourceAction(validationResourceName, plancheck.ResourceActionDestroyBeforeCreate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckCertificateExists(ctx, t, resourceName, &v2),
+					testAccCheckCertificateNotRecreated(&v1, &v2),
+					resource.TestCheckResourceAttr(resourceName, "domain_validation_options.#", "2"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "domain_validation_options.*", map[string]string{
+						names.AttrDomainName:   domain,
+						"resource_record_type": "CNAME",
+					}),
+					resource.TestCheckResourceAttr(resourceName, "update_summary.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "update_summary.0.domain_validation_method_update_summary.0.from", string(types.ValidationMethodEmail)),
+					resource.TestCheckResourceAttr(resourceName, "update_summary.0.domain_validation_method_update_summary.0.to", string(types.ValidationMethodDns)),
+					resource.TestCheckResourceAttrSet(resourceName, "update_summary.0.updated_at"),
+					resource.TestCheckResourceAttr(resourceName, "validation_method", string(types.ValidationMethodDns)),
+				),
+			},
+			{
+				Config: testAccCertificateConfig_validationOptionRemoved(rootDomain, domain),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						plancheck.ExpectResourceAction(validationResourceName, plancheck.ResourceActionNoop),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckCertificateExists(ctx, t, resourceName, &v2),
+					testAccCheckCertificateNotRecreated(&v1, &v2),
+					// State shows the finished switch only after a refresh, as the certificate is read before the records exist.
+					resource.TestCheckResourceAttr(resourceName, "update_summary.0.status", string(types.UpdateStatusSuccess)),
+					resource.TestCheckResourceAttr(resourceName, "validation_option.#", "0"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccACMCertificate_AmazonIssued_emailToDNSValidationImport(t *testing.T) {
+	// Someone has to approve the validation email while the test runs.
+	emailDomain := acctest.SkipIfEnvVarNotSet(t, "ACM_TEST_CERTIFICATE_EMAIL_VALIDATION_DOMAIN")
+	ctx := acctest.Context(t)
+	resourceName := "aws_acm_certificate.imported"
+	rootDomain := acctest.ACMCertificateDomainFromEnv(t)
+	domain := acctest.ACMCertificateRandomSubDomain(emailDomain)
+	var v types.CertificateDetail
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(tfversion.Version1_7_0), // removed blocks
+		},
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.ACMServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckCertificateDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCertificateConfig_validationMethodSwitchImportSetup(emailDomain, domain),
+			},
+			{
+				Config: testAccCertificateConfig_validationMethodSwitchImport(rootDomain, domain),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckCertificateExists(ctx, t, resourceName, &v),
+					resource.TestCheckResourceAttrPair(resourceName, names.AttrARN, "terraform_data.arn", "output"),
+					resource.TestCheckResourceAttr(resourceName, "domain_validation_options.#", "2"),
+					resource.TestCheckResourceAttr(resourceName, "validation_method", string(types.ValidationMethodDns)),
+				),
 			},
 		},
 	})
@@ -2217,6 +2812,131 @@ func testAccCheckCertificateNotRenewed(i, j *types.CertificateDetail) resource.T
 
 		return nil
 	}
+}
+
+func testAccCertificateConfig_validationOptionDomain(emailDomain, domainName string, validationMethod types.ValidationMethod) string {
+	return fmt.Sprintf(`
+resource "aws_acm_certificate" "test" {
+  domain_name               = %[1]q
+  subject_alternative_names = ["*.%[1]s"]
+  validation_method         = %[2]q
+
+  validation_option {
+    domain_name       = %[1]q
+    validation_domain = %[3]q
+  }
+
+  validation_option {
+    domain_name       = "*.%[1]s"
+    validation_domain = %[3]q
+  }
+}
+`, domainName, validationMethod, emailDomain)
+}
+
+// testAccCertificateConfig_validationRecords creates the validation record for, and waits on,
+// local.certificate, which must be for a domain and its wildcard, as they share a record. It doesn't use
+// for_each, which the testing framework can't read back from state.
+func testAccCertificateConfig_validationRecords(rootDomain string) string {
+	return fmt.Sprintf(`
+data "aws_route53_zone" "test" {
+  name         = %[1]q
+  private_zone = false
+}
+
+resource "aws_route53_record" "test" {
+  allow_overwrite = true
+  name            = tolist(local.certificate.domain_validation_options)[0].resource_record_name
+  records         = [tolist(local.certificate.domain_validation_options)[0].resource_record_value]
+  ttl             = 60
+  type            = tolist(local.certificate.domain_validation_options)[0].resource_record_type
+  zone_id         = data.aws_route53_zone.test.zone_id
+}
+
+resource "aws_acm_certificate_validation" "test" {
+  certificate_arn         = local.certificate.arn
+  validation_record_fqdns = [aws_route53_record.test.fqdn]
+}
+`, rootDomain)
+}
+
+func testAccCertificateConfig_validationMethodSwitchSetup(emailDomain, domainName string) string {
+	return acctest.ConfigCompose(testAccCertificateConfig_validationOptionDomain(emailDomain, domainName, types.ValidationMethodEmail), `
+resource "aws_acm_certificate_validation" "test" {
+  certificate_arn = aws_acm_certificate.test.arn
+}
+`)
+}
+
+func testAccCertificateConfig_validationMethodSwitch(rootDomain, emailDomain, domainName string) string {
+	return acctest.ConfigCompose(
+		testAccCertificateConfig_validationOptionDomain(emailDomain, domainName, types.ValidationMethodDns),
+		testAccCertificateConfig_validationRecords(rootDomain), `
+locals {
+  certificate = aws_acm_certificate.test
+}
+`)
+}
+
+func testAccCertificateConfig_validationOptionRemoved(rootDomain, domainName string) string {
+	return acctest.ConfigCompose(testAccCertificateConfig_validationRecords(rootDomain), fmt.Sprintf(`
+locals {
+  certificate = aws_acm_certificate.test
+}
+
+resource "aws_acm_certificate" "test" {
+  domain_name               = %[1]q
+  subject_alternative_names = ["*.%[1]s"]
+  validation_method         = "DNS"
+}
+`, domainName))
+}
+
+func testAccCertificateConfig_validationMethodSwitchImportSetup(emailDomain, domainName string) string {
+	return acctest.ConfigCompose(testAccCertificateConfig_validationMethodSwitchSetup(emailDomain, domainName), `
+# Keeps the ARN known at plan time once the certificate leaves state.
+resource "terraform_data" "arn" {
+  input = aws_acm_certificate.test.arn
+
+  lifecycle {
+    ignore_changes = [input]
+  }
+}
+`)
+}
+
+func testAccCertificateConfig_validationMethodSwitchImport(rootDomain, domainName string) string {
+	// validation_option isn't read back from ACM, so configuring it on import forces replacement.
+	return acctest.ConfigCompose(testAccCertificateConfig_validationRecords(rootDomain), fmt.Sprintf(`
+locals {
+  certificate = aws_acm_certificate.imported
+}
+
+removed {
+  from = aws_acm_certificate.test
+
+  lifecycle {
+    destroy = false
+  }
+}
+
+resource "terraform_data" "arn" {
+  lifecycle {
+    ignore_changes = [input]
+  }
+}
+
+import {
+  to = aws_acm_certificate.imported
+  id = terraform_data.arn.output
+}
+
+resource "aws_acm_certificate" "imported" {
+  domain_name               = %[1]q
+  subject_alternative_names = ["*.%[1]s"]
+  validation_method         = "DNS"
+}
+`, domainName))
 }
 
 func testAccCertificateConfig_basic(domainName string, validationMethod types.ValidationMethod) string {

@@ -125,6 +125,8 @@ resource "aws_acm_certificate_validation" "example" {
 }
 ```
 
+This resource also waits for a [switch from email to DNS validation](acm_certificate.html#switch-from-email-to-dns-validation) to finish. An existing `aws_acm_certificate_validation` resource waits for the switch only if `validation_record_fqdns` is added to it.
+
 ## Argument Reference
 
 This resource supports the following arguments:

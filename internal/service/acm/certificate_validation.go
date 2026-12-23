@@ -80,7 +80,13 @@ func resourceCertificateValidationCreate(ctx context.Context, d *schema.Resource
 	if v, ok := d.GetOk("validation_record_fqdns"); ok && v.(*schema.Set).Len() > 0 {
 		fqdns := make(map[string]types.DomainValidation)
 
-		for _, domainValidation := range certificate.DomainValidationOptions {
+		domainValidations, err := findCurrentDomainValidations(ctx, conn, certificate)
+
+		if err != nil {
+			return sdkdiag.AppendErrorf(diags, "reading ACM Certificate (%s) domain validations: %s", arn, err)
+		}
+
+		for _, domainValidation := range domainValidations {
 			if v := domainValidation.ValidationMethod; v != types.ValidationMethodDns {
 				return sdkdiag.AppendErrorf(diags, "validation_record_fqdns is not valid for %s validation", v)
 			}
@@ -107,8 +113,16 @@ func resourceCertificateValidationCreate(ctx context.Context, d *schema.Resource
 		}
 	}
 
-	if _, err := waitCertificateIssued(ctx, conn, arn, d.Timeout(schema.TimeoutCreate)); err != nil {
-		return sdkdiag.AppendErrorf(diags, "waiting for ACM Certificate (%s) to be issued: %s", arn, err)
+	// A certificate whose validation method is being switched is already issued, so wait for the switch
+	// instead.
+	if isValidationMethodSwitchPending(certificate) {
+		if _, err := waitCertificateValidationMethodUpdated(ctx, conn, arn, d.Timeout(schema.TimeoutCreate)); err != nil {
+			return sdkdiag.AppendErrorf(diags, "waiting for ACM Certificate (%s) validation method switch: %s", arn, err)
+		}
+	} else {
+		if _, err := waitCertificateIssued(ctx, conn, arn, d.Timeout(schema.TimeoutCreate)); err != nil {
+			return sdkdiag.AppendErrorf(diags, "waiting for ACM Certificate (%s) to be issued: %s", arn, err)
+		}
 	}
 
 	d.SetId(aws.ToTime(certificate.IssuedAt).String())
@@ -193,6 +207,43 @@ func waitCertificateIssued(ctx context.Context, conn *acm.Client, arn string, ti
 			retry.SetLastError(err, errors.New(string(output.RevocationReason)))
 		}
 
+		return output, err
+	}
+
+	return nil, err
+}
+
+func statusCertificateValidationMethodUpdate(conn *acm.Client, arn string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findCertificateByARN(ctx, conn, arn)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		if output.UpdateSummary == nil {
+			return nil, "", nil
+		}
+
+		return output, string(output.UpdateSummary.Status), nil
+	}
+}
+
+func waitCertificateValidationMethodUpdated(ctx context.Context, conn *acm.Client, arn string, timeout time.Duration) (*types.CertificateDetail, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(types.UpdateStatusPendingDomainValidation),
+		Target:  enum.Slice(types.UpdateStatusSuccess),
+		Refresh: statusCertificateValidationMethodUpdate(conn, arn),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*types.CertificateDetail); ok {
 		return output, err
 	}
 
