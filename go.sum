@@ -217,8 +217,8 @@ github.com/aws/aws-sdk-go-v2/service/devicefarm v1.56.3 h1:DxV7LceCl5yOH7TJ1XOmi
 github.com/aws/aws-sdk-go-v2/service/devicefarm v1.56.3/go.mod h1:FnFbkafe1EJotFwc49kHdF1OwDPChNcakwd+fKQ7vYs=
 github.com/aws/aws-sdk-go-v2/service/devopsagent v1.30.1 h1:U6xGsPA4OCi9hqtLqc9kW2Ut4kaKGQVdMIVT5fNgvo8=
 github.com/aws/aws-sdk-go-v2/service/devopsagent v1.30.1/go.mod h1:N52+1q1NsXip3OQlfcPolduMW+WKJ98QLoStj4SqJZY=
-github.com/aws/aws-sdk-go-v2/service/devopsguru v1.52.2 h1:sw6HKctHYdYrDNhDAaYyUWJS3N+cVvODtx1GakBpGEw=
-github.com/aws/aws-sdk-go-v2/service/devopsguru v1.52.2/go.mod h1:kREvKJHEWJ5CebH7hG7eSBK9NigkKaFc5VJE2sncwjo=
+github.com/aws/aws-sdk-go-v2/service/devopsguru v1.52.3 h1:g6ceGPVtV3wQctDKSsSaUJUIVn644M5lvYu/pCli9Ic=
+github.com/aws/aws-sdk-go-v2/service/devopsguru v1.52.3/go.mod h1:HGuzNvKRK3A2GQqQh6K5CRoLUxuIOBMw6MUgaAlQq8U=
 github.com/aws/aws-sdk-go-v2/service/directconnect v1.58.2 h1:jIcIHM4rVPE3K+BOLx23zZjM+f/v4CoqCLekXlpSGkk=
 github.com/aws/aws-sdk-go-v2/service/directconnect v1.58.2/go.mod h1:y1mV04z1QWmjcU0Y3XumN68DlY1D6lGpNkdIpyLx2Fc=
 github.com/aws/aws-sdk-go-v2/service/directoryservice v1.50.2 h1:IXUAqymTWHYHvs/eccyZ/Mg+G/2e1ZuDGaPw5HpXfEg=
