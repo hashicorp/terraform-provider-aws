@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-03T16:38:26.341436753Z
+custom:
+  Body: Fix `PreconditionFailed` error when disabling the connection group during destroy if the ETag is out of date
+  Impact: resource/aws_cloudfront_connection_group
+  PullRequest: "51564"
