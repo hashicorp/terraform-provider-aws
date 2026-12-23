@@ -559,8 +559,8 @@ github.com/aws/aws-sdk-go-v2/service/signin v1.16.3 h1:PwunE6c0xpqNpiHMpg+WtTXXQ
 github.com/aws/aws-sdk-go-v2/service/signin v1.16.3/go.mod h1:Fl8uhBCree1gNqYFLmpRHm0FLxgHOjfMpJGTsbeXX5c=
 github.com/aws/aws-sdk-go-v2/service/sns v1.50.3 h1:LXw6CYFaqyFc25MzUN7qLAKeQjPrdtIMx2mPVuoZU0E=
 github.com/aws/aws-sdk-go-v2/service/sns v1.50.3/go.mod h1:Pp/1tWJ9BdKU8em98RuzW+eaTiex83O3f6SzetWJNRo=
-github.com/aws/aws-sdk-go-v2/service/sqs v1.55.2 h1:ccycBj3HWP5RkU9PaE8IoLHFsMGwJwDygqXSuMXQ9F8=
-github.com/aws/aws-sdk-go-v2/service/sqs v1.55.2/go.mod h1:KBliiGWr0Hr9YwWt0Za/JRrTOjMuJE8eA9gRnPMxDgY=
+github.com/aws/aws-sdk-go-v2/service/sqs v1.55.3 h1:tIpTVpNlAu5GnS1ARtHcDtPcZuh5r8cNrZrcq+vZOps=
+github.com/aws/aws-sdk-go-v2/service/sqs v1.55.3/go.mod h1:6MDgChPCCEQDi/xJ5lEj+Lt/W5Lmf2oovfX3tcj4mTM=
 github.com/aws/aws-sdk-go-v2/service/ssm v1.86.2 h1:DnTauNpHjdWwJezHmNukhgQQDqRMbwXSu0qad2Ir31k=
 github.com/aws/aws-sdk-go-v2/service/ssm v1.86.2/go.mod h1:F5YjWy1DsoWUE0z97mp92bQ4ubSCr8SXwfRS82kda8I=
 github.com/aws/aws-sdk-go-v2/service/ssmcontacts v1.43.2 h1:B/qT6CZEUQyuSo0mTb2klVeFwTWiR8jSFWOBDQY70Ow=

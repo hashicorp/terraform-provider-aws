@@ -268,7 +268,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/shield v1.46.3
 	github.com/aws/aws-sdk-go-v2/service/signer v1.43.3
 	github.com/aws/aws-sdk-go-v2/service/sns v1.50.3
-	github.com/aws/aws-sdk-go-v2/service/sqs v1.55.2
+	github.com/aws/aws-sdk-go-v2/service/sqs v1.55.3
 	github.com/aws/aws-sdk-go-v2/service/ssm v1.86.2
 	github.com/aws/aws-sdk-go-v2/service/ssmcontacts v1.43.2
 	github.com/aws/aws-sdk-go-v2/service/ssmincidents v1.50.2
