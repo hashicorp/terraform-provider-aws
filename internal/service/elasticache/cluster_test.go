@@ -13,6 +13,7 @@ import (
 
 	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/elasticache"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/elasticache/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -1297,6 +1298,68 @@ func TestAccElastiCacheCluster_tagWithOtherModification(t *testing.T) {
 	})
 }
 
+func TestAccElastiCacheCluster_Redis_tagsWhileSnapshotting(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var cluster awstypes.CacheCluster
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_elasticache_cluster.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.ElastiCacheServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckClusterDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccClusterConfig_versionAndTag(rName, "7.1", acctest.CtKey1, acctest.CtValue1),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckClusterExists(ctx, t, resourceName, &cluster),
+					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "1"),
+					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsKey1, acctest.CtValue1),
+				),
+			},
+			{
+				PreConfig: func() {
+					conn := acctest.ProviderMeta(ctx, t).ElastiCacheClient(ctx)
+					input := elasticache.CreateSnapshotInput{
+						CacheClusterId: aws.String(rName),
+						SnapshotName:   aws.String(rName),
+					}
+					if _, err := conn.CreateSnapshot(ctx, &input); err != nil {
+						t.Fatalf("creating ElastiCache Snapshot (%s): %s", rName, err)
+					}
+
+					t.Cleanup(func() {
+						// The Context returned by t.Context() is canceled when the test ends.
+						ctx := context.WithoutCancel(ctx)
+						input := elasticache.DeleteSnapshotInput{
+							SnapshotName: aws.String(rName),
+						}
+						if _, err := conn.DeleteSnapshot(ctx, &input); err != nil {
+							t.Errorf("deleting ElastiCache Snapshot (%s): %s", rName, err)
+						}
+					})
+				},
+				Config: testAccClusterConfig_versionAndTag(rName, "7.1", acctest.CtKey1, acctest.CtValue1),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckClusterExists(ctx, t, resourceName, &cluster),
+					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "1"),
+					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsKey1, acctest.CtValue1),
+				),
+			},
+		},
+	})
+}
+
 func TestAccElastiCacheCluster_TransitEncryption(t *testing.T) {
 	ctx := acctest.Context(t)
 	if testing.Short() {
@@ -1939,7 +2002,7 @@ resource "aws_security_group_rule" "test" {
 resource "aws_elasticache_cluster" "test" {
   cluster_id      = %[1]q
   engine          = "redis"
-  node_type       = "cache.t2.micro"
+  node_type       = "cache.t3.micro"
   num_cache_nodes = 1
 }
 `, rName)
