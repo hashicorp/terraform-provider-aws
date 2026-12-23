@@ -219,7 +219,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/polly v1.72.1
 	github.com/aws/aws-sdk-go-v2/service/pricing v1.53.3
 	github.com/aws/aws-sdk-go-v2/service/pricingplanmanager v1.7.3
-	github.com/aws/aws-sdk-go-v2/service/qbusiness v1.45.2
+	github.com/aws/aws-sdk-go-v2/service/qbusiness v1.45.3
 	github.com/aws/aws-sdk-go-v2/service/qldb v1.32.2
 	github.com/aws/aws-sdk-go-v2/service/quicksight v1.144.2
 	github.com/aws/aws-sdk-go-v2/service/ram v1.48.2
