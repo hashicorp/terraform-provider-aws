@@ -20,8 +20,7 @@ import (
 
 func TestAccChimeSDKVoiceSipRule_basic(t *testing.T) {
 	ctx := acctest.Context(t)
-	var chimeSipRule *awstypes.SipRule
-
+	var chimeSipRule awstypes.SipRule
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chimesdkvoice_sip_rule.test"
 
@@ -36,7 +35,7 @@ func TestAccChimeSDKVoiceSipRule_basic(t *testing.T) {
 			{
 				Config: testAccSipRuleConfig_basic(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSipRuleExists(ctx, t, resourceName, chimeSipRule),
+					testAccCheckSipRuleExists(ctx, t, resourceName, &chimeSipRule),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName),
 					resource.TestCheckResourceAttr(resourceName, "trigger_type", "RequestUriHostname"),
 					resource.TestCheckResourceAttrSet(resourceName, "trigger_value"),
@@ -57,8 +56,7 @@ func TestAccChimeSDKVoiceSipRule_basic(t *testing.T) {
 
 func TestAccChimeSDKVoiceSipRule_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
-	var chimeSipRule *awstypes.SipRule
-
+	var chimeSipRule awstypes.SipRule
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chimesdkvoice_sip_rule.test"
 
@@ -73,7 +71,7 @@ func TestAccChimeSDKVoiceSipRule_disappears(t *testing.T) {
 			{
 				Config: testAccSipRuleConfig_basic(rName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckSipRuleExists(ctx, t, resourceName, chimeSipRule),
+					testAccCheckSipRuleExists(ctx, t, resourceName, &chimeSipRule),
 					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceSIPRule(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
@@ -92,8 +90,7 @@ func TestAccChimeSDKVoiceSipRule_disappears(t *testing.T) {
 
 func TestAccChimeSDKVoiceSipRule_update(t *testing.T) {
 	ctx := acctest.Context(t)
-	var chimeSipRule *awstypes.SipRule
-
+	var chimeSipRule awstypes.SipRule
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	rNameUpdated := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chimesdkvoice_sip_rule.test"
@@ -109,7 +106,7 @@ func TestAccChimeSDKVoiceSipRule_update(t *testing.T) {
 			{
 				Config: testAccSipRuleConfig_update(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSipRuleExists(ctx, t, resourceName, chimeSipRule),
+					testAccCheckSipRuleExists(ctx, t, resourceName, &chimeSipRule),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName),
 					resource.TestCheckResourceAttr(resourceName, "trigger_type", "RequestUriHostname"),
 					resource.TestCheckResourceAttrSet(resourceName, "trigger_value"),
@@ -122,7 +119,7 @@ func TestAccChimeSDKVoiceSipRule_update(t *testing.T) {
 			{
 				Config: testAccSipRuleConfig_update(rNameUpdated),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSipRuleExists(ctx, t, resourceName, chimeSipRule),
+					testAccCheckSipRuleExists(ctx, t, resourceName, &chimeSipRule),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, rNameUpdated),
 					resource.TestCheckResourceAttr(resourceName, "disabled", acctest.CtTrue),
 				),
