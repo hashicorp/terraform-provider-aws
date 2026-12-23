@@ -214,62 +214,6 @@ func resourceCertificate() *schema.Resource {
 						},
 					},
 				},
-				names.AttrStatus: {
-					Type:     schema.TypeString,
-					Computed: true,
-				},
-				"subject_alternative_names": {
-					Type:     schema.TypeSet,
-					Optional: true,
-					Computed: true,
-					Elem: &schema.Schema{
-						Type: schema.TypeString,
-						ValidateFunc: validation.All(
-							validation.StringLenBetween(1, 253),
-							lazyvalidation.StringDoesNotMatch(`\.$`, "cannot end with a period"),
-						),
-					},
-					ConflictsWith: []string{"certificate_body", names.AttrCertificateChain, names.AttrPrivateKey},
-				},
-				names.AttrTags:    tftags.TagsSchema(),
-				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
-				names.AttrType: {
-					Type:     schema.TypeString,
-					Computed: true,
-				},
-				"validation_emails": {
-					Type:     schema.TypeList,
-					Computed: true,
-					Elem:     &schema.Schema{Type: schema.TypeString},
-				},
-				"validation_method": {
-					Type:             schema.TypeString,
-					Optional:         true,
-					Computed:         true,
-					ForceNew:         true,
-					ValidateDiagFunc: enum.Validate[types.ValidationMethod](),
-					ConflictsWith:    []string{"certificate_authority_arn", "certificate_body", names.AttrCertificateChain, names.AttrPrivateKey},
-				},
-				"validation_option": {
-					Type:     schema.TypeSet,
-					Optional: true,
-					ForceNew: true,
-					Elem: &schema.Resource{
-						Schema: map[string]*schema.Schema{
-							names.AttrDomainName: {
-								Type:     schema.TypeString,
-								Required: true,
-								ForceNew: true,
-							},
-							"validation_domain": {
-								Type:     schema.TypeString,
-								Required: true,
-								ForceNew: true,
-							},
-						},
-					},
-					ConflictsWith: []string{"certificate_body", names.AttrCertificateChain, names.AttrPrivateKey},
-				},
 			},
 			names.AttrStatus: {
 				Type:     schema.TypeString,
@@ -480,7 +424,7 @@ func resourceCertificateCreate(ctx context.Context, d *schema.ResourceData, meta
 		}
 
 		if v, ok := d.GetOk("subject_alternative_names"); ok && v.(*schema.Set).Len() > 0 {
-			input.SubjectAlternativeNames = flex.ExpandStringValueSet(v.(*schema.Set))
+			input.SubjectAlternativeNames = flex.ExpandStringValueSet(v.(*scfhema.Set))
 		}
 
 		if v, ok := d.GetOk("validation_method"); ok {
