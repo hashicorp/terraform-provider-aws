@@ -291,7 +291,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/vpclattice v1.36.3
 	github.com/aws/aws-sdk-go-v2/service/waf v1.42.3
 	github.com/aws/aws-sdk-go-v2/service/wafregional v1.42.3
-	github.com/aws/aws-sdk-go-v2/service/wafv2 v1.91.2
+	github.com/aws/aws-sdk-go-v2/service/wafv2 v1.91.3
 	github.com/aws/aws-sdk-go-v2/service/wellarchitected v1.53.2
 	github.com/aws/aws-sdk-go-v2/service/workmail v1.47.2
 	github.com/aws/aws-sdk-go-v2/service/workspaces v1.90.2
