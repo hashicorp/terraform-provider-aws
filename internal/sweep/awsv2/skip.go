@@ -192,6 +192,10 @@ func SkipSweepError(err error) bool {
 	if tfawserr.ErrMessageContains(err, "ValidationException", "Telemetry evaluation is not enabled") {
 		return true
 	}
+	// Example (observabilityadmin): ValidationException: Telemetry evaluation is managed by the caller's organization
+	if tfawserr.ErrMessageContains(err, "ValidationException", "Telemetry evaluation is managed by the caller's organization") {
+		return true
+	}
 	// Example (bedrockagentcore): ValidationException: WorkloadIdentity is linked to a service and cannot be deleted by the caller
 	if tfawserr.ErrMessageContains(err, "ValidationException", "WorkloadIdentity is linked to a service and cannot be deleted by the caller") {
 		return true
