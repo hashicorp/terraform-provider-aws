@@ -115,7 +115,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.3
 	github.com/aws/aws-sdk-go-v2/service/ec2 v1.357.0
 	github.com/aws/aws-sdk-go-v2/service/ecr v1.72.3
-	github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.50.2
+	github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.50.3
 	github.com/aws/aws-sdk-go-v2/service/ecs v1.109.1
 	github.com/aws/aws-sdk-go-v2/service/efs v1.55.2
 	github.com/aws/aws-sdk-go-v2/service/eks v1.108.2
