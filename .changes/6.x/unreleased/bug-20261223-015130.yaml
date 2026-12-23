@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-23T01:51:30.2398171+09:00
+custom:
+    Body: 'Fix `InvalidInputException: View Expanded Text is not supported` errors when creating or updating `ATHENA` dialect views configured via `view_definition`'
+    Impact: resource/aws_glue_catalog_table
+    PullRequest: "49419"
