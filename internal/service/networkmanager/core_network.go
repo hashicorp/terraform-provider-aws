@@ -39,8 +39,6 @@ const (
 	minimumValidPolicyVersionID = 1
 	// Using the following in the FindCoreNetworkPolicyByID function will default to get the latest policy version
 	latestPolicyVersionID = -1
-	// Wait time value for core network policy - the default update for the core network policy of 30 minutes is excessive
-	waitCoreNetworkPolicyCreatedTimeInMinutes = 5
 )
 
 // @SDKResource("aws_networkmanager_core_network", name="Core Network")
@@ -295,7 +293,7 @@ func resourceCoreNetworkUpdate(ctx context.Context, d *schema.ResourceData, meta
 				return sdkdiag.AppendErrorf(diags, "Formatting Core Network Base Policy: %s", err)
 			}
 
-			err = putAndExecuteCoreNetworkPolicy(ctx, conn, d.Id(), policyDocumentTarget)
+			err = putAndExecuteCoreNetworkPolicy(ctx, conn, d.Id(), policyDocumentTarget, d.Timeout(schema.TimeoutUpdate))
 
 			if err != nil {
 				return sdkdiag.AppendFromErr(diags, err)
@@ -528,11 +526,23 @@ func flattenCoreNetworkSegments(apiObjects []awstypes.CoreNetworkSegment) []any 
 	return tfList
 }
 
-func putAndExecuteCoreNetworkPolicy(ctx context.Context, conn *networkmanager.Client, coreNetworkID, policyDocument string) error {
+func putAndExecuteCoreNetworkPolicy(ctx context.Context, conn *networkmanager.Client, coreNetworkID, policyDocument string, timeout time.Duration) error {
+	policyVersionID, err := putCoreNetworkPolicy(ctx, conn, coreNetworkID, policyDocument, timeout)
+
+	if err != nil {
+		return err
+	}
+
+	return executeCoreNetworkChangeSet(ctx, conn, coreNetworkID, policyVersionID)
+}
+
+// putCoreNetworkPolicy puts a policy document and waits for its change set to be ready to execute.
+// It returns the ID of the new policy version.
+func putCoreNetworkPolicy(ctx context.Context, conn *networkmanager.Client, coreNetworkID, policyDocument string, timeout time.Duration) (int32, error) {
 	document, err := structure.NormalizeJsonString(policyDocument)
 
 	if err != nil {
-		return fmt.Errorf("decoding Network Manager Core Network (%s) policy document: %w", coreNetworkID, err)
+		return 0, fmt.Errorf("decoding Network Manager Core Network (%s) policy document: %w", coreNetworkID, err)
 	}
 
 	inputPCNP := networkmanager.PutCoreNetworkPolicyInput{
@@ -543,25 +553,38 @@ func putAndExecuteCoreNetworkPolicy(ctx context.Context, conn *networkmanager.Cl
 	output, err := conn.PutCoreNetworkPolicy(ctx, &inputPCNP)
 
 	if err != nil {
-		return fmt.Errorf("putting Network Manager Core Network (%s) policy: %w", coreNetworkID, err)
+		return 0, fmt.Errorf("putting Network Manager Core Network (%s) policy: %w", coreNetworkID, err)
 	}
 
 	policyVersionID := aws.ToInt32(output.CoreNetworkPolicy.PolicyVersionId)
-	if _, err := waitCoreNetworkPolicyCreated(ctx, conn, coreNetworkID, policyVersionID, waitCoreNetworkPolicyCreatedTimeInMinutes*time.Minute); err != nil {
-		return fmt.Errorf("waiting for Network Manager Core Network Policy from Core Network (%s) create: %w", coreNetworkID, err)
+	if _, err := waitCoreNetworkPolicyCreated(ctx, conn, coreNetworkID, policyVersionID, timeout); err != nil {
+		return 0, fmt.Errorf("waiting for Network Manager Core Network Policy from Core Network (%s) create: %w", coreNetworkID, err)
 	}
 
+	return policyVersionID, nil
+}
+
+func executeCoreNetworkChangeSet(ctx context.Context, conn *networkmanager.Client, coreNetworkID string, policyVersionID int32) error {
 	inputECNCS := networkmanager.ExecuteCoreNetworkChangeSetInput{
 		CoreNetworkId:   aws.String(coreNetworkID),
 		PolicyVersionId: aws.Int32(policyVersionID),
 	}
-	_, err = conn.ExecuteCoreNetworkChangeSet(ctx, &inputECNCS)
+	_, err := conn.ExecuteCoreNetworkChangeSet(ctx, &inputECNCS)
 
 	if err != nil {
 		return fmt.Errorf("executing Network Manager Core Network (%s) change set (%d): %w", coreNetworkID, policyVersionID, err)
 	}
 
 	return nil
+}
+
+func findCoreNetworkPolicyByAlias(ctx context.Context, conn *networkmanager.Client, coreNetworkID string, alias awstypes.CoreNetworkPolicyAlias) (*awstypes.CoreNetworkPolicy, error) {
+	input := networkmanager.GetCoreNetworkPolicyInput{
+		Alias:         alias,
+		CoreNetworkId: aws.String(coreNetworkID),
+	}
+
+	return findCoreNetworkPolicy(ctx, conn, &input)
 }
 
 func statusCoreNetworkPolicyState(conn *networkmanager.Client, coreNetworkID string, policyVersionID int32) retry.StateRefreshFunc {
