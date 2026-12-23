@@ -61,8 +61,8 @@ github.com/aws/aws-sdk-go-v2/service/amplify v1.51.3 h1:skHjcpvuJvoPXNCbKkGNm1Gg
 github.com/aws/aws-sdk-go-v2/service/amplify v1.51.3/go.mod h1:uMVhHC9yzyrMS1PFXVw2Sgimrv0uJel26SjMKmzRMj0=
 github.com/aws/aws-sdk-go-v2/service/apigateway v1.55.3 h1:lovZzOxCXazRchPVQayXda6ZZ19NP/6oMH1KC8r0se8=
 github.com/aws/aws-sdk-go-v2/service/apigateway v1.55.3/go.mod h1:sJpCamEHYsakJTnvZTcjR4PvpuCJieTRpeSs5f9tUaM=
-github.com/aws/aws-sdk-go-v2/service/apigatewayv2 v1.48.2 h1:HBL5FFa9g6CZcFzI19hHoenodVRQdrgciomBa3SAb1s=
-github.com/aws/aws-sdk-go-v2/service/apigatewayv2 v1.48.2/go.mod h1:n8+StWsO/IibTj/Rc7YtMR+i9gw5qjr7oYPM/aE5cdw=
+github.com/aws/aws-sdk-go-v2/service/apigatewayv2 v1.48.3 h1:I967kum7s0R8GtY2vLTaDbz6MF7Uvj2L68TCizwsgCI=
+github.com/aws/aws-sdk-go-v2/service/apigatewayv2 v1.48.3/go.mod h1:uKRHJl12cH1mtK13xIGUvdZhIn7b22Qj0eRXXruhm7I=
 github.com/aws/aws-sdk-go-v2/service/appconfig v1.56.2 h1:fnz3y5y8cnSbmO/t3IadtQ6mp4uZxD8qv/vAXdDRn9g=
 github.com/aws/aws-sdk-go-v2/service/appconfig v1.56.2/go.mod h1:jxm/bHNANIJyuVKdQtxQxOASbq2ySE7vNg7zToh/c5g=
 github.com/aws/aws-sdk-go-v2/service/appfabric v1.31.2 h1:d0FsZZypofdaR8rQ16le8ZSv8KcSqqUDktAk1le/254=
