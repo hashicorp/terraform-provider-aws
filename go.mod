@@ -101,7 +101,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/datazone v1.87.3
 	github.com/aws/aws-sdk-go-v2/service/dax v1.40.3
 	github.com/aws/aws-sdk-go-v2/service/detective v1.49.3
-	github.com/aws/aws-sdk-go-v2/service/devicefarm v1.56.2
+	github.com/aws/aws-sdk-go-v2/service/devicefarm v1.56.3
 	github.com/aws/aws-sdk-go-v2/service/devopsagent v1.30.0
 	github.com/aws/aws-sdk-go-v2/service/devopsguru v1.52.2
 	github.com/aws/aws-sdk-go-v2/service/directconnect v1.58.2
