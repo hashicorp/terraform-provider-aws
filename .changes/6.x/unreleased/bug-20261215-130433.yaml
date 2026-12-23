@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-15T13:04:33.2007842+08:00
+custom:
+    Body: Prevent sending an empty `Aggregates` list when `aggregate_configuration` only sets `constituents_per_aggregate`
+    Impact: resource/aws_fsx_ontap_volume
