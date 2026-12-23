@@ -842,15 +842,16 @@ func (r *dbClusterResource) ModifyPlan(ctx context.Context, req resource.ModifyP
 	}
 
 	v2Fields := []struct {
-		val  attr.Value
-		path string
+		val        attr.Value
+		path       string
+		createOnly bool
 	}{
-		{data.AllocatedStorage, names.AttrAllocatedStorage},
-		{data.Bucket, names.AttrBucket},
-		{data.DeploymentType, "deployment_type"},
-		{data.Organization, "organization"},
-		{data.Password, names.AttrPassword},
-		{data.Username, names.AttrUsername},
+		{data.AllocatedStorage, names.AttrAllocatedStorage, false},
+		{data.Bucket, names.AttrBucket, true},
+		{data.DeploymentType, "deployment_type", false},
+		{data.Organization, "organization", true},
+		{data.Password, names.AttrPassword, true},
+		{data.Username, names.AttrUsername, true},
 	}
 
 	// Validate V3-specific field restrictions
@@ -870,6 +871,17 @@ func (r *dbClusterResource) ModifyPlan(ctx context.Context, req resource.ModifyP
 				if rootAttributeName := v.path; rootAttributeName == "deployment_type" {
 					resp.Plan.SetAttribute(ctx, path.Root(rootAttributeName), fwtypes.StringEnumValue(awstypes.ClusterDeploymentTypeMultiNodeReadReplicas))
 				} else {
+					if v.createOnly {
+						unset, d := isUnsetInPriorState(ctx, req.State, path.Root(v.path))
+						resp.Diagnostics.Append(d...)
+						if d.HasError() {
+							return
+						}
+						if unset {
+							continue
+						}
+					}
+
 					resp.Diagnostics.AddAttributeError(
 						path.Root(v.path),
 						"Missing Required Configuration for InfluxDB V2",
@@ -1149,6 +1161,25 @@ func isRestoreRemoved(ctx context.Context, state tfsdk.State, initialArgs ...att
 	}
 
 	return !slices.ContainsFunc(initialArgs, func(v attr.Value) bool { return !v.IsNull() }), diags
+}
+
+// isUnsetInPriorState reports whether the resource already exists and its prior state holds null for the create-only
+// argument at p (username, password, organization or bucket). The API never returns these arguments, so an imported
+// resource has null for them in state. Terraform replaces arguments listed in lifecycle.ignore_changes with their prior
+// state values before the provider sees the configuration, so on such a resource a null configuration value does not
+// mean the argument is missing from the configuration.
+func isUnsetInPriorState(ctx context.Context, state tfsdk.State, p path.Path) (bool, diag.Diagnostics) {
+	if state.Raw.IsNull() {
+		return false, nil
+	}
+
+	var v types.String
+	diags := state.GetAttribute(ctx, p, &v)
+	if diags.HasError() {
+		return false, diags
+	}
+
+	return v.IsNull(), diags
 }
 
 func isNullOrUnknownValue(val attr.Value) bool {

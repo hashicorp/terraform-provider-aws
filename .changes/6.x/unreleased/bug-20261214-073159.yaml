@@ -1,0 +1,7 @@
+kind: bug
+time: 2026-12-14T07:31:59.000000-03:00
+custom:
+  Body: Fix `Missing Required Argument` errors on plan for an imported resource whose `username`, `password`, `organization` and `bucket` are listed in `lifecycle.ignore_changes`
+  Impact: |-
+    resource/aws_timestreaminfluxdb_db_cluster
+    resource/aws_timestreaminfluxdb_db_instance
