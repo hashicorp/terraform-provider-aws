@@ -16,7 +16,8 @@ import (
 )
 
 func RegisterSweepers() {
-	awsv2.Register("aws_agentregistry_registry", sweepRegistries)
+	awsv2.Register("aws_agentregistry_registry", sweepRegistries, "aws_agentregistry_registry_record")
+	awsv2.Register("aws_agentregistry_registry_record", sweepRegistryRecords)
 }
 
 func sweepRegistries(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
@@ -35,6 +36,37 @@ func sweepRegistries(ctx context.Context, client *conns.AWSClient) ([]sweep.Swee
 			sweepResources = append(sweepResources, framework.NewSweepResource(newRegistryResource, client,
 				framework.NewAttribute("registry_id", aws.ToString(v.RegistryId))),
 			)
+		}
+	}
+
+	return sweepResources, nil
+}
+
+func sweepRegistryRecords(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	var input agentregistrycontrol.ListRegistriesInput
+	conn := client.AgentRegistryClient(ctx)
+	var sweepResources []sweep.Sweepable
+
+	pages := agentregistrycontrol.NewListRegistriesPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if err != nil {
+			return nil, smarterr.NewError(err)
+		}
+
+		for _, v := range page.Registries {
+			input := agentregistrycontrol.ListRegistryRecordsInput{
+				RegistryId: v.RegistryArn,
+			}
+			for record, err := range listRegistryRecords(ctx, conn, &input) {
+				if err != nil {
+					return nil, smarterr.NewError(err)
+				}
+
+				sweepResources = append(sweepResources, framework.NewSweepResource(newRegistryRecordResource, client,
+					framework.NewAttribute("record_arn", aws.ToString(record.RecordArn))),
+				)
+			}
 		}
 	}
 
