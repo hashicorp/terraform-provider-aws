@@ -6,11 +6,15 @@ package cloudfront_test
 import (
 	"context"
 	"fmt"
+	"maps"
 	"testing"
 
 	"github.com/YakDriver/regexache"
+	"github.com/aws/aws-sdk-go-v2/aws"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/cloudfront/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
+	"github.com/hashicorp/terraform-plugin-go/tfprotov5"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-testing/compare"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
@@ -20,10 +24,311 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	tfknownvalue "github.com/hashicorp/terraform-provider-aws/internal/acctest/knownvalue"
+	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfcloudfront "github.com/hashicorp/terraform-provider-aws/internal/service/cloudfront"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
+
+// TestFlattenMultiTenantDistributionOriginCustomHeaders checks that flattening two API responses
+// gives equal origins exactly when they hold the same custom headers, in any order. CloudFront
+// returns an origin's custom headers in any order. Terraform reports "Provider produced
+// inconsistent result after apply" when the origin read back differs from the planned one.
+func TestFlattenMultiTenantDistributionOriginCustomHeaders(t *testing.T) {
+	t.Parallel()
+
+	header1 := awstypes.OriginCustomHeader{
+		HeaderName:  aws.String("X-Header-1"),
+		HeaderValue: aws.String("value-1"),
+	}
+	header2 := awstypes.OriginCustomHeader{
+		HeaderName:  aws.String("X-Header-2"),
+		HeaderValue: aws.String("value-2"),
+	}
+	header2Changed := awstypes.OriginCustomHeader{
+		HeaderName:  aws.String("X-Header-2"),
+		HeaderValue: aws.String("value-2-changed"),
+	}
+
+	testCases := []struct {
+		TestName  string
+		First     []awstypes.OriginCustomHeader
+		Second    []awstypes.OriginCustomHeader
+		WantEqual bool
+	}{
+		{
+			TestName:  "no headers",
+			First:     []awstypes.OriginCustomHeader{},
+			Second:    []awstypes.OriginCustomHeader{},
+			WantEqual: true,
+		},
+		{
+			TestName:  "same order",
+			First:     []awstypes.OriginCustomHeader{header1, header2},
+			Second:    []awstypes.OriginCustomHeader{header1, header2},
+			WantEqual: true,
+		},
+		{
+			TestName:  "reversed order",
+			First:     []awstypes.OriginCustomHeader{header1, header2},
+			Second:    []awstypes.OriginCustomHeader{header2, header1},
+			WantEqual: true,
+		},
+		{
+			TestName:  "changed value",
+			First:     []awstypes.OriginCustomHeader{header1, header2},
+			Second:    []awstypes.OriginCustomHeader{header1, header2Changed},
+			WantEqual: false,
+		},
+		{
+			TestName:  "missing header",
+			First:     []awstypes.OriginCustomHeader{header1, header2},
+			Second:    []awstypes.OriginCustomHeader{header1},
+			WantEqual: false,
+		},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.TestName, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := t.Context()
+			first := testFlattenMultiTenantDistributionOriginCustomHeaders(ctx, t, testCase.First)
+			second := testFlattenMultiTenantDistributionOriginCustomHeaders(ctx, t, testCase.Second)
+
+			origins, diags := first.Origin.ToSlice(ctx)
+			if diags.HasError() {
+				t.Fatalf("Origin.ToSlice: %v", diags)
+			}
+			if got, want := len(origins), 1; got != want {
+				t.Fatalf("origins = %d, want %d", got, want)
+			}
+			if got, want := origins[0].CustomHeader.Length(fwtypes.CollectionLengthUnhandledAsZero), len(testCase.First); got != want {
+				t.Fatalf("custom headers = %d, want %d", got, want)
+			}
+
+			if got, want := first.Origin.Equal(second.Origin), testCase.WantEqual; got != want {
+				t.Errorf("origins equal = %t, want %t", got, want)
+			}
+		})
+	}
+}
+
+// TestExpandMultiTenantDistributionOriginCustomHeaders checks that custom headers read from the API
+// expand back into the same API request, with a quantity that matches the items. CloudFront
+// rejects a request whose CustomHeaders.Quantity differs from the number of items.
+func TestExpandMultiTenantDistributionOriginCustomHeaders(t *testing.T) {
+	t.Parallel()
+
+	header1 := awstypes.OriginCustomHeader{
+		HeaderName:  aws.String("X-Header-1"),
+		HeaderValue: aws.String("value-1"),
+	}
+	header2 := awstypes.OriginCustomHeader{
+		HeaderName:  aws.String("X-Header-2"),
+		HeaderValue: aws.String("value-2"),
+	}
+
+	testCases := []struct {
+		TestName string
+		Headers  []awstypes.OriginCustomHeader
+	}{
+		{
+			TestName: "no headers",
+			Headers:  []awstypes.OriginCustomHeader{},
+		},
+		{
+			TestName: "one header",
+			Headers:  []awstypes.OriginCustomHeader{header1},
+		},
+		{
+			TestName: "two headers",
+			Headers:  []awstypes.OriginCustomHeader{header1, header2},
+		},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.TestName, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := t.Context()
+			model := testFlattenMultiTenantDistributionOriginCustomHeaders(ctx, t, testCase.Headers)
+
+			var config awstypes.DistributionConfig
+			if diags := fwflex.Expand(ctx, model, &config); diags.HasError() {
+				t.Fatalf("Expand: %v", diags)
+			}
+
+			if config.Origins == nil {
+				t.Fatal("Origins = nil")
+			}
+			if got, want := len(config.Origins.Items), 1; got != want {
+				t.Fatalf("origins = %d, want %d", got, want)
+			}
+			customHeaders := config.Origins.Items[0].CustomHeaders
+			if customHeaders == nil {
+				t.Fatal("CustomHeaders = nil")
+			}
+			if got, want := aws.ToInt32(customHeaders.Quantity), int32(len(testCase.Headers)); got != want {
+				t.Errorf("CustomHeaders.Quantity = %d, want %d", got, want)
+			}
+
+			got := map[string]string{}
+			for _, header := range customHeaders.Items {
+				got[aws.ToString(header.HeaderName)] = aws.ToString(header.HeaderValue)
+			}
+			want := map[string]string{}
+			for _, header := range testCase.Headers {
+				want[aws.ToString(header.HeaderName)] = aws.ToString(header.HeaderValue)
+			}
+			if !maps.Equal(got, want) {
+				t.Errorf("custom headers = %v, want %v", got, want)
+			}
+		})
+	}
+}
+
+// testFlattenMultiTenantDistributionOriginCustomHeaders flattens a distribution config holding one
+// origin with the given custom headers, laid out as the CloudFront API returns it.
+func testFlattenMultiTenantDistributionOriginCustomHeaders(ctx context.Context, t *testing.T, headers []awstypes.OriginCustomHeader) tfcloudfront.MultiTenantDistributionResourceModel {
+	t.Helper()
+
+	source := awstypes.DistributionConfig{
+		Origins: &awstypes.Origins{
+			Quantity: aws.Int32(1),
+			Items: []awstypes.Origin{
+				{
+					Id:         aws.String("origin-1"),
+					DomainName: aws.String("example.com"),
+					CustomHeaders: &awstypes.CustomHeaders{
+						Quantity: aws.Int32(int32(len(headers))),
+						Items:    headers,
+					},
+				},
+			},
+		},
+	}
+
+	var target tfcloudfront.MultiTenantDistributionResourceModel
+	if diags := fwflex.Flatten(ctx, source, &target); diags.HasError() {
+		t.Fatalf("Flatten: %v", diags)
+	}
+
+	return target
+}
+
+// TestMultiTenantDistributionUpgradeResourceStateCustomHeaderList checks that state written by
+// provider 6.75.0, which holds origin.custom_header as a list, reads back as a set holding the
+// same headers. It sends that state through UpgradeResourceState and reads the headers from the
+// result. Distributions created by 6.75.0 then keep their headers after the provider upgrade.
+func TestMultiTenantDistributionUpgradeResourceStateCustomHeaderList(t *testing.T) {
+	t.Parallel()
+
+	ctx := t.Context()
+	const typeName = "aws_cloudfront_multitenant_distribution"
+
+	server, err := acctest.ProtoV5ProviderFactories[acctest.ProviderName]()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	schemaResp, err := server.GetProviderSchema(ctx, &tfprotov5.GetProviderSchemaRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	schema, ok := schemaResp.ResourceSchemas[typeName]
+	if !ok {
+		t.Fatalf("no schema for %s", typeName)
+	}
+	stateType := schema.ValueType()
+
+	resp, err := server.UpgradeResourceState(ctx, &tfprotov5.UpgradeResourceStateRequest{
+		TypeName: typeName,
+		Version:  schema.Version,
+		RawState: &tfprotov5.RawState{JSON: []byte(testAccMultiTenantDistributionStateJSONCustomHeaderList)},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range resp.Diagnostics {
+		if d.Severity == tfprotov5.DiagnosticSeverityError {
+			t.Fatalf("UpgradeResourceState: %s: %s", d.Summary, d.Detail)
+		}
+	}
+
+	state, err := resp.UpgradedState.Unmarshal(stateType)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var attrs map[string]tftypes.Value
+	if err := state.As(&attrs); err != nil {
+		t.Fatal(err)
+	}
+	var origins []tftypes.Value
+	if err := attrs["origin"].As(&origins); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := len(origins), 1; got != want {
+		t.Fatalf("origins = %d, want %d", got, want)
+	}
+	var origin map[string]tftypes.Value
+	if err := origins[0].As(&origin); err != nil {
+		t.Fatal(err)
+	}
+	if !origin["custom_header"].Type().Is(tftypes.Set{}) {
+		t.Fatalf("custom_header type = %s, want a set", origin["custom_header"].Type())
+	}
+	var headers []tftypes.Value
+	if err := origin["custom_header"].As(&headers); err != nil {
+		t.Fatal(err)
+	}
+
+	got := map[string]string{}
+	for _, header := range headers {
+		var fields map[string]tftypes.Value
+		if err := header.As(&fields); err != nil {
+			t.Fatal(err)
+		}
+		var name, value string
+		if err := fields["header_name"].As(&name); err != nil {
+			t.Fatal(err)
+		}
+		if err := fields["header_value"].As(&value); err != nil {
+			t.Fatal(err)
+		}
+		got[name] = value
+	}
+	want := map[string]string{
+		"X-Header-1": "value-1",
+		"X-Header-2": "value-2",
+	}
+	if !maps.Equal(got, want) {
+		t.Errorf("custom headers = %v, want %v", got, want)
+	}
+}
+
+// testAccMultiTenantDistributionStateJSONCustomHeaderList holds an origin with custom headers, laid
+// out as provider 6.75.0 writes it to state, with origin.custom_header as a list.
+const testAccMultiTenantDistributionStateJSONCustomHeaderList = `{
+  "origin": [
+    {
+      "id": "origin-1",
+      "domain_name": "example.com",
+      "custom_header": [
+        {
+          "header_name": "X-Header-1",
+          "header_value": "value-1"
+        },
+        {
+          "header_name": "X-Header-2",
+          "header_value": "value-2"
+        }
+      ]
+    }
+  ]
+}`
 
 func TestAccCloudFrontMultiTenantDistribution_basic(t *testing.T) {
 	ctx := acctest.Context(t)
@@ -85,7 +390,7 @@ func TestAccCloudFrontMultiTenantDistribution_basic(t *testing.T) {
 						knownvalue.ObjectExact(map[string]knownvalue.Check{
 							"connection_attempts": knownvalue.Int32Exact(tfcloudfront.DefaultConnectionAttempts),
 							"connection_timeout":  knownvalue.Int32Exact(tfcloudfront.DefaultConnectionTimeout),
-							"custom_header":       knownvalue.ListSizeExact(0),
+							"custom_header":       knownvalue.SetSizeExact(0),
 							"custom_origin_config": knownvalue.ListExact([]knownvalue.Check{
 								knownvalue.ObjectExact(map[string]knownvalue.Check{
 									"http_port":                knownvalue.Int32Exact(80),
@@ -181,9 +486,15 @@ func TestAccCloudFrontMultiTenantDistribution_comprehensive(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "origin.0.id", "custom-origin"),
 					resource.TestCheckResourceAttr(resourceName, "origin.0.domain_name", "example.com"),
 					resource.TestCheckResourceAttr(resourceName, "origin.0.origin_path", "/api"),
-					resource.TestCheckResourceAttr(resourceName, "origin.0.custom_header.#", "1"),
-					resource.TestCheckResourceAttr(resourceName, "origin.0.custom_header.0.header_name", "X-Custom-Header"),
-					resource.TestCheckResourceAttr(resourceName, "origin.0.custom_header.0.header_value", "test-value"),
+					resource.TestCheckResourceAttr(resourceName, "origin.0.custom_header.#", "2"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "origin.0.custom_header.*", map[string]string{
+						"header_name":  "X-Custom-Header",
+						"header_value": "test-value",
+					}),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "origin.0.custom_header.*", map[string]string{
+						"header_name":  "X-Another-Header",
+						"header_value": "another-value",
+					}),
 
 					// Check ResponseCompletionTimeout is enabled with value set
 					resource.TestCheckResourceAttr(resourceName, "origin.0.response_completion_timeout", "30"),
@@ -473,6 +784,97 @@ func TestAccCloudFrontMultiTenantDistribution_originSwapOrder(t *testing.T) {
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
 					},
 				},
+			},
+		},
+	})
+}
+
+// TestAccCloudFrontMultiTenantDistribution_customHeaderSwapOrder checks that swapping the order of an
+// origin's custom_header blocks plans no changes. It also checks that the plan after creating the
+// distribution is empty whatever order CloudFront returns the headers in.
+func TestAccCloudFrontMultiTenantDistribution_customHeaderSwapOrder(t *testing.T) {
+	ctx := acctest.Context(t)
+	var distribution awstypes.Distribution
+	resourceName := "aws_cloudfront_multitenant_distribution.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckPartitionHasService(t, names.CloudFrontEndpointID) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.CloudFrontServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckMultiTenantDistributionDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccConfigMultiTenantDistribution_customHeaders(testAccMultiTenantDistributionCustomHeader1 + testAccMultiTenantDistributionCustomHeader2),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckMultiTenantDistributionExists(ctx, t, resourceName, &distribution),
+					resource.TestCheckResourceAttr(resourceName, "origin.0.custom_header.#", "2"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+			{
+				Config: testAccConfigMultiTenantDistribution_customHeaders(testAccMultiTenantDistributionCustomHeader2 + testAccMultiTenantDistributionCustomHeader1),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckMultiTenantDistributionExists(ctx, t, resourceName, &distribution),
+					resource.TestCheckResourceAttr(resourceName, "origin.0.custom_header.#", "2"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+			},
+		},
+	})
+}
+
+// TestAccCloudFrontMultiTenantDistribution_customHeaderUpgradeFromList checks that a distribution
+// created by provider 6.75.0, which holds custom_header as a list, plans no changes after
+// upgrading to this provider.
+func TestAccCloudFrontMultiTenantDistribution_customHeaderUpgradeFromList(t *testing.T) {
+	ctx := acctest.Context(t)
+	var distribution awstypes.Distribution
+	resourceName := "aws_cloudfront_multitenant_distribution.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:     func() { acctest.PreCheck(ctx, t); acctest.PreCheckPartitionHasService(t, names.CloudFrontEndpointID) },
+		ErrorCheck:   acctest.ErrorCheck(t, names.CloudFrontServiceID),
+		CheckDestroy: testAccCheckMultiTenantDistributionDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				// A single header, so 6.75.0 reads it back in the planned order and its apply succeeds.
+				ExternalProviders: map[string]resource.ExternalProvider{
+					"aws": {
+						Source:            "hashicorp/aws",
+						VersionConstraint: "6.75.0",
+					},
+				},
+				Config: testAccConfigMultiTenantDistribution_customHeaders(testAccMultiTenantDistributionCustomHeader1),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckMultiTenantDistributionExists(ctx, t, resourceName, &distribution),
+				),
+			},
+			{
+				ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+				Config:                   testAccConfigMultiTenantDistribution_customHeaders(testAccMultiTenantDistributionCustomHeader1),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "origin.0.custom_header.#", "1"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "origin.0.custom_header.*", map[string]string{
+						"header_name":  "X-Header-1",
+						"header_value": "value-1",
+					}),
+				),
 			},
 		},
 	})
@@ -1008,6 +1410,79 @@ resource "aws_cloudfront_multitenant_distribution" "test" {
 `
 }
 
+// testAccMultiTenantDistributionCustomHeader1 is a custom_header block for
+// testAccConfigMultiTenantDistribution_customHeaders.
+const testAccMultiTenantDistributionCustomHeader1 = `
+    custom_header {
+      header_name  = "X-Header-1"
+      header_value = "value-1"
+    }
+`
+
+// testAccMultiTenantDistributionCustomHeader2 is a custom_header block with a second header.
+const testAccMultiTenantDistributionCustomHeader2 = `
+    custom_header {
+      header_name  = "X-Header-2"
+      header_value = "value-2"
+    }
+`
+
+// testAccConfigMultiTenantDistribution_customHeaders returns a distribution whose one origin holds
+// the given custom_header blocks, so tests can change the headers and their order.
+func testAccConfigMultiTenantDistribution_customHeaders(customHeaders string) string {
+	return fmt.Sprintf(`
+resource "aws_cloudfront_multitenant_distribution" "test" {
+  enabled = false
+  comment = "Test multi-tenant distribution custom headers"
+
+  origin {
+    domain_name = "example.com"
+    id          = "example"
+%[1]s
+    custom_origin_config {
+      http_port              = 80
+      https_port             = 443
+      origin_protocol_policy = "https-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
+    }
+  }
+
+  default_cache_behavior {
+    target_origin_id       = "example"
+    viewer_protocol_policy = "redirect-to-https"
+    cache_policy_id        = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad" # AWS Managed CachingDisabled policy
+
+    allowed_methods {
+      items          = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
+      cached_methods = ["GET", "HEAD", "OPTIONS"]
+    }
+  }
+
+  viewer_certificate {
+    cloudfront_default_certificate = true
+  }
+
+  restrictions {
+    geo_restriction {
+      restriction_type = "none"
+    }
+  }
+
+  tenant_config {
+    parameter_definition {
+      name = "origin_domain"
+      definition {
+        string_schema {
+          required = true
+          comment  = "Origin domain parameter for tenants"
+        }
+      }
+    }
+  }
+}
+`, customHeaders)
+}
+
 func testAccMultiTenantDistributionConfig_comprehensive(rName, comment, defaultRootObject string, compress bool) string {
 	return fmt.Sprintf(`
 resource "aws_s3_bucket" "test" {
@@ -1036,6 +1511,11 @@ resource "aws_cloudfront_multitenant_distribution" "test" {
     custom_header {
       header_name  = "X-Custom-Header"
       header_value = "test-value"
+    }
+
+    custom_header {
+      header_name  = "X-Another-Header"
+      header_value = "another-value"
     }
 
     custom_origin_config {
