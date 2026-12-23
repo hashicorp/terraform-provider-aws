@@ -141,37 +141,15 @@ func (r *multiTenantDistributionResource) Schema(ctx context.Context, request re
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
-			names.AttrTags:    tftags.TagsAttribute(),
-			names.AttrTagsAll: tftags.TagsAttributeComputedOnly(),
+			names.AttrTags:              tftags.TagsAttribute(),
+			names.AttrTagsAll:           tftags.TagsAttributeComputedOnly(),
+			"active_trusted_key_groups": framework.ResourceComputedListOfObjectsAttribute[activeTrustedKeyGroupsModel](ctx),
 			"web_acl_id": schema.StringAttribute{
 				Optional: true,
 				// Note: For multi-tenant distributions, this must be a WAF V2 web ACL if specified
 			},
 		},
 		Blocks: map[string]schema.Block{
-			"active_trusted_key_groups": schema.ListNestedBlock{
-				CustomType: fwtypes.NewListNestedObjectTypeOf[activeTrustedKeyGroupsModel](ctx),
-				NestedObject: schema.NestedBlockObject{
-					Attributes: map[string]schema.Attribute{
-						names.AttrEnabled: schema.BoolAttribute{Computed: true},
-					},
-					Blocks: map[string]schema.Block{
-						attrItems: schema.ListNestedBlock{
-							CustomType: fwtypes.NewListNestedObjectTypeOf[kgKeyPairIDsModel](ctx),
-							NestedObject: schema.NestedBlockObject{
-								Attributes: map[string]schema.Attribute{
-									"key_group_id": schema.StringAttribute{Computed: true},
-									"key_pair_ids": schema.ListAttribute{
-										CustomType:  fwtypes.ListOfStringType,
-										Computed:    true,
-										ElementType: types.StringType,
-									},
-								},
-							},
-						},
-					},
-				},
-			},
 			"custom_error_response": schema.ListNestedBlock{
 				CustomType: fwtypes.NewListNestedObjectTypeOf[customErrorResponseModel](ctx),
 				NestedObject: schema.NestedBlockObject{
