@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-23T08:30:09.051358147-05:00
+custom:
+    Body: Fix inconsistent state after apply when trusted key groups are configured
+    Impact: resource/aws_cloudfront_multitenant_distribution
