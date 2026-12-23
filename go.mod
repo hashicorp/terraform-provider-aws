@@ -37,7 +37,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/apprunner v1.50.3
 	github.com/aws/aws-sdk-go-v2/service/appstream v1.79.2
 	github.com/aws/aws-sdk-go-v2/service/appsync v1.64.3
-	github.com/aws/aws-sdk-go-v2/service/arcregionswitch v1.25.2
+	github.com/aws/aws-sdk-go-v2/service/arcregionswitch v1.25.3
 	github.com/aws/aws-sdk-go-v2/service/arczonalshift v1.36.2
 	github.com/aws/aws-sdk-go-v2/service/athena v1.72.2
 	github.com/aws/aws-sdk-go-v2/service/auditmanager v1.57.2
