@@ -489,8 +489,8 @@ github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.35.3 h1:zMzxGDHV46wPzB
 github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.35.3/go.mod h1:sixDpZGT6pkhjVvT4ajZ3B/1/mZOX4ggfEumLmQF0V8=
 github.com/aws/aws-sdk-go-v2/service/resourcegroups v1.44.3 h1:xf4JAdyEFRgjo7mA02hDwrx3P4D6W6+W9nBbuj1IWAI=
 github.com/aws/aws-sdk-go-v2/service/resourcegroups v1.44.3/go.mod h1:80TfY1x9ZMpn2MNHDmGXMk/PpuQVgbivoExP77xUCo4=
-github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.44.2 h1:7HJLydmnWs3aDVP4tf4IGE0pc+lPnU0viYJDuxRqc6U=
-github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.44.2/go.mod h1:Z8gQLJ/szZZooundCJ1KswWNuzeqLMyj7ZdKyJzHwy8=
+github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.44.3 h1:Y8XgdxpmuDmEbHrpc0TfCIbVbc7aqUiKyA9fjEcA+as=
+github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.44.3/go.mod h1:GyyWKmrCbFM/H+077HI3qSLmuyL/89e4Zqm6ZlCJnyM=
 github.com/aws/aws-sdk-go-v2/service/rolesanywhere v1.37.2 h1:MFhf6Usm8JepsdKPJGUBedb0tz44frthA+Jja9TrI+I=
 github.com/aws/aws-sdk-go-v2/service/rolesanywhere v1.37.2/go.mod h1:KcXJVmeziB4we7wNz0LDLAQpMSYSyCSfYQ0ttKPgfjQ=
 github.com/aws/aws-sdk-go-v2/service/route53 v1.76.1 h1:/15AuJ3yi4O1sjj/3Lr9gQQgF4IGLcmLsH0pmI4sRtk=
