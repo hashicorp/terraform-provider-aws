@@ -202,7 +202,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/networksecuritymanager v1.3.3
 	github.com/aws/aws-sdk-go-v2/service/notifications v1.19.3
 	github.com/aws/aws-sdk-go-v2/service/notificationscontacts v1.16.3
-	github.com/aws/aws-sdk-go-v2/service/oam v1.34.2
+	github.com/aws/aws-sdk-go-v2/service/oam v1.34.3
 	github.com/aws/aws-sdk-go-v2/service/observabilityadmin v1.38.1
 	github.com/aws/aws-sdk-go-v2/service/odb v1.31.2
 	github.com/aws/aws-sdk-go-v2/service/opensearch v1.92.2
