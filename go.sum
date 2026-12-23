@@ -265,8 +265,8 @@ github.com/aws/aws-sdk-go-v2/service/emr v1.74.3 h1:ltUdFJXUHgghhZiqSsw6VvHvCFXL
 github.com/aws/aws-sdk-go-v2/service/emr v1.74.3/go.mod h1:BEghXEo7PoV8UeMeSydRUA25HWFKkGyKrmewS/Wo4uQ=
 github.com/aws/aws-sdk-go-v2/service/emrcontainers v1.56.3 h1:5yOXUJNBOyzXEovnkdxeGes5/TWHbtCOJQMotqnG6qc=
 github.com/aws/aws-sdk-go-v2/service/emrcontainers v1.56.3/go.mod h1:nsyl8zJVPW0K05GmXIHA9VyasfhGO2oSML7I7hcirmk=
-github.com/aws/aws-sdk-go-v2/service/emrserverless v1.55.2 h1:/lrXpHpcjHC8tuzXY0Jp8qG45GJc0QAsN7DM5Zthycc=
-github.com/aws/aws-sdk-go-v2/service/emrserverless v1.55.2/go.mod h1:wN6TtnJ5/KA1kSY+V3DzvxQS9YJ/HKDXbCR8chykUW0=
+github.com/aws/aws-sdk-go-v2/service/emrserverless v1.55.3 h1:9oBDsijs36BjGrgDXOZ4HJMD8MB1rydT0duq4mMPfw4=
+github.com/aws/aws-sdk-go-v2/service/emrserverless v1.55.3/go.mod h1:9sjFzRel5Y3M5QhiIH0CmqMYliNWNUSkOT1YJoGNcfc=
 github.com/aws/aws-sdk-go-v2/service/eventbridge v1.57.2 h1:CUH5o3mWe8ckjvIy8a1EsP0K2dkJoy7sj6oc408Pszs=
 github.com/aws/aws-sdk-go-v2/service/eventbridge v1.57.2/go.mod h1:FdtHUuClRBHSQRL9qV5eEzzCbIk3tBkkfpOZD4xPaBU=
 github.com/aws/aws-sdk-go-v2/service/eventbridgev2 v1.3.2 h1:bDPJzl6NIV1Kv9hl9KSPjEcgXiprpsrjfeV+5MU8T4M=
