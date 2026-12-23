@@ -79,8 +79,8 @@ github.com/aws/aws-sdk-go-v2/service/applicationsignals v1.36.3 h1:PzKyyCW4PDa3N
 github.com/aws/aws-sdk-go-v2/service/applicationsignals v1.36.3/go.mod h1://uamGdYq4TxAid14h4xazdlUJaqRdEb5cGlovkQQSY=
 github.com/aws/aws-sdk-go-v2/service/appmesh v1.46.3 h1:J4rVb2nkfzvELYcZ291j6NNGuX+CdBztpi1j569hDmM=
 github.com/aws/aws-sdk-go-v2/service/appmesh v1.46.3/go.mod h1:4rblpxwUuJrCSu3D88JiEjwbARwTmEDL1i5GQv9wq/s=
-github.com/aws/aws-sdk-go-v2/service/apprunner v1.50.2 h1:zWb7h60bT+dblKcq65Aoyp0dRB8OC/O6fPTANeYYlnk=
-github.com/aws/aws-sdk-go-v2/service/apprunner v1.50.2/go.mod h1:dY1v4mzf1ZGAA3Zo435h8kVPSEXjoiqc3S85vp6d5c0=
+github.com/aws/aws-sdk-go-v2/service/apprunner v1.50.3 h1:UPCviZxQ0883WVOUzm+rkWyQNXt1Dd9lmaICVHNaaac=
+github.com/aws/aws-sdk-go-v2/service/apprunner v1.50.3/go.mod h1:fCj86bshXzgZVpQpXJCTx2FULUZRcgVCHFOy/4X75n0=
 github.com/aws/aws-sdk-go-v2/service/appstream v1.79.1 h1:dh1sXF/RvrCfu1y7jRe+MMT0Dxqa77iefp7YObRF3d8=
 github.com/aws/aws-sdk-go-v2/service/appstream v1.79.1/go.mod h1:99xZSg8eOjVFgzebHb9G4fHU3Z4yH0ETtvPcjDQi7ow=
 github.com/aws/aws-sdk-go-v2/service/appsync v1.64.2 h1:rt9Du63QKwRt66HcMknHDrTZWL/1HrcLS8cgnDco+ys=
