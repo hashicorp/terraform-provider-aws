@@ -89,7 +89,7 @@ func (r *memoryResource) Schema(ctx context.Context, request resource.SchemaRequ
 			"event_expiry_duration": schema.Int32Attribute{
 				Required: true,
 				Validators: []validator.Int32{
-					int32validator.Between(7, 365),
+					int32validator.Between(7, 3650),
 				},
 			},
 			names.AttrID: framework.IDAttribute(),
