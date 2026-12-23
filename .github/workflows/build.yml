@@ -38,7 +38,7 @@ jobs:
       - name: Detect Go version
         id: get-go-version
         run: |
-          version="$(go list -f {{.GoVersion}} -m)"
+          version="$(go list -f '{{.GoVersion}}' -m)"
           echo "go-version=$version" >> "$GITHUB_OUTPUT"
 
   # Parses the version/VERSION file. Reference: https://github.com/hashicorp/actions-set-product-version/blob/main/README.md
@@ -189,7 +189,9 @@ jobs:
           owner_with_name="${{ github.repository }}"
           ref="${{ github.ref }}"
 
-          echo "### What's next?" >> "$GITHUB_STEP_SUMMARY"
-          echo "#### For a release branch (see \`.release/ci.hcl\`)" >> $GITHUB_STEP_SUMMARY
-          echo "After this \`build\` workflow run completes successfully, you can expect the CRT \`prepare\` workflow to begin momentarily." >> "$GITHUB_STEP_SUMMARY"
-          echo "To find the \`prepare\` workflow run, [view the checks for this commit]($github_dot_com/$owner_with_name/commits/$ref)" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "### What's next?"
+            echo "#### For a release branch (see \`.release/ci.hcl\`)"
+            echo "After this \`build\` workflow run completes successfully, you can expect the CRT \`prepare\` workflow to begin momentarily."
+            echo "To find the \`prepare\` workflow run, [view the checks for this commit]($github_dot_com/$owner_with_name/commits/$ref)"
+          } >> "$GITHUB_STEP_SUMMARY"

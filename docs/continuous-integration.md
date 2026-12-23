@@ -787,6 +787,8 @@ make website-tflint
 
 ### Workflow Linting / actionlint
 
+This check uses ShellCheck at all severity levels in GitHub Actions workflow scripts.
+
 Use the `gh-workflow-lint` target to perform the check:
 
 ```console
@@ -795,6 +797,7 @@ make gh-workflow-lint
 
 !!! note
     Install [tools](#before-running-tests) before running this check.
+    ShellCheck must be available on `PATH`.
 
 ## Naming Checks
 

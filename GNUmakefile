@@ -441,7 +441,8 @@ generate-changelog: ## Legacy target. CHANGELOG generation is now handled by Git
 
 gh-workflow-lint: ## [CI] Workflow Linting / actionlint
 	@echo "make: Workflow Linting / actionlint..."
-	@actionlint -shellcheck=
+	@command -v shellcheck >/dev/null || { echo "make: gh-workflow-lint requires ShellCheck on PATH" >&2; exit 1; }
+	@SHELLCHECK_OPTS=--severity=style actionlint
 
 go-build: ## [CI] Provider Checks / go-build
 	@os_arch=`go env GOOS`_`go env GOARCH` ; \

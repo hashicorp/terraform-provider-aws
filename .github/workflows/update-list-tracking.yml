@@ -30,7 +30,7 @@ jobs:
           ISSUE_NUMBER: "47005"
         run: |
           # 1. Fetch the current issue body
-          gh issue view $ISSUE_NUMBER --json body -q .body > current_issue.md
+          gh issue view "$ISSUE_NUMBER" --json body -q .body > current_issue.md
 
           # 2. Extract everything up to and including the marker
           awk '{print} /<!-- Below content is updated by script -->/{exit}' current_issue.md > new_issue.md
@@ -39,7 +39,7 @@ jobs:
           ./.ci/scripts/generate-list-tracking.sh >> new_issue.md
 
           # 4. Update the issue
-          gh issue edit $ISSUE_NUMBER --body-file new_issue.md
+          gh issue edit "$ISSUE_NUMBER" --body-file new_issue.md
 
       - name: Update Implemented List Issue
         env:
@@ -47,7 +47,7 @@ jobs:
           IMPLEMENTED_ISSUE_NUMBER: "47040"
         run: |
           # 1. Fetch the current issue body
-          gh issue view $IMPLEMENTED_ISSUE_NUMBER --json body -q .body > current_issue2.md
+          gh issue view "$IMPLEMENTED_ISSUE_NUMBER" --json body -q .body > current_issue2.md
 
           # 2. Extract everything up to and including the marker
           awk '{print} /<!-- Below content is updated by script -->/{exit}' current_issue2.md > new_issue2.md
@@ -56,4 +56,4 @@ jobs:
           ./.ci/scripts/generate-implemented-list.sh >> new_issue2.md
 
           # 4. Update the issue
-          gh issue edit $IMPLEMENTED_ISSUE_NUMBER --body-file new_issue2.md
+          gh issue edit "$IMPLEMENTED_ISSUE_NUMBER" --body-file new_issue2.md
