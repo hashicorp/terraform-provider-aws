@@ -296,7 +296,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/workmail v1.47.3
 	github.com/aws/aws-sdk-go-v2/service/workspaces v1.91.1
 	github.com/aws/aws-sdk-go-v2/service/workspacesweb v1.50.3
-	github.com/aws/aws-sdk-go-v2/service/xray v1.48.2
+	github.com/aws/aws-sdk-go-v2/service/xray v1.48.3
 	github.com/aws/smithy-go v1.32.0
 	github.com/beevik/etree v1.8.1
 	github.com/cedar-policy/cedar-go v1.9.4
