@@ -81,7 +81,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/codestarconnections v1.46.3
 	github.com/aws/aws-sdk-go-v2/service/codestarnotifications v1.44.3
 	github.com/aws/aws-sdk-go-v2/service/cognitoidentity v1.44.3
-	github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider v1.82.2
+	github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider v1.82.3
 	github.com/aws/aws-sdk-go-v2/service/comprehend v1.52.2
 	github.com/aws/aws-sdk-go-v2/service/computeoptimizer v1.65.2
 	github.com/aws/aws-sdk-go-v2/service/configservice v1.78.2
