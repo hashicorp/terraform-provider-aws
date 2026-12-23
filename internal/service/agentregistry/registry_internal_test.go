@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	awstypes "github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol/types"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -90,6 +91,88 @@ func TestRegistryCustomJWTAuthorizerValidation(t *testing.T) {
 			if testCase.wantError {
 				if got := response.Diagnostics.Errors(); len(got) != 1 || got[0].Summary() != "Invalid Attribute Combination" {
 					t.Fatalf("unexpected diagnostics: %v", got)
+				}
+			}
+		})
+	}
+}
+
+func TestRegistryRecordTypeSchemaOverrideValidation(t *testing.T) {
+	t.Parallel()
+
+	override := func(recordType fwtypes.StringEnum[awstypes.RecordType], schema string) recordTypeSchemaOverrideModel {
+		return recordTypeSchemaOverrideModel{
+			RecordType: recordType,
+			Schema:     jsontypes.NewNormalizedValue(schema),
+		}
+	}
+	mcp := fwtypes.StringEnumValue(awstypes.RecordTypeMcp)
+	agent := fwtypes.StringEnumValue(awstypes.RecordTypeAgent)
+	unknown := fwtypes.StringEnumUnknown[awstypes.RecordType]()
+
+	for name, testCase := range map[string]struct {
+		overrides  []recordTypeSchemaOverrideModel
+		wantErrors int
+	}{
+		"distinct record types": {
+			overrides: []recordTypeSchemaOverrideModel{
+				override(mcp, `{"type":"object"}`),
+				override(agent, `{"type":"object"}`),
+			},
+		},
+		"duplicate record type": {
+			overrides: []recordTypeSchemaOverrideModel{
+				override(mcp, `{"type":"object"}`),
+				override(mcp, `{"type":"object","properties":{"team":{"type":"string"}}}`),
+				override(agent, `{"type":"object"}`),
+			},
+			wantErrors: 1,
+		},
+		"duplicate record types": {
+			overrides: []recordTypeSchemaOverrideModel{
+				override(mcp, `{"type":"object"}`),
+				override(mcp, `{"type":"object","properties":{"team":{"type":"string"}}}`),
+				override(agent, `{"type":"object"}`),
+				override(agent, `{"type":"object","properties":{"team":{"type":"string"}}}`),
+			},
+			wantErrors: 2,
+		},
+		"unknown record types": {
+			overrides: []recordTypeSchemaOverrideModel{
+				override(mcp, `{"type":"object"}`),
+				override(unknown, `{"type":"object","properties":{"team":{"type":"string"}}}`),
+				override(unknown, `{"type":"object","properties":{"owner":{"type":"string"}}}`),
+			},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			ctx := t.Context()
+			r, err := newRegistryResource(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var schemaResponse resource.SchemaResponse
+			r.Schema(ctx, resource.SchemaRequest{}, &schemaResponse)
+			configurationBlock := schemaResponse.Schema.Blocks["custom_metadata_schema_configuration"].(schema.ListNestedBlock)
+			overrideBlock := configurationBlock.NestedObject.Blocks["record_type_schema_override"].(schema.SetNestedBlock)
+
+			overrides := fwtypes.NewSetNestedObjectValueOfValueSliceMust(ctx, testCase.overrides)
+			request := validator.SetRequest{
+				ConfigValue:    overrides.SetValue,
+				Path:           path.Root("custom_metadata_schema_configuration").AtListIndex(0).AtName("record_type_schema_override"),
+				PathExpression: path.MatchRoot("custom_metadata_schema_configuration").AtListIndex(0).AtName("record_type_schema_override"),
+			}
+			var response validator.SetResponse
+			for _, v := range overrideBlock.Validators {
+				v.ValidateSet(ctx, request, &response)
+			}
+			if got := response.Diagnostics.ErrorsCount(); got != testCase.wantErrors {
+				t.Fatalf("ErrorsCount = %d, want %d; diagnostics: %v", got, testCase.wantErrors, response.Diagnostics)
+			}
+			for _, d := range response.Diagnostics.Errors() {
+				if got, want := d.Summary(), "Duplicate Record Type"; got != want {
+					t.Errorf("Summary = %q, want %q", got, want)
 				}
 			}
 		})

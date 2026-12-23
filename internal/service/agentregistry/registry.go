@@ -15,6 +15,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol/types"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
@@ -29,12 +30,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-provider-aws/internal/create"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tflistplanmodifier "github.com/hashicorp/terraform-provider-aws/internal/framework/planmodifiers/listplanmodifier"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	tfobjectvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/objectvalidator"
 	tfstringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator"
@@ -179,6 +182,13 @@ func (r *registryResource) Schema(ctx context.Context, req resource.SchemaReques
 					lazystringvalidator.RegexMatches(`^[a-zA-Z0-9][a-zA-Z0-9_\-\.\/]{0,63}$`, "Must start with a letter or digit. Valid characters are a-z, A-Z, 0-9, _ (underscore), - (hyphen), . (dot), and / (forward slash). The name can have up to 64 characters."),
 				},
 			},
+			"record_visibility_configuration": schema.StringAttribute{
+				CustomType: jsontypes.NormalizedType{},
+				Optional:   true,
+				Validators: []validator.String{
+					stringvalidator.LengthBetween(1, 20480),
+				},
+			},
 			"registry_arn":    framework.ARNAttributeComputedOnly(),
 			"registry_id":     framework.IDAttribute(),
 			names.AttrTags:    tftags.TagsAttribute(),
@@ -212,6 +222,57 @@ func (r *registryResource) Schema(ctx context.Context, req resource.SchemaReques
 						names.AttrScope: schema.StringAttribute{
 							CustomType: fwtypes.StringEnumType[awstypes.AutoDetectionScope](),
 							Required:   true,
+						},
+					},
+				},
+			},
+			"custom_metadata_schema_configuration": schema.ListNestedBlock{
+				CustomType: fwtypes.NewListNestedObjectTypeOf[customMetadataSchemaConfigurationModel](ctx),
+				Validators: []validator.List{
+					listvalidator.SizeAtMost(1),
+				},
+				PlanModifiers: []planmodifier.List{
+					// The API can't remove a custom metadata schema configuration.
+					tflistplanmodifier.RequiresReplaceIfEmptied,
+				},
+				NestedObject: schema.NestedBlockObject{
+					Validators: []validator.Object{
+						tfobjectvalidator.AtLeastOneOfChildren(
+							path.MatchRelative().AtName("default_schema"),
+							path.MatchRelative().AtName("record_type_schema_override").AtAnySetValue(),
+						),
+					},
+					Attributes: map[string]schema.Attribute{
+						"default_schema": schema.StringAttribute{
+							CustomType: jsontypes.NormalizedType{},
+							Optional:   true,
+							Validators: []validator.String{
+								stringvalidator.LengthBetween(1, 16384),
+							},
+						},
+					},
+					Blocks: map[string]schema.Block{
+						"record_type_schema_override": schema.SetNestedBlock{
+							CustomType: fwtypes.NewSetNestedObjectTypeOf[recordTypeSchemaOverrideModel](ctx),
+							Validators: []validator.Set{
+								setvalidator.SizeAtMost(10),
+								uniqueRecordTypeSchemaOverridesValidator{},
+							},
+							NestedObject: schema.NestedBlockObject{
+								Attributes: map[string]schema.Attribute{
+									"record_type": schema.StringAttribute{
+										CustomType: fwtypes.StringEnumType[awstypes.RecordType](),
+										Required:   true,
+									},
+									names.AttrSchema: schema.StringAttribute{
+										CustomType: jsontypes.NormalizedType{},
+										Required:   true,
+										Validators: []validator.String{
+											stringvalidator.LengthBetween(1, 16384),
+										},
+									},
+								},
+							},
 						},
 					},
 				},
@@ -473,6 +534,7 @@ func (r *registryResource) Create(ctx context.Context, req resource.CreateReques
 
 	// Additional fields.
 	input.ClientToken = aws.String(create.UniqueId(ctx))
+	input.RecordVisibilityConfiguration = fwflex.StringFromFramework(ctx, plan.RecordVisibilityConfiguration)
 	input.Tags = getTagsIn(ctx)
 
 	out, err := conn.CreateRegistry(ctx, &input)
@@ -551,6 +613,7 @@ func (r *registryResource) Update(ctx context.Context, req resource.UpdateReques
 		optFns := []fwflex.AutoFlexOptionsFunc{
 			fwflex.WithIgnoredFieldNamesAppend("ApprovalConfiguration"),
 			fwflex.WithIgnoredFieldNamesAppend("AutoDetectionConfiguration"),
+			fwflex.WithIgnoredFieldNamesAppend("CustomMetadataSchemaConfiguration"),
 			fwflex.WithIgnoredFieldNamesAppend("Description"),
 		}
 		var input agentregistrycontrol.UpdateRegistryInput
@@ -579,10 +642,43 @@ func (r *registryResource) Update(ctx context.Context, req resource.UpdateReques
 			}
 		}
 
+		// The new configuration replaces the current one. Removing it forces replacement (see the schema).
+		if !plan.CustomMetadataSchemaConfiguration.Equal(state.CustomMetadataSchemaConfiguration) && !plan.CustomMetadataSchemaConfiguration.IsNull() {
+			input.CustomMetadataSchemaConfiguration = &awstypes.UpdatedCustomMetadataSchemaConfiguration{}
+			smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Expand(ctx, plan.CustomMetadataSchemaConfiguration, &input.CustomMetadataSchemaConfiguration.OptionalValue))
+			if resp.Diagnostics.HasError() {
+				return
+			}
+		}
+
 		if !plan.Description.Equal(state.Description) {
 			input.Description = &awstypes.UpdatedDescription{}
 			if !plan.Description.IsNull() {
 				input.Description.OptionalValue = fwflex.StringFromFramework(ctx, plan.Description)
+			}
+		}
+
+		sendRecordVisibilityConfiguration := !plan.RecordVisibilityConfiguration.Equal(state.RecordVisibilityConfiguration)
+		if !sendRecordVisibilityConfiguration {
+			// While a failed update has left a record visibility change pending, an update without
+			// recordVisibilityConfiguration fails with ConflictException. Sending the configuration
+			// in force (or a delete when there is none) discards the pending change.
+			out, err := findRegistryByID(ctx, conn, registryID)
+			if err != nil {
+				smerr.AddError(ctx, &resp.Diagnostics, err, smerr.ID, registryID)
+				return
+			}
+			sendRecordVisibilityConfiguration = out.Status == awstypes.RegistryStatusUpdateFailed && out.RecordVisibilityConfigurationState != nil && out.RecordVisibilityConfigurationState.Pending != nil
+		}
+		if sendRecordVisibilityConfiguration {
+			if plan.RecordVisibilityConfiguration.IsNull() {
+				input.RecordVisibilityConfiguration = &awstypes.RecordVisibilityConfigurationUpdateMemberDelete{}
+			} else {
+				input.RecordVisibilityConfiguration = &awstypes.RecordVisibilityConfigurationUpdateMemberPut{
+					Value: awstypes.RecordVisibilityConfigurationPut{
+						Document: fwflex.StringFromFramework(ctx, plan.RecordVisibilityConfiguration),
+					},
+				}
 			}
 		}
 
@@ -658,7 +754,18 @@ func (r *registryResource) flatten(ctx context.Context, out *agentregistrycontro
 		data.AutoDetectionConfiguration = fwtypes.NewListNestedObjectValueOfNull[autoDetectionConfigurationModel](ctx)
 	}
 
+	data.RecordVisibilityConfiguration = flattenRecordVisibilityConfiguration(out.RecordVisibilityConfigurationState)
+
 	return diags
+}
+
+// flattenRecordVisibilityConfiguration returns the record visibility configuration in force.
+func flattenRecordVisibilityConfiguration(apiObject *awstypes.RecordVisibilityConfigurationState) jsontypes.Normalized {
+	if apiObject == nil || apiObject.Current == nil {
+		return jsontypes.NewNormalizedNull()
+	}
+
+	return jsontypes.NewNormalizedPointerValue(apiObject.Current.Document)
 }
 
 func findRegistryByID(ctx context.Context, conn *agentregistrycontrol.Client, id string) (*agentregistrycontrol.GetRegistryOutput, error) {
@@ -773,21 +880,86 @@ func registryIDFromARN(registryyARN string) (string, error) {
 
 type registryResourceModel struct {
 	framework.WithRegionModel
-	ApprovalConfiguration      fwtypes.ListNestedObjectValueOf[approvalConfigurationModel]      `tfsdk:"approval_configuration"`
-	AutoDetectionConfiguration fwtypes.ListNestedObjectValueOf[autoDetectionConfigurationModel] `tfsdk:"auto_detection_configuration"`
-	Description                types.String                                                     `tfsdk:"description"`
-	DiscoveryConfiguration     fwtypes.ListNestedObjectValueOf[discoveryConfigurationModel]     `tfsdk:"discovery_configuration"`
-	EncryptionConfiguration    fwtypes.ListNestedObjectValueOf[encryptionConfigurationModel]    `tfsdk:"encryption_configuration"`
-	Name                       types.String                                                     `tfsdk:"name"`
-	RegistryARN                types.String                                                     `tfsdk:"registry_arn"`
-	RegistryID                 types.String                                                     `tfsdk:"registry_id"`
-	Tags                       tftags.Map                                                       `tfsdk:"tags"`
-	TagsAll                    tftags.Map                                                       `tfsdk:"tags_all"`
-	Timeouts                   timeouts.Value                                                   `tfsdk:"timeouts"`
+	ApprovalConfiguration             fwtypes.ListNestedObjectValueOf[approvalConfigurationModel]             `tfsdk:"approval_configuration"`
+	AutoDetectionConfiguration        fwtypes.ListNestedObjectValueOf[autoDetectionConfigurationModel]        `tfsdk:"auto_detection_configuration"`
+	CustomMetadataSchemaConfiguration fwtypes.ListNestedObjectValueOf[customMetadataSchemaConfigurationModel] `tfsdk:"custom_metadata_schema_configuration"`
+	Description                       types.String                                                            `tfsdk:"description"`
+	DiscoveryConfiguration            fwtypes.ListNestedObjectValueOf[discoveryConfigurationModel]            `tfsdk:"discovery_configuration"`
+	EncryptionConfiguration           fwtypes.ListNestedObjectValueOf[encryptionConfigurationModel]           `tfsdk:"encryption_configuration"`
+	Name                              types.String                                                            `tfsdk:"name"`
+	RecordVisibilityConfiguration     jsontypes.Normalized                                                    `tfsdk:"record_visibility_configuration" autoflex:"-"`
+	RegistryARN                       types.String                                                            `tfsdk:"registry_arn"`
+	RegistryID                        types.String                                                            `tfsdk:"registry_id"`
+	Tags                              tftags.Map                                                              `tfsdk:"tags"`
+	TagsAll                           tftags.Map                                                              `tfsdk:"tags_all"`
+	Timeouts                          timeouts.Value                                                          `tfsdk:"timeouts"`
 }
 
 type approvalConfigurationModel struct {
 	AutoApprovalRules fwtypes.SetOfStringEnum[awstypes.AutoApprovalRule] `tfsdk:"auto_approval_rules"`
+}
+
+type customMetadataSchemaConfigurationModel struct {
+	DefaultSchema             jsontypes.Normalized                                          `tfsdk:"default_schema"`
+	RecordTypeSchemaOverrides fwtypes.SetNestedObjectValueOf[recordTypeSchemaOverrideModel] `tfsdk:"record_type_schema_override"`
+}
+
+type recordTypeSchemaOverrideModel struct {
+	RecordType fwtypes.StringEnum[awstypes.RecordType] `tfsdk:"record_type"`
+	Schema     jsontypes.Normalized                    `tfsdk:"schema"`
+}
+
+// Blocks with the same record_type but different schemas are distinct set
+// elements, and the API rejects more than one override per record type.
+type uniqueRecordTypeSchemaOverridesValidator struct{}
+
+func (v uniqueRecordTypeSchemaOverridesValidator) Description(context.Context) string {
+	return "each record_type_schema_override must have a unique record_type"
+}
+
+func (v uniqueRecordTypeSchemaOverridesValidator) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+
+func (v uniqueRecordTypeSchemaOverridesValidator) ValidateSet(ctx context.Context, req validator.SetRequest, resp *validator.SetResponse) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+
+	seen := make(map[string]struct{})
+	for _, elem := range req.ConfigValue.Elements() {
+		objValuable, ok := elem.(basetypes.ObjectValuable)
+		if !ok {
+			continue
+		}
+		obj, d := objValuable.ToObjectValue(ctx)
+		smerr.AddEnrich(ctx, &resp.Diagnostics, d)
+		if d.HasError() {
+			return
+		}
+
+		recordType, ok := obj.Attributes()["record_type"].(basetypes.StringValuable)
+		if !ok {
+			continue
+		}
+		value, d := recordType.ToStringValue(ctx)
+		smerr.AddEnrich(ctx, &resp.Diagnostics, d)
+		if d.HasError() {
+			return
+		}
+		if value.IsNull() || value.IsUnknown() {
+			continue
+		}
+		if _, ok := seen[value.ValueString()]; ok {
+			resp.Diagnostics.AddAttributeError(
+				req.Path.AtSetValue(elem).AtName("record_type"),
+				"Duplicate Record Type",
+				fmt.Sprintf("Record type %q is configured in more than one record_type_schema_override block.", value.ValueString()),
+			)
+			continue
+		}
+		seen[value.ValueString()] = struct{}{}
+	}
 }
 
 type autoDetectionConfigurationModel struct {

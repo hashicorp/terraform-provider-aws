@@ -55,6 +55,51 @@ resource "aws_agentregistry_registry" "example" {
 }
 ```
 
+### With Custom Metadata Schema
+
+```terraform
+resource "aws_agentregistry_registry" "example" {
+  name = "example-registry"
+
+  custom_metadata_schema_configuration {
+    default_schema = jsonencode({
+      type = "object"
+      properties = {
+        team = { type = "string" }
+      }
+    })
+
+    record_type_schema_override {
+      record_type = "MCP"
+      schema = jsonencode({
+        type = "object"
+        properties = {
+          transport = { type = "string" }
+        }
+      })
+    }
+  }
+
+  discovery_configuration {
+    authorizer_type = "AWS_IAM"
+  }
+}
+```
+
+### With Record Visibility Configuration
+
+```terraform
+resource "aws_agentregistry_registry" "example" {
+  name = "example-registry"
+
+  record_visibility_configuration = file("record-visibility.json")
+
+  discovery_configuration {
+    authorizer_type = "AWS_IAM"
+  }
+}
+```
+
 ### With Custom JWT Authorization
 
 ```terraform
@@ -100,8 +145,10 @@ The following arguments are optional:
 
 * `approval_configuration` - (Optional) Approval configuration for registry records. [See below](#approval_configuration-block).
 * `auto_detection_configuration` - (Optional) Auto-detection configuration for the registry. When provided, the registry is automatically populated with resources discovered according to the configuration. [See below](#auto_detection_configuration-block).
+* `custom_metadata_schema_configuration` - (Optional) Custom metadata schema for the registry. When set, registry records can carry structured metadata that the registry validates against it. Changes must be additive: you can add fields, allowed values and record type overrides. You can't remove the default schema, a field or an allowed value, change a field's type or format, or make a required field optional. You can remove a record type override only when the default schema defines all of its fields, allows at least the same values and requires every field the override requires. Removing this block forces a new resource. The replacement succeeds only when the registry has no records and auto-detection is off, because deleting the registry otherwise fails with a `ConflictException`. [See below](#custom_metadata_schema_configuration-block).
 * `description` - (Optional) Description of the registry. Maximum length of 4096 characters.
 * `encryption_configuration` - (Optional) Server-side encryption configuration for the registry. [See below](#encryption_configuration-block).
+* `record_visibility_configuration` - (Optional) Record visibility configuration, as a JSON document of up to 20480 characters. It controls which records each caller can discover. For the document format, see [Record visibility](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/registry-record-visibility.html) in the Amazon Bedrock AgentCore Developer Guide. Setting, changing or removing it needs `agent-registry:PutRecordVisibilityConfiguration`. Removing it deletes the configuration.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `tags` - (Optional) Map of tags assigned to the resource. If configured with a provider [`default_tags` configuration block](/docs/providers/aws/index.html#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 
@@ -116,7 +163,21 @@ The `approval_configuration` configuration block supports the following argument
 The `auto_detection_configuration` configuration block supports the following arguments:
 
 * `enabled` - (Required) Whether auto-detection is requested for the registry.
-* `scope` - (Required) Source from which resources are detected. Valid values: `ORGANIZATION`.
+* `scope` - (Required) Source from which resources are detected. Valid values: `ACCOUNT`, `ORGANIZATION`.
+
+### `custom_metadata_schema_configuration` Block
+
+The `custom_metadata_schema_configuration` configuration block supports the following arguments:
+
+* `default_schema` - (Optional) JSON Schema with the common attributes that records of every record type can carry. Maximum length of 16384 characters.
+* `record_type_schema_override` - (Optional) Additional fields for one record type. Records of that type can carry the common attributes plus these fields. Up to 10 blocks, each with a different `record_type`. [See below](#record_type_schema_override-block).
+
+### `record_type_schema_override` Block
+
+The `record_type_schema_override` configuration block supports the following arguments:
+
+* `record_type` - (Required) Record type these fields apply to. Valid values: `MCP`, `AGENT`, `CUSTOM`, `SKILL`, `GATEWAY`, `WEB_BOT`.
+* `schema` - (Required) JSON Schema with the fields for this record type. Maximum length of 16384 characters.
 
 ### `discovery_configuration` Block
 

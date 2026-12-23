@@ -34,6 +34,8 @@ func TestAccAgentRegistryRegistryDataSource_basic(t *testing.T) {
 				},
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(dataSourceName, tfjsonpath.New(names.AttrCreatedAt), knownvalue.NotNull()),
+					statecheck.ExpectKnownValue(dataSourceName, tfjsonpath.New("custom_metadata_schema_configuration"), knownvalue.Null()),
+					statecheck.ExpectKnownValue(dataSourceName, tfjsonpath.New("record_visibility_configuration"), knownvalue.Null()),
 					statecheck.CompareValuePairs(dataSourceName, tfjsonpath.New(names.AttrDescription), resourceName, tfjsonpath.New(names.AttrDescription), compare.ValuesSame()),
 					statecheck.CompareValuePairs(dataSourceName, tfjsonpath.New(names.AttrName), resourceName, tfjsonpath.New(names.AttrName), compare.ValuesSame()),
 					statecheck.CompareValuePairs(dataSourceName, tfjsonpath.New("registry_arn"), resourceName, tfjsonpath.New("registry_arn"), compare.ValuesSame()),
