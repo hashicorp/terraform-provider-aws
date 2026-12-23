@@ -23,6 +23,7 @@ var (
 
 	EBSVolumeTypePermitsIopsInput       = ebsVolumeTypePermitsIopsInput
 	EBSVolumeTypePermitsThroughputInput = ebsVolumeTypePermitsThroughputInput
+	ExpandAIMLOptionsInputForUpdate     = expandAIMLOptionsInputForUpdate
 	ExpandServerlessVectorAcceleration  = expandServerlessVectorAcceleration
 	FlattenServerlessVectorAcceleration = flattenServerlessVectorAcceleration
 	ParseEngineVersion                  = parseEngineVersion

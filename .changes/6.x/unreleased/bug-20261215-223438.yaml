@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-15T22:34:38.7811505+08:00
+custom:
+    Body: Omit unchanged `s3_vectors_engine` settings during `aiml_options` updates to avoid `ValidationException` on non-optimized instances
+    Impact: resource/aws_opensearch_domain
