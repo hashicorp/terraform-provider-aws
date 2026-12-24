@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-24T09:41:30.000000-08:00
+custom:
+  Body: Preserve `provider_details.private_key` from prior state on read for `SignInWithApple` providers
+  Impact: resource/aws_cognito_identity_provider

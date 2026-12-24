@@ -9,6 +9,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"maps"
 	"strings"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -148,7 +149,7 @@ func resourceIdentityProviderRead(ctx context.Context, d *schema.ResourceData, m
 
 	d.Set("attribute_mapping", idp.AttributeMapping)
 	d.Set("idp_identifiers", idp.IdpIdentifiers)
-	d.Set("provider_details", idp.ProviderDetails)
+	d.Set("provider_details", flattenIdentityProviderDetails(idp.ProviderType, idp.ProviderDetails, d.Get("provider_details").(map[string]any)))
 	d.Set(names.AttrProviderName, idp.ProviderName)
 	d.Set("provider_type", idp.ProviderType)
 	d.Set(names.AttrUserPoolID, idp.UserPoolId)
@@ -262,4 +263,24 @@ func findIdentityProviderByTwoPartKey(ctx context.Context, conn *cognitoidentity
 	}
 
 	return output.IdentityProvider, nil
+}
+
+func flattenIdentityProviderDetails(providerType awstypes.IdentityProviderTypeType, apiObject map[string]string, state map[string]any) map[string]string {
+	providerDetails := maps.Clone(apiObject)
+
+	// DescribeIdentityProvider omits private_key for SignInWithApple providers.
+	// Preserve the prior state value to avoid perpetual diffs while still
+	// allowing in-place key rotation.
+	if providerType == awstypes.IdentityProviderTypeTypeSignInWithApple {
+		if _, ok := providerDetails["private_key"]; !ok {
+			if v, ok := state["private_key"].(string); ok && v != "" {
+				if providerDetails == nil {
+					providerDetails = make(map[string]string)
+				}
+				providerDetails["private_key"] = v
+			}
+		}
+	}
+
+	return providerDetails
 }
