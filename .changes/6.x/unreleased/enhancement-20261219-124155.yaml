@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-19T12:41:55.000000Z
+custom:
+    Body: Add `firewall_rule_type` argument with `auto_allowlist` block, and `status` and `status_message` attributes
+    Impact: resource/aws_route53_resolver_firewall_rule
+    PullRequest: ""

@@ -122,6 +122,12 @@ func sweepFirewallDomainLists(ctx context.Context, client *conns.AWSClient) ([]s
 		}
 
 		for _, v := range page.FirewallDomainLists {
+			// DNS Firewall deletes an AutoAllowlist rule's managed list with the rule.
+			if v.ManagedListType == awstypes.DomainListTypeAutoallowlist {
+				log.Printf("[INFO] Skipping Route53 Resolver Firewall Domain List %s: ManagedListType=%s", aws.ToString(v.Id), v.ManagedListType)
+				continue
+			}
+
 			r := resourceFirewallDomainList()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.Id))
@@ -234,7 +240,15 @@ func sweepFirewallRules(ctx context.Context, client *conns.AWSClient) ([]sweep.S
 				for _, v := range page.FirewallRules {
 					r := resourceFirewallRule()
 					d := r.Data(nil)
-					d.SetId(firewallRuleCreateResourceID(aws.ToString(v.FirewallRuleGroupId), aws.ToString(v.FirewallDomainListId)))
+					// Delete identifies the rule from these attributes, not from the ID.
+					if domainListID := aws.ToString(v.FirewallDomainListId); domainListID != "" {
+						d.SetId(firewallRuleCreateResourceID(aws.ToString(v.FirewallRuleGroupId), domainListID))
+						d.Set("firewall_domain_list_id", domainListID)
+					} else {
+						threatProtectionID := aws.ToString(v.FirewallThreatProtectionId)
+						d.SetId(firewallRuleCreateResourceID(aws.ToString(v.FirewallRuleGroupId), threatProtectionID))
+						d.Set("firewall_threat_protection_id", threatProtectionID)
+					}
 
 					sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 				}
