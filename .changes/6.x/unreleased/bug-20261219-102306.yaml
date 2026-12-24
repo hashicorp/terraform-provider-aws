@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-19T10:23:06.748315-08:00
+custom:
+    Body: Fix `security_group_rule_id` of an egress rule being set to the ID of a matching ingress rule
+    Impact: resource/aws_security_group_rule
+    PullRequest: ""
