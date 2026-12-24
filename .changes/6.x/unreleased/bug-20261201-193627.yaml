@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-01T19:36:27.57081-06:00
+custom:
+    Body: Prevent a phantom `custom_suffix`, and the resulting forced replacement, on refresh for roles whose default names contain an underscore (e.g. `AWSServiceRoleForHealth_Organizations`)
+    Impact: resource/aws_iam_service_linked_role
+    PullRequest: "50733"
