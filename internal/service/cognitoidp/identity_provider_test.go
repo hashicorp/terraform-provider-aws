@@ -19,6 +19,70 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
+func TestIdentityProviderParseResourceID(t *testing.T) {
+	t.Parallel()
+
+	type testCase struct {
+		val          string
+		userPoolID   string
+		providerName string
+		expectError  bool
+	}
+
+	tests := map[string]testCase{
+		"empty_string": {
+			expectError: true,
+		},
+		"no_separator": {
+			val:         "us-west-2_abc123",
+			expectError: true,
+		},
+		"empty_user_pool_id": {
+			val:         ":ProviderName",
+			expectError: true,
+		},
+		"empty_provider_name": {
+			val:         "us-west-2_abc123:",
+			expectError: true,
+		},
+		"valid": {
+			val:          "us-west-2_abc123:ProviderName",
+			userPoolID:   "us-west-2_abc123",
+			providerName: "ProviderName",
+		},
+		"valid_provider_name_with_colon": {
+			val:          "us-west-2_abc123:IAM:DEE",
+			userPoolID:   "us-west-2_abc123",
+			providerName: "IAM:DEE",
+		},
+		"valid_provider_name_with_multiple_colons": {
+			val:          "us-west-2_abc123:a:b:c",
+			userPoolID:   "us-west-2_abc123",
+			providerName: "a:b:c",
+		},
+	}
+
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			userPoolID, providerName, err := tfcognitoidp.IdentityProviderParseResourceID(test.val)
+
+			if err == nil && test.expectError {
+				t.Fatal("expected error")
+			}
+
+			if err != nil && !test.expectError {
+				t.Fatalf("got unexpected error: %s", err)
+			}
+
+			if test.userPoolID != userPoolID || test.providerName != providerName {
+				t.Fatalf("expected userPoolID (%s), providerName (%s), got userPoolID (%s), providerName (%s)", test.userPoolID, test.providerName, userPoolID, providerName)
+			}
+		})
+	}
+}
+
 func TestAccCognitoIDPIdentityProvider_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var identityProvider awstypes.IdentityProviderType
