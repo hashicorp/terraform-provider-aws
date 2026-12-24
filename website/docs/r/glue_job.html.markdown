@@ -238,7 +238,7 @@ This resource supports the following arguments:
 * `source_control_details` - (Optional) Details for a source control configuration for a job, allowing synchronization of job artifacts to or from a remote repository. Defined below.
 * `tags` - (Optional) Key-value map of resource tags. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 * `timeout` - (Optional) Job timeout in minutes. The default is 2880 minutes (48 hours) for `glueetl` and `pythonshell` jobs, and 0 (unlimited) for `gluestreaming` jobs. Leave this attribute argument unconfigured for `glueray` jobs.
-* `worker_type` - (Optional) Type of predefined worker that is allocated when a job runs. Valid values: `Standard`, `G.1X`, `G.2X`, `G.025X`, `G.4X`, `G.8X`, `G.12X`, `G.16X`, `R.1X`, `R.2X`, `R.4X`, `R.8X`, `Z.2X` (Ray jobs). See the [AWS documentation](https://docs.aws.amazon.com/glue/latest/dg/worker-types.html) for details.
+* `worker_type` - (Optional) Type of predefined worker that is allocated when a job runs. Valid values: `Standard`, `G.1X`, `G.2X`, `G.025X`, `G.4X`, `G.8X`, `G.12X`, `G.16X`, `R.1X`, `R.2X`, `R.4X`, `R.8X`, `G.1X.GRAVITON`, `G.2X.GRAVITON`, `G.4X.GRAVITON`, `G.8X.GRAVITON`, `G.12X.GRAVITON`, `G.16X.GRAVITON`, `R.1X.GRAVITON`, `R.2X.GRAVITON`, `R.4X.GRAVITON`, `R.8X.GRAVITON`, `Z.2X` (Ray jobs). Graviton (arm64) worker types require `glue_version` `6.0` or later. See the [AWS documentation](https://docs.aws.amazon.com/glue/latest/dg/worker-types.html) for details.
 
 ### `command` Block
 
