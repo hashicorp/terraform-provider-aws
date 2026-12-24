@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-03T20:12:20.112717-08:00
+custom:
+    Body: Apply `engine_lifecycle_support` changes to existing DB instances
+    Impact: resource/aws_db_instance
