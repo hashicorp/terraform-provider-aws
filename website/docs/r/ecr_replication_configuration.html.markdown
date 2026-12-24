@@ -90,8 +90,13 @@ This resource supports the following arguments:
 
 ### Rule
 
+* `delete_replication` - (Optional) Delete replication settings for the rule. See [Delete Replication](#delete-replication).
 * `destination` - (Required) the details of a replication destination. A maximum of 25 are allowed per `rule`. See [Destination](#destination).
 * `repository_filter` - (Optional) filters for a replication rule. See [Repository Filter](#repository-filter).
+
+### Delete Replication
+
+* `enabled` - (Required) Whether image deletions and image tag removals in the source registry, including those made by lifecycle policies, are replicated to the rule's destinations. If `delete_replication` is omitted, deletions are not replicated. For cross-account destinations, the destination registry policy must also grant the source account `ecr:ReplicateImageDelete`, in addition to `ecr:ReplicateImage` and `ecr:CreateRepository`. See [Replication of deletes](https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication-delete.html).
 
 ### Destination
 
