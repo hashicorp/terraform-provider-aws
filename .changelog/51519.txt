@@ -1,0 +1,11 @@
+```release-note:enhancement
+resource/aws_bedrockagentcore_agent_runtime: Add `workload_identity_template_arn` argument
+```
+
+```release-note:enhancement
+resource/aws_bedrockagentcore_agent_runtime: Add `quarantine_status` attribute
+```
+
+```release-note:enhancement
+resource/aws_bedrockagentcore_agent_runtime_endpoint: Add `quarantine_status` attribute
+```

@@ -31,6 +31,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
@@ -89,6 +90,13 @@ func (r *agentRuntimeEndpointResource) Schema(ctx context.Context, request resou
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
+			"quarantine_status": schema.StringAttribute{
+				CustomType: fwtypes.StringEnumType[awstypes.AgentRuntimeQuarantineStatus](),
+				Computed:   true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
 			names.AttrTags:    tftags.TagsAttribute(),
 			names.AttrTagsAll: tftags.TagsAttributeComputedOnly(),
 		},
@@ -132,12 +140,18 @@ func (r *agentRuntimeEndpointResource) Create(ctx context.Context, request resou
 	data.AgentRuntimeEndpointARN = fwflex.StringToFramework(ctx, out.AgentRuntimeEndpointArn)
 	data.AgentRuntimeVersion = fwflex.StringToFramework(ctx, out.TargetVersion)
 
-	if _, err := waitAgentRuntimeEndpointCreated(ctx, conn, agentRuntimeID, name, r.CreateTimeout(ctx, data.Timeouts)); err != nil {
+	endpoint, err := waitAgentRuntimeEndpointCreated(ctx, conn, agentRuntimeID, name, r.CreateTimeout(ctx, data.Timeouts))
+	if err != nil {
 		// Taint the resource.
 		response.State.SetAttribute(ctx, path.Root("agent_runtime_id"), agentRuntimeID)
 		response.State.SetAttribute(ctx, path.Root(names.AttrName), name)
 		smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, name)
 		return
+	}
+
+	data.QuarantineStatus = fwtypes.StringEnumNull[awstypes.AgentRuntimeQuarantineStatus]()
+	if endpoint != nil {
+		data.QuarantineStatus = flattenAgentRuntimeQuarantineStatus(endpoint.QuarantineStatus)
 	}
 
 	smerr.AddEnrich(ctx, &response.Diagnostics, response.State.Set(ctx, data))
@@ -208,12 +222,19 @@ func (r *agentRuntimeEndpointResource) Update(ctx context.Context, request resou
 
 		new.AgentRuntimeVersion = fwflex.StringToFramework(ctx, out.TargetVersion)
 
-		if _, err := waitAgentRuntimeEndpointUpdated(ctx, conn, agentRuntimeID, name, r.UpdateTimeout(ctx, new.Timeouts)); err != nil {
+		endpoint, err := waitAgentRuntimeEndpointUpdated(ctx, conn, agentRuntimeID, name, r.UpdateTimeout(ctx, new.Timeouts))
+		if err != nil {
 			smerr.AddError(ctx, &response.Diagnostics, err, smerr.ID, name)
 			return
 		}
+
+		new.QuarantineStatus = old.QuarantineStatus
+		if endpoint != nil {
+			new.QuarantineStatus = flattenAgentRuntimeQuarantineStatus(endpoint.QuarantineStatus)
+		}
 	} else {
 		new.AgentRuntimeVersion = old.AgentRuntimeVersion
+		new.QuarantineStatus = old.QuarantineStatus
 	}
 
 	smerr.AddEnrich(ctx, &response.Diagnostics, response.State.Set(ctx, &new))
@@ -365,13 +386,14 @@ func findAgentRuntimeEndpoint(ctx context.Context, conn *bedrockagentcorecontrol
 
 type agentRuntimeEndpointResourceModel struct {
 	framework.WithRegionModel
-	AgentRuntimeEndpointARN types.String   `tfsdk:"agent_runtime_endpoint_arn"`
-	AgentRuntimeARN         types.String   `tfsdk:"agent_runtime_arn"`
-	AgentRuntimeID          types.String   `tfsdk:"agent_runtime_id"`
-	AgentRuntimeVersion     types.String   `tfsdk:"agent_runtime_version"`
-	Description             types.String   `tfsdk:"description"`
-	Name                    types.String   `tfsdk:"name"`
-	Tags                    tftags.Map     `tfsdk:"tags"`
-	TagsAll                 tftags.Map     `tfsdk:"tags_all"`
-	Timeouts                timeouts.Value `tfsdk:"timeouts"`
+	AgentRuntimeEndpointARN types.String                                              `tfsdk:"agent_runtime_endpoint_arn"`
+	AgentRuntimeARN         types.String                                              `tfsdk:"agent_runtime_arn"`
+	AgentRuntimeID          types.String                                              `tfsdk:"agent_runtime_id"`
+	AgentRuntimeVersion     types.String                                              `tfsdk:"agent_runtime_version"`
+	Description             types.String                                              `tfsdk:"description"`
+	Name                    types.String                                              `tfsdk:"name"`
+	QuarantineStatus        fwtypes.StringEnum[awstypes.AgentRuntimeQuarantineStatus] `tfsdk:"quarantine_status"`
+	Tags                    tftags.Map                                                `tfsdk:"tags"`
+	TagsAll                 tftags.Map                                                `tfsdk:"tags_all"`
+	Timeouts                timeouts.Value                                            `tfsdk:"timeouts"`
 }

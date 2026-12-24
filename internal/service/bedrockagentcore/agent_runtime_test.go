@@ -233,6 +233,7 @@ func TestAccBedrockAgentCoreAgentRuntime_basic(t *testing.T) {
 					})),
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("platform_version"), knownvalue.StringExact("V1")),
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("protocol_configuration"), knownvalue.ListSizeExact(0)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("quarantine_status"), knownvalue.Null()),
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("request_header_configuration"), knownvalue.ListSizeExact(0)),
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrRoleARN), tfknownvalue.GlobalARNRegexp("iam", regexache.MustCompile(`role/.+`))),
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrTags), knownvalue.Null()),
@@ -243,6 +244,7 @@ func TestAccBedrockAgentCoreAgentRuntime_basic(t *testing.T) {
 							"workload_identity_arn": tfknownvalue.RegionalARNRegexp("bedrock-agentcore", regexache.MustCompile(`.+/workload-identity/.+`)),
 						}),
 					})),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("workload_identity_template_arn"), knownvalue.Null()),
 				},
 			},
 			{
@@ -743,6 +745,72 @@ func TestAccBedrockAgentCoreAgentRuntime_platformVersion_V2_remove(t *testing.T)
 				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, "agent_runtime_id"),
 				ImportStateVerify:                    true,
 				ImportStateVerifyIdentifierAttribute: "agent_runtime_id",
+			},
+		},
+	})
+}
+
+func TestAccBedrockAgentCoreAgentRuntime_workloadIdentityTemplateARN(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	// IAM workload identity templates are in preview and can't be managed by this provider yet.
+	templateARN1 := acctest.SkipIfEnvVarNotSet(t, "AWS_BEDROCK_AGENTCORE_WORKLOAD_IDENTITY_TEMPLATE_ARN_1")
+	templateARN2 := acctest.SkipIfEnvVarNotSet(t, "AWS_BEDROCK_AGENTCORE_WORKLOAD_IDENTITY_TEMPLATE_ARN_2")
+
+	var agentRuntime bedrockagentcorecontrol.GetAgentRuntimeOutput
+	rName := testAccRandomAgentRuntimeName(t)
+	rBucketName := strings.ReplaceAll(rName, "_", "-")
+	resourceName := "aws_bedrockagentcore_agent_runtime.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.BedrockEndpointID)
+			// Workload identity templates require platform version V2, which is only available in a subset of Regions.
+			acctest.PreCheckRegion(t, endpoints.UsEast1RegionID, endpoints.UsEast2RegionID, endpoints.UsWest2RegionID, endpoints.EuWest1RegionID, endpoints.ApNortheast1RegionID)
+			testAccPreCheckAgentRuntimes(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.BedrockAgentCoreServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccAgentRuntimeConfig_workloadIdentityTemplateARN(rName, rBucketName, templateARN1),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckAgentRuntimeExists(ctx, t, resourceName, &agentRuntime),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("workload_identity_template_arn"), knownvalue.StringExact(templateARN1)),
+				},
+			},
+			{
+				ResourceName:                         resourceName,
+				ImportState:                          true,
+				ImportStateIdFunc:                    acctest.AttrImportStateIdFunc(resourceName, "agent_runtime_id"),
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: "agent_runtime_id",
+			},
+			{
+				Config: testAccAgentRuntimeConfig_workloadIdentityTemplateARN(rName, rBucketName, templateARN2),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckAgentRuntimeExists(ctx, t, resourceName, &agentRuntime),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("workload_identity_template_arn"), knownvalue.StringExact(templateARN2)),
+				},
 			},
 		},
 	})
@@ -1835,6 +1903,39 @@ resource "aws_bedrockagentcore_agent_runtime" "test" {
   depends_on = [aws_iam_role_policy.bucket]
 }
 `, rName, description))
+}
+
+func testAccAgentRuntimeConfig_workloadIdentityTemplateARN(rName, rBucketName, templateARN string) string {
+	return acctest.ConfigCompose(
+		testAccAgentRuntimeConfig_baseIAMRole(rName),
+		testAccAgentRuntimeConfig_baseS3Bucket(rBucketName),
+		fmt.Sprintf(`
+resource "aws_bedrockagentcore_agent_runtime" "test" {
+  agent_runtime_name             = %[1]q
+  role_arn                       = aws_iam_role.test.arn
+  platform_version               = "V2"
+  workload_identity_template_arn = %[2]q
+
+  agent_runtime_artifact {
+    code_configuration {
+      entry_point = ["main.py"]
+      runtime     = "PYTHON_3_13"
+      code {
+        s3 {
+          bucket = aws_s3_bucket.test.bucket
+          prefix = aws_s3_object.test.key
+        }
+      }
+    }
+  }
+
+  network_configuration {
+    network_mode = "PUBLIC"
+  }
+
+  depends_on = [aws_iam_role_policy.bucket]
+}
+`, rName, templateARN))
 }
 
 func testAccAgentRuntimeConfig_platformVersion(rName, rBucketName, platformVersion string) string {
