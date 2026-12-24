@@ -9,6 +9,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"slices"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -1674,9 +1675,26 @@ func checkHandlerRuntimeForZipFunction(_ context.Context, d *schema.ResourceDiff
 	return nil
 }
 
+// plannedChangeDiffer reports only changes that remain in the SDK's planned diff.
+// ResourceDiff.HasChange compares state with raw config, so it reports changes the
+// SDK has already dropped (DiffSuppressFunc, or "" on a Computed attribute treated as unset).
+// Update never sees those changes, so marking attributes unknown for them causes a
+// perpetual diff (https://github.com/hashicorp/terraform-provider-aws/issues/29085).
+type plannedChangeDiffer struct {
+	*schema.ResourceDiff
+}
+
+func (d plannedChangeDiffer) HasChange(key string) bool {
+	return d.ResourceDiff.HasChange(key) && len(d.GetChangedKeysPrefix(key)) > 0
+}
+
+func (d plannedChangeDiffer) HasChanges(keys ...string) bool {
+	return slices.ContainsFunc(keys, d.HasChange)
+}
+
 func updateComputedAttributesOnPublish(_ context.Context, d *schema.ResourceDiff, meta any) error {
-	configChanged := needsFunctionConfigUpdate(d)
-	codeChanged := needsFunctionCodeUpdate(d)
+	configChanged := needsFunctionConfigUpdate(plannedChangeDiffer{d})
+	codeChanged := needsFunctionCodeUpdate(plannedChangeDiffer{d})
 	if codeChanged {
 		d.SetNewComputed("last_modified")
 	}

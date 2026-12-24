@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-08T11:33:31.000000-05:00
+custom:
+  Body: 'Fix perpetual `last_modified` diff (and `version`, `qualified_arn`, and `qualified_invoke_arn` diffs when `publish = true`) when `source_code_hash` or `code_sha256` is set to an empty string'
+  Impact: resource/aws_lambda_function
