@@ -567,14 +567,8 @@ func (p *sdkProvider) initialize(ctx context.Context) (map[string]conns.ServiceP
 				v := v.Region.Value()
 
 				// Inject a top-level "region" attribute.
-				regionSchema := sdkv2.RegionOptionalComputed()
-
-				if f := r.SchemaFunc; f != nil {
-					r.SchemaFunc = func() map[string]*schema.Schema {
-						s := f()
-						s[names.AttrRegion] = regionSchema
-						return s
-					}
+				if f, regionSchema := r.SchemaFunc, sdkv2.RegionOptionalComputed(); f != nil {
+					r.SchemaFunc = withTopLevelRegionAttribute(f, regionSchema)
 				} else {
 					r.Schema[names.AttrRegion] = regionSchema
 				}
@@ -591,6 +585,10 @@ func (p *sdkProvider) initialize(ctx context.Context) (map[string]conns.ServiceP
 					why:         Read,
 					interceptor: setRegionInState(),
 				})
+			}
+
+			if r.SchemaFunc != nil {
+				r.SchemaFunc = schemaOnFirstUse(r.SchemaFunc)
 			}
 
 			if v.Tags.Enabled() {
@@ -633,6 +631,7 @@ func (p *sdkProvider) initialize(ctx context.Context) (map[string]conns.ServiceP
 				typeName:     typeName,
 			}
 			wrapDataSource(r, opts)
+
 			p.provider.DataSourcesMap[typeName] = r
 		}
 
@@ -658,20 +657,14 @@ func (p *sdkProvider) initialize(ctx context.Context) (map[string]conns.ServiceP
 			if isRegionOverrideEnabled {
 				v := resource.Region.Value()
 
-				// Inject a top-level "region" attribute.
-				regionSchema := sdkv2.RegionOptionalComputed()
-
 				// If the resource defines no Update handler then add a stub to fake out 'Provider.Validate'.
 				if r.UpdateWithoutTimeout == nil {
 					r.UpdateWithoutTimeout = schema.NoopContext
 				}
 
-				if f := r.SchemaFunc; f != nil {
-					r.SchemaFunc = func() map[string]*schema.Schema {
-						s := f()
-						s[names.AttrRegion] = regionSchema
-						return s
-					}
+				// Inject a top-level "region" attribute.
+				if f, regionSchema := r.SchemaFunc, sdkv2.RegionOptionalComputed(); f != nil {
+					r.SchemaFunc = withTopLevelRegionAttribute(f, regionSchema)
 				} else {
 					r.Schema[names.AttrRegion] = regionSchema
 				}
@@ -708,6 +701,10 @@ func (p *sdkProvider) initialize(ctx context.Context) (map[string]conns.ServiceP
 				} else {
 					interceptors = append(interceptors, resourceImportRegion())
 				}
+			}
+
+			if r.SchemaFunc != nil {
+				r.SchemaFunc = schemaOnFirstUse(r.SchemaFunc)
 			}
 
 			if resource.Tags.Enabled() {
@@ -803,6 +800,16 @@ func (p *sdkProvider) initialize(ctx context.Context) (map[string]conns.ServiceP
 	}
 
 	return servicePackageMap, errors.Join(errs...)
+}
+
+type schemaFunc func() map[string]*schema.Schema
+
+func withTopLevelRegionAttribute(f schemaFunc, regionSchema *schema.Schema) schemaFunc {
+	return func() map[string]*schema.Schema {
+		s := f()
+		s[names.AttrRegion] = regionSchema
+		return s
+	}
 }
 
 func assumeRoleSchema() *schema.Schema {
