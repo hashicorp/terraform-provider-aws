@@ -22,24 +22,20 @@ func ProtoV5ProviderServerFactory(ctx context.Context) (func() tfprotov5.Provide
 	internal.RegisterSmarterrFS()
 
 	primary, err := sdkv2.NewProvider(ctx)
-
 	if err != nil {
 		return nil, nil, err
 	}
 
 	secondary, err := framework.NewProvider(ctx, primary)
-
 	if err != nil {
 		return nil, nil, err
 	}
 
 	servers := []func() tfprotov5.ProviderServer{
-		primary.GRPCProvider,
+		sdkv2.NewSchemaReadServer(primary),
 		providerserver.NewProtocol5(secondary),
 	}
-
 	muxServer, err := tf5muxserver.NewMuxServer(ctx, servers...)
-
 	if err != nil {
 		return nil, nil, err
 	}

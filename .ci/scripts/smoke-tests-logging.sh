@@ -51,5 +51,5 @@ TF_ACC=1 "${GO_BIN}" test \
     ./internal/service/iam/... \
     ./internal/service/s3/... \
     ./internal/service/ssm/... \
-    -count 1 -timeout 60m -vet=off -buildvcs=false \
+    -count 1 -timeout 60m -vet=off -buildvcs=false -ldflags="-s -w" \
     -run="${run_tests%|}"
