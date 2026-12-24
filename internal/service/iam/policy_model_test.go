@@ -392,6 +392,55 @@ func TestIAMPolicyStatementConditionSet_MarshalJSON(t *testing.T) { // nosemgrep
 	}
 }
 
+func TestIAMPolicyStatementConditionSet_UnmarshalJSON(t *testing.T) { // nosemgrep:ci.iam-in-func-name
+	t.Parallel()
+
+	testcases := map[string]struct {
+		in      string
+		want    string // the condition set, marshaled again
+		wantErr bool
+	}{
+		"string":            {in: `{"StringEquals":{"aws:PrincipalTag/team":"ops"}}`, want: `{"StringEquals":{"aws:PrincipalTag/team":"ops"}}`},
+		"bool":              {in: `{"Bool":{"aws:SecureTransport":false}}`, want: `{"Bool":{"aws:SecureTransport":"false"}}`},
+		"bool list":         {in: `{"Bool":{"aws:SecureTransport":[false]}}`, want: `{"Bool":{"aws:SecureTransport":"false"}}`},
+		"number":            {in: `{"NumericLessThan":{"aws:MultiFactorAuthAge":3600}}`, want: `{"NumericLessThan":{"aws:MultiFactorAuthAge":"3600"}}`},
+		"epoch time":        {in: `{"DateLessThan":{"aws:EpochTime":1767225600}}`, want: `{"DateLessThan":{"aws:EpochTime":"1767225600"}}`},
+		"number list":       {in: `{"NumericEquals":{"s3:max-keys":[10,20]}}`, want: `{"NumericEquals":{"s3:max-keys":["10","20"]}}`},
+		"number above 2^53": {in: `{"NumericEquals":{"s3:object-lock-remaining-retention-days":9007199254740993}}`, want: `{"NumericEquals":{"s3:object-lock-remaining-retention-days":"9007199254740993"}}`},
+		"null":              {in: `{"StringEquals":{"aws:PrincipalTag/team":null}}`, wantErr: true},
+		"object in list":    {in: `{"NumericEquals":{"s3:max-keys":[1,{"a":1}]}}`, wantErr: true},
+	}
+
+	for name, testcase := range testcases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			// An unhandled value must not take the whole condition away without an error.
+			defer func() {
+				if r := recover(); r != nil {
+					t.Errorf("panic: %v", r)
+				}
+			}()
+
+			var cs tfiam.IAMPolicyStatementConditionSet
+			err := json.Unmarshal([]byte(testcase.in), &cs)
+			if got, want := err != nil, testcase.wantErr; got != want {
+				t.Fatalf("got error: %v, want error: %t", err, want)
+			}
+			if testcase.wantErr {
+				return
+			}
+			got, err := json.Marshal(cs)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(got) != testcase.want {
+				t.Errorf("got %s, want %s", got, testcase.want)
+			}
+		})
+	}
+}
+
 func TestPolicyUnmarshalServicePrincipalOrder(t *testing.T) {
 	t.Parallel()
 

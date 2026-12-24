@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-24T16:55:33.333229579Z
+custom:
+    Body: Fix numeric condition values being silently dropped from `source_policy_documents` and `override_policy_documents`
+    Impact: data-source/aws_iam_policy_document

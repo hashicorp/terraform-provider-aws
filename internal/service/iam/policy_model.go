@@ -4,6 +4,7 @@
 package iam
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"slices"
@@ -215,7 +216,9 @@ func (cs *iamPolicyStatementConditionSet) UnmarshalJSON(b []byte) error {
 	var out iamPolicyStatementConditionSet
 
 	var data map[string]map[string]any
-	if err := json.Unmarshal(b, &data); err != nil {
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.UseNumber() // keep numeric condition values (e.g. "aws:MultiFactorAuthAge": 3600) exactly as written
+	if err := dec.Decode(&data); err != nil {
 		return err
 	}
 
@@ -226,18 +229,41 @@ func (cs *iamPolicyStatementConditionSet) UnmarshalJSON(b []byte) error {
 				out = append(out, iamPolicyStatementCondition{Test: test_key, Variable: var_key, Values: []string{var_values}})
 			case bool:
 				out = append(out, iamPolicyStatementCondition{Test: test_key, Variable: var_key, Values: strconv.FormatBool(var_values)})
+			case json.Number:
+				out = append(out, iamPolicyStatementCondition{Test: test_key, Variable: var_key, Values: var_values.String()})
 			case []any:
 				values := []string{}
-				for _, v := range var_values {
-					values = append(values, v.(string))
+				for i, v := range var_values {
+					s, err := policyConditionValueString(v)
+					if err != nil {
+						return fmt.Errorf("Unsupported element for IAMPolicyStatementConditionSet %s.%s[%d]: %w", test_key, var_key, i, err)
+					}
+					values = append(values, s)
 				}
 				out = append(out, iamPolicyStatementCondition{Test: test_key, Variable: var_key, Values: values})
+			default:
+				return fmt.Errorf("Unsupported data type %T for IAMPolicyStatementConditionSet %s.%s", var_values, test_key, var_key)
 			}
 		}
 	}
 
 	*cs = out
 	return nil
+}
+
+// policyConditionValueString converts one JSON condition value (string, number or Boolean,
+// see the IAM policy grammar) to its string form.
+func policyConditionValueString(v any) (string, error) {
+	switch v := v.(type) {
+	case string:
+		return v, nil
+	case bool:
+		return strconv.FormatBool(v), nil
+	case json.Number:
+		return v.String(), nil
+	default:
+		return "", fmt.Errorf("unsupported data type %T", v)
+	}
 }
 
 func policyDecodeConfigStringList(lI []any) any {
