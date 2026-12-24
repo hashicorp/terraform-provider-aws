@@ -45,6 +45,7 @@ const (
 	errCodeInvalidDHCPOptionIDNotFound                                = "InvalidDhcpOptionID.NotFound"
 	errCodeInvalidDHCPOptionsIDNotFound                               = "InvalidDhcpOptionsID.NotFound"
 	errCodeInvalidFleetIdNotFound                                     = "InvalidFleetId.NotFound"
+	errCodeInvalidFlexCostAllocationPolicyIDNotFound                  = "InvalidFlexCostAllocationPolicyID.NotFound"
 	errCodeInvalidFlowLogIdNotFound                                   = "InvalidFlowLogId.NotFound"
 	errCodeInvalidGatewayIDNotFound                                   = "InvalidGatewayID.NotFound"
 	errCodeInvalidGroupInUse                                          = "InvalidGroup.InUse"
@@ -198,6 +199,24 @@ func deleteFleetsError(apiObjects []awstypes.DeleteFleetErrorItem) error {
 		if err := deleteFleetError(apiObject.Error); err != nil {
 			errs = append(errs, fmt.Errorf("%s: %w", aws.ToString(apiObject.FleetId), err))
 		}
+	}
+
+	return errors.Join(errs...)
+}
+
+const (
+	flexCostAllocationFailureCodeResourceNotFound = "ResourceNotFound"
+)
+
+func flexCostAllocationOperationFailureError(apiObject awstypes.FlexCostAllocationOperationFailure) error {
+	return errs.APIError(aws.ToString(apiObject.FailureCode), aws.ToString(apiObject.FailureReason))
+}
+
+func flexCostAllocationOperationFailuresError(apiObjects []awstypes.FlexCostAllocationOperationFailure) error {
+	var errs []error
+
+	for _, apiObject := range apiObjects {
+		errs = append(errs, fmt.Errorf("%s: %w", aws.ToString(apiObject.ResourceId), flexCostAllocationOperationFailureError(apiObject)))
 	}
 
 	return errors.Join(errs...)

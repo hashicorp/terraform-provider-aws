@@ -70,6 +70,7 @@ var (
 	ResourceNetworkInterface                              = resourceNetworkInterface
 	ResourceNetworkInterfacePermission                    = newNetworkInterfacePermissionResource
 	ResourceNetworkInterfaceSGAttachment                  = resourceNetworkInterfaceSGAttachment
+	ResourceNetworkingFlexCostAllocationPolicy            = newNetworkingFlexCostAllocationPolicyResource
 	ResourceNetworkPerformanceMetricSubscription          = resourceNetworkPerformanceMetricSubscription
 	ResourcePlacementGroup                                = resourcePlacementGroup
 	ResourceRoute                                         = resourceRoute
@@ -212,6 +213,7 @@ var (
 	FindNetworkInterfaceByID                                    = findNetworkInterfaceByID
 	FindNetworkInterfacePermissionByID                          = findNetworkInterfacePermissionByID
 	FindNetworkInterfaceSecurityGroup                           = findNetworkInterfaceSecurityGroup
+	FindNetworkingFlexCostAllocationPolicyByID                  = findNetworkingFlexCostAllocationPolicyByID
 	FindNetworkPerformanceMetricSubscriptionByFourPartKey       = findNetworkPerformanceMetricSubscriptionByFourPartKey
 	FindPlacementGroupByName                                    = findPlacementGroupByName
 	FindPublicIPv4Pools                                         = findPublicIPv4Pools
@@ -294,6 +296,7 @@ var (
 	FlattenNetworkInterfacePrivateIPAddresses                   = flattenNetworkInterfacePrivateIPAddresses
 	FlattenSecurityGroups                                       = flattenSecurityGroups
 	FlattenTransitGatewayPeeringAttachmentOptions               = flattenTransitGatewayPeeringAttachmentOptions
+	FlexCostAllocationOperationFailuresError                    = flexCostAllocationOperationFailuresError
 	FlowLogStateUpgradeV0                                       = flowLogStateUpgradeV0
 	IPAMServicePrincipal                                        = ipamServicePrincipal
 	InstanceMigrateState                                        = instanceMigrateState

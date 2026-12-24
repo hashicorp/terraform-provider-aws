@@ -140,3 +140,89 @@ func TestUnsuccessfulItemsError(t *testing.T) {
 		})
 	}
 }
+
+func TestFlexCostAllocationOperationFailuresError(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		Name     string
+		Items    []awstypes.FlexCostAllocationOperationFailure
+		Expected bool
+	}{
+		{
+			Name: "no items",
+		},
+		{
+			Name: "one item",
+			Items: []awstypes.FlexCostAllocationOperationFailure{
+				{
+					FailureCode:   aws.String("test code"),
+					FailureReason: aws.String("test message"),
+					ResourceId:    aws.String("test resource"),
+				},
+			},
+			Expected: true,
+		},
+		{
+			Name: "two items, first as expected",
+			Items: []awstypes.FlexCostAllocationOperationFailure{
+				{
+					FailureCode:   aws.String("test code"),
+					FailureReason: aws.String("test message"),
+					ResourceId:    aws.String("test resource 1"),
+				},
+				{
+					FailureCode:   aws.String("not what is required"),
+					FailureReason: aws.String("not what is wanted"),
+					ResourceId:    aws.String("test resource 2"),
+				},
+			},
+			Expected: true,
+		},
+		{
+			Name: "two items, first not as expected",
+			Items: []awstypes.FlexCostAllocationOperationFailure{
+				{
+					FailureCode:   aws.String("not what is required"),
+					FailureReason: aws.String("not what is wanted"),
+					ResourceId:    aws.String("test resource 1"),
+				},
+				{
+					FailureCode:   aws.String("test code"),
+					FailureReason: aws.String("test message"),
+					ResourceId:    aws.String("test resource 2"),
+				},
+			},
+		},
+		{
+			Name: "one item, no match",
+			Items: []awstypes.FlexCostAllocationOperationFailure{
+				{
+					FailureCode:   aws.String("not what is required"),
+					FailureReason: aws.String("not what is wanted"),
+					ResourceId:    aws.String("test resource"),
+				},
+			},
+		},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.Name, func(t *testing.T) {
+			t.Parallel()
+
+			err := tfec2.FlexCostAllocationOperationFailuresError(testCase.Items)
+
+			got := tfawserr.ErrCodeEquals(err, "test code")
+
+			if got != testCase.Expected {
+				t.Errorf("ErrCodeEquals got %t, expected %t", got, testCase.Expected)
+			}
+
+			got = tfawserr.ErrMessageContains(err, "test code", "est mess")
+
+			if got != testCase.Expected {
+				t.Errorf("ErrMessageContains got %t, expected %t", got, testCase.Expected)
+			}
+		})
+	}
+}
