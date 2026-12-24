@@ -136,8 +136,8 @@ This resource supports the following arguments:
 * `not_resources` - (Optional) Array of strings that either contain ARNs or match patterns of resources to exclude from a backup plan.
 * `plan_id` - (Required) Backup plan ID to be associated with the selection of resources.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `resources` - (Optional) Array of strings that either contain ARNs or match patterns of resources to assign to a backup plan.
-* `selection_tag` - (Optional) Tag-based conditions used to specify a set of resources to assign to a backup plan. See [below](#selection_tag-block) for details.
+* `resources` - (Optional) Array of strings that either contain ARNs or match patterns of resources to assign to a backup plan. Note that `resources` and `selection_tag` are evaluated as a union (OR) rather than an intersection (AND); setting `resources = ["*"]` selects all supported resources regardless of `selection_tag` conditions.
+* `selection_tag` - (Optional) Tag-based conditions used to specify a set of resources to assign to a backup plan. See [below](#selection_tag-block) for details. To select only resources matching specific tags, omit `resources = ["*"]`.
 
 ### `selection_tag` Block
 
