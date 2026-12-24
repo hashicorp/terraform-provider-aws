@@ -90,6 +90,7 @@ This resource supports the following arguments:
 * `delegation_set_id` - (Optional) The ID of the reusable delegation set whose NS records you want to assign to the hosted zone. Conflicts with `vpc` as delegation sets can only be used for public zones.
 * `enable_accelerated_recovery` - (Optional) Boolean to indicate whether to enable accelerated recovery for the hosted zone. Defaults to `false`. Once set, switching to `false` requires explicitly specifying `false` rather than removing the argument.
 * `force_destroy` - (Optional) Whether to destroy all records (possibly managed outside of Terraform) in the zone when destroying the zone.
+* `hosted_zone_tier` - (Optional) Tier of the hosted zone. Valid values are `STANDARD` and `ADVANCED`. Defaults to `STANDARD`. Once set, moving to `STANDARD` requires explicitly specifying `STANDARD` rather than removing the argument, and permanently deletes the zone's change history. See [Hosted zone tiers](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zone-tiers.html) for details.
 * `tags` - (Optional) A map of tags to assign to the zone. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 * `vpc` - (Optional) Configuration block(s) specifying VPC(s) to associate with a private hosted zone. Conflicts with the `delegation_set_id` argument in this resource and any [`aws_route53_zone_association` resource](/docs/providers/aws/r/route53_zone_association.html) specifying the same zone ID. Detailed below.
 
@@ -103,6 +104,8 @@ This resource supports the following arguments:
 This resource exports the following attributes in addition to the arguments above:
 
 * `arn` - ARN of the Hosted Zone.
+* `change_history_retention_starts_at` - Earliest date and time ([RFC3339 format](https://tools.ietf.org/html/rfc3339#section-5.8)) from which you can read the change history of the hosted zone. Empty when Change History is off.
+* `change_history_status` - Status of Change History for the hosted zone. Valid values are `ENABLED` and `DISABLED`. Route 53 turns Change History on for `ADVANCED` zones.
 * `zone_id` - The Hosted Zone ID. This can be referenced by zone records.
 * `name_servers` - A list of name servers in associated (or default) delegation set.
   Find more about delegation sets in [AWS docs](https://docs.aws.amazon.com/Route53/latest/APIReference/actions-on-reusable-delegation-sets.html).
