@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-21T15:17:57.29004Z
+custom:
+    Body: Retry `The provided instance profile does not have a role` errors caused by IAM eventual consistency on create and update
+    Impact: resource/aws_imagebuilder_infrastructure_configuration
