@@ -9,7 +9,9 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/eventbridge"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -255,16 +257,18 @@ func sweepRules(region string) error {
 		return fmt.Errorf("getting client: %w", err)
 	}
 	conn := client.EventsClient(ctx)
-	input := &eventbridge.ListEventBusesInput{}
-	sweepResources := make([]sweep.Sweepable, 0)
 
-	err = listEventBusesPages(ctx, conn, input, func(page *eventbridge.ListEventBusesOutput, lastPage bool) bool {
+	var sweepResources []sweep.Sweepable
+
+	err = listEventBusesPages(ctx, conn, &eventbridge.ListEventBusesInput{}, func(page *eventbridge.ListEventBusesOutput, lastPage bool) bool {
 		if page == nil {
 			return !lastPage
 		}
 
 		for _, v := range page.EventBuses {
 			eventBusName := aws.ToString(v.Name)
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey("event_bus_name"), eventBusName)
+
 			input := &eventbridge.ListRulesInput{
 				EventBusName: aws.String(eventBusName),
 			}
@@ -276,6 +280,14 @@ func sweepRules(region string) error {
 
 				for _, v := range page.Rules {
 					ruleName := aws.ToString(v.Name)
+					ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), ruleName)
+
+					if v.ManagedBy != nil {
+						tflog.Info(ctx, "Skipping resource", map[string]any{
+							"managed_by": aws.ToString(v.ManagedBy),
+						})
+						continue
+					}
 
 					r := resourceRule()
 					d := r.Data(nil)
@@ -321,16 +333,18 @@ func sweepTargets(region string) error {
 		return fmt.Errorf("getting client: %w", err)
 	}
 	conn := client.EventsClient(ctx)
-	input := &eventbridge.ListEventBusesInput{}
-	sweepResources := make([]sweep.Sweepable, 0)
 
-	err = listEventBusesPages(ctx, conn, input, func(page *eventbridge.ListEventBusesOutput, lastPage bool) bool {
+	var sweepResources []sweep.Sweepable
+
+	err = listEventBusesPages(ctx, conn, &eventbridge.ListEventBusesInput{}, func(page *eventbridge.ListEventBusesOutput, lastPage bool) bool {
 		if page == nil {
 			return !lastPage
 		}
 
 		for _, v := range page.EventBuses {
 			eventBusName := aws.ToString(v.Name)
+			ctx := tflog.SetField(ctx, logging.ResourceAttributeKey("event_bus_name"), eventBusName)
+
 			input := &eventbridge.ListRulesInput{
 				EventBusName: aws.String(eventBusName),
 			}
@@ -342,6 +356,15 @@ func sweepTargets(region string) error {
 
 				for _, v := range page.Rules {
 					ruleName := aws.ToString(v.Name)
+					ctx := tflog.SetField(ctx, logging.ResourceAttributeKey(names.AttrName), ruleName)
+
+					if v.ManagedBy != nil {
+						tflog.Info(ctx, "Skipping resource", map[string]any{
+							"managed_by": aws.ToString(v.ManagedBy),
+						})
+						continue
+					}
+
 					input := &eventbridge.ListTargetsByRuleInput{
 						EventBusName: aws.String(eventBusName),
 						Rule:         aws.String(ruleName),

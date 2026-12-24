@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-17T11:16:56.635357-07:00
+custom:
+    Body: Skip rules that are managed by other AWS services
+    Impact: list-resource/aws_cloudwatch_event_rule
+    PullRequest: "51937"
