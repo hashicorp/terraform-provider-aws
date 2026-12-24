@@ -295,7 +295,7 @@ resource "aws_lb_listener" "example" {
 }
 ```
 
-### Mutual TLS Authentication
+### Mutual TLS Authentication on an Application Load Balancer
 
 ```terraform
 
@@ -320,6 +320,44 @@ resource "aws_lb_listener" "example" {
   mutual_authentication {
     mode            = "verify"
     trust_store_arn = "..."
+  }
+}
+```
+
+### Mutual TLS Authentication on a Network Load Balancer
+
+```terraform
+resource "aws_lb" "example" {
+  load_balancer_type = "network"
+
+  # ...
+}
+
+resource "aws_lb_target_group" "example" {
+  # ...
+}
+
+resource "aws_lb_listener" "example" {
+  load_balancer_arn = aws_lb.example.arn
+  port              = 443
+  protocol          = "TLS"
+  certificate_arn   = "..."
+
+  default_action {
+    target_group_arn = aws_lb_target_group.example.arn
+    type             = "forward"
+  }
+
+  mutual_authentication {
+    mode            = "verify"
+    trust_store_arn = "..."
+
+    client_certificate_identity_filter {
+      action     = "accept"
+      field      = "san-uri"
+      match_type = "prefix"
+      value      = "spiffe://example.com/"
+    }
   }
 }
 ```
@@ -495,9 +533,17 @@ The following arguments are optional:
 ### `mutual_authentication` Block
 
 * `advertise_trust_store_ca_names` - (Optional) Only valid when `mode` is `verify`. Valid values are `off` and `on`.
+* `client_certificate_identity_filter` - (Optional) Only valid when `mode` is `verify`, and only for Network Load Balancers. Client certificate identity filters, up to 100. The load balancer admits a connection only if the client certificate matches at least one filter. With no filters, it admits every client certificate that passes trust store validation. See below.
 * `ignore_client_certificate_expiry` - (Optional) Only valid when `mode` is `verify`. Whether client certificate expiry is ignored. Default is `false`.
-* `mode` - (Required) Valid values are `off`, `passthrough`, and `verify`.
+* `mode` - (Required) Valid values are `off`, `passthrough`, and `verify`. Network Load Balancers support `off` and `verify` only.
 * `trust_store_arn` - (Optional) ARN of the elbv2 Trust Store. Required when `mode` is `verify`, invalid otherwise.
+
+#### `client_certificate_identity_filter` Block
+
+* `action` - (Required) Action to take when the client certificate matches. Valid value is `accept`.
+* `field` - (Required) Client certificate field to match. Valid values are `san-dns`, `san-uri`, `subject-cn`, and `subject-ou`.
+* `match_type` - (Required) How `value` is matched against the field. Valid values are `exact` and `prefix`. Matching is case-insensitive for `san-dns`, `subject-cn`, and `subject-ou`. For `san-uri`, the scheme and host are case-insensitive and the rest of the URI is case-sensitive.
+* `value` - (Required) Value to match, 1 to 256 printable ASCII characters. For `san-uri`, the value must begin with a letter and contain only letters, digits, `+`, `-`, or `.` before the first colon, and an `exact` value must contain a colon.
 
 ## Attribute Reference
 

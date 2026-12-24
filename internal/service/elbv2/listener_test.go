@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/YakDriver/regexache"
@@ -1804,6 +1805,259 @@ func TestAccELBV2Listener_Gateway_lbARN(t *testing.T) {
 	})
 }
 
+func TestAccELBV2Listener_mutualAuthenticationNetwork(t *testing.T) {
+	ctx := acctest.Context(t)
+	var conf awstypes.Listener
+	key := acctest.TLSRSAPrivateKeyPEM(t, 2048)
+	certificate := acctest.TLSRSAX509SelfSignedCertificatePEM(t, key, "example.com")
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_lb_listener.test"
+
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.ELBV2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckListenerDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccListenerConfig_mutualAuthenticationNetwork(rName, key, certificate, ""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckListenerExists(ctx, t, resourceName, &conf),
+					matchNetworkListenerARN(ctx, resourceName, names.AttrARN, rName),
+					resource.TestCheckResourceAttr(resourceName, names.AttrProtocol, "TLS"),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.0.advertise_trust_store_ca_names", "off"),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.0.client_certificate_identity_filter.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.0.ignore_client_certificate_expiry", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.0.mode", tfelbv2.MutualAuthenticationVerify),
+					resource.TestCheckResourceAttrPair(resourceName, "mutual_authentication.0.trust_store_arn", "aws_lb_trust_store.test", names.AttrARN),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"default_action.0.forward",
+				},
+			},
+		},
+	})
+}
+
+func TestAccELBV2Listener_mutualAuthenticationNetwork_clientCertificateIdentityFilter(t *testing.T) {
+	ctx := acctest.Context(t)
+	var conf awstypes.Listener
+	key := acctest.TLSRSAPrivateKeyPEM(t, 2048)
+	certificate := acctest.TLSRSAX509SelfSignedCertificatePEM(t, key, "example.com")
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_lb_listener.test"
+
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.ELBV2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckListenerDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccListenerConfig_mutualAuthenticationNetwork(rName, key, certificate, `
+    client_certificate_identity_filter {
+      action     = "accept"
+      field      = "subject-cn"
+      match_type = "exact"
+      value      = "client.example.com"
+    }
+
+    client_certificate_identity_filter {
+      action     = "accept"
+      field      = "san-uri"
+      match_type = "prefix"
+      value      = "spiffe"
+    }
+`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckListenerExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.0.client_certificate_identity_filter.#", "2"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "mutual_authentication.0.client_certificate_identity_filter.*", map[string]string{
+						names.AttrAction: "accept",
+						names.AttrField:  "subject-cn",
+						"match_type":     "exact",
+						names.AttrValue:  "client.example.com",
+					}),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "mutual_authentication.0.client_certificate_identity_filter.*", map[string]string{
+						names.AttrAction: "accept",
+						names.AttrField:  "san-uri",
+						"match_type":     string(awstypes.ClientCertificateIdentityFilterMatchTypePrefix),
+						names.AttrValue:  "spiffe",
+					}),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"default_action.0.forward",
+				},
+			},
+			{
+				Config: testAccListenerConfig_mutualAuthenticationNetwork(rName, key, certificate, `
+    client_certificate_identity_filter {
+      action     = "accept"
+      field      = "san-uri"
+      match_type = "exact"
+      value      = "spiffe://example.com/workload"
+    }
+
+    client_certificate_identity_filter {
+      action     = "accept"
+      field      = "san-dns"
+      match_type = "prefix"
+      value      = "Svc.Example.COM"
+    }
+
+    client_certificate_identity_filter {
+      action     = "accept"
+      field      = "subject-ou"
+      match_type = "exact"
+      value      = "Engineering Team"
+    }
+`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckListenerExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.0.client_certificate_identity_filter.#", "3"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "mutual_authentication.0.client_certificate_identity_filter.*", map[string]string{
+						names.AttrField: "san-uri",
+						"match_type":    "exact",
+						names.AttrValue: "spiffe://example.com/workload",
+					}),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "mutual_authentication.0.client_certificate_identity_filter.*", map[string]string{
+						names.AttrField: "san-dns",
+						"match_type":    string(awstypes.ClientCertificateIdentityFilterMatchTypePrefix),
+						names.AttrValue: "Svc.Example.COM",
+					}),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "mutual_authentication.0.client_certificate_identity_filter.*", map[string]string{
+						names.AttrField: "subject-ou",
+						"match_type":    "exact",
+						names.AttrValue: "Engineering Team",
+					}),
+				),
+			},
+			{
+				Config: testAccListenerConfig_mutualAuthenticationNetwork(rName, key, certificate, ""),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckListenerExists(ctx, t, resourceName, &conf),
+					testAccCheckListenerClientCertificateIdentityFilterCount(&conf, 0),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.0.client_certificate_identity_filter.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.0.mode", tfelbv2.MutualAuthenticationVerify),
+				),
+			},
+			{
+				Config: testAccListenerConfig_mutualAuthenticationNetwork(rName, key, certificate, `
+    client_certificate_identity_filter {
+      action     = "accept"
+      field      = "subject-cn"
+      match_type = "exact"
+      value      = "client.example.com"
+    }
+`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckListenerExists(ctx, t, resourceName, &conf),
+					testAccCheckListenerClientCertificateIdentityFilterCount(&conf, 1),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.0.client_certificate_identity_filter.#", "1"),
+				),
+			},
+			{
+				Config: testAccListenerConfig_mutualAuthenticationNetworkOff(rName, key, certificate),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckListenerExists(ctx, t, resourceName, &conf),
+					testAccCheckListenerClientCertificateIdentityFilterCount(&conf, 0),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.0.mode", tfelbv2.MutualAuthenticationOff),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.0.client_certificate_identity_filter.#", "0"),
+				),
+			},
+			{
+				Config: testAccListenerConfig_mutualAuthenticationNetwork(rName, key, certificate, ""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckListenerExists(ctx, t, resourceName, &conf),
+					testAccCheckListenerClientCertificateIdentityFilterCount(&conf, 0),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.0.mode", tfelbv2.MutualAuthenticationVerify),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.0.client_certificate_identity_filter.#", "0"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccELBV2Listener_mutualAuthenticationNetwork_validate(t *testing.T) {
+	ctx := acctest.Context(t)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.ELBV2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckListenerDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccListenerConfig_mutualAuthenticationNetwork_validate(tfelbv2.MutualAuthenticationOff, "subject-cn", "exact", "client.example.com"),
+				ExpectError: regexache.MustCompile(`Attribute "mutual_authentication\[0\]\.client_certificate_identity_filter" cannot be specified when "mutual_authentication\[0\]\.mode" is "off"`),
+			},
+			{
+				Config:      testAccListenerConfig_mutualAuthenticationNetwork_validate(tfelbv2.MutualAuthenticationVerify, "san-uri", "exact", "spiffe"),
+				ExpectError: regexache.MustCompile(`must contain a colon when match_type is "exact"`),
+			},
+			{
+				Config:      testAccListenerConfig_mutualAuthenticationNetwork_validate(tfelbv2.MutualAuthenticationVerify, "san-uri", string(awstypes.ClientCertificateIdentityFilterMatchTypePrefix), "1spiffe://x"),
+				ExpectError: regexache.MustCompile(`must begin with a letter`),
+			},
+			{
+				Config:      testAccListenerConfig_mutualAuthenticationNetwork_validate(tfelbv2.MutualAuthenticationVerify, "san-uri", string(awstypes.ClientCertificateIdentityFilterMatchTypePrefix), "spiffe_id://x"),
+				ExpectError: regexache.MustCompile(`can only contain letters, digits`),
+			},
+			{
+				Config:      testAccListenerConfig_mutualAuthenticationNetwork_validate(tfelbv2.MutualAuthenticationVerify, "subject-cn", "exact", strings.Repeat("a", 257)),
+				ExpectError: regexache.MustCompile(`to be in the range \(1 - 256\)`),
+			},
+			{
+				Config:      testAccListenerConfig_mutualAuthenticationNetwork_validate(tfelbv2.MutualAuthenticationVerify, "subject-cn", "exact", "caf\u00e9"),
+				ExpectError: regexache.MustCompile(`must contain only printable ASCII characters`),
+			},
+		},
+	})
+}
+
+func testAccCheckListenerClientCertificateIdentityFilterCount(listener *awstypes.Listener, want int) resource.TestCheckFunc {
+	return func(*terraform.State) error {
+		var got int
+		if listener.MutualAuthentication != nil {
+			got = len(listener.MutualAuthentication.ClientCertificateIdentityFilters)
+		}
+		if got != want {
+			return fmt.Errorf("listener has %d client certificate identity filters, want %d", got, want)
+		}
+
+		return nil
+	}
+}
+
 func TestAccELBV2Listener_Protocol_tls(t *testing.T) {
 	ctx := acctest.Context(t)
 	var listener1 awstypes.Listener
@@ -1830,7 +2084,8 @@ func TestAccELBV2Listener_Protocol_tls(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "alpn_policy", tfelbv2.AlpnPolicyHTTP2Preferred),
 					resource.TestCheckResourceAttrPair(resourceName, names.AttrCertificateARN, "aws_acm_certificate.test", names.AttrARN),
 					resource.TestCheckResourceAttr(resourceName, "ssl_policy", "ELBSecurityPolicy-2016-08"),
-					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "mutual_authentication.0.mode", tfelbv2.MutualAuthenticationOff),
 				),
 			},
 			{
@@ -4464,6 +4719,149 @@ resource "aws_acm_certificate" "test" {
   }
 }
 `, rName, acctest.TLSPEMEscapeNewlines(certificate), acctest.TLSPEMEscapeNewlines(key)))
+}
+
+func testAccListenerConfig_baseNetworkTLSMutualAuthentication(rName, key, certificate string) string {
+	return acctest.ConfigCompose(
+		testAccListenerConfig_base(rName),
+		testAccTrustStoreConfig_baseS3BucketCA(rName),
+		fmt.Sprintf(`
+resource "aws_lb" "test" {
+  internal           = true
+  load_balancer_type = "network"
+  name               = %[1]q
+  subnets            = aws_subnet.test[*].id
+
+  tags = {
+    Name = %[1]q
+  }
+}
+
+resource "aws_lb_target_group" "test" {
+  name     = %[1]q
+  port     = 443
+  protocol = "TLS"
+  vpc_id   = aws_vpc.test.id
+
+  health_check {
+    interval            = 10
+    port                = "traffic-port"
+    protocol            = "TCP"
+    healthy_threshold   = 3
+    unhealthy_threshold = 3
+  }
+
+  tags = {
+    Name = %[1]q
+  }
+}
+
+resource "aws_acm_certificate" "test" {
+  certificate_body = "%[2]s"
+  private_key      = "%[3]s"
+
+  tags = {
+    Name = %[1]q
+  }
+}
+
+resource "aws_lb_trust_store" "test" {
+  name                             = %[1]q
+  ca_certificates_bundle_s3_bucket = aws_s3_bucket.test.bucket
+  ca_certificates_bundle_s3_key    = aws_s3_object.test.key
+
+  # NLB listener deletion releases the trust store association more slowly than the default 2m delete timeout.
+  timeouts {
+    delete = "10m"
+  }
+}
+`, rName, acctest.TLSPEMEscapeNewlines(certificate), acctest.TLSPEMEscapeNewlines(key)))
+}
+
+func testAccListenerConfig_mutualAuthenticationNetwork(rName, key, certificate, filters string) string {
+	return acctest.ConfigCompose(
+		testAccListenerConfig_baseNetworkTLSMutualAuthentication(rName, key, certificate),
+		fmt.Sprintf(`
+resource "aws_lb_listener" "test" {
+  certificate_arn   = aws_acm_certificate.test.arn
+  load_balancer_arn = aws_lb.test.arn
+  port              = "443"
+  protocol          = "TLS"
+  ssl_policy        = "ELBSecurityPolicy-2016-08"
+
+  default_action {
+    target_group_arn = aws_lb_target_group.test.arn
+    type             = "forward"
+  }
+
+  mutual_authentication {
+    mode            = "verify"
+    trust_store_arn = aws_lb_trust_store.test.arn
+%[1]s
+  }
+}
+`, filters))
+}
+
+func testAccListenerConfig_mutualAuthenticationNetworkOff(rName, key, certificate string) string {
+	return acctest.ConfigCompose(
+		testAccListenerConfig_baseNetworkTLSMutualAuthentication(rName, key, certificate),
+		`
+resource "aws_lb_listener" "test" {
+  certificate_arn   = aws_acm_certificate.test.arn
+  load_balancer_arn = aws_lb.test.arn
+  port              = "443"
+  protocol          = "TLS"
+  ssl_policy        = "ELBSecurityPolicy-2016-08"
+
+  default_action {
+    target_group_arn = aws_lb_target_group.test.arn
+    type             = "forward"
+  }
+
+  mutual_authentication {
+    mode = "off"
+  }
+}
+`)
+}
+
+// testAccListenerConfig_mutualAuthenticationNetwork_validate uses placeholder ARNs so that the
+// mutual_authentication block is wholly known at plan time and no listener is created.
+func testAccListenerConfig_mutualAuthenticationNetwork_validate(mode, field, matchType, value string) string {
+	trustStoreARN := "null"
+	if mode == tfelbv2.MutualAuthenticationVerify {
+		trustStoreARN = `"arn:${data.aws_partition.current.partition}:elasticloadbalancing:${data.aws_region.current.region}:111111111111:truststore/tf-acc-test/1234567890abcdef"`
+	}
+
+	return fmt.Sprintf(`
+data "aws_partition" "current" {}
+
+data "aws_region" "current" {}
+
+resource "aws_lb_listener" "test" {
+  load_balancer_arn = "arn:${data.aws_partition.current.partition}:elasticloadbalancing:${data.aws_region.current.region}:111111111111:loadbalancer/net/tf-acc-test/1234567890abcdef"
+  port              = "443"
+  protocol          = "TLS"
+
+  default_action {
+    target_group_arn = "arn:${data.aws_partition.current.partition}:elasticloadbalancing:${data.aws_region.current.region}:111111111111:targetgroup/tf-acc-test/1234567890abcdef"
+    type             = "forward"
+  }
+
+  mutual_authentication {
+    mode            = %[1]q
+    trust_store_arn = %[2]s
+
+    client_certificate_identity_filter {
+      action     = "accept"
+      field      = %[3]q
+      match_type = %[4]q
+      value      = %[5]q
+    }
+  }
+}
+`, mode, trustStoreARN, field, matchType, value)
 }
 
 func testAccListenerConfig_protocolQUIC(rName string, protocol awstypes.ProtocolEnum) string {

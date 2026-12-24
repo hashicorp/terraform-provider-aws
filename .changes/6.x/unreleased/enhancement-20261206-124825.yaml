@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-06T12:48:25.24741+01:00
+custom:
+    Body: Add `mutual_authentication.client_certificate_identity_filter` argument to support client certificate identity filters on Network Load Balancer `TLS` listeners
+    Impact: resource/aws_lb_listener
+    PullRequest: ""
