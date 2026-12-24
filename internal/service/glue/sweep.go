@@ -24,6 +24,7 @@ import (
 
 func RegisterSweepers() {
 	awsv2.Register("aws_glue_catalog", sweepCatalogs,
+		"aws_athena_data_catalog",
 		"aws_glue_catalog_database",
 	)
 	awsv2.Register("aws_glue_catalog_database", sweepCatalogDatabases,

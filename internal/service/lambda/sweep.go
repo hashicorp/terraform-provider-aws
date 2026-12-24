@@ -19,7 +19,9 @@ import (
 
 func RegisterSweepers() {
 	awsv2.Register("aws_lambda_capacity_provider", sweepCapacityProviders, "aws_lambda_function")
-	awsv2.Register("aws_lambda_function", sweepFunctions)
+	awsv2.Register("aws_lambda_function", sweepFunctions,
+		"aws_athena_data_catalog",
+	)
 	awsv2.Register("aws_lambda_layer", sweepLayerVersions, "aws_lambda_function")
 }
 

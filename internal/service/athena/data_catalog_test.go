@@ -222,6 +222,38 @@ func TestAccAthenaDataCatalog_type_glue(t *testing.T) {
 	})
 }
 
+func TestAccAthenaDataCatalog_type_federated(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := "tf-test-" + acctest.RandString(t, 8)
+	resourceName := "aws_athena_data_catalog.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.AthenaServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckDataCatalogDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccDataCatalogConfig_typeFederated(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDataCatalogExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, names.AttrDescription, "A test data catalog using a federated connector"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, "FEDERATED"),
+					resource.TestCheckResourceAttr(resourceName, "parameters.%", "2"),
+					resource.TestCheckResourceAttr(resourceName, "parameters.connection-type", "DYNAMODB"),
+					resource.TestCheckResourceAttr(resourceName, "parameters.connection-properties", fmt.Sprintf(`{"spill_bucket":%q,"spill_prefix":"athena-spill"}`, rName)),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{names.AttrParameters},
+			},
+		},
+	})
+}
+
 func TestAccAthenaDataCatalog_parameters(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := "tf-test-" + acctest.RandString(t, 8)
@@ -398,6 +430,29 @@ resource "aws_athena_data_catalog" "test" {
   parameters = {
     "catalog-id" = "123456789012"
   }
+}
+`, rName)
+}
+
+func testAccDataCatalogConfig_typeFederated(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_athena_data_catalog" "test" {
+  name        = %[1]q
+  description = "A test data catalog using a federated connector"
+  type        = "FEDERATED"
+
+  parameters = {
+    "connection-type" = "DYNAMODB"
+    "connection-properties" = jsonencode({
+      spill_bucket = aws_s3_bucket.test.bucket
+      spill_prefix = "athena-spill"
+    })
+  }
+}
+
+resource "aws_s3_bucket" "test" {
+  bucket        = %[1]q
+  force_destroy = true
 }
 `, rName)
 }

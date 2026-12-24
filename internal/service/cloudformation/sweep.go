@@ -22,7 +22,12 @@ import (
 func RegisterSweepers() {
 	awsv2.Register("aws_cloudformation_stack_set_instance", sweepStackSetInstances)
 	awsv2.Register("aws_cloudformation_stack_set", sweepStackSets, "aws_cloudformation_stack_set_instance")
-	awsv2.Register("aws_cloudformation_stack", sweepStacks, "aws_cloudformation_stack_set_instance")
+	awsv2.Register("aws_cloudformation_stack", sweepStacks,
+		"aws_athena_data_catalog",
+		"aws_cloudformation_stack_set_instance",
+		"aws_datazone_environment",
+		"aws_datazone_project",
+	)
 }
 
 func sweepStackSetInstances(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {

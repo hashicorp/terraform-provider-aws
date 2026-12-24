@@ -7,8 +7,10 @@ package athena
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/athena"
@@ -106,6 +108,10 @@ func resourceDataCatalogCreate(ctx context.Context, d *schema.ResourceData, meta
 
 	d.SetId(name)
 
+	if _, err := waitDataCatalogCreated(ctx, conn, d.Id(), dataCatalogCreateTimeout); err != nil {
+		return sdkdiag.AppendErrorf(diags, "waiting for Athena Data Catalog (%s) create: %s", d.Id(), err)
+	}
+
 	return append(diags, resourceDataCatalogRead(ctx, d, meta)...)
 }
 
@@ -198,11 +204,71 @@ func resourceDataCatalogDelete(ctx context.Context, d *schema.ResourceData, meta
 		return diags
 	}
 
-	if err != nil {
+	// A FEDERATED data catalog is deleted asynchronously, so a previous delete may still be in progress
+	if err != nil && !errs.IsAErrorMessageContains[*types.InvalidRequestException](err, "is not in a deletable state: DELETE_IN_PROGRESS") {
 		return sdkdiag.AppendErrorf(diags, "deleting Athena Data Catalog (%s): %s", d.Id(), err)
 	}
 
+	if _, err := waitDataCatalogDeleted(ctx, conn, d.Id(), dataCatalogDeleteTimeout); err != nil {
+		return sdkdiag.AppendErrorf(diags, "waiting for Athena Data Catalog (%s) delete: %s", d.Id(), err)
+	}
+
 	return diags
+}
+
+const (
+	dataCatalogCreateTimeout = 20 * time.Minute
+	dataCatalogDeleteTimeout = 20 * time.Minute
+)
+
+func waitDataCatalogCreated(ctx context.Context, conn *athena.Client, name string, timeout time.Duration) (*types.DataCatalog, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(types.DataCatalogStatusCreateInProgress),
+		// Only FEDERATED data catalogs are created asynchronously. LAMBDA data catalogs have no status
+		Target:  enum.Slice(types.DataCatalogStatus(""), types.DataCatalogStatusCreateComplete),
+		Refresh: statusDataCatalog(conn, name),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+	if out, ok := outputRaw.(*types.DataCatalog); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(out.Error)))
+		return out, err
+	}
+
+	return nil, err
+}
+
+func waitDataCatalogDeleted(ctx context.Context, conn *athena.Client, name string, timeout time.Duration) (*types.DataCatalog, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(types.DataCatalogStatusDeleteInProgress),
+		Target:  []string{},
+		Refresh: statusDataCatalog(conn, name),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+	if out, ok := outputRaw.(*types.DataCatalog); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(out.Error)))
+		return out, err
+	}
+
+	return nil, err
+}
+
+func statusDataCatalog(conn *athena.Client, name string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		out, err := findDataCatalogByName(ctx, conn, name)
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		return out, string(out.Status), nil
+	}
 }
 
 func findDataCatalogByName(ctx context.Context, conn *athena.Client, name string) (*types.DataCatalog, error) {
@@ -224,6 +290,13 @@ func findDataCatalogByName(ctx context.Context, conn *athena.Client, name string
 
 	if output == nil || output.DataCatalog == nil {
 		return nil, tfresource.NewEmptyResultError()
+	}
+
+	// A deleted FEDERATED data catalog is still returned, with status DELETE_COMPLETE, for some time after deletion
+	if output.DataCatalog.Status == types.DataCatalogStatusDeleteComplete {
+		return nil, &retry.NotFoundError{
+			Message: string(output.DataCatalog.Status),
+		}
 	}
 
 	return output.DataCatalog, nil

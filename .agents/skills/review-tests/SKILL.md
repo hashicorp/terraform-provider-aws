@@ -45,6 +45,13 @@ if testing.Short() {
 }
 ```
 
+## Test configurations
+
+In a test configuration's own text block, the resource under test comes first, followed by the resources and data sources it depends on.
+Shared helpers passed to `acctest.ConfigCompose()` (base configurations, `acctest.ConfigAvailableAZsNoOptIn()`, etc.) still come first.
+Flag configurations that put the resource under test after its dependencies.
+See [Test Configurations](../../../docs/running-and-writing-acceptance-tests.md#test-configurations).
+
 ## Random naming
 
 Use `sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)`. Flag hard-coded names or bare `acctest.RandString(...)`.
