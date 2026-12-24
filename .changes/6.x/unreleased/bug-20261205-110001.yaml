@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-05T11:00:01.000000-06:00
+custom:
+    Body: Send an explicit `weight` of `0` in `action.forward.target_groups` instead of omitting it, which caused `ValidationException` errors for rules that forward to more than one target group
+    Impact: resource/aws_vpclattice_listener_rule

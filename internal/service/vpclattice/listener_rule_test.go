@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/YakDriver/regexache"
+	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/vpclattice"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -18,6 +19,37 @@ import (
 	tfvpclattice "github.com/hashicorp/terraform-provider-aws/internal/service/vpclattice"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
+
+func TestExpandWeightedTargetGroup(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]struct {
+		weight   int
+		expected int32
+	}{
+		"default weight": {weight: 100, expected: 100},
+		"zero weight":    {weight: 0, expected: 0},
+		"custom weight":  {weight: 25, expected: 25},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			apiObject := tfvpclattice.ExpandWeightedTargetGroup(map[string]any{
+				"target_group_identifier": "tg-0123456789abcdef0",
+				names.AttrWeight:          testCase.weight,
+			})
+
+			if apiObject.Weight == nil {
+				t.Fatalf("expected weight %d to be sent, got nil", testCase.expected)
+			}
+			if got := aws.ToInt32(apiObject.Weight); got != testCase.expected {
+				t.Errorf("expected weight %d, got %d", testCase.expected, got)
+			}
+		})
+	}
+}
 
 func TestAccVPCLatticeListenerRule_basic(t *testing.T) {
 	ctx := acctest.Context(t)
@@ -246,6 +278,51 @@ func TestAccVPCLatticeListenerRule_action_forward_Multiple(t *testing.T) {
 				ResourceName:      resourceName,
 				ImportState:       true,
 				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccVPCLatticeListenerRule_action_forward_zeroWeight(t *testing.T) {
+	ctx := acctest.Context(t)
+	var listenerRule vpclattice.GetRuleOutput
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_vpclattice_listener_rule.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.VPCLatticeEndpointID)
+			testAccPreCheck(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.VPCLatticeServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckListenerRuleDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccListenerRuleConfig_action_forward_weights(rName, 100, 0),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckListenerRuleExists(ctx, t, resourceName, &listenerRule),
+					resource.TestCheckResourceAttr(resourceName, "action.0.forward.0.target_groups.#", "2"),
+					resource.TestCheckResourceAttrPair(resourceName, "action.0.forward.0.target_groups.0.target_group_identifier", "aws_vpclattice_target_group.test.0", names.AttrID),
+					resource.TestCheckResourceAttr(resourceName, "action.0.forward.0.target_groups.0.weight", "100"),
+					resource.TestCheckResourceAttrPair(resourceName, "action.0.forward.0.target_groups.1.target_group_identifier", "aws_vpclattice_target_group.test.1", names.AttrID),
+					resource.TestCheckResourceAttr(resourceName, "action.0.forward.0.target_groups.1.weight", "0"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccListenerRuleConfig_action_forward_weights(rName, 0, 100),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckListenerRuleExists(ctx, t, resourceName, &listenerRule),
+					resource.TestCheckResourceAttr(resourceName, "action.0.forward.0.target_groups.#", "2"),
+					resource.TestCheckResourceAttr(resourceName, "action.0.forward.0.target_groups.0.weight", "0"),
+					resource.TestCheckResourceAttr(resourceName, "action.0.forward.0.target_groups.1.weight", "100"),
+				),
 			},
 		},
 	})
@@ -600,6 +677,38 @@ resource "aws_vpclattice_listener_rule" "test" {
   }
 }
 `, rName))
+}
+
+func testAccListenerRuleConfig_action_forward_weights(rName string, weight0, weight1 int) string {
+	return acctest.ConfigCompose(testAccListenerRuleConfig_base(rName), fmt.Sprintf(`
+resource "aws_vpclattice_listener_rule" "test" {
+  name = %[1]q
+
+  listener_identifier = aws_vpclattice_listener.test.listener_id
+  service_identifier  = aws_vpclattice_service.test.id
+
+  priority = 20
+
+  match {
+    http_match {
+      method = "GET"
+    }
+  }
+
+  action {
+    forward {
+      target_groups {
+        target_group_identifier = aws_vpclattice_target_group.test[0].id
+        weight                  = %[2]d
+      }
+      target_groups {
+        target_group_identifier = aws_vpclattice_target_group.test[1].id
+        weight                  = %[3]d
+      }
+    }
+  }
+}
+`, rName, weight0, weight1))
 }
 
 func testAccListenerRuleConfig_tags1(rName, tagKey1, tagValue1 string) string {

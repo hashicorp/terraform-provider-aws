@@ -18,6 +18,9 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/ecs"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/ecs/types"
+	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-testing/compare"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
@@ -60,6 +63,98 @@ func TestFlattenServiceVolumeConfigurations(t *testing.T) {
 	}
 	if _, ok := configuration["managed_ebs_volume"]; !ok {
 		t.Error("expected managed EBS volume configuration")
+	}
+}
+
+func TestExpandFlattenVPCLatticeConfigurations(t *testing.T) {
+	t.Parallel()
+
+	const (
+		roleARN          = "arn:aws:iam::123456789012:role/ecs-vpc-lattice"                                           // lintignore:AWSAT003,AWSAT005
+		targetGroupARN   = "arn:aws:vpc-lattice:us-west-2:123456789012:targetgroup/tg-1"                              // lintignore:AWSAT003,AWSAT005
+		alternateARN     = "arn:aws:vpc-lattice:us-west-2:123456789012:targetgroup/tg-2"                              // lintignore:AWSAT003,AWSAT005
+		productionRule   = "arn:aws:vpc-lattice:us-west-2:123456789012:service/svc-1/listener/listener-1/rule/rule-1" // lintignore:AWSAT003,AWSAT005
+		testListenerRule = "arn:aws:vpc-lattice:us-west-2:123456789012:service/svc-1/listener/listener-1/rule/rule-2" // lintignore:AWSAT003,AWSAT005
+	)
+
+	testCases := map[string]struct {
+		advancedConfiguration []any
+		expected              *awstypes.VpcLatticeAdvancedConfiguration
+	}{
+		"no advanced configuration": {},
+		"production listener rule only": {
+			advancedConfiguration: []any{map[string]any{
+				"alternate_target_group_arn": alternateARN,
+				"production_listener_rule":   productionRule,
+				"test_listener_rule":         "",
+			}},
+			expected: &awstypes.VpcLatticeAdvancedConfiguration{
+				AlternateTargetGroupArn: aws.String(alternateARN),
+				ProductionListenerRule:  aws.String(productionRule),
+			},
+		},
+		"production and test listener rules": {
+			advancedConfiguration: []any{map[string]any{
+				"alternate_target_group_arn": alternateARN,
+				"production_listener_rule":   productionRule,
+				"test_listener_rule":         testListenerRule,
+			}},
+			expected: &awstypes.VpcLatticeAdvancedConfiguration{
+				AlternateTargetGroupArn: aws.String(alternateARN),
+				ProductionListenerRule:  aws.String(productionRule),
+				TestListenerRule:        aws.String(testListenerRule),
+			},
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			tfMap := map[string]any{
+				names.AttrRoleARN:  roleARN,
+				"target_group_arn": targetGroupARN,
+				"port_name":        "web",
+			}
+			if testCase.advancedConfiguration != nil {
+				tfMap["advanced_configuration"] = testCase.advancedConfiguration
+			}
+			tfSet := schema.NewSet(func(any) int { return 0 }, []any{tfMap})
+
+			apiObjects := tfecs.ExpandVPCLatticeConfiguration(tfSet)
+			if got, want := len(apiObjects), 1; got != want {
+				t.Fatalf("expected %d VPC Lattice configuration, got %d", want, got)
+			}
+
+			got := apiObjects[0].AdvancedConfiguration
+			if diff := cmp.Diff(testCase.expected, got, cmpopts.IgnoreUnexported(awstypes.VpcLatticeAdvancedConfiguration{})); diff != "" {
+				t.Errorf("unexpected advanced configuration (-want +got):\n%s", diff)
+			}
+
+			tfList := tfecs.FlattenVPCLatticeConfigurations(apiObjects)
+			if got, want := len(tfList), 1; got != want {
+				t.Fatalf("expected %d flattened VPC Lattice configuration, got %d", want, got)
+			}
+			flattened := tfList[0].(map[string]any)
+
+			if testCase.expected == nil {
+				if _, ok := flattened["advanced_configuration"]; ok {
+					t.Error("expected no advanced_configuration")
+				}
+				return
+			}
+
+			advancedConfiguration := flattened["advanced_configuration"].([]any)[0].(map[string]any)
+			if got, want := advancedConfiguration["alternate_target_group_arn"], alternateARN; got != want {
+				t.Errorf("expected alternate_target_group_arn %q, got %q", want, got)
+			}
+			if got, want := advancedConfiguration["production_listener_rule"], productionRule; got != want {
+				t.Errorf("expected production_listener_rule %q, got %q", want, got)
+			}
+			if got, want := advancedConfiguration["test_listener_rule"], aws.ToString(testCase.expected.TestListenerRule); (got == nil && want != "") || (got != nil && got != want) {
+				t.Errorf("expected test_listener_rule %q, got %v", want, got)
+			}
+		})
 	}
 }
 
@@ -376,6 +471,57 @@ func TestAccECSService_LatticeConfigurations(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckServiceExists(ctx, t, serviceName, &service),
 					resource.TestCheckResourceAttr(serviceName, "vpc_lattice_configuration.#", "0"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccECSService_LatticeConfigurations_advancedConfiguration(t *testing.T) {
+	ctx := acctest.Context(t)
+	var service awstypes.Service
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_ecs_service.test"
+
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.VPCLatticeEndpointID)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ECSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckServiceDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccServiceConfig_vpcLatticeConfiguration_advancedConfiguration(rName, true),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckServiceExists(ctx, t, resourceName, &service),
+					resource.TestCheckResourceAttr(resourceName, "deployment_configuration.0.strategy", "BLUE_GREEN"),
+					resource.TestCheckResourceAttr(resourceName, "vpc_lattice_configurations.#", "1"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "vpc_lattice_configurations.*", map[string]string{
+						"port_name":                "testvpclattice",
+						"advanced_configuration.#": "1",
+					}),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "vpc_lattice_configurations.*.target_group_arn", "aws_vpclattice_target_group.test", names.AttrARN),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "vpc_lattice_configurations.*.advanced_configuration.0.alternate_target_group_arn", "aws_vpclattice_target_group.alternate", names.AttrARN),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "vpc_lattice_configurations.*.advanced_configuration.0.production_listener_rule", "aws_vpclattice_listener_rule.production", names.AttrARN),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "vpc_lattice_configurations.*.advanced_configuration.0.test_listener_rule", "aws_vpclattice_listener_rule.test", names.AttrARN),
+				),
+			},
+			{
+				Config: testAccServiceConfig_vpcLatticeConfiguration_advancedConfiguration(rName, false),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckServiceExists(ctx, t, resourceName, &service),
+					resource.TestCheckResourceAttr(resourceName, "vpc_lattice_configurations.#", "1"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "vpc_lattice_configurations.*", map[string]string{
+						"advanced_configuration.#":                    "1",
+						"advanced_configuration.0.test_listener_rule": "",
+					}),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "vpc_lattice_configurations.*.advanced_configuration.0.production_listener_rule", "aws_vpclattice_listener_rule.production", names.AttrARN),
 				),
 			},
 		},
@@ -8235,6 +8381,136 @@ resource "aws_ecs_service" "test" {
   }
 }
 `, rName))
+}
+
+func testAccServiceConfig_vpcLatticeConfiguration_advancedConfiguration(rName string, withTestListenerRule bool) string {
+	testListenerRule := ""
+	if withTestListenerRule {
+		testListenerRule = "test_listener_rule         = aws_vpclattice_listener_rule.test.arn"
+	}
+
+	return acctest.ConfigCompose(
+		acctest.ConfigAvailableAZsNoOptInDefaultExclude(),
+		testAccServiceConfig_baseVPCLattice(rName),
+		fmt.Sprintf(`
+resource "aws_vpclattice_target_group" "alternate" {
+  name = "%[1]s-alt"
+  type = "IP"
+
+  config {
+    port             = 80
+    protocol         = "HTTP"
+    protocol_version = "HTTP1"
+    vpc_identifier   = aws_vpc.test.id
+    health_check {
+      enabled = false
+    }
+  }
+}
+
+# ECS shifts traffic by changing the weights of these rules during deployments.
+resource "aws_vpclattice_listener_rule" "production" {
+  name                = "%[1]s-prod"
+  listener_identifier = aws_vpclattice_listener.test.listener_id
+  service_identifier  = aws_vpclattice_service.test.id
+  priority            = 10
+
+  match {
+    http_match {
+      path_match {
+        match {
+          prefix = "/"
+        }
+      }
+    }
+  }
+
+  action {
+    forward {
+      target_groups {
+        target_group_identifier = aws_vpclattice_target_group.test.id
+        weight                  = 100
+      }
+      target_groups {
+        target_group_identifier = aws_vpclattice_target_group.alternate.id
+        weight                  = 0
+      }
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [action]
+  }
+}
+
+resource "aws_vpclattice_listener_rule" "test" {
+  name                = "%[1]s-test"
+  listener_identifier = aws_vpclattice_listener.test.listener_id
+  service_identifier  = aws_vpclattice_service.test.id
+  priority            = 5
+
+  match {
+    http_match {
+      header_matches {
+        name = "x-test-traffic"
+        match {
+          exact = "true"
+        }
+      }
+    }
+  }
+
+  action {
+    forward {
+      target_groups {
+        target_group_identifier = aws_vpclattice_target_group.test.id
+        weight                  = 100
+      }
+      target_groups {
+        target_group_identifier = aws_vpclattice_target_group.alternate.id
+        weight                  = 0
+      }
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [action]
+  }
+}
+
+resource "aws_ecs_service" "test" {
+  name            = %[1]q
+  cluster         = aws_ecs_cluster.test.name
+  task_definition = aws_ecs_task_definition.test.arn
+  desired_count   = 1
+  launch_type     = "FARGATE"
+
+  deployment_configuration {
+    strategy             = "BLUE_GREEN"
+    bake_time_in_minutes = 0
+  }
+
+  network_configuration {
+    subnets          = [aws_subnet.test.id]
+    security_groups  = [aws_security_group.test.id]
+    assign_public_ip = true
+  }
+
+  vpc_lattice_configurations {
+    role_arn         = aws_iam_role.vpc_lattice_infrastructure.arn
+    target_group_arn = aws_vpclattice_target_group.test.arn
+    port_name        = "testvpclattice"
+
+    advanced_configuration {
+      alternate_target_group_arn = aws_vpclattice_target_group.alternate.arn
+      production_listener_rule   = aws_vpclattice_listener_rule.production.arn
+      %[2]s
+    }
+  }
+
+  wait_for_steady_state = true
+}
+`, rName, testListenerRule))
 }
 
 func testAccServiceConfig_serviceConnectAllAttributes(rName string) string {
