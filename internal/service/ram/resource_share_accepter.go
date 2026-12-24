@@ -99,7 +99,7 @@ func resourceResourceShareAccepterCreate(ctx context.Context, d *schema.Resource
 	conn := meta.(*conns.AWSClient).RAMClient(ctx)
 
 	shareARN := d.Get("share_arn").(string)
-	maybeInvitation, err := findMaybeResourceShareInvitationByResourceShareARNAndStatus(ctx, conn, shareARN, string(awstypes.ResourceShareInvitationStatusPending))
+	maybeInvitation, err := findMaybeResourceShareInvitationByResourceShareARNAndStatus(ctx, conn, shareARN, string(awstypes.ResourceShareInvitationStatusPending), true)
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "reading pending RAM Resource Share (%s) invitation: %s", shareARN, err)
@@ -152,7 +152,10 @@ func resourceResourceShareAccepterRead(ctx context.Context, d *schema.ResourceDa
 	accountID := meta.(*conns.AWSClient).AccountID(ctx)
 	conn := meta.(*conns.AWSClient).RAMClient(ctx)
 
-	maybeInvitation, err := findMaybeResourceShareInvitationByResourceShareARNAndStatus(ctx, conn, d.Id(), string(awstypes.ResourceShareInvitationStatusAccepted))
+	// Only retry for invitation eventual consistency right after creation. For an existing
+	// resource share the accepted invitation may legitimately no longer be returned by the API,
+	// so a single lookup is sufficient and avoids waiting for the full propagation timeout.
+	maybeInvitation, err := findMaybeResourceShareInvitationByResourceShareARNAndStatus(ctx, conn, d.Id(), string(awstypes.ResourceShareInvitationStatusAccepted), d.IsNewResource())
 
 	if err != nil && !errs.IsA[*awstypes.ResourceShareInvitationArnNotFoundException](err) {
 		return sdkdiag.AppendErrorf(diags, "reading accepted RAM Resource Share (%s) invitation: %s", d.Id(), err)
@@ -276,14 +279,19 @@ func findResources(ctx context.Context, conn *ram.Client, input *ram.ListResourc
 	return output, nil
 }
 
-func findMaybeResourceShareInvitationByResourceShareARNAndStatus(ctx context.Context, conn *ram.Client, resourceShareARN, status string) (option.Option[awstypes.ResourceShareInvitation], error) {
+func findMaybeResourceShareInvitationByResourceShareARNAndStatus(ctx context.Context, conn *ram.Client, resourceShareARN, status string, retry bool) (option.Option[awstypes.ResourceShareInvitation], error) {
 	input := &ram.GetResourceShareInvitationsInput{
 		ResourceShareArns: []string{resourceShareARN},
 	}
-
-	return findMaybeResourceShareInvitationRetry(ctx, conn, input, func(v *awstypes.ResourceShareInvitation) bool {
+	filter := func(v *awstypes.ResourceShareInvitation) bool {
 		return string(v.Status) == status
-	})
+	}
+
+	if !retry {
+		return findMaybeResourceShareInvitation(ctx, conn, input, filter)
+	}
+
+	return findMaybeResourceShareInvitationRetry(ctx, conn, input, filter)
 }
 
 func findMaybeResourceShareInvitationByARN(ctx context.Context, conn *ram.Client, arn string) (option.Option[awstypes.ResourceShareInvitation], error) {
