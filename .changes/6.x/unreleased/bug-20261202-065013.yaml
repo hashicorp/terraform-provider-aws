@@ -1,0 +1,7 @@
+kind: bug
+time: 2026-12-02T06:50:13.908276251Z
+custom:
+    Body: Prevent `delivery_options` drift when no delivery options are configured
+    Impact: |-
+      resource/aws_sesv2_configuration_set
+      data-source/aws_sesv2_configuration_set

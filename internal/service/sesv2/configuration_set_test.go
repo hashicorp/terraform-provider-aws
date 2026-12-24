@@ -9,7 +9,9 @@ import (
 	"testing"
 
 	"github.com/YakDriver/regexache"
+	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/sesv2/types"
+	"github.com/google/go-cmp/cmp"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
@@ -18,6 +20,78 @@ import (
 	tfsesv2 "github.com/hashicorp/terraform-provider-aws/internal/service/sesv2"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
+
+func TestFlattenDeliveryOptions(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		name      string
+		apiObject *types.DeliveryOptions
+		want      map[string]any
+	}{
+		{
+			name:      "nil",
+			apiObject: nil,
+			want:      nil,
+		},
+		{
+			name:      "empty",
+			apiObject: &types.DeliveryOptions{},
+			want:      nil,
+		},
+		{
+			name: "tls_policy",
+			apiObject: &types.DeliveryOptions{
+				TlsPolicy: types.TlsPolicyRequire,
+			},
+			want: map[string]any{
+				"tls_policy": types.TlsPolicyRequire,
+			},
+		},
+		{
+			name: "max_delivery_seconds",
+			apiObject: &types.DeliveryOptions{
+				MaxDeliverySeconds: aws.Int64(300),
+			},
+			want: map[string]any{
+				"max_delivery_seconds": int64(300),
+			},
+		},
+		{
+			name: "sending_pool_name",
+			apiObject: &types.DeliveryOptions{
+				SendingPoolName: aws.String("pool-1"),
+			},
+			want: map[string]any{
+				"sending_pool_name": "pool-1",
+			},
+		},
+		{
+			name: "all fields",
+			apiObject: &types.DeliveryOptions{
+				MaxDeliverySeconds: aws.Int64(800),
+				SendingPoolName:    aws.String("pool-1"),
+				TlsPolicy:          types.TlsPolicyOptional,
+			},
+			want: map[string]any{
+				"max_delivery_seconds": int64(800),
+				"sending_pool_name":    "pool-1",
+				"tls_policy":           types.TlsPolicyOptional,
+			},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			got := tfsesv2.FlattenDeliveryOptions(tc.apiObject)
+			if diff := cmp.Diff(got, tc.want); diff != "" {
+				t.Errorf("unexpected diff (+wanted, -got): %s", diff)
+			}
+		})
+	}
+}
 
 func TestAccSESV2ConfigurationSet_basic(t *testing.T) {
 	ctx := acctest.Context(t)
@@ -35,6 +109,7 @@ func TestAccSESV2ConfigurationSet_basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckConfigurationSetExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "configuration_set_name", rName),
+					resource.TestCheckResourceAttr(resourceName, "delivery_options.#", "0"),
 					acctest.MatchResourceAttrRegionalARN(ctx, resourceName, names.AttrARN, "ses", regexache.MustCompile(`configuration-set/.+`)),
 				),
 			},
@@ -118,6 +193,13 @@ func TestAccSESV2ConfigurationSet_deliveryOptions(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "delivery_options.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "delivery_options.0.max_delivery_seconds", "800"),
 					resource.TestCheckResourceAttr(resourceName, "delivery_options.0.tls_policy", string(types.TlsPolicyOptional)),
+				),
+			},
+			{
+				Config: testAccConfigurationSetConfig_basic(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckConfigurationSetExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "delivery_options.#", "0"),
 				),
 			},
 		},
