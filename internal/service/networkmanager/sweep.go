@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/networkmanager"
@@ -14,9 +15,12 @@ import (
 	multierror "github.com/hashicorp/go-multierror"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/framework"
+	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -25,6 +29,7 @@ func RegisterSweepers() {
 		Name: "aws_networkmanager_global_network",
 		F:    sweepGlobalNetworks,
 		Dependencies: []string{
+			"aws_networkmanager_context_store",
 			"aws_networkmanager_core_network",
 			"aws_networkmanager_site",
 		},
@@ -117,6 +122,7 @@ func RegisterSweepers() {
 	})
 
 	awsv2.Register("aws_networkmanager_connect_peer", sweepConnectPeers)
+	awsv2.Register("aws_networkmanager_context_store", sweepContextStores)
 }
 
 func sweepGlobalNetworks(region string) error {
@@ -794,4 +800,105 @@ func sweepConnectPeers(ctx context.Context, client *conns.AWSClient) ([]sweep.Sw
 	}
 
 	return sweepResources, nil
+}
+
+func sweepContextStores(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.NetworkManagerClient(ctx)
+
+	var sweepResources []sweep.Sweepable
+
+	input := networkmanager.ListContextStoresInput{}
+	pages := networkmanager.NewListContextStoresPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		for _, v := range page.ContextStores {
+			if v.State == awstypes.ContextStoreStateDeleted || v.State == awstypes.ContextStoreStateDeleting {
+				continue
+			}
+
+			sweepResources = append(sweepResources, contextStoreSweepable{
+				client: client,
+				id:     aws.ToString(v.ContextStoreId),
+			})
+		}
+	}
+
+	return sweepResources, nil
+}
+
+// contextStoreSweepable disassociates every transit gateway from the store
+// before deleting it: DeleteContextStore fails while associations exist.
+type contextStoreSweepable struct {
+	client *conns.AWSClient
+	id     string
+}
+
+func (s contextStoreSweepable) Delete(ctx context.Context, optFns ...tfresource.OptionsFunc) error {
+	conn := s.client.NetworkManagerClient(ctx)
+
+	input := networkmanager.ListContextStoreAssociationsInput{
+		ContextStoreId: aws.String(s.id),
+	}
+	pages := networkmanager.NewListContextStoreAssociationsPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if errs.IsA[*awstypes.ResourceNotFoundException](err) {
+			return nil
+		}
+		if err != nil {
+			return fmt.Errorf("listing Network Manager Context Store (%s) associations: %w", s.id, err)
+		}
+
+		for _, v := range page.ContextStoreAssociations {
+			if v.State == awstypes.ContextStoreAssociationStateDisassociating {
+				continue
+			}
+
+			input := networkmanager.DisassociateContextStoreInput{
+				ContextStoreId:    aws.String(s.id),
+				TransitGatewayArn: v.TransitGatewayArn,
+			}
+			_, err := conn.DisassociateContextStore(ctx, &input)
+			if errs.IsA[*awstypes.ResourceNotFoundException](err) {
+				continue
+			}
+			if err != nil {
+				return fmt.Errorf("disassociating Network Manager Context Store (%s) from %s: %w", s.id, aws.ToString(v.TransitGatewayArn), err)
+			}
+		}
+	}
+
+	stateConf := &retry.StateChangeConf{
+		Pending: []string{"ASSOCIATIONS_REMAINING"},
+		Target:  []string{},
+		Refresh: func(ctx context.Context) (any, string, error) {
+			input := networkmanager.ListContextStoreAssociationsInput{
+				ContextStoreId: aws.String(s.id),
+			}
+			output, err := conn.ListContextStoreAssociations(ctx, &input)
+			if errs.IsA[*awstypes.ResourceNotFoundException](err) {
+				return nil, "", nil
+			}
+			if err != nil {
+				return nil, "", err
+			}
+			if len(output.ContextStoreAssociations) == 0 {
+				return nil, "", nil
+			}
+
+			return output, "ASSOCIATIONS_REMAINING", nil
+		},
+		Timeout: 30 * time.Minute,
+	}
+	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
+		return fmt.Errorf("waiting for Network Manager Context Store (%s) associations to be removed: %w", s.id, err)
+	}
+
+	return framework.NewSweepResource(newContextStoreResource, s.client,
+		framework.NewAttribute(names.AttrID, s.id),
+	).Delete(ctx, optFns...)
 }
