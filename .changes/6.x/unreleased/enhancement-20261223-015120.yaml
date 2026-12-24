@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-23T01:51:20.191685+09:00
+custom:
+    Body: Add `hook` configuration block
+    Impact: resource/aws_bedrockagentcore_harness
+    PullRequest: "50663"
