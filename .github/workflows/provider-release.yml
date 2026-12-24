@@ -36,12 +36,6 @@ on:
           - "production"
         default: "staging"
 
-env:
-  slack_channel: "C09L3G3V55J" # #feed-tf-aws
-  product_name: "terraform-provider-aws"
-  repo_name: "terraform-provider-aws"
-  deployment_environment_name: "tf-provider-aws-oss"
-
 permissions: {} # explicit deny all scopes; workflow uses `BOB_GITHUB_TOKEN` for promotion actions
 
 jobs:
@@ -57,14 +51,25 @@ jobs:
       - name: "promote to ${{ inputs.release-channel }}"
         env:
           BOB_GITHUB_TOKEN: ${{ secrets.BOB_GITHUB_TOKEN }}
+          RELEASE_VERSION: ${{ inputs.release-version }}
+          RELEASE_BRANCH: ${{ inputs.release-branch }}
+          GIT_COMMIT_SHA: ${{ inputs.git-commit-sha }}
+          RELEASE_CHANNEL: ${{ inputs.release-channel }}
         run: |
+          [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][A-Za-z0-9.-]+)?$ ]] || exit 1
+          [[ "$GIT_COMMIT_SHA" =~ ^[0-9a-fA-F]{40}$ ]] || exit 1
+          [[ "$RELEASE_BRANCH" =~ ^(main|release/[A-Za-z0-9._/-]+)$ ]] || exit 1
+          case "$RELEASE_CHANNEL" in
+            staging|production) ;;
+            *) exit 1 ;;
+          esac
           bob trigger-promotion \
-            -product-name ${{ env.product_name }} \
-            -org hashicorp \
-            -repo ${{ env.repo_name }} \
-            -product-version ${{ inputs.release-version }} \
-            -sha ${{ inputs.git-commit-sha }} \
-            -branch ${{ inputs.release-branch }} \
-            -slack-channel ${{ env.slack_channel }} \
-            -environment ${{ env.deployment_environment_name }} \
-            ${{ inputs.release-channel }}
+            -product-name "terraform-provider-aws" \
+            -org "hashicorp" \
+            -repo "terraform-provider-aws" \
+            -product-version "$RELEASE_VERSION" \
+            -sha "$GIT_COMMIT_SHA" \
+            -branch "$RELEASE_BRANCH" \
+            -slack-channel "C09L3G3V55J" \
+            -environment "tf-provider-aws-oss" \
+            "$RELEASE_CHANNEL"
