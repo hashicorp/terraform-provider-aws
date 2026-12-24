@@ -200,6 +200,27 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 			},
 		},
 		{
+			Factory:  newNetworkingFlexCostAllocationPolicyResource,
+			TypeName: "aws_ec2_networking_flex_cost_allocation_policy",
+			Name:     "Networking Flex Cost Allocation Policy",
+			Tags:     inttypes.ResourceTagsAttribute(names.AttrID),
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalSingleParameterIdentity(inttypes.StringIdentityAttribute(names.AttrID, true)),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+			},
+		},
+		{
+			Factory:  newNetworkingFlexCostAllocationPolicyAssociationResource,
+			TypeName: "aws_ec2_networking_flex_cost_allocation_policy_association",
+			Name:     "Networking Flex Cost Allocation Policy Association",
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalSingleParameterIdentity(inttypes.StringIdentityAttribute(names.AttrID, true)),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+			},
+		},
+		{
 			Factory:  newSecondaryNetworkResource,
 			TypeName: "aws_ec2_secondary_network",
 			Name:     "SecondaryNetwork",
@@ -409,6 +430,14 @@ func (p *servicePackage) FrameworkListResources(ctx context.Context) iter.Seq[*i
 			Factory:  newNetworkInsightsAccessScopeResourceAsListResource,
 			TypeName: "aws_ec2_network_insights_access_scope",
 			Name:     "Network Insights Access Scope",
+			Tags:     inttypes.ResourceTagsAttribute(names.AttrID),
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalSingleParameterIdentity(inttypes.StringIdentityAttribute(names.AttrID, true)),
+		},
+		{
+			Factory:  newNetworkingFlexCostAllocationPolicyResourceAsListResource,
+			TypeName: "aws_ec2_networking_flex_cost_allocation_policy",
+			Name:     "Networking Flex Cost Allocation Policy",
 			Tags:     inttypes.ResourceTagsAttribute(names.AttrID),
 			Region:   inttypes.ResourceRegionDefault(),
 			Identity: inttypes.RegionalSingleParameterIdentity(inttypes.StringIdentityAttribute(names.AttrID, true)),

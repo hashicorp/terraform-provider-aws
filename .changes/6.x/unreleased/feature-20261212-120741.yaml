@@ -1,0 +1,5 @@
+kind: feature
+time: 2026-12-12T12:07:41.000000+01:00
+custom:
+  Name: aws_ec2_networking_flex_cost_allocation_policy
+  NewType: New List Resource
