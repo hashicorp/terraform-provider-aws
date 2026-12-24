@@ -61,4 +61,6 @@ var (
 	IntegrationResponseCreateImportID = integrationResponseCreateImportID
 	MethodCreateImportID              = methodCreateImportID
 	MethodResponseCreateImportID      = methodResponseCreateImportID
+	
+	RestAPIPolicyToSet	=	restAPIPolicyToSet
 )
