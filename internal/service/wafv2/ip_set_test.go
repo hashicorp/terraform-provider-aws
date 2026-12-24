@@ -231,6 +231,28 @@ func TestAccWAFV2IPSet_minimal(t *testing.T) {
 	})
 }
 
+func TestAccWAFV2IPSet_descriptionInvalid(t *testing.T) {
+	ctx := acctest.Context(t)
+	ipSetName := fmt.Sprintf("ip-set-%s", acctest.RandString(t, 5))
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccPreCheckScopeRegional(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.WAFV2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckIPSetDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccIPSetConfig_description(ipSetName, "Description (with parentheses)"),
+				ExpectError: regexache.MustCompile(`must contain only alphanumeric characters`),
+			},
+			{
+				Config:      testAccIPSetConfig_description(ipSetName, " leading whitespace"),
+				ExpectError: regexache.MustCompile(`must contain only alphanumeric characters`),
+			},
+		},
+	})
+}
+
 func TestAccWAFV2IPSet_changeNameForceNew(t *testing.T) {
 	ctx := acctest.Context(t)
 	var before, after awstypes.IPSet
@@ -445,6 +467,18 @@ resource "aws_wafv2_ip_set" "ip_set" {
   }
 }
 `, name)
+}
+
+func testAccIPSetConfig_description(name, description string) string {
+	return fmt.Sprintf(`
+resource "aws_wafv2_ip_set" "ip_set" {
+  name               = %[1]q
+  description        = %[2]q
+  scope              = "REGIONAL"
+  ip_address_version = "IPV4"
+  addresses          = ["1.2.3.4/32"]
+}
+`, name, description)
 }
 
 func testAccIPSetConfig_nameGenerated() string {

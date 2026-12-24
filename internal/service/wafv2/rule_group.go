@@ -72,9 +72,12 @@ func resourceRuleGroup() *schema.Resource {
 				},
 				"custom_response_body": customResponseBodySchema(),
 				names.AttrDescription: {
-					Type:         schema.TypeString,
-					Optional:     true,
-					ValidateFunc: validation.StringLenBetween(1, 256),
+					Type:     schema.TypeString,
+					Optional: true,
+					ValidateFunc: validation.All(
+						validation.StringLenBetween(1, 256),
+						lazyvalidation.StringMatch(`^[\w+=:#@/\-,\.][\w+=:#@/\-,\.\s]+[\w+=:#@/\-,\.]$`, "must contain only alphanumeric characters, whitespace, and the following characters: _+=:#@/-,. and must not begin or end with whitespace"),
+					),
 				},
 				"lock_token": {
 					Type:     schema.TypeString,
