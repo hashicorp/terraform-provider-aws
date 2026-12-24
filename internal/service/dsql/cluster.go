@@ -7,6 +7,7 @@ package dsql
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -16,6 +17,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/dsql"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/dsql/types"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
+	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int32validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -23,6 +26,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int32planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -76,6 +81,13 @@ func (r *clusterResource) Schema(ctx context.Context, request resource.SchemaReq
 				Computed: true,
 				Default:  booldefault.StaticBool(false),
 			},
+			"earliest_recoverable_time": schema.StringAttribute{
+				CustomType: timetypes.RFC3339Type{},
+				Computed:   true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
 			"encryption_details": framework.ResourceComputedListOfObjectsAttribute[encryptionDetailsModel](ctx),
 			names.AttrForceDestroy: schema.BoolAttribute{
 				Optional: true,
@@ -94,6 +106,16 @@ func (r *clusterResource) Schema(ctx context.Context, request resource.SchemaReq
 						fwvalidators.ARN(),
 						stringvalidator.OneOf("AWS_OWNED_KMS_KEY"),
 					),
+				},
+			},
+			"recovery_period_in_days": schema.Int32Attribute{
+				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.Int32{
+					int32planmodifier.UseStateForUnknown(),
+				},
+				Validators: []validator.Int32{
+					int32validator.Between(0, 35),
 				},
 			},
 			names.AttrTags:    tftags.TagsAttribute(),
@@ -126,6 +148,37 @@ func (r *clusterResource) Schema(ctx context.Context, request resource.SchemaReq
 							Optional: true,
 							PlanModifiers: []planmodifier.String{
 								stringplanmodifier.RequiresReplace(),
+							},
+						},
+					},
+				},
+			},
+			names.AttrSource: schema.ListNestedBlock{
+				CustomType: fwtypes.NewListNestedObjectTypeOf[clusterSourceModel](ctx),
+				PlanModifiers: []planmodifier.List{
+					listplanmodifier.RequiresReplace(),
+				},
+				Validators: []validator.List{
+					listvalidator.SizeAtMost(1),
+				},
+				NestedObject: schema.NestedBlockObject{
+					Blocks: map[string]schema.Block{
+						"point_in_time": schema.ListNestedBlock{
+							CustomType: fwtypes.NewListNestedObjectTypeOf[pointInTimeSourceModel](ctx),
+							Validators: []validator.List{
+								listvalidator.IsRequired(),
+								listvalidator.SizeAtMost(1),
+							},
+							NestedObject: schema.NestedBlockObject{
+								Attributes: map[string]schema.Attribute{
+									"source_cluster_identifier": schema.StringAttribute{
+										Required: true,
+									},
+									"timestamp": schema.StringAttribute{
+										CustomType: timetypes.RFC3339Type{},
+										Required:   true,
+									},
+								},
 							},
 						},
 					},
@@ -172,18 +225,52 @@ func (r *clusterResource) Create(ctx context.Context, request resource.CreateReq
 		return
 	}
 
+	// Set so that a failed create taints the resource.
+	response.Diagnostics.Append(response.State.SetAttribute(ctx, path.Root(names.AttrIdentifier), data.Identifier)...)
+	response.Diagnostics.Append(response.State.SetAttribute(ctx, path.Root(names.AttrRegion), data.Region)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+
 	if v := output.EncryptionDetails; v != nil {
 		switch typ := v.EncryptionType; typ {
 		case awstypes.EncryptionTypeAwsOwnedKmsKey:
 			data.KMSEncryptionKey = fwflex.StringValueToFramework(ctx, typ)
+		case awstypes.EncryptionTypeCustomerManagedKmsKey:
+			if data.KMSEncryptionKey.IsUnknown() {
+				data.KMSEncryptionKey = fwflex.StringToFramework(ctx, v.KmsKeyArn)
+			}
 		}
 	}
 
 	id := fwflex.StringValueFromFramework(ctx, data.Identifier)
-	if _, err := waitClusterCreated(ctx, conn, id, r.CreateTimeout(ctx, data.Timeouts)); err != nil {
+	cluster, err := waitClusterCreated(ctx, conn, id, r.CreateTimeout(ctx, data.Timeouts))
+
+	if err != nil {
 		response.Diagnostics.AddError(fmt.Sprintf("waiting for Aurora DSQL Cluster (%s) create", id), err.Error())
 
 		return
+	}
+
+	flattenRecoveryDetails(ctx, cluster.RecoveryDetails, &data)
+
+	if len(data.Source.Elements()) > 0 {
+		// Remove tags copied from the source cluster.
+		arn := fwflex.StringValueFromFramework(ctx, data.ARN)
+		tags, err := listTags(ctx, conn, arn)
+
+		if err != nil {
+			response.Diagnostics.AddError(fmt.Sprintf("listing tags for Aurora DSQL Cluster (%s)", id), err.Error())
+
+			return
+		}
+
+		tags = tags.IgnoreSystem(names.DSQL).IgnoreConfig(r.Meta().IgnoreTagsConfig(ctx))
+		if err := updateTags(ctx, conn, arn, tags, getTagsIn(ctx)); err != nil {
+			response.Diagnostics.AddError(fmt.Sprintf("updating tags for Aurora DSQL Cluster (%s)", id), err.Error())
+
+			return
+		}
 	}
 
 	vpcEndpointServiceName, err := findVPCEndpointServiceNameByID(ctx, conn, id)
@@ -245,18 +332,23 @@ func (r *clusterResource) Update(ctx context.Context, request resource.UpdateReq
 
 	conn := r.Meta().DSQLClient(ctx)
 
-	if !new.DeletionProtectionEnabled.Equal(old.DeletionProtectionEnabled) ||
-		!new.KMSEncryptionKey.Equal(old.KMSEncryptionKey) ||
-		!new.MultiRegionProperties.Equal(old.MultiRegionProperties) {
+	diff, d := fwflex.Diff(ctx, new, old, fwflex.WithIgnoredField("ForceDestroy"))
+	response.Diagnostics.Append(d...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+
+	if diff.HasChanges() {
 		id := fwflex.StringValueFromFramework(ctx, new.Identifier)
 		var input dsql.UpdateClusterInput
-		response.Diagnostics.Append(fwflex.Expand(ctx, new, &input)...)
+		response.Diagnostics.Append(fwflex.Expand(ctx, new, &input, diff.IgnoredFieldNamesOpts()...)...)
 		if response.Diagnostics.HasError() {
 			return
 		}
 
 		// Additional fields.
 		input.ClientToken = aws.String(create.UniqueId(ctx))
+		input.Identifier = aws.String(id)
 
 		_, err := conn.UpdateCluster(ctx, &input)
 
@@ -363,6 +455,8 @@ func (r *clusterResource) flatten(ctx context.Context, conn *dsql.Client, output
 		}
 	}
 
+	flattenRecoveryDetails(ctx, output.RecoveryDetails, data)
+
 	id := fwflex.StringValueFromFramework(ctx, data.Identifier)
 	vpcEndpointServiceName, err := findVPCEndpointServiceNameByID(ctx, conn, id)
 
@@ -373,6 +467,19 @@ func (r *clusterResource) flatten(ctx context.Context, conn *dsql.Client, output
 
 	data.VPCEndpointServiceName = fwflex.StringToFramework(ctx, vpcEndpointServiceName)
 	return diags
+}
+
+func flattenRecoveryDetails(ctx context.Context, apiObject *awstypes.RecoveryDetails, data *clusterResourceModel) {
+	data.EarliestRecoverableTime = timetypes.NewRFC3339Null()
+	data.RecoveryPeriodInDays = types.Int32Null()
+	if apiObject == nil {
+		return
+	}
+
+	if v := apiObject.EarliestRecoverableTime; v != nil {
+		data.EarliestRecoverableTime = timetypes.NewRFC3339ValueMust(v.UTC().Format(time.RFC3339Nano))
+	}
+	data.RecoveryPeriodInDays = fwflex.Int32ToFramework(ctx, apiObject.RecoveryPeriodInDays)
 }
 
 func (r *clusterResource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
@@ -456,6 +563,10 @@ func waitClusterCreated(ctx context.Context, conn *dsql.Client, id string, timeo
 	outputRaw, err := stateConf.WaitForStateContext(ctx)
 
 	if output, ok := outputRaw.(*dsql.GetClusterOutput); ok {
+		if v := output.StatusReason; v != nil {
+			retry.SetLastError(err, errors.New(string(v.Error)))
+		}
+
 		return output, err
 	}
 
@@ -563,15 +674,45 @@ type clusterResourceModel struct {
 	framework.WithRegionModel
 	ARN                       types.String                                                `tfsdk:"arn"`
 	DeletionProtectionEnabled types.Bool                                                  `tfsdk:"deletion_protection_enabled"`
+	EarliestRecoverableTime   timetypes.RFC3339                                           `tfsdk:"earliest_recoverable_time"`
 	EncryptionDetails         fwtypes.ListNestedObjectValueOf[encryptionDetailsModel]     `tfsdk:"encryption_details"`
 	ForceDestroy              types.Bool                                                  `tfsdk:"force_destroy"`
 	Identifier                types.String                                                `tfsdk:"identifier"`
 	KMSEncryptionKey          types.String                                                `tfsdk:"kms_encryption_key"`
 	MultiRegionProperties     fwtypes.ListNestedObjectValueOf[multiRegionPropertiesModel] `tfsdk:"multi_region_properties"`
+	RecoveryPeriodInDays      types.Int32                                                 `tfsdk:"recovery_period_in_days"`
+	Source                    fwtypes.ListNestedObjectValueOf[clusterSourceModel]         `tfsdk:"source" autoflex:",noflatten"`
 	Tags                      tftags.Map                                                  `tfsdk:"tags"`
 	TagsAll                   tftags.Map                                                  `tfsdk:"tags_all"`
 	Timeouts                  timeouts.Value                                              `tfsdk:"timeouts"`
 	VPCEndpointServiceName    types.String                                                `tfsdk:"vpc_endpoint_service_name"`
+}
+
+type clusterSourceModel struct {
+	PointInTime fwtypes.ListNestedObjectValueOf[pointInTimeSourceModel] `tfsdk:"point_in_time"`
+}
+
+var _ fwflex.Expander = clusterSourceModel{}
+
+func (m clusterSourceModel) Expand(ctx context.Context) (any, diag.Diagnostics) {
+	pointInTime, diags := m.PointInTime.ToPtr(ctx)
+	if diags.HasError() || pointInTime == nil {
+		return nil, diags
+	}
+
+	return &awstypes.ClusterSourceMemberPointInTime{
+		Value: awstypes.PointInTimeSource{
+			SourceClusterIdentifier: fwflex.StringFromFramework(ctx, pointInTime.SourceClusterIdentifier),
+			Target: &awstypes.PointInTimeTargetMemberTimestamp{
+				Value: aws.ToTime(fwflex.TimeFromFramework(ctx, pointInTime.Timestamp)),
+			},
+		},
+	}, diags
+}
+
+type pointInTimeSourceModel struct {
+	SourceClusterIdentifier types.String      `tfsdk:"source_cluster_identifier"`
+	Timestamp               timetypes.RFC3339 `tfsdk:"timestamp"`
 }
 
 type encryptionDetailsModel struct {
