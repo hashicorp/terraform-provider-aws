@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-11T14:31:02.579029+05:30
+custom:
+    Body: Add `monitoring` configuration block
+    Impact: resource/aws_ecs_service
+    PullRequest: "48792"
