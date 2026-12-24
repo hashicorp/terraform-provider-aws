@@ -4,6 +4,7 @@
 package cognitoidp
 
 import (
+	"maps"
 	"testing"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -259,6 +260,130 @@ func TestSkipFlatteningStringAttributeContraints(t *testing.T) {
 			got := skipFlatteningStringAttributeContraints(tc.configured, tc.input)
 			if got != tc.want {
 				t.Fatalf("skipFlatteningStringAttributeContraints() got %t, want %t\n\n%#v\n\n", got, tc.want, tc.input)
+			}
+		})
+	}
+}
+
+func TestFlattenIdentityProviderDetails(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name         string
+		providerType awstypes.IdentityProviderTypeType
+		apiObject    map[string]string
+		state        map[string]any
+		want         map[string]string
+	}{
+		{
+			name:         "SignInWithApple preserves private_key from state when omitted by API",
+			providerType: awstypes.IdentityProviderTypeTypeSignInWithApple,
+			apiObject: map[string]string{
+				"authorize_scopes": "email",
+				"client_id":        "com.example.app",
+				"key_id":           "KEY1234567",
+				"team_id":          "TEAM123456",
+			},
+			state: map[string]any{
+				"authorize_scopes": "email",
+				"client_id":        "com.example.app",
+				"key_id":           "KEY1234567",
+				"private_key":      "test-apple-private-key",
+				"team_id":          "TEAM123456",
+			},
+			want: map[string]string{
+				"authorize_scopes": "email",
+				"client_id":        "com.example.app",
+				"key_id":           "KEY1234567",
+				"private_key":      "test-apple-private-key",
+				"team_id":          "TEAM123456",
+			},
+		},
+		{
+			name:         "SignInWithApple preserves private_key when API map is nil",
+			providerType: awstypes.IdentityProviderTypeTypeSignInWithApple,
+			apiObject:    nil,
+			state: map[string]any{
+				"private_key": "test-apple-private-key",
+			},
+			want: map[string]string{
+				"private_key": "test-apple-private-key",
+			},
+		},
+		{
+			name:         "SignInWithApple prefers API private_key if returned",
+			providerType: awstypes.IdentityProviderTypeTypeSignInWithApple,
+			apiObject: map[string]string{
+				"client_id":   "com.example.app",
+				"private_key": "api-private-key",
+			},
+			state: map[string]any{
+				"private_key": "state-private-key",
+			},
+			want: map[string]string{
+				"client_id":   "com.example.app",
+				"private_key": "api-private-key",
+			},
+		},
+		{
+			name:         "SignInWithApple with no private_key in state (import)",
+			providerType: awstypes.IdentityProviderTypeTypeSignInWithApple,
+			apiObject: map[string]string{
+				"client_id": "com.example.app",
+				"team_id":   "TEAM123456",
+			},
+			state: map[string]any{},
+			want: map[string]string{
+				"client_id": "com.example.app",
+				"team_id":   "TEAM123456",
+			},
+		},
+		{
+			name:         "SignInWithApple ignores empty private_key in state",
+			providerType: awstypes.IdentityProviderTypeTypeSignInWithApple,
+			apiObject: map[string]string{
+				"client_id": "com.example.app",
+			},
+			state: map[string]any{
+				"private_key": "",
+			},
+			want: map[string]string{
+				"client_id": "com.example.app",
+			},
+		},
+		{
+			name:         "non-Apple provider does not preserve private_key from state",
+			providerType: awstypes.IdentityProviderTypeTypeGoogle,
+			apiObject: map[string]string{
+				"client_id": "google-client-id",
+			},
+			state: map[string]any{
+				"private_key": "should-not-be-copied",
+			},
+			want: map[string]string{
+				"client_id": "google-client-id",
+			},
+		},
+		{
+			name:         "nil API map and empty state",
+			providerType: awstypes.IdentityProviderTypeTypeSignInWithApple,
+			apiObject:    nil,
+			state:        nil,
+			want:         nil,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			apiSnapshot := maps.Clone(tc.apiObject)
+			got := flattenIdentityProviderDetails(tc.providerType, tc.apiObject, tc.state)
+			if !maps.Equal(got, tc.want) {
+				t.Fatalf("flattenIdentityProviderDetails() = %v, want %v", got, tc.want)
+			}
+			if !maps.Equal(tc.apiObject, apiSnapshot) {
+				t.Fatalf("flattenIdentityProviderDetails() mutated apiObject: got %v, want %v", tc.apiObject, apiSnapshot)
 			}
 		})
 	}
