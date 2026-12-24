@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-20T12:00:00.000000-05:00
+custom:
+  Body: Removes the client-side 600 second maximum for `out_of_order_time_window_in_seconds`, allowing values up to the workspace's adjusted Service Quota
+  Impact: resource/aws_prometheus_workspace_configuration
+  PullRequest: "51967"

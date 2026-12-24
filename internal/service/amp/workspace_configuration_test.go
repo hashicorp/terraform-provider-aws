@@ -10,12 +10,55 @@ import (
 	"testing"
 
 	awstypes "github.com/aws/aws-sdk-go-v2/service/amp/types"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	fwresource "github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	tfamp "github.com/hashicorp/terraform-provider-aws/internal/service/amp"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
+
+func TestWorkspaceConfigurationOutOfOrderTimeWindowValidation(t *testing.T) {
+	t.Parallel()
+
+	ctx := t.Context()
+	var resp fwresource.SchemaResponse
+	r, err := tfamp.ResourceWorkspaceConfiguration(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Schema(ctx, fwresource.SchemaRequest{}, &resp)
+	attribute := resp.Schema.Attributes["out_of_order_time_window_in_seconds"].(schema.Int32Attribute)
+
+	testCases := map[string]struct {
+		value    int32
+		expected bool
+	}{
+		"negative":            {value: -1, expected: true},
+		"zero":                {value: 0},
+		"default quota":       {value: 600},
+		"above default quota": {value: 3600},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			req := validator.Int32Request{Path: path.Root("out_of_order_time_window_in_seconds"), ConfigValue: types.Int32Value(testCase.value)}
+			var diags validator.Int32Response
+			for _, v := range attribute.Validators {
+				v.ValidateInt32(ctx, req, &diags)
+			}
+			if got := diags.Diagnostics.HasError(); got != testCase.expected {
+				t.Fatalf("value %d: expected error = %t, got %t", testCase.value, testCase.expected, got)
+			}
+		})
+	}
+}
 
 func TestAccAMPWorkspaceConfiguration_basic(t *testing.T) {
 	ctx := acctest.Context(t)
