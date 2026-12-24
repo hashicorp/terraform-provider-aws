@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-02T09:32:07.952202+11:00
+custom:
+    Body: Add `nat_gateway_create_mapping`, `proxy_settings`, `transparent_filtering_nat_scope`, and `delete_associated_nat_gateways` arguments to support NAT/Proxy firewalls
+    Impact: resource/aws_networkfirewall_firewall
+    PullRequest: "51232"

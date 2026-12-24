@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-02T09:32:14.196106+11:00
+custom:
+    Body: Retry deletion while the TLS inspection configuration is still in use by a recently deleted firewall policy
+    Impact: resource/aws_networkfirewall_tls_inspection_configuration
+    PullRequest: "51232"
