@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package vpclattice
 
@@ -9,7 +11,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/vpclattice"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/vpclattice/types"
@@ -28,14 +29,16 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	sdkid "github.com/hashicorp/terraform-plugin-sdk/v2/helper/id"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
+	"github.com/hashicorp/terraform-provider-aws/internal/create"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	fwvalidators "github.com/hashicorp/terraform-provider-aws/internal/framework/validators"
+	lazystringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator/lazy"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -73,7 +76,35 @@ func (r *resourceConfigurationResource) Schema(ctx context.Context, request reso
 				},
 			},
 			names.AttrARN: framework.ARNAttributeComputedOnly(),
-			names.AttrID:  framework.IDAttribute(),
+			"custom_domain_name": schema.StringAttribute{
+				Optional: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplace(),
+				},
+			},
+			"domain_verification_arn": schema.StringAttribute{
+				CustomType: fwtypes.ARNType,
+				Computed:   true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
+			"domain_verification_id": schema.StringAttribute{
+				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplaceIfConfigured(),
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
+			"domain_verification_status": schema.StringAttribute{
+				CustomType: fwtypes.StringEnumType[awstypes.VerificationStatus](),
+				Computed:   true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
+			names.AttrID: framework.IDAttribute(),
 			names.AttrName: schema.StringAttribute{
 				Required: true,
 				PlanModifiers: []planmodifier.String{
@@ -89,7 +120,7 @@ func (r *resourceConfigurationResource) Schema(ctx context.Context, request reso
 				},
 				Validators: []validator.Set{
 					setvalidator.ValueStringsAre(
-						stringvalidator.RegexMatches(regexache.MustCompile("^((\\d{1,5}\\-\\d{1,5})|(\\d+))$"), "must contain one port number between 1 and 65535 or two separated by hyphen."),
+						lazystringvalidator.RegexMatches("^((\\d{1,5}\\-\\d{1,5})|(\\d+))$", "must contain one port number between 1 and 65535 or two separated by hyphen."),
 					),
 				},
 			},
@@ -162,10 +193,35 @@ func (r *resourceConfigurationResource) Schema(ctx context.Context, request reso
 								listvalidator.SizeAtMost(1),
 								listvalidator.ExactlyOneOf(
 									path.MatchRelative().AtParent().AtName("arn_resource"),
+									path.MatchRelative().AtParent().AtName("cidr_resource"),
 									path.MatchRelative().AtParent().AtName("dns_resource"),
 									path.MatchRelative().AtParent().AtName("ip_resource"),
 								),
 								listvalidator.ConflictsWith(path.MatchRoot("port_ranges"), path.MatchRoot(names.AttrProtocol)),
+							},
+						},
+						"cidr_resource": schema.ListNestedBlock{
+							CustomType: fwtypes.NewListNestedObjectTypeOf[cidrResourceModel](ctx),
+							NestedObject: schema.NestedBlockObject{
+								Attributes: map[string]schema.Attribute{
+									"cidr_ranges": schema.SetAttribute{
+										CustomType: fwtypes.SetOfStringType,
+										Required:   true,
+										Validators: []validator.Set{
+											setvalidator.SizeBetween(1, 10),
+											setvalidator.ValueStringsAre(
+												stringvalidator.Any(
+													fwvalidators.IPv4CIDRNetworkAddress(),
+													fwvalidators.IPv6CIDRNetworkAddress(),
+												),
+											),
+										},
+									},
+								},
+							},
+							Validators: []validator.List{
+								listvalidator.SizeAtMost(1),
+								listvalidator.AlsoRequires(path.MatchRoot("port_ranges")),
 							},
 						},
 						"dns_resource": schema.ListNestedBlock{
@@ -237,7 +293,8 @@ func (r *resourceConfigurationResource) Create(ctx context.Context, request reso
 	}
 
 	// Additional fields.
-	input.ClientToken = aws.String(sdkid.UniqueId())
+	input.ClientToken = aws.String(create.UniqueId(ctx))
+	input.DomainVerificationIdentifier = fwflex.StringFromFramework(ctx, data.DomainVerificationID)
 	input.ResourceConfigurationGroupIdentifier = fwflex.StringFromFramework(ctx, data.ResourceConfigurationGroupID)
 	input.ResourceGatewayIdentifier = fwflex.StringFromFramework(ctx, data.ResourceGatewayID)
 	input.Tags = getTagsIn(ctx)
@@ -281,7 +338,7 @@ func (r *resourceConfigurationResource) Read(ctx context.Context, request resour
 
 	output, err := findResourceConfigurationByID(ctx, conn, data.ID.ValueString())
 
-	if tfresource.NotFound(err) {
+	if retry.NotFound(err) {
 		response.Diagnostics.Append(fwdiag.NewResourceNotFoundWarningDiagnostic(err))
 		response.State.RemoveResource(ctx)
 
@@ -329,6 +386,7 @@ func (r *resourceConfigurationResource) Update(ctx context.Context, request reso
 		input.ResourceConfigurationIdentifier = fwflex.StringFromFramework(ctx, new.ID)
 
 		// "ValidationException: cannot modify resource configuration DNS or ARN".
+		// Only IP and CIDR definitions can be updated in place.
 		if input.ResourceConfigurationDefinition != nil {
 			resourceConfigurationDefinition, diags := new.ResourceConfigurationDefinition.ToPtr(ctx)
 			response.Diagnostics.Append(diags...)
@@ -336,7 +394,7 @@ func (r *resourceConfigurationResource) Update(ctx context.Context, request reso
 				return
 			}
 
-			if resourceConfigurationDefinition.IPResource.IsNull() {
+			if resourceConfigurationDefinition.IPResource.IsNull() && resourceConfigurationDefinition.CIDRResource.IsNull() {
 				input.ResourceConfigurationDefinition = nil
 			}
 		}
@@ -404,8 +462,7 @@ func findResourceConfigurationByID(ctx context.Context, conn *vpclattice.Client,
 
 	if errs.IsA[*awstypes.ResourceNotFoundException](err) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -414,17 +471,17 @@ func findResourceConfigurationByID(ctx context.Context, conn *vpclattice.Client,
 	}
 
 	if output == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output, nil
 }
 
-func statusResourceConfiguration(ctx context.Context, conn *vpclattice.Client, id string) retry.StateRefreshFunc {
-	return func() (any, string, error) {
+func statusResourceConfiguration(conn *vpclattice.Client, id string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
 		output, err := findResourceConfigurationByID(ctx, conn, id)
 
-		if tfresource.NotFound(err) {
+		if retry.NotFound(err) {
 			return nil, "", nil
 		}
 
@@ -440,7 +497,7 @@ func waitResourceConfigurationCreated(ctx context.Context, conn *vpclattice.Clie
 	stateConf := &retry.StateChangeConf{
 		Pending:                   enum.Slice(awstypes.ResourceConfigurationStatusCreateInProgress),
 		Target:                    enum.Slice(awstypes.ResourceConfigurationStatusActive),
-		Refresh:                   statusResourceConfiguration(ctx, conn, id),
+		Refresh:                   statusResourceConfiguration(conn, id),
 		Timeout:                   timeout,
 		ContinuousTargetOccurence: 2,
 	}
@@ -448,7 +505,7 @@ func waitResourceConfigurationCreated(ctx context.Context, conn *vpclattice.Clie
 	outputRaw, err := stateConf.WaitForStateContext(ctx)
 
 	if output, ok := outputRaw.(*vpclattice.GetResourceConfigurationOutput); ok {
-		tfresource.SetLastError(err, errors.New(aws.ToString(output.FailureReason)))
+		retry.SetLastError(err, errors.New(aws.ToString(output.FailureReason)))
 
 		return output, err
 	}
@@ -460,7 +517,7 @@ func waitResourceConfigurationUpdated(ctx context.Context, conn *vpclattice.Clie
 	stateConf := &retry.StateChangeConf{
 		Pending:                   enum.Slice(awstypes.ResourceConfigurationStatusUpdateInProgress),
 		Target:                    enum.Slice(awstypes.ResourceConfigurationStatusActive),
-		Refresh:                   statusResourceConfiguration(ctx, conn, id),
+		Refresh:                   statusResourceConfiguration(conn, id),
 		Timeout:                   timeout,
 		ContinuousTargetOccurence: 2,
 	}
@@ -478,7 +535,7 @@ func waitResourceConfigurationDeleted(ctx context.Context, conn *vpclattice.Clie
 	stateConf := &retry.StateChangeConf{
 		Pending: enum.Slice(awstypes.ResourceConfigurationStatusActive, awstypes.ResourceConfigurationStatusDeleteInProgress),
 		Target:  []string{},
-		Refresh: statusResourceConfiguration(ctx, conn, id),
+		Refresh: statusResourceConfiguration(conn, id),
 		Timeout: timeout,
 	}
 
@@ -495,6 +552,10 @@ type resourceConfigurationResourceModel struct {
 	framework.WithRegionModel
 	AllowAssociationToShareableServiceNetwork types.Bool                                                            `tfsdk:"allow_association_to_shareable_service_network"`
 	ARN                                       types.String                                                          `tfsdk:"arn"`
+	CustomDomainName                          types.String                                                          `tfsdk:"custom_domain_name"`
+	DomainVerificationARN                     fwtypes.ARN                                                           `tfsdk:"domain_verification_arn"`
+	DomainVerificationID                      types.String                                                          `tfsdk:"domain_verification_id"`
+	DomainVerificationStatus                  fwtypes.StringEnum[awstypes.VerificationStatus]                       `tfsdk:"domain_verification_status"`
 	ID                                        types.String                                                          `tfsdk:"id"`
 	Name                                      types.String                                                          `tfsdk:"name"`
 	PortRanges                                fwtypes.SetOfString                                                   `tfsdk:"port_ranges"`
@@ -509,9 +570,10 @@ type resourceConfigurationResourceModel struct {
 }
 
 type resourceConfigurationDefinitionModel struct {
-	ARNResource fwtypes.ListNestedObjectValueOf[arnResourceModel] `tfsdk:"arn_resource"`
-	DNSResource fwtypes.ListNestedObjectValueOf[dnsResourceModel] `tfsdk:"dns_resource"`
-	IPResource  fwtypes.ListNestedObjectValueOf[ipResourceModel]  `tfsdk:"ip_resource"`
+	ARNResource  fwtypes.ListNestedObjectValueOf[arnResourceModel]  `tfsdk:"arn_resource"`
+	CIDRResource fwtypes.ListNestedObjectValueOf[cidrResourceModel] `tfsdk:"cidr_resource"`
+	DNSResource  fwtypes.ListNestedObjectValueOf[dnsResourceModel]  `tfsdk:"dns_resource"`
+	IPResource   fwtypes.ListNestedObjectValueOf[ipResourceModel]   `tfsdk:"ip_resource"`
 }
 
 func (r *resourceConfigurationDefinitionModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
@@ -525,6 +587,13 @@ func (r *resourceConfigurationDefinitionModel) Flatten(ctx context.Context, v an
 			return diags
 		}
 		r.ARNResource = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &data)
+	case awstypes.ResourceConfigurationDefinitionMemberCidrResource:
+		var data cidrResourceModel
+		diags.Append(fwflex.Flatten(ctx, t.Value, &data)...)
+		if diags.HasError() {
+			return diags
+		}
+		r.CIDRResource = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &data)
 	case awstypes.ResourceConfigurationDefinitionMemberDnsResource:
 		var data dnsResourceModel
 		diags.Append(fwflex.Flatten(ctx, t.Value, &data)...)
@@ -556,6 +625,18 @@ func (r resourceConfigurationDefinitionModel) Expand(ctx context.Context) (any, 
 			return nil, diags
 		}
 		var apiObject awstypes.ResourceConfigurationDefinitionMemberArnResource
+		diags.Append(fwflex.Expand(ctx, data, &apiObject.Value)...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		v = &apiObject
+	case !r.CIDRResource.IsNull():
+		data, d := r.CIDRResource.ToPtr(ctx)
+		diags.Append(d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		var apiObject awstypes.ResourceConfigurationDefinitionMemberCidrResource
 		diags.Append(fwflex.Expand(ctx, data, &apiObject.Value)...)
 		if diags.HasError() {
 			return nil, diags
@@ -597,6 +678,10 @@ var (
 
 type arnResourceModel struct {
 	ARN fwtypes.ARN `tfsdk:"arn"`
+}
+
+type cidrResourceModel struct {
+	CIDRRanges fwtypes.SetOfString `tfsdk:"cidr_ranges"`
 }
 
 type dnsResourceModel struct {

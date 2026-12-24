@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package datazone
@@ -13,6 +13,7 @@ var (
 	ResourceFormType                          = newFormTypeResource
 	ResourceGlossary                          = newGlossaryResource
 	ResourceGlossaryTerm                      = newGlossaryTermResource
+	ResourcePolicyGrant                       = newPolicyGrantResource
 	ResourceProject                           = newProjectResource
 	ResourceUserProfile                       = newUserProfileResource
 
@@ -24,5 +25,6 @@ var (
 	FindFormTypeByID                                  = findFormTypeByID
 	FindGlossaryByID                                  = findGlossaryByID
 	FindGlossaryTermByID                              = findGlossaryTermByID
+	FindPolicyGrantByID                               = findPolicyGrantByID
 	FindUserProfileByID                               = findUserProfileByID
 )

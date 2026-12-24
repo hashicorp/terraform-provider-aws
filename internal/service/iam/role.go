@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package iam
 
@@ -13,33 +15,26 @@ import (
 	"strings"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/iam"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/iam/types"
 	awspolicy "github.com/hashicorp/awspolicyequivalence"
-	"github.com/hashicorp/go-cty/cty"
-	frameworkdiag "github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/list"
-	listschema "github.com/hashicorp/terraform-plugin-framework/list/schema"
-	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/id"
+	sdkid "github.com/hashicorp/terraform-plugin-sdk/v2/helper/id"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/structure"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/create"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
-	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
-	"github.com/hashicorp/terraform-provider-aws/internal/framework"
-	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/provider/sdkv2/importer"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
@@ -49,7 +44,7 @@ import (
 
 const (
 	roleNameMaxLen       = 64
-	roleNamePrefixMaxLen = roleNameMaxLen - id.UniqueIDSuffixLength
+	roleNamePrefixMaxLen = roleNameMaxLen - sdkid.UniqueIDSuffixLength
 )
 
 // @SDKResource("aws_iam_role", name="Role")
@@ -68,9 +63,7 @@ func resourceRole() *schema.Resource {
 
 		Importer: &schema.ResourceImporter{
 			StateContext: func(ctx context.Context, rd *schema.ResourceData, meta any) ([]*schema.ResourceData, error) {
-				identitySpec := importer.IdentitySpec(ctx)
-
-				if err := importer.GlobalSingleParameterized(ctx, rd, identitySpec, meta.(importer.AWSClient)); err != nil {
+				if err := importer.Import(ctx, rd, meta); err != nil {
 					return nil, err
 				}
 
@@ -80,144 +73,138 @@ func resourceRole() *schema.Resource {
 			},
 		},
 
-		Schema: map[string]*schema.Schema{
-			names.AttrARN: {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
-			"assume_role_policy": {
-				Type:                  schema.TypeString,
-				Required:              true,
-				ValidateFunc:          verify.ValidIAMPolicyJSON,
-				DiffSuppressFunc:      verify.SuppressEquivalentPolicyDiffs,
-				DiffSuppressOnRefresh: true,
-				StateFunc: func(v any) string {
-					json, _ := structure.NormalizeJsonString(v)
-					return json
+		SchemaFunc: func() map[string]*schema.Schema {
+			return map[string]*schema.Schema{
+				names.AttrARN: {
+					Type:     schema.TypeString,
+					Computed: true,
 				},
-			},
-			"create_date": {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
-			names.AttrDescription: {
-				Type:     schema.TypeString,
-				Optional: true,
-				ValidateFunc: validation.All(
-					validation.StringLenBetween(0, 1000),
-					validation.StringDoesNotMatch(regexache.MustCompile("[“‘]"), "cannot contain specially formatted single or double quotes: [“‘]"),
-					validation.StringMatch(regexache.MustCompile(`[\p{L}\p{M}\p{Z}\p{S}\p{N}\p{P}]*`), `must satisfy regular expression pattern: [\p{L}\p{M}\p{Z}\p{S}\p{N}\p{P}]*)`),
-				),
-			},
-			"force_detach_policies": {
-				Type:     schema.TypeBool,
-				Optional: true,
-				Default:  false,
-			},
-			"inline_policy": {
-				Type:     schema.TypeSet,
-				Optional: true,
-				Computed: true,
-				Deprecated: "inline_policy is deprecated. " +
-					"Use the aws_iam_role_policy resource instead. If Terraform should " +
-					"exclusively manage all inline policy associations (the current " +
-					"behavior of this argument), use the aws_iam_role_policies_exclusive " +
-					"resource as well.",
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						names.AttrName: {
-							Type:     schema.TypeString,
-							Optional: true, // semantically required but syntactically optional to allow empty inline_policy
-							ValidateFunc: validation.All(
-								validation.StringIsNotEmpty,
-								validRolePolicyName,
-							),
-						},
-						names.AttrPolicy: {
-							Type:                  schema.TypeString,
-							Optional:              true, // semantically required but syntactically optional to allow empty inline_policy
-							ValidateFunc:          verify.ValidIAMPolicyJSON,
-							DiffSuppressFunc:      verify.SuppressEquivalentPolicyDiffs,
-							DiffSuppressOnRefresh: true,
-							StateFunc: func(v any) string {
-								json, _ := verify.LegacyPolicyNormalize(v)
-								return json
+				"assume_role_policy": {
+					Type:                  schema.TypeString,
+					Required:              true,
+					ValidateFunc:          verify.ValidIAMPolicyJSON,
+					DiffSuppressFunc:      verify.SuppressEquivalentPolicyDiffs,
+					DiffSuppressOnRefresh: true,
+					StateFunc: func(v any) string {
+						json, _ := structure.NormalizeJsonString(v)
+						return json
+					},
+				},
+				"create_date": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				names.AttrDescription: {
+					Type:     schema.TypeString,
+					Optional: true,
+					ValidateFunc: validation.All(
+						validation.StringLenBetween(0, 1000),
+						lazyvalidation.StringDoesNotMatch("[“‘]", "cannot contain specially formatted single or double quotes: [“‘]"),
+						lazyvalidation.StringMatch(`[\p{L}\p{M}\p{Z}\p{S}\p{N}\p{P}]*`, `must satisfy regular expression pattern: [\p{L}\p{M}\p{Z}\p{S}\p{N}\p{P}]*)`),
+					),
+				},
+				"force_detach_policies": {
+					Type:     schema.TypeBool,
+					Optional: true,
+					Default:  false,
+				},
+				"inline_policy": {
+					Type:     schema.TypeSet,
+					Optional: true,
+					Computed: true,
+					Deprecated: "inline_policy is deprecated. " +
+						"Use the aws_iam_role_policy resource instead. If Terraform should " +
+						"exclusively manage all inline policy associations (the current " +
+						"behavior of this argument), use the aws_iam_role_policies_exclusive " +
+						"resource as well.",
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							names.AttrName: {
+								Type:     schema.TypeString,
+								Optional: true, // semantically required but syntactically optional to allow empty inline_policy
+								ValidateFunc: validation.All(
+									validation.StringIsNotEmpty,
+									validRolePolicyName,
+								),
+							},
+							names.AttrPolicy: {
+								Type:                  schema.TypeString,
+								Optional:              true, // semantically required but syntactically optional to allow empty inline_policy
+								ValidateFunc:          verify.ValidIAMPolicyJSON,
+								DiffSuppressFunc:      verify.SuppressEquivalentPolicyDiffs,
+								DiffSuppressOnRefresh: true,
+								StateFunc: func(v any) string {
+									json, _ := verify.LegacyPolicyNormalize(v)
+									return json
+								},
 							},
 						},
 					},
-				},
-				DiffSuppressFunc: func(k, _, _ string, d *schema.ResourceData) bool {
-					if d.Id() == "" {
-						return false
-					}
+					DiffSuppressFunc: func(k, _, _ string, d *schema.ResourceData) bool {
+						if d.Id() == "" {
+							return false
+						}
 
-					return !inlinePoliciesActualDiff(d)
+						return !inlinePoliciesActualDiff(d)
+					},
 				},
-			},
-			"managed_policy_arns": {
-				Type:     schema.TypeSet,
-				Optional: true,
-				Computed: true,
-				Deprecated: "managed_policy_arns is deprecated. " +
-					"Use the aws_iam_role_policy_attachment resource instead. If Terraform should " +
-					"exclusively manage all managed policy attachments (the current " +
-					"behavior of this argument), use the aws_iam_role_policy_attachments_exclusive " +
-					"resource as well.",
-				Elem: &schema.Schema{
+				"managed_policy_arns": {
+					Type:     schema.TypeSet,
+					Optional: true,
+					Computed: true,
+					Deprecated: "managed_policy_arns is deprecated. " +
+						"Use the aws_iam_role_policy_attachment resource instead. If Terraform should " +
+						"exclusively manage all managed policy attachments (the current " +
+						"behavior of this argument), use the aws_iam_role_policy_attachments_exclusive " +
+						"resource as well.",
+					Elem: &schema.Schema{
+						Type:         schema.TypeString,
+						ValidateFunc: verify.ValidARN,
+					},
+				},
+				"max_session_duration": {
+					Type:         schema.TypeInt,
+					Optional:     true,
+					Default:      3600,
+					ValidateFunc: validation.IntBetween(3600, 43200),
+				},
+				names.AttrName: {
+					Type:          schema.TypeString,
+					Optional:      true,
+					Computed:      true,
+					ForceNew:      true,
+					ConflictsWith: []string{names.AttrNamePrefix},
+					ValidateFunc:  validResourceName(roleNameMaxLen),
+				},
+				names.AttrNamePrefix: {
+					Type:          schema.TypeString,
+					Optional:      true,
+					Computed:      true,
+					ForceNew:      true,
+					ConflictsWith: []string{names.AttrName},
+					ValidateFunc:  validResourceName(roleNamePrefixMaxLen),
+				},
+				names.AttrPath: {
 					Type:         schema.TypeString,
+					Optional:     true,
+					Default:      "/",
+					ForceNew:     true,
+					ValidateFunc: validation.StringLenBetween(0, 512),
+				},
+				"permissions_boundary": {
+					Type:         schema.TypeString,
+					Optional:     true,
 					ValidateFunc: verify.ValidARN,
 				},
-			},
-			"max_session_duration": {
-				Type:         schema.TypeInt,
-				Optional:     true,
-				Default:      3600,
-				ValidateFunc: validation.IntBetween(3600, 43200),
-			},
-			names.AttrName: {
-				Type:          schema.TypeString,
-				Optional:      true,
-				Computed:      true,
-				ForceNew:      true,
-				ConflictsWith: []string{names.AttrNamePrefix},
-				ValidateFunc:  validResourceName(roleNameMaxLen),
-			},
-			names.AttrNamePrefix: {
-				Type:          schema.TypeString,
-				Optional:      true,
-				Computed:      true,
-				ForceNew:      true,
-				ConflictsWith: []string{names.AttrName},
-				ValidateFunc:  validResourceName(roleNamePrefixMaxLen),
-			},
-			names.AttrPath: {
-				Type:         schema.TypeString,
-				Optional:     true,
-				Default:      "/",
-				ForceNew:     true,
-				ValidateFunc: validation.StringLenBetween(0, 512),
-			},
-			"permissions_boundary": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: verify.ValidARN,
-			},
-			names.AttrTags:    tftags.TagsSchema(),
-			names.AttrTagsAll: tftags.TagsSchemaComputed(),
-			"unique_id": {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
+				names.AttrTags:    tftags.TagsSchema(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
+				"unique_id": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+			}
 		},
 	}
-}
-
-// @SDKListResource("aws_iam_role")
-func roleResourceAsListResource() inttypes.ListResourceForSDK {
-	l := roleListResource{}
-	l.SetResourceSchema(resourceRole())
-
-	return &l
 }
 
 func resourceRoleCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
@@ -229,7 +216,7 @@ func resourceRoleCreate(ctx context.Context, d *schema.ResourceData, meta any) d
 		return sdkdiag.AppendErrorf(diags, "assume_role_policy (%s) is invalid JSON: %s", assumeRolePolicy, err)
 	}
 
-	name := create.Name(d.Get(names.AttrName).(string), d.Get(names.AttrNamePrefix).(string))
+	name := create.Name(ctx, d.Get(names.AttrName).(string), d.Get(names.AttrNamePrefix).(string))
 	input := iam.CreateRoleInput{
 		AssumeRolePolicyDocument: aws.String(assumeRolePolicy),
 		Path:                     aws.String(d.Get(names.AttrPath).(string)),
@@ -311,7 +298,7 @@ func resourceRoleRead(ctx context.Context, d *schema.ResourceData, meta any) dia
 		return findRoleByName(ctx, conn, d.Id())
 	}, d.IsNewResource())
 
-	if !d.IsNewResource() && tfresource.NotFound(err) {
+	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] IAM Role (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
@@ -533,7 +520,7 @@ func deleteRole(ctx context.Context, conn *iam.Client, roleName string, forceDet
 		policyARNs, err := findRoleAttachedPolicies(ctx, conn, roleName)
 
 		switch {
-		case tfresource.NotFound(err):
+		case retry.NotFound(err):
 		case err != nil:
 			return fmt.Errorf("reading IAM Policies attached to Role (%s): %w", roleName, err)
 		default:
@@ -547,7 +534,7 @@ func deleteRole(ctx context.Context, conn *iam.Client, roleName string, forceDet
 		inlinePolicies, err := findRolePolicyNames(ctx, conn, roleName)
 
 		switch {
-		case tfresource.NotFound(err):
+		case retry.NotFound(err):
 		case err != nil:
 			return fmt.Errorf("reading IAM Role (%s) inline policies: %w", roleName, err)
 		default:
@@ -575,7 +562,7 @@ func deleteRole(ctx context.Context, conn *iam.Client, roleName string, forceDet
 func deleteRoleInstanceProfiles(ctx context.Context, conn *iam.Client, roleName string) error {
 	instanceProfiles, err := findInstanceProfilesForRole(ctx, conn, roleName)
 
-	if tfresource.NotFound(err) {
+	if retry.NotFound(err) {
 		return nil
 	}
 
@@ -657,23 +644,18 @@ func findRole(ctx context.Context, conn *iam.Client, input *iam.GetRoleInput) (*
 	}
 
 	if output == nil || output.Role == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output.Role, nil
 }
 
-const (
-	roleARNIsUniqueIDState = "uniqueid"
-	roleNotFoundState      = "notfound"
-)
-
-func statusRoleCreate(conn *iam.Client, id string) retry.StateRefreshFunc {
+func statusRoleARNValue(conn *iam.Client, id string) retry.StateRefreshFunc {
 	return func(ctx context.Context) (any, string, error) {
 		role, err := findRoleByName(ctx, conn, id)
 
-		if tfresource.NotFound(err) {
-			return nil, roleNotFoundState, nil
+		if retry.NotFound(err) {
+			return nil, arnStateNotFound, nil
 		}
 
 		if err != nil {
@@ -681,10 +663,10 @@ func statusRoleCreate(conn *iam.Client, id string) retry.StateRefreshFunc {
 		}
 
 		if arn.IsARN(aws.ToString(role.Arn)) {
-			return role, names.AttrARN, nil
+			return role, arnStateIsARN, nil
 		}
 
-		return role, roleARNIsUniqueIDState, nil
+		return role, arnStateIsUniqueID, nil
 	}
 }
 
@@ -694,13 +676,14 @@ func waitRoleARNIsNotUniqueID(ctx context.Context, conn *iam.Client, id string, 
 	}
 
 	stateConf := &retry.StateChangeConf{
-		Pending:                   []string{roleARNIsUniqueIDState, roleNotFoundState},
-		Target:                    []string{names.AttrARN},
-		Refresh:                   statusRoleCreate(conn, id),
+		Pending:                   []string{arnStateIsUniqueID, arnStateNotFound},
+		Target:                    []string{arnStateIsARN},
+		Refresh:                   statusRoleARNValue(conn, id),
 		Timeout:                   propagationTimeout,
-		NotFoundChecks:            10,
+		NotFoundChecks:            5,
 		ContinuousTargetOccurence: 5,
-		Delay:                     10 * time.Second,
+		Delay:                     5 * time.Second,
+		PollInterval:              1 * time.Second,
 	}
 
 	outputRaw, err := stateConf.WaitForStateContext(ctx)
@@ -726,6 +709,32 @@ func listRoles(ctx context.Context, conn *iam.Client, input *iam.ListRolesInput)
 				if !yield(role, nil) {
 					return
 				}
+			}
+		}
+	}
+}
+
+func listNonServiceLinkedRoles(ctx context.Context, conn *iam.Client, input *iam.ListRolesInput) iter.Seq2[awstypes.Role, error] {
+	return func(yield func(awstypes.Role, error) bool) {
+		roles := listRoles(ctx, conn, input)
+		for role, err := range roles {
+			if err != nil {
+				yield(awstypes.Role{}, err)
+				return
+			}
+
+			// Exclude Service-Linked Roles
+			if strings.HasPrefix(aws.ToString(role.Path), "/aws-service-role/") {
+				tflog.Debug(ctx, "Skipping resource", map[string]any{
+					"skip_reason": "Service-Linked Role",
+					logging.ResourceAttributeKey("role_name"):    aws.ToString(role.RoleName),
+					logging.ResourceAttributeKey(names.AttrPath): aws.ToString(role.Path),
+				})
+				continue
+			}
+
+			if !yield(role, nil) {
+				return
 			}
 		}
 	}
@@ -1097,143 +1106,4 @@ func roleTags(ctx context.Context, conn *iam.Client, identifier string, optFns .
 	}
 
 	return output, nil
-}
-
-type roleListResource struct {
-	framework.ResourceWithConfigure
-	framework.ListResourceWithSDKv2Resource
-	framework.ListResourceWithSDKv2Tags
-}
-
-type roleListResourceModel struct {
-}
-
-func (l *roleListResource) ListResourceConfigSchema(ctx context.Context, request list.ListResourceSchemaRequest, response *list.ListResourceSchemaResponse) {
-	response.Schema = listschema.Schema{
-		Attributes: map[string]listschema.Attribute{},
-	}
-}
-
-func (l *roleListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream) {
-	awsClient := l.Meta()
-	conn := awsClient.IAMClient(ctx)
-
-	var query roleListResourceModel
-	if request.Config.Raw.IsKnown() && !request.Config.Raw.IsNull() {
-		if diags := request.Config.Get(ctx, &query); diags.HasError() {
-			stream.Results = list.ListResultsStreamDiagnostics(diags)
-			return
-		}
-	}
-
-	var input iam.ListRolesInput
-	if diags := fwflex.Expand(ctx, query, &input); diags.HasError() {
-		stream.Results = list.ListResultsStreamDiagnostics(diags)
-		return
-	}
-
-	stream.Results = func(yield func(list.ListResult) bool) {
-		result := request.NewListResult(ctx)
-
-		for output, err := range listRoles(ctx, conn, &input) {
-			if err != nil {
-				result = fwdiag.NewListResultErrorDiagnostic(err)
-				yield(result)
-				return
-			}
-
-			// Exclude Service-Linked Roles
-			if strings.HasPrefix(aws.ToString(output.Path), "/aws-service-role/") {
-				tflog.Debug(ctx, "Skipping resource", map[string]any{
-					"skip_reason":  "Service-Linked Role",
-					"role_name":    aws.ToString(output.RoleName),
-					names.AttrPath: aws.ToString(output.Path),
-				})
-				continue
-			}
-
-			rd := l.ResourceData()
-			rd.SetId(aws.ToString(output.RoleName))
-			result.Diagnostics.Append(translateDiags(resourceRoleFlatten(ctx, &output, rd))...)
-			if result.Diagnostics.HasError() {
-				yield(result)
-				return
-			}
-
-			// set tags
-			err = l.SetTags(ctx, awsClient, rd)
-			if err != nil {
-				result = fwdiag.NewListResultErrorDiagnostic(err)
-				yield(result)
-				return
-			}
-
-			result.DisplayName = aws.ToString(output.RoleName)
-
-			l.SetResult(ctx, awsClient, request.IncludeResource, &result, rd)
-			if result.Diagnostics.HasError() {
-				yield(result)
-				return
-			}
-
-			if !yield(result) {
-				return
-			}
-		}
-	}
-}
-
-func translateDiags(in diag.Diagnostics) frameworkdiag.Diagnostics {
-	out := make(frameworkdiag.Diagnostics, len(in))
-	for i, diagIn := range in {
-		var diagOut frameworkdiag.Diagnostic
-		if diagIn.Severity == diag.Error {
-			if len(diagIn.AttributePath) == 0 {
-				diagOut = frameworkdiag.NewErrorDiagnostic(diagIn.Summary, diagIn.Detail)
-			} else {
-				diagOut = frameworkdiag.NewAttributeErrorDiagnostic(translatePath(diagIn.AttributePath), diagIn.Summary, diagIn.Detail)
-			}
-		} else {
-			if len(diagIn.AttributePath) == 0 {
-				diagOut = frameworkdiag.NewWarningDiagnostic(diagIn.Summary, diagIn.Detail)
-			} else {
-				diagOut = frameworkdiag.NewAttributeWarningDiagnostic(translatePath(diagIn.AttributePath), diagIn.Summary, diagIn.Detail)
-			}
-		}
-		out[i] = diagOut
-	}
-	return out
-}
-
-func translatePath(in cty.Path) path.Path {
-	var out path.Path
-
-	if len(in) == 0 {
-		return out
-	}
-
-	step := in[0]
-	switch v := step.(type) {
-	case cty.GetAttrStep:
-		out = path.Root(v.Name)
-	}
-
-	for i := 1; i < len(in); i++ {
-		step := in[i]
-		switch v := step.(type) {
-		case cty.GetAttrStep:
-			out = out.AtName(v.Name)
-
-		case cty.IndexStep:
-			switch v.Key.Type() {
-			case cty.Number:
-				v, _ := v.Key.AsBigFloat().Int64()
-				out = out.AtListIndex(int(v))
-			case cty.String:
-				out = out.AtMapKey(v.Key.AsString())
-			}
-		}
-	}
-
-	return out
 }

@@ -1,0 +1,8 @@
+{
+  "Name": "nonboto3",
+  "ServiceName": "Operations listed only by an SDK other than Boto3",
+  "Version": "v1.5",
+  "Operations": [
+    {"Name": "GetThing", "AuthorizedActions": [{"Name": "GetThing", "Service": "nonboto3"}], "SDK": [{"Name": "nonboto3", "Method": "getThing", "Package": "Other SDK"}]}
+  ]
+}

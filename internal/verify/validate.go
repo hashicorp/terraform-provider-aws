@@ -1,10 +1,11 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package verify
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"regexp"
@@ -23,15 +24,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	tfmaps "github.com/hashicorp/terraform-provider-aws/internal/maps"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/types/timestamp"
 )
-
-var accountIDRegexp = regexache.MustCompile(`^(aws|aws-managed|third-party|aws-marketplace|\d{12}|cw.{10})$`)
-var partitionRegexp = regexache.MustCompile(`^aws(-[a-z]+)*$`)
-
-// validates all listed in https://gist.github.com/shortjared/4c1e3fe52bdfa47522cfe5b41e5d6f22
-var servicePrincipalRegexp = regexache.MustCompile(`^([0-9a-z-]+\.){1,4}(amazonaws|amazon)\.com$`)
 
 func StringIsInt32(v any, k string) (ws []string, errors []error) {
 	value := v.(string)
@@ -113,6 +109,7 @@ func ValidARNCheck(f ...ARNCheckFunc) schema.SchemaValidateFunc {
 			return ws, errors
 		}
 
+		partitionRegexp := regexache.MustCompile(`^aws(-[a-z]+)*$`)
 		if parsedARN.Partition == "" {
 			errors = append(errors, fmt.Errorf("%q (%s) is an invalid ARN: missing partition value", k, value))
 		} else if !partitionRegexp.MatchString(parsedARN.Partition) {
@@ -123,6 +120,7 @@ func ValidARNCheck(f ...ARNCheckFunc) schema.SchemaValidateFunc {
 			errors = append(errors, fmt.Errorf("%q (%s) is an invalid ARN: invalid region value", k, value))
 		}
 
+		accountIDRegexp := regexache.MustCompile(`^(aws|aws-managed|third-party|aws-marketplace|partner-managed|\d{12}|cw.{10})$`)
 		if parsedARN.AccountID != "" && !accountIDRegexp.MatchString(parsedARN.AccountID) {
 			errors = append(errors, fmt.Errorf("%q (%s) is an invalid ARN: invalid account ID value (expecting to match regular expression: %s)", k, value, accountIDRegexp))
 		}
@@ -176,19 +174,19 @@ func ValidCIDRNetworkAddress(v any, k string) (ws []string, errors []error) {
 	return
 }
 
-func ValidIAMPolicyJSON(v any, k string) (ws []string, errors []error) {
+func ValidIAMPolicyJSON(v any, k string) (ws []string, errs []error) {
 	// IAM Policy documents need to be valid JSON, and pass legacy parsing
 	value := v.(string)
 	value = strings.TrimSpace(value)
 	if len(value) < 1 {
-		errors = append(errors, fmt.Errorf("%q is an empty string, which is not a valid JSON value", k))
+		errs = append(errs, fmt.Errorf("%q is an empty string, which is not a valid JSON value", k))
 		return //nolint:nakedret // Naked return due to legacy, non-idiomatic Go function, error handling
 	}
 
 	if first := value[:1]; first != "{" {
 		switch first {
 		case " ", "\t", "\r", "\n":
-			errors = append(errors, fmt.Errorf("%q contains an invalid JSON policy: leading space characters are not allowed", k))
+			errs = append(errs, fmt.Errorf("%q contains an invalid JSON policy: leading space characters are not allowed", k))
 		case `"`:
 			// There are some common mistakes that lead to strings appearing
 			// here instead of objects, so we'll try some heuristics to
@@ -204,81 +202,37 @@ func ValidIAMPolicyJSON(v any, k string) (ws []string, errors []error) {
 					hint = " (have you double-encoded your JSON data?)"
 				}
 			}
-			errors = append(errors, fmt.Errorf("%q contains an invalid JSON policy: contains a JSON-encoded string, not a JSON-encoded object%s", k, hint))
+			errs = append(errs, fmt.Errorf("%q contains an invalid JSON policy: contains a JSON-encoded string, not a JSON-encoded object%s", k, hint))
 		case `[`:
-			errors = append(errors, fmt.Errorf("%q contains an invalid JSON policy: contains a JSON array, not a JSON object", k))
+			errs = append(errs, fmt.Errorf("%q contains an invalid JSON policy: contains a JSON array, not a JSON object", k))
 		default:
 			// Generic error for if we didn't find something more specific to say.
-			errors = append(errors, fmt.Errorf("%q contains an invalid JSON policy: not a JSON object", k))
+			errs = append(errs, fmt.Errorf("%q contains an invalid JSON policy: not a JSON object", k))
 		}
 		return //nolint:nakedret // Naked return due to legacy, non-idiomatic Go function, error handling
 	}
 
 	if _, err := structure.NormalizeJsonString(v); err != nil {
-		errStr := err.Error()
-		if err, ok := errs.As[*json.SyntaxError](err); ok {
-			errStr = fmt.Sprintf("%s, at byte offset %d", errStr, err.Offset)
+		if syntaxErr, ok := errors.AsType[*json.SyntaxError](err); ok {
+			errs = append(errs, fmt.Errorf("%q contains an invalid JSON policy: %s, at byte offset %d", k, syntaxErr.Error(), syntaxErr.Offset))
+		} else {
+			errs = append(errs, fmt.Errorf("%q contains an invalid JSON policy: %w", k, err))
 		}
-		errors = append(errors, fmt.Errorf("%q contains an invalid JSON policy: %s", k, errStr))
 		return //nolint:nakedret // Naked return due to legacy, non-idiomatic Go function, error handling
 	}
 
 	if err := basevalidation.JSONNoDuplicateKeys(value); err != nil {
-		errors = append(errors, fmt.Errorf("%q contains duplicate JSON keys: %w", k, err))
+		errs = append(errs, fmt.Errorf("%q contains duplicate JSON keys: %w", k, err))
 		return //nolint:nakedret // Naked return due to legacy, non-idiomatic Go function, error handling
 	}
 
 	return //nolint:nakedret // Just a long function.
 }
 
-// ValidateIPv4CIDRBlock validates that the specified CIDR block is valid:
-// - The CIDR block parses to an IP address and network
-// - The IP address is an IPv4 address
-// - The CIDR block is the CIDR block for the network
-func ValidateIPv4CIDRBlock(cidr string) error {
-	ip, ipnet, err := net.ParseCIDR(cidr)
-	if err != nil {
-		return fmt.Errorf("%q is not a valid CIDR block: %w", cidr, err)
-	}
-
-	ipv4 := ip.To4()
-	if ipv4 == nil {
-		return fmt.Errorf("%q is not a valid IPv4 CIDR block", cidr)
-	}
-
-	if !inttypes.CIDRBlocksEqual(cidr, ipnet.String()) {
-		return fmt.Errorf("%q is not a valid IPv4 CIDR block; did you mean %q?", cidr, ipnet)
-	}
-
-	return nil
-}
-
-// ValidateIPv6CIDRBlock validates that the specified CIDR block is valid:
-// - The CIDR block parses to an IP address and network
-// - The IP address is an IPv6 address
-// - The CIDR block is the CIDR block for the network
-func ValidateIPv6CIDRBlock(cidr string) error {
-	ip, ipnet, err := net.ParseCIDR(cidr)
-	if err != nil {
-		return fmt.Errorf("%q is not a valid CIDR block: %w", cidr, err)
-	}
-
-	ipv4 := ip.To4()
-	if ipv4 != nil {
-		return fmt.Errorf("%q is not a valid IPv6 CIDR block", cidr)
-	}
-
-	if !inttypes.CIDRBlocksEqual(cidr, ipnet.String()) {
-		return fmt.Errorf("%q is not a valid IPv6 CIDR block; did you mean %q?", cidr, ipnet)
-	}
-
-	return nil
-}
-
 // ValidIPv4CIDRNetworkAddress ensures that the string value is a valid IPv4 CIDR that
 // represents a network address - it adds an error otherwise
 func ValidIPv4CIDRNetworkAddress(v any, k string) (ws []string, errors []error) {
-	if err := ValidateIPv4CIDRBlock(v.(string)); err != nil {
+	if err := inttypes.ValidateIPv4CIDRBlock(v.(string)); err != nil {
 		errors = append(errors, err)
 		return
 	}
@@ -289,7 +243,7 @@ func ValidIPv4CIDRNetworkAddress(v any, k string) (ws []string, errors []error) 
 // ValidIPv6CIDRNetworkAddress ensures that the string value is a valid IPv6 CIDR that
 // represents a network address - it adds an error otherwise
 func ValidIPv6CIDRNetworkAddress(v any, k string) (ws []string, errors []error) {
-	if err := ValidateIPv6CIDRBlock(v.(string)); err != nil {
+	if err := inttypes.ValidateIPv6CIDRBlock(v.(string)); err != nil {
 		errors = append(errors, err)
 		return
 	}
@@ -438,7 +392,7 @@ func ValidUTCTimestamp(v any, k string) (ws []string, errors []error) {
 
 var ValidStringDateOrPositiveInt = validation.Any(
 	validation.IsRFC3339Time,
-	validation.StringMatch(regexache.MustCompile(`^\d+$`), "must be a positive integer value"),
+	lazyvalidation.StringMatch(`^\d+$`, "must be a positive integer value"),
 )
 
 func ValidDuration(v any, k string) (ws []string, errors []error) {
@@ -496,15 +450,11 @@ func ValidServicePrincipal(v any, k string) (ws []string, errors []error) {
 		return ws, errors
 	}
 
-	if !IsServicePrincipal(value) {
-		errors = append(errors, fmt.Errorf("%q (%s) is an invalid Service Principal: invalid prefix value (expecting to match regular expression: %s)", k, value, servicePrincipalRegexp))
+	if !inttypes.IsServicePrincipal(value) {
+		errors = append(errors, fmt.Errorf("%q (%s) is an invalid Service Principal", k, value))
 	}
 
 	return ws, errors
-}
-
-func IsServicePrincipal(value string) (valid bool) {
-	return servicePrincipalRegexp.MatchString(value)
 }
 
 func MapKeyNoMatch(r *regexp.Regexp, message string) schema.SchemaValidateDiagFunc {
@@ -612,4 +562,19 @@ func CaseInsensitiveMatchDeprecation(valid []string) schema.SchemaValidateDiagFu
 
 		return diags
 	}
+}
+
+func WarnStringIsNotEmpty(v any, path cty.Path) diag.Diagnostics {
+	var diags diag.Diagnostics
+
+	switch s := v.(type) {
+	case string:
+		if s == "" {
+			diags = append(diags, errs.NewInvalidValueAttributeWillBeError(path, "Value must not be an empty string"))
+		}
+	default:
+		diags = append(diags, errs.NewIncorrectValueTypeAttributeError(path, "string"))
+	}
+
+	return diags
 }

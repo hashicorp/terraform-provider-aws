@@ -1,34 +1,42 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package iam
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log"
+	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/iam"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/iam/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 // @SDKResource("aws_iam_user", name="User")
-// @Tags(identifierAttribute="name", resourceType="User")
-// @Testing(existsType="github.com/aws/aws-sdk-go-v2/service/iam/types;types.User", importIgnore="force_destroy")
+// @IdentityAttribute("name")
+// @MutableIdentity
+// @Tags(identifierAttribute="id", resourceType="User")
+// @Testing(existsType="github.com/aws/aws-sdk-go-v2/service/iam/types;types.User")
+// @Testing(importIgnore="force_destroy")
+// @Testing(plannableImportAction="NoOp")
+// @Testing(preIdentityVersion="v6.35.1")
 func resourceUser() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceUserCreate,
@@ -36,53 +44,48 @@ func resourceUser() *schema.Resource {
 		UpdateWithoutTimeout: resourceUserUpdate,
 		DeleteWithoutTimeout: resourceUserDelete,
 
-		Importer: &schema.ResourceImporter{
-			StateContext: schema.ImportStatePassthroughContext,
-		},
-
-		Schema: map[string]*schema.Schema{
-			names.AttrARN: {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
-			names.AttrForceDestroy: {
-				Type:        schema.TypeBool,
-				Optional:    true,
-				Default:     false,
-				Description: "Delete user even if it has non-Terraform-managed IAM access keys, login profile or MFA devices",
-			},
-			names.AttrName: {
-				Type:     schema.TypeString,
-				Required: true,
-				ValidateFunc: validation.StringMatch(
-					regexache.MustCompile(`^[0-9A-Za-z=,.@\-_+]+$`),
-					"must only contain alphanumeric characters, hyphens, underscores, commas, periods, @ symbols, plus and equals signs",
-				),
-			},
-			names.AttrPath: {
-				Type:     schema.TypeString,
-				Optional: true,
-				Default:  "/",
-			},
-			"permissions_boundary": {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ValidateFunc: validation.StringLenBetween(0, 2048),
-			},
-			names.AttrTags:    tftags.TagsSchema(),
-			names.AttrTagsAll: tftags.TagsSchemaComputed(),
-			/*
-				The UniqueID could be used as the Id(), but none of the API
-				calls allow specifying a user by the UniqueID: they require the
-				name. The only way to locate a user by UniqueID is to list them
-				all and that would make this provider unnecessarily complex
-				and inefficient. Still, there are other reasons one might want
-				the UniqueID, so we can make it available.
-			*/
-			"unique_id": {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
+		SchemaFunc: func() map[string]*schema.Schema {
+			return map[string]*schema.Schema{
+				names.AttrARN: {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				names.AttrForceDestroy: {
+					Type:        schema.TypeBool,
+					Optional:    true,
+					Default:     false,
+					Description: "Delete user even if it has non-Terraform-managed IAM access keys, login profile or MFA devices",
+				},
+				names.AttrName: {
+					Type:         schema.TypeString,
+					Required:     true,
+					ValidateFunc: lazyvalidation.StringMatch(`^[0-9A-Za-z=,.@\-_+]+$`, "must only contain alphanumeric characters, hyphens, underscores, commas, periods, @ symbols, plus and equals signs"),
+				},
+				names.AttrPath: {
+					Type:     schema.TypeString,
+					Optional: true,
+					Default:  "/",
+				},
+				"permissions_boundary": {
+					Type:         schema.TypeString,
+					Optional:     true,
+					ValidateFunc: validation.StringLenBetween(0, 2048),
+				},
+				names.AttrTags:    tftags.TagsSchema(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
+				/*
+					The UniqueID could be used as the Id(), but none of the API
+					calls allow specifying a user by the UniqueID: they require the
+					name. The only way to locate a user by UniqueID is to list them
+					all and that would make this provider unnecessarily complex
+					and inefficient. Still, there are other reasons one might want
+					the UniqueID, so we can make it available.
+				*/
+				"unique_id": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+			}
 		},
 	}
 }
@@ -144,7 +147,7 @@ func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta any) dia
 		return findUserByName(ctx, conn, d.Id())
 	}, d.IsNewResource())
 
-	if !d.IsNewResource() && tfresource.NotFound(err) {
+	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] IAM User (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
@@ -154,17 +157,12 @@ func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta any) dia
 		return sdkdiag.AppendErrorf(diags, "reading IAM User (%s): %s", d.Id(), err)
 	}
 
-	d.Set(names.AttrARN, user.Arn)
-	d.Set(names.AttrName, user.UserName)
-	d.Set(names.AttrPath, user.Path)
-	if user.PermissionsBoundary != nil {
-		d.Set("permissions_boundary", user.PermissionsBoundary.PermissionsBoundaryArn)
-	} else {
-		d.Set("permissions_boundary", nil)
+	// occasionally, immediately after a user is created, AWS will give an ARN like AIDAQ7SSZBKHREXAMPLE (unique ID)
+	if user, err = waitUserARNIsNotUniqueID(ctx, conn, user); err != nil {
+		return sdkdiag.AppendErrorf(diags, "reading IAM User (%s): waiting for valid ARN: %s", d.Id(), err)
 	}
-	d.Set("unique_id", user.UserId)
 
-	setTagsOut(ctx, user.Tags)
+	resourceUserFlatten(ctx, user, d)
 
 	return diags
 }
@@ -230,6 +228,8 @@ func resourceUserDelete(ctx context.Context, d *schema.ResourceData, meta any) d
 
 	// All access keys, MFA devices and login profile for the user must be removed.
 	if d.Get(names.AttrForceDestroy).(bool) {
+		partition := meta.(*conns.AWSClient).Partition(ctx)
+
 		for _, v := range []struct {
 			f      func(context.Context, *iam.Client, string) error
 			format string
@@ -245,9 +245,16 @@ func resourceUserDelete(ctx context.Context, d *schema.ResourceData, meta any) d
 			{deleteServiceSpecificCredentials, "removing IAM User (%s) Service Specific Credentials: %s"},
 		} {
 			if err := v.f(ctx, conn, d.Id()); err != nil {
-				if !errs.IsA[*awstypes.NoSuchEntityException](err) {
-					return sdkdiag.AppendErrorf(diags, v.format, d.Id(), err)
+				if errs.IsA[*awstypes.NoSuchEntityException](err) {
+					continue
 				}
+				// Some credential types (e.g. SSH public keys) are not available in all
+				// partitions (e.g. ISO) so List/Delete actions return errors such as
+				// InvalidAction. There's nothing to clean up, so treat it as a no-op.
+				if errs.IsUnsupportedOperationInPartitionError(partition, err) {
+					continue
+				}
+				return sdkdiag.AppendErrorf(diags, v.format, d.Id(), err)
 			}
 		}
 	}
@@ -256,7 +263,10 @@ func resourceUserDelete(ctx context.Context, d *schema.ResourceData, meta any) d
 	input := iam.DeleteUserInput{
 		UserName: aws.String(d.Id()),
 	}
-	_, err := conn.DeleteUser(ctx, &input)
+
+	_, err := tfresource.RetryWhenIsA[any, *awstypes.DeleteConflictException](ctx, propagationTimeout, func(ctx context.Context) (any, error) {
+		return conn.DeleteUser(ctx, &input)
+	})
 
 	if errs.IsA[*awstypes.NoSuchEntityException](err) {
 		return diags
@@ -282,8 +292,7 @@ func findUser(ctx context.Context, conn *iam.Client, input *iam.GetUserInput) (*
 
 	if errs.IsA[*awstypes.NoSuchEntityException](err) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -292,10 +301,55 @@ func findUser(ctx context.Context, conn *iam.Client, input *iam.GetUserInput) (*
 	}
 
 	if output == nil || output.User == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output.User, nil
+}
+
+func waitUserARNIsNotUniqueID(ctx context.Context, conn *iam.Client, user *awstypes.User) (*awstypes.User, error) {
+	if arn.IsARN(aws.ToString(user.Arn)) {
+		return user, nil
+	}
+
+	stateConf := &retry.StateChangeConf{
+		Pending:                   []string{arnStateIsUniqueID, arnStateNotFound},
+		Target:                    []string{arnStateIsARN},
+		Refresh:                   statusUserARNValue(conn, aws.ToString(user.UserName)),
+		Timeout:                   propagationTimeout,
+		NotFoundChecks:            5,
+		ContinuousTargetOccurence: 5,
+		Delay:                     5 * time.Second,
+		PollInterval:              1 * time.Second,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.User); ok {
+		return output, err
+	}
+
+	return nil, err
+}
+
+func statusUserARNValue(conn *iam.Client, name string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		user, err := findUserByName(ctx, conn, name)
+
+		if retry.NotFound(err) {
+			return nil, arnStateNotFound, nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		if arn.IsARN(aws.ToString(user.Arn)) {
+			return user, arnStateIsARN, nil
+		}
+
+		return user, arnStateIsUniqueID, nil
+	}
 }
 
 func deleteUserGroupMemberships(ctx context.Context, conn *iam.Client, user string) error {
@@ -352,6 +406,10 @@ func deleteUserSSHKeys(ctx context.Context, conn *iam.Client, user string) error
 		}
 		_, err := conn.DeleteSSHPublicKey(ctx, &input)
 
+		if errs.IsA[*awstypes.NoSuchEntityException](err) {
+			continue
+		}
+
 		if err != nil {
 			return fmt.Errorf("deleting IAM User (%s) SSH public key (%s): %w", user, v, err)
 		}
@@ -388,6 +446,10 @@ func deleteUserVirtualMFADevices(ctx context.Context, conn *iam.Client, user str
 		}
 		_, err := conn.DeactivateMFADevice(ctx, &inputDeactivate)
 
+		if errs.IsA[*awstypes.NoSuchEntityException](err) {
+			continue
+		}
+
 		if err != nil {
 			return fmt.Errorf("deactivating IAM User (%s) virtual MFA device (%s): %w", user, v, err)
 		}
@@ -396,6 +458,10 @@ func deleteUserVirtualMFADevices(ctx context.Context, conn *iam.Client, user str
 			SerialNumber: aws.String(v),
 		}
 		_, err = conn.DeleteVirtualMFADevice(ctx, &inputDelete)
+
+		if errs.IsA[*awstypes.NoSuchEntityException](err) {
+			continue
+		}
 
 		if err != nil {
 			return fmt.Errorf("deleting IAM Virtual MFA Device (%s): %w", v, err)
@@ -429,6 +495,10 @@ func deactivateUserMFADevices(ctx context.Context, conn *iam.Client, user string
 			UserName:     aws.String(user),
 		}
 		_, err := conn.DeactivateMFADevice(ctx, &input)
+
+		if errs.IsA[*awstypes.NoSuchEntityException](err) {
+			continue
+		}
 
 		if err != nil {
 			return fmt.Errorf("deactivating IAM User (%s) MFA device (%s): %w", user, v, err)
@@ -470,11 +540,10 @@ func deleteUserLoginProfile(ctx context.Context, conn *iam.Client, user string) 
 func deleteUserAccessKeys(ctx context.Context, conn *iam.Client, user string) error {
 	accessKeys, err := findAccessKeysByUser(ctx, conn, user)
 
-	if err != nil && !tfresource.NotFound(err) {
+	if err != nil && !retry.NotFound(err) {
 		return fmt.Errorf("listing IAM User (%s) access keys: %w", user, err)
 	}
 
-	var errs []error
 	for _, v := range accessKeys {
 		accessKeyID := aws.ToString(v.AccessKeyId)
 		input := iam.DeleteAccessKeyInput{
@@ -483,12 +552,16 @@ func deleteUserAccessKeys(ctx context.Context, conn *iam.Client, user string) er
 		}
 		_, err := conn.DeleteAccessKey(ctx, &input)
 
+		if errs.IsA[*awstypes.NoSuchEntityException](err) {
+			continue
+		}
+
 		if err != nil {
 			return fmt.Errorf("deleting IAM User (%s) access key (%s): %w", user, accessKeyID, err)
 		}
 	}
 
-	return errors.Join(errs...)
+	return nil
 }
 
 func deleteUserSigningCertificates(ctx context.Context, conn *iam.Client, user string) error {
@@ -515,6 +588,10 @@ func deleteUserSigningCertificates(ctx context.Context, conn *iam.Client, user s
 			UserName:      aws.String(user),
 		}
 		_, err := conn.DeleteSigningCertificate(ctx, &input)
+
+		if errs.IsA[*awstypes.NoSuchEntityException](err) {
+			continue
+		}
 
 		if err != nil {
 			return fmt.Errorf("deleting IAM User (%s) signing certificate (%s): %w", user, v, err)
@@ -553,6 +630,10 @@ func deleteServiceSpecificCredentials(ctx context.Context, conn *iam.Client, use
 		}
 		_, err := conn.DeleteServiceSpecificCredential(ctx, &input)
 
+		if errs.IsA[*awstypes.NoSuchEntityException](err) {
+			continue
+		}
+
 		if err != nil {
 			return fmt.Errorf("deleting IAM User (%s) service-specific credential (%s): %w", user, v, err)
 		}
@@ -584,6 +665,10 @@ func deleteUserPolicies(ctx context.Context, conn *iam.Client, user string) erro
 		}
 
 		_, err := conn.DeleteUserPolicy(ctx, &input)
+
+		if errs.IsA[*awstypes.NoSuchEntityException](err) {
+			continue
+		}
 
 		if err != nil {
 			return fmt.Errorf("deleting IAM User (%s) policy (%s): %w", user, v, err)
@@ -664,4 +749,17 @@ func retryCreateUser(ctx context.Context, conn *iam.Client, input *iam.CreateUse
 	}
 
 	return output, err
+}
+
+func resourceUserFlatten(ctx context.Context, user *awstypes.User, d *schema.ResourceData) {
+	d.Set(names.AttrARN, user.Arn)
+	d.Set(names.AttrName, user.UserName)
+	d.Set(names.AttrPath, user.Path)
+	if user.PermissionsBoundary != nil {
+		d.Set("permissions_boundary", user.PermissionsBoundary.PermissionsBoundaryArn)
+	} else {
+		d.Set("permissions_boundary", nil)
+	}
+	d.Set("unique_id", user.UserId)
+	setTagsOut(ctx, user.Tags)
 }

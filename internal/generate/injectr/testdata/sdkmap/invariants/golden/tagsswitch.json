@@ -1,0 +1,122 @@
+{
+  "resources": [
+    {
+      "service": "tagsswitch",
+      "resource_type": "aws_tagsswitch_after",
+      "plugin_type": "SDKv2",
+      "expr": "resourceAfter",
+      "location": "internal/service/tagsswitch/tagsswitch.go:63",
+      "read": {
+        "expr": "resourceRead",
+        "location": "internal/service/tagsswitch/tagsswitch.go:83",
+        "sdk_calls": [
+          "invariants.GetResource"
+        ]
+      },
+      "tags": {
+        "list": {
+          "expr": "(*servicePackage).ListTags",
+          "location": "internal/service/tagsswitch/tagsswitch.go:18",
+          "sdk_calls": [
+            "invariants.ListAfterTags",
+            "invariants.PrepareTags"
+          ]
+        },
+        "update": {
+          "expr": "(*servicePackage).UpdateTags",
+          "location": "internal/service/tagsswitch/tagsswitch.go:39",
+          "sdk_calls": [
+            "invariants.TagAfter"
+          ]
+        }
+      }
+    },
+    {
+      "service": "tagsswitch",
+      "resource_type": "aws_tagsswitch_after_default",
+      "plugin_type": "SDKv2",
+      "expr": "resourceAfterDefault",
+      "location": "internal/service/tagsswitch/tagsswitch.go:71",
+      "read": {
+        "expr": "resourceRead",
+        "location": "internal/service/tagsswitch/tagsswitch.go:83",
+        "sdk_calls": [
+          "invariants.GetResource"
+        ]
+      },
+      "tags": {
+        "list": {
+          "expr": "(*servicePackage).ListTags",
+          "location": "internal/service/tagsswitch/tagsswitch.go:18",
+          "sdk_calls": [
+            "invariants.ListAfterDefaultTags",
+            "invariants.PrepareTags"
+          ]
+        },
+        "update": {
+          "expr": "(*servicePackage).UpdateTags",
+          "location": "internal/service/tagsswitch/tagsswitch.go:39",
+          "sdk_calls": []
+        }
+      }
+    },
+    {
+      "service": "tagsswitch",
+      "resource_type": "aws_tagsswitch_empty",
+      "plugin_type": "SDKv2",
+      "expr": "resourceEmpty",
+      "location": "internal/service/tagsswitch/tagsswitch.go:55",
+      "read": {
+        "expr": "resourceRead",
+        "location": "internal/service/tagsswitch/tagsswitch.go:83",
+        "sdk_calls": [
+          "invariants.GetResource"
+        ]
+      },
+      "tags": {
+        "list": {
+          "expr": "(*servicePackage).ListTags",
+          "location": "internal/service/tagsswitch/tagsswitch.go:18",
+          "sdk_calls": [
+            "invariants.PrepareTags"
+          ]
+        },
+        "update": {
+          "expr": "(*servicePackage).UpdateTags",
+          "location": "internal/service/tagsswitch/tagsswitch.go:39",
+          "sdk_calls": []
+        }
+      }
+    },
+    {
+      "service": "tagsswitch",
+      "resource_type": "aws_tagsswitch_other",
+      "plugin_type": "SDKv2",
+      "expr": "resourceOther",
+      "location": "internal/service/tagsswitch/tagsswitch.go:79",
+      "read": {
+        "expr": "resourceRead",
+        "location": "internal/service/tagsswitch/tagsswitch.go:83",
+        "sdk_calls": [
+          "invariants.GetResource"
+        ]
+      },
+      "tags": {
+        "list": {
+          "expr": "(*servicePackage).ListTags",
+          "location": "internal/service/tagsswitch/tagsswitch.go:18",
+          "sdk_calls": [
+            "invariants.ListDefaultTags",
+            "invariants.PrepareTags"
+          ]
+        },
+        "update": {
+          "expr": "(*servicePackage).UpdateTags",
+          "location": "internal/service/tagsswitch/tagsswitch.go:39",
+          "sdk_calls": []
+        }
+      }
+    }
+  ],
+  "dataSources": []
+}

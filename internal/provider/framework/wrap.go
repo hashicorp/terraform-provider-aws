@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package framework
@@ -6,6 +6,7 @@ package framework
 import (
 	"context"
 
+	"github.com/hashicorp/aws-sdk-go-base/v2/useragent"
 	"github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -13,21 +14,25 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/list"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
-	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
-	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/provider/framework/identity"
 	"github.com/hashicorp/terraform-provider-aws/internal/provider/framework/importer"
 	"github.com/hashicorp/terraform-provider-aws/internal/provider/framework/listresource"
-	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	tfunique "github.com/hashicorp/terraform-provider-aws/internal/unique"
 	"github.com/hashicorp/terraform-provider-aws/names"
+	semconv "go.opentelemetry.io/otel/semconv/v1.38.0"
+)
+
+const (
+	logAttrKeyBootstrapContextError = "bootstrapContext error"
+	logAttrKeyResource              = "resource"
 )
 
 // Implemented by (Config|Plan|State).GetAttribute().
@@ -42,29 +47,31 @@ type wrappedDataSource struct {
 	interceptors       interceptorInvocations
 }
 
-func newWrappedDataSource(spec *inttypes.ServicePackageFrameworkDataSource, servicePackageName string) datasource.DataSourceWithConfigure {
+func newWrappedDataSource(ctx context.Context, spec *inttypes.ServicePackageFrameworkDataSource, servicePackageName string) datasource.DataSourceWithConfigure {
 	var isRegionOverrideEnabled bool
 	if regionSpec := spec.Region; !tfunique.IsHandleNil(regionSpec) && regionSpec.Value().IsOverrideEnabled {
 		isRegionOverrideEnabled = true
 	}
 
-	var interceptors interceptorInvocations
+	// Pre-size to the maximum number of interceptors added below to avoid
+	// reallocating the backing array as interceptors are appended.
+	interceptors := make(interceptorInvocations, 0, 4)
 
 	if isRegionOverrideEnabled {
 		v := spec.Region.Value()
 
-		interceptors = append(interceptors, dataSourceInjectRegionAttribute())
+		interceptors = append(interceptors, dataSourceInjectRegionAttribute(v.IsOverrideDeprecated))
 		if v.IsValidateOverrideInPartition {
 			interceptors = append(interceptors, dataSourceValidateRegion())
 		}
 		interceptors = append(interceptors, dataSourceSetRegionInState())
 	}
 
-	if !tfunique.IsHandleNil(spec.Tags) {
+	if spec.Tags.Enabled() {
 		interceptors = append(interceptors, dataSourceTransparentTagging(spec.Tags))
 	}
 
-	inner, _ := spec.Factory(context.TODO())
+	inner, _ := spec.Factory(ctx)
 
 	return &wrappedDataSource{
 		inner:              inner,
@@ -75,7 +82,7 @@ func newWrappedDataSource(spec *inttypes.ServicePackageFrameworkDataSource, serv
 }
 
 // context is run on all wrapped methods before any interceptors.
-func (w *wrappedDataSource) context(ctx context.Context, getAttribute getAttributeFunc, c *conns.AWSClient) (context.Context, diag.Diagnostics) {
+func (w *wrappedDataSource) context(ctx context.Context, getAttribute getAttributeFunc, providerMeta *tfsdk.Config, c *conns.AWSClient) (context.Context, diag.Diagnostics) {
 	var diags diag.Diagnostics
 	var overrideRegion string
 
@@ -94,11 +101,21 @@ func (w *wrappedDataSource) context(ctx context.Context, getAttribute getAttribu
 		overrideRegion = target.ValueString()
 	}
 
-	ctx = conns.NewResourceContext(ctx, w.servicePackageName, w.spec.Name, overrideRegion)
+	ctx = conns.NewResourceContext(ctx, w.servicePackageName, w.spec.Name, w.spec.TypeName, overrideRegion)
 	if c != nil {
-		ctx = tftags.NewContext(ctx, c.DefaultTagsConfig(ctx), c.IgnoreTagsConfig(ctx))
-		ctx = c.RegisterLogger(ctx)
-		ctx = fwflex.RegisterLogger(ctx)
+		ctx = c.RequestContext(ctx)
+	}
+
+	if providerMeta != nil {
+		var metadata []string
+		diags.Append(providerMeta.GetAttribute(ctx, path.Root("user_agent"), &metadata)...)
+		if diags.HasError() {
+			return ctx, diags
+		}
+
+		if metadata != nil {
+			ctx = useragent.Context(ctx, useragent.FromSlice(metadata))
+		}
 	}
 
 	return ctx, diags
@@ -110,7 +127,7 @@ func (w *wrappedDataSource) Metadata(ctx context.Context, request datasource.Met
 }
 
 func (w *wrappedDataSource) Schema(ctx context.Context, request datasource.SchemaRequest, response *datasource.SchemaResponse) {
-	ctx, diags := w.context(ctx, nil, w.meta)
+	ctx, diags := w.context(ctx, nil, nil, w.meta)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -120,21 +137,10 @@ func (w *wrappedDataSource) Schema(ctx context.Context, request datasource.Schem
 	if response.Diagnostics.HasError() {
 		return
 	}
-
-	// Validate the data source's model against the schema.
-	if v, ok := w.inner.(framework.DataSourceValidateModel); ok {
-		response.Diagnostics.Append(v.ValidateModel(ctx, &response.Schema)...)
-		if response.Diagnostics.HasError() {
-			response.Diagnostics.AddError("data source model validation error", w.spec.TypeName)
-			return
-		}
-	} else {
-		response.Diagnostics.AddError("missing framework.DataSourceValidateModel", w.spec.TypeName)
-	}
 }
 
 func (w *wrappedDataSource) Read(ctx context.Context, request datasource.ReadRequest, response *datasource.ReadResponse) {
-	ctx, diags := w.context(ctx, request.Config.GetAttribute, w.meta)
+	ctx, diags := w.context(ctx, request.Config.GetAttribute, &request.ProviderMeta, w.meta)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -148,7 +154,7 @@ func (w *wrappedDataSource) Configure(ctx context.Context, request datasource.Co
 		w.meta = v
 	}
 
-	ctx, diags := w.context(ctx, nil, w.meta)
+	ctx, diags := w.context(ctx, nil, nil, w.meta)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -159,11 +165,11 @@ func (w *wrappedDataSource) Configure(ctx context.Context, request datasource.Co
 
 func (w *wrappedDataSource) ConfigValidators(ctx context.Context) []datasource.ConfigValidator {
 	if v, ok := w.inner.(datasource.DataSourceWithConfigValidators); ok {
-		ctx, diags := w.context(ctx, nil, w.meta)
+		ctx, diags := w.context(ctx, nil, nil, w.meta)
 		if diags.HasError() {
 			tflog.Warn(ctx, "wrapping ConfigValidators", map[string]any{
-				"data source":            w.spec.TypeName,
-				"bootstrapContext error": fwdiag.DiagnosticsString(diags),
+				"data source":                   w.spec.TypeName,
+				logAttrKeyBootstrapContextError: fwdiag.DiagnosticsString(diags),
 			})
 
 			return nil
@@ -177,7 +183,7 @@ func (w *wrappedDataSource) ConfigValidators(ctx context.Context) []datasource.C
 
 func (w *wrappedDataSource) ValidateConfig(ctx context.Context, request datasource.ValidateConfigRequest, response *datasource.ValidateConfigResponse) {
 	if v, ok := w.inner.(datasource.DataSourceWithValidateConfig); ok {
-		ctx, diags := w.context(ctx, request.Config.GetAttribute, w.meta)
+		ctx, diags := w.context(ctx, request.Config.GetAttribute, nil, w.meta)
 		response.Diagnostics.Append(diags...)
 		if response.Diagnostics.HasError() {
 			return
@@ -196,13 +202,15 @@ type wrappedEphemeralResource struct {
 	interceptors       interceptorInvocations
 }
 
-func newWrappedEphemeralResource(spec *inttypes.ServicePackageEphemeralResource, servicePackageName string) ephemeral.EphemeralResourceWithConfigure {
+func newWrappedEphemeralResource(ctx context.Context, spec *inttypes.ServicePackageEphemeralResource, servicePackageName string) ephemeral.EphemeralResourceWithConfigure {
 	var isRegionOverrideEnabled bool
 	if regionSpec := spec.Region; !tfunique.IsHandleNil(regionSpec) && regionSpec.Value().IsOverrideEnabled {
 		isRegionOverrideEnabled = true
 	}
 
-	var interceptors interceptorInvocations
+	// Pre-size to the maximum number of interceptors added below to avoid
+	// reallocating the backing array as interceptors are appended.
+	interceptors := make(interceptorInvocations, 0, 3)
 
 	if isRegionOverrideEnabled {
 		v := spec.Region.Value()
@@ -214,7 +222,7 @@ func newWrappedEphemeralResource(spec *inttypes.ServicePackageEphemeralResource,
 		interceptors = append(interceptors, ephemeralResourceSetRegionInResult())
 	}
 
-	inner, _ := spec.Factory(context.TODO())
+	inner, _ := spec.Factory(ctx)
 
 	return &wrappedEphemeralResource{
 		inner:              inner,
@@ -244,11 +252,9 @@ func (w *wrappedEphemeralResource) context(ctx context.Context, getAttribute get
 		overrideRegion = target.ValueString()
 	}
 
-	ctx = conns.NewResourceContext(ctx, w.servicePackageName, w.spec.Name, overrideRegion)
+	ctx = conns.NewResourceContext(ctx, w.servicePackageName, w.spec.Name, w.spec.TypeName, overrideRegion)
 	if c != nil {
-		ctx = c.RegisterLogger(ctx)
-		ctx = fwflex.RegisterLogger(ctx)
-		ctx = logging.MaskSensitiveValuesByKey(ctx, logging.HTTPKeyRequestBody, logging.HTTPKeyResponseBody)
+		ctx = c.EphemeralRequestContext(ctx)
 	}
 
 	return ctx, diags
@@ -267,17 +273,6 @@ func (w *wrappedEphemeralResource) Schema(ctx context.Context, request ephemeral
 	}
 
 	interceptedHandler(w.interceptors.ephemeralResourceSchema(), w.inner.Schema, ephemeralSchemaHasError, w.meta)(ctx, request, response)
-
-	// Validate the ephemeral resource's model against the schema.
-	if v, ok := w.inner.(framework.EphemeralResourceValidateModel); ok {
-		response.Diagnostics.Append(v.ValidateModel(ctx, &response.Schema)...)
-		if response.Diagnostics.HasError() {
-			response.Diagnostics.AddError("ephemeral resource model validation error", w.spec.TypeName)
-			return
-		}
-	} else {
-		response.Diagnostics.AddError("missing framework.EphemeralResourceValidateModel", w.spec.TypeName)
-	}
 }
 
 func (w *wrappedEphemeralResource) Open(ctx context.Context, request ephemeral.OpenRequest, response *ephemeral.OpenResponse) {
@@ -333,8 +328,8 @@ func (w *wrappedEphemeralResource) ConfigValidators(ctx context.Context) []ephem
 		ctx, diags := w.context(ctx, nil, w.meta)
 		if diags.HasError() {
 			tflog.Warn(ctx, "wrapping ConfigValidators", map[string]any{
-				"ephemeral resource":     w.spec.TypeName,
-				"bootstrapContext error": fwdiag.DiagnosticsString(diags),
+				"ephemeral resource":            w.spec.TypeName,
+				logAttrKeyBootstrapContextError: fwdiag.DiagnosticsString(diags),
 			})
 
 			return nil
@@ -367,13 +362,15 @@ type wrappedAction struct {
 	interceptors       interceptorInvocations
 }
 
-func newWrappedAction(spec *inttypes.ServicePackageAction, servicePackageName string) action.ActionWithConfigure {
+func newWrappedAction(ctx context.Context, spec *inttypes.ServicePackageAction, servicePackageName string) action.ActionWithConfigure {
 	var isRegionOverrideEnabled bool
 	if regionSpec := spec.Region; !tfunique.IsHandleNil(regionSpec) && regionSpec.Value().IsOverrideEnabled {
 		isRegionOverrideEnabled = true
 	}
 
-	var interceptors interceptorInvocations
+	// Pre-size to the maximum number of interceptors added below to avoid
+	// reallocating the backing array as interceptors are appended.
+	interceptors := make(interceptorInvocations, 0, 2)
 
 	if isRegionOverrideEnabled {
 		v := spec.Region.Value()
@@ -384,7 +381,7 @@ func newWrappedAction(spec *inttypes.ServicePackageAction, servicePackageName st
 		}
 	}
 
-	inner, _ := spec.Factory(context.TODO())
+	inner, _ := spec.Factory(ctx)
 
 	return &wrappedAction{
 		inner:              inner,
@@ -414,11 +411,9 @@ func (w *wrappedAction) context(ctx context.Context, getAttribute getAttributeFu
 		overrideRegion = target.ValueString()
 	}
 
-	ctx = conns.NewResourceContext(ctx, w.servicePackageName, w.spec.Name, overrideRegion)
+	ctx = conns.NewResourceContext(ctx, w.servicePackageName, w.spec.Name, w.spec.TypeName, overrideRegion)
 	if c != nil {
-		ctx = c.RegisterLogger(ctx)
-		ctx = fwflex.RegisterLogger(ctx)
-		ctx = logging.MaskSensitiveValuesByKey(ctx, logging.HTTPKeyRequestBody, logging.HTTPKeyResponseBody)
+		ctx = c.EphemeralRequestContext(ctx)
 	}
 
 	return ctx, diags
@@ -440,17 +435,6 @@ func (w *wrappedAction) Schema(ctx context.Context, request action.SchemaRequest
 		w.inner.Schema(ctx, request, response)
 	}
 	interceptedHandler(w.interceptors.actionSchema(), f, actionSchemaHasError, w.meta)(ctx, request, response)
-
-	// Validate the action's model against the schema.
-	if v, ok := w.inner.(framework.ActionValidateModel); ok {
-		response.Diagnostics.Append(v.ValidateModel(ctx, &response.Schema)...)
-		if response.Diagnostics.HasError() {
-			response.Diagnostics.AddError("action model validation error", w.spec.TypeName)
-			return
-		}
-	} else {
-		response.Diagnostics.AddError("missing framework.ActionValidateModel", w.spec.TypeName)
-	}
 }
 
 func (w *wrappedAction) Invoke(ctx context.Context, request action.InvokeRequest, response *action.InvokeResponse) {
@@ -485,8 +469,8 @@ func (w *wrappedAction) ConfigValidators(ctx context.Context) []action.ConfigVal
 		ctx, diags := w.context(ctx, nil, w.meta)
 		if diags.HasError() {
 			tflog.Warn(ctx, "wrapping ConfigValidators", map[string]any{
-				"action":                 w.spec.TypeName,
-				"bootstrapContext error": fwdiag.DiagnosticsString(diags),
+				"action":                        w.spec.TypeName,
+				logAttrKeyBootstrapContextError: fwdiag.DiagnosticsString(diags),
 			})
 
 			return nil
@@ -519,24 +503,28 @@ type wrappedResource struct {
 	interceptors       interceptorInvocations
 }
 
-func newWrappedResource(spec *inttypes.ServicePackageFrameworkResource, servicePackageName string) resource.ResourceWithConfigure {
+func newWrappedResource(ctx context.Context, spec *inttypes.ServicePackageFrameworkResource, servicePackageName string) resource.ResourceWithConfigure {
 	var isRegionOverrideEnabled bool
 	if v := spec.Region; !tfunique.IsHandleNil(v) && v.Value().IsOverrideEnabled {
 		isRegionOverrideEnabled = true
 	}
 
-	var interceptors interceptorInvocations
+	// Pre-size to the maximum number of interceptors added below to avoid
+	// reallocating the backing array as interceptors are appended.
+	interceptors := make(interceptorInvocations, 0, 9)
 
 	if isRegionOverrideEnabled {
 		v := spec.Region.Value()
 
-		interceptors = append(interceptors, resourceInjectRegionAttribute())
+		interceptors = append(interceptors, resourceInjectRegionAttribute(v.IsOverrideDeprecated))
 		if v.IsValidateOverrideInPartition {
 			interceptors = append(interceptors, resourceValidateRegion())
 		}
-		interceptors = append(interceptors, resourceDefaultRegion())
-		interceptors = append(interceptors, resourceForceNewIfRegionChanges())
-		interceptors = append(interceptors, resourceSetRegionInState())
+		interceptors = append(interceptors,
+			resourceDefaultRegion(),
+			resourceForceNewIfRegionChanges(),
+			resourceSetRegionInState(),
+		)
 		if spec.Identity.HasInherentRegion() {
 			interceptors = append(interceptors, resourceImportRegionNoDefault())
 		} else {
@@ -544,11 +532,14 @@ func newWrappedResource(spec *inttypes.ServicePackageFrameworkResource, serviceP
 		}
 	}
 
-	if !tfunique.IsHandleNil(spec.Tags) {
-		interceptors = append(interceptors, resourceTransparentTagging(spec.Tags))
+	if spec.Tags.Enabled() {
+		interceptors = append(interceptors,
+			resourceTransparentTagging(spec.Tags),
+			resourceValidateRequiredTags(),
+		)
 	}
 
-	inner, _ := spec.Factory(context.TODO())
+	inner, _ := spec.Factory(ctx)
 
 	if len(spec.Identity.Attributes) == 0 {
 		return &wrappedResource{
@@ -573,17 +564,15 @@ func newWrappedResource(spec *inttypes.ServicePackageFrameworkResource, serviceP
 	}
 
 	return &wrappedResourceWithIdentity{
-		wrappedResource: wrappedResource{
-			inner:              inner,
-			servicePackageName: servicePackageName,
-			spec:               spec,
-			interceptors:       interceptors,
-		},
+		inner:              inner,
+		servicePackageName: servicePackageName,
+		spec:               spec,
+		interceptors:       interceptors,
 	}
 }
 
 // context is run on all wrapped methods before any interceptors.
-func (w *wrappedResource) context(ctx context.Context, getAttribute getAttributeFunc, c *conns.AWSClient) (context.Context, diag.Diagnostics) {
+func (w *wrappedResource) context(ctx context.Context, getAttribute getAttributeFunc, providerMeta *tfsdk.Config, c *conns.AWSClient) (context.Context, diag.Diagnostics) {
 	var diags diag.Diagnostics
 	var overrideRegion string
 
@@ -602,11 +591,21 @@ func (w *wrappedResource) context(ctx context.Context, getAttribute getAttribute
 		overrideRegion = target.ValueString()
 	}
 
-	ctx = conns.NewResourceContext(ctx, w.servicePackageName, w.spec.Name, overrideRegion)
+	ctx = conns.NewResourceContext(ctx, w.servicePackageName, w.spec.Name, w.spec.TypeName, overrideRegion)
 	if c != nil {
-		ctx = tftags.NewContext(ctx, c.DefaultTagsConfig(ctx), c.IgnoreTagsConfig(ctx))
-		ctx = c.RegisterLogger(ctx)
-		ctx = fwflex.RegisterLogger(ctx)
+		ctx = c.RequestContext(ctx)
+	}
+
+	if providerMeta != nil {
+		var metadata []string
+		diags.Append(providerMeta.GetAttribute(ctx, path.Root("user_agent"), &metadata)...)
+		if diags.HasError() {
+			return ctx, diags
+		}
+
+		if metadata != nil {
+			ctx = useragent.Context(ctx, useragent.FromSlice(metadata))
+		}
 	}
 
 	return ctx, diags
@@ -622,28 +621,17 @@ func (w *wrappedResource) Metadata(ctx context.Context, request resource.Metadat
 }
 
 func (w *wrappedResource) Schema(ctx context.Context, request resource.SchemaRequest, response *resource.SchemaResponse) {
-	ctx, diags := w.context(ctx, nil, w.meta)
+	ctx, diags := w.context(ctx, nil, nil, w.meta)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
 	}
 
 	interceptedHandler(w.interceptors.resourceSchema(), w.inner.Schema, resourceSchemaHasError, w.meta)(ctx, request, response)
-
-	// Validate the resource's model against the schema.
-	if v, ok := w.inner.(framework.ResourceValidateModel); ok {
-		response.Diagnostics.Append(v.ValidateModel(ctx, &response.Schema)...)
-		if response.Diagnostics.HasError() {
-			response.Diagnostics.AddError("resource model validation error", w.spec.TypeName)
-			return
-		}
-	} else if w.spec.TypeName != "aws_lexv2models_bot_version" { // Hacky yukkery caused by attribute of type map[string]Object.
-		response.Diagnostics.AddError("missing framework.ResourceValidateModel", w.spec.TypeName)
-	}
 }
 
 func (w *wrappedResource) Create(ctx context.Context, request resource.CreateRequest, response *resource.CreateResponse) {
-	ctx, diags := w.context(ctx, request.Plan.GetAttribute, w.meta)
+	ctx, diags := w.context(ctx, request.Plan.GetAttribute, &request.ProviderMeta, w.meta)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -653,7 +641,7 @@ func (w *wrappedResource) Create(ctx context.Context, request resource.CreateReq
 }
 
 func (w *wrappedResource) Read(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {
-	ctx, diags := w.context(ctx, request.State.GetAttribute, w.meta)
+	ctx, diags := w.context(ctx, request.State.GetAttribute, &request.ProviderMeta, w.meta)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -663,7 +651,7 @@ func (w *wrappedResource) Read(ctx context.Context, request resource.ReadRequest
 }
 
 func (w *wrappedResource) Update(ctx context.Context, request resource.UpdateRequest, response *resource.UpdateResponse) {
-	ctx, diags := w.context(ctx, request.Plan.GetAttribute, w.meta)
+	ctx, diags := w.context(ctx, request.Plan.GetAttribute, &request.ProviderMeta, w.meta)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -673,7 +661,7 @@ func (w *wrappedResource) Update(ctx context.Context, request resource.UpdateReq
 }
 
 func (w *wrappedResource) Delete(ctx context.Context, request resource.DeleteRequest, response *resource.DeleteResponse) {
-	ctx, diags := w.context(ctx, request.State.GetAttribute, w.meta)
+	ctx, diags := w.context(ctx, request.State.GetAttribute, &request.ProviderMeta, w.meta)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -687,7 +675,7 @@ func (w *wrappedResource) Configure(ctx context.Context, request resource.Config
 		w.meta = v
 	}
 
-	ctx, diags := w.context(ctx, nil, w.meta)
+	ctx, diags := w.context(ctx, nil, nil, w.meta)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -698,7 +686,7 @@ func (w *wrappedResource) Configure(ctx context.Context, request resource.Config
 
 func (w *wrappedResource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
 	if v, ok := w.inner.(resource.ResourceWithImportState); ok {
-		ctx, diags := w.context(ctx, nil, w.meta)
+		ctx, diags := w.context(ctx, nil, nil, w.meta)
 		response.Diagnostics.Append(diags...)
 		if response.Diagnostics.HasError() {
 			return
@@ -717,7 +705,7 @@ func (w *wrappedResource) ImportState(ctx context.Context, request resource.Impo
 }
 
 func (w *wrappedResource) ModifyPlan(ctx context.Context, request resource.ModifyPlanRequest, response *resource.ModifyPlanResponse) {
-	ctx, diags := w.context(ctx, request.Config.GetAttribute, w.meta)
+	ctx, diags := w.context(ctx, request.Config.GetAttribute, &request.ProviderMeta, w.meta)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -734,11 +722,11 @@ func (w *wrappedResource) ModifyPlan(ctx context.Context, request resource.Modif
 
 func (w *wrappedResource) ConfigValidators(ctx context.Context) []resource.ConfigValidator {
 	if v, ok := w.inner.(resource.ResourceWithConfigValidators); ok {
-		ctx, diags := w.context(ctx, nil, w.meta)
+		ctx, diags := w.context(ctx, nil, nil, w.meta)
 		if diags.HasError() {
 			tflog.Warn(ctx, "wrapping ConfigValidators", map[string]any{
-				"resource":               w.spec.TypeName,
-				"bootstrapContext error": fwdiag.DiagnosticsString(diags),
+				logAttrKeyResource:              w.spec.TypeName,
+				logAttrKeyBootstrapContextError: fwdiag.DiagnosticsString(diags),
 			})
 
 			return nil
@@ -751,7 +739,7 @@ func (w *wrappedResource) ConfigValidators(ctx context.Context) []resource.Confi
 }
 
 func (w *wrappedResource) ValidateConfig(ctx context.Context, request resource.ValidateConfigRequest, response *resource.ValidateConfigResponse) {
-	ctx, diags := w.context(ctx, request.Config.GetAttribute, w.meta)
+	ctx, diags := w.context(ctx, request.Config.GetAttribute, nil, w.meta)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
 		return
@@ -764,11 +752,11 @@ func (w *wrappedResource) ValidateConfig(ctx context.Context, request resource.V
 
 func (w *wrappedResource) UpgradeState(ctx context.Context) map[int64]resource.StateUpgrader {
 	if v, ok := w.inner.(resource.ResourceWithUpgradeState); ok {
-		ctx, diags := w.context(ctx, nil, w.meta)
+		ctx, diags := w.context(ctx, nil, nil, w.meta)
 		if diags.HasError() {
 			tflog.Warn(ctx, "wrapping UpgradeState", map[string]any{
-				"resource":               w.spec.TypeName,
-				"bootstrapContext error": fwdiag.DiagnosticsString(diags),
+				logAttrKeyResource:              w.spec.TypeName,
+				logAttrKeyBootstrapContextError: fwdiag.DiagnosticsString(diags),
 			})
 
 			return nil
@@ -782,11 +770,11 @@ func (w *wrappedResource) UpgradeState(ctx context.Context) map[int64]resource.S
 
 func (w *wrappedResource) MoveState(ctx context.Context) []resource.StateMover {
 	if v, ok := w.inner.(resource.ResourceWithMoveState); ok {
-		ctx, diags := w.context(ctx, nil, w.meta)
+		ctx, diags := w.context(ctx, nil, nil, w.meta)
 		if diags.HasError() {
 			tflog.Warn(ctx, "wrapping MoveState", map[string]any{
-				"resource":               w.spec.TypeName,
-				"bootstrapContext error": fwdiag.DiagnosticsString(diags),
+				logAttrKeyResource:              w.spec.TypeName,
+				logAttrKeyBootstrapContextError: fwdiag.DiagnosticsString(diags),
 			})
 
 			return nil
@@ -819,7 +807,9 @@ type wrappedListResourceFramework struct {
 var _ list.ListResourceWithConfigure = &wrappedListResourceFramework{}
 
 func newWrappedListResourceFramework(spec *inttypes.ServicePackageFrameworkListResource, servicePackageName string) list.ListResourceWithConfigure {
-	var interceptors interceptorInvocations
+	// Pre-size to the maximum number of interceptors added below to avoid
+	// reallocating the backing array as interceptors are appended.
+	interceptors := make(interceptorInvocations, 0, 1)
 
 	var isRegionOverrideEnabled bool
 	if regionSpec := spec.Region; !tfunique.IsHandleNil(regionSpec) && regionSpec.Value().IsOverrideEnabled {
@@ -837,14 +827,17 @@ func newWrappedListResourceFramework(spec *inttypes.ServicePackageFrameworkListR
 		v.SetIdentitySpec(spec.Identity)
 	}
 
-	if v, ok := inner.(framework.Lister); ok {
+	if v, ok := inner.(framework.Lister[listresource.InterceptorParams]); ok {
 		if isRegionOverrideEnabled {
 			v.AppendResultInterceptor(listresource.SetRegionInterceptor())
 		}
 
 		v.AppendResultInterceptor(listresource.IdentityInterceptor(spec.Identity.Attributes))
 
-		if !tfunique.IsHandleNil(spec.Tags) {
+		// interceptor to set default types for tags, tags_all, and timeouts objects
+		v.AppendResultInterceptor(listresource.DefaultObjectInterceptor())
+
+		if spec.Tags.Enabled() {
 			v.AppendResultInterceptor(listresource.TagsInterceptor(spec.Tags))
 		}
 	}
@@ -881,11 +874,13 @@ func (w *wrappedListResourceFramework) context(ctx context.Context, getAttribute
 		}
 	}
 
-	ctx = conns.NewResourceContext(ctx, w.servicePackageName, w.spec.Name, overrideRegion)
+	ctx = conns.NewResourceContext(ctx, w.servicePackageName, w.spec.Name, w.spec.TypeName, overrideRegion)
 	if c != nil {
-		ctx = tftags.NewContext(ctx, c.DefaultTagsConfig(ctx), c.IgnoreTagsConfig(ctx))
-		ctx = c.RegisterLogger(ctx)
-		ctx = fwflex.RegisterLogger(ctx)
+		ctx = c.RequestContext(ctx)
+	}
+
+	if overrideRegion != "" {
+		ctx = tflog.SetField(ctx, string(semconv.CloudRegionKey), overrideRegion)
 	}
 
 	return ctx, diags
@@ -947,15 +942,23 @@ type wrappedListResourceSDK struct {
 var _ inttypes.ListResourceForSDK = &wrappedListResourceSDK{}
 
 func newWrappedListResourceSDK(spec *inttypes.ServicePackageSDKListResource, servicePackageName string) inttypes.ListResourceForSDK {
-	var interceptors interceptorInvocations
+	// Pre-size to the maximum number of interceptors added below to avoid
+	// reallocating the backing array as interceptors are appended.
+	interceptors := make(interceptorInvocations, 0, 1)
 
-	if v := spec.Region; !tfunique.IsHandleNil(v) && v.Value().IsOverrideEnabled {
+	var isRegionOverrideEnabled bool
+	if regionSpec := spec.Region; !tfunique.IsHandleNil(regionSpec) && regionSpec.Value().IsOverrideEnabled {
+		isRegionOverrideEnabled = true
+	}
+
+	if isRegionOverrideEnabled {
 		interceptors = append(interceptors, listResourceInjectRegionAttribute())
 		// TODO: validate region in partition, needs tweaked error message
 	}
 
 	inner := spec.Factory()
 
+	// Updates SDKv2 schema
 	if v, ok := inner.(framework.WithRegionSpec); ok {
 		v.SetRegionSpec(spec.Region)
 	}
@@ -964,9 +967,17 @@ func newWrappedListResourceSDK(spec *inttypes.ServicePackageSDKListResource, ser
 		v.SetIdentitySpec(spec.Identity)
 	}
 
-	if v, ok := inner.(inttypes.SDKv2Tagger); ok {
-		if !tfunique.IsHandleNil(spec.Tags) {
-			v.SetTagsSpec(spec.Tags)
+	if v, ok := inner.(framework.Lister[listresource.InterceptorParamsSDK]); ok {
+		v.AppendResultInterceptor(listresource.SetResourceStateSDK())
+
+		if isRegionOverrideEnabled {
+			v.AppendResultInterceptor(listresource.SetRegionInterceptorSDK())
+		}
+
+		v.AppendResultInterceptor(listresource.IdentityInterceptorSDK(spec.Identity.Attributes))
+
+		if spec.Tags.Enabled() {
+			v.AppendResultInterceptor(listresource.TagsInterceptorSDK(spec.Tags))
 		}
 	}
 
@@ -1008,11 +1019,13 @@ func (w *wrappedListResourceSDK) context(ctx context.Context, getAttribute getAt
 		}
 	}
 
-	ctx = conns.NewResourceContext(ctx, w.servicePackageName, w.spec.Name, overrideRegion)
+	ctx = conns.NewResourceContext(ctx, w.servicePackageName, w.spec.Name, w.spec.TypeName, overrideRegion)
 	if c != nil {
-		ctx = tftags.NewContext(ctx, c.DefaultTagsConfig(ctx), c.IgnoreTagsConfig(ctx))
-		ctx = c.RegisterLogger(ctx)
-		ctx = fwflex.RegisterLogger(ctx)
+		ctx = c.RequestContext(ctx)
+	}
+
+	if overrideRegion != "" {
+		ctx = tflog.SetField(ctx, string(semconv.CloudRegionKey), overrideRegion)
 	}
 
 	return ctx, diags
@@ -1062,8 +1075,8 @@ func (w *wrappedListResourceSDK) RawV5Schemas(ctx context.Context, request list.
 		ctx, diags := w.context(ctx, nil, w.meta)
 		if diags.HasError() {
 			tflog.Warn(ctx, "wrapping Schemas", map[string]any{
-				"resource":               w.spec.TypeName,
-				"bootstrapContext error": fwdiag.DiagnosticsString(diags),
+				logAttrKeyResource:              w.spec.TypeName,
+				logAttrKeyBootstrapContextError: fwdiag.DiagnosticsString(diags),
 			})
 		}
 

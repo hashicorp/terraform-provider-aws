@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package sdkv2
@@ -22,30 +22,32 @@ func TestInterceptorsWhy(t *testing.T) {
 	t.Parallel()
 
 	var interceptors interceptorInvocations
-	interceptors = append(interceptors, interceptorInvocation{
-		when: Before,
-		why:  Create,
-		interceptor: crudInterceptorFunc(func(ctx context.Context, opts crudInterceptorOptions) diag.Diagnostics {
-			var diags diag.Diagnostics
-			return diags
-		}),
-	})
-	interceptors = append(interceptors, interceptorInvocation{
-		when: After,
-		why:  Delete,
-		interceptor: crudInterceptorFunc(func(ctx context.Context, opts crudInterceptorOptions) diag.Diagnostics {
-			var diags diag.Diagnostics
-			return diags
-		}),
-	})
-	interceptors = append(interceptors, interceptorInvocation{
-		when: Before,
-		why:  Create,
-		interceptor: crudInterceptorFunc(func(ctx context.Context, opts crudInterceptorOptions) diag.Diagnostics {
-			var diags diag.Diagnostics
-			return diags
-		}),
-	})
+	interceptors = append(interceptors,
+		interceptorInvocation{
+			when: Before,
+			why:  Create,
+			interceptor: crudInterceptorFunc(func(ctx context.Context, opts crudInterceptorOptions) diag.Diagnostics {
+				var diags diag.Diagnostics
+				return diags
+			}),
+		},
+		interceptorInvocation{
+			when: After,
+			why:  Delete,
+			interceptor: crudInterceptorFunc(func(ctx context.Context, opts crudInterceptorOptions) diag.Diagnostics {
+				var diags diag.Diagnostics
+				return diags
+			}),
+		},
+		interceptorInvocation{
+			when: Before,
+			why:  Create,
+			interceptor: crudInterceptorFunc(func(ctx context.Context, opts crudInterceptorOptions) diag.Diagnostics {
+				var diags diag.Diagnostics
+				return diags
+			}),
+		},
+	)
 
 	if got, want := len(interceptors.why(Create)), 2; got != want {
 		t.Errorf("length of interceptors.Why(Create) = %v, want %v", got, want)
@@ -69,7 +71,7 @@ func TestInterceptedCRUDHandler(t *testing.T) {
 		region:    "us-west-2", //lintignore:AWSAT003
 	}
 
-	contextFunc := func(ctx context.Context, _ getAttributeFunc, meta any) (context.Context, error) {
+	contextFunc := func(ctx context.Context, _ getAttributeFunc, _ getProviderMetaFunc, meta any) (context.Context, error) {
 		return ctx, nil
 	}
 
@@ -374,7 +376,7 @@ func TestInterceptedCustomizeDiffHandler(t *testing.T) {
 		region:    "us-west-2", //lintignore:AWSAT003
 	}
 
-	contextFunc := func(ctx context.Context, _ getAttributeFunc, meta any) (context.Context, error) {
+	contextFunc := func(ctx context.Context, _ getAttributeFunc, _ getProviderMetaFunc, meta any) (context.Context, error) {
 		return ctx, nil
 	}
 
@@ -555,7 +557,7 @@ func TestInterceptedImportHandler(t *testing.T) {
 		region:    "us-west-2", //lintignore:AWSAT003
 	}
 
-	contextFunc := func(ctx context.Context, _ getAttributeFunc, meta any) (context.Context, error) {
+	contextFunc := func(ctx context.Context, _ getAttributeFunc, _ getProviderMetaFunc, meta any) (context.Context, error) {
 		return ctx, nil
 	}
 

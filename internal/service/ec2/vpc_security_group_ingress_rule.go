@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package ec2
 
@@ -36,8 +38,8 @@ import (
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	fwvalidators "github.com/hashicorp/terraform-provider-aws/internal/framework/validators"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
-	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -277,7 +279,7 @@ func (r *securityGroupRuleResource) Read(ctx context.Context, request resource.R
 
 	output, err := r.findByID(ctx, data.ID.ValueString())
 
-	if tfresource.NotFound(err) {
+	if retry.NotFound(err) {
 		response.Diagnostics.Append(fwdiag.NewResourceNotFoundWarningDiagnostic(err))
 		response.State.RemoveResource(ctx)
 
@@ -290,31 +292,36 @@ func (r *securityGroupRuleResource) Read(ctx context.Context, request resource.R
 		return
 	}
 
-	data.ARN = r.securityGroupRuleARN(ctx, data.ID.ValueString())
-	data.CIDRIPv4 = fwflex.StringToFramework(ctx, output.CidrIpv4)
-	data.CIDRIPv6 = fwflex.StringToFramework(ctx, output.CidrIpv6)
-	data.Description = fwflex.StringToFramework(ctx, output.Description)
-	data.IPProtocol = fwflex.StringToFrameworkValuable[ipProtocol](ctx, output.IpProtocol)
-	data.PrefixListID = fwflex.StringToFramework(ctx, output.PrefixListId)
-	data.ReferencedSecurityGroupID = flattenReferencedSecurityGroup(ctx, output.ReferencedGroupInfo, r.Meta().AccountID(ctx))
-	data.SecurityGroupID = fwflex.StringToFramework(ctx, output.GroupId)
-	data.SecurityGroupRuleID = fwflex.StringToFramework(ctx, output.SecurityGroupRuleId)
-
-	// If planned from_port or to_port are null and values of -1 are returned, propagate null.
-	if v := aws.ToInt32(output.FromPort); v == -1 && data.FromPort.IsNull() {
-		data.FromPort = types.Int64Null()
-	} else {
-		data.FromPort = fwflex.Int32ToFrameworkInt64(ctx, output.FromPort)
-	}
-	if v := aws.ToInt32(output.ToPort); v == -1 && data.ToPort.IsNull() {
-		data.ToPort = types.Int64Null()
-	} else {
-		data.ToPort = fwflex.Int32ToFrameworkInt64(ctx, output.ToPort)
-	}
-
-	setTagsOut(ctx, output.Tags)
+	r.flatten(ctx, &data, output)
 
 	response.Diagnostics.Append(response.State.Set(ctx, &data)...)
+}
+
+// flatten sets the model attributes, other than ID, from a security group rule.
+func (r *securityGroupRuleResource) flatten(ctx context.Context, data *securityGroupRuleResourceModel, rule *awstypes.SecurityGroupRule) {
+	data.ARN = r.securityGroupRuleARN(ctx, aws.ToString(rule.SecurityGroupRuleId))
+	data.CIDRIPv4 = fwflex.StringToFramework(ctx, rule.CidrIpv4)
+	data.CIDRIPv6 = fwflex.StringToFramework(ctx, rule.CidrIpv6)
+	data.Description = fwflex.StringToFramework(ctx, rule.Description)
+	data.IPProtocol = fwflex.StringToFrameworkValuable[ipProtocol](ctx, rule.IpProtocol)
+	data.PrefixListID = fwflex.StringToFramework(ctx, rule.PrefixListId)
+	data.ReferencedSecurityGroupID = flattenReferencedSecurityGroup(ctx, rule.ReferencedGroupInfo, r.Meta().AccountID(ctx))
+	data.SecurityGroupID = fwflex.StringToFramework(ctx, rule.GroupId)
+	data.SecurityGroupRuleID = fwflex.StringToFramework(ctx, rule.SecurityGroupRuleId)
+
+	// If planned from_port or to_port are null and values of -1 are returned, propagate null.
+	if v := aws.ToInt32(rule.FromPort); v == -1 && data.FromPort.IsNull() {
+		data.FromPort = types.Int64Null()
+	} else {
+		data.FromPort = fwflex.Int32ToFrameworkInt64(ctx, rule.FromPort)
+	}
+	if v := aws.ToInt32(rule.ToPort); v == -1 && data.ToPort.IsNull() {
+		data.ToPort = types.Int64Null()
+	} else {
+		data.ToPort = fwflex.Int32ToFrameworkInt64(ctx, rule.ToPort)
+	}
+
+	setTagsOut(ctx, rule.Tags)
 }
 
 func (r *securityGroupRuleResource) Update(ctx context.Context, request resource.UpdateRequest, response *resource.UpdateResponse) {

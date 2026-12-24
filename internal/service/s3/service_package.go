@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package s3
@@ -20,6 +20,16 @@ func (p *servicePackage) withExtraOptions(ctx context.Context, config map[string
 	cfg := *(config["aws_sdkv2_config"].(*aws.Config))
 
 	return []func(*s3.Options){
+		func(o *s3.Options) {
+			// Inject original region for S3-compatible storage (Ceph, MinIO, etc.)
+			// This allows non-standard region strings when custom endpoints are configured
+			if originalRegion, ok := config["s3_original_region"].(string); ok && originalRegion != "" {
+				tflog.Debug(ctx, "Injecting original region for S3-compatible endpoint", map[string]any{
+					"original_region": originalRegion,
+				})
+				s3.WithSigV4SigningRegion(originalRegion)(o)
+			}
+		},
 		func(o *s3.Options) {
 			switch region, s3USEast1RegionalEndpoint := o.Region, config["s3_us_east_1_regional_endpoint"].(string) == "regional"; region {
 			case endpoints.UsEast1RegionID:

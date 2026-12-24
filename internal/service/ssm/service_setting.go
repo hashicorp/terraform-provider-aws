@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package ssm
 
@@ -8,24 +10,29 @@ import (
 	"log"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/ssm/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/internal/verify"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 // @SDKResource("aws_ssm_service_setting", name="Service Setting")
+// @ArnIdentity
+// @Testing(existsType="github.com/aws/aws-sdk-go-v2/service/ssm/types;awstypes;awstypes.ServiceSetting")
+// @Testing(generator=false)
+// @Testing(serialize=true)
+// @Testing(preIdentityVersion="v6.67.0")
 func resourceServiceSetting() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceServiceSettingUpdate,
@@ -33,31 +40,29 @@ func resourceServiceSetting() *schema.Resource {
 		UpdateWithoutTimeout: resourceServiceSettingUpdate,
 		DeleteWithoutTimeout: resourceServiceSettingDelete,
 
-		Importer: &schema.ResourceImporter{
-			StateContext: schema.ImportStatePassthroughContext,
-		},
-
-		Schema: map[string]*schema.Schema{
-			names.AttrARN: {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
-			"setting_id": {
-				Type:     schema.TypeString,
-				Required: true,
-				ValidateFunc: validation.Any(
-					verify.ValidARN,
-					validation.StringMatch(regexache.MustCompile(`^/ssm/`), "setting_id must begin with '/ssm/'"),
-				),
-			},
-			"setting_value": {
-				Type:     schema.TypeString,
-				Required: true,
-			},
-			names.AttrStatus: {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
+		SchemaFunc: func() map[string]*schema.Schema {
+			return map[string]*schema.Schema{
+				names.AttrARN: {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"setting_id": {
+					Type:     schema.TypeString,
+					Required: true,
+					ValidateFunc: validation.Any(
+						verify.ValidARN,
+						lazyvalidation.StringMatch(`^/ssm/`, "setting_id must begin with '/ssm/'"),
+					),
+				},
+				"setting_value": {
+					Type:     schema.TypeString,
+					Required: true,
+				},
+				names.AttrStatus: {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+			}
 		},
 	}
 }
@@ -99,7 +104,7 @@ func resourceServiceSettingRead(ctx context.Context, d *schema.ResourceData, met
 
 	output, err := findServiceSettingByID(ctx, conn, d.Id())
 
-	if !d.IsNewResource() && tfresource.NotFound(err) {
+	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] SSM Service Setting %s not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
@@ -109,6 +114,12 @@ func resourceServiceSettingRead(ctx context.Context, d *schema.ResourceData, met
 		return sdkdiag.AppendErrorf(diags, "reading SSM Service Setting (%s): %s", d.Id(), err)
 	}
 
+	resourceServiceSettingFlatten(d, output)
+
+	return diags
+}
+
+func resourceServiceSettingFlatten(d *schema.ResourceData, output *awstypes.ServiceSetting) {
 	d.Set(names.AttrARN, output.ARN)
 	// setting_id begins with "/ssm/" prefix, according to the AWS documentation
 	// https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_GetServiceSetting.html#API_GetServiceSetting_RequestSyntax
@@ -121,8 +132,6 @@ func resourceServiceSettingRead(ctx context.Context, d *schema.ResourceData, met
 	}
 	d.Set("setting_value", output.SettingValue)
 	d.Set(names.AttrStatus, output.Status)
-
-	return diags
 }
 
 func resourceServiceSettingDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
@@ -155,8 +164,7 @@ func findServiceSettingByID(ctx context.Context, conn *ssm.Client, id string) (*
 
 	if errs.IsA[*awstypes.ServiceSettingNotFound](err) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -165,17 +173,17 @@ func findServiceSettingByID(ctx context.Context, conn *ssm.Client, id string) (*
 	}
 
 	if output == nil || output.ServiceSetting == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output.ServiceSetting, nil
 }
 
-func statusServiceSetting(ctx context.Context, conn *ssm.Client, id string) retry.StateRefreshFunc {
-	return func() (any, string, error) {
+func statusServiceSetting(conn *ssm.Client, id string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
 		output, err := findServiceSettingByID(ctx, conn, id)
 
-		if tfresource.NotFound(err) {
+		if retry.NotFound(err) {
 			return nil, "", nil
 		}
 
@@ -191,7 +199,7 @@ func waitServiceSettingUpdated(ctx context.Context, conn *ssm.Client, id string,
 	stateConf := &retry.StateChangeConf{
 		Pending: []string{"PendingUpdate", ""},
 		Target:  []string{"Customized", "Default"},
-		Refresh: statusServiceSetting(ctx, conn, id),
+		Refresh: statusServiceSetting(conn, id),
 		Timeout: timeout,
 	}
 
@@ -208,7 +216,7 @@ func waitServiceSettingReset(ctx context.Context, conn *ssm.Client, id string, t
 	stateConf := &retry.StateChangeConf{
 		Pending: []string{"Customized", "PendingUpdate", ""},
 		Target:  []string{"Default"},
-		Refresh: statusServiceSetting(ctx, conn, id),
+		Refresh: statusServiceSetting(conn, id),
 		Timeout: timeout,
 	}
 

@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package ssm
 
@@ -15,13 +17,14 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/ssm/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	tfslices "github.com/hashicorp/terraform-provider-aws/internal/slices"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 )
@@ -58,23 +61,25 @@ func resourceDefaultPatchBaseline() *schema.Resource {
 			},
 		},
 
-		Schema: map[string]*schema.Schema{
-			"baseline_id": {
-				Type:             schema.TypeString,
-				Required:         true,
-				ForceNew:         true,
-				DiffSuppressFunc: diffSuppressPatchBaselineID,
-				ValidateFunc: validation.Any(
-					validatePatchBaselineID,
-					validatePatchBaselineARN,
-				),
-			},
-			"operating_system": {
-				Type:             schema.TypeString,
-				Required:         true,
-				ForceNew:         true,
-				ValidateDiagFunc: enum.Validate[awstypes.OperatingSystem](),
-			},
+		SchemaFunc: func() map[string]*schema.Schema {
+			return map[string]*schema.Schema{
+				"baseline_id": {
+					Type:             schema.TypeString,
+					Required:         true,
+					ForceNew:         true,
+					DiffSuppressFunc: diffSuppressPatchBaselineID,
+					ValidateFunc: validation.Any(
+						validatePatchBaselineID,
+						validatePatchBaselineARN,
+					),
+				},
+				"operating_system": {
+					Type:             schema.TypeString,
+					Required:         true,
+					ForceNew:         true,
+					ValidateDiagFunc: enum.Validate[awstypes.OperatingSystem](),
+				},
+			}
 		},
 	}
 }
@@ -115,7 +120,7 @@ func resourceDefaultPatchBaselineRead(ctx context.Context, d *schema.ResourceDat
 
 	output, err := findDefaultPatchBaselineByOperatingSystem(ctx, conn, awstypes.OperatingSystem(d.Id()))
 
-	if !d.IsNewResource() && tfresource.NotFound(err) {
+	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] SSM Default Patch Baseline (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
@@ -166,8 +171,7 @@ func findDefaultPatchBaselineByOperatingSystem(ctx context.Context, conn *ssm.Cl
 
 	if errs.IsA[*awstypes.DoesNotExistException](err) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -176,7 +180,7 @@ func findDefaultPatchBaselineByOperatingSystem(ctx context.Context, conn *ssm.Cl
 	}
 
 	if output == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output, nil
@@ -258,7 +262,7 @@ func diffSuppressPatchBaselineID(_, oldValue, newValue string, _ *schema.Resourc
 	return false
 }
 
-var validatePatchBaselineID = validation.StringMatch(regexache.MustCompile(`^`+patchBaselineIDRegexPattern+`$`), `must match "pb-" followed by 17 hexadecimal characters`)
+var validatePatchBaselineID = lazyvalidation.StringMatch(`^`+patchBaselineIDRegexPattern+`$`, `must match "pb-" followed by 17 hexadecimal characters`)
 
 func validatePatchBaselineARN(v any, k string) (ws []string, errors []error) {
 	value, ok := v.(string)

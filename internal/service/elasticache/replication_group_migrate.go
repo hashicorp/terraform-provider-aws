@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package elasticache
@@ -259,7 +259,7 @@ func resourceReplicationGroupConfigV1() *schema.Resource {
 				ForceNew: true,
 			},
 			names.AttrTags:    tftags.TagsSchema(),
-			names.AttrTagsAll: tftags.TagsSchemaComputed(),
+			names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
 			"transit_encryption_enabled": {
 				Type:     schema.TypeBool,
 				Optional: true,

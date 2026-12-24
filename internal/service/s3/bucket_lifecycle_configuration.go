@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package s3
 
@@ -33,7 +35,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
@@ -44,12 +45,16 @@ import (
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	fwvalidators "github.com/hashicorp/terraform-provider-aws/internal/framework/validators"
 	tfobjectvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/objectvalidator"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 // @FrameworkResource("aws_s3_bucket_lifecycle_configuration", name="Bucket Lifecycle Configuration")
+// @IdentityAttribute("bucket")
+// @Testing(importStateIdAttribute="bucket")
+// @Testing(preIdentityVersion="6.32.0")
 func newBucketLifecycleConfigurationResource(context.Context) (resource.ResourceWithConfigure, error) {
 	r := &bucketLifecycleConfigurationResource{}
 
@@ -65,6 +70,7 @@ var (
 
 type bucketLifecycleConfigurationResource struct {
 	framework.ResourceWithModel[bucketLifecycleConfigurationResourceModel]
+	framework.WithImportByIdentity
 	framework.WithTimeouts
 }
 
@@ -92,6 +98,7 @@ func (r *bucketLifecycleConfigurationResource) Schema(ctx context.Context, reque
 				Validators: []validator.String{
 					fwvalidators.AWSAccountID(),
 				},
+				DeprecationMessage: "This attribute will be removed in a future verion of the provider.",
 			},
 			names.AttrID: framework.IDAttributeDeprecatedNoReplacement(),
 			"transition_default_minimum_object_size": schema.StringAttribute{
@@ -426,7 +433,10 @@ func (r *bucketLifecycleConfigurationResource) Create(ctx context.Context, reque
 		return
 	}
 
-	response.Diagnostics.Append(fwflex.Flatten(ctx, output, &data)...)
+	response.Diagnostics.Append(r.flatten(ctx, output, &data)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
 
 	data.ID = types.StringValue(createResourceID(bucket, expectedBucketOwner))
 	data.ExpectedBucketOwner = types.StringValue(expectedBucketOwner)
@@ -468,7 +478,7 @@ func (r *bucketLifecycleConfigurationResource) Read(ctx context.Context, request
 
 		return nil
 	})
-	if tfresource.NotFound(err) {
+	if retry.NotFound(err) {
 		response.Diagnostics.Append(fwdiag.NewResourceNotFoundWarningDiagnostic(err))
 		response.State.RemoveResource(ctx)
 		return
@@ -478,7 +488,7 @@ func (r *bucketLifecycleConfigurationResource) Read(ctx context.Context, request
 		return
 	}
 
-	response.Diagnostics.Append(fwflex.Flatten(ctx, output, &data)...)
+	response.Diagnostics.Append(r.flatten(ctx, output, &data)...)
 	if response.Diagnostics.HasError() {
 		return
 	}
@@ -539,7 +549,10 @@ func (r *bucketLifecycleConfigurationResource) Update(ctx context.Context, reque
 		return
 	}
 
-	response.Diagnostics.Append(fwflex.Flatten(ctx, output, &new)...)
+	response.Diagnostics.Append(r.flatten(ctx, output, &new)...)
+	if response.Diagnostics.HasError() {
+		return
+	}
 
 	new.ID = types.StringValue(createResourceID(bucket, expectedBucketOwner))
 	new.ExpectedBucketOwner = types.StringValue(expectedBucketOwner)
@@ -587,16 +600,54 @@ func (r *bucketLifecycleConfigurationResource) Delete(ctx context.Context, reque
 }
 
 func (r *bucketLifecycleConfigurationResource) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
-	bucket, expectedBucketOwner, err := parseResourceID(request.ID)
-	if err != nil {
-		response.Diagnostics.AddError("Resource Import Invalid ID", err.Error())
-		return
+	var bucket, expectedBucketOwner string
+
+	if request.ID != "" {
+		var err error
+		bucket, expectedBucketOwner, err = parseResourceID(request.ID)
+		if err != nil {
+			response.Diagnostics.AddError("Resource Import Invalid ID", err.Error())
+			return
+		}
+
+		request.ID = bucket
 	}
 
-	response.Diagnostics.Append(response.State.SetAttribute(ctx, path.Root(names.AttrBucket), bucket)...)
-	response.Diagnostics.Append(response.State.SetAttribute(ctx, path.Root(names.AttrExpectedBucketOwner), expectedBucketOwner)...)
+	r.WithImportByIdentity.ImportState(ctx, request, response)
 
-	resource.ImportStatePassthroughID(ctx, path.Root(names.AttrID), request, response)
+	response.Diagnostics.Append(response.State.SetAttribute(ctx, path.Root(names.AttrExpectedBucketOwner), expectedBucketOwner)...)
+	response.Diagnostics.Append(response.State.SetAttribute(ctx, path.Root(names.AttrID), types.StringValue(createResourceID(bucket, expectedBucketOwner)))...)
+}
+
+func (r *bucketLifecycleConfigurationResource) flatten(ctx context.Context, output *s3.GetBucketLifecycleConfigurationOutput, data *bucketLifecycleConfigurationResourceModel) diag.Diagnostics {
+	return flattenBucketLifecycleConfigurationResource(ctx, output, data)
+}
+
+func flattenBucketLifecycleConfigurationResource(ctx context.Context, output *s3.GetBucketLifecycleConfigurationOutput, data *bucketLifecycleConfigurationResourceModel) diag.Diagnostics {
+	var diags diag.Diagnostics
+
+	// Preserve the planned/prior transition_default_minimum_object_size when the
+	// backend omits it. AWS S3 always returns the
+	// x-amz-transition-default-minimum-object-size field, but it is optional and
+	// some S3-compatible backends (e.g. Ceph RADOS Gateway) omit it. Overwriting
+	// the incoming value with an empty string would trip Terraform's
+	// "inconsistent result after apply" check or produce a perpetual diff.
+	// data holds the planned value in Create/Update and the prior state value in
+	// Read; capture it before flattening so it can be restored if the backend
+	// returns nothing. On AWS the flattened value is never empty, so this is a
+	// no-op there.
+	transitionMinSize := data.TransitionDefaultMinimumObjectSize.ValueEnum()
+
+	diags.Append(fwflex.Flatten(ctx, output, data)...)
+	if diags.HasError() {
+		return diags
+	}
+
+	if fwflex.StringValueFromFramework(ctx, data.TransitionDefaultMinimumObjectSize) == "" {
+		data.TransitionDefaultMinimumObjectSize = fwtypes.StringEnumValue(transitionMinSize)
+	}
+
+	return diags
 }
 
 func (r *bucketLifecycleConfigurationResource) UpgradeState(ctx context.Context) map[int64]resource.StateUpgrader {
@@ -622,8 +673,7 @@ func findBucketLifecycleConfiguration(ctx context.Context, conn *s3.Client, buck
 
 	if tfawserr.ErrCodeEquals(err, errCodeNoSuchBucket, errCodeNoSuchLifecycleConfiguration) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -632,14 +682,22 @@ func findBucketLifecycleConfiguration(ctx context.Context, conn *s3.Client, buck
 	}
 
 	if output == nil || len(output.Rules) == 0 {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output, nil
 }
 
+// lifecycleConfigEqual reports whether two lifecycle configurations match.
+//
+// transitionMinSize1 is expected to be the observed (backend GET) value, which
+// may be empty on S3-compatible backends that don't implement the
+// x-amz-transition-default-minimum-object-size field (e.g. Ceph RADOS Gateway).
+// When it is empty we don't hold the requested transitionMinSize2 against it,
+// otherwise the convergence wait in waitLifecycleConfigEquals would never reach
+// its target on those backends. Callers must pass the observed value first.
 func lifecycleConfigEqual(transitionMinSize1 awstypes.TransitionDefaultMinimumObjectSize, rules1 []awstypes.LifecycleRule, transitionMinSize2 awstypes.TransitionDefaultMinimumObjectSize, rules2 []awstypes.LifecycleRule) bool {
-	if transitionMinSize1 != transitionMinSize2 {
+	if transitionMinSize1 != "" && transitionMinSize1 != transitionMinSize2 {
 		return false
 	}
 
@@ -658,11 +716,11 @@ func lifecycleConfigEqual(transitionMinSize1 awstypes.TransitionDefaultMinimumOb
 	return true
 }
 
-func statusLifecycleConfigEquals(ctx context.Context, conn *s3.Client, bucket, owner string, transitionMinSize awstypes.TransitionDefaultMinimumObjectSize, rules []awstypes.LifecycleRule) retry.StateRefreshFunc {
-	return func() (any, string, error) {
+func statusLifecycleConfigEquals(conn *s3.Client, bucket, owner string, transitionMinSize awstypes.TransitionDefaultMinimumObjectSize, rules []awstypes.LifecycleRule) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
 		output, err := findBucketLifecycleConfiguration(ctx, conn, bucket, owner)
 
-		if tfresource.NotFound(err) {
+		if retry.NotFound(err) {
 			return nil, "", nil
 		}
 
@@ -677,7 +735,7 @@ func statusLifecycleConfigEquals(ctx context.Context, conn *s3.Client, bucket, o
 func waitLifecycleConfigEquals(ctx context.Context, conn *s3.Client, bucket, owner string, transitionMinSize awstypes.TransitionDefaultMinimumObjectSize, rules []awstypes.LifecycleRule, timeout time.Duration) (*s3.GetBucketLifecycleConfigurationOutput, error) {
 	stateConf := &retry.StateChangeConf{
 		Target:  []string{strconv.FormatBool(true)},
-		Refresh: statusLifecycleConfigEquals(ctx, conn, bucket, owner, transitionMinSize, rules),
+		Refresh: statusLifecycleConfigEquals(conn, bucket, owner, transitionMinSize, rules),
 		Timeout: timeout,
 		Delay:   10 * time.Second,
 		// ContinuousTargetOccurence of 3 works in, e.g. us-west-2, but larger values are required in, e.g. eu-west-2

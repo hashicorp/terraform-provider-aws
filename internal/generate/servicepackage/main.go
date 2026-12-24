@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 //go:build ignore
@@ -11,8 +11,6 @@ import (
 	"errors"
 	"fmt"
 	"go/ast"
-	"go/parser"
-	"go/token"
 	"maps"
 	"os"
 	"slices"
@@ -21,8 +19,9 @@ import (
 	"text/template"
 
 	"github.com/YakDriver/regexache"
+	"github.com/hashicorp/go-version"
 	"github.com/hashicorp/terraform-provider-aws/internal/generate/common"
-	tfslices "github.com/hashicorp/terraform-provider-aws/internal/slices"
+	"github.com/hashicorp/terraform-provider-aws/internal/generate/tests"
 	"github.com/hashicorp/terraform-provider-aws/names"
 	"github.com/hashicorp/terraform-provider-aws/names/data"
 	namesgen "github.com/hashicorp/terraform-provider-aws/names/generate"
@@ -72,7 +71,19 @@ func main() {
 			sdkListResources:       make(map[string]ResourceDatum, 0),
 		}
 
-		v.processDir(".")
+		for file, err := range common.ScanDirectory(".") {
+			if err != nil {
+				g.Fatalf("%s", err.Error())
+			}
+
+			v.packageName = file.PackageName()
+			v.fileName = file.Name()
+
+			v.processFile(file.File())
+
+			v.fileName = ""
+			v.packageName = ""
+		}
 
 		if err := errors.Join(v.errs...); err != nil {
 			g.Fatalf("%s", err.Error())
@@ -93,10 +104,7 @@ func main() {
 		for key, value := range v.frameworkListResources {
 			if val, exists := v.frameworkResources[key]; exists {
 				value.Name = val.Name
-				value.IdentityAttributes = val.IdentityAttributes
-				value.IdentityDuplicateAttrs = val.IdentityDuplicateAttrs
-				value.ARNIdentity = val.ARNIdentity
-				value.SingletonIdentity = val.SingletonIdentity
+				value.ResourceIdentity = val.ResourceIdentity
 				value.TransparentTagging = val.TransparentTagging
 				value.TagsResourceType = val.TagsResourceType
 				value.TagsIdentifierAttribute = val.TagsIdentifierAttribute
@@ -110,10 +118,7 @@ func main() {
 		for key, value := range v.sdkListResources {
 			if val, exists := v.sdkResources[key]; exists {
 				value.Name = val.Name
-				value.IdentityAttributes = val.IdentityAttributes
-				value.IdentityDuplicateAttrs = val.IdentityDuplicateAttrs
-				value.ARNIdentity = val.ARNIdentity
-				value.SingletonIdentity = val.SingletonIdentity
+				value.ResourceIdentity = val.ResourceIdentity
 				value.TransparentTagging = val.TransparentTagging
 				value.TagsResourceType = val.TagsResourceType
 				value.TagsIdentifierAttribute = val.TagsIdentifierAttribute
@@ -127,6 +132,7 @@ func main() {
 		s := ServiceDatum{
 			GenerateClient:          l.GenerateClient(),
 			IsGlobal:                l.IsGlobal(),
+			EndpointFIPSSupport:     l.EndpointFIPSSupport(),
 			EndpointRegionOverrides: l.EndpointRegionOverrides(),
 			GoV2Package:             l.GoV2Package(),
 			ProviderPackage:         p,
@@ -141,7 +147,7 @@ func main() {
 			SDKListResources:        v.sdkListResources,
 		}
 
-		var imports []goImport
+		var imports []common.GoImport
 		for _, resource := range v.actions {
 			imports = append(imports, resource.goImports...)
 		}
@@ -166,7 +172,7 @@ func main() {
 		for _, resource := range v.sdkListResources {
 			imports = append(imports, resource.goImports...)
 		}
-		slices.SortFunc(imports, func(a, b goImport) int {
+		slices.SortFunc(imports, func(a, b common.GoImport) int {
 			if n := strings.Compare(a.Path, b.Path); n != 0 {
 				return n
 			}
@@ -206,6 +212,10 @@ func main() {
 	}
 }
 
+var (
+	v5_100_0 = version.Must(version.NewVersion("5.100.0"))
+)
+
 type arnFormatState uint
 
 const (
@@ -219,64 +229,40 @@ type ResourceDatum struct {
 	Name                              string // Friendly name (without service name), e.g. "Topic", not "SNS Topic"
 	IsGlobal                          bool
 	regionOverrideEnabled             bool
+	RegionOverrideDeprecated          bool
+	ValidateRegionOverrideInPartition bool
 	TransparentTagging                bool
 	TagsIdentifierAttribute           string
 	TagsResourceType                  string
-	ValidateRegionOverrideInPartition bool
-	IdentityAttributes                []identityAttribute
-	ARNIdentity                       bool
-	arnAttribute                      string
 	isARNFormatGlobal                 arnFormatState
-	SingletonIdentity                 bool
-	MutableIdentity                   bool
-	WrappedImport                     bool
+	wrappedImport                     common.TriBoolean
 	CustomImport                      bool
-	goImports                         []goImport
-	IdentityDuplicateAttrs            []string
-	ImportIDHandler                   string
-	SetIDAttribute                    bool
-	HasV6_0SDKv2Fix                   bool
+	goImports                         []common.GoImport
 	HasIdentityFix                    bool
+	common.ResourceIdentity
+	tests.CommonArgs
 }
 
 func (r ResourceDatum) IsARNFormatGlobal() bool {
 	return r.isARNFormatGlobal == arnFormatStateGlobal
 }
 
-type identityAttribute struct {
-	Name                  string
-	Optional              bool
-	ResourceAttributeName string
-}
-
-type goImport struct {
-	Path              string
-	Alias             string
-	ARNIdentity       bool
-	arnAttribute      string
-	SingletonIdentity bool
-	WrappedImport     bool
-}
-
-func (r ResourceDatum) HasARNAttribute() bool {
-	return r.arnAttribute != "" && r.arnAttribute != "arn"
-}
-
-func (r ResourceDatum) ARNAttribute() string {
-	return namesgen.ConstOrQuote(r.arnAttribute)
+func (r ResourceDatum) HasAlternateARNAttribute() bool {
+	return r.IdentityAttributeName() != "" && r.IdentityAttributeName() != "arn"
 }
 
 func (d ResourceDatum) RegionOverrideEnabled() bool {
 	return d.regionOverrideEnabled && !d.IsGlobal
 }
 
-func (r ResourceDatum) HasIdentityDuplicateAttrs() bool {
-	return len(r.IdentityDuplicateAttrs) > 0
+func (r ResourceDatum) WrappedImport() bool {
+	return r.wrappedImport == common.TriBooleanTrue
 }
 
 type ServiceDatum struct {
 	GenerateClient          bool
 	IsGlobal                bool // Is the service global?
+	EndpointFIPSSupport     bool
 	EndpointRegionOverrides map[string]string
 	GoV2Package             string // AWS SDK for Go v2 package name
 	ProviderPackage         string
@@ -289,7 +275,7 @@ type ServiceDatum struct {
 	SDKDataSources          map[string]ResourceDatum
 	SDKResources            map[string]ResourceDatum
 	SDKListResources        map[string]ResourceDatum
-	GoImports               []goImport
+	GoImports               []common.GoImport
 }
 
 //go:embed service_package_gen.go.gtpl
@@ -322,38 +308,18 @@ type visitor struct {
 	sdkListResources       map[string]ResourceDatum
 }
 
-// processDir scans a single service package directory and processes contained Go sources files.
-func (v *visitor) processDir(path string) {
-	fileSet := token.NewFileSet()
-	packageMap, err := parser.ParseDir(fileSet, path, func(fi os.FileInfo) bool {
-		// Skip tests.
-		return !strings.HasSuffix(fi.Name(), "_test.go")
-	}, parser.ParseComments)
-
-	if err != nil {
-		v.errs = append(v.errs, fmt.Errorf("parsing (%s): %w", path, err))
-
-		return
-	}
-
-	for name, pkg := range packageMap {
-		v.packageName = name
-
-		for name, file := range pkg.Files {
-			v.fileName = name
-
-			v.processFile(file)
-
-			v.fileName = ""
-		}
-
-		v.packageName = ""
-	}
+type parsedAnnotation struct {
+	name string
+	args common.Args
 }
 
 // processFile processes a single Go source file.
 func (v *visitor) processFile(file *ast.File) {
-	ast.Walk(v, file)
+	for funcDecl := range common.TopLevelFuncDecls(file) {
+		if funcDecl.Recv == nil && funcDecl.Doc != nil {
+			v.processFuncDecl(funcDecl)
+		}
+	}
 }
 
 // processFuncDecl processes a single Go function.
@@ -365,451 +331,426 @@ func (v *visitor) processFuncDecl(funcDecl *ast.FuncDecl) {
 		IsGlobal:                          false,
 		regionOverrideEnabled:             true,
 		ValidateRegionOverrideInPartition: true,
+		CommonArgs:                        tests.InitCommonArgs(),
 	}
 
-	annotations := make(map[string]bool)
+	annotationNames := make(map[string]bool)
+	var annotations []parsedAnnotation
 	for _, line := range funcDecl.Doc.List {
 		line := line.Text
 
 		if m := annotation.FindStringSubmatch(line); len(m) > 0 {
-			annotationName := m[1]
-			annotations[annotationName] = true
+			args, err := common.ParseArgs(m[3])
+			if err != nil {
+				v.errs = append(v.errs, fmt.Errorf("parsing annotation arguments in %s.%s: %w", v.packageName, v.functionName, err))
+				continue
+			}
+
+			annotations = append(annotations, parsedAnnotation{
+				name: m[1],
+				args: args,
+			})
 		}
 	}
-	keys := slices.Collect(maps.Keys(annotations))
+	for _, annotation := range annotations {
+		annotationNames[annotation.name] = true
+	}
+	keys := slices.Collect(maps.Keys(annotationNames))
 	if slices.Contains(keys, "IdentityAttribute") && slices.Contains(keys, "ArnIdentity") {
 		v.errs = append(v.errs, fmt.Errorf(`only one of "IdentityAttribute" and "ArnIdentity" can be specified: %s`, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
 	}
 
 	// Look first for per-resource annotations such as tagging and Region.
-	for _, line := range funcDecl.Doc.List {
-		line := line.Text
+	for _, annotation := range annotations {
+		switch annotationName, args := annotation.name, annotation.args; annotationName {
+		case "FrameworkResource":
+			d.Implementation = common.ImplementationFramework
 
-		if m := annotation.FindStringSubmatch(line); len(m) > 0 {
-			switch annotationName, args := m[1], common.ParseArgs(m[3]); annotationName {
-			case "Region":
-				if attr, ok := args.Keyword["global"]; ok {
-					if global, err := strconv.ParseBool(attr); err != nil {
-						v.errs = append(v.errs, fmt.Errorf("invalid Region/global value (%s): %s: %w", attr, fmt.Sprintf("%s.%s", v.packageName, v.functionName), err))
-					} else {
-						d.IsGlobal = global
-						if global {
-							d.regionOverrideEnabled = false
-							d.ValidateRegionOverrideInPartition = false
-						}
-					}
-				}
-				if attr, ok := args.Keyword["overrideEnabled"]; ok {
-					if enabled, err := strconv.ParseBool(attr); err != nil {
-						v.errs = append(v.errs, fmt.Errorf("invalid Region/overrideEnabled value (%s): %s: %w", attr, fmt.Sprintf("%s.%s", v.packageName, v.functionName), err))
-					} else {
-						d.regionOverrideEnabled = enabled
-					}
-				}
-				if attr, ok := args.Keyword["validateOverrideInPartition"]; ok {
-					if validate, err := strconv.ParseBool(attr); err != nil {
-						v.errs = append(v.errs, fmt.Errorf("invalid Region/validateOverrideInPartition value (%s): %s: %w", attr, fmt.Sprintf("%s.%s", v.packageName, v.functionName), err))
-					} else {
-						d.ValidateRegionOverrideInPartition = validate
-					}
-				}
+		case "SDKResource":
+			d.Implementation = common.ImplementationSDK
 
-			case "Tags":
-				d.TransparentTagging = true
-
-				if attr, ok := args.Keyword["identifierAttribute"]; ok {
-					if d.TagsIdentifierAttribute != "" {
-						v.errs = append(v.errs, fmt.Errorf("multiple Tags annotations: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					}
-
-					d.TagsIdentifierAttribute = namesgen.ConstOrQuote(attr)
-				}
-
-				if attr, ok := args.Keyword["resourceType"]; ok {
-					d.TagsResourceType = attr
-				}
-
-			case "IdentityAttribute":
-				d.WrappedImport = true
-				if len(args.Positional) == 0 {
-					v.errs = append(v.errs, fmt.Errorf("no Identity attribute name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				identityAttribute := identityAttribute{
-					Name: namesgen.ConstOrQuote(args.Positional[0]),
-				}
-
-				if attr, ok := args.Keyword["optional"]; ok {
-					if b, err := strconv.ParseBool(attr); err != nil {
-						v.errs = append(v.errs, fmt.Errorf("invalid optional value: %q at %s. Should be boolean value.", attr, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-						continue
-					} else {
-						identityAttribute.Optional = b
-					}
-				}
-
-				if attr, ok := args.Keyword["resourceAttributeName"]; ok {
-					identityAttribute.ResourceAttributeName = namesgen.ConstOrQuote(attr)
-				}
-
-				d.IdentityAttributes = append(d.IdentityAttributes, identityAttribute)
-
-			case "WrappedImport":
-				if len(args.Positional) != 1 {
-					v.errs = append(v.errs, fmt.Errorf("WrappedImport missing required parameter: at %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+		case "Region":
+			if attr, ok := args.Keyword["global"]; ok {
+				if global, err := strconv.ParseBool(attr); err != nil {
+					v.errs = append(v.errs, fmt.Errorf("invalid Region/global value (%s): %s: %w", attr, fmt.Sprintf("%s.%s", v.packageName, v.functionName), err))
 				} else {
-					attr := args.Positional[0]
-					if b, err := strconv.ParseBool(attr); err != nil {
-						v.errs = append(v.errs, fmt.Errorf("invalid WrappedImport value: %q at %s. Should be boolean value.", attr, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-						continue
-					} else {
-						d.WrappedImport = b
+					d.IsGlobal = global
+					if global {
+						d.regionOverrideEnabled = false
+						d.ValidateRegionOverrideInPartition = false
 					}
 				}
-
-			case "CustomImport":
-				d.CustomImport = true
-
-			case "ArnIdentity":
-				d.ARNIdentity = true
-				d.WrappedImport = true
-				args := common.ParseArgs(m[3])
-				if len(args.Positional) == 0 {
-					d.arnAttribute = "arn"
+			}
+			if attr, ok := args.Keyword["overrideEnabled"]; ok {
+				if enabled, err := strconv.ParseBool(attr); err != nil {
+					v.errs = append(v.errs, fmt.Errorf("invalid Region/overrideEnabled value (%s): %s: %w", attr, fmt.Sprintf("%s.%s", v.packageName, v.functionName), err))
 				} else {
-					d.arnAttribute = args.Positional[0]
+					d.regionOverrideEnabled = enabled
+				}
+			}
+			if attr, ok := args.Keyword["overrideDeprecated"]; ok {
+				if deprecated, err := strconv.ParseBool(attr); err != nil {
+					v.errs = append(v.errs, fmt.Errorf("invalid Region/overrideDeprecated value (%s): %s: %w", attr, fmt.Sprintf("%s.%s", v.packageName, v.functionName), err))
+				} else {
+					d.RegionOverrideDeprecated = deprecated
+				}
+			}
+			if attr, ok := args.Keyword["validateOverrideInPartition"]; ok {
+				if validate, err := strconv.ParseBool(attr); err != nil {
+					v.errs = append(v.errs, fmt.Errorf("invalid Region/validateOverrideInPartition value (%s): %s: %w", attr, fmt.Sprintf("%s.%s", v.packageName, v.functionName), err))
+				} else {
+					d.ValidateRegionOverrideInPartition = validate
+				}
+			}
+
+		case "Tags":
+			d.TransparentTagging = true
+
+			if attr, ok := args.Keyword["identifierAttribute"]; ok {
+				if d.TagsIdentifierAttribute != "" {
+					v.errs = append(v.errs, fmt.Errorf("multiple Tags annotations: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
 				}
 
-				if attr, ok := args.Keyword["identityDuplicateAttributes"]; ok {
-					attrs := strings.Split(attr, ";")
-					d.IdentityDuplicateAttrs = tfslices.ApplyToAll(attrs, func(s string) string {
-						return namesgen.ConstOrQuote(s)
-					})
-				}
+				d.TagsIdentifierAttribute = namesgen.ConstOrQuote(attr)
+			}
 
-			case "ArnFormat":
-				args := common.ParseArgs(m[3])
+			if attr, ok := args.Keyword["resourceType"]; ok {
+				d.TagsResourceType = attr
+			}
 
-				if attr, ok := args.Keyword["global"]; ok {
-					if b, err := strconv.ParseBool(attr); err != nil {
-						v.errs = append(v.errs, fmt.Errorf("invalid global value: %q at %s. Should be boolean value.", attr, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-						continue
-					} else {
-						if b {
-							d.isARNFormatGlobal = arnFormatStateGlobal
-						} else {
-							d.isARNFormatGlobal = arnFormatStateRegional
-						}
-					}
-				}
-
-			case "MutableIdentity":
-				d.MutableIdentity = true
-
-			case "SingletonIdentity":
-				d.SingletonIdentity = true
-				d.WrappedImport = true
-
-				if attr, ok := args.Keyword["identityDuplicateAttributes"]; ok {
-					attrs := strings.Split(attr, ";")
-					d.IdentityDuplicateAttrs = tfslices.ApplyToAll(attrs, func(s string) string {
-						return namesgen.ConstOrQuote(s)
-					})
-				}
-
-			case "NoImport":
-				d.WrappedImport = false
-
-			case "ImportIDHandler":
-				args := common.ParseArgs(m[3])
+		case "WrappedImport":
+			if len(args.Positional) != 1 {
+				v.errs = append(v.errs, fmt.Errorf("WrappedImport missing required parameter: at %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+			} else {
 				attr := args.Positional[0]
-				if typeName, importSpec, err := parseIdentifierSpec(attr); err != nil {
-					v.errs = append(v.errs, fmt.Errorf("%s: %w", attr, fmt.Sprintf("%s.%s", v.packageName, v.functionName), err))
+				if b, err := strconv.ParseBool(attr); err != nil {
+					v.errs = append(v.errs, fmt.Errorf("invalid WrappedImport value: %q at %s. Should be boolean value.", attr, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
 					continue
 				} else {
-					d.ImportIDHandler = typeName
-					if importSpec != nil {
-						d.goImports = append(d.goImports, *importSpec)
-					}
+					d.wrappedImport = common.TriBool(b)
 				}
+			}
 
-				if attr, ok := args.Keyword["setIDAttribute"]; ok {
-					if b, err := strconv.ParseBool(attr); err != nil {
-						v.errs = append(v.errs, fmt.Errorf("invalid global value: %q at %s. Should be boolean value.", attr, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-						continue
+		case "CustomImport":
+			d.CustomImport = true
+
+		case "ArnFormat":
+			if attr, ok := args.Keyword["global"]; ok {
+				if b, err := strconv.ParseBool(attr); err != nil {
+					v.errs = append(v.errs, fmt.Errorf("invalid global value: %q at %s. Should be boolean value.", attr, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+					continue
+				} else {
+					if b {
+						d.isARNFormatGlobal = arnFormatStateGlobal
 					} else {
-						d.SetIDAttribute = b
+						d.isARNFormatGlobal = arnFormatStateRegional
 					}
 				}
+			}
 
-			// TODO: allow underscore?
-			case "V60SDKv2Fix":
-				d.HasV6_0SDKv2Fix = true
+		case "NoImport":
+			d.wrappedImport = common.TriBooleanFalse
 
-			case "IdentityFix":
-				d.HasIdentityFix = true
+		case "IdentityFix":
+			d.HasIdentityFix = true
+
+		// Needed to validate `hasNoPreExistingResource`, `preIdentityVersion`, and `identityVersion`
+		// TODO: These fields should be moved out of `@Testing`
+		case "Testing":
+			if err := tests.ParseTestingAnnotations(args, &d.CommonArgs); err != nil {
+				v.errs = append(v.errs, fmt.Errorf("%s: %w", fmt.Sprintf("%s.%s", v.packageName, v.functionName), err))
+				continue
+			}
+			if attr, ok := args.Keyword["v60NullValuesError"]; ok {
+				if b, err := common.ParseBoolAttr("v60NullValuesError", attr); err != nil {
+					v.errs = append(v.errs, err)
+				} else {
+					d.HasV6_0NullValuesError = b
+					if b {
+						d.PreIdentityVersion = v5_100_0
+					}
+				}
+			}
+			if attr, ok := args.Keyword["v60RefreshError"]; ok {
+				if b, err := common.ParseBoolAttr("v60RefreshError", attr); err != nil {
+					v.errs = append(v.errs, err)
+				} else {
+					d.HasV6_0RefreshError = b
+					if b {
+						d.PreIdentityVersion = v5_100_0
+					}
+				}
+			}
+
+		default:
+			if err := common.ParseResourceIdentity(annotationName, args, d.Implementation, &d.ResourceIdentity, &d.goImports); err != nil {
+				v.errs = append(v.errs, fmt.Errorf("%s.%s: %w", v.packageName, v.functionName, err))
+				continue
 			}
 		}
 	}
 
+	if d.HasResourceIdentity() {
+		if d.wrappedImport == common.TriBooleanUnset {
+			d.wrappedImport = common.TriBooleanTrue
+		}
+		if d.ImportIDHandler != "" {
+			if len(d.IdentityAttributes) < 2 {
+				v.errs = append(v.errs, fmt.Errorf("%s.%s: \"@ImportIDHandler\" should only be specified for Resource Identities with multiple attributes", v.packageName, v.functionName))
+			}
+		}
+		if d.HasV6_0NullValuesError {
+			d.PreIdentityVersion = v5_100_0
+		}
+		if !d.HasNoPreExistingResource && d.PreIdentityVersion == nil {
+			v.errs = append(v.errs, fmt.Errorf("%s.%s: one of \"preIdentityVersion\" or \"hasNoPreExistingResource\" is required", v.packageName, v.functionName))
+		}
+		if d.HasV6_0NullValuesError && d.IdentityVersion != 0 {
+			v.errs = append(v.errs, fmt.Errorf("%s.%s: \"V60SDKv2Fix\" should no longer be specified when a new Resource Identity version is created", v.packageName, v.functionName))
+		}
+	} else {
+		if d.HasNoPreExistingResource {
+			v.errs = append(v.errs, fmt.Errorf("hasNoPreExistingResource specified without Resource Identity: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+		}
+		if d.PreIdentityVersion != nil {
+			v.errs = append(v.errs, fmt.Errorf("preIdentityVersion specified without Resource Identity: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+		}
+		if len(d.IdentityVersions) > 0 {
+			v.errs = append(v.errs, fmt.Errorf("IdentityVersions specified without Resource Identity: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+		}
+	}
+
+	if err := d.Validate(); err != nil {
+		v.errs = append(v.errs, fmt.Errorf("%s.%s: %w", v.packageName, v.functionName, err))
+	}
+
 	// Then build the resource maps, looking for duplicates.
-	for _, line := range funcDecl.Doc.List {
-		line := line.Text
+	for _, annotation := range annotations {
+		d.FactoryName = v.functionName
 
-		if m := annotation.FindStringSubmatch(line); len(m) > 0 {
-			d.FactoryName = v.functionName
+		if attr, ok := annotation.args.Keyword["name"]; ok {
+			d.Name = attr
+		}
 
-			args := common.ParseArgs(m[3])
-
-			if attr, ok := args.Keyword["name"]; ok {
-				d.Name = attr
+		switch annotationName, args := annotation.name, annotation.args; annotationName {
+		case "Action":
+			if len(args.Positional) == 0 {
+				v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
 			}
 
-			switch annotationName := m[1]; annotationName {
-			case "Action":
-				if len(args.Positional) == 0 {
-					v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
+			typeName := args.Positional[0]
 
-				typeName := args.Positional[0]
-
-				if !validTypeName.MatchString(typeName) {
-					v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				if d.Name == "" {
-					v.errs = append(v.errs, fmt.Errorf("no friendly name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				if _, ok := v.actions[typeName]; ok {
-					v.errs = append(v.errs, fmt.Errorf("duplicate Action (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-				} else {
-					v.actions[typeName] = d
-				}
-
-			case "EphemeralResource":
-				if len(args.Positional) == 0 {
-					v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				typeName := args.Positional[0]
-
-				if !validTypeName.MatchString(typeName) {
-					v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				if d.Name == "" {
-					v.errs = append(v.errs, fmt.Errorf("no friendly name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				if _, ok := v.ephemeralResources[typeName]; ok {
-					v.errs = append(v.errs, fmt.Errorf("duplicate Ephemeral Resource (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-				} else {
-					v.ephemeralResources[typeName] = d
-				}
-
-				if d.HasV6_0SDKv2Fix {
-					v.errs = append(v.errs, fmt.Errorf("V60SDKv2Fix not supported for Ephemeral Resources: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-				}
-
-			case "FrameworkDataSource":
-				if len(args.Positional) == 0 {
-					v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				typeName := args.Positional[0]
-
-				if !validTypeName.MatchString(typeName) {
-					v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				if d.Name == "" {
-					v.errs = append(v.errs, fmt.Errorf("no friendly name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				if _, ok := v.frameworkDataSources[typeName]; ok {
-					v.errs = append(v.errs, fmt.Errorf("duplicate Framework Data Source (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-				} else {
-					v.frameworkDataSources[typeName] = d
-				}
-
-				if d.HasV6_0SDKv2Fix {
-					v.errs = append(v.errs, fmt.Errorf("V60SDKv2Fix not supported for Data Sources: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-				}
-
-			case "FrameworkResource":
-				if len(args.Positional) == 0 {
-					v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				typeName := args.Positional[0]
-
-				if !validTypeName.MatchString(typeName) {
-					v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				if d.Name == "" {
-					v.errs = append(v.errs, fmt.Errorf("no friendly name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				if _, ok := v.frameworkResources[typeName]; ok {
-					v.errs = append(v.errs, fmt.Errorf("duplicate Framework Resource (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-				} else {
-					v.frameworkResources[typeName] = d
-				}
-
-				if d.HasV6_0SDKv2Fix {
-					v.errs = append(v.errs, fmt.Errorf("V60SDKv2Fix not supported for Framework Resources: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-				}
-
-			case "SDKDataSource":
-				if len(args.Positional) == 0 {
-					v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				typeName := args.Positional[0]
-
-				if !validTypeName.MatchString(typeName) {
-					v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				if d.Name == "" {
-					v.errs = append(v.errs, fmt.Errorf("no friendly name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				if _, ok := v.sdkDataSources[typeName]; ok {
-					v.errs = append(v.errs, fmt.Errorf("duplicate SDK Data Source (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-				} else {
-					v.sdkDataSources[typeName] = d
-				}
-
-				if d.HasV6_0SDKv2Fix {
-					v.errs = append(v.errs, fmt.Errorf("V60SDKv2Fix not supported for Data Sources: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-				}
-
-			case "SDKResource":
-				if len(args.Positional) == 0 {
-					v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				typeName := args.Positional[0]
-
-				if !validTypeName.MatchString(typeName) {
-					v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				if d.Name == "" {
-					v.errs = append(v.errs, fmt.Errorf("no friendly name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				if _, ok := v.sdkResources[typeName]; ok {
-					v.errs = append(v.errs, fmt.Errorf("duplicate SDK Resource (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-				} else {
-					v.sdkResources[typeName] = d
-				}
-
-			case "FrameworkListResource":
-				if len(args.Positional) == 0 {
-					v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				typeName := args.Positional[0]
-
-				if !validTypeName.MatchString(typeName) {
-					v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				_, fOK := v.frameworkListResources[typeName]
-				_, sdkOK := v.sdkListResources[typeName]
-				if fOK || sdkOK {
-					v.errs = append(v.errs, fmt.Errorf("duplicate List Resource (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-				} else {
-					v.frameworkListResources[typeName] = d
-				}
-
-			case "SDKListResource":
-				if len(args.Positional) == 0 {
-					v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				typeName := args.Positional[0]
-
-				if !validTypeName.MatchString(typeName) {
-					v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-					continue
-				}
-
-				_, fOK := v.frameworkListResources[typeName]
-				_, sdkOK := v.sdkListResources[typeName]
-				if fOK || sdkOK {
-					v.errs = append(v.errs, fmt.Errorf("duplicate List Resource (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
-				} else {
-					v.sdkListResources[typeName] = d
-				}
-
-			case "IdentityAttribute", "ArnIdentity", "ImportIDHandler", "MutableIdentity", "SingletonIdentity", "Region", "Tags", "WrappedImport", "V60SDKv2Fix", "IdentityFix", "CustomImport":
-				// Handled above.
-			case "ArnFormat", "IdAttrFormat", "NoImport", "Testing":
-				// Ignored.
-			default:
-				v.g.Warnf("unknown annotation: %s", annotationName)
+			if !validTypeName.MatchString(typeName) {
+				v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
 			}
+
+			if d.Name == "" {
+				v.errs = append(v.errs, fmt.Errorf("no friendly name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			if _, ok := v.actions[typeName]; ok {
+				v.errs = append(v.errs, fmt.Errorf("duplicate Action (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+			} else {
+				v.actions[typeName] = d
+			}
+
+		case "EphemeralResource":
+			if len(args.Positional) == 0 {
+				v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			typeName := args.Positional[0]
+
+			if !validTypeName.MatchString(typeName) {
+				v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			if d.Name == "" {
+				v.errs = append(v.errs, fmt.Errorf("no friendly name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			if _, ok := v.ephemeralResources[typeName]; ok {
+				v.errs = append(v.errs, fmt.Errorf("duplicate Ephemeral Resource (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+			} else {
+				v.ephemeralResources[typeName] = d
+			}
+
+			if d.HasV6_0NullValuesError {
+				v.errs = append(v.errs, fmt.Errorf("V60SDKv2Fix not supported for Ephemeral Resources: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+			}
+
+		case "FrameworkDataSource":
+			if len(args.Positional) == 0 {
+				v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			typeName := args.Positional[0]
+
+			if !validTypeName.MatchString(typeName) {
+				v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			if d.Name == "" {
+				v.errs = append(v.errs, fmt.Errorf("no friendly name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			if _, ok := v.frameworkDataSources[typeName]; ok {
+				v.errs = append(v.errs, fmt.Errorf("duplicate Framework Data Source (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+			} else {
+				v.frameworkDataSources[typeName] = d
+			}
+
+			if d.HasResourceIdentity() {
+				v.errs = append(v.errs, fmt.Errorf("Resource Identity not supported for Data Sources: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+			}
+
+			if d.HasV6_0NullValuesError {
+				v.errs = append(v.errs, fmt.Errorf("V60SDKv2Fix not supported for Data Sources: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+			}
+
+		case "FrameworkResource":
+			if len(args.Positional) == 0 {
+				v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			typeName := args.Positional[0]
+
+			if !validTypeName.MatchString(typeName) {
+				v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			if d.Name == "" {
+				v.errs = append(v.errs, fmt.Errorf("no friendly name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			if _, ok := v.frameworkResources[typeName]; ok {
+				v.errs = append(v.errs, fmt.Errorf("duplicate Framework Resource (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+			} else {
+				v.frameworkResources[typeName] = d
+			}
+
+			if d.IdentityVersion > 0 {
+				v.errs = append(v.errs, fmt.Errorf("IdentityVersion not currently supported for Framework Resources: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+			}
+
+		case "SDKDataSource":
+			if len(args.Positional) == 0 {
+				v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			typeName := args.Positional[0]
+
+			if !validTypeName.MatchString(typeName) {
+				v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			if d.Name == "" {
+				v.errs = append(v.errs, fmt.Errorf("no friendly name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			if _, ok := v.sdkDataSources[typeName]; ok {
+				v.errs = append(v.errs, fmt.Errorf("duplicate SDK Data Source (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+			} else {
+				v.sdkDataSources[typeName] = d
+			}
+
+			if d.HasResourceIdentity() {
+				v.errs = append(v.errs, fmt.Errorf("Resource Identity not supported for Data Sources: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+			}
+
+			if d.HasV6_0NullValuesError {
+				v.errs = append(v.errs, fmt.Errorf("V60SDKv2Fix not supported for Data Sources: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+			}
+
+		case "SDKResource":
+			if len(args.Positional) == 0 {
+				v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			typeName := args.Positional[0]
+
+			if !validTypeName.MatchString(typeName) {
+				v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			if d.Name == "" {
+				v.errs = append(v.errs, fmt.Errorf("no friendly name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			if _, ok := v.sdkResources[typeName]; ok {
+				v.errs = append(v.errs, fmt.Errorf("duplicate SDK Resource (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+			} else {
+				v.sdkResources[typeName] = d
+			}
+
+		case "FrameworkListResource":
+			if len(args.Positional) == 0 {
+				v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			typeName := args.Positional[0]
+
+			if !validTypeName.MatchString(typeName) {
+				v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			_, fOK := v.frameworkListResources[typeName]
+			_, sdkOK := v.sdkListResources[typeName]
+			if fOK || sdkOK {
+				v.errs = append(v.errs, fmt.Errorf("duplicate List Resource (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+			} else {
+				v.frameworkListResources[typeName] = d
+			}
+
+		case "SDKListResource":
+			if len(args.Positional) == 0 {
+				v.errs = append(v.errs, fmt.Errorf("no type name: %s", fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			typeName := args.Positional[0]
+
+			if !validTypeName.MatchString(typeName) {
+				v.errs = append(v.errs, fmt.Errorf("invalid type name (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+				continue
+			}
+
+			_, fOK := v.frameworkListResources[typeName]
+			_, sdkOK := v.sdkListResources[typeName]
+			if fOK || sdkOK {
+				v.errs = append(v.errs, fmt.Errorf("duplicate List Resource (%s): %s", typeName, fmt.Sprintf("%s.%s", v.packageName, v.functionName)))
+			} else {
+				v.sdkListResources[typeName] = d
+			}
+
+		case "IdentityAttribute", "ArnIdentity", "ImportIDHandler", "MutableIdentity", "SingletonIdentity", "Region", "Tags", "WrappedImport", "V60SDKv2Fix", "IdentityFix", "NoImport", "CustomImport", "IdentityVersion", "CustomInherentRegionIdentity":
+			// Handled above.
+		case "ArnFormat", "IdAttrFormat", "Testing":
+			// Ignored.
+		default:
+			v.g.Warnf("unknown annotation: %s", annotationName)
 		}
 	}
 
 	v.functionName = ""
-}
-
-// Visit is called for each node visited by ast.Walk.
-func (v *visitor) Visit(node ast.Node) ast.Visitor {
-	// Look at functions (not methods) with comments.
-	if funcDecl, ok := node.(*ast.FuncDecl); ok && funcDecl.Recv == nil && funcDecl.Doc != nil {
-		v.processFuncDecl(funcDecl)
-	}
-
-	return v
-}
-
-func parseIdentifierSpec(s string) (string, *goImport, error) {
-	parts := strings.Split(s, ";")
-	switch len(parts) {
-	case 1:
-		return parts[0], nil, nil
-
-	case 2:
-		return parts[1], &goImport{
-			Path: parts[0],
-		}, nil
-
-	case 3:
-		return parts[2], &goImport{
-			Path:  parts[0],
-			Alias: parts[1],
-		}, nil
-
-	default:
-		return "", nil, fmt.Errorf("invalid generator value: %q", s)
-	}
 }

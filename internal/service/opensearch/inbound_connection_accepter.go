@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package opensearch
 
@@ -13,12 +15,12 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/opensearch"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/opensearch/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -39,20 +41,22 @@ func resourceInboundConnectionAccepter() *schema.Resource {
 		},
 
 		Timeouts: &schema.ResourceTimeout{
-			Create: schema.DefaultTimeout(5 * time.Minute),
-			Delete: schema.DefaultTimeout(5 * time.Minute),
+			Create: schema.DefaultTimeout(15 * time.Minute),
+			Delete: schema.DefaultTimeout(15 * time.Minute),
 		},
 
-		Schema: map[string]*schema.Schema{
-			names.AttrConnectionID: {
-				Type:     schema.TypeString,
-				Required: true,
-				ForceNew: true,
-			},
-			"connection_status": {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
+		SchemaFunc: func() map[string]*schema.Schema {
+			return map[string]*schema.Schema{
+				names.AttrConnectionID: {
+					Type:     schema.TypeString,
+					Required: true,
+					ForceNew: true,
+				},
+				"connection_status": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+			}
 		},
 	}
 }
@@ -87,7 +91,7 @@ func resourceInboundConnectionRead(ctx context.Context, d *schema.ResourceData, 
 
 	connection, err := findInboundConnectionByID(ctx, conn, d.Id())
 
-	if !d.IsNewResource() && tfresource.NotFound(err) {
+	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] OpenSearch Inbound Connection (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
@@ -106,7 +110,20 @@ func resourceInboundConnectionDelete(ctx context.Context, d *schema.ResourceData
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).OpenSearchClient(ctx)
 
-	if d.Get("connection_status").(string) == string(awstypes.InboundConnectionStatusCodePendingAcceptance) {
+	// DeleteInboundConnection fails with "UnknownError" while the connection is
+	// still provisioning.
+	connection, err := waitInboundConnectionDeletable(ctx, conn, d.Id(), d.Timeout(schema.TimeoutDelete))
+
+	if retry.NotFound(err) {
+		return diags
+	}
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "waiting for OpenSearch Inbound Connection (%s) to become deletable: %s", d.Id(), err)
+	}
+
+	switch connection.ConnectionStatus.StatusCode {
+	case awstypes.InboundConnectionStatusCodePendingAcceptance:
 		log.Printf("[DEBUG] Rejecting OpenSearch Inbound Connection: %s", d.Id())
 		_, err := conn.RejectInboundConnection(ctx, &opensearch.RejectInboundConnectionInput{
 			ConnectionId: aws.String(d.Id()),
@@ -116,27 +133,31 @@ func resourceInboundConnectionDelete(ctx context.Context, d *schema.ResourceData
 			return sdkdiag.AppendErrorf(diags, "rejecting OpenSearch Inbound Connection (%s): %s", d.Id(), err)
 		}
 
-		if _, err := waitInboundConnectionRejected(ctx, conn, d.Id(), d.Timeout(schema.TimeoutCreate)); err != nil {
+		fallthrough
+	case awstypes.InboundConnectionStatusCodeRejecting:
+		if _, err := waitInboundConnectionRejected(ctx, conn, d.Id(), d.Timeout(schema.TimeoutDelete)); err != nil {
 			return sdkdiag.AppendErrorf(diags, "waiting for OpenSearch Inbound Connection (%s) reject: %s", d.Id(), err)
 		}
 
 		return diags
+	case awstypes.InboundConnectionStatusCodeDeleting:
+		// Already deleting. Wait below.
+	default:
+		log.Printf("[DEBUG] Deleting OpenSearch Inbound Connection: %s", d.Id())
+		_, err := conn.DeleteInboundConnection(ctx, &opensearch.DeleteInboundConnectionInput{
+			ConnectionId: aws.String(d.Id()),
+		})
+
+		if errs.IsA[*awstypes.ResourceNotFoundException](err) {
+			return diags
+		}
+
+		if err != nil {
+			return sdkdiag.AppendErrorf(diags, "deleting OpenSearch Inbound Connection (%s): %s", d.Id(), err)
+		}
 	}
 
-	log.Printf("[DEBUG] Deleting OpenSearch Inbound Connection: %s", d.Id())
-	_, err := conn.DeleteInboundConnection(ctx, &opensearch.DeleteInboundConnectionInput{
-		ConnectionId: aws.String(d.Id()),
-	})
-
-	if errs.IsA[*awstypes.ResourceNotFoundException](err) {
-		return diags
-	}
-
-	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "deleting OpenSearch Inbound Connection (%s): %s", d.Id(), err)
-	}
-
-	if _, err := waitInboundConnectionDeleted(ctx, conn, d.Id(), d.Timeout(schema.TimeoutCreate)); err != nil {
+	if _, err := waitInboundConnectionDeleted(ctx, conn, d.Id(), d.Timeout(schema.TimeoutDelete)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "waiting for OpenSearch Inbound Connection (%s) delete: %s", d.Id(), err)
 	}
 
@@ -160,13 +181,12 @@ func findInboundConnectionByID(ctx context.Context, conn *opensearch.Client, id 
 	}
 
 	if output.ConnectionStatus == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	if status := output.ConnectionStatus.StatusCode; status == awstypes.InboundConnectionStatusCodeDeleted || status == awstypes.InboundConnectionStatusCodeRejected {
 		return nil, &retry.NotFoundError{
-			Message:     string(status),
-			LastRequest: input,
+			Message: string(status),
 		}
 	}
 
@@ -192,8 +212,7 @@ func findInboundConnections(ctx context.Context, conn *opensearch.Client, input 
 
 		if errs.IsA[*awstypes.ResourceNotFoundException](err) {
 			return nil, &retry.NotFoundError{
-				LastError:   err,
-				LastRequest: input,
+				LastError: err,
 			}
 		}
 
@@ -207,11 +226,11 @@ func findInboundConnections(ctx context.Context, conn *opensearch.Client, input 
 	return output, nil
 }
 
-func statusInboundConnection(ctx context.Context, conn *opensearch.Client, id string) retry.StateRefreshFunc {
-	return func() (any, string, error) {
+func statusInboundConnection(conn *opensearch.Client, id string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
 		output, err := findInboundConnectionByID(ctx, conn, id)
 
-		if tfresource.NotFound(err) {
+		if retry.NotFound(err) {
 			return nil, "", nil
 		}
 
@@ -227,14 +246,46 @@ func waitInboundConnectionAccepted(ctx context.Context, conn *opensearch.Client,
 	stateConf := &retry.StateChangeConf{
 		Pending: enum.Slice(awstypes.InboundConnectionStatusCodeProvisioning, awstypes.InboundConnectionStatusCodeApproved),
 		Target:  enum.Slice(awstypes.InboundConnectionStatusCodeActive),
-		Refresh: statusInboundConnection(ctx, conn, id),
+		Refresh: statusInboundConnection(conn, id),
 		Timeout: timeout,
 	}
 
 	outputRaw, err := stateConf.WaitForStateContext(ctx)
 
 	if output, ok := outputRaw.(*awstypes.InboundConnection); ok {
-		tfresource.SetLastError(err, errors.New(aws.ToString(output.ConnectionStatus.Message)))
+		retry.SetLastError(err, errors.New(aws.ToString(output.ConnectionStatus.Message)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitInboundConnectionDeletable(ctx context.Context, conn *opensearch.Client, id string, timeout time.Duration) (*awstypes.InboundConnection, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.InboundConnectionStatusCodeApproved, awstypes.InboundConnectionStatusCodeProvisioning),
+		Target: enum.Slice(
+			awstypes.InboundConnectionStatusCodePendingAcceptance,
+			awstypes.InboundConnectionStatusCodeActive,
+			awstypes.InboundConnectionStatusCodeRejecting,
+			awstypes.InboundConnectionStatusCodeDeleting,
+		),
+		// Return not-found as an error so a missing connection ends the wait at once.
+		Refresh: func(ctx context.Context) (any, string, error) {
+			output, err := findInboundConnectionByID(ctx, conn, id)
+			if err != nil {
+				return nil, "", err
+			}
+
+			return output, string(output.ConnectionStatus.StatusCode), nil
+		},
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.InboundConnection); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.ConnectionStatus.Message)))
 
 		return output, err
 	}
@@ -246,14 +297,14 @@ func waitInboundConnectionRejected(ctx context.Context, conn *opensearch.Client,
 	stateConf := &retry.StateChangeConf{
 		Pending: enum.Slice(awstypes.InboundConnectionStatusCodeRejecting),
 		Target:  []string{},
-		Refresh: statusInboundConnection(ctx, conn, id),
+		Refresh: statusInboundConnection(conn, id),
 		Timeout: timeout,
 	}
 
 	outputRaw, err := stateConf.WaitForStateContext(ctx)
 
 	if output, ok := outputRaw.(*awstypes.InboundConnection); ok {
-		tfresource.SetLastError(err, errors.New(aws.ToString(output.ConnectionStatus.Message)))
+		retry.SetLastError(err, errors.New(aws.ToString(output.ConnectionStatus.Message)))
 
 		return output, err
 	}
@@ -265,14 +316,14 @@ func waitInboundConnectionDeleted(ctx context.Context, conn *opensearch.Client, 
 	stateConf := &retry.StateChangeConf{
 		Pending: enum.Slice(awstypes.InboundConnectionStatusCodeDeleting),
 		Target:  []string{},
-		Refresh: statusInboundConnection(ctx, conn, id),
+		Refresh: statusInboundConnection(conn, id),
 		Timeout: timeout,
 	}
 
 	outputRaw, err := stateConf.WaitForStateContext(ctx)
 
 	if output, ok := outputRaw.(*awstypes.InboundConnection); ok {
-		tfresource.SetLastError(err, errors.New(aws.ToString(output.ConnectionStatus.Message)))
+		retry.SetLastError(err, errors.New(aws.ToString(output.ConnectionStatus.Message)))
 
 		return output, err
 	}

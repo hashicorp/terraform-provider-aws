@@ -1,5 +1,8 @@
+<!-- Copyright IBM Corp. 2014, 2026 -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+
 <!-- markdownlint-configure-file { "code-block-style": false } -->
-# Adding a New Ephemeral Resource
+# Adding a New Ephemeral Resource Type
 
 New ephemeral resources are required when AWS introduces a new service or adds features to an existing service that necessitate a new ephemeral resource. Ephemeral resources produce ephemeral values and are never stored in the state. Any resource that produces a sensitive value can be an ephemeral resource, though some are more useful than others.
 
@@ -70,7 +73,7 @@ You will need at a minimum:
 
 ### Create Documentation for the Ephemeral Resource
 
-Create a file documenting the use of the new ephemeral resource in `website/docs/ephemeral-resources/<service>_<name>.md` including a basic example. You may also want to include additional examples of the resource in use, especially if its usage is complex or depends on resources from another service. This documentation will appear on the [Terraform Registry](https://registry.terraform.io/providers/hashicorp/aws/latest) when the ephemeral resource is included in a provider release. It’s acceptable to link to AWS Documentation where appropriate, particularly for values that are likely to change.
+Create a file documenting the use of the new ephemeral resource in `website/docs/ephemeral-resources/<service>_<name>.html.markdown` including a basic example. You may also want to include additional examples of the resource in use, especially if its usage is complex or depends on resources from another service. This documentation will appear on the [Terraform Registry](https://registry.terraform.io/providers/hashicorp/aws/latest) when the ephemeral resource is included in a provider release. It’s acceptable to link to AWS Documentation where appropriate, particularly for values that are likely to change.
 
 ### Ensure Format and Lint Checks are Passing Locally
 

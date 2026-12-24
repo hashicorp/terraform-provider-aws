@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package types
@@ -21,10 +21,6 @@ const (
 	// Valid time format is "ddd:hh24:mi".
 	validTimeFormat             = "(sun|mon|tue|wed|thu|fri|sat):([0-1][0-9]|2[0-3]):([0-5][0-9])"
 	validTimeFormatConsolidated = "^(" + validTimeFormat + "-" + validTimeFormat + "|)$"
-)
-
-var (
-	validTimeFormatConsolidatedRegex = regexache.MustCompile(validTimeFormatConsolidated)
 )
 
 var (
@@ -132,6 +128,7 @@ func (v OnceAWeekWindow) ValidateAttribute(ctx context.Context, req xattr.Valida
 		return
 	}
 
+	validTimeFormatConsolidatedRegex := regexache.MustCompile(validTimeFormatConsolidated)
 	if vs := strings.ToLower(v.ValueString()); !validTimeFormatConsolidatedRegex.MatchString(vs) {
 		resp.Diagnostics.AddAttributeError(
 			req.Path,

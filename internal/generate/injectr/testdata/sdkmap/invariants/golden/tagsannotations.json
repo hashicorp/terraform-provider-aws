@@ -1,0 +1,113 @@
+{
+  "resources": [
+    {
+      "service": "tagsannotations",
+      "resource_type": "aws_tagsannotations_bare_after",
+      "plugin_type": "SDKv2",
+      "expr": "resourceBareAfter",
+      "location": "internal/service/tagsannotations/tagsannotations.go:78",
+      "read": {
+        "expr": "resourceRead",
+        "location": "internal/service/tagsannotations/tagsannotations.go:82",
+        "sdk_calls": [
+          "invariants.GetResource"
+        ]
+      },
+      "tags": {
+        "list": {
+          "expr": "(*servicePackage).ListTags",
+          "location": "internal/service/tagsannotations/tagsannotations.go:18",
+          "sdk_calls": [
+            "invariants.ListFirstTags",
+            "invariants.ListSecondTags",
+            "invariants.ListTagsForResource"
+          ]
+        },
+        "update": {
+          "expr": "(*servicePackage).UpdateTags",
+          "location": "internal/service/tagsannotations/tagsannotations.go:34",
+          "sdk_calls": [
+            "invariants.TagFirst",
+            "invariants.TagResource",
+            "invariants.TagSecond"
+          ]
+        }
+      }
+    },
+    {
+      "service": "tagsannotations",
+      "resource_type": "aws_tagsannotations_replaced",
+      "plugin_type": "SDKv2",
+      "expr": "resourceReplaced",
+      "location": "internal/service/tagsannotations/tagsannotations.go:69",
+      "read": {
+        "expr": "resourceRead",
+        "location": "internal/service/tagsannotations/tagsannotations.go:82",
+        "sdk_calls": [
+          "invariants.GetResource"
+        ]
+      },
+      "tags": {
+        "list": {
+          "expr": "(*servicePackage).ListTags",
+          "location": "internal/service/tagsannotations/tagsannotations.go:18",
+          "sdk_calls": [
+            "invariants.ListSecondTags"
+          ]
+        },
+        "update": {
+          "expr": "(*servicePackage).UpdateTags",
+          "location": "internal/service/tagsannotations/tagsannotations.go:34",
+          "sdk_calls": [
+            "invariants.TagSecond"
+          ]
+        }
+      }
+    },
+    {
+      "service": "tagsannotations",
+      "resource_type": "aws_tagsannotations_resource_type_only",
+      "plugin_type": "SDKv2",
+      "expr": "resourceResourceTypeOnly",
+      "location": "internal/service/tagsannotations/tagsannotations.go:60",
+      "read": {
+        "expr": "resourceRead",
+        "location": "internal/service/tagsannotations/tagsannotations.go:82",
+        "sdk_calls": [
+          "invariants.GetResource"
+        ]
+      }
+    },
+    {
+      "service": "tagsannotations",
+      "resource_type": "aws_tagsannotations_reversed",
+      "plugin_type": "SDKv2",
+      "expr": "resourceReversed",
+      "location": "internal/service/tagsannotations/tagsannotations.go:52",
+      "read": {
+        "expr": "resourceRead",
+        "location": "internal/service/tagsannotations/tagsannotations.go:82",
+        "sdk_calls": [
+          "invariants.GetResource"
+        ]
+      },
+      "tags": {
+        "list": {
+          "expr": "(*servicePackage).ListTags",
+          "location": "internal/service/tagsannotations/tagsannotations.go:18",
+          "sdk_calls": [
+            "invariants.ListFirstTags"
+          ]
+        },
+        "update": {
+          "expr": "(*servicePackage).UpdateTags",
+          "location": "internal/service/tagsannotations/tagsannotations.go:34",
+          "sdk_calls": [
+            "invariants.TagFirst"
+          ]
+        }
+      }
+    }
+  ],
+  "dataSources": []
+}

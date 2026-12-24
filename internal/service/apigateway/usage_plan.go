@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package apigateway
 
@@ -9,17 +11,16 @@ import (
 	"log"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/apigateway"
 	"github.com/aws/aws-sdk-go-v2/service/apigateway/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -39,107 +40,109 @@ func resourceUsagePlan() *schema.Resource {
 			StateContext: schema.ImportStatePassthroughContext,
 		},
 
-		Schema: map[string]*schema.Schema{
-			"api_stages": {
-				Type:     schema.TypeSet,
-				Optional: true,
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						"api_id": {
-							Type:     schema.TypeString,
-							Required: true,
-						},
-						names.AttrStage: {
-							Type:     schema.TypeString,
-							Required: true,
-						},
-						"throttle": {
-							Type:     schema.TypeSet,
-							Optional: true,
-							Elem: &schema.Resource{
-								Schema: map[string]*schema.Schema{
-									"burst_limit": {
-										Type:     schema.TypeInt,
-										Default:  0,
-										Optional: true,
-									},
-									names.AttrPath: {
-										Type:     schema.TypeString,
-										Required: true,
-									},
-									"rate_limit": {
-										Type:     schema.TypeFloat,
-										Default:  0,
-										Optional: true,
+		SchemaFunc: func() map[string]*schema.Schema {
+			return map[string]*schema.Schema{
+				"api_stages": {
+					Type:     schema.TypeSet,
+					Optional: true,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"api_id": {
+								Type:     schema.TypeString,
+								Required: true,
+							},
+							names.AttrStage: {
+								Type:     schema.TypeString,
+								Required: true,
+							},
+							"throttle": {
+								Type:     schema.TypeSet,
+								Optional: true,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										"burst_limit": {
+											Type:     schema.TypeInt,
+											Default:  0,
+											Optional: true,
+										},
+										names.AttrPath: {
+											Type:     schema.TypeString,
+											Required: true,
+										},
+										"rate_limit": {
+											Type:     schema.TypeFloat,
+											Default:  0,
+											Optional: true,
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
-			names.AttrARN: {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
-			names.AttrDescription: {
-				Type:     schema.TypeString,
-				Optional: true,
-			},
-			names.AttrName: {
-				Type:     schema.TypeString,
-				Required: true, // Required since not addable nor removable afterwards
-			},
-			"product_code": {
-				Type:     schema.TypeString,
-				Optional: true,
-			},
-			"quota_settings": {
-				Type:     schema.TypeList,
-				MaxItems: 1,
-				Optional: true,
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						"limit": {
-							Type:     schema.TypeInt,
-							Required: true, // Required as not removable singularly
-						},
-						"offset": {
-							Type:     schema.TypeInt,
-							Default:  0,
-							Optional: true,
-						},
-						"period": {
-							Type:             schema.TypeString,
-							Required:         true, // Required as not removable
-							ValidateDiagFunc: enum.Validate[types.QuotaPeriodType](),
+				names.AttrARN: {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				names.AttrDescription: {
+					Type:     schema.TypeString,
+					Optional: true,
+				},
+				names.AttrName: {
+					Type:     schema.TypeString,
+					Required: true, // Required since not addable nor removable afterwards
+				},
+				"product_code": {
+					Type:     schema.TypeString,
+					Optional: true,
+				},
+				"quota_settings": {
+					Type:     schema.TypeList,
+					MaxItems: 1,
+					Optional: true,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"limit": {
+								Type:     schema.TypeInt,
+								Required: true, // Required as not removable singularly
+							},
+							"offset": {
+								Type:     schema.TypeInt,
+								Default:  0,
+								Optional: true,
+							},
+							"period": {
+								Type:             schema.TypeString,
+								Required:         true, // Required as not removable
+								ValidateDiagFunc: enum.Validate[types.QuotaPeriodType](),
+							},
 						},
 					},
 				},
-			},
-			names.AttrTags:    tftags.TagsSchema(),
-			names.AttrTagsAll: tftags.TagsSchemaComputed(),
-			"throttle_settings": {
-				Type:     schema.TypeList,
-				MaxItems: 1,
-				Optional: true,
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						"burst_limit": {
-							Type:         schema.TypeInt,
-							Default:      0,
-							Optional:     true,
-							AtLeastOneOf: []string{"throttle_settings.0.burst_limit", "throttle_settings.0.rate_limit"},
-						},
-						"rate_limit": {
-							Type:         schema.TypeFloat,
-							Default:      0,
-							Optional:     true,
-							AtLeastOneOf: []string{"throttle_settings.0.burst_limit", "throttle_settings.0.rate_limit"},
+				names.AttrTags:    tftags.TagsSchema(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
+				"throttle_settings": {
+					Type:     schema.TypeList,
+					MaxItems: 1,
+					Optional: true,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"burst_limit": {
+								Type:         schema.TypeInt,
+								Default:      0,
+								Optional:     true,
+								AtLeastOneOf: []string{"throttle_settings.0.burst_limit", "throttle_settings.0.rate_limit"},
+							},
+							"rate_limit": {
+								Type:         schema.TypeFloat,
+								Default:      0,
+								Optional:     true,
+								AtLeastOneOf: []string{"throttle_settings.0.burst_limit", "throttle_settings.0.rate_limit"},
+							},
 						},
 					},
 				},
-			},
+			}
 		},
 	}
 }
@@ -215,11 +218,12 @@ func resourceUsagePlanCreate(ctx context.Context, d *schema.ResourceData, meta a
 
 func resourceUsagePlanRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-	conn := meta.(*conns.AWSClient).APIGatewayClient(ctx)
+	c := meta.(*conns.AWSClient)
+	conn := c.APIGatewayClient(ctx)
 
 	up, err := findUsagePlanByID(ctx, conn, d.Id())
 
-	if !d.IsNewResource() && tfresource.NotFound(err) {
+	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] API Gateway Usage Plan (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
@@ -234,13 +238,7 @@ func resourceUsagePlanRead(ctx context.Context, d *schema.ResourceData, meta any
 			return sdkdiag.AppendErrorf(diags, "setting api_stages: %s", err)
 		}
 	}
-	arn := arn.ARN{
-		Partition: meta.(*conns.AWSClient).Partition(ctx),
-		Service:   "apigateway",
-		Region:    meta.(*conns.AWSClient).Region(ctx),
-		Resource:  fmt.Sprintf("/usageplans/%s", d.Id()),
-	}.String()
-	d.Set(names.AttrARN, arn)
+	d.Set(names.AttrARN, usagePlanARN(ctx, c, d.Id()))
 	d.Set(names.AttrDescription, up.Description)
 	d.Set(names.AttrName, up.Name)
 	d.Set("product_code", up.ProductCode)
@@ -265,7 +263,7 @@ func resourceUsagePlanUpdate(ctx context.Context, d *schema.ResourceData, meta a
 	conn := meta.(*conns.AWSClient).APIGatewayClient(ctx)
 
 	if d.HasChangesExcept(names.AttrTags, names.AttrTagsAll) {
-		operations := make([]types.PatchOperation, 0)
+		var operations []types.PatchOperation
 
 		if d.HasChange(names.AttrName) {
 			operations = append(operations, types.PatchOperation{
@@ -327,16 +325,18 @@ func resourceUsagePlanUpdate(ctx context.Context, d *schema.ResourceData, meta a
 					if t, ok := m["throttle"].(*schema.Set); ok && t.Len() > 0 {
 						for _, throttle := range t.List() {
 							th := throttle.(map[string]any)
-							operations = append(operations, types.PatchOperation{
-								Op:    types.OpReplace,
-								Path:  aws.String(fmt.Sprintf("/apiStages/%s/throttle/%s/rateLimit", id, th[names.AttrPath].(string))),
-								Value: flex.Float64ValueToString(th["rate_limit"].(float64)),
-							})
-							operations = append(operations, types.PatchOperation{
-								Op:    types.OpReplace,
-								Path:  aws.String(fmt.Sprintf("/apiStages/%s/throttle/%s/burstLimit", id, th[names.AttrPath].(string))),
-								Value: flex.IntValueToString(th["burst_limit"].(int)),
-							})
+							operations = append(operations,
+								types.PatchOperation{
+									Op:    types.OpReplace,
+									Path:  aws.String(fmt.Sprintf("/apiStages/%s/throttle/%s/rateLimit", id, th[names.AttrPath].(string))),
+									Value: flex.Float64ValueToString(th["rate_limit"].(float64)),
+								},
+								types.PatchOperation{
+									Op:    types.OpReplace,
+									Path:  aws.String(fmt.Sprintf("/apiStages/%s/throttle/%s/burstLimit", id, th[names.AttrPath].(string))),
+									Value: flex.IntValueToString(th["burst_limit"].(int)),
+								},
+							)
 						}
 					}
 				}
@@ -360,30 +360,34 @@ func resourceUsagePlanUpdate(ctx context.Context, d *schema.ResourceData, meta a
 
 				// Handle Replaces
 				if o != nil && n != nil {
-					operations = append(operations, types.PatchOperation{
-						Op:    types.OpReplace,
-						Path:  aws.String("/throttle/rateLimit"),
-						Value: flex.Float64ValueToString(d["rate_limit"].(float64)),
-					})
-					operations = append(operations, types.PatchOperation{
-						Op:    types.OpReplace,
-						Path:  aws.String("/throttle/burstLimit"),
-						Value: flex.IntValueToString(d["burst_limit"].(int)),
-					})
+					operations = append(operations,
+						types.PatchOperation{
+							Op:    types.OpReplace,
+							Path:  aws.String("/throttle/rateLimit"),
+							Value: flex.Float64ValueToString(d["rate_limit"].(float64)),
+						},
+						types.PatchOperation{
+							Op:    types.OpReplace,
+							Path:  aws.String("/throttle/burstLimit"),
+							Value: flex.IntValueToString(d["burst_limit"].(int)),
+						},
+					)
 				}
 
 				// Handle Additions
 				if o == nil && n != nil {
-					operations = append(operations, types.PatchOperation{
-						Op:    types.OpAdd,
-						Path:  aws.String("/throttle/rateLimit"),
-						Value: flex.Float64ValueToString(d["rate_limit"].(float64)),
-					})
-					operations = append(operations, types.PatchOperation{
-						Op:    types.OpAdd,
-						Path:  aws.String("/throttle/burstLimit"),
-						Value: flex.IntValueToString(d["burst_limit"].(int)),
-					})
+					operations = append(operations,
+						types.PatchOperation{
+							Op:    types.OpAdd,
+							Path:  aws.String("/throttle/rateLimit"),
+							Value: flex.Float64ValueToString(d["rate_limit"].(float64)),
+						},
+						types.PatchOperation{
+							Op:    types.OpAdd,
+							Path:  aws.String("/throttle/burstLimit"),
+							Value: flex.IntValueToString(d["burst_limit"].(int)),
+						},
+					)
 				}
 			}
 		}
@@ -409,40 +413,44 @@ func resourceUsagePlanUpdate(ctx context.Context, d *schema.ResourceData, meta a
 
 				// Handle Replaces
 				if o != nil && n != nil {
-					operations = append(operations, types.PatchOperation{
-						Op:    types.OpReplace,
-						Path:  aws.String("/quota/limit"),
-						Value: flex.IntValueToString(d["limit"].(int)),
-					})
-					operations = append(operations, types.PatchOperation{
-						Op:    types.OpReplace,
-						Path:  aws.String("/quota/offset"),
-						Value: flex.IntValueToString(d["offset"].(int)),
-					})
-					operations = append(operations, types.PatchOperation{
-						Op:    types.OpReplace,
-						Path:  aws.String("/quota/period"),
-						Value: aws.String(d["period"].(string)),
-					})
+					operations = append(operations,
+						types.PatchOperation{
+							Op:    types.OpReplace,
+							Path:  aws.String("/quota/limit"),
+							Value: flex.IntValueToString(d["limit"].(int)),
+						},
+						types.PatchOperation{
+							Op:    types.OpReplace,
+							Path:  aws.String("/quota/offset"),
+							Value: flex.IntValueToString(d["offset"].(int)),
+						},
+						types.PatchOperation{
+							Op:    types.OpReplace,
+							Path:  aws.String("/quota/period"),
+							Value: aws.String(d["period"].(string)),
+						},
+					)
 				}
 
 				// Handle Additions
 				if o == nil && n != nil {
-					operations = append(operations, types.PatchOperation{
-						Op:    types.OpAdd,
-						Path:  aws.String("/quota/limit"),
-						Value: flex.IntValueToString(d["limit"].(int)),
-					})
-					operations = append(operations, types.PatchOperation{
-						Op:    types.OpAdd,
-						Path:  aws.String("/quota/offset"),
-						Value: flex.IntValueToString(d["offset"].(int)),
-					})
-					operations = append(operations, types.PatchOperation{
-						Op:    types.OpAdd,
-						Path:  aws.String("/quota/period"),
-						Value: aws.String(d["period"].(string)),
-					})
+					operations = append(operations,
+						types.PatchOperation{
+							Op:    types.OpAdd,
+							Path:  aws.String("/quota/limit"),
+							Value: flex.IntValueToString(d["limit"].(int)),
+						},
+						types.PatchOperation{
+							Op:    types.OpAdd,
+							Path:  aws.String("/quota/offset"),
+							Value: flex.IntValueToString(d["offset"].(int)),
+						},
+						types.PatchOperation{
+							Op:    types.OpAdd,
+							Path:  aws.String("/quota/period"),
+							Value: aws.String(d["period"].(string)),
+						},
+					)
 				}
 			}
 		}
@@ -518,8 +526,7 @@ func findUsagePlanByID(ctx context.Context, conn *apigateway.Client, id string) 
 
 	if errs.IsA[*types.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -528,7 +535,7 @@ func findUsagePlanByID(ctx context.Context, conn *apigateway.Client, id string) 
 	}
 
 	if output == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output, nil
@@ -699,4 +706,8 @@ func flattenThrottleSettingsMap(apiObjects map[string]types.ThrottleSettings) []
 	}
 
 	return tfList
+}
+
+func usagePlanARN(ctx context.Context, c *conns.AWSClient, usagePlanID string) string {
+	return c.RegionalARNNoAccount(ctx, "apigateway", fmt.Sprintf("/usageplans/%s", usagePlanID))
 }

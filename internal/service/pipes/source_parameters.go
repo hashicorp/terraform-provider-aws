@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package pipes
@@ -6,19 +6,25 @@ package pipes
 import (
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/pipes/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
+	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/verify"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
+// secretsManagerARNPattern validates Secrets Manager ARNs for Pipes source parameters.
+// Original pattern (before ESC support): ^(^arn:aws([a-z]|\-)*:secretsmanager:([a-z]{2}((-gov)|(-iso(b?)))?-[a-z]+-\d{1,2}):(\d{12}):secret:.+)$
+// Updated to use canonical region pattern to support ESC regions like eusc-de-east-1.
+var secretsManagerARNPattern = `^(^arn:aws([a-z]|\-)*:secretsmanager:(` + inttypes.CanonicalRegionPatternNoAnchors + `):(\d{12}):secret:.+)$`
+
 func sourceParametersSchema() *schema.Schema {
-	verifySecretsManagerARN := validation.StringMatch(regexache.MustCompile(`^(^arn:aws([a-z]|\-)*:secretsmanager:([a-z]{2}((-gov)|(-iso(b?)))?-[a-z]+-\d{1,2}):(\d{12}):secret:.+)$`), "")
+	verifySecretsManagerARN := lazyvalidation.StringMatch(secretsManagerARNPattern, "")
 
 	return &schema.Schema{
 		Type:     schema.TypeList,
@@ -74,7 +80,7 @@ func sourceParametersSchema() *schema.Schema {
 								ForceNew: true,
 								ValidateFunc: validation.All(
 									validation.StringLenBetween(1, 1000),
-									validation.StringMatch(regexache.MustCompile(`^[\s\S]*$`), ""),
+									lazyvalidation.StringMatch(`^[\s\S]*$`, ""),
 								),
 							},
 						},
@@ -286,7 +292,7 @@ func sourceParametersSchema() *schema.Schema {
 								Optional: true,
 								ValidateFunc: validation.All(
 									validation.StringLenBetween(1, 200),
-									validation.StringMatch(regexache.MustCompile(`^[^.]([0-9A-Za-z_.-]+)$`), ""),
+									lazyvalidation.StringMatch(`^[^.]([0-9A-Za-z_.-]+)$`, ""),
 								),
 							},
 							"credentials": {
@@ -326,7 +332,7 @@ func sourceParametersSchema() *schema.Schema {
 								ForceNew: true,
 								ValidateFunc: validation.All(
 									validation.StringLenBetween(1, 249),
-									validation.StringMatch(regexache.MustCompile(`^[^.]([0-9A-Za-z_.-]+)$`), ""),
+									lazyvalidation.StringMatch(`^[^.]([0-9A-Za-z_.-]+)$`, ""),
 								),
 							},
 						},
@@ -379,7 +385,7 @@ func sourceParametersSchema() *schema.Schema {
 								ForceNew: true,
 								ValidateFunc: validation.All(
 									validation.StringLenBetween(1, 1000),
-									validation.StringMatch(regexache.MustCompile(`^[\s\S]*$`), ""),
+									lazyvalidation.StringMatch(`^[\s\S]*$`, ""),
 								),
 							},
 							"virtual_host": {
@@ -388,7 +394,7 @@ func sourceParametersSchema() *schema.Schema {
 								ForceNew: true,
 								ValidateFunc: validation.All(
 									validation.StringLenBetween(1, 200),
-									validation.StringMatch(regexache.MustCompile(`^[0-9A-Za-z_\/*:+=.@-]*$`), ""),
+									lazyvalidation.StringMatch(`^[0-9A-Za-z_\/*:+=.@-]*$`, ""),
 								),
 							},
 						},
@@ -418,7 +424,7 @@ func sourceParametersSchema() *schema.Schema {
 									Type: schema.TypeString,
 									ValidateFunc: validation.All(
 										validation.StringLenBetween(1, 300),
-										validation.StringMatch(regexache.MustCompile(`^(([0-9A-Za-z]|[0-9A-Za-z][0-9A-Za-z-]*[0-9A-Za-z])\.)*([0-9A-Za-z]|[0-9A-Za-z][0-9A-Za-z-]*[0-9A-Za-z]):[0-9]{1,5}$`), ""),
+										lazyvalidation.StringMatch(`^(([0-9A-Za-z]|[0-9A-Za-z][0-9A-Za-z-]*[0-9A-Za-z])\.)*([0-9A-Za-z]|[0-9A-Za-z][0-9A-Za-z-]*[0-9A-Za-z]):[0-9]{1,5}$`, ""),
 									),
 								},
 							},
@@ -434,7 +440,7 @@ func sourceParametersSchema() *schema.Schema {
 								ForceNew: true,
 								ValidateFunc: validation.All(
 									validation.StringLenBetween(1, 200),
-									validation.StringMatch(regexache.MustCompile(`^[0-9A-Za-z_\/*:+=.@-]*$`), ""),
+									lazyvalidation.StringMatch(`^[0-9A-Za-z_\/*:+=.@-]*$`, ""),
 								),
 							},
 							"credentials": {
@@ -489,7 +495,7 @@ func sourceParametersSchema() *schema.Schema {
 								ForceNew: true,
 								ValidateFunc: validation.All(
 									validation.StringLenBetween(1, 249),
-									validation.StringMatch(regexache.MustCompile(`^[^.]([0-9A-Za-z_.-]+)$`), ""),
+									lazyvalidation.StringMatch(`^[^.]([0-9A-Za-z_.-]+)$`, ""),
 								),
 							},
 							"vpc": {
@@ -506,7 +512,7 @@ func sourceParametersSchema() *schema.Schema {
 												Type: schema.TypeString,
 												ValidateFunc: validation.All(
 													validation.StringLenBetween(1, 1024),
-													validation.StringMatch(regexache.MustCompile(`^sg-[0-9A-Za-z]*$`), ""),
+													lazyvalidation.StringMatch(`^sg-[0-9A-Za-z]*$`, ""),
 												),
 											},
 										},
@@ -518,7 +524,7 @@ func sourceParametersSchema() *schema.Schema {
 												Type: schema.TypeString,
 												ValidateFunc: validation.All(
 													validation.StringLenBetween(1, 1024),
-													validation.StringMatch(regexache.MustCompile(`^subnet-[0-9a-z]*$`), ""),
+													lazyvalidation.StringMatch(`^subnet-[0-9a-z]*$`, ""),
 												),
 											},
 										},
@@ -1148,7 +1154,7 @@ func expandUpdatePipeSourceSelfManagedKafkaParameters(tfMap map[string]any) *typ
 		apiObject.MaximumBatchingWindowInSeconds = aws.Int32(int32(v))
 	}
 
-	if v, ok := tfMap["server_root_ca_certificate"].(string); ok {
+	if v, ok := tfMap["server_root_ca_certificate"].(string); ok && v != "" {
 		apiObject.ServerRootCaCertificate = aws.String(v)
 	}
 

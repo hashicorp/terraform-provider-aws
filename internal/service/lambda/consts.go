@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package lambda
@@ -18,8 +18,9 @@ const (
 )
 
 const (
-	iamPropagationTimeout    = 2 * time.Minute
-	lambdaPropagationTimeout = 5 * time.Minute // nosemgrep:ci.lambda-in-const-name, ci.lambda-in-var-name
+	iamPropagationTimeout      = 2 * time.Minute
+	functionPropagationTimeout = 10 * time.Minute
+	eventSourceMappingTimeout  = 10 * time.Minute
 )
 
 type invocationAction string

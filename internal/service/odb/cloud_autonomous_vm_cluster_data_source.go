@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package odb
 
@@ -23,6 +25,7 @@ import (
 // Function annotations are used for datasource registration to the Provider. DO NOT EDIT.
 // @FrameworkDataSource("aws_odb_cloud_autonomous_vm_cluster", name="Cloud Autonomous Vm Cluster")
 // @Tags(identifierAttribute="arn")
+// @Testing(tagsTest=false)
 func newDataSourceCloudAutonomousVmCluster(context.Context) (datasource.DataSourceWithConfigure, error) {
 	return &dataSourceCloudAutonomousVmCluster{}, nil
 }
@@ -50,6 +53,10 @@ func (d *dataSourceCloudAutonomousVmCluster) Schema(ctx context.Context, req dat
 			"cloud_exadata_infrastructure_id": schema.StringAttribute{
 				Computed:    true,
 				Description: "Cloud exadata infrastructure id associated with this cloud autonomous VM cluster.",
+			},
+			"cloud_exadata_infrastructure_arn": schema.StringAttribute{
+				Computed:    true,
+				Description: "Cloud exadata infrastructure arn associated with this cloud autonomous VM cluster.",
 			},
 			"autonomous_data_storage_percentage": schema.Float32Attribute{
 				Computed:    true,
@@ -86,7 +93,7 @@ func (d *dataSourceCloudAutonomousVmCluster) Schema(ctx context.Context, req dat
 			},
 			"cpu_percentage": schema.Float32Attribute{
 				Computed:    true,
-				Description: "he percentage of total CPU cores currently in use in the Autonomous VM cluster.",
+				Description: "The percentage of total CPU cores currently in use in the Autonomous VM cluster.",
 			},
 			names.AttrCreatedAt: schema.StringAttribute{
 				Computed:    true,
@@ -175,6 +182,10 @@ func (d *dataSourceCloudAutonomousVmCluster) Schema(ctx context.Context, req dat
 			"odb_network_id": schema.StringAttribute{
 				Computed:    true,
 				Description: "The unique identifier of the ODB network associated with this Autonomous VM cluster.",
+			},
+			"odb_network_arn": schema.StringAttribute{
+				Computed:    true,
+				Description: "The arn of the ODB network associated with this Autonomous VM cluster.",
 			},
 			"percent_progress": schema.Float32Attribute{
 				Computed:    true,
@@ -281,6 +292,7 @@ type cloudAutonomousVmClusterDataSourceModel struct {
 	CloudAutonomousVmClusterArn                  types.String                                                                              `tfsdk:"arn"`
 	CloudAutonomousVmClusterId                   types.String                                                                              `tfsdk:"id"`
 	CloudExadataInfrastructureId                 types.String                                                                              `tfsdk:"cloud_exadata_infrastructure_id"`
+	CloudExadataInfrastructureArn                types.String                                                                              `tfsdk:"cloud_exadata_infrastructure_arn" autoflex:"-"`
 	AutonomousDataStoragePercentage              types.Float32                                                                             `tfsdk:"autonomous_data_storage_percentage"`
 	AutonomousDataStorageSizeInTBs               types.Float64                                                                             `tfsdk:"autonomous_data_storage_size_in_tbs"`
 	AvailableAutonomousDataStorageSizeInTBs      types.Float64                                                                             `tfsdk:"available_autonomous_data_storage_size_in_tbs"`
@@ -311,6 +323,7 @@ type cloudAutonomousVmClusterDataSourceModel struct {
 	OciUrl                                       types.String                                                                              `tfsdk:"oci_url"`
 	Ocid                                         types.String                                                                              `tfsdk:"ocid"`
 	OdbNetworkId                                 types.String                                                                              `tfsdk:"odb_network_id"`
+	OdbNetworkArn                                types.String                                                                              `tfsdk:"odb_network_arn" autoflex:"-"`
 	PercentProgress                              types.Float32                                                                             `tfsdk:"percent_progress"`
 	ProvisionableAutonomousContainerDatabases    types.Int32                                                                               `tfsdk:"provisionable_autonomous_container_databases"`
 	ProvisionedAutonomousContainerDatabases      types.Int32                                                                               `tfsdk:"provisioned_autonomous_container_databases"`

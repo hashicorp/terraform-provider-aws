@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package pinpointsmsvoicev2
 
@@ -7,24 +9,23 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2/types"
-	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	sdkid "github.com/hashicorp/terraform-plugin-sdk/v2/helper/id"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
+	"github.com/hashicorp/terraform-provider-aws/internal/create"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	lazystringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator/lazy"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -32,6 +33,7 @@ import (
 
 // @FrameworkResource("aws_pinpointsmsvoicev2_configuration_set", name="Configuration Set")
 // @Tags(identifierAttribute="arn")
+// @Testing(tagsTest=false)
 func newConfigurationSetResource(context.Context) (resource.ResourceWithConfigure, error) {
 	r := &configurationSetResource{}
 
@@ -51,20 +53,20 @@ func (r *configurationSetResource) Schema(ctx context.Context, request resource.
 				Optional:   true,
 				CustomType: fwtypes.StringEnumType[awstypes.MessageType](),
 				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexache.MustCompile(`^(TRANSACTIONAL|PROMOTIONAL)$`), "must be either TRANSACTIONAL or PROMOTIONAL"),
+					lazystringvalidator.RegexMatches(`^(TRANSACTIONAL|PROMOTIONAL)$`, "must be either TRANSACTIONAL or PROMOTIONAL"),
 				},
 			},
 			"default_sender_id": schema.StringAttribute{
 				Optional: true,
 				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexache.MustCompile(`^[A-Za-z0-9_-]{1,11}$`), "must be between 1 and 11 characters long and contain only letters, numbers, underscores, and dashes"),
+					lazystringvalidator.RegexMatches(`^[A-Za-z0-9_-]{1,11}$`, "must be between 1 and 11 characters long and contain only letters, numbers, underscores, and dashes"),
 				},
 			},
 			names.AttrID: framework.IDAttribute(),
 			names.AttrName: schema.StringAttribute{
 				Required: true,
 				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexache.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_\-]{0,63}$`), ""),
+					lazystringvalidator.RegexMatches(`^[A-Za-z0-9][A-Za-z0-9_\-]{0,63}$`, ""),
 				},
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
@@ -87,7 +89,7 @@ func (r *configurationSetResource) Create(ctx context.Context, request resource.
 
 	name := data.ConfigurationSetName.ValueString()
 	input := &pinpointsmsvoicev2.CreateConfigurationSetInput{
-		ClientToken:          aws.String(sdkid.UniqueId()),
+		ClientToken:          aws.String(create.UniqueId(ctx)),
 		ConfigurationSetName: aws.String(name),
 		Tags:                 getTagsIn(ctx),
 	}
@@ -124,7 +126,7 @@ func (r *configurationSetResource) Read(ctx context.Context, request resource.Re
 
 	out, err := findConfigurationSetByID(ctx, conn, data.ID.ValueString())
 
-	if tfresource.NotFound(err) {
+	if retry.NotFound(err) {
 		response.Diagnostics.Append(fwdiag.NewResourceNotFoundWarningDiagnostic(err))
 		response.State.RemoveResource(ctx)
 
@@ -274,8 +276,7 @@ func findConfigurationSets(ctx context.Context, conn *pinpointsmsvoicev2.Client,
 
 		if errs.IsA[*awstypes.ResourceNotFoundException](err) {
 			return nil, &retry.NotFoundError{
-				LastError:   err,
-				LastRequest: input,
+				LastError: err,
 			}
 		}
 

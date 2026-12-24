@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 // Package names provides constants for AWS service names that are used as keys
@@ -75,6 +75,7 @@ const (
 	DevOpsGuruEndpointID                   = "devops-guru"
 	DirectConnectEndpointID                = "directconnect"
 	DLMEndpointID                          = "dlm"
+	DSEndpointID                           = "ds"
 	DSQLEndpointID                         = "dsql"
 	ECREndpointID                          = "api.ecr"
 	ECSEndpointID                          = "ecs"
@@ -102,6 +103,7 @@ const (
 	KafkaConnectEndpointID                 = "kafkaconnect"
 	KendraEndpointID                       = "kendra"
 	KinesisVideoEndpointID                 = "kinesisvideo"
+	LakeFormationEndpointID                = "lakeformation"
 	LambdaEndpointID                       = "lambda"
 	LexModelBuildingServiceEndpointID      = "models.lex"
 	LexV2ModelsEndpointID                  = "models-v2-lex"
@@ -126,6 +128,7 @@ const (
 	RedshiftServerlessEndpointID           = "redshift-serverless"
 	RekognitionEndpointID                  = "rekognition"
 	ResourceExplorer2EndpointID            = "resource-explorer-2"
+	ResourceGroupsTaggingAPIEndpointID     = "tagging"
 	RolesAnywhereEndpointID                = "rolesanywhere"
 	Route53DomainsEndpointID               = "route53domains"
 	Route53RecoveryControlConfigEndpointID = "route53-recovery-control-config"

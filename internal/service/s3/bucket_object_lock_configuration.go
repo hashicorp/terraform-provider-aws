@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package s3
 
@@ -13,12 +15,12 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/internal/verify"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -36,64 +38,88 @@ func resourceBucketObjectLockConfiguration() *schema.Resource {
 			StateContext: schema.ImportStatePassthroughContext,
 		},
 
-		Schema: map[string]*schema.Schema{
-			names.AttrBucket: {
-				Type:         schema.TypeString,
-				Required:     true,
-				ForceNew:     true,
-				ValidateFunc: validation.StringLenBetween(1, 63),
-			},
-			names.AttrExpectedBucketOwner: {
-				Type:         schema.TypeString,
-				Optional:     true,
-				ForceNew:     true,
-				ValidateFunc: verify.ValidAccountID,
-			},
-			"object_lock_enabled": {
-				Type:             schema.TypeString,
-				Optional:         true,
-				ForceNew:         true,
-				Default:          types.ObjectLockEnabledEnabled,
-				ValidateDiagFunc: enum.Validate[types.ObjectLockEnabled](),
-			},
-			names.AttrRule: {
-				Type:     schema.TypeList,
-				Optional: true,
-				MaxItems: 1,
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						"default_retention": {
-							Type:     schema.TypeList,
-							Required: true,
-							MaxItems: 1,
-							Elem: &schema.Resource{
-								Schema: map[string]*schema.Schema{
-									"days": {
-										Type:          schema.TypeInt,
-										Optional:      true,
-										ConflictsWith: []string{"rule.0.default_retention.0.years"},
-									},
-									names.AttrMode: {
-										Type:             schema.TypeString,
-										Optional:         true,
-										ValidateDiagFunc: enum.Validate[types.ObjectLockRetentionMode](),
-									},
-									"years": {
-										Type:          schema.TypeInt,
-										Optional:      true,
-										ConflictsWith: []string{"rule.0.default_retention.0.days"},
+		SchemaFunc: func() map[string]*schema.Schema {
+			return map[string]*schema.Schema{
+				names.AttrBucket: {
+					Type:         schema.TypeString,
+					Required:     true,
+					ForceNew:     true,
+					ValidateFunc: validation.StringLenBetween(1, 63),
+				},
+				names.AttrExpectedBucketOwner: {
+					Type:         schema.TypeString,
+					Optional:     true,
+					ForceNew:     true,
+					ValidateFunc: verify.ValidAccountID,
+					Deprecated:   "expected_bucket_owner is deprecated. It will be removed in a future verion of the provider.",
+				},
+				"object_lock_enabled": {
+					Type:             schema.TypeString,
+					Optional:         true,
+					ForceNew:         true,
+					Default:          types.ObjectLockEnabledEnabled,
+					ValidateDiagFunc: enum.Validate[types.ObjectLockEnabled](),
+				},
+				names.AttrRule: {
+					Type:     schema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"default_retention": {
+								Type:     schema.TypeList,
+								Required: true,
+								MaxItems: 1,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										"days": {
+											Type:          schema.TypeInt,
+											Optional:      true,
+											ConflictsWith: []string{"rule.0.default_retention.0.years"},
+										},
+										"default_event_hold": {
+											Type:     schema.TypeList,
+											Optional: true,
+											MaxItems: 1,
+											Elem: &schema.Resource{
+												Schema: map[string]*schema.Schema{
+													"days": {
+														Type:          schema.TypeInt,
+														Optional:      true,
+														ValidateFunc:  validation.IntBetween(1, 36500),
+														ConflictsWith: []string{"rule.0.default_retention.0.default_event_hold.0.years"},
+													},
+													"years": {
+														Type:          schema.TypeInt,
+														Optional:      true,
+														ValidateFunc:  validation.IntBetween(1, 100),
+														ConflictsWith: []string{"rule.0.default_retention.0.default_event_hold.0.days"},
+													},
+												},
+											},
+										},
+										names.AttrMode: {
+											Type:             schema.TypeString,
+											Optional:         true,
+											ValidateDiagFunc: enum.Validate[types.ObjectLockRetentionMode](),
+										},
+										"years": {
+											Type:          schema.TypeInt,
+											Optional:      true,
+											ConflictsWith: []string{"rule.0.default_retention.0.days"},
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
-			"token": {
-				Type:      schema.TypeString,
-				Optional:  true,
-				Sensitive: true,
-			},
+				"token": {
+					Type:      schema.TypeString,
+					Optional:  true,
+					Sensitive: true,
+				},
+			}
 		},
 	}
 }
@@ -107,7 +133,7 @@ func resourceBucketObjectLockConfigurationCreate(ctx context.Context, d *schema.
 		conn = meta.(*conns.AWSClient).S3ExpressClient(ctx)
 	}
 	expectedBucketOwner := d.Get(names.AttrExpectedBucketOwner).(string)
-	input := &s3.PutObjectLockConfigurationInput{
+	input := s3.PutObjectLockConfigurationInput{
 		Bucket: aws.String(bucket),
 		ObjectLockConfiguration: &types.ObjectLockConfiguration{
 			// ObjectLockEnabled is required by the API, even if configured directly on the S3 bucket
@@ -129,7 +155,7 @@ func resourceBucketObjectLockConfigurationCreate(ctx context.Context, d *schema.
 	}
 
 	_, err := tfresource.RetryWhenAWSErrCodeEquals(ctx, bucketPropagationTimeout, func(ctx context.Context) (any, error) {
-		return conn.PutObjectLockConfiguration(ctx, input)
+		return conn.PutObjectLockConfiguration(ctx, &input)
 	}, errCodeNoSuchBucket)
 
 	if tfawserr.ErrHTTPStatusCodeEquals(err, http.StatusNotImplemented) {
@@ -168,7 +194,7 @@ func resourceBucketObjectLockConfigurationRead(ctx context.Context, d *schema.Re
 
 	objLockConfig, err := findObjectLockConfiguration(ctx, conn, bucket, expectedBucketOwner)
 
-	if !d.IsNewResource() && tfresource.NotFound(err) {
+	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] S3 Bucket Object Lock Configuration (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
@@ -201,7 +227,7 @@ func resourceBucketObjectLockConfigurationUpdate(ctx context.Context, d *schema.
 		conn = meta.(*conns.AWSClient).S3ExpressClient(ctx)
 	}
 
-	input := &s3.PutObjectLockConfigurationInput{
+	input := s3.PutObjectLockConfigurationInput{
 		Bucket: aws.String(bucket),
 		ObjectLockConfiguration: &types.ObjectLockConfiguration{
 			// ObjectLockEnabled is required by the API, even if configured directly on the S3 bucket
@@ -222,7 +248,7 @@ func resourceBucketObjectLockConfigurationUpdate(ctx context.Context, d *schema.
 		input.Token = aws.String(v.(string))
 	}
 
-	_, err = conn.PutObjectLockConfiguration(ctx, input)
+	_, err = conn.PutObjectLockConfiguration(ctx, &input)
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "updating S3 Bucket Object Lock Configuration (%s): %s", d.Id(), err)
@@ -244,7 +270,7 @@ func resourceBucketObjectLockConfigurationDelete(ctx context.Context, d *schema.
 		conn = meta.(*conns.AWSClient).S3ExpressClient(ctx)
 	}
 
-	input := &s3.PutObjectLockConfigurationInput{
+	input := s3.PutObjectLockConfigurationInput{
 		Bucket: aws.String(bucket),
 		ObjectLockConfiguration: &types.ObjectLockConfiguration{
 			// ObjectLockEnabled is required by the API, even if configured directly on the S3 bucket
@@ -260,7 +286,7 @@ func resourceBucketObjectLockConfigurationDelete(ctx context.Context, d *schema.
 		input.RequestPayer = types.RequestPayer(v.(string))
 	}
 
-	_, err = conn.PutObjectLockConfiguration(ctx, input)
+	_, err = conn.PutObjectLockConfiguration(ctx, &input)
 
 	if tfawserr.ErrCodeEquals(err, errCodeNoSuchBucket, errCodeObjectLockConfigurationNotFoundError) {
 		return diags
@@ -276,19 +302,18 @@ func resourceBucketObjectLockConfigurationDelete(ctx context.Context, d *schema.
 }
 
 func findObjectLockConfiguration(ctx context.Context, conn *s3.Client, bucket, expectedBucketOwner string) (*types.ObjectLockConfiguration, error) {
-	input := &s3.GetObjectLockConfigurationInput{
+	input := s3.GetObjectLockConfigurationInput{
 		Bucket: aws.String(bucket),
 	}
 	if expectedBucketOwner != "" {
 		input.ExpectedBucketOwner = aws.String(expectedBucketOwner)
 	}
 
-	output, err := conn.GetObjectLockConfiguration(ctx, input)
+	output, err := conn.GetObjectLockConfiguration(ctx, &input)
 
 	if tfawserr.ErrCodeEquals(err, errCodeNoSuchBucket, errCodeObjectLockConfigurationNotFoundError) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -297,82 +322,123 @@ func findObjectLockConfiguration(ctx context.Context, conn *s3.Client, bucket, e
 	}
 
 	if output == nil || output.ObjectLockConfiguration == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output.ObjectLockConfiguration, nil
 }
 
-func expandObjectLockRule(l []any) *types.ObjectLockRule {
-	if len(l) == 0 || l[0] == nil {
+func expandObjectLockRule(tfList []any) *types.ObjectLockRule {
+	if len(tfList) == 0 || tfList[0] == nil {
 		return nil
 	}
 
-	tfMap, ok := l[0].(map[string]any)
+	tfMap, ok := tfList[0].(map[string]any)
 	if !ok {
 		return nil
 	}
 
-	rule := &types.ObjectLockRule{}
+	apiObject := &types.ObjectLockRule{}
 
 	if v, ok := tfMap["default_retention"].([]any); ok && len(v) > 0 && v[0] != nil {
-		rule.DefaultRetention = expandDefaultRetention(v)
+		apiObject.DefaultRetention = expandDefaultRetention(v)
 	}
 
-	return rule
+	return apiObject
 }
 
-func expandDefaultRetention(l []any) *types.DefaultRetention {
-	if len(l) == 0 || l[0] == nil {
+func expandDefaultRetention(tfList []any) *types.DefaultRetention {
+	if len(tfList) == 0 || tfList[0] == nil {
 		return nil
 	}
 
-	tfMap, ok := l[0].(map[string]any)
+	tfMap, ok := tfList[0].(map[string]any)
 	if !ok {
 		return nil
 	}
 
-	dr := &types.DefaultRetention{}
+	apiObject := &types.DefaultRetention{}
 
 	if v, ok := tfMap["days"].(int); ok && v > 0 {
-		dr.Days = aws.Int32(int32(v))
+		apiObject.Days = aws.Int32(int32(v))
+	}
+
+	if v, ok := tfMap["default_event_hold"].([]any); ok && len(v) > 0 && v[0] != nil {
+		apiObject.DefaultEventHold = expandEventHoldDuration(v)
 	}
 
 	if v, ok := tfMap[names.AttrMode].(string); ok && v != "" {
-		dr.Mode = types.ObjectLockRetentionMode(v)
+		apiObject.Mode = types.ObjectLockRetentionMode(v)
 	}
 
 	if v, ok := tfMap["years"].(int); ok && v > 0 {
-		dr.Years = aws.Int32(int32(v))
+		apiObject.Years = aws.Int32(int32(v))
 	}
 
-	return dr
+	return apiObject
 }
 
-func flattenObjectLockRule(rule *types.ObjectLockRule) []any {
-	if rule == nil {
+func expandEventHoldDuration(tfList []any) *types.EventHoldDuration {
+	if len(tfList) == 0 || tfList[0] == nil {
+		return nil
+	}
+
+	tfMap, ok := tfList[0].(map[string]any)
+	if !ok {
+		return nil
+	}
+
+	apiObject := &types.EventHoldDuration{}
+
+	if v, ok := tfMap["days"].(int); ok && v > 0 {
+		apiObject.Days = aws.Int32(int32(v))
+	}
+
+	if v, ok := tfMap["years"].(int); ok && v > 0 {
+		apiObject.Years = aws.Int32(int32(v))
+	}
+
+	return apiObject
+}
+
+func flattenEventHoldDuration(apiObject *types.EventHoldDuration) []any {
+	if apiObject == nil {
 		return []any{}
 	}
 
-	m := make(map[string]any)
-
-	if rule.DefaultRetention != nil {
-		m["default_retention"] = flattenDefaultRetention(rule.DefaultRetention)
+	tfMap := map[string]any{
+		"days":  aws.ToInt32(apiObject.Days),
+		"years": aws.ToInt32(apiObject.Years),
 	}
 
-	return []any{m}
+	return []any{tfMap}
 }
 
-func flattenDefaultRetention(dr *types.DefaultRetention) []any {
-	if dr == nil {
+func flattenObjectLockRule(apiObject *types.ObjectLockRule) []any {
+	if apiObject == nil {
 		return []any{}
 	}
 
-	m := map[string]any{
-		"days":         dr.Days,
-		names.AttrMode: dr.Mode,
-		"years":        dr.Years,
+	tfMap := make(map[string]any)
+
+	if apiObject.DefaultRetention != nil {
+		tfMap["default_retention"] = flattenDefaultRetention(apiObject.DefaultRetention)
 	}
 
-	return []any{m}
+	return []any{tfMap}
+}
+
+func flattenDefaultRetention(apiObject *types.DefaultRetention) []any {
+	if apiObject == nil {
+		return []any{}
+	}
+
+	tfMap := map[string]any{
+		"days":               aws.ToInt32(apiObject.Days),
+		"default_event_hold": flattenEventHoldDuration(apiObject.DefaultEventHold),
+		names.AttrMode:       apiObject.Mode,
+		"years":              aws.ToInt32(apiObject.Years),
+	}
+
+	return []any{tfMap}
 }

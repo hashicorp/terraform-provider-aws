@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package sagemaker
@@ -11,9 +11,14 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/sagemaker"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/sagemaker/types"
+	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
+	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
+	"github.com/hashicorp/terraform-provider-aws/internal/sweep/framework"
+	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 func RegisterSweepers() {
@@ -30,11 +35,14 @@ func RegisterSweepers() {
 	awsv2.Register("aws_sagemaker_endpoint", sweepEndpoints,
 		"aws_sagemaker_model",
 		"aws_sagemaker_endpoint_configuration",
+		"aws_sagemaker_inference_component",
 	)
+	awsv2.Register("aws_sagemaker_inference_component", sweepInferenceComponents)
 	awsv2.Register("aws_sagemaker_feature_group", sweepFeatureGroups)
 	awsv2.Register("aws_sagemaker_flow_definition", sweepFlowDefinitions)
 	awsv2.Register("aws_sagemaker_human_task_ui", sweepHumanTaskUIs)
 	awsv2.Register("aws_sagemaker_image", sweepImages)
+	awsv2.Register("aws_sagemaker_mlflow_app", sweepMlflowApps)
 	awsv2.Register("aws_sagemaker_mlflow_tracking_server", sweepMlflowTrackingServers)
 	awsv2.Register("aws_sagemaker_model_package_group", sweepModelPackageGroups)
 	awsv2.Register("aws_sagemaker_model", sweepModels)
@@ -48,6 +56,10 @@ func RegisterSweepers() {
 	awsv2.Register("aws_sagemaker_workteam", sweepWorkteams)
 	awsv2.Register("aws_sagemaker_pipeline", sweepPipelines)
 	awsv2.Register("aws_sagemaker_hub", sweepHubs)
+	awsv2.Register("aws_sagemaker_model_card", sweepModelCards)
+	awsv2.Register("aws_sagemaker_algorithm", sweepAlgorithms)
+	awsv2.Register("aws_sagemaker_training_job", sweepTrainingJobs)
+	awsv2.Register("aws_sagemaker_hyper_parameter_tuning_job", sweepHyperParameterTuningJobs)
 }
 
 func sweepAppImagesConfig(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
@@ -275,6 +287,14 @@ func sweepFlowDefinitions(ctx context.Context, client *conns.AWSClient) ([]sweep
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 
+		// The SageMaker API returns a ThrottlingException in unsupported regions
+		if tfawserr.ErrCodeEquals(err, "ThrottlingException") {
+			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+				"skip_reason": "Unsupported region",
+				"error":       err.Error(),
+			})
+			return sweepResources, nil
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -300,6 +320,14 @@ func sweepHumanTaskUIs(ctx context.Context, client *conns.AWSClient) ([]sweep.Sw
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 
+		// The SageMaker API returns a ThrottlingException in unsupported regions
+		if tfawserr.ErrCodeEquals(err, "ThrottlingException") {
+			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+				"skip_reason": "Unsupported region",
+				"error":       err.Error(),
+			})
+			return sweepResources, nil
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -335,6 +363,33 @@ func sweepImages(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepabl
 			d.SetId(aws.ToString(v.ImageName))
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
+		}
+	}
+
+	return sweepResources, nil
+}
+
+func sweepInferenceComponents(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.SageMakerClient(ctx)
+	input := sagemaker.ListInferenceComponentsInput{
+		NameContains: aws.String(sweep.ResourcePrefix),
+	}
+	var sweepResources []sweep.Sweepable
+
+	pages := sagemaker.NewListInferenceComponentsPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		// An adapter component must be deleted before the base component it attaches to.
+		// No ordering is imposed here: deleting a base component while an adapter still
+		// references it fails with a retryable error that the resource's Delete retries.
+		for _, v := range page.InferenceComponents {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newInferenceComponentResource, client,
+				framework.NewAttribute(names.AttrName, aws.ToString(v.InferenceComponentName))),
+			)
 		}
 	}
 
@@ -624,6 +679,28 @@ func sweepPipelines(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweep
 	return sweepResources, nil
 }
 
+func sweepMlflowApps(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.SageMakerClient(ctx)
+	var input sagemaker.ListMlflowAppsInput
+	sweepResources := make([]sweep.Sweepable, 0)
+
+	pages := sagemaker.NewListMlflowAppsPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+
+		if err != nil {
+			return nil, err
+		}
+
+		for _, v := range page.Summaries {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newMlflowAppResource, client,
+				framework.NewAttribute(names.AttrARN, aws.ToString(v.Arn))))
+		}
+	}
+
+	return sweepResources, nil
+}
+
 func sweepMlflowTrackingServers(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.SageMakerClient(ctx)
 	var input sagemaker.ListMlflowTrackingServersInput
@@ -679,6 +756,98 @@ func sweepHubs(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable,
 
 	if err != nil {
 		return nil, err
+	}
+
+	return sweepResources, nil
+}
+
+func sweepModelCards(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.SageMakerClient(ctx)
+	var input sagemaker.ListModelCardsInput
+	sweepResources := make([]sweep.Sweepable, 0)
+
+	pages := sagemaker.NewListModelCardsPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+
+		if err != nil {
+			return nil, err
+		}
+
+		for _, v := range page.ModelCardSummaries {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newModelCardResource, client,
+				framework.NewAttribute("model_card_name", aws.ToString(v.ModelCardName))))
+		}
+	}
+
+	return sweepResources, nil
+}
+
+func sweepAlgorithms(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	input := sagemaker.ListAlgorithmsInput{}
+	conn := client.SageMakerClient(ctx)
+	var sweepResources []sweep.Sweepable
+
+	pages := sagemaker.NewListAlgorithmsPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		for _, v := range page.AlgorithmSummaryList {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newAlgorithmResource, client,
+				framework.NewAttribute("algorithm_name", aws.ToString(v.AlgorithmName))),
+			)
+		}
+	}
+
+	return sweepResources, nil
+}
+
+func sweepTrainingJobs(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	input := sagemaker.ListTrainingJobsInput{}
+	conn := client.SageMakerClient(ctx)
+	var sweepResources []sweep.Sweepable
+
+	pages := sagemaker.NewListTrainingJobsPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		for _, v := range page.TrainingJobSummaries {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newResourceTrainingJob, client,
+				framework.NewAttribute("training_job_name", aws.ToString(v.TrainingJobName))),
+			)
+		}
+	}
+
+	return sweepResources, nil
+}
+
+func sweepHyperParameterTuningJobs(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	if region := client.Region(ctx); region == endpoints.UsGovEast1RegionID || region == endpoints.UsGovWest1RegionID {
+		log.Printf("[WARN] Skipping SageMaker AI Hyper Parameter Tuning Job sweep for region: %s", region)
+		return nil, nil
+	}
+	conn := client.SageMakerClient(ctx)
+	var input sagemaker.ListHyperParameterTuningJobsInput
+	sweepResources := make([]sweep.Sweepable, 0)
+
+	pages := sagemaker.NewListHyperParameterTuningJobsPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+
+		if err != nil {
+			return nil, err
+		}
+
+		for _, v := range page.HyperParameterTuningJobSummaries {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newHyperParameterTuningJobResource, client,
+				framework.NewAttribute(names.AttrName, aws.ToString(v.HyperParameterTuningJobName))))
+		}
 	}
 
 	return sweepResources, nil

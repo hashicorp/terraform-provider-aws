@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package s3
@@ -44,7 +44,7 @@ func bucketNameTypeFor(bucket string) bucketNameType {
 				return bucketNameTypeS3OnOutpostsAccessPointARN
 			}
 		}
-	case directoryBucketNameRegex.MatchString(bucket):
+	case directoryBucketNameRegex().MatchString(bucket):
 		return bucketNameTypeDirectoryBucket
 	case strings.HasSuffix(bucket, "-s3alias"):
 		return bucketNameTypeAccessPointAlias

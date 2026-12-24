@@ -1,16 +1,20 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package s3control
 
 import (
+	"context"
 	"fmt"
 	"log"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/s3control"
 	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
+	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
@@ -58,10 +62,7 @@ func RegisterSweepers() {
 		F:    sweepObjectLambdaAccessPoints,
 	})
 
-	resource.AddTestSweepers("aws_s3control_storage_lens_configuration", &resource.Sweeper{
-		Name: "aws_s3control_storage_lens_configuration",
-		F:    sweepStorageLensConfigurations,
-	})
+	awsv2.Register("aws_s3control_storage_lens_configuration", sweepStorageLensConfigurations)
 }
 
 func sweepAccessGrants(region string) error {
@@ -274,7 +275,7 @@ func sweepMultiRegionAccessPoints(region string) error {
 		for _, v := range page.AccessPoints {
 			r := resourceMultiRegionAccessPoint()
 			d := r.Data(nil)
-			d.SetId(MultiRegionAccessPointCreateResourceID(accountID, aws.ToString(v.Name)))
+			d.SetId(multiRegionAccessPointCreateResourceID(accountID, aws.ToString(v.Name)))
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
@@ -333,34 +334,35 @@ func sweepObjectLambdaAccessPoints(region string) error {
 	return nil
 }
 
-func sweepStorageLensConfigurations(region string) error {
-	ctx := sweep.Context(region)
-	if region == endpoints.UsGovEast1RegionID || region == endpoints.UsGovWest1RegionID {
-		log.Printf("[WARN] Skipping S3 Storage Lens Configuration sweep for region: %s", region)
-		return nil
+func sweepStorageLensConfigurations(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	if region := client.Region(ctx); region == endpoints.UsGovEast1RegionID || region == endpoints.UsGovWest1RegionID {
+		tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+			"skip_reason": "Unsupported region",
+		})
+		return nil, nil
 	}
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("getting client: %w", err)
-	}
+
 	conn := client.S3ControlClient(ctx)
 	accountID := client.AccountID(ctx)
-	input := &s3control.ListStorageLensConfigurationsInput{
+	input := s3control.ListStorageLensConfigurationsInput{
 		AccountId: aws.String(accountID),
 	}
-	sweepResources := make([]sweep.Sweepable, 0)
+	var sweepResources []sweep.Sweepable
 
-	pages := s3control.NewListStorageLensConfigurationsPaginator(conn, input)
+	pages := s3control.NewListStorageLensConfigurationsPaginator(conn, &input)
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 
-		if awsv2.SkipSweepError(err) {
-			log.Printf("[WARN] Skipping S3 Storage Lens Configuration sweep for %s: %s", region, err)
-			return nil
+		// The S3 Control API returns AccessDenied in regions that cannot be a Storage Lens home region
+		if tfawserr.ErrMessageContains(err, "AccessDenied", "Region is not supported as home region") {
+			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+				"skip_reason": "Unsupported region",
+				"error":       err.Error(),
+			})
+			return sweepResources, nil
 		}
-
 		if err != nil {
-			return fmt.Errorf("error listing S3 Storage Lens Configurations (%s): %w", region, err)
+			return nil, err
 		}
 
 		for _, v := range page.StorageLensConfigurationList {
@@ -372,17 +374,11 @@ func sweepStorageLensConfigurations(region string) error {
 
 			r := resourceStorageLensConfiguration()
 			d := r.Data(nil)
-			d.SetId(StorageLensConfigurationCreateResourceID(accountID, configID))
+			d.SetId(storageLensConfigurationCreateResourceID(accountID, configID))
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		return fmt.Errorf("error sweeping S3 Storage Lens Configurations (%s): %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }

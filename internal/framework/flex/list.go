@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package flex
@@ -14,6 +14,14 @@ import (
 
 func ExpandFrameworkStringValueList(ctx context.Context, v basetypes.ListValuable) []string {
 	var output []string
+
+	must(Expand(ctx, v, &output))
+
+	return output
+}
+
+func ExpandFrameworkStringyValueList[E ~string](ctx context.Context, v basetypes.ListValuable) []E {
+	var output []E
 
 	must(Expand(ctx, v, &output))
 

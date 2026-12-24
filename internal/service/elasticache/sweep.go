@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package elasticache
@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/framework"
+	tfsync "github.com/hashicorp/terraform-provider-aws/internal/sync"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -146,7 +147,7 @@ func sweepGlobalReplicationGroups(region string) error {
 	}
 	conn := client.ElastiCacheClient(ctx)
 
-	var grgGroup multierror.Group
+	var grgGroup tfsync.Group
 	var grgErrs *multierror.Error
 
 	pages := elasticache.NewDescribeGlobalReplicationGroupsPaginator(conn, input)
@@ -163,7 +164,7 @@ func sweepGlobalReplicationGroups(region string) error {
 		}
 
 		for _, globalReplicationGroup := range page.GlobalReplicationGroups {
-			grgGroup.Go(func() error {
+			grgGroup.Go(ctx, func(ctx context.Context) error {
 				id := aws.ToString(globalReplicationGroup.GlobalReplicationGroupId)
 
 				disassociationErrors := disassociateMembers(ctx, conn, globalReplicationGroup)
@@ -179,7 +180,7 @@ func sweepGlobalReplicationGroups(region string) error {
 		}
 	}
 
-	grgErrs = multierror.Append(grgErrs, grgGroup.Wait())
+	grgErrs = multierror.Append(grgErrs, grgGroup.Wait(ctx))
 
 	return grgErrs.ErrorOrNil()
 }
@@ -389,7 +390,7 @@ func sweepUsers(region string) error {
 		for _, v := range page.Users {
 			id := aws.ToString(v.UserId)
 
-			if id == "default" {
+			if id == "default" || id == "default.iam-user" {
 				log.Printf("[INFO] Skipping ElastiCache User: %s", id)
 				continue
 			}
@@ -435,9 +436,16 @@ func sweepUserGroups(region string) error {
 		}
 
 		for _, v := range page.UserGroups {
+			id := aws.ToString(v.UserGroupId)
+
+			if id == "default.iam-user-group" {
+				log.Printf("[INFO] Skipping ElastiCache User Group: %s", id)
+				continue
+			}
+
 			r := resourceUserGroup()
 			d := r.Data(nil)
-			d.SetId(aws.ToString(v.UserGroupId))
+			d.SetId(id)
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
@@ -453,7 +461,7 @@ func sweepUserGroups(region string) error {
 }
 
 func disassociateMembers(ctx context.Context, conn *elasticache.Client, globalReplicationGroup awstypes.GlobalReplicationGroup) error {
-	var membersGroup multierror.Group
+	var membersGroup tfsync.Group
 
 	for _, member := range globalReplicationGroup.Members {
 		if aws.ToString(member.Role) == globalReplicationGroupMemberRolePrimary {
@@ -462,7 +470,7 @@ func disassociateMembers(ctx context.Context, conn *elasticache.Client, globalRe
 
 		id := aws.ToString(globalReplicationGroup.GlobalReplicationGroupId)
 
-		membersGroup.Go(func() error {
+		membersGroup.Go(ctx, func(ctx context.Context) error {
 			if err := disassociateReplicationGroup(ctx, conn, id, aws.ToString(member.ReplicationGroupId), aws.ToString(member.ReplicationGroupRegion), sweeperGlobalReplicationGroupDisassociationReadyTimeout); err != nil {
 				log.Printf("[ERROR] %s", err)
 				return err
@@ -471,5 +479,5 @@ func disassociateMembers(ctx context.Context, conn *elasticache.Client, globalRe
 		})
 	}
 
-	return membersGroup.Wait().ErrorOrNil()
+	return membersGroup.Wait(ctx)
 }

@@ -1,13 +1,18 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package sdkv2
 
 import (
+	"context"
 	"sync"
 
+	"github.com/hashicorp/go-cty/cty"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs"
+	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 // ComputedOnlyFromSchema is a recursive function that converts an
@@ -58,6 +63,38 @@ func ComputedOnlyFromResource(r *schema.Resource) *schema.Resource {
 	return cs
 }
 
+// WarnShouldBeComputedOnly is a ValidateDiagFunc for an Optional+Computed attribute that should be
+// Computed only: the provider sets it and ignores a configured value. It warns when the attribute is
+// configured. The attribute stays Optional so existing configurations keep working until a future
+// version makes it Computed only (https://github.com/hashicorp/terraform-provider-aws/issues/50581).
+//
+// SDKv2 doesn't allow a ValidateDiagFunc on lists or sets. For those, use
+// WarnShouldBeComputedOnlyRawConfig.
+func WarnShouldBeComputedOnly(_ any, path cty.Path) diag.Diagnostics {
+	return diag.Diagnostics{shouldBeComputedOnlyWarning(path)}
+}
+
+// WarnShouldBeComputedOnlyRawConfig returns a ValidateRawResourceConfigFunc that does what
+// WarnShouldBeComputedOnly does, for the top-level attribute name of any type. SDKv2 runs it for
+// resources only.
+func WarnShouldBeComputedOnlyRawConfig(name string) schema.ValidateRawResourceConfigFunc {
+	return func(_ context.Context, req schema.ValidateResourceConfigFuncRequest, resp *schema.ValidateResourceConfigFuncResponse) {
+		if req.RawConfig.IsNull() || !req.RawConfig.IsKnown() || req.RawConfig.GetAttr(name).IsNull() {
+			return
+		}
+		resp.Diagnostics = append(resp.Diagnostics, shouldBeComputedOnlyWarning(cty.GetAttrPath(name)))
+	}
+}
+
+func shouldBeComputedOnlyWarning(path cty.Path) diag.Diagnostic {
+	return diag.Diagnostic{
+		Severity:      diag.Warning,
+		Summary:       errs.ShouldBeComputedOnlySummary,
+		Detail:        errs.ShouldBeComputedOnlyDetail,
+		AttributePath: path,
+	}
+}
+
 func ComputedOnlyFromResourceSchema(rs map[string]*schema.Schema) map[string]*schema.Schema {
 	cs := make(map[string]*schema.Schema, len(rs))
 
@@ -79,6 +116,15 @@ var IAMPolicyDocumentSchemaRequired = sync.OnceValue(jsonDocumentSchemaRequiredF
 
 // IAMPolicyDocumentSchemaRequiredForceNew returns the standard schema for a required, force-new IAM policy JSON document.
 var IAMPolicyDocumentSchemaRequiredForceNew = sync.OnceValue(jsonDocumentSchemaRequiredForceNewFunc(SuppressEquivalentIAMPolicyDocuments))
+
+// JSONDocumentSchemaOptional returns the standard schema for an optional JSON document.
+var JSONDocumentSchemaOptional = sync.OnceValue(jsonDocumentSchemaOptionalFunc(SuppressEquivalentJSONDocuments))
+
+// JSONDocumentSchemaOptionalComputed returns the standard schema for an optional, computed JSON document.
+var JSONDocumentSchemaOptionalComputed = sync.OnceValue(jsonDocumentSchemaOptionalComputedFunc(SuppressEquivalentJSONDocuments))
+
+// JSONDocumentWithEmptySchemaOptional returns the standard schema for an optional JSON document with empty string handling.
+var JSONDocumentWithEmptySchemaOptional = sync.OnceValue(jsonDocumentSchemaOptionalFunc(SuppressEquivalentJSONDocumentsWithEmpty))
 
 // JSONDocumentSchemaOptionalForceNew returns the standard schema for an optional, force-new JSON document.
 var JSONDocumentSchemaOptionalForceNew = sync.OnceValue(jsonDocumentSchemaOptionalForceNewFunc(SuppressEquivalentJSONDocuments))
@@ -153,3 +199,13 @@ func jsonDocumentSchemaRequiredForceNewFunc(diffSuppressFunc schema.SchemaDiffSu
 		}
 	}
 }
+
+// RegionOptionalComputed returns the standard schema for an optional, computed AWS Region.
+var RegionOptionalComputed = sync.OnceValue(func() *schema.Schema {
+	return &schema.Schema{
+		Type:        schema.TypeString,
+		Optional:    true,
+		Computed:    true,
+		Description: names.ResourceTopLevelRegionAttributeDescription,
+	}
+})

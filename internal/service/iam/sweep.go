@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package iam
@@ -46,6 +46,8 @@ func RegisterSweepers() {
 		Name: "aws_iam_policy",
 		F:    sweepPolicies,
 		Dependencies: []string{
+			"aws_ecs_express_gateway_service",
+			"aws_ecs_service",
 			"aws_iam_group",
 			"aws_iam_role",
 			"aws_iam_user",
@@ -729,8 +731,8 @@ func sweepVirtualMFADevice(ctx context.Context, client *conns.AWSClient) ([]swee
 		for _, device := range page.VirtualMFADevices {
 			serialNum := aws.ToString(device.SerialNumber)
 
-			if strings.Contains(serialNum, "root-account-mfa-device") {
-				log.Printf("[INFO] Skipping IAM Root Virtual MFA Device: %s", serialNum)
+			if name := serialNum[strings.LastIndex(serialNum, "/")+1:]; !strings.HasPrefix(name, sweep.ResourcePrefix) {
+				log.Printf("[INFO] Skipping IAM Virtual MFA Device: %s", serialNum)
 				continue
 			}
 

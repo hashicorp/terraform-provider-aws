@@ -1,17 +1,17 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package comprehend
 
 import (
-	"github.com/YakDriver/regexache"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/id"
+	sdkid "github.com/hashicorp/terraform-plugin-sdk/v2/helper/id"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 )
 
 const (
 	modelIdentifierMaxLen       = 63 // Documentation says 256, Console says 63
-	modelIdentifierPrefixMaxLen = modelIdentifierMaxLen - id.UniqueIDSuffixLength
+	modelIdentifierPrefixMaxLen = modelIdentifierMaxLen - sdkid.UniqueIDSuffixLength
 )
 
 var validModelName = validIdentifier
@@ -31,4 +31,4 @@ var validIdentifierPrefix = validation.All(
 	validIdentifierPattern,
 )
 
-var validIdentifierPattern = validation.StringMatch(regexache.MustCompile(`^[[:alnum:]-]+$`), "must contain A-Z, a-z, 0-9, and hypen (-)")
+var validIdentifierPattern = lazyvalidation.StringMatch(`^[[:alnum:]-]+$`, "must contain A-Z, a-z, 0-9, and hypen (-)")

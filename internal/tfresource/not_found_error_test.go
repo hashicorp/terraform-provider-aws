@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package tfresource
@@ -9,15 +9,34 @@ import (
 	"iter"
 	"testing"
 
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
+	sdkretry "github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 )
 
-func TestEmptyResultErrorAsNotFoundError(t *testing.T) {
+func TestEmptyResultErrorAsSDKNotFoundError(t *testing.T) {
 	t.Parallel()
 
-	lastRequest := 123
-	err := NewEmptyResultError(lastRequest)
+	err := NewEmptyResultError()
+
+	var nfe *sdkretry.NotFoundError
+	ok := errors.As(err, &nfe)
+
+	if !ok {
+		t.Fatal("expected errors.As() to return true")
+	}
+	if nfe.Message != "empty result" {
+		t.Errorf(`expected Message to be "empty result", got %q`, nfe.Message)
+	}
+	if nfe.LastRequest != nil {
+		t.Errorf("unexpected value for LastRequest")
+	}
+}
+
+func TestEmptyResultErrorAsRetryNotFoundError(t *testing.T) {
+	t.Parallel()
+
+	err := NewEmptyResultError()
 
 	var nfe *retry.NotFoundError
 	ok := errors.As(err, &nfe)
@@ -28,8 +47,13 @@ func TestEmptyResultErrorAsNotFoundError(t *testing.T) {
 	if nfe.Message != "empty result" {
 		t.Errorf(`expected Message to be "empty result", got %q`, nfe.Message)
 	}
-	if nfe.LastRequest != lastRequest {
-		t.Errorf("unexpected value for LastRequest")
+}
+
+func TestEmptyResultErrorErrorsIs(t *testing.T) {
+	t.Parallel()
+
+	if !errors.Is(&emptyResultError{}, ErrEmptyResult) {
+		t.Error("Expected `errors.Is` to match EmptyResultError")
 	}
 }
 
@@ -51,7 +75,7 @@ func TestEmptyResultErrorIs(t *testing.T) {
 		},
 		{
 			name: "EmptyResultError with LastRequest",
-			err: &EmptyResultError{
+			err: &emptyResultError{
 				LastRequest: 123,
 			},
 			expected: true,
@@ -67,7 +91,7 @@ func TestEmptyResultErrorIs(t *testing.T) {
 		},
 		{
 			name: "wrapped EmptyResultError with LastRequest",
-			err: fmt.Errorf("test: %w", &EmptyResultError{
+			err: fmt.Errorf("test: %w", &emptyResultError{
 				LastRequest: 123,
 			}),
 			expected: true,
@@ -83,7 +107,7 @@ func TestEmptyResultErrorIs(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
-			err := &EmptyResultError{}
+			err := &emptyResultError{}
 			ok := errors.Is(testCase.err, err)
 			if ok != testCase.expected {
 				t.Errorf("got %t, expected %t", ok, testCase.expected)
@@ -99,7 +123,7 @@ func TestTooManyResultsErrorAsNotFoundError(t *testing.T) {
 	lastRequest := 123
 	err := NewTooManyResultsError(count, lastRequest)
 
-	var nfe *retry.NotFoundError
+	var nfe *sdkretry.NotFoundError
 	ok := errors.As(err, &nfe)
 
 	if !ok {
@@ -182,7 +206,7 @@ func TestAssertSingleValueResult(t *testing.T) {
 	}{
 		"empty slice": {
 			input:         []int{},
-			expectedError: NewEmptyResultError(nil),
+			expectedError: NewEmptyResultError(),
 		},
 		"single element": {
 			input:         []int{42},
@@ -222,6 +246,67 @@ func TestAssertSingleValueResult(t *testing.T) {
 	}
 }
 
+func TestAssertSingleValueResultMap(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]struct {
+		input         map[string]int
+		key           string
+		expectedValue int
+		expectedError error
+	}{
+		"value": {
+			input: map[string]int{
+				"key": 42,
+			},
+			key:           "key",
+			expectedValue: 42,
+		},
+		"zero value": {
+			input: map[string]int{
+				"key": 0,
+			},
+			key: "key",
+		},
+		"missing key": {
+			input:         map[string]int{},
+			key:           "key",
+			expectedError: NewEmptyResultError(),
+		},
+		"nil map": {
+			key:           "key",
+			expectedError: NewEmptyResultError(),
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			result, err := AssertSingleValueResultMap(testCase.input, testCase.key)
+
+			if testCase.expectedError != nil {
+				if !errors.Is(err, testCase.expectedError) {
+					t.Errorf("expected error: %v, got %v", testCase.expectedError, err)
+				}
+				if result != nil {
+					t.Errorf("expected nil result, got %d", *result)
+				}
+				return
+			}
+
+			if err != nil {
+				t.Errorf("unexpected error: %v", err)
+			}
+			if result == nil {
+				t.Errorf("expected %d, got nil", testCase.expectedValue)
+			} else if *result != testCase.expectedValue {
+				t.Errorf("expected %d, got %d", testCase.expectedValue, *result)
+			}
+		})
+	}
+}
+
 func TestAssertSingleValueResultIterErr(t *testing.T) {
 	t.Parallel()
 
@@ -232,7 +317,7 @@ func TestAssertSingleValueResultIterErr(t *testing.T) {
 	}{
 		"empty slice": {
 			input:         tfiter.Null2[int, error](),
-			expectedError: NewEmptyResultError(nil),
+			expectedError: NewEmptyResultError(),
 		},
 		"single element": {
 			input:         valuesWithErrors([]int{42}),

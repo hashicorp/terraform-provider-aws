@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package rds
@@ -158,8 +158,7 @@ func (h *instanceHandler) modifyTarget(ctx context.Context, identifier string, d
 	if needsModify {
 		log.Printf("[DEBUG] %s: Updating Green environment", operation)
 
-		err := dbInstanceModify(ctx, h.conn, d.Id(), modifyInput, timeout)
-		if err != nil {
+		if err := dbInstanceModify(ctx, h.conn, d.Id(), modifyInput, timeout); err != nil {
 			return fmt.Errorf("updating Green environment: %w", err)
 		}
 	}

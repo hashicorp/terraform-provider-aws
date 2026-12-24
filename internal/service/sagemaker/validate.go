@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package sagemaker
@@ -7,7 +7,12 @@ import (
 	"fmt"
 
 	"github.com/YakDriver/regexache"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/id"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	sdkid "github.com/hashicorp/terraform-plugin-sdk/v2/helper/id"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	lazystringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator/lazy"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 )
 
 func validEnvironment(v any, k string) (ws []string, errors []error) {
@@ -48,23 +53,20 @@ func validImage(v any, k string) (ws []string, errors []error) {
 	return
 }
 
-func validModelDataURL(v any, k string) (ws []string, errors []error) {
-	value := v.(string)
-	if !regexache.MustCompile(`^(https|s3)://([^/]+)/?(.*)$`).MatchString(value) {
-		errors = append(errors, fmt.Errorf(
-			"%q must be a valid path: %q",
-			k, value))
+const httpsOrS3URIPattern = `^(https|s3)://([^/]+)/?(.*)$`
+
+var (
+	validHTTPSOrS3URI = validation.All(
+		lazyvalidation.StringMatch(httpsOrS3URIPattern, "must be HTTPS or Amazon S3 URI"),
+		validation.StringLenBetween(0, 1024),
+	)
+
+	// validHTTPSOrS3URIFramework is the Plugin Framework equivalent of validHTTPSOrS3URI.
+	validHTTPSOrS3URIFramework = []validator.String{
+		lazystringvalidator.RegexMatches(httpsOrS3URIPattern, "must be HTTPS or Amazon S3 URI"),
+		stringvalidator.LengthAtMost(1024),
 	}
-	if len(value) > 1024 {
-		errors = append(errors, fmt.Errorf(
-			"%q cannot be longer than 1024 characters: %q", k, value))
-	}
-	if !regexache.MustCompile(`^(https|s3)://`).MatchString(value) {
-		errors = append(errors, fmt.Errorf(
-			"%q must be a path that starts with either s3 or https: %q", k, value))
-	}
-	return
-}
+)
 
 func validName(v any, k string) (ws []string, errors []error) {
 	value := v.(string)
@@ -91,7 +93,7 @@ func validPrefix(v any, k string) (ws []string, errors []error) {
 			"only alphanumeric characters and hyphens allowed in %q: %q",
 			k, value))
 	}
-	maxLength := 63 - id.UniqueIDSuffixLength
+	maxLength := 63 - sdkid.UniqueIDSuffixLength
 	if len(value) > maxLength {
 		errors = append(errors, fmt.Errorf(
 			"%q cannot be longer than %d characters: %q", k, maxLength, value))

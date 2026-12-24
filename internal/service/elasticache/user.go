@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package elasticache
 
@@ -11,6 +13,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/elasticache"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/elasticache/types"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -48,79 +51,96 @@ func resourceUser() *schema.Resource {
 			Delete: schema.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*schema.Schema{
-			"access_string": {
-				Type:     schema.TypeString,
-				Required: true,
-			},
-			names.AttrARN: {
-				Type:     schema.TypeString,
-				Computed: true,
-			},
-			"authentication_mode": {
-				Type:     schema.TypeList,
-				Optional: true,
-				Computed: true,
-				MaxItems: 1,
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
-						"passwords": {
-							Type:      schema.TypeSet,
-							Optional:  true,
-							MinItems:  1,
-							Sensitive: true,
-							Elem: &schema.Schema{
-								Type: schema.TypeString,
+		SchemaFunc: func() map[string]*schema.Schema {
+			return map[string]*schema.Schema{
+				"access_string": {
+					Type:     schema.TypeString,
+					Required: true,
+				},
+				names.AttrARN: {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"authentication_mode": {
+					Type:     schema.TypeList,
+					Optional: true,
+					Computed: true,
+					MaxItems: 1,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"passwords": {
+								Type:      schema.TypeSet,
+								Optional:  true,
+								MinItems:  1,
+								Sensitive: true,
+								Elem: &schema.Schema{
+									Type: schema.TypeString,
+								},
 							},
-						},
-						"password_count": {
-							Type:     schema.TypeInt,
-							Computed: true,
-						},
-						names.AttrType: {
-							Type:             schema.TypeString,
-							Required:         true,
-							ValidateDiagFunc: enum.Validate[awstypes.InputAuthenticationType](),
+							"password_count": {
+								Type:     schema.TypeInt,
+								Computed: true,
+							},
+							names.AttrType: {
+								Type:             schema.TypeString,
+								Required:         true,
+								ValidateDiagFunc: enum.Validate[awstypes.InputAuthenticationType](),
+							},
 						},
 					},
 				},
-			},
-			names.AttrEngine: {
-				Type:     schema.TypeString,
-				Required: true,
-				ValidateDiagFunc: validation.AllDiag(
-					validation.ToDiagFunc(validation.StringInSlice([]string{engineRedis, engineValkey}, true)),
-					verify.CaseInsensitiveMatchDeprecation([]string{engineRedis, engineValkey}),
-				),
-				DiffSuppressFunc: sdkv2.SuppressEquivalentStringCaseInsensitive,
-			},
-			"no_password_required": {
-				Type:     schema.TypeBool,
-				Optional: true,
-				Default:  false,
-			},
-			"passwords": {
-				Type:     schema.TypeSet,
-				Optional: true,
-				MaxItems: 2,
-				Elem: &schema.Schema{
-					Type:         schema.TypeString,
-					ValidateFunc: validation.StringLenBetween(16, 128),
+				names.AttrEngine: {
+					Type:     schema.TypeString,
+					Required: true,
+					ValidateDiagFunc: validation.AllDiag(
+						validation.ToDiagFunc(validation.StringInSlice([]string{engineRedis, engineValkey}, true)),
+						verify.CaseInsensitiveMatchDeprecation([]string{engineRedis, engineValkey}),
+					),
+					DiffSuppressFunc: sdkv2.SuppressEquivalentStringCaseInsensitive,
 				},
-				Sensitive: true,
-			},
-			names.AttrTags:    tftags.TagsSchema(),
-			names.AttrTagsAll: tftags.TagsSchemaComputed(),
-			"user_id": {
-				Type:     schema.TypeString,
-				Required: true,
-				ForceNew: true,
-			},
-			names.AttrUserName: {
-				Type:     schema.TypeString,
-				Required: true,
-				ForceNew: true,
-			},
+				"no_password_required": {
+					Type:     schema.TypeBool,
+					Optional: true,
+					Default:  false,
+				},
+				"passwords": {
+					Type:     schema.TypeSet,
+					Optional: true,
+					MaxItems: 2,
+					Elem: &schema.Schema{
+						Type:         schema.TypeString,
+						ValidateFunc: validation.StringLenBetween(16, 128),
+					},
+					Sensitive: true,
+				},
+				"passwords_wo": {
+					Type:          schema.TypeString,
+					Optional:      true,
+					WriteOnly:     true,
+					Sensitive:     true,
+					ValidateFunc:  validation.StringLenBetween(16, 128),
+					ConflictsWith: []string{"passwords", "authentication_mode"},
+					RequiredWith:  []string{"passwords_wo_version"},
+				},
+				"passwords_wo_version": {
+					Type:         schema.TypeInt,
+					Optional:     true,
+					RequiredWith: []string{"passwords_wo"},
+				},
+				names.AttrTags:    tftags.TagsSchema(),
+				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
+				"user_id": {
+					Type:      schema.TypeString,
+					Required:  true,
+					ForceNew:  true,
+					StateFunc: sdkv2.ToLowerSchemaStateFunc,
+				},
+				names.AttrUserName: {
+					Type:     schema.TypeString,
+					Required: true,
+					ForceNew: true,
+				},
+			}
 		},
 	}
 }
@@ -129,6 +149,13 @@ func resourceUserCreate(ctx context.Context, d *schema.ResourceData, meta any) d
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ElastiCacheClient(ctx)
 	partition := meta.(*conns.AWSClient).Partition(ctx)
+
+	// Get write-only password from configuration
+	passwordsWO, di := flex.GetWriteOnlyStringValue(d, cty.GetAttrPath("passwords_wo"))
+	diags = append(diags, di...)
+	if diags.HasError() {
+		return diags
+	}
 
 	userID := d.Get("user_id").(string)
 	input := &elasticache.CreateUserInput{
@@ -146,6 +173,10 @@ func resourceUserCreate(ctx context.Context, d *schema.ResourceData, meta any) d
 
 	if v, ok := d.GetOk("passwords"); ok && v.(*schema.Set).Len() > 0 {
 		input.Passwords = flex.ExpandStringValueSet(v.(*schema.Set))
+	}
+
+	if passwordsWO != "" {
+		input.Passwords = []string{passwordsWO}
 	}
 
 	output, err := conn.CreateUser(ctx, input)
@@ -188,9 +219,7 @@ func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta any) dia
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ElastiCacheClient(ctx)
 
-	// An ongoing OOB update (where the user is in "modifying" state) can cause "UserNotFound: ... is not available for tagging" errors.
-	// https://github.com/hashicorp/terraform-provider-aws/issues/34002.
-	user, err := waitUserUpdated(ctx, conn, d.Id(), d.Timeout(schema.TimeoutRead))
+	user, err := findUserByID(ctx, conn, d.Id())
 
 	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] ElastiCache User (%s) not found, removing from state", d.Id())
@@ -200,6 +229,23 @@ func resourceUserRead(ctx context.Context, d *schema.ResourceData, meta any) dia
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "reading ElastiCache User (%s): %s", d.Id(), err)
+	}
+
+	// An ongoing OOB update (where the user is in "modifying" state) can cause "UserNotFound: ... is not available for tagging" errors.
+	// https://github.com/hashicorp/terraform-provider-aws/issues/34002.
+	// Wait only when the user is not already active.
+	if aws.ToString(user.Status) != userStatusActive {
+		user, err = waitUserUpdated(ctx, conn, d.Id(), d.Timeout(schema.TimeoutRead), 0)
+
+		if !d.IsNewResource() && retry.NotFound(err) {
+			log.Printf("[WARN] ElastiCache User (%s) not found, removing from state", d.Id())
+			d.SetId("")
+			return diags
+		}
+
+		if err != nil {
+			return sdkdiag.AppendErrorf(diags, "reading ElastiCache User (%s): %s", d.Id(), err)
+		}
 	}
 
 	d.Set("access_string", user.AccessString)
@@ -255,13 +301,24 @@ func resourceUserUpdate(ctx context.Context, d *schema.ResourceData, meta any) d
 			input.Passwords = flex.ExpandStringValueSet(d.Get("passwords").(*schema.Set))
 		}
 
+		if d.HasChange("passwords_wo_version") {
+			passwordsWO, di := flex.GetWriteOnlyStringValue(d, cty.GetAttrPath("passwords_wo"))
+			diags = append(diags, di...)
+			if diags.HasError() {
+				return diags
+			}
+			if passwordsWO != "" {
+				input.Passwords = []string{passwordsWO}
+			}
+		}
+
 		_, err := conn.ModifyUser(ctx, input)
 
 		if err != nil {
 			return sdkdiag.AppendErrorf(diags, "updating ElastiCache User (%s): %s", d.Id(), err)
 		}
 
-		if _, err := waitUserUpdated(ctx, conn, d.Id(), d.Timeout(schema.TimeoutUpdate)); err != nil {
+		if _, err := waitUserUpdated(ctx, conn, d.Id(), d.Timeout(schema.TimeoutUpdate), userUpdatedDelay); err != nil {
 			return sdkdiag.AppendErrorf(diags, "waiting for ElastiCache User (%s) update: %s", d.Id(), err)
 		}
 	}
@@ -362,12 +419,18 @@ const (
 	userStatusModifying = "modifying"
 )
 
+const (
+	userUpdatedDelay = 10 * time.Second
+)
+
 func waitUserCreated(ctx context.Context, conn *elasticache.Client, id string, timeout time.Duration) (*awstypes.User, error) {
 	stateConf := &retry.StateChangeConf{
-		Pending: []string{userStatusCreating},
-		Target:  []string{userStatusActive},
-		Refresh: statusUser(conn, id),
-		Timeout: timeout,
+		Pending:    []string{userStatusCreating},
+		Target:     []string{userStatusActive},
+		Refresh:    statusUser(conn, id),
+		Timeout:    timeout,
+		MinTimeout: 10 * time.Second,
+		Delay:      10 * time.Second,
 	}
 
 	outputRaw, err := stateConf.WaitForStateContext(ctx)
@@ -379,12 +442,14 @@ func waitUserCreated(ctx context.Context, conn *elasticache.Client, id string, t
 	return nil, err
 }
 
-func waitUserUpdated(ctx context.Context, conn *elasticache.Client, id string, timeout time.Duration) (*awstypes.User, error) {
+func waitUserUpdated(ctx context.Context, conn *elasticache.Client, id string, timeout, delay time.Duration) (*awstypes.User, error) {
 	stateConf := &retry.StateChangeConf{
-		Pending: []string{userStatusModifying},
-		Target:  []string{userStatusActive},
-		Refresh: statusUser(conn, id),
-		Timeout: timeout,
+		Pending:    []string{userStatusModifying},
+		Target:     []string{userStatusActive},
+		Refresh:    statusUser(conn, id),
+		Timeout:    timeout,
+		MinTimeout: 10 * time.Second,
+		Delay:      delay,
 	}
 
 	outputRaw, err := stateConf.WaitForStateContext(ctx)
@@ -398,10 +463,12 @@ func waitUserUpdated(ctx context.Context, conn *elasticache.Client, id string, t
 
 func waitUserDeleted(ctx context.Context, conn *elasticache.Client, id string, timeout time.Duration) (*awstypes.User, error) {
 	stateConf := &retry.StateChangeConf{
-		Pending: []string{userStatusDeleting},
-		Target:  []string{},
-		Refresh: statusUser(conn, id),
-		Timeout: timeout,
+		Pending:    []string{userStatusDeleting},
+		Target:     []string{},
+		Refresh:    statusUser(conn, id),
+		Timeout:    timeout,
+		MinTimeout: 10 * time.Second,
+		Delay:      10 * time.Second,
 	}
 
 	outputRaw, err := stateConf.WaitForStateContext(ctx)

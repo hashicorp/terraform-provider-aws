@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package fsx
 
@@ -9,12 +11,12 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/fsx"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/fsx/types"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/resourcevalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -25,14 +27,15 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	sdkid "github.com/hashicorp/terraform-plugin-sdk/v2/helper/id"
+	"github.com/hashicorp/terraform-provider-aws/internal/create"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
-	fwvalidators "github.com/hashicorp/terraform-provider-aws/internal/framework/validators"
+	tfstringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator"
+	lazystringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator/lazy"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfslices "github.com/hashicorp/terraform-provider-aws/internal/slices"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
@@ -61,8 +64,8 @@ func (r *s3AccessPointAttachmentResource) Schema(ctx context.Context, request re
 			names.AttrName: schema.StringAttribute{
 				Required: true,
 				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexache.MustCompile(`^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$`), "must between 3 and 50 lowercase letters, numbers, or hyphens"),
-					fwvalidators.SuffixNoneOf("-ext-s3alias"),
+					lazystringvalidator.RegexMatches(`^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$`, "must between 3 and 50 lowercase letters, numbers, or hyphens"),
+					tfstringvalidator.SuffixNoneOf("-ext-s3alias"),
 				},
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
@@ -89,10 +92,101 @@ func (r *s3AccessPointAttachmentResource) Schema(ctx context.Context, request re
 			},
 		},
 		Blocks: map[string]schema.Block{
+			"ontap_configuration": schema.ListNestedBlock{
+				CustomType: fwtypes.NewListNestedObjectTypeOf[s3AccessPointONTAPConfigurationModel](ctx),
+				Validators: []validator.List{
+					listvalidator.SizeAtMost(1),
+				},
+				PlanModifiers: []planmodifier.List{
+					listplanmodifier.RequiresReplace(),
+				},
+				NestedObject: schema.NestedBlockObject{
+					Attributes: map[string]schema.Attribute{
+						"volume_id": schema.StringAttribute{
+							Required: true,
+							PlanModifiers: []planmodifier.String{
+								stringplanmodifier.RequiresReplace(),
+							},
+						},
+					},
+					Blocks: map[string]schema.Block{
+						"file_system_identity": schema.ListNestedBlock{
+							CustomType: fwtypes.NewListNestedObjectTypeOf[ontapFileSystemIdentityModel](ctx),
+							Validators: []validator.List{
+								listvalidator.IsRequired(),
+								listvalidator.SizeAtLeast(1),
+								listvalidator.SizeAtMost(1),
+							},
+							PlanModifiers: []planmodifier.List{
+								listplanmodifier.RequiresReplace(),
+							},
+							NestedObject: schema.NestedBlockObject{
+								Attributes: map[string]schema.Attribute{
+									names.AttrType: schema.StringAttribute{
+										CustomType: fwtypes.StringEnumType[awstypes.OntapFileSystemUserType](),
+										Required:   true,
+										PlanModifiers: []planmodifier.String{
+											stringplanmodifier.RequiresReplace(),
+										},
+									},
+								},
+								Blocks: map[string]schema.Block{
+									"unix_user": schema.ListNestedBlock{
+										CustomType: fwtypes.NewListNestedObjectTypeOf[ontapFileSystemUserModel](ctx),
+										Validators: []validator.List{
+											listvalidator.SizeAtMost(1),
+											listvalidator.ExactlyOneOf(
+												path.MatchRelative().AtParent().AtName("windows_user"),
+											),
+										},
+										PlanModifiers: []planmodifier.List{
+											listplanmodifier.RequiresReplace(),
+										},
+										NestedObject: schema.NestedBlockObject{
+											Attributes: map[string]schema.Attribute{
+												names.AttrName: schema.StringAttribute{
+													Required: true,
+													Validators: []validator.String{
+														stringvalidator.LengthBetween(1, 256),
+													},
+													PlanModifiers: []planmodifier.String{
+														stringplanmodifier.RequiresReplace(),
+													},
+												},
+											},
+										},
+									},
+									"windows_user": schema.ListNestedBlock{
+										CustomType: fwtypes.NewListNestedObjectTypeOf[ontapFileSystemUserModel](ctx),
+										Validators: []validator.List{
+											listvalidator.SizeAtMost(1),
+										},
+										PlanModifiers: []planmodifier.List{
+											listplanmodifier.RequiresReplace(),
+										},
+										NestedObject: schema.NestedBlockObject{
+											Attributes: map[string]schema.Attribute{
+												names.AttrName: schema.StringAttribute{
+													Required: true,
+													Validators: []validator.String{
+														stringvalidator.LengthBetween(1, 256),
+													},
+													PlanModifiers: []planmodifier.String{
+														stringplanmodifier.RequiresReplace(),
+													},
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
 			"openzfs_configuration": schema.ListNestedBlock{
 				CustomType: fwtypes.NewListNestedObjectTypeOf[s3AccessPointOpenZFSConfigurationModel](ctx),
 				Validators: []validator.List{
-					listvalidator.IsRequired(),
 					listvalidator.SizeAtMost(1),
 				},
 				PlanModifiers: []planmodifier.List{
@@ -220,6 +314,15 @@ func (r *s3AccessPointAttachmentResource) Schema(ctx context.Context, request re
 	}
 }
 
+func (r *s3AccessPointAttachmentResource) ConfigValidators(context.Context) []resource.ConfigValidator {
+	return []resource.ConfigValidator{
+		resourcevalidator.ExactlyOneOf(
+			path.MatchRoot("ontap_configuration"),
+			path.MatchRoot("openzfs_configuration"),
+		),
+	}
+}
+
 func (r *s3AccessPointAttachmentResource) Create(ctx context.Context, request resource.CreateRequest, response *resource.CreateResponse) {
 	var data s3AccessPointAttachmentResourceModel
 	response.Diagnostics.Append(request.Plan.Get(ctx, &data)...)
@@ -237,7 +340,7 @@ func (r *s3AccessPointAttachmentResource) Create(ctx context.Context, request re
 	}
 
 	// Additional fields.
-	input.ClientRequestToken = aws.String(sdkid.UniqueId())
+	input.ClientRequestToken = aws.String(create.UniqueId(ctx))
 
 	_, err := conn.CreateAndAttachS3AccessPoint(ctx, &input)
 
@@ -274,7 +377,7 @@ func (r *s3AccessPointAttachmentResource) Read(ctx context.Context, request reso
 	name := fwflex.StringValueFromFramework(ctx, data.Name)
 	output, err := findS3AccessPointAttachmentByName(ctx, conn, name)
 
-	if tfresource.NotFound(err) {
+	if retry.NotFound(err) {
 		response.Diagnostics.Append(fwdiag.NewResourceNotFoundWarningDiagnostic(err))
 		response.State.RemoveResource(ctx)
 
@@ -343,7 +446,7 @@ func (r *s3AccessPointAttachmentResource) Delete(ctx context.Context, request re
 
 	name := fwflex.StringValueFromFramework(ctx, data.Name)
 	input := fsx.DetachAndDeleteS3AccessPointInput{
-		ClientRequestToken: aws.String(sdkid.UniqueId()),
+		ClientRequestToken: aws.String(create.UniqueId(ctx)),
 		Name:               aws.String(name),
 	}
 
@@ -381,7 +484,7 @@ func findS3AccessPointAttachmentByName(ctx context.Context, conn *fsx.Client, na
 	}
 
 	if output.S3AccessPoint == nil {
-		return nil, tfresource.NewEmptyResultError(name)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output, nil
@@ -428,7 +531,7 @@ func statusS3AccessPointAttachment(conn *fsx.Client, name string) retry.StateRef
 	return func(ctx context.Context) (any, string, error) {
 		output, err := findS3AccessPointAttachmentByName(ctx, conn, name)
 
-		if tfresource.NotFound(err) {
+		if retry.NotFound(err) {
 			return nil, "", nil
 		}
 
@@ -453,7 +556,7 @@ func waitS3AccessPointAttachmentCreated(ctx context.Context, conn *fsx.Client, n
 
 	if output, ok := outputRaw.(*awstypes.S3AccessPointAttachment); ok {
 		if v := output.LifecycleTransitionReason; v != nil {
-			tfresource.SetLastError(err, errors.New(aws.ToString(v.Message)))
+			retry.SetLastError(err, errors.New(aws.ToString(v.Message)))
 		}
 
 		return output, err
@@ -475,7 +578,7 @@ func waitS3AccessPointAttachmentDeleted(ctx context.Context, conn *fsx.Client, n
 
 	if output, ok := outputRaw.(*awstypes.S3AccessPointAttachment); ok {
 		if v := output.LifecycleTransitionReason; v != nil {
-			tfresource.SetLastError(err, errors.New(aws.ToString(v.Message)))
+			retry.SetLastError(err, errors.New(aws.ToString(v.Message)))
 		}
 
 		return output, err
@@ -487,12 +590,28 @@ func waitS3AccessPointAttachmentDeleted(ctx context.Context, conn *fsx.Client, n
 type s3AccessPointAttachmentResourceModel struct {
 	framework.WithRegionModel
 	Name                 types.String                                                            `tfsdk:"name"`
+	ONTAPConfiguration   fwtypes.ListNestedObjectValueOf[s3AccessPointONTAPConfigurationModel]   `tfsdk:"ontap_configuration"`
 	OpenZFSConfiguration fwtypes.ListNestedObjectValueOf[s3AccessPointOpenZFSConfigurationModel] `tfsdk:"openzfs_configuration"`
 	S3AccessPoint        fwtypes.ListNestedObjectValueOf[s3AccessPointModel]                     `tfsdk:"s3_access_point"`
 	S3AccessPointAlias   types.String                                                            `tfsdk:"s3_access_point_alias"`
 	S3AccessPointARN     types.String                                                            `tfsdk:"s3_access_point_arn"`
 	Timeouts             timeouts.Value                                                          `tfsdk:"timeouts"`
 	Type                 fwtypes.StringEnum[awstypes.S3AccessPointAttachmentType]                `tfsdk:"type"`
+}
+
+type s3AccessPointONTAPConfigurationModel struct {
+	FileSystemIdentity fwtypes.ListNestedObjectValueOf[ontapFileSystemIdentityModel] `tfsdk:"file_system_identity"`
+	VolumeID           types.String                                                  `tfsdk:"volume_id"`
+}
+
+type ontapFileSystemIdentityModel struct {
+	Type        fwtypes.StringEnum[awstypes.OntapFileSystemUserType]      `tfsdk:"type"`
+	UnixUser    fwtypes.ListNestedObjectValueOf[ontapFileSystemUserModel] `tfsdk:"unix_user"`
+	WindowsUser fwtypes.ListNestedObjectValueOf[ontapFileSystemUserModel] `tfsdk:"windows_user"`
+}
+
+type ontapFileSystemUserModel struct {
+	Name types.String `tfsdk:"name"`
 }
 
 type s3AccessPointOpenZFSConfigurationModel struct {

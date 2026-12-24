@@ -1,0 +1,16 @@
+{
+  "Name": "sqs",
+  "ServiceName": "SQS",
+  "Version": "v1.5",
+  "Operations": [
+    {"Name": "CreateQueue", "AuthorizedActions": [{"Name": "CreateQueue", "Service": "sqs"}, {"Name": "TagQueue", "Service": "sqs"}], "SDK": [{"Name": "sqs", "Method": "create_queue", "Package": "Boto3"}]},
+    {"Name": "DeleteQueue", "AuthorizedActions": [{"Name": "DeleteQueue", "Service": "sqs"}], "SDK": [{"Name": "sqs", "Method": "delete_queue", "Package": "Boto3"}]},
+    {"Name": "GetQueueAttributes", "AuthorizedActions": [{"Name": "GetQueueAttributes", "Service": "sqs"}], "SDK": [{"Name": "sqs", "Method": "get_queue_attributes", "Package": "Boto3"}]},
+    {"Name": "GetQueueUrl", "AuthorizedActions": [{"Name": "GetQueueUrl", "Service": "sqs"}], "SDK": [{"Name": "sqs", "Method": "get_queue_url", "Package": "Boto3"}]},
+    {"Name": "ListQueueTags", "AuthorizedActions": [{"Name": "ListQueueTags", "Service": "sqs"}], "SDK": [{"Name": "sqs", "Method": "list_queue_tags", "Package": "Boto3"}]},
+    {"Name": "ListQueues", "AuthorizedActions": [{"Name": "ListQueues", "Service": "sqs"}], "SDK": [{"Name": "sqs", "Method": "list_queues", "Package": "Boto3"}]},
+    {"Name": "SetQueueAttributes", "AuthorizedActions": [{"Name": "SetQueueAttributes", "Service": "sqs"}], "SDK": [{"Name": "sqs", "Method": "set_queue_attributes", "Package": "Boto3"}]},
+    {"Name": "TagQueue", "AuthorizedActions": [{"Name": "TagQueue", "Service": "sqs"}], "SDK": [{"Name": "sqs", "Method": "tag_queue", "Package": "Boto3"}]},
+    {"Name": "UntagQueue", "AuthorizedActions": [{"Name": "UntagQueue", "Service": "sqs"}], "SDK": [{"Name": "sqs", "Method": "untag_queue", "Package": "Boto3"}]}
+  ]
+}

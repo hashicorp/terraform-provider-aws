@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package types
@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	tfunique "github.com/hashicorp/terraform-provider-aws/internal/unique"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -22,26 +23,83 @@ import (
 type ServicePackageResourceRegion struct {
 	IsOverrideEnabled             bool // Is per-resource Region override supported?
 	IsValidateOverrideInPartition bool // Is the per-resource Region override value validated againt the configured partition?
+	IsOverrideDeprecated          bool // Is per-resource Region override deprecated? i.e. the resource type is actually global
 }
 
 // ResourceRegionDefault returns the default resource region configuration.
 // The default is to enable per-resource Region override and validate the override value.
-func ResourceRegionDefault() ServicePackageResourceRegion {
-	return ServicePackageResourceRegion{
+func ResourceRegionDefault() unique.Handle[ServicePackageResourceRegion] {
+	return unique.Make(ServicePackageResourceRegion{
 		IsOverrideEnabled:             true,
 		IsValidateOverrideInPartition: true,
-	}
+	})
 }
 
 // ResourceRegionDisabled returns the resource region configuration indicating that there is no per-resource Region override.
-func ResourceRegionDisabled() ServicePackageResourceRegion {
-	return ServicePackageResourceRegion{}
+func ResourceRegionDisabled() unique.Handle[ServicePackageResourceRegion] {
+	return unique.Make(ServicePackageResourceRegion{})
+}
+
+// ResourceRegionDeprecatedOverride returns the resource region configuration indicating that per-resource Region override is enabled but deprecated.
+func ResourceRegionDeprecatedOverride() unique.Handle[ServicePackageResourceRegion] {
+	return unique.Make(ServicePackageResourceRegion{
+		IsOverrideEnabled:             true,
+		IsValidateOverrideInPartition: true,
+		IsOverrideDeprecated:          true,
+	})
+}
+
+// ResourceRegionNoPartitionValidation returns the resource region configuration indicating that per-resource Region override is enabled but the value is not validated against the partition.
+func ResourceRegionNoPartitionValidation() unique.Handle[ServicePackageResourceRegion] {
+	return unique.Make(ServicePackageResourceRegion{
+		IsOverrideEnabled:             true,
+		IsValidateOverrideInPartition: false,
+	})
 }
 
 // ServicePackageResourceTags represents resource-level tagging information.
-type ServicePackageResourceTags struct {
-	IdentifierAttribute string // The attribute for the identifier for UpdateTags etc.
-	ResourceType        string // Extra resourceType parameter value for UpdateTags etc.
+type ServicePackageResourceTags unique.Handle[servicePackageResourceTags]
+
+func (s ServicePackageResourceTags) unwrap() unique.Handle[servicePackageResourceTags] {
+	return unique.Handle[servicePackageResourceTags](s)
+}
+
+func (s ServicePackageResourceTags) value() servicePackageResourceTags {
+	return s.unwrap().Value()
+}
+
+func (s ServicePackageResourceTags) Enabled() bool {
+	return !tfunique.IsHandleNil(s.unwrap())
+}
+
+func (s ServicePackageResourceTags) IdentifierAttribute() string {
+	return s.value().identifierAttribute
+}
+
+func (s ServicePackageResourceTags) ResourceType() string {
+	return s.value().resourceType
+}
+
+type servicePackageResourceTags struct {
+	identifierAttribute string // The attribute for the identifier for UpdateTags etc.
+	resourceType        string // Extra resourceType parameter value for UpdateTags etc.
+}
+
+func ResourceTagsInline() ServicePackageResourceTags {
+	return ServicePackageResourceTags(unique.Make(servicePackageResourceTags{}))
+}
+
+func ResourceTagsAttribute(identifierAttribute string) ServicePackageResourceTags {
+	return ServicePackageResourceTags(unique.Make(servicePackageResourceTags{
+		identifierAttribute: identifierAttribute,
+	}))
+}
+
+func ResourceTagsTypeAndAttribute(resourceType, identifierAttribute string) ServicePackageResourceTags {
+	return ServicePackageResourceTags(unique.Make(servicePackageResourceTags{
+		identifierAttribute: identifierAttribute,
+		resourceType:        resourceType,
+	}))
 }
 
 // ServicePackageAction represents a Terraform Plugin Framework action
@@ -68,7 +126,7 @@ type ServicePackageFrameworkDataSource struct {
 	Factory  func(context.Context) (datasource.DataSourceWithConfigure, error)
 	TypeName string
 	Name     string
-	Tags     unique.Handle[ServicePackageResourceTags]
+	Tags     ServicePackageResourceTags
 	Region   unique.Handle[ServicePackageResourceRegion]
 }
 
@@ -78,7 +136,7 @@ type ServicePackageFrameworkResource struct {
 	Factory  func(context.Context) (resource.ResourceWithConfigure, error)
 	TypeName string
 	Name     string
-	Tags     unique.Handle[ServicePackageResourceTags]
+	Tags     ServicePackageResourceTags
 	Region   unique.Handle[ServicePackageResourceRegion]
 	Identity Identity
 	Import   FrameworkImport
@@ -88,7 +146,7 @@ type ServicePackageFrameworkListResource struct {
 	Factory  func() list.ListResourceWithConfigure
 	TypeName string
 	Name     string
-	Tags     unique.Handle[ServicePackageResourceTags]
+	Tags     ServicePackageResourceTags
 	Region   unique.Handle[ServicePackageResourceRegion]
 	Identity Identity
 }
@@ -99,7 +157,7 @@ type ServicePackageSDKDataSource struct {
 	Factory  func() *schema.Resource
 	TypeName string
 	Name     string
-	Tags     unique.Handle[ServicePackageResourceTags]
+	Tags     ServicePackageResourceTags
 	Region   unique.Handle[ServicePackageResourceRegion]
 }
 
@@ -109,7 +167,7 @@ type ServicePackageSDKResource struct {
 	Factory  func() *schema.Resource
 	TypeName string
 	Name     string
-	Tags     unique.Handle[ServicePackageResourceTags]
+	Tags     ServicePackageResourceTags
 	Region   unique.Handle[ServicePackageResourceRegion]
 	Identity Identity
 	Import   SDKv2Import
@@ -124,23 +182,27 @@ type ServicePackageSDKListResource struct {
 	Factory  func() ListResourceForSDK
 	TypeName string
 	Name     string
-	Tags     unique.Handle[ServicePackageResourceTags]
+	Tags     ServicePackageResourceTags
 	Region   unique.Handle[ServicePackageResourceRegion]
 	Identity Identity
 }
 
 type Identity struct {
-	IsGlobalResource       bool   // All
-	IsSingleton            bool   // Singleton
-	IsARN                  bool   // ARN
-	IsGlobalARNFormat      bool   // ARN
-	IdentityAttribute      string // ARN
-	IDAttrShadowsAttr      string
-	Attributes             []IdentityAttribute
-	IdentityDuplicateAttrs []string
-	IsSingleParameter      bool
-	IsMutable              bool
-	IsSetOnUpdate          bool
+	IsGlobalResource           bool   // All
+	IsSingleton                bool   // Singleton
+	IsARN                      bool   // ARN
+	IsGlobalARNFormat          bool   // ARN
+	IdentityAttribute          string // ARN
+	IDAttrShadowsAttr          string
+	Attributes                 []IdentityAttribute
+	IdentityDuplicateAttrs     []string
+	IsSingleParameter          bool
+	IsMutable                  bool
+	IsSetOnUpdate              bool
+	IsCustomInherentRegion     bool
+	customInherentRegionParser RegionalCustomInherentRegionIdentityFunc
+	version                    int64
+	sdkv2IdentityUpgraders     []schema.IdentityUpgrader
 }
 
 func (i Identity) HasInherentRegion() bool {
@@ -153,7 +215,22 @@ func (i Identity) HasInherentRegion() bool {
 	if i.IsARN && !i.IsGlobalARNFormat {
 		return true
 	}
+	if i.IsCustomInherentRegion {
+		return true
+	}
 	return false
+}
+
+func (i Identity) Version() int64 {
+	return i.version
+}
+
+func (i Identity) SDKv2IdentityUpgraders() []schema.IdentityUpgrader {
+	return i.sdkv2IdentityUpgraders
+}
+
+func (i Identity) CustomInherentRegionParser() RegionalCustomInherentRegionIdentityFunc {
+	return i.customInherentRegionParser
 }
 
 func RegionalParameterizedIdentity(attributes []IdentityAttribute, opts ...IdentityOptsFunc) Identity {
@@ -176,10 +253,26 @@ func RegionalParameterizedIdentity(attributes []IdentityAttribute, opts ...Ident
 	return identity
 }
 
+type IdentityType uint16
+
+const (
+	StringIdentityType IdentityType = iota
+	IntIdentityType
+	Int64IdentityType
+	BoolIdentityType
+	FloatIdentityType
+	Float64IdentityType
+)
+
 type IdentityAttribute struct {
 	name                  string
 	required              bool
 	resourceAttributeName string
+	identityType          IdentityType
+}
+
+func (ia IdentityAttribute) IdentityType() IdentityType {
+	return ia.identityType
 }
 
 func (ia IdentityAttribute) Name() string {
@@ -197,10 +290,51 @@ func (ia IdentityAttribute) ResourceAttributeName() string {
 	return ia.resourceAttributeName
 }
 
+func BoolIdentityAttribute(name string, required bool) IdentityAttribute {
+	return IdentityAttribute{
+		name:         name,
+		required:     required,
+		identityType: BoolIdentityType,
+	}
+}
+
+func FloatIdentityAttribute(name string, required bool) IdentityAttribute {
+	return IdentityAttribute{
+		name:         name,
+		required:     required,
+		identityType: FloatIdentityType,
+	}
+}
+
+func Float64IdentityAttribute(name string, required bool) IdentityAttribute {
+	return IdentityAttribute{
+		name:         name,
+		required:     required,
+		identityType: Float64IdentityType,
+	}
+}
+
+func IntIdentityAttribute(name string, required bool) IdentityAttribute {
+	return IdentityAttribute{
+		name:         name,
+		required:     required,
+		identityType: IntIdentityType,
+	}
+}
+
+func Int64IdentityAttribute(name string, required bool) IdentityAttribute {
+	return IdentityAttribute{
+		name:         name,
+		required:     required,
+		identityType: Int64IdentityType,
+	}
+}
+
 func StringIdentityAttribute(name string, required bool) IdentityAttribute {
 	return IdentityAttribute{
-		name:     name,
-		required: required,
+		name:         name,
+		required:     required,
+		identityType: StringIdentityType,
 	}
 }
 
@@ -246,6 +380,31 @@ func arnIdentity(isGlobalResource bool, name string, opts []IdentityOptsFunc) Id
 	return identity
 }
 
+func RegionalCustomInherentRegionIdentity(name string, parser RegionalCustomInherentRegionIdentityFunc, opts ...IdentityOptsFunc) Identity {
+	identity := Identity{
+		IsGlobalResource:  false,
+		IdentityAttribute: name,
+		Attributes: []IdentityAttribute{
+			StringIdentityAttribute(name, true),
+		},
+		IsCustomInherentRegion:     true,
+		customInherentRegionParser: parser,
+	}
+
+	for _, opt := range opts {
+		opt(&identity)
+	}
+
+	return identity
+}
+
+type BaseIdentity struct {
+	AccountID string
+	Region    string
+}
+
+type RegionalCustomInherentRegionIdentityFunc func(value string) (BaseIdentity, error)
+
 func RegionalResourceWithGlobalARNFormat(opts ...IdentityOptsFunc) Identity {
 	return RegionalResourceWithGlobalARNFormatNamed(names.AttrARN, opts...)
 }
@@ -261,12 +420,12 @@ func RegionalResourceWithGlobalARNFormatNamed(name string, opts ...IdentityOptsF
 	return identity
 }
 
-func RegionalSingleParameterIdentity(name string, opts ...IdentityOptsFunc) Identity {
+func RegionalSingleParameterIdentity(attribute IdentityAttribute, opts ...IdentityOptsFunc) Identity {
 	identity := Identity{
 		Attributes: []IdentityAttribute{
 			StringIdentityAttribute("account_id", false),
 			StringIdentityAttribute("region", false),
-			StringIdentityAttribute(name, true),
+			attribute,
 		},
 		IsSingleParameter: true,
 	}
@@ -278,46 +437,12 @@ func RegionalSingleParameterIdentity(name string, opts ...IdentityOptsFunc) Iden
 	return identity
 }
 
-func RegionalSingleParameterIdentityWithMappedName(name string, resourceAttributeName string, opts ...IdentityOptsFunc) Identity {
-	identity := Identity{
-		Attributes: []IdentityAttribute{
-			StringIdentityAttribute("account_id", false),
-			StringIdentityAttribute("region", false),
-			StringIdentityAttributeWithMappedName(name, true, resourceAttributeName),
-		},
-		IsSingleParameter: true,
-	}
-
-	for _, opt := range opts {
-		opt(&identity)
-	}
-
-	return identity
-}
-
-func GlobalSingleParameterIdentity(name string, opts ...IdentityOptsFunc) Identity {
+func GlobalSingleParameterIdentity(attribute IdentityAttribute, opts ...IdentityOptsFunc) Identity {
 	identity := Identity{
 		IsGlobalResource: true,
 		Attributes: []IdentityAttribute{
 			StringIdentityAttribute("account_id", false),
-			StringIdentityAttribute(name, true),
-		},
-		IsSingleParameter: true,
-	}
-
-	for _, opt := range opts {
-		opt(&identity)
-	}
-
-	return identity
-}
-
-func GlobalSingleParameterIdentityWithMappedName(name string, resourceAttributeName string, opts ...IdentityOptsFunc) Identity {
-	identity := Identity{
-		IsGlobalResource: true,
-		Attributes: []IdentityAttribute{
-			StringIdentityAttribute("account_id", false),
-			StringIdentityAttributeWithMappedName(name, true, resourceAttributeName),
+			attribute,
 		},
 		IsSingleParameter: true,
 	}
@@ -413,8 +538,20 @@ func WithV6_0SDKv2Fix() IdentityOptsFunc {
 	}
 }
 
+func WithVersion(version int64) IdentityOptsFunc {
+	return func(opts *Identity) {
+		opts.version = version
+	}
+}
+
+func WithSDKv2IdentityUpgraders(identityUpgraders ...schema.IdentityUpgrader) IdentityOptsFunc {
+	return func(opts *Identity) {
+		opts.sdkv2IdentityUpgraders = identityUpgraders
+	}
+}
+
 type ImportIDParser interface {
-	Parse(id string) (string, map[string]string, error)
+	Parse(id string) (string, map[string]any, error)
 }
 
 type FrameworkImportIDCreator interface {
@@ -436,8 +573,4 @@ type SDKv2Import struct {
 	WrappedImport bool
 	CustomImport  bool
 	ImportID      SDKv2ImportID // Multi-Parameter
-}
-
-type SDKv2Tagger interface {
-	SetTagsSpec(tags unique.Handle[ServicePackageResourceTags])
 }

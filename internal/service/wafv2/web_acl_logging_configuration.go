@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package wafv2
 
@@ -9,12 +11,10 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/wafv2"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/wafv2/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
@@ -23,6 +23,8 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
+	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/internal/verify"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -106,7 +108,7 @@ func resourceWebACLLoggingConfiguration() *schema.Resource {
 																	Required: true,
 																	ValidateFunc: validation.All(
 																		validation.StringLenBetween(1, 1024),
-																		validation.StringMatch(regexache.MustCompile(`^[0-9A-Za-z_\-:]+$`), "must contain only alphanumeric characters, underscores, hyphens, and colons"),
+																		lazyvalidation.StringMatch(`^[0-9A-Za-z_\-:]+$`, "must contain only alphanumeric characters, underscores, hyphens, and colons"),
 																	),
 																},
 															},
@@ -148,10 +150,10 @@ func resourceWebACLLoggingConfiguration() *schema.Resource {
 											Type:     schema.TypeString,
 											Required: true,
 											ValidateFunc: validation.All(
-												validation.StringLenBetween(1, 40),
+												validation.StringLenBetween(1, 64),
 												// The value is returned in lower case by the API.
 												// Trying to solve it with StateFunc and/or DiffSuppressFunc resulted in hash problem of the rule field or didn't work.
-												validation.StringMatch(regexache.MustCompile(`^[0-9a-z_-]+$`), "must contain only lowercase alphanumeric characters, underscores, and hyphens"),
+												lazyvalidation.StringMatch(`^.*\S.*$`, "Must be any string that contains at least one non-whitespace character"),
 											),
 										},
 									},
@@ -218,7 +220,7 @@ func resourceWebACLLoggingConfigurationRead(ctx context.Context, d *schema.Resou
 
 	loggingConfig, err := findLoggingConfigurationByARN(ctx, conn, d.Id())
 
-	if !d.IsNewResource() && tfresource.NotFound(err) {
+	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] WAFv2 WebACL Logging Configuration (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
@@ -272,8 +274,7 @@ func findLoggingConfigurationByARN(ctx context.Context, conn *wafv2.Client, arn 
 
 	if errs.IsA[*awstypes.WAFNonexistentItemException](err) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -282,7 +283,7 @@ func findLoggingConfigurationByARN(ctx context.Context, conn *wafv2.Client, arn 
 	}
 
 	if output == nil || output.LoggingConfiguration == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output.LoggingConfiguration, nil

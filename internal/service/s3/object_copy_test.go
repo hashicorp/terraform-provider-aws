@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package s3_test
@@ -7,12 +7,12 @@ import (
 	"context"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
-	sdkacctest "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -20,29 +20,28 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
-	"github.com/hashicorp/terraform-provider-aws/internal/conns"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfs3 "github.com/hashicorp/terraform-provider-aws/internal/service/s3"
-	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 func TestAccS3ObjectCopy_basic(t *testing.T) {
 	ctx := acctest.Context(t)
-	rNameSource := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rNameTarget := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rNameSource := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rNameTarget := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
 	sourceName := "aws_s3_object.source"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccObjectCopyConfig_basic(rNameSource, names.AttrSource, rNameTarget, names.AttrTarget),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckNoResourceAttr(resourceName, "acl"),
 					acctest.CheckResourceAttrGlobalARNNoAccount(resourceName, names.AttrARN, "s3", fmt.Sprintf("%s/%s", rNameTarget, names.AttrTarget)),
 					resource.TestCheckResourceAttr(resourceName, names.AttrBucket, rNameTarget),
@@ -102,23 +101,31 @@ func TestAccS3ObjectCopy_basic(t *testing.T) {
 
 func TestAccS3ObjectCopy_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
-	rName1 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rName2 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccObjectCopyConfig_basic(rName1, names.AttrSource, rName2, names.AttrTarget),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
-					acctest.CheckResourceDisappears(ctx, acctest.Provider, tfs3.ResourceObjectCopy(), resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfs3.ResourceObjectCopy(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("aws_s3_object_copy.test", plancheck.ResourceActionCreate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("aws_s3_object_copy.test", plancheck.ResourceActionCreate),
+					},
+				},
 			},
 		},
 	})
@@ -126,20 +133,20 @@ func TestAccS3ObjectCopy_disappears(t *testing.T) {
 
 func TestAccS3ObjectCopy_metadata(t *testing.T) {
 	ctx := acctest.Context(t)
-	rName1 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rName2 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccObjectCopyConfig_metadata(rName1, names.AttrSource, rName2, names.AttrTarget),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "metadata_directive", "REPLACE"),
 					resource.TestCheckResourceAttr(resourceName, "metadata.%", "1"),
 					resource.TestCheckResourceAttr(resourceName, "metadata.mk1", "mv1"),
@@ -151,20 +158,20 @@ func TestAccS3ObjectCopy_metadata(t *testing.T) {
 
 func TestAccS3ObjectCopy_grant(t *testing.T) {
 	ctx := acctest.Context(t)
-	rName1 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rName2 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccObjectCopyConfig_grant(rName1, names.AttrSource, rName2, names.AttrTarget),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "grant.#", "1"),
 					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "grant.*", map[string]string{
 						"permissions.#": "1",
@@ -179,20 +186,20 @@ func TestAccS3ObjectCopy_grant(t *testing.T) {
 
 func TestAccS3ObjectCopy_BucketKeyEnabled_bucket(t *testing.T) {
 	ctx := acctest.Context(t)
-	rName1 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rName2 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccObjectCopyConfig_bucketKeyEnabledBucket(rName1, names.AttrSource, rName2, names.AttrTarget),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "bucket_key_enabled", acctest.CtTrue),
 				),
 			},
@@ -202,20 +209,20 @@ func TestAccS3ObjectCopy_BucketKeyEnabled_bucket(t *testing.T) {
 
 func TestAccS3ObjectCopy_BucketKeyEnabled_object(t *testing.T) {
 	ctx := acctest.Context(t)
-	rName1 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rName2 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccObjectCopyConfig_bucketKeyEnabledObject(rName1, names.AttrSource, rName2, names.AttrTarget),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "bucket_key_enabled", acctest.CtTrue),
 				),
 			},
@@ -225,16 +232,16 @@ func TestAccS3ObjectCopy_BucketKeyEnabled_object(t *testing.T) {
 
 func TestAccS3ObjectCopy_DefaultTags_providerOnly(t *testing.T) {
 	ctx := acctest.Context(t)
-	rName1 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rName2 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
 	sourceKey := "dir1/dir2/source"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: acctest.ConfigCompose(
@@ -242,7 +249,7 @@ func TestAccS3ObjectCopy_DefaultTags_providerOnly(t *testing.T) {
 					testAccObjectCopyConfig_simple(rName1, sourceKey, rName2, names.AttrTarget),
 				),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "0"),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsAllPercent, "1"),
 					resource.TestCheckResourceAttr(resourceName, "tags_all.providerkey1", acctest.CtProviderValue1),
@@ -254,16 +261,16 @@ func TestAccS3ObjectCopy_DefaultTags_providerOnly(t *testing.T) {
 
 func TestAccS3ObjectCopy_DefaultTags_providerAndResource(t *testing.T) {
 	ctx := acctest.Context(t)
-	rName1 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rName2 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
 	sourceKey := "dir1/dir2/source"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: acctest.ConfigCompose(
@@ -271,7 +278,7 @@ func TestAccS3ObjectCopy_DefaultTags_providerAndResource(t *testing.T) {
 					testAccObjectCopyConfig_tags(rName1, sourceKey, rName2, names.AttrTarget),
 				),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "3"),
 					resource.TestCheckResourceAttr(resourceName, "tags.Key1", "A@AA"),
 					resource.TestCheckResourceAttr(resourceName, "tags.Key2", "BBB"),
@@ -289,7 +296,7 @@ func TestAccS3ObjectCopy_DefaultTags_providerAndResource(t *testing.T) {
 					testAccObjectCopyConfig_updatedTags(rName1, sourceKey, rName2, names.AttrTarget),
 				),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "4"),
 					resource.TestCheckResourceAttr(resourceName, "tags.Key2", "B@BB"),
 					resource.TestCheckResourceAttr(resourceName, "tags.Key3", "X X"),
@@ -309,16 +316,16 @@ func TestAccS3ObjectCopy_DefaultTags_providerAndResource(t *testing.T) {
 
 func TestAccS3ObjectCopy_DefaultTags_providerAndResourceWithOverride(t *testing.T) {
 	ctx := acctest.Context(t)
-	rName1 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rName2 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
 	sourceKey := "dir1/dir2/source"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: acctest.ConfigCompose(
@@ -326,7 +333,7 @@ func TestAccS3ObjectCopy_DefaultTags_providerAndResourceWithOverride(t *testing.
 					testAccObjectCopyConfig_tagsWithOverride(rName1, sourceKey, rName2, names.AttrTarget),
 				),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "3"),
 					resource.TestCheckResourceAttr(resourceName, "tags.Key1", "A@AA"),
 					resource.TestCheckResourceAttr(resourceName, "tags.Key2", "BBB"),
@@ -343,7 +350,7 @@ func TestAccS3ObjectCopy_DefaultTags_providerAndResourceWithOverride(t *testing.
 					testAccObjectCopyConfig_updatedTagsOverride(rName1, sourceKey, rName2, names.AttrTarget),
 				),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, acctest.CtTagsPercent, "4"),
 					resource.TestCheckResourceAttr(resourceName, "tags.Key2", "B@BB"),
 					resource.TestCheckResourceAttr(resourceName, "tags.Key3", "X X"),
@@ -362,27 +369,27 @@ func TestAccS3ObjectCopy_DefaultTags_providerAndResourceWithOverride(t *testing.
 
 func TestAccS3ObjectCopy_sourceWithSlashes(t *testing.T) {
 	ctx := acctest.Context(t)
-	rName1 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rName2 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
 	sourceKey := "dir1/dir2/source"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccObjectCopyConfig_baseSourceAndTargetBuckets(rName1, rName2),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckBucketAddObjects(ctx, "aws_s3_bucket.source", sourceKey),
+					testAccCheckBucketAddObjects(ctx, t, "aws_s3_bucket.source", sourceKey),
 				),
 			},
 			{
 				Config: testAccObjectCopyConfig_externalSourceObject(rName1, sourceKey, rName2, names.AttrTarget),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, names.AttrSource, fmt.Sprintf("%s/%s", rName1, sourceKey)),
 				),
 			},
@@ -392,20 +399,20 @@ func TestAccS3ObjectCopy_sourceWithSlashes(t *testing.T) {
 
 func TestAccS3ObjectCopy_checksumAlgorithm(t *testing.T) {
 	ctx := acctest.Context(t)
-	rName1 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rName2 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccObjectCopyConfig_checksumAlgorithm(rName1, names.AttrSource, rName2, names.AttrTarget, "CRC32C"),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "checksum_algorithm", "CRC32C"),
 					resource.TestCheckResourceAttr(resourceName, "checksum_crc32", ""),
 					resource.TestCheckResourceAttr(resourceName, "checksum_crc32c", "7y1BJA=="),
@@ -417,7 +424,7 @@ func TestAccS3ObjectCopy_checksumAlgorithm(t *testing.T) {
 			{
 				Config: testAccObjectCopyConfig_checksumAlgorithm(rName1, names.AttrSource, rName2, names.AttrTarget, "SHA1"),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "checksum_algorithm", "SHA1"),
 					resource.TestCheckResourceAttr(resourceName, "checksum_crc32", ""),
 					resource.TestCheckResourceAttr(resourceName, "checksum_crc32c", ""),
@@ -429,7 +436,7 @@ func TestAccS3ObjectCopy_checksumAlgorithm(t *testing.T) {
 			{
 				Config: testAccObjectCopyConfig_checksumAlgorithm(rName1, names.AttrSource, rName2, names.AttrTarget, "CRC64NVME"),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "checksum_algorithm", "CRC64NVME"),
 					resource.TestCheckResourceAttr(resourceName, "checksum_crc32", ""),
 					resource.TestCheckResourceAttr(resourceName, "checksum_crc32c", ""),
@@ -444,27 +451,27 @@ func TestAccS3ObjectCopy_checksumAlgorithm(t *testing.T) {
 
 func TestAccS3ObjectCopy_objectLockLegalHold(t *testing.T) {
 	ctx := acctest.Context(t)
-	rName1 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rName2 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccObjectCopyConfig_lockLegalHold(rName1, names.AttrSource, rName2, names.AttrTarget, "ON"),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "object_lock_legal_hold_status", "ON"),
 				),
 			},
 			{
 				Config: testAccObjectCopyConfig_lockLegalHold(rName1, names.AttrSource, rName2, names.AttrTarget, "OFF"),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckResourceAttr(resourceName, "object_lock_legal_hold_status", "OFF"),
 				),
 			},
@@ -472,18 +479,168 @@ func TestAccS3ObjectCopy_objectLockLegalHold(t *testing.T) {
 	})
 }
 
-func TestAccS3ObjectCopy_targetWithMultipleSlashes(t *testing.T) {
+func TestAccS3ObjectCopy_objectLockEventHold(t *testing.T) {
 	ctx := acctest.Context(t)
-	rName1 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rName2 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
-	targetKey := "/dir//target/"
+	retainUntilDate := time.Now().UTC().AddDate(0, 0, 10).Format(time.RFC3339)
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccObjectCopyConfig_lockEventHold(rName1, names.AttrSource, rName2, names.AttrTarget, retainUntilDate),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "object_lock_event_hold", "ON"),
+					resource.TestCheckResourceAttr(resourceName, "object_lock_event_hold_duration_days", "1"),
+				),
+			},
+			{
+				Config: testAccObjectCopyConfig_lockEventHoldReleased(rName1, names.AttrSource, rName2, names.AttrTarget, retainUntilDate),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "object_lock_event_hold", "OFF"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccS3ObjectCopy_objectLockEventHoldDurationUnits(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_s3_object_copy.test"
+	retainUntilDate := time.Now().UTC().AddDate(2, 0, 0).Format(time.RFC3339)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccObjectCopyConfig_lockEventHoldDurationDays(rName1, names.AttrSource, rName2, names.AttrTarget, retainUntilDate, 1),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "object_lock_event_hold_duration_days", "1"),
+					resource.TestCheckResourceAttr(resourceName, "object_lock_event_hold_duration_years", "0"),
+				),
+			},
+			{
+				Config: testAccObjectCopyConfig_lockEventHoldDurationYears(rName1, names.AttrSource, rName2, names.AttrTarget, retainUntilDate, 1),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "object_lock_event_hold_duration_days", "0"),
+					resource.TestCheckResourceAttr(resourceName, "object_lock_event_hold_duration_years", "1"),
+				),
+			},
+			{
+				Config: testAccObjectCopyConfig_lockEventHoldDurationDays(rName1, names.AttrSource, rName2, names.AttrTarget, retainUntilDate, 2),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "object_lock_event_hold_duration_days", "2"),
+					resource.TestCheckResourceAttr(resourceName, "object_lock_event_hold_duration_years", "0"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccS3ObjectCopy_objectLockEventHoldWithoutDate(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_s3_object_copy.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccObjectCopyConfig_lockEventHoldNoDate(rName1, names.AttrSource, rName2, names.AttrTarget, 1, "initial"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "object_lock_event_hold", "ON"),
+					resource.TestCheckResourceAttr(resourceName, "metadata.purpose", "initial"),
+					resource.TestCheckResourceAttrSet(resourceName, "object_lock_retain_until_date"),
+				),
+			},
+			{
+				Config: testAccObjectCopyConfig_lockEventHoldNoDate(rName1, names.AttrSource, rName2, names.AttrTarget, 1, "updated"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "metadata.purpose", "updated"),
+				),
+			},
+			{
+				Config: testAccObjectCopyConfig_lockEventHoldNoDate(rName1, names.AttrSource, rName2, names.AttrTarget, 2, "updated"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "object_lock_event_hold_duration_days", "2"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccS3ObjectCopy_objectLockEventHoldRetainUntilDrift(t *testing.T) {
+	ctx := acctest.Context(t)
+
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_s3_object_copy.test"
+	retainUntilDate := time.Now().UTC().Add(24*time.Hour + 2*time.Minute).Format(time.RFC3339)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccObjectCopyConfig_lockEventHoldDurationDays(rName1, names.AttrSource, rName2, names.AttrTarget, retainUntilDate, 1),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "object_lock_event_hold", "ON"),
+					acctest.CheckSleep(t, 4*time.Minute),
+				),
+			},
+			{
+				Config: testAccObjectCopyConfig_lockEventHoldDurationDays(rName1, names.AttrSource, rName2, names.AttrTarget, retainUntilDate, 1),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+		},
+	})
+}
+
+func TestAccS3ObjectCopy_targetWithMultipleSlashes(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_s3_object_copy.test"
+	targetKey := "/dir//target/"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccObjectCopyConfig_basic(rName1, names.AttrSource, rName2, targetKey),
@@ -498,15 +655,15 @@ func TestAccS3ObjectCopy_targetWithMultipleSlashes(t *testing.T) {
 
 func TestAccS3ObjectCopy_targetWithMultipleSlashesMigrated(t *testing.T) {
 	ctx := acctest.Context(t)
-	rName1 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rName2 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
 	targetKey := "/dir//target/"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:     func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:   acctest.ErrorCheck(t, names.S3ServiceID),
-		CheckDestroy: testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy: testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
@@ -545,20 +702,20 @@ func TestAccS3ObjectCopy_targetWithMultipleSlashesMigrated(t *testing.T) {
 
 func TestAccS3ObjectCopy_directoryBucket(t *testing.T) {
 	ctx := acctest.Context(t)
-	rName1 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rName2 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
 
-	resource.ParallelTest(t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccDirectoryBucketPreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccObjectCopyConfig_directoryBucket(rName1, names.AttrSource, rName2, names.AttrTarget),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckNoResourceAttr(resourceName, "acl"),
 					acctest.MatchResourceAttrGlobalARNNoAccount(resourceName, names.AttrARN, "s3", regexache.MustCompile(fmt.Sprintf(`%s--[-a-z0-9]+--x-s3/%s$`, rName2, names.AttrTarget))),
 					resource.TestMatchResourceAttr(resourceName, names.AttrBucket, regexache.MustCompile(fmt.Sprintf(`^%s--[-a-z0-9]+--x-s3$`, rName2))),
@@ -617,21 +774,21 @@ func TestAccS3ObjectCopy_directoryBucket(t *testing.T) {
 
 func TestAccS3ObjectCopy_basicViaAccessPoint(t *testing.T) {
 	ctx := acctest.Context(t)
-	rName1 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
-	rName2 := sdkacctest.RandomWithPrefix(acctest.ResourcePrefix)
+	rName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_s3_object_copy.test"
 	sourceName := "aws_s3_object.source"
 
-	resource.ParallelTest(t, resource.TestCase{
+	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx),
+		CheckDestroy:             testAccCheckObjectCopyDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccObjectCopyConfig_basicViaAccessPoint(rName1, names.AttrSource, rName2, names.AttrTarget),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckObjectCopyExists(ctx, resourceName),
+					testAccCheckObjectCopyExists(ctx, t, resourceName),
 					resource.TestCheckNoResourceAttr(resourceName, "acl"),
 					resource.TestCheckResourceAttrSet(resourceName, names.AttrBucket),
 					resource.TestCheckResourceAttr(resourceName, "bucket_key_enabled", acctest.CtFalse),
@@ -688,17 +845,17 @@ func TestAccS3ObjectCopy_basicViaAccessPoint(t *testing.T) {
 	})
 }
 
-func testAccCheckObjectCopyDestroy(ctx context.Context) resource.TestCheckFunc {
+func testAccCheckObjectCopyDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		for _, rs := range s.RootModule().Resources {
-			conn := acctest.Provider.Meta().(*conns.AWSClient).S3Client(ctx)
+			conn := acctest.ProviderMeta(ctx, t).S3Client(ctx)
 
 			if rs.Type != "aws_s3_object_copy" {
 				continue
 			}
 
 			if tfs3.IsDirectoryBucket(rs.Primary.Attributes[names.AttrBucket]) {
-				conn = acctest.Provider.Meta().(*conns.AWSClient).S3ExpressClient(ctx)
+				conn = acctest.ProviderMeta(ctx, t).S3ExpressClient(ctx)
 			}
 
 			var optFns []func(*s3.Options)
@@ -708,7 +865,7 @@ func testAccCheckObjectCopyDestroy(ctx context.Context) resource.TestCheckFunc {
 
 			_, err := tfs3.FindObjectByBucketAndKey(ctx, conn, rs.Primary.Attributes[names.AttrBucket], tfs3.SDKv1CompatibleCleanKey(rs.Primary.Attributes[names.AttrKey]), rs.Primary.Attributes["etag"], "", optFns...)
 
-			if tfresource.NotFound(err) {
+			if retry.NotFound(err) {
 				continue
 			}
 
@@ -723,16 +880,16 @@ func testAccCheckObjectCopyDestroy(ctx context.Context) resource.TestCheckFunc {
 	}
 }
 
-func testAccCheckObjectCopyExists(ctx context.Context, n string) resource.TestCheckFunc {
+func testAccCheckObjectCopyExists(ctx context.Context, t *testing.T, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
 			return fmt.Errorf("Not Found: %s", n)
 		}
 
-		conn := acctest.Provider.Meta().(*conns.AWSClient).S3Client(ctx)
+		conn := acctest.ProviderMeta(ctx, t).S3Client(ctx)
 		if tfs3.IsDirectoryBucket(rs.Primary.Attributes[names.AttrBucket]) {
-			conn = acctest.Provider.Meta().(*conns.AWSClient).S3ExpressClient(ctx)
+			conn = acctest.ProviderMeta(ctx, t).S3ExpressClient(ctx)
 		}
 
 		var optFns []func(*s3.Options)
@@ -1127,4 +1284,229 @@ resource "aws_s3_object_copy" "test" {
   source = "${aws_s3_access_point.source.arn}/object/${aws_s3_object.source.key}"
 }
 `, sourceBucket, sourceKey, targetBucket, targetKey)
+}
+
+func testAccObjectCopyConfig_lockEventHold(sourceBucket, sourceKey, targetBucket, targetKey, retainUntilDate string) string {
+	return fmt.Sprintf(`
+resource "aws_s3_bucket" "source" {
+  bucket = %[1]q
+
+  force_destroy = true
+}
+
+resource "aws_s3_bucket" "target" {
+  bucket = %[3]q
+
+  object_lock_enabled = true
+
+  force_destroy = true
+}
+
+resource "aws_s3_bucket_versioning" "target" {
+  bucket = aws_s3_bucket.target.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_object" "source" {
+  bucket  = aws_s3_bucket.source.bucket
+  key     = %[2]q
+  content = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+}
+
+resource "aws_s3_object_copy" "test" {
+  # Must have bucket versioning enabled first
+  bucket = aws_s3_bucket_versioning.target.bucket
+  key    = %[4]q
+  source = "${aws_s3_bucket.source.bucket}/${aws_s3_object.source.key}"
+
+  object_lock_mode                     = "GOVERNANCE"
+  object_lock_retain_until_date        = %[5]q
+  object_lock_event_hold               = "ON"
+  object_lock_event_hold_duration_days = 1
+  force_destroy                        = true
+}
+`, sourceBucket, sourceKey, targetBucket, targetKey, retainUntilDate)
+}
+
+func testAccObjectCopyConfig_lockEventHoldReleased(sourceBucket, sourceKey, targetBucket, targetKey, retainUntilDate string) string {
+	return fmt.Sprintf(`
+resource "aws_s3_bucket" "source" {
+  bucket = %[1]q
+
+  force_destroy = true
+}
+
+resource "aws_s3_bucket" "target" {
+  bucket = %[3]q
+
+  object_lock_enabled = true
+
+  force_destroy = true
+}
+
+resource "aws_s3_bucket_versioning" "target" {
+  bucket = aws_s3_bucket.target.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_object" "source" {
+  bucket  = aws_s3_bucket.source.bucket
+  key     = %[2]q
+  content = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+}
+
+resource "aws_s3_object_copy" "test" {
+  # Must have bucket versioning enabled first
+  bucket = aws_s3_bucket_versioning.target.bucket
+  key    = %[4]q
+  source = "${aws_s3_bucket.source.bucket}/${aws_s3_object.source.key}"
+
+  object_lock_mode              = "GOVERNANCE"
+  object_lock_retain_until_date = %[5]q
+  object_lock_event_hold        = "OFF"
+  force_destroy                 = true
+}
+`, sourceBucket, sourceKey, targetBucket, targetKey, retainUntilDate)
+}
+
+func testAccObjectCopyConfig_lockEventHoldDurationDays(sourceBucket, sourceKey, targetBucket, targetKey, retainUntilDate string, days int) string {
+	return fmt.Sprintf(`
+resource "aws_s3_bucket" "source" {
+  bucket = %[1]q
+
+  force_destroy = true
+}
+
+resource "aws_s3_bucket" "target" {
+  bucket = %[3]q
+
+  object_lock_enabled = true
+
+  force_destroy = true
+}
+
+resource "aws_s3_bucket_versioning" "target" {
+  bucket = aws_s3_bucket.target.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_object" "source" {
+  bucket  = aws_s3_bucket.source.bucket
+  key     = %[2]q
+  content = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+}
+
+resource "aws_s3_object_copy" "test" {
+  # Must have bucket versioning enabled first
+  bucket = aws_s3_bucket_versioning.target.bucket
+  key    = %[4]q
+  source = "${aws_s3_bucket.source.bucket}/${aws_s3_object.source.key}"
+
+  object_lock_mode                     = "GOVERNANCE"
+  object_lock_retain_until_date        = %[5]q
+  object_lock_event_hold               = "ON"
+  object_lock_event_hold_duration_days = %[6]d
+  force_destroy                        = true
+}
+`, sourceBucket, sourceKey, targetBucket, targetKey, retainUntilDate, days)
+}
+
+func testAccObjectCopyConfig_lockEventHoldDurationYears(sourceBucket, sourceKey, targetBucket, targetKey, retainUntilDate string, years int) string {
+	return fmt.Sprintf(`
+resource "aws_s3_bucket" "source" {
+  bucket = %[1]q
+
+  force_destroy = true
+}
+
+resource "aws_s3_bucket" "target" {
+  bucket = %[3]q
+
+  object_lock_enabled = true
+
+  force_destroy = true
+}
+
+resource "aws_s3_bucket_versioning" "target" {
+  bucket = aws_s3_bucket.target.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_object" "source" {
+  bucket  = aws_s3_bucket.source.bucket
+  key     = %[2]q
+  content = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+}
+
+resource "aws_s3_object_copy" "test" {
+  # Must have bucket versioning enabled first
+  bucket = aws_s3_bucket_versioning.target.bucket
+  key    = %[4]q
+  source = "${aws_s3_bucket.source.bucket}/${aws_s3_object.source.key}"
+
+  object_lock_mode                      = "GOVERNANCE"
+  object_lock_retain_until_date         = %[5]q
+  object_lock_event_hold                = "ON"
+  object_lock_event_hold_duration_years = %[6]d
+  force_destroy                         = true
+}
+`, sourceBucket, sourceKey, targetBucket, targetKey, retainUntilDate, years)
+}
+
+func testAccObjectCopyConfig_lockEventHoldNoDate(sourceBucket, sourceKey, targetBucket, targetKey string, days int, purpose string) string {
+	return fmt.Sprintf(`
+resource "aws_s3_bucket" "source" {
+  bucket = %[1]q
+
+  force_destroy = true
+}
+
+resource "aws_s3_bucket" "target" {
+  bucket = %[3]q
+
+  object_lock_enabled = true
+
+  force_destroy = true
+}
+
+resource "aws_s3_bucket_versioning" "target" {
+  bucket = aws_s3_bucket.target.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_object" "source" {
+  bucket  = aws_s3_bucket.source.bucket
+  key     = %[2]q
+  content = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+}
+
+resource "aws_s3_object_copy" "test" {
+  # Must have bucket versioning enabled first
+  bucket = aws_s3_bucket_versioning.target.bucket
+  key    = %[4]q
+  source = "${aws_s3_bucket.source.bucket}/${aws_s3_object.source.key}"
+
+  # Without REPLACE the source object's metadata is copied and this map is
+  # ignored, so the value would never round-trip.
+  metadata_directive = "REPLACE"
+  metadata = {
+    purpose = %[6]q
+  }
+
+  object_lock_mode                     = "GOVERNANCE"
+  object_lock_event_hold               = "ON"
+  object_lock_event_hold_duration_days = %[5]d
+  force_destroy                        = true
+}
+`, sourceBucket, sourceKey, targetBucket, targetKey, days, purpose)
 }

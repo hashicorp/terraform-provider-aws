@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package bedrockagent
 
@@ -7,7 +9,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockagent"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockagent/document"
@@ -26,14 +27,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/id"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/create"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	lazystringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator/lazy"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfsmithy "github.com/hashicorp/terraform-provider-aws/internal/smithy"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
@@ -91,7 +92,7 @@ func (r *flowResource) Schema(ctx context.Context, request resource.SchemaReques
 			names.AttrName: schema.StringAttribute{
 				Required: true,
 				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexache.MustCompile(`^([0-9a-zA-Z][_-]?){1,100}$`), "must only contain alphanumeric characters, hyphens and underscores"),
+					lazystringvalidator.RegexMatches(`^([0-9a-zA-Z][_-]?){1,100}$`, "must only contain alphanumeric characters, hyphens and underscores"),
 				},
 			},
 			names.AttrStatus: schema.StringAttribute{
@@ -123,18 +124,18 @@ func (r *flowResource) Schema(ctx context.Context, request resource.SchemaReques
 									names.AttrName: schema.StringAttribute{
 										Required: true,
 										Validators: []validator.String{
-											stringvalidator.RegexMatches(regexache.MustCompile(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,100}$`), "must only contain alphanumeric characters"),
+											lazystringvalidator.RegexMatches(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,100}$`, "must only contain alphanumeric characters"),
 										},
 									},
 									names.AttrSource: schema.StringAttribute{
 										Validators: []validator.String{
-											stringvalidator.RegexMatches(regexache.MustCompile(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`), "must only contain alphanumeric characters"),
+											lazystringvalidator.RegexMatches(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`, "must only contain alphanumeric characters"),
 										},
 										Required: true,
 									},
 									names.AttrTarget: schema.StringAttribute{
 										Validators: []validator.String{
-											stringvalidator.RegexMatches(regexache.MustCompile(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`), "must only contain alphanumeric characters"),
+											lazystringvalidator.RegexMatches(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`, "must only contain alphanumeric characters"),
 										},
 										Required: true,
 									},
@@ -161,7 +162,7 @@ func (r *flowResource) Schema(ctx context.Context, request resource.SchemaReques
 															names.AttrCondition: schema.StringAttribute{
 																Required: true,
 																Validators: []validator.String{
-																	stringvalidator.RegexMatches(regexache.MustCompile(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`), "must only contain alphanumeric characters"),
+																	lazystringvalidator.RegexMatches(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`, "must only contain alphanumeric characters"),
 																},
 															},
 														},
@@ -181,13 +182,13 @@ func (r *flowResource) Schema(ctx context.Context, request resource.SchemaReques
 															"source_output": schema.StringAttribute{
 																Required: true,
 																Validators: []validator.String{
-																	stringvalidator.RegexMatches(regexache.MustCompile(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`), "must only contain alphanumeric characters"),
+																	lazystringvalidator.RegexMatches(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`, "must only contain alphanumeric characters"),
 																},
 															},
 															"target_input": schema.StringAttribute{
 																Required: true,
 																Validators: []validator.String{
-																	stringvalidator.RegexMatches(regexache.MustCompile(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`), "must only contain alphanumeric characters"),
+																	lazystringvalidator.RegexMatches(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`, "must only contain alphanumeric characters"),
 																},
 															},
 														},
@@ -206,7 +207,7 @@ func (r *flowResource) Schema(ctx context.Context, request resource.SchemaReques
 									names.AttrName: schema.StringAttribute{
 										Required: true,
 										Validators: []validator.String{
-											stringvalidator.RegexMatches(regexache.MustCompile(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`), "must only contain alphanumeric characters"),
+											lazystringvalidator.RegexMatches(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`, "must only contain alphanumeric characters"),
 										},
 									},
 									names.AttrType: schema.StringAttribute{
@@ -280,7 +281,7 @@ func (r *flowResource) Schema(ctx context.Context, request resource.SchemaReques
 																		names.AttrName: schema.StringAttribute{
 																			Required: true,
 																			Validators: []validator.String{
-																				stringvalidator.RegexMatches(regexache.MustCompile(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`), "must only contain alphanumeric characters"),
+																				lazystringvalidator.RegexMatches(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`, "must only contain alphanumeric characters"),
 																			},
 																		},
 																	},
@@ -914,7 +915,7 @@ func (r *flowResource) Schema(ctx context.Context, request resource.SchemaReques
 												names.AttrName: schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
-														stringvalidator.RegexMatches(regexache.MustCompile(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`), "must only contain alphanumeric characters"),
+														lazystringvalidator.RegexMatches(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`, "must only contain alphanumeric characters"),
 													},
 												},
 												names.AttrType: schema.StringAttribute{
@@ -934,7 +935,7 @@ func (r *flowResource) Schema(ctx context.Context, request resource.SchemaReques
 												names.AttrName: schema.StringAttribute{
 													Required: true,
 													Validators: []validator.String{
-														stringvalidator.RegexMatches(regexache.MustCompile(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`), "must only contain alphanumeric characters"),
+														lazystringvalidator.RegexMatches(`^[a-zA-Z]([_]?[0-9a-zA-Z]){1,50}$`, "must only contain alphanumeric characters"),
 													},
 												},
 												names.AttrType: schema.StringAttribute{
@@ -973,7 +974,7 @@ func (r *flowResource) Create(ctx context.Context, request resource.CreateReques
 		return
 	}
 
-	input.ClientToken = aws.String(id.UniqueId())
+	input.ClientToken = aws.String(create.UniqueId(ctx))
 	input.Tags = getTagsIn(ctx)
 
 	output, err := conn.CreateFlow(ctx, &input)
@@ -1004,7 +1005,7 @@ func (r *flowResource) Read(ctx context.Context, request resource.ReadRequest, r
 
 	output, err := findFlowByID(ctx, conn, data.ID.ValueString())
 
-	if tfresource.NotFound(err) {
+	if retry.NotFound(err) {
 		response.Diagnostics.Append(fwdiag.NewResourceNotFoundWarningDiagnostic(err))
 		response.State.RemoveResource(ctx)
 
@@ -1119,8 +1120,7 @@ func findFlowByID(ctx context.Context, conn *bedrockagent.Client, id string) (*b
 
 	if errs.IsA[*awstypes.ResourceNotFoundException](err) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -1129,7 +1129,7 @@ func findFlowByID(ctx context.Context, conn *bedrockagent.Client, id string) (*b
 	}
 
 	if output == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output, nil

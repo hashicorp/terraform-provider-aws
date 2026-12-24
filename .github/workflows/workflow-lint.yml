@@ -1,3 +1,6 @@
+# Copyright IBM Corp. 2014, 2026
+# "SPDX-License-Identifier: MPL-2.0"
+
 name: Workflow Linting
 on:
   push:
@@ -6,8 +9,9 @@ on:
       - "release/**"
   pull_request:
     paths:
-      - .github/workflows/*
+      - GNUmakefile
       - .ci/tools/go.mod
+      - .github/workflows/*
 
 ## NOTE: !!!
 ## When changing these workflows, ensure that the following is updated:
@@ -15,15 +19,16 @@ on:
 ##   - Documentation: docs/makefile-cheat-sheet.md
 ##   - Makefile: ./GNUmakefile
 
+permissions:
+  contents: read # required for checkout
+
 jobs:
   actionlint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-      - uses: actions/setup-go@44694675825211faa026b3c33043df3e48a5fa00 # v6.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/tools_cache
         with:
-          go-version-file: .ci/tools/go.mod
-      - name: Install actionlint
-        run: cd .ci/tools && go install github.com/rhysd/actionlint/cmd/actionlint
+          tools: github.com/katbyte/actionlint/cmd/actionlint
       - name: Run actionlint on workflow files
-        run: actionlint -shellcheck=
+        run: make gh-workflow-lint

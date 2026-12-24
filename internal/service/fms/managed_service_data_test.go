@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package fms_test
@@ -41,6 +41,16 @@ func TestRemoveEmptyFieldsFromJSON(t *testing.T) {
 			testName: "null field and empty array field",
 			input:    `{"key1": [], "key2": null}`,
 			want:     `{}`,
+		},
+		{
+			testName: "nested empty arrays and nulls",
+			input:    `{"values":[[[]],[],[1,[]],null],"object":{"empty":[],"null":null}}`,
+			want:     `{"values":[[1]],"object":{}}`,
+		},
+		{
+			testName: "empty objects retained",
+			input:    `{"empty":{},"becomesEmpty":{"null":null}}`,
+			want:     `{"empty":{},"becomesEmpty":{}}`,
 		},
 		{
 			testName: "AWS DNS_FIREWALL example",

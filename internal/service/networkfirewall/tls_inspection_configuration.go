@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package networkfirewall
 
@@ -8,7 +10,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/networkfirewall"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/networkfirewall/types"
@@ -28,13 +29,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	lazystringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator/lazy"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -110,7 +112,7 @@ func (r *tlsInspectionConfigurationResource) Schema(ctx context.Context, request
 				},
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 128),
-					stringvalidator.RegexMatches(regexache.MustCompile(`^[a-zA-Z0-9-]+$`), "Must contain only a-z, A-Z, 0-9 and - (hyphen)"),
+					lazystringvalidator.RegexMatches(`^[a-zA-Z0-9-]+$`, "Must contain only a-z, A-Z, 0-9 and - (hyphen)"),
 				},
 			},
 			"number_of_associations": schema.Int64Attribute{
@@ -219,7 +221,7 @@ func (r *tlsInspectionConfigurationResource) Schema(ctx context.Context, request
 																Required: true,
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(1, 255),
-																	stringvalidator.RegexMatches(regexache.MustCompile(`^([a-fA-F\d:\.]+($|/\d{1,3}))$`), "Must contain IP address or a block of IP addresses in Classless Inter-Domain Routing (CIDR) notation"),
+																	lazystringvalidator.RegexMatches(`^([a-fA-F\d:\.]+($|/\d{1,3}))$`, "Must contain IP address or a block of IP addresses in Classless Inter-Domain Routing (CIDR) notation"),
 																},
 															},
 														},
@@ -252,7 +254,7 @@ func (r *tlsInspectionConfigurationResource) Schema(ctx context.Context, request
 																Required: true,
 																Validators: []validator.String{
 																	stringvalidator.LengthBetween(1, 255),
-																	stringvalidator.RegexMatches(regexache.MustCompile(`^([a-fA-F\d:\.]+($|/\d{1,3}))$`), "Must contain IP address or a block of IP addresses in Classless Inter-Domain Routing (CIDR) notation"),
+																	lazystringvalidator.RegexMatches(`^([a-fA-F\d:\.]+($|/\d{1,3}))$`, "Must contain IP address or a block of IP addresses in Classless Inter-Domain Routing (CIDR) notation"),
 																},
 															},
 														},
@@ -342,7 +344,7 @@ func (r *tlsInspectionConfigurationResource) Read(ctx context.Context, request r
 
 	output, err := findTLSInspectionConfigurationByARN(ctx, conn, data.ID.ValueString())
 
-	if tfresource.NotFound(err) {
+	if retry.NotFound(err) {
 		response.Diagnostics.Append(fwdiag.NewResourceNotFoundWarningDiagnostic(err))
 		response.State.RemoveResource(ctx)
 
@@ -470,8 +472,7 @@ func findTLSInspectionConfigurationByARN(ctx context.Context, conn *networkfirew
 
 	if errs.IsA[*awstypes.ResourceNotFoundException](err) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -480,17 +481,17 @@ func findTLSInspectionConfigurationByARN(ctx context.Context, conn *networkfirew
 	}
 
 	if output == nil || output.TLSInspectionConfigurationResponse == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output, nil
 }
 
-func statusTLSInspectionConfiguration(ctx context.Context, conn *networkfirewall.Client, arn string) retry.StateRefreshFunc {
-	return func() (any, string, error) {
+func statusTLSInspectionConfiguration(conn *networkfirewall.Client, arn string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
 		output, err := findTLSInspectionConfigurationByARN(ctx, conn, arn)
 
-		if tfresource.NotFound(err) {
+		if retry.NotFound(err) {
 			return nil, "", nil
 		}
 
@@ -506,11 +507,11 @@ const (
 	resourceStatusPending = "PENDING"
 )
 
-func statusTLSInspectionConfigurationCertificates(ctx context.Context, conn *networkfirewall.Client, arn string) retry.StateRefreshFunc {
-	return func() (any, string, error) {
+func statusTLSInspectionConfigurationCertificates(conn *networkfirewall.Client, arn string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
 		output, err := findTLSInspectionConfigurationByARN(ctx, conn, arn)
 
-		if tfresource.NotFound(err) {
+		if retry.NotFound(err) {
 			return nil, "", nil
 		}
 
@@ -536,7 +537,7 @@ func waitTLSInspectionConfigurationCreated(ctx context.Context, conn *networkfir
 	stateConf := &retry.StateChangeConf{
 		Pending: []string{resourceStatusPending},
 		Target:  enum.Slice(awstypes.ResourceStatusActive),
-		Refresh: statusTLSInspectionConfigurationCertificates(ctx, conn, arn),
+		Refresh: statusTLSInspectionConfigurationCertificates(conn, arn),
 		Timeout: timeout,
 	}
 
@@ -553,7 +554,7 @@ func waitTLSInspectionConfigurationUpdated(ctx context.Context, conn *networkfir
 	stateConf := &retry.StateChangeConf{
 		Pending: []string{resourceStatusPending},
 		Target:  enum.Slice(awstypes.ResourceStatusActive),
-		Refresh: statusTLSInspectionConfigurationCertificates(ctx, conn, arn),
+		Refresh: statusTLSInspectionConfigurationCertificates(conn, arn),
 		Timeout: timeout,
 	}
 
@@ -570,7 +571,7 @@ func waitTLSInspectionConfigurationDeleted(ctx context.Context, conn *networkfir
 	stateConf := &retry.StateChangeConf{
 		Pending: enum.Slice(awstypes.ResourceStatusActive, awstypes.ResourceStatusDeleting),
 		Target:  []string{},
-		Refresh: statusTLSInspectionConfiguration(ctx, conn, arn),
+		Refresh: statusTLSInspectionConfiguration(conn, arn),
 		Timeout: timeout,
 	}
 

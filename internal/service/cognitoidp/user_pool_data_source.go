@@ -1,5 +1,7 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package cognitoidp
 
@@ -19,6 +21,7 @@ import (
 )
 
 // @FrameworkDataSource("aws_cognito_user_pool", name="User Pool")
+// Cannot use Transparent Tagging because of UserPoolTags
 // @Testing(tagsTest=true)
 // @Testing(tagsIdentifierAttribute="arn")
 func newUserPoolDataSource(context.Context) (datasource.DataSourceWithConfigure, error) {

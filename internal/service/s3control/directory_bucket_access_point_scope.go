@@ -1,10 +1,13 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
+
+// DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
 package s3control
 
 import (
 	"context"
+	"regexp"
 
 	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -12,7 +15,6 @@ import (
 	awstypes "github.com/aws/aws-sdk-go-v2/service/s3control/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -21,7 +23,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/create"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	intflex "github.com/hashicorp/terraform-provider-aws/internal/flex"
@@ -29,6 +30,8 @@ import (
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	fwvalidators "github.com/hashicorp/terraform-provider-aws/internal/framework/validators"
+	lazystringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator/lazy"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -47,7 +50,14 @@ const (
 	ResNameDirectoryBucketAccessPointScope = "Directory Bucket Access Point Scope"
 )
 
-var AccessPointForDirectoryBucketNameRegex = regexache.MustCompile(`^(?:[0-9a-z.-]+)--(?:[0-9a-za-z]+(?:-[0-9a-za-z]+)+)--xa-s3$`)
+const (
+	directoryBucketAccessPointNameRegexPattern       = `^(?:[0-9a-z.-]+)` + directoryBucketAccessPointNameSuffixRegexPattern + `$`
+	directoryBucketAccessPointNameSuffixRegexPattern = `--(?:[0-9a-z]+(?:-[0-9a-z]+)+)--xa-s3`
+)
+
+func accessPointForDirectoryBucketNameRegex() *regexp.Regexp {
+	return regexache.MustCompile(directoryBucketAccessPointNameRegexPattern)
+}
 
 func (r *directoryBucketAccessPointScopeResource) Schema(ctx context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	s := schema.Schema{
@@ -67,8 +77,7 @@ func (r *directoryBucketAccessPointScopeResource) Schema(ctx context.Context, _ 
 					stringplanmodifier.RequiresReplace(),
 				},
 				Validators: []validator.String{
-					stringvalidator.RegexMatches(AccessPointForDirectoryBucketNameRegex,
-						"must be in the format [access_point_name]--[azid]--xa-s3"),
+					lazystringvalidator.RegexMatches(directoryBucketAccessPointNameRegexPattern, "must be in the format [access_point_name]--[azid]--xa-s3"),
 				},
 			},
 		},
@@ -138,7 +147,7 @@ func (r *directoryBucketAccessPointScopeResource) Read(ctx context.Context, requ
 	id, _ := data.setID()
 	output, err := findDirectoryAccessPointScopeByTwoPartKey(ctx, conn, data.AccountID.ValueString(), data.Name.ValueString())
 
-	if tfresource.NotFound(err) {
+	if retry.NotFound(err) {
 		response.Diagnostics.Append(fwdiag.NewResourceNotFoundWarningDiagnostic(err))
 		response.State.RemoveResource(ctx)
 
@@ -249,8 +258,7 @@ func findDirectoryAccessPointScopeByTwoPartKey(ctx context.Context, conn *s3cont
 	output, err := conn.GetAccessPointScope(ctx, &input)
 	if tfawserr.ErrCodeEquals(err, errCodeNoSuchAccessPoint) {
 		return nil, &retry.NotFoundError{
-			LastError:   err,
-			LastRequest: input,
+			LastError: err,
 		}
 	}
 
@@ -259,7 +267,7 @@ func findDirectoryAccessPointScopeByTwoPartKey(ctx context.Context, conn *s3cont
 	}
 
 	if output == nil || output.Scope == nil {
-		return nil, tfresource.NewEmptyResultError(input)
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return output, nil

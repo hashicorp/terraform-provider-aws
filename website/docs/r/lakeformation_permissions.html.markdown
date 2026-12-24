@@ -14,7 +14,9 @@ Grants permissions to the principal to access metadata in the Data Catalog and d
 
 ~> **NOTE:** In general, the `principal` should _NOT_ be a Lake Formation administrator or the entity (e.g., IAM role) that is running Terraform. Administrators have implicit permissions. These should be managed by granting or not granting administrator rights using `aws_lakeformation_data_lake_settings`, _not_ with this resource.
 
-## Default Behavior and `IAMAllowedPrincipals`
+## Example Usage
+
+### Default Behavior and `IAMAllowedPrincipals`
 
 **_Lake Formation permissions are not in effect by default within AWS._** `IAMAllowedPrincipals` (i.e., `IAM_ALLOWED_PRINCIPALS`) conflicts with individual Lake Formation permissions (i.e., non-`IAMAllowedPrincipals` permissions), will cause unexpected behavior, and may result in errors.
 
@@ -87,7 +89,7 @@ The resulting permissions depend on whether the table had `IAMAllowedPrincipals`
 | ---- | ---- |
 | `SELECT` column wildcard (i.e., all columns) | `SELECT` on `"event"` (as expected) |
 
-## `ALLIAMPrincipals` group
+### `ALLIAMPrincipals` group
 
 AllIAMPrincipals is a pseudo-entity group that acts like a Lake Formation principal. The group includes all IAMs in the account that is defined.
 
@@ -104,15 +106,13 @@ resource "aws_lakeformation_permissions" "example" {
 }
 ```
 
-## Using Lake Formation Permissions
+### Using Lake Formation Permissions
 
 Lake Formation grants implicit permissions to data lake administrators, database creators, and table creators. These implicit permissions cannot be revoked _per se_. If this resource reads implicit permissions, it will attempt to revoke them, which causes an error when the resource is destroyed.
 
 There are two ways to avoid these errors. First, and the way we recommend, is to avoid using this resource with principals that have implicit permissions. A second, error-prone option, is to grant explicit permissions (and `permissions_with_grant_option`) to "overwrite" a principal's implicit permissions, which you can then revoke with this resource. For more information, see [Implicit Lake Formation Permissions](https://docs.aws.amazon.com/lake-formation/latest/dg/implicit-permissions.html).
 
 If the `principal` is also a data lake administrator, AWS grants implicit permissions that can cause errors using this resource. For example, AWS implicitly grants a `principal`/administrator `permissions` and `permissions_with_grant_option` of `ALL`, `ALTER`, `DELETE`, `DESCRIBE`, `DROP`, `INSERT`, and `SELECT` on a table. If you use this resource to explicitly grant the `principal`/administrator `permissions` but _not_ `permissions_with_grant_option` of `ALL`, `ALTER`, `DELETE`, `DESCRIBE`, `DROP`, `INSERT`, and `SELECT` on the table, this resource will read the implicit `permissions_with_grant_option` and attempt to revoke them when the resource is destroyed. Doing so will cause an `InvalidInputException: No permissions revoked` error because you cannot revoke implicit permissions _per se_. To workaround this problem, explicitly grant the `principal`/administrator `permissions` _and_ `permissions_with_grant_option`, which can then be revoked. Similarly, granting a `principal`/administrator permissions on a table with columns and providing `column_names`, will result in a `InvalidInputException: Permissions modification is invalid` error because you are narrowing the implicit permissions. Instead, set `wildcard` to `true` and remove the `column_names`.
-
-## Example Usage
 
 ### Grant Permissions For A Lake Formation S3 Resource
 
@@ -173,104 +173,71 @@ The following arguments are required:
 
 ~> **NOTE:** We highly recommend that the `principal` _NOT_ be a Lake Formation administrator (granted using `aws_lakeformation_data_lake_settings`). The entity (e.g., IAM role) running Terraform will most likely need to be a Lake Formation administrator. As such, the entity will have implicit permissions and does not need permissions granted through this resource.
 
-One of the following is required:
+~> **NOTE:** Exactly one of `catalog_resource`, `data_cells_filter`, `data_location`, `database`, `lf_tag`, `lf_tag_policy`, `table`, or `table_with_columns` must be specified.
 
+The following arguments are optional:
+
+* `catalog_id` - (Optional) Identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment.
 * `catalog_resource` - (Optional) Whether the permissions are to be granted for the Data Catalog. Defaults to `false`.
 * `data_cells_filter` - (Optional) Configuration block for a data cells filter resource. Detailed below.
 * `data_location` - (Optional) Configuration block for a data location resource. Detailed below.
 * `database` - (Optional) Configuration block for a database resource. Detailed below.
 * `lf_tag` - (Optional) Configuration block for an LF-tag resource. Detailed below.
 * `lf_tag_policy` - (Optional) Configuration block for an LF-tag policy resource. Detailed below.
+* `permissions_with_grant_option` - (Optional) Subset of `permissions` which the principal can pass.
+* `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `table` - (Optional) Configuration block for a table resource. Detailed below.
 * `table_with_columns` - (Optional) Configuration block for a table with columns resource. Detailed below.
 
-The following arguments are optional:
+### `data_cells_filter` Block
 
-* `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `catalog_id` - (Optional) Identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment.
-* `permissions_with_grant_option` - (Optional) Subset of `permissions` which the principal can pass.
+* `database_name` - (Required) Name of the database.
+* `name` - (Required) Name of the data cells filter.
+* `table_catalog_id` - (Required) ID of the Data Catalog.
+* `table_name` - (Required) Name of the table.
 
-### data_cells_filter
+### `data_location` Block
 
-* `database_name` - (Required) The name of the database.
-* `name` - (Required) The name of the data cells filter.
-* `table_catalog_id` - (Required) The ID of the Data Catalog.
-* `table_name` - (Required) The name of the table.
-
-### data_location
-
-The following argument is required:
-
-* `arn` - (Required) Amazon Resource Name (ARN) that uniquely identifies the data location resource.
-
-The following argument is optional:
-
+* `arn` - (Required) ARN that uniquely identifies the data location resource.
 * `catalog_id` - (Optional) Identifier for the Data Catalog where the location is registered with Lake Formation. By default, it is the account ID of the caller.
 
-### database
+### `database` Block
 
-The following argument is required:
-
+* `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
 * `name` - (Required) Name of the database resource. Unique to the Data Catalog.
 
-The following argument is optional:
+### `lf_tag` Block
 
 * `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
+* `key` - (Required) Key-name for the tag.
+* `values` - (Required) List of possible values an attribute can take.
 
-### lf_tag
-
-The following arguments are required:
-
-* `key` - (Required) The key-name for the tag.
-* `values` - (Required) A list of possible values an attribute can take.
-
-The following argument is optional:
+### `lf_tag_policy` Block
 
 * `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
+* `expression` - (Required) List of tag conditions that apply to the resource's tag policy. Configuration block for tag conditions that apply to the policy. See [`expression` Block](#expression-block) below.
+* `resource_type` - (Required) Resource type for which the tag policy applies. Valid values are `DATABASE` and `TABLE`.
 
-### lf_tag_policy
+#### `expression` Block
 
-The following arguments are required:
+* `key` - (Required) Key-name of an LF-Tag.
+* `values` - (Required) List of possible values of an LF-Tag.
 
-* `resource_type` - (Required) The resource type for which the tag policy applies. Valid values are `DATABASE` and `TABLE`.
-* `expression` - (Required) A list of tag conditions that apply to the resource's tag policy. Configuration block for tag conditions that apply to the policy. See [`expression`](#expression) below.
-
-The following argument is optional:
+### `table` Block
 
 * `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
-
-#### expression
-
-* `key` - (Required) The key-name of an LF-Tag.
-* `values` - (Required) A list of possible values of an LF-Tag.
-
-### table
-
-The following argument is required:
-
 * `database_name` - (Required) Name of the database for the table. Unique to a Data Catalog.
-* `name` - (Required, at least one of `name` or `wildcard`) Name of the table.
-* `wildcard` - (Required, at least one of `name` or `wildcard`) Whether to use a wildcard representing every table under a database. Defaults to `false`.
+* `name` - (Optional) Name of the table. At least one of `name` or `wildcard` is required.
+* `wildcard` - (Optional) Whether to use a wildcard representing every table under a database. At least one of `name` or `wildcard` is required. Defaults to `false`.
 
-The following arguments are optional:
+### `table_with_columns` Block
 
-* `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
-
-### table_with_columns
-
-The following arguments are required:
-
-* `column_names` - (Required, at least one of `column_names` or `wildcard`) Set of column names for the table.
+* `column_names` - (Optional) Set of column names for the table. At least one of `column_names` or `wildcard` is required.
 * `database_name` - (Required) Name of the database for the table with columns resource. Unique to the Data Catalog.
-* `name` - (Required) Name of the table resource.
-* `wildcard` - (Required, at least one of `column_names` or `wildcard`) Whether to use a column wildcard. If `excluded_column_names` is included, `wildcard` must be set to `true` to avoid Terraform reporting a difference.
-
-The following arguments are optional:
-
-* `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `catalog_id` - (Optional) Identifier for the Data Catalog. By default, it is the account ID of the caller.
 * `excluded_column_names` - (Optional) Set of column names for the table to exclude. If `excluded_column_names` is included, `wildcard` must be set to `true` to avoid Terraform reporting a difference.
+* `name` - (Required) Name of the table resource.
+* `wildcard` - (Optional) Whether to use a column wildcard. If `excluded_column_names` is included, `wildcard` must be set to `true` to avoid Terraform reporting a difference. At least one of `column_names` or `wildcard` is required.
 
 ## Attribute Reference
 
