@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-01T19:35:57.645004-06:00
+custom:
+    Body: Add `emit_system_field_dimensions` and `field_selection_criteria` arguments
+    Impact: resource/aws_cloudwatch_log_metric_filter
+    PullRequest: "50954"
