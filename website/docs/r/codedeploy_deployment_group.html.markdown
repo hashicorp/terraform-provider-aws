@@ -198,6 +198,7 @@ This resource supports the following arguments:
 * `blue_green_deployment_config` - (Optional) Configuration block of the blue/green deployment options for a deployment group (documented below).
 * `deployment_config_name` - (Optional) The name of the group's deployment config. The default is "CodeDeployDefault.OneAtATime".
 * `deployment_style` - (Optional) Configuration block of the type of deployment, either in-place or blue/green, you want to run and whether to route deployment traffic behind a load balancer (documented below).
+* `ec2_deployment_options` - (Optional) Configuration block of the options that control how CodeDeploy manages Amazon EC2 Auto Scaling groups during a deployment (documented below).
 * `ec2_tag_filter` - (Optional) Tag filters associated with the deployment group. See the AWS docs for details.
 * `ec2_tag_set` - (Optional) Configuration block(s) of Tag filters associated with the deployment group, which are also referred to as tag groups (documented below). See the AWS docs for details.
 * `ecs_service` - (Optional) Configuration block(s) of the ECS services for a deployment group (documented below).
@@ -267,6 +268,14 @@ You can configure the type of deployment, either in-place or blue/green, you wan
 * `deployment_type` - (Optional) Indicates whether to run an in-place deployment or a blue/green deployment. Valid Values are `IN_PLACE` or `BLUE_GREEN`. Default is `IN_PLACE`.
 
 _Only one `deployment_style` is allowed_.
+
+### ec2_deployment_options Argument Reference
+
+The `ec2_deployment_options` configuration block supports the following:
+
+* `auto_scaling_group_processes_to_suspend` - (Required) Amazon EC2 Auto Scaling processes that CodeDeploy suspends before it deploys to instances in an Auto Scaling group, and resumes when the deployment succeeds, fails, or is stopped. Valid values are `Terminate`, `AZRebalance`, `InstanceRefresh`, and `ScheduledActions`. The deployment group must use in-place deployments and include at least one Auto Scaling group in `autoscaling_groups`, otherwise CodeDeploy rejects the request. The service role must be allowed to call `autoscaling:SuspendProcesses` and `autoscaling:ResumeProcesses` on the target Auto Scaling groups.
+
+_Only one `ec2_deployment_options` is allowed_. Removing the block sets an empty process list, so CodeDeploy no longer suspends any processes.
 
 ### ec2_tag_filter Argument Reference
 
