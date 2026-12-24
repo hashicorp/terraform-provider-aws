@@ -19,6 +19,17 @@ import (
 
 type servicePackage struct{}
 
+func (p *servicePackage) Actions(ctx context.Context) []*inttypes.ServicePackageAction {
+	return []*inttypes.ServicePackageAction{
+		{
+			Factory:  newStartCoreNetworkPolicyDryRunAction,
+			TypeName: "aws_networkmanager_start_core_network_policy_dry_run",
+			Name:     "Start Core Network Policy Dry Run",
+			Region:   inttypes.ResourceRegionDisabled(),
+		},
+	}
+}
+
 func (p *servicePackage) FrameworkDataSources(ctx context.Context) []*inttypes.ServicePackageFrameworkDataSource {
 	return []*inttypes.ServicePackageFrameworkDataSource{
 		{
@@ -26,6 +37,12 @@ func (p *servicePackage) FrameworkDataSources(ctx context.Context) []*inttypes.S
 			TypeName: "aws_networkmanager_core_network",
 			Name:     "Core Network",
 			Tags:     inttypes.ResourceTagsAttribute(names.AttrARN),
+			Region:   inttypes.ResourceRegionDisabled(),
+		},
+		{
+			Factory:  newCoreNetworkDryRunRoutesDataSource,
+			TypeName: "aws_networkmanager_core_network_dry_run_routes",
+			Name:     "Core Network Dry Run Routes",
 			Region:   inttypes.ResourceRegionDisabled(),
 		},
 	}
