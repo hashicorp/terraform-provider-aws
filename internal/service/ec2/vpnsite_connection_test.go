@@ -352,6 +352,92 @@ func TestAccSiteVPNConnection_withoutTGWorVGW(t *testing.T) {
 	})
 }
 
+func TestAccSiteVPNConnection_additionalKeyExchange(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	rBgpAsn := acctest.RandIntRange(t, 64512, 65534)
+	resourceName := "aws_vpn_connection.test"
+	var vpn1, vpn2, vpn3 awstypes.VpnConnection
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckVPNConnectionDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccVPNConnectionConfig_additionalKeyExchange(rName, rBgpAsn),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccVPNConnectionExists(ctx, t, resourceName, &vpn1),
+					resource.TestCheckResourceAttr(resourceName, "tunnel1_phase1_additional_key_exchange.#", "1"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "tunnel1_phase1_additional_key_exchange.*", map[string]string{
+						"round":                  "1",
+						"requirement":            "optional",
+						"key_exchange_methods.#": "1",
+					}),
+					resource.TestCheckTypeSetElemAttr(resourceName, "tunnel1_phase1_additional_key_exchange.*.key_exchange_methods.*", "36"),
+					resource.TestCheckResourceAttr(resourceName, "tunnel1_phase2_additional_key_exchange.#", "1"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "tunnel1_phase2_additional_key_exchange.*", map[string]string{
+						"round":                  "1",
+						"requirement":            "required",
+						"key_exchange_methods.#": "1",
+					}),
+					resource.TestCheckTypeSetElemAttr(resourceName, "tunnel1_phase2_additional_key_exchange.*.key_exchange_methods.*", "36"),
+					resource.TestCheckResourceAttr(resourceName, "tunnel2_phase1_additional_key_exchange.#", "1"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "tunnel2_phase1_additional_key_exchange.*", map[string]string{
+						"round":                  "1",
+						"requirement":            "optional",
+						"key_exchange_methods.#": "2",
+					}),
+					resource.TestCheckTypeSetElemAttr(resourceName, "tunnel2_phase1_additional_key_exchange.*.key_exchange_methods.*", "36"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "tunnel2_phase1_additional_key_exchange.*.key_exchange_methods.*", "37"),
+					resource.TestCheckResourceAttr(resourceName, "tunnel2_phase2_additional_key_exchange.#", "0"),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"vgw_telemetry"},
+			},
+			{
+				Config: testAccVPNConnectionConfig_additionalKeyExchangeUpdated(rName, rBgpAsn),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccVPNConnectionExists(ctx, t, resourceName, &vpn2),
+					testAccCheckVPNConnectionNotRecreated(&vpn1, &vpn2),
+					resource.TestCheckResourceAttr(resourceName, "tunnel1_phase1_additional_key_exchange.#", "2"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "tunnel1_phase1_additional_key_exchange.*", map[string]string{
+						"round":                  "1",
+						"requirement":            "required",
+						"key_exchange_methods.#": "2",
+					}),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "tunnel1_phase1_additional_key_exchange.*", map[string]string{
+						"round":                  "2",
+						"requirement":            "optional",
+						"key_exchange_methods.#": "1",
+					}),
+					resource.TestCheckTypeSetElemAttr(resourceName, "tunnel1_phase1_additional_key_exchange.*.key_exchange_methods.*", "35"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "tunnel1_phase1_additional_key_exchange.*.key_exchange_methods.*", "37"),
+					resource.TestCheckResourceAttr(resourceName, "tunnel1_phase2_additional_key_exchange.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "tunnel2_phase1_additional_key_exchange.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "tunnel2_phase2_additional_key_exchange.#", "0"),
+				),
+			},
+			{
+				Config: testAccVPNConnectionConfig_additionalKeyExchangeRemoved(rName, rBgpAsn),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccVPNConnectionExists(ctx, t, resourceName, &vpn3),
+					testAccCheckVPNConnectionNotRecreated(&vpn2, &vpn3),
+					resource.TestCheckResourceAttr(resourceName, "tunnel1_phase1_additional_key_exchange.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "tunnel1_phase2_additional_key_exchange.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "tunnel2_phase1_additional_key_exchange.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "tunnel2_phase2_additional_key_exchange.#", "0"),
+				),
+			},
+		},
+	})
+}
+
 func TestAccSiteVPNConnection_cloudWatchLogOptions(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -2123,6 +2209,112 @@ resource "aws_vpn_connection" "test" {
   type                = "ipsec.1"
 }
 `, rName, rBgpAsn)
+}
+
+func testAccVPNConnectionConfig_additionalKeyExchangeBase(rName string, rBgpAsn int) string {
+	return fmt.Sprintf(`
+resource "aws_vpn_gateway" "test" {
+  tags = {
+    Name = %[1]q
+  }
+}
+
+resource "aws_customer_gateway" "test" {
+  bgp_asn    = %[2]d
+  ip_address = "178.0.0.1"
+  type       = "ipsec.1"
+
+  tags = {
+    Name = %[1]q
+  }
+}
+`, rName, rBgpAsn)
+}
+
+func testAccVPNConnectionConfig_additionalKeyExchange(rName string, rBgpAsn int) string {
+	return acctest.ConfigCompose(testAccVPNConnectionConfig_additionalKeyExchangeBase(rName, rBgpAsn), `
+resource "aws_vpn_connection" "test" {
+  vpn_gateway_id      = aws_vpn_gateway.test.id
+  customer_gateway_id = aws_customer_gateway.test.id
+  type                = "ipsec.1"
+
+  tunnel1_ike_versions            = ["ikev2"]
+  tunnel1_phase1_dh_group_numbers = [20]
+  tunnel1_phase2_dh_group_numbers = [20]
+
+  tunnel1_phase1_additional_key_exchange {
+    round                = 1
+    key_exchange_methods = [36]
+    requirement          = "optional"
+  }
+
+  tunnel1_phase2_additional_key_exchange {
+    round                = 1
+    key_exchange_methods = [36]
+  }
+
+  tunnel2_ike_versions            = ["ikev2"]
+  tunnel2_phase1_dh_group_numbers = [20]
+
+  tunnel2_phase1_additional_key_exchange {
+    round                = 1
+    key_exchange_methods = [36, 37]
+    requirement          = "optional"
+  }
+}
+`)
+}
+
+func testAccVPNConnectionConfig_additionalKeyExchangeUpdated(rName string, rBgpAsn int) string {
+	return acctest.ConfigCompose(testAccVPNConnectionConfig_additionalKeyExchangeBase(rName, rBgpAsn), `
+resource "aws_vpn_connection" "test" {
+  vpn_gateway_id      = aws_vpn_gateway.test.id
+  customer_gateway_id = aws_customer_gateway.test.id
+  type                = "ipsec.1"
+
+  tunnel1_ike_versions            = ["ikev2"]
+  tunnel1_phase1_dh_group_numbers = [20]
+  tunnel1_phase2_dh_group_numbers = [20]
+
+  tunnel1_phase1_additional_key_exchange {
+    round                = 1
+    key_exchange_methods = [36, 37]
+    requirement          = "required"
+  }
+
+  tunnel1_phase1_additional_key_exchange {
+    round                = 2
+    key_exchange_methods = [35]
+    requirement          = "optional"
+  }
+
+  tunnel2_ike_versions            = ["ikev2"]
+  tunnel2_phase1_dh_group_numbers = [20]
+
+  tunnel2_phase1_additional_key_exchange {
+    round                = 1
+    key_exchange_methods = [36, 37]
+    requirement          = "optional"
+  }
+}
+`)
+}
+
+func testAccVPNConnectionConfig_additionalKeyExchangeRemoved(rName string, rBgpAsn int) string {
+	return acctest.ConfigCompose(testAccVPNConnectionConfig_additionalKeyExchangeBase(rName, rBgpAsn), `
+resource "aws_vpn_connection" "test" {
+  vpn_gateway_id      = aws_vpn_gateway.test.id
+  customer_gateway_id = aws_customer_gateway.test.id
+  type                = "ipsec.1"
+
+  tunnel1_ike_versions            = ["ikev2"]
+  tunnel1_phase1_dh_group_numbers = [20]
+  tunnel1_phase2_dh_group_numbers = [20]
+
+  tunnel2_ike_versions            = ["ikev2"]
+  tunnel2_phase1_dh_group_numbers = [20]
+}
+`)
 }
 
 func testAccVPNConnectionConfig_cloudWatchLogOptions(rName string, rBgpAsn int) string {

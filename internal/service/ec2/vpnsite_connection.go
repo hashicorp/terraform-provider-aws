@@ -281,6 +281,7 @@ func resourceVPNConnection() *schema.Resource {
 						},
 					},
 				},
+				"tunnel1_phase1_additional_key_exchange": vpnTunnelAdditionalKeyExchangeSchema(),
 				"tunnel1_phase1_dh_group_numbers": {
 					Type:     schema.TypeSet,
 					Optional: true,
@@ -313,6 +314,7 @@ func resourceVPNConnection() *schema.Resource {
 						return false
 					},
 				},
+				"tunnel1_phase2_additional_key_exchange": vpnTunnelAdditionalKeyExchangeSchema(),
 				"tunnel1_phase2_dh_group_numbers": {
 					Type:     schema.TypeSet,
 					Optional: true,
@@ -508,6 +510,7 @@ func resourceVPNConnection() *schema.Resource {
 						},
 					},
 				},
+				"tunnel2_phase1_additional_key_exchange": vpnTunnelAdditionalKeyExchangeSchema(),
 				"tunnel2_phase1_dh_group_numbers": {
 					Type:     schema.TypeSet,
 					Optional: true,
@@ -540,6 +543,7 @@ func resourceVPNConnection() *schema.Resource {
 						return false
 					},
 				},
+				"tunnel2_phase2_additional_key_exchange": vpnTunnelAdditionalKeyExchangeSchema(),
 				"tunnel2_phase2_dh_group_numbers": {
 					Type:     schema.TypeSet,
 					Optional: true,
@@ -682,6 +686,41 @@ func resourceVPNConnection() *schema.Resource {
 		CustomizeDiff: customizeDiffValidateOutsideIPAddressType,
 	}
 }
+
+func vpnTunnelAdditionalKeyExchangeSchema() *schema.Schema {
+	return &schema.Schema{
+		Type:     schema.TypeSet,
+		Optional: true,
+		MaxItems: 7,
+		Elem: &schema.Resource{
+			Schema: map[string]*schema.Schema{
+				"key_exchange_methods": {
+					Type:     schema.TypeSet,
+					Required: true,
+					MinItems: 1,
+					Elem: &schema.Schema{
+						Type:         schema.TypeInt,
+						ValidateFunc: validation.IntInSlice(vpnTunnelAdditionalKeyExchangeMethods),
+					},
+				},
+				"requirement": {
+					Type:             schema.TypeString,
+					Optional:         true,
+					Default:          string(awstypes.AdditionalKeyExchangeRequirementRequired),
+					ValidateDiagFunc: enum.Validate[awstypes.AdditionalKeyExchangeRequirement](),
+				},
+				"round": {
+					Type:         schema.TypeInt,
+					Required:     true,
+					ValidateFunc: validation.IntBetween(1, 7),
+				},
+			},
+		},
+	}
+}
+
+// https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_VpnAdditionalKeyExchangeRequest.html.
+var vpnTunnelAdditionalKeyExchangeMethods = []int{2, 5, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 35, 36, 37}
 
 // https://docs.aws.amazon.com/vpn/latest/s2svpn/VPNTunnels.html.
 var (
@@ -1111,6 +1150,10 @@ func expandVPNTunnelOptionsSpecification(d *schema.ResourceData, prefix string) 
 		apiObject.LogOptions = expandVPNTunnelLogOptionsSpecification(v.([]any)[0].(map[string]any))
 	}
 
+	if v, ok := d.GetOk(prefix + "phase1_additional_key_exchange"); ok {
+		apiObject.Phase1AdditionalKeyExchanges = expandVPNAdditionalKeyExchangeRequests(v.(*schema.Set).List())
+	}
+
 	if v, ok := d.GetOk(prefix + "phase1_dh_group_numbers"); ok {
 		for _, v := range v.(*schema.Set).List() {
 			apiObject.Phase1DHGroupNumbers = append(apiObject.Phase1DHGroupNumbers, awstypes.Phase1DHGroupNumbersRequestListValue{Value: aws.Int32(int32(v.(int)))})
@@ -1131,6 +1174,10 @@ func expandVPNTunnelOptionsSpecification(d *schema.ResourceData, prefix string) 
 
 	if v, ok := d.GetOk(prefix + "phase1_lifetime_seconds"); ok {
 		apiObject.Phase1LifetimeSeconds = aws.Int32(int32(v.(int)))
+	}
+
+	if v, ok := d.GetOk(prefix + "phase2_additional_key_exchange"); ok {
+		apiObject.Phase2AdditionalKeyExchanges = expandVPNAdditionalKeyExchangeRequests(v.(*schema.Set).List())
 	}
 
 	if v, ok := d.GetOk(prefix + "phase2_dh_group_numbers"); ok {
@@ -1184,6 +1231,58 @@ func expandVPNTunnelOptionsSpecification(d *schema.ResourceData, prefix string) 
 	}
 
 	return apiObject
+}
+
+func expandVPNAdditionalKeyExchangeRequests(tfList []any) []awstypes.VpnAdditionalKeyExchangeRequest {
+	var apiObjects []awstypes.VpnAdditionalKeyExchangeRequest
+
+	for _, tfMapRaw := range tfList {
+		tfMap, ok := tfMapRaw.(map[string]any)
+		if !ok {
+			continue
+		}
+
+		apiObject := awstypes.VpnAdditionalKeyExchangeRequest{
+			AdditionalKeyExchangeRound: aws.Int32(int32(tfMap["round"].(int))),
+			Requirement:                awstypes.AdditionalKeyExchangeRequirement(tfMap["requirement"].(string)),
+		}
+
+		for _, v := range tfMap["key_exchange_methods"].(*schema.Set).List() {
+			apiObject.KeyExchangeMethods = append(apiObject.KeyExchangeMethods, awstypes.AdditionalKeyExchangeMethodsRequestListValue{Value: aws.Int32(int32(v.(int)))})
+		}
+
+		apiObjects = append(apiObjects, apiObject)
+	}
+
+	return apiObjects
+}
+
+// expandModifyVPNAdditionalKeyExchangeRequests sends each removed round as optional with no methods,
+// which the API defines as a disabled round, instead of relying on how ModifyVpnTunnelOptions treats
+// an omitted round or an empty list.
+func expandModifyVPNAdditionalKeyExchangeRequests(d *schema.ResourceData, key string) []awstypes.VpnAdditionalKeyExchangeRequest {
+	o, n := d.GetChange(key)
+	apiObjects := expandVPNAdditionalKeyExchangeRequests(n.(*schema.Set).List())
+
+	rounds := make(map[int32]bool, len(apiObjects))
+	for _, apiObject := range apiObjects {
+		rounds[aws.ToInt32(apiObject.AdditionalKeyExchangeRound)] = true
+	}
+
+	for _, apiObject := range expandVPNAdditionalKeyExchangeRequests(o.(*schema.Set).List()) {
+		round := aws.ToInt32(apiObject.AdditionalKeyExchangeRound)
+		if rounds[round] {
+			continue
+		}
+
+		rounds[round] = true
+		apiObjects = append(apiObjects, awstypes.VpnAdditionalKeyExchangeRequest{
+			AdditionalKeyExchangeRound: aws.Int32(round),
+			Requirement:                awstypes.AdditionalKeyExchangeRequirementOptional,
+		})
+	}
+
+	return apiObjects
 }
 
 func expandVPNTunnelLogOptionsSpecification(tfMap map[string]any) *awstypes.VpnTunnelLogOptionsSpecification {
@@ -1312,6 +1411,12 @@ func expandModifyVPNTunnelOptionsSpecification(d *schema.ResourceData, prefix st
 		hasChange = true
 	}
 
+	if key := prefix + "phase1_additional_key_exchange"; d.HasChange(key) {
+		apiObject.Phase1AdditionalKeyExchanges = expandModifyVPNAdditionalKeyExchangeRequests(d, key)
+
+		hasChange = true
+	}
+
 	if key := prefix + "phase1_dh_group_numbers"; d.HasChange(key) {
 		if v, ok := d.GetOk(key); ok && v.(*schema.Set).Len() > 0 {
 			for _, v := range d.Get(key).(*schema.Set).List() {
@@ -1360,6 +1465,12 @@ func expandModifyVPNTunnelOptionsSpecification(d *schema.ResourceData, prefix st
 		} else {
 			apiObject.Phase1LifetimeSeconds = aws.Int32(int32(defaultVPNTunnelOptionsPhase1LifetimeSeconds))
 		}
+
+		hasChange = true
+	}
+
+	if key := prefix + "phase2_additional_key_exchange"; d.HasChange(key) {
+		apiObject.Phase2AdditionalKeyExchanges = expandModifyVPNAdditionalKeyExchangeRequests(d, key)
 
 		hasChange = true
 	}
@@ -1491,6 +1602,10 @@ func flattenTunnelOption(d *schema.ResourceData, prefix string, apiObject awstyp
 		d.Set(prefix+"log_options", nil)
 	}
 
+	if err := d.Set(prefix+"phase1_additional_key_exchange", flattenVPNAdditionalKeyExchanges(apiObject.Phase1AdditionalKeyExchanges)); err != nil {
+		return fmt.Errorf("setting %s: %w", prefix+"phase1_additional_key_exchange", err)
+	}
+
 	for _, v := range apiObject.Phase1DHGroupNumbers {
 		i = append(i, v.Value)
 	}
@@ -1510,6 +1625,10 @@ func flattenTunnelOption(d *schema.ResourceData, prefix string, apiObject awstyp
 	s = nil
 
 	d.Set(prefix+"phase1_lifetime_seconds", apiObject.Phase1LifetimeSeconds)
+
+	if err := d.Set(prefix+"phase2_additional_key_exchange", flattenVPNAdditionalKeyExchanges(apiObject.Phase2AdditionalKeyExchanges)); err != nil {
+		return fmt.Errorf("setting %s: %w", prefix+"phase2_additional_key_exchange", err)
+	}
 
 	for _, v := range apiObject.Phase2DHGroupNumbers {
 		i = append(i, v.Value)
@@ -1560,6 +1679,35 @@ func flattenVPNStaticRoutes(apiObjects []awstypes.VpnStaticRoute) []any {
 
 	for _, apiObject := range apiObjects {
 		tfList = append(tfList, flattenVPNStaticRoute(apiObject))
+	}
+
+	return tfList
+}
+
+func flattenVPNAdditionalKeyExchanges(apiObjects []awstypes.VpnAdditionalKeyExchange) []any {
+	var tfList []any
+
+	for _, apiObject := range apiObjects {
+		// A round with no methods is disabled, which is how removing a block is applied.
+		if len(apiObject.KeyExchangeMethods) == 0 {
+			continue
+		}
+
+		var methods []any
+		for _, v := range apiObject.KeyExchangeMethods {
+			methods = append(methods, int(aws.ToInt32(v.Value)))
+		}
+
+		requirement := apiObject.Requirement
+		if requirement == "" {
+			requirement = awstypes.AdditionalKeyExchangeRequirementRequired
+		}
+
+		tfList = append(tfList, map[string]any{
+			"key_exchange_methods": methods,
+			"requirement":          string(requirement),
+			"round":                int(aws.ToInt32(apiObject.AdditionalKeyExchangeRound)),
+		})
 	}
 
 	return tfList

@@ -143,10 +143,12 @@ This resource supports the following arguments:
 * `tunnel1_inside_cidr` - (Optional) CIDR block of the inside IP addresses for the first VPN tunnel. Valid value is a size /30 CIDR block from the 169.254.0.0/16 range.
 * `tunnel1_inside_ipv6_cidr` - (Optional) Range of inside IPv6 addresses for the first VPN tunnel. Supports only EC2 Transit Gateway. Valid value is a size /126 CIDR block from the local fd00::/8 range.
 * `tunnel1_log_options` - (Optional) Options for logging VPN tunnel activity. See [`tunnel1_log_options`](#tunnel1_log_options-block) below for more details.
+* `tunnel1_phase1_additional_key_exchange` - (Optional) Additional key exchange rounds (RFC 9370) that are permitted for the first VPN tunnel for phase 1 IKE negotiations, after the initial Diffie-Hellman exchange. Supported only with IKEv2. Up to 7 blocks. See [Additional Key Exchange](#tunnel1_phase1_additional_key_exchange-tunnel1_phase2_additional_key_exchange-tunnel2_phase1_additional_key_exchange-and-tunnel2_phase2_additional_key_exchange-block) below for more details.
 * `tunnel1_phase1_dh_group_numbers` - (Optional) List of one or more Diffie-Hellman group numbers that are permitted for the first VPN tunnel for phase 1 IKE negotiations. Valid values are ` 2 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24`.
 * `tunnel1_phase1_encryption_algorithms` - (Optional) List of one or more encryption algorithms that are permitted for the first VPN tunnel for phase 1 IKE negotiations. Valid values are `AES128 | AES256 | AES128-GCM-16 | AES256-GCM-16`.
 * `tunnel1_phase1_integrity_algorithms` - (Optional) One or more integrity algorithms that are permitted for the first VPN tunnel for phase 1 IKE negotiations. Valid values are `SHA1 | SHA2-256 | SHA2-384 | SHA2-512`.
 * `tunnel1_phase1_lifetime_seconds` - (Optional, Default `28800`) Lifetime for phase 1 of the IKE negotiation for the first VPN tunnel, in seconds. Valid value is between `900` and `28800`.
+* `tunnel1_phase2_additional_key_exchange` - (Optional) Additional key exchange rounds (RFC 9370) that are permitted for the first VPN tunnel for phase 2 IKE negotiations, after the initial Diffie-Hellman exchange. Supported only with IKEv2. Up to 7 blocks. See [Additional Key Exchange](#tunnel1_phase1_additional_key_exchange-tunnel1_phase2_additional_key_exchange-tunnel2_phase1_additional_key_exchange-and-tunnel2_phase2_additional_key_exchange-block) below for more details.
 * `tunnel1_phase2_dh_group_numbers` - (Optional) List of one or more Diffie-Hellman group numbers that are permitted for the first VPN tunnel for phase 2 IKE negotiations. Valid values are `2 | 5 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24`.
 * `tunnel1_phase2_encryption_algorithms` - (Optional) List of one or more encryption algorithms that are permitted for the first VPN tunnel for phase 2 IKE negotiations. Valid values are `AES128 | AES256 | AES128-GCM-16 | AES256-GCM-16`.
 * `tunnel1_phase2_integrity_algorithms` - (Optional) List of one or more integrity algorithms that are permitted for the first VPN tunnel for phase 2 IKE negotiations. Valid values are `SHA1 | SHA2-256 | SHA2-384 | SHA2-512`.
@@ -163,10 +165,12 @@ This resource supports the following arguments:
 * `tunnel2_inside_cidr` - (Optional) CIDR block of the inside IP addresses for the second VPN tunnel. Valid value is a size /30 CIDR block from the 169.254.0.0/16 range.
 * `tunnel2_inside_ipv6_cidr` - (Optional) Range of inside IPv6 addresses for the second VPN tunnel. Supports only EC2 Transit Gateway. Valid value is a size /126 CIDR block from the local fd00::/8 range.
 * `tunnel2_log_options` - (Optional) Options for logging VPN tunnel activity. See [`tunnel2_log_options`](#tunnel2_log_options-block) below for more details.
+* `tunnel2_phase1_additional_key_exchange` - (Optional) Additional key exchange rounds (RFC 9370) that are permitted for the second VPN tunnel for phase 1 IKE negotiations, after the initial Diffie-Hellman exchange. Supported only with IKEv2. Up to 7 blocks. See [Additional Key Exchange](#tunnel1_phase1_additional_key_exchange-tunnel1_phase2_additional_key_exchange-tunnel2_phase1_additional_key_exchange-and-tunnel2_phase2_additional_key_exchange-block) below for more details.
 * `tunnel2_phase1_dh_group_numbers` - (Optional) List of one or more Diffie-Hellman group numbers that are permitted for the second VPN tunnel for phase 1 IKE negotiations. Valid values are ` 2 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24`.
 * `tunnel2_phase1_encryption_algorithms` - (Optional) List of one or more encryption algorithms that are permitted for the second VPN tunnel for phase 1 IKE negotiations. Valid values are `AES128 | AES256 | AES128-GCM-16 | AES256-GCM-16`.
 * `tunnel2_phase1_integrity_algorithms` - (Optional) One or more integrity algorithms that are permitted for the second VPN tunnel for phase 1 IKE negotiations. Valid values are `SHA1 | SHA2-256 | SHA2-384 | SHA2-512`.
 * `tunnel2_phase1_lifetime_seconds` - (Optional, Default `28800`) Lifetime for phase 1 of the IKE negotiation for the second VPN tunnel, in seconds. Valid value is between `900` and `28800`.
+* `tunnel2_phase2_additional_key_exchange` - (Optional) Additional key exchange rounds (RFC 9370) that are permitted for the second VPN tunnel for phase 2 IKE negotiations, after the initial Diffie-Hellman exchange. Supported only with IKEv2. Up to 7 blocks. See [Additional Key Exchange](#tunnel1_phase1_additional_key_exchange-tunnel1_phase2_additional_key_exchange-tunnel2_phase1_additional_key_exchange-and-tunnel2_phase2_additional_key_exchange-block) below for more details.
 * `tunnel2_phase2_dh_group_numbers` - (Optional) List of one or more Diffie-Hellman group numbers that are permitted for the second VPN tunnel for phase 2 IKE negotiations. Valid values are `2 | 5 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24`.
 * `tunnel2_phase2_encryption_algorithms` - (Optional) List of one or more encryption algorithms that are permitted for the second VPN tunnel for phase 2 IKE negotiations. Valid values are `AES128 | AES256 | AES128-GCM-16 | AES256-GCM-16`.
 * `tunnel2_phase2_integrity_algorithms` - (Optional) List of one or more integrity algorithms that are permitted for the second VPN tunnel for phase 2 IKE negotiations. Valid values are `SHA1 | SHA2-256 | SHA2-384 | SHA2-512`.
@@ -193,6 +197,14 @@ The `tunnel1_log_options` block supports the following arguments:
 The `tunnel2_log_options` block supports the following arguments:
 
 * `cloudwatch_log_options` - (Optional) Options for sending VPN tunnel logs to CloudWatch. See [CloudWatch Log Options](#cloudwatch_log_options-block) below for more details.
+
+### `tunnel1_phase1_additional_key_exchange`, `tunnel1_phase2_additional_key_exchange`, `tunnel2_phase1_additional_key_exchange`, and `tunnel2_phase2_additional_key_exchange` Block
+
+The `tunnel1_phase1_additional_key_exchange`, `tunnel1_phase2_additional_key_exchange`, `tunnel2_phase1_additional_key_exchange`, and `tunnel2_phase2_additional_key_exchange` blocks support the following arguments:
+
+* `key_exchange_methods` - (Required) List of one or more key exchange method numbers (IANA IKEv2 transform IDs) that are permitted for this round. The initial Diffie-Hellman exchange and each `required` round must use different methods. ML-KEM methods are `35` (ML-KEM-512), `36` (ML-KEM-768) and `37` (ML-KEM-1024). Valid values are `2 | 5 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 35 | 36 | 37`.
+* `requirement` - (Optional) Whether the round is mandatory. With `required`, the tunnel isn't established unless the customer gateway device negotiates this round. With `optional`, the round is negotiated only if the customer gateway device supports it. Valid values are `required` and `optional`. The default is `required`.
+* `round` - (Required) Round number. Round numbers must be unique within a block set. Removing a block disables its round. Valid values are `1` through `7`.
 
 ### `cloudwatch_log_options` Block
 
