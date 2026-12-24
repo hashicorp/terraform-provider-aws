@@ -10,6 +10,8 @@ var (
 	ResourceConnectAttachment                    = resourceConnectAttachment
 	ResourceConnectPeer                          = resourceConnectPeer
 	ResourceConnection                           = resourceConnection
+	ResourceContextStore                         = newContextStoreResource
+	ResourceContextStoreAssociation              = newContextStoreAssociationResource
 	ResourceCoreNetwork                          = resourceCoreNetwork
 	ResourceCustomerGatewayAssociation           = resourceCustomerGatewayAssociation
 	ResourceDevice                               = resourceDevice
@@ -30,6 +32,8 @@ var (
 	FindConnectAttachmentByID                               = findConnectAttachmentByID
 	FindConnectionByTwoPartKey                              = findConnectionByTwoPartKey
 	FindConnectPeerByID                                     = findConnectPeerByID
+	FindContextStoreAssociationByTwoPartKey                 = findContextStoreAssociationByTwoPartKey
+	FindContextStoreByID                                    = findContextStoreByID
 	FindCoreNetworkByID                                     = findCoreNetworkByID
 	FindCoreNetworkPolicyByTwoPartKey                       = findCoreNetworkPolicyByTwoPartKey
 	FindCustomerGatewayAssociationByTwoPartKey              = findCustomerGatewayAssociationByTwoPartKey

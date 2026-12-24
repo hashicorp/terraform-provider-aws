@@ -64,6 +64,8 @@ This data source exports the following attributes in addition to the arguments a
 * `availability_zone_change_protection` - Whether the firewall is protected against changes to its Availability Zone configuration.
 * `availability_zone_mapping` - Set of Availability Zones where the firewall endpoints are created for a transit gateway-attached firewall.
     * `availability_zone_id` - ID of the Availability Zone where the firewall endpoint is located.
+* `context_store_id` - ID of the Network Manager [context store](https://docs.aws.amazon.com/network-manager/latest/tgwnm/context-stores.html) that the firewall reads resource context from. Set after Network Firewall discovers the context store associated with the firewall's transit gateway, for example with `aws_networkmanager_context_store_association`. The store owner account needs the `NetworkFirewallContextStoreReadOnly` IAM role (see [Setting up context-aware rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/context-aware-rules-setup.html)).
+* `context_store_owner_account_id` - AWS account ID that owns the context store.
 * `delete_protection` - Whether the firewall is protected against deletion.
 * `description` - Description of the firewall.
 * `enabled_analysis_types` - Set of types for which to collect analysis metrics.
@@ -80,6 +82,9 @@ This data source exports the following attributes in addition to the arguments a
                 * `resolved_cidr_count` - Total number of CIDR blocks used by the IP set references in a firewall.
             * `utilized_cidr_count` - Number of CIDR blocks used by the IP set references in a firewall.
     * `configuration_sync_state_summary` - Summary of sync states for all availability zones in which the firewall is configured.
+    * `context_store_sync_state` - Status of the firewall's sync with its context store. May be empty even when the firewall has discovered a context store.
+        * `status_message` - Message providing additional information about the sync status.
+        * `sync_status` - Sync status. Valid values: `SYNCING`, `PARTIALLY_RESOLVED`, `FULLY_RESOLVED`, `SYNC_FAILED`, `UNRESOLVED`. See [Context store sync state](https://docs.aws.amazon.com/network-firewall/latest/developerguide/troubleshooting-context-aware-rules.html#troubleshoot-context-sync-state).
     * `status` - Current status of the firewall.
     * `sync_states` - Set of subnets configured for use by the firewall.
         * `attachment` - Nested list describing the attachment status of the firewall's association with a single VPC subnet.
