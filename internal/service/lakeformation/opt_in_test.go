@@ -147,6 +147,107 @@ func testAccOptIn_Disappears_catalogDatabase(t *testing.T) {
 	})
 }
 
+func testAccOptIn_databaseDefaultCatalogID(t *testing.T) {
+	ctx := acctest.Context(t)
+
+	var optin lakeformation.ListLakeFormationOptInsOutput
+	resourceName := "aws_lakeformation_opt_in.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	roleName := "aws_iam_role.test"
+	databaseName := "aws_glue_catalog_database.test"
+
+	acctest.Test(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.LakeFormationEndpointID)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.LakeFormationServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckOptInDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccOptInConfig_databaseDefaultCatalogID(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckOptInExists(ctx, t, resourceName, &optin),
+					resource.TestCheckResourceAttr(resourceName, "principal.#", "1"),
+					resource.TestCheckResourceAttrPair(resourceName, "principal.0.data_lake_principal_identifier", roleName, names.AttrARN),
+					resource.TestCheckResourceAttr(resourceName, "resource_data.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "resource_data.0.database.#", "1"),
+					resource.TestCheckResourceAttrPair(resourceName, "resource_data.0.database.0.name", databaseName, names.AttrName),
+					resource.TestCheckResourceAttrPair(resourceName, "resource_data.0.database.0.catalog_id", "data.aws_caller_identity.current", names.AttrAccountID),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+			},
+		},
+	})
+}
+
+func testAccOptIn_tableDefaultCatalogID(t *testing.T) {
+	ctx := acctest.Context(t)
+
+	var optin lakeformation.ListLakeFormationOptInsOutput
+	resourceName := "aws_lakeformation_opt_in.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	roleName := "aws_iam_role.test"
+	databaseName := "aws_glue_catalog_database.test"
+	tableName := "aws_glue_catalog_table.test"
+
+	acctest.Test(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.LakeFormationEndpointID)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.LakeFormationServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckOptInDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccOptInConfig_tableDefaultCatalogID(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckOptInExists(ctx, t, resourceName, &optin),
+					resource.TestCheckResourceAttr(resourceName, "principal.#", "1"),
+					resource.TestCheckResourceAttrPair(resourceName, "principal.0.data_lake_principal_identifier", roleName, names.AttrARN),
+					resource.TestCheckResourceAttr(resourceName, "resource_data.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "resource_data.0.table.#", "1"),
+					resource.TestCheckResourceAttrPair(resourceName, "resource_data.0.table.0.name", tableName, names.AttrName),
+					resource.TestCheckResourceAttrPair(resourceName, "resource_data.0.table.0.database_name", databaseName, names.AttrName),
+					resource.TestCheckResourceAttrPair(resourceName, "resource_data.0.table.0.catalog_id", "data.aws_caller_identity.current", names.AttrAccountID),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+			},
+			{
+				Config: testAccOptInConfig_tableWithWildcardDefaultCatalogID(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckOptInExists(ctx, t, resourceName, &optin),
+					resource.TestCheckResourceAttr(resourceName, "principal.#", "1"),
+					resource.TestCheckResourceAttrPair(resourceName, "principal.0.data_lake_principal_identifier", roleName, names.AttrARN),
+					resource.TestCheckResourceAttr(resourceName, "resource_data.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "resource_data.0.table.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "resource_data.0.table.0.wildcard", acctest.CtTrue),
+					resource.TestCheckResourceAttrPair(resourceName, "resource_data.0.table.0.database_name", databaseName, names.AttrName),
+					resource.TestCheckResourceAttrPair(resourceName, "resource_data.0.table.0.catalog_id", "data.aws_caller_identity.current", names.AttrAccountID),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+			},
+		},
+	})
+}
+
 func testAccCheckOptInDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		conn := acctest.ProviderMeta(ctx, t).LakeFormationClient(ctx)
@@ -507,6 +608,124 @@ resource "aws_lakeformation_opt_in" "test" {
     table {
       database_name = aws_glue_catalog_database.test.name
       catalog_id    = data.aws_caller_identity.current.account_id
+      wildcard      = true
+    }
+  }
+}
+`, rName))
+}
+
+func testAccOptInConfig_databaseDefaultCatalogID(rName string) string {
+	return acctest.ConfigCompose(testAccOptInConfig_base(rName),
+		fmt.Sprintf(`
+resource "aws_glue_catalog_database" "test" {
+  name       = %[1]q
+  depends_on = [aws_lakeformation_data_lake_settings.test]
+}
+
+resource "aws_lakeformation_opt_in" "test" {
+  principal {
+    data_lake_principal_identifier = aws_iam_role.test.arn
+  }
+
+  resource_data {
+    database {
+      name = aws_glue_catalog_database.test.name
+    }
+  }
+}
+`, rName))
+}
+
+func testAccOptInConfig_tableDefaultCatalogID(rName string) string {
+	return acctest.ConfigCompose(testAccOptInConfig_base(rName),
+		fmt.Sprintf(`
+resource "aws_glue_catalog_database" "test" {
+  name       = %[1]q
+  depends_on = [aws_lakeformation_data_lake_settings.test]
+}
+
+resource "aws_glue_catalog_table" "test" {
+  name          = %[1]q
+  database_name = aws_glue_catalog_database.test.name
+
+  storage_descriptor {
+    columns {
+      name    = "my_column_12"
+      type    = "date"
+      comment = "my_column1_comment2"
+    }
+
+    columns {
+      name    = "my_column_22"
+      type    = "timestamp"
+      comment = "my_column2_comment2"
+    }
+
+    columns {
+      name    = "my_column_23"
+      type    = "string"
+      comment = "my_column23_comment2"
+    }
+  }
+}
+
+resource "aws_lakeformation_opt_in" "test" {
+  principal {
+    data_lake_principal_identifier = aws_iam_role.test.arn
+  }
+
+  resource_data {
+    table {
+      database_name = aws_glue_catalog_database.test.name
+      name          = aws_glue_catalog_table.test.name
+    }
+  }
+}
+`, rName))
+}
+
+func testAccOptInConfig_tableWithWildcardDefaultCatalogID(rName string) string {
+	return acctest.ConfigCompose(testAccOptInConfig_base(rName),
+		fmt.Sprintf(`
+resource "aws_glue_catalog_database" "test" {
+  name       = %[1]q
+  depends_on = [aws_lakeformation_data_lake_settings.test]
+}
+
+resource "aws_glue_catalog_table" "test" {
+  name          = %[1]q
+  database_name = aws_glue_catalog_database.test.name
+
+  storage_descriptor {
+    columns {
+      name    = "my_column_12"
+      type    = "date"
+      comment = "my_column1_comment2"
+    }
+
+    columns {
+      name    = "my_column_22"
+      type    = "timestamp"
+      comment = "my_column2_comment2"
+    }
+
+    columns {
+      name    = "my_column_23"
+      type    = "string"
+      comment = "my_column23_comment2"
+    }
+  }
+}
+
+resource "aws_lakeformation_opt_in" "test" {
+  principal {
+    data_lake_principal_identifier = aws_iam_role.test.arn
+  }
+
+  resource_data {
+    table {
+      database_name = aws_glue_catalog_database.test.name
       wildcard      = true
     }
   }

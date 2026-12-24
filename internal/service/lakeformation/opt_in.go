@@ -115,7 +115,7 @@ func (r *optInResource) Schema(ctx context.Context, req resource.SchemaRequest, 
 		},
 		NestedObject: schema.NestedBlockObject{
 			Attributes: map[string]schema.Attribute{
-				names.AttrCatalogID: catalogIDSchemaOptional(),
+				names.AttrCatalogID: catalogIDSchemaOptionalComputed(),
 				names.AttrName: schema.StringAttribute{
 					Required: true,
 					PlanModifiers: []planmodifier.String{
@@ -168,7 +168,7 @@ func (r *optInResource) Schema(ctx context.Context, req resource.SchemaRequest, 
 		CustomType: fwtypes.NewListNestedObjectTypeOf[lfTagExpressionOptIn](ctx),
 		NestedObject: schema.NestedBlockObject{
 			Attributes: map[string]schema.Attribute{
-				names.AttrCatalogID: catalogIDSchemaOptional(),
+				names.AttrCatalogID: catalogIDSchemaOptionalComputed(),
 				names.AttrName: schema.StringAttribute{
 					Required: true,
 					PlanModifiers: []planmodifier.String{
@@ -210,7 +210,7 @@ func (r *optInResource) Schema(ctx context.Context, req resource.SchemaRequest, 
 		},
 		NestedObject: schema.NestedBlockObject{
 			Attributes: map[string]schema.Attribute{
-				names.AttrCatalogID: catalogIDSchemaOptional(),
+				names.AttrCatalogID: catalogIDSchemaOptionalComputed(),
 				names.AttrDatabaseName: schema.StringAttribute{
 					Required: true,
 					PlanModifiers: []planmodifier.String{
@@ -255,7 +255,7 @@ func (r *optInResource) Schema(ctx context.Context, req resource.SchemaRequest, 
 		},
 		NestedObject: schema.NestedBlockObject{
 			Attributes: map[string]schema.Attribute{
-				names.AttrCatalogID: catalogIDSchemaOptional(),
+				names.AttrCatalogID: catalogIDSchemaOptionalComputed(),
 				"column_names": schema.SetAttribute{
 					CustomType: fwtypes.SetOfStringType,
 					Optional:   true,
@@ -373,6 +373,11 @@ func (r *optInResource) Create(ctx context.Context, req resource.CreateRequest, 
 
 	var plan optInResourceModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	resp.Diagnostics.Append(setDefaultOptInCatalogID(ctx, &plan, r.Meta().AccountID(ctx))...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -614,6 +619,68 @@ func findOptIn(ctx context.Context, conn *lakeformation.Client, input *lakeforma
 	}
 
 	return tfresource.AssertSingleValueResult(output)
+}
+
+func setDefaultNestedCatalogID[T any](ctx context.Context, list *fwtypes.ListNestedObjectValueOf[T], accountID string, catalogID func(*T) *types.String) (bool, diag.Diagnostics) {
+	if list.IsNull() || list.IsUnknown() {
+		return false, nil
+	}
+
+	v, diags := list.ToPtr(ctx)
+	if diags.HasError() || v == nil {
+		return false, diags
+	}
+
+	field := catalogID(v)
+	if !field.IsNull() && !field.IsUnknown() {
+		return false, diags
+	}
+
+	*field = fwflex.StringValueToFramework(ctx, accountID)
+
+	updatedList, d := fwtypes.NewListNestedObjectValueOfPtr(ctx, v)
+	diags.Append(d...)
+	if diags.HasError() {
+		return false, diags
+	}
+
+	*list = updatedList
+	return true, diags
+}
+
+func setDefaultOptInCatalogID(ctx context.Context, plan *optInResourceModel, accountID string) diag.Diagnostics {
+	rd, diags := plan.Resource.ToPtr(ctx)
+	if diags.HasError() || rd == nil {
+		return diags
+	}
+
+	var updated bool
+	var d diag.Diagnostics
+	switch {
+	case !rd.Database.IsNull() && !rd.Database.IsUnknown():
+		updated, d = setDefaultNestedCatalogID(ctx, &rd.Database, accountID, func(v *databaseOptIn) *types.String { return &v.CatalogID })
+	case !rd.Table.IsNull() && !rd.Table.IsUnknown():
+		updated, d = setDefaultNestedCatalogID(ctx, &rd.Table, accountID, func(v *tableOptIn) *types.String { return &v.CatalogID })
+	case !rd.TableWithColumns.IsNull() && !rd.TableWithColumns.IsUnknown():
+		updated, d = setDefaultNestedCatalogID(ctx, &rd.TableWithColumns, accountID, func(v *tableWithColumnsOptIn) *types.String { return &v.CatalogID })
+	case !rd.LFTagExpression.IsNull() && !rd.LFTagExpression.IsUnknown():
+		updated, d = setDefaultNestedCatalogID(ctx, &rd.LFTagExpression, accountID, func(v *lfTagExpressionOptIn) *types.String { return &v.CatalogID })
+	case !rd.LFTag.IsNull() && !rd.LFTag.IsUnknown():
+		updated, d = setDefaultNestedCatalogID(ctx, &rd.LFTag, accountID, func(v *lfTagOptIn) *types.String { return &v.CatalogID })
+	case !rd.LFTagPolicy.IsNull() && !rd.LFTagPolicy.IsUnknown():
+		updated, d = setDefaultNestedCatalogID(ctx, &rd.LFTagPolicy, accountID, func(v *lfTagPolicyOptIn) *types.String { return &v.CatalogID })
+	case !rd.DataLocation.IsNull() && !rd.DataLocation.IsUnknown():
+		updated, d = setDefaultNestedCatalogID(ctx, &rd.DataLocation, accountID, func(v *dataLocationOptIn) *types.String { return &v.CatalogID })
+	}
+	diags.Append(d...)
+	if diags.HasError() || !updated {
+		return diags
+	}
+
+	plan.Resource, d = fwtypes.NewListNestedObjectValueOfPtr(ctx, rd)
+	diags.Append(d...)
+
+	return diags
 }
 
 type optInResourcer interface {
@@ -925,12 +992,12 @@ var (
 	_ fwflex.Flattener = &tableOptIn{}
 )
 
-func (m tableOptIn) Expand(_ context.Context) (result any, diags diag.Diagnostics) {
+func (m tableOptIn) Expand(ctx context.Context) (result any, diags diag.Diagnostics) {
 	var r awstypes.TableResource
 
-	r.CatalogId = m.CatalogID.ValueStringPointer()
-	r.DatabaseName = m.DatabaseName.ValueStringPointer()
-	r.Name = m.Name.ValueStringPointer()
+	r.CatalogId = fwflex.StringFromFramework(ctx, m.CatalogID)
+	r.DatabaseName = fwflex.StringFromFramework(ctx, m.DatabaseName)
+	r.Name = fwflex.StringFromFramework(ctx, m.Name)
 
 	if m.Wildcard.ValueBool() {
 		r.TableWildcard = &awstypes.TableWildcard{}
