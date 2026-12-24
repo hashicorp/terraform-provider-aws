@@ -257,6 +257,107 @@ func TestAccVPCEndpointService_allowedPrincipals(t *testing.T) {
 	})
 }
 
+func TestAccVPCEndpointService_allowedTransitGatewayAttachmentPrincipals(t *testing.T) {
+	ctx := acctest.Context(t)
+	var svcCfg awstypes.ServiceConfiguration
+	resourceName := "aws_vpc_endpoint_service.test"
+	rName := acctest.RandomWithPrefix(t, "tfacctest") // 32 character limit
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckAlternateAccount(t)
+			testAccPreCheckELBv2GatewayLoadBalancer(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5FactoriesAlternate(ctx, t),
+		CheckDestroy:             testAccCheckVPCEndpointServiceDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccVPCEndpointServiceConfig_allowedTransitGatewayAttachmentPrincipals(rName, "local.current_root"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckVPCEndpointServiceExists(ctx, t, resourceName, &svcCfg),
+					resource.TestCheckResourceAttr(resourceName, "allowed_principals.#", "1"),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "allowed_principals.*", "data.aws_arn.current_root", names.AttrARN),
+					resource.TestCheckResourceAttr(resourceName, "allowed_transit_gateway_attachment_principals.#", "1"),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "allowed_transit_gateway_attachment_principals.*", "data.aws_arn.current_root", names.AttrARN),
+				),
+			},
+			{
+				Config: testAccVPCEndpointServiceConfig_allowedTransitGatewayAttachmentPrincipals(rName, "local.current_root, local.alternate_root"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckVPCEndpointServiceExists(ctx, t, resourceName, &svcCfg),
+					resource.TestCheckResourceAttr(resourceName, "allowed_principals.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "allowed_transit_gateway_attachment_principals.#", "2"),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "allowed_transit_gateway_attachment_principals.*", "data.aws_arn.current_root", names.AttrARN),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "allowed_transit_gateway_attachment_principals.*", "data.aws_arn.alternate_root", names.AttrARN),
+				),
+			},
+			{
+				Config: testAccVPCEndpointServiceConfig_allowedTransitGatewayAttachmentPrincipals(rName, "local.alternate_root"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckVPCEndpointServiceExists(ctx, t, resourceName, &svcCfg),
+					resource.TestCheckResourceAttr(resourceName, "allowed_principals.#", "1"),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "allowed_principals.*", "data.aws_arn.current_root", names.AttrARN),
+					resource.TestCheckResourceAttr(resourceName, "allowed_transit_gateway_attachment_principals.#", "1"),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "allowed_transit_gateway_attachment_principals.*", "data.aws_arn.alternate_root", names.AttrARN),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// A transit-gateway-attachment permission from aws_vpc_endpoint_service_allowed_principal
+// must not show up in allowed_principals, nor cause drift when the inline argument is unset.
+func TestAccVPCEndpointService_allowedTransitGatewayAttachmentPrincipalsStandalone(t *testing.T) {
+	ctx := acctest.Context(t)
+	var svcCfg awstypes.ServiceConfiguration
+	resourceName := "aws_vpc_endpoint_service.test"
+	rName := acctest.RandomWithPrefix(t, "tfacctest") // 32 character limit
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccPreCheckELBv2GatewayLoadBalancer(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckVPCEndpointServiceDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccVPCEndpointServiceConfig_allowedTransitGatewayAttachmentPrincipalsStandalone(rName),
+			},
+			{
+				Config: testAccVPCEndpointServiceConfig_allowedTransitGatewayAttachmentPrincipalsStandalone(rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckVPCEndpointServiceExists(ctx, t, resourceName, &svcCfg),
+					resource.TestCheckResourceAttr(resourceName, "allowed_principals.#", "1"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "allowed_principals.*", "arn:"+acctest.Partition()+":iam::123456789012:root"),
+					resource.TestCheckResourceAttr(resourceName, "allowed_transit_gateway_attachment_principals.#", "1"),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "allowed_transit_gateway_attachment_principals.*", "aws_vpc_endpoint_service_allowed_principal.test", "principal_arn"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
 func TestAccVPCEndpointService_gatewayLoadBalancerARNs(t *testing.T) {
 	ctx := acctest.Context(t)
 	var svcCfg awstypes.ServiceConfiguration
@@ -661,4 +762,77 @@ resource "aws_vpc_endpoint_service" "test" {
   }
 }
 `, rName, dnsName))
+}
+
+func testAccVPCEndpointServiceConfig_baseGatewayLoadBalancer(rName string) string {
+	return acctest.ConfigCompose(acctest.ConfigVPCWithSubnets(rName, 1), fmt.Sprintf(`
+resource "aws_lb" "test" {
+  load_balancer_type = "gateway"
+  name               = %[1]q
+
+  subnet_mapping {
+    subnet_id = aws_subnet.test[0].id
+  }
+}
+`, rName))
+}
+
+func testAccVPCEndpointServiceConfig_allowedTransitGatewayAttachmentPrincipals(rName, principals string) string {
+	return acctest.ConfigCompose(acctest.ConfigAlternateAccountProvider(), testAccVPCEndpointServiceConfig_baseGatewayLoadBalancer(rName), fmt.Sprintf(`
+data "aws_caller_identity" "current" {}
+data "aws_partition" "current" {}
+
+data "aws_caller_identity" "alternate" {
+  provider = "awsalternate"
+}
+
+locals {
+  current_root   = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:root"
+  alternate_root = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.alternate.account_id}:root"
+}
+
+# Expose the ARNs to the test checks.
+data "aws_arn" "current_root" {
+  arn = local.current_root
+}
+
+data "aws_arn" "alternate_root" {
+  arn = local.alternate_root
+}
+
+resource "aws_vpc_endpoint_service" "test" {
+  acceptance_required        = true
+  gateway_load_balancer_arns = [aws_lb.test.arn]
+
+  allowed_principals                            = [local.current_root]
+  allowed_transit_gateway_attachment_principals = [%[2]s]
+
+  tags = {
+    Name = %[1]q
+  }
+}
+`, rName, principals))
+}
+
+func testAccVPCEndpointServiceConfig_allowedTransitGatewayAttachmentPrincipalsStandalone(rName string) string {
+	return acctest.ConfigCompose(testAccVPCEndpointServiceConfig_baseGatewayLoadBalancer(rName), fmt.Sprintf(`
+data "aws_caller_identity" "current" {}
+data "aws_partition" "current" {}
+
+resource "aws_vpc_endpoint_service" "test" {
+  acceptance_required        = true
+  gateway_load_balancer_arns = [aws_lb.test.arn]
+  allowed_principals         = ["arn:${data.aws_partition.current.partition}:iam::123456789012:root"]
+
+  tags = {
+    Name = %[1]q
+  }
+}
+
+resource "aws_vpc_endpoint_service_allowed_principal" "test" {
+  vpc_endpoint_service_id = aws_vpc_endpoint_service.test.id
+  principal_arn           = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:root"
+  permission_type         = "transit-gateway-attachment"
+}
+`, rName))
 }
