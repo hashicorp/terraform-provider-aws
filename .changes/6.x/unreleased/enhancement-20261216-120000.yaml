@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-16T12:00:00.000000+01:00
+custom:
+  Body: Add `tunnel_options` attribute
+  Impact: data-source/aws_vpn_connection
+  PullRequest: ""
