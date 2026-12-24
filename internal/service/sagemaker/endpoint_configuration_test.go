@@ -645,6 +645,79 @@ func TestAccSageMakerEndpointConfiguration_dataCapture_BothHeaders(t *testing.T)
 	})
 }
 
+func TestAccSageMakerEndpointConfiguration_crossRegionTrafficConfig(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_sagemaker_endpoint_configuration.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.SageMakerServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckEndpointConfigurationDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccEndpointConfigurationConfig_crossRegionTrafficConfig(rName, 100, 50),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckEndpointConfigurationExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "cross_region_traffic_config.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "cross_region_traffic_config.0.max_invocations_per_second_per_instance", "100"),
+					resource.TestCheckResourceAttr(resourceName, "cross_region_traffic_config.0.max_cross_region_percent_per_endpoint", "50"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccEndpointConfigurationConfig_crossRegionTrafficConfig(rName, 10000, 100),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckEndpointConfigurationExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "cross_region_traffic_config.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "cross_region_traffic_config.0.max_invocations_per_second_per_instance", "10000"),
+					resource.TestCheckResourceAttr(resourceName, "cross_region_traffic_config.0.max_cross_region_percent_per_endpoint", "100"),
+				),
+			},
+			{
+				Config: testAccEndpointConfigurationConfig_basic(rName),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckEndpointConfigurationExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "cross_region_traffic_config.#", "0"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccSageMakerEndpointConfiguration_CrossRegionTrafficConfig_asyncConflict(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.SageMakerServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckEndpointConfigurationDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccEndpointConfigurationConfig_crossRegionTrafficConfigAsync(rName),
+				ExpectError: regexache.MustCompile(`"cross_region_traffic_config": conflicts with async_inference_config`),
+			},
+		},
+	})
+}
+
 func TestAccSageMakerEndpointConfiguration_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1978,6 +2051,53 @@ resource "aws_sagemaker_endpoint_configuration" "test" {
   }
 
   depends_on = [aws_iam_role_policy_attachment.test]
+}
+`, rName)
+}
+
+func testAccEndpointConfigurationConfig_crossRegionTrafficConfig(rName string, maxInvocations, maxPercent int) string {
+	return acctest.ConfigCompose(testAccEndpointConfigurationConfig_base(rName), fmt.Sprintf(`
+resource "aws_sagemaker_endpoint_configuration" "test" {
+  name = %[1]q
+
+  production_variants {
+    variant_name           = "variant-1"
+    model_name             = aws_sagemaker_model.test.name
+    initial_instance_count = 2
+    instance_type          = "ml.t2.medium"
+    initial_variant_weight = 1
+  }
+
+  cross_region_traffic_config {
+    max_invocations_per_second_per_instance = %[2]d
+    max_cross_region_percent_per_endpoint   = %[3]d
+  }
+}
+`, rName, maxInvocations, maxPercent))
+}
+
+func testAccEndpointConfigurationConfig_crossRegionTrafficConfigAsync(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_sagemaker_endpoint_configuration" "test" {
+  name = %[1]q
+
+  production_variants {
+    variant_name           = "variant-1"
+    model_name             = %[1]q
+    initial_instance_count = 1
+    instance_type          = "ml.t2.medium"
+  }
+
+  async_inference_config {
+    output_config {
+      s3_output_path = "s3://%[1]s/"
+    }
+  }
+
+  cross_region_traffic_config {
+    max_invocations_per_second_per_instance = 100
+    max_cross_region_percent_per_endpoint   = 50
+  }
 }
 `, rName)
 }
