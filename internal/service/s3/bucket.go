@@ -663,7 +663,17 @@ func resourceBucket() *schema.Resource {
 						},
 					},
 				},
-				names.AttrTags:    tftags.TagsSchema(),
+				// https://docs.aws.amazon.com/AmazonS3/latest/API/API_control_Tag.html.
+				// The patterns carry the length limits because AWS counts characters, and the SDK's map length validators count bytes.
+				names.AttrTags: {
+					Type:     schema.TypeMap,
+					Optional: true,
+					Elem:     &schema.Schema{Type: schema.TypeString},
+					ValidateDiagFunc: validation.AllDiag(
+						validation.MapKeyMatch(regexache.MustCompile(`^[\p{L}\p{Z}\p{N}_.:/=+\-@]{1,128}$`), "tag keys must be 1 to 128 characters and contain only letters, numbers, spaces, and _ . : / = + - @"),
+						validation.MapValueMatch(regexache.MustCompile(`^[\p{L}\p{Z}\p{N}_.:/=+\-@]{0,256}$`), "tag values must be at most 256 characters and contain only letters, numbers, spaces, and _ . : / = + - @"),
+					),
+				},
 				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
 				"versioning": {
 					Type:       schema.TypeList,
