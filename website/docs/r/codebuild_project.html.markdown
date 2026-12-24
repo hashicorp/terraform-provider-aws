@@ -287,9 +287,9 @@ The following arguments are optional:
 * `badge_enabled` - (Optional) Generates a publicly-accessible URL for the projects build badge. Available as
   `badge_url` attribute when enabled.
 * `build_batch_config` - (Optional) Defines the batch build options for the project.
-* `build_timeout` - (Optional) Number of minutes, from 5 to 2160 (36 hours), for AWS CodeBuild to wait until timing out
-  any related build that does not get marked as completed. The default is 60 minutes. The `build_timeout` property is
-  not available on the `Lambda` compute type.
+* `build_timeout` - (Optional) Number of minutes before CodeBuild stops a build. Valid values are 5 to 2160 minutes,
+  or 5 to 480 minutes for Lambda MicroVM. Defaults to 60 minutes. Unavailable for `LINUX_LAMBDA_CONTAINER` and
+  `ARM_LAMBDA_CONTAINER`.
 * `cache` - (Optional) Configuration block. Detailed below.
 * `concurrent_build_limit` - (Optional) Specify a maximum number of concurrent builds for the project. The value
   specified must be greater than 0 and less than the account concurrent running builds limit.
@@ -304,8 +304,8 @@ The following arguments are optional:
 * `resource_access_role` - (Optional) The ARN of the IAM role that enables CodeBuild to access the CloudWatch Logs and
   Amazon S3 artifacts for the project's builds in order to display them publicly. Only applicable if
   `project_visibility` is `PUBLIC_READ`.
-* `queued_timeout` - (Optional) Number of minutes, from 5 to 480 (8 hours), a build is allowed to be queued before it
-  times out. The default is 8 hours. The `queued_timeout` property is not available on the `Lambda` compute type.
+* `queued_timeout` - (Optional) Number of minutes a build can remain in the queue. Valid values are 5 to 480 minutes.
+  Defaults to 480 minutes. Unavailable for `LINUX_LAMBDA_CONTAINER` and `ARM_LAMBDA_CONTAINER`.
 * `secondary_artifacts` - (Optional) Configuration block. Detailed below.
 * `secondary_sources` - (Optional) Configuration block. Detailed below.
 * `secondary_source_version` - (Optional) Configuration block. Detailed below.
@@ -370,8 +370,9 @@ The following arguments are optional:
 * `certificate` - (Optional) ARN of the S3 bucket, path prefix and object key that contains the PEM-encoded certificate.
 * `compute_type` - (Required) Information about the compute resources the build project will use. Valid values:
   `BUILD_GENERAL1_SMALL`, `BUILD_GENERAL1_MEDIUM`, `BUILD_GENERAL1_LARGE`, `BUILD_GENERAL1_XLARGE`, `BUILD_GENERAL1_2XLARGE`, `BUILD_LAMBDA_1GB`,
-  `BUILD_LAMBDA_2GB`, `BUILD_LAMBDA_4GB`, `BUILD_LAMBDA_8GB`, `BUILD_LAMBDA_10GB`. For additional information, see
-  the [CodeBuild User Guide](https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref-compute-types.html).
+  `BUILD_LAMBDA_2GB`, `BUILD_LAMBDA_4GB`, `BUILD_LAMBDA_8GB`, `BUILD_LAMBDA_10GB`, `BUILD_MICROVM_BASE_512MB`,
+  `BUILD_MICROVM_BASE_1GB`, `BUILD_MICROVM_BASE_2GB`, `BUILD_MICROVM_BASE_4GB`, `BUILD_MICROVM_BASE_8GB`.
+  See the [CodeBuild User Guide](https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref-compute-types.html).
 * `docker_server` - (Optional) Configuration block. Detailed below.
 * `fleet` - (Optional) Configuration block. Detailed below.
 * `environment_variable` - (Optional) Configuration block. Detailed below.
@@ -394,8 +395,11 @@ The following arguments are optional:
 * `registry_credential` - (Optional) Configuration block. Detailed below.
 * `type` - (Required) Type of build environment to use for related builds. Valid values: `WINDOWS_CONTAINER` (deprecated), `LINUX_CONTAINER`,
   `LINUX_GPU_CONTAINER`, `ARM_CONTAINER`, `WINDOWS_SERVER_2019_CONTAINER`, `WINDOWS_SERVER_2022_CONTAINER`,
-  `LINUX_LAMBDA_CONTAINER`, `ARM_LAMBDA_CONTAINER`, `LINUX_EC2`, `ARM_EC2`, `WINDOWS_EC2`, `MAC_ARM`. For additional information, see
-  the [CodeBuild User Guide](https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref-compute-types.html).
+  `LINUX_LAMBDA_CONTAINER`, `ARM_LAMBDA_CONTAINER`, `ARM_LAMBDA_MICROVM`, `LINUX_EC2`, `ARM_EC2`, `WINDOWS_EC2`, `MAC_ARM`.
+  See the [CodeBuild User Guide](https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref-compute-types.html).
+  [Lambda MicroVM](https://docs.aws.amazon.com/codebuild/latest/userguide/lambda-microvm.html) requires a
+  `BUILD_MICROVM_BASE_*` compute type and a CodeBuild-managed image such as
+  `aws/codebuild/amazonlinux-aarch64-lambda-microvm-standard:nodejs24`.
 
 #### environment: docker_server
 
