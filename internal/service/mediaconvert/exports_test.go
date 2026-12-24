@@ -6,8 +6,10 @@ package mediaconvert
 // Exports for use in tests only.
 var (
 	ResourceJobTemplate = newJobTemplateResource
+	ResourcePreset      = newPresetResource
 	ResourceQueue       = resourceQueue
 
 	FindJobTemplateByName = findJobTemplateByName
+	FindPresetByName      = findPresetByName
 	FindQueueByName       = findQueueByName
 )

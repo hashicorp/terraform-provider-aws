@@ -1,0 +1,31 @@
+{
+  "ContainerSettings": {
+    "Container": "M3U8",
+    "M3u8Settings": {
+      "AudioPids": [482, 483],
+      "PmtPid": 480,
+      "VideoPid": 481
+    }
+  },
+  "VideoDescription": {
+    "Width": 1920,
+    "Height": 1080,
+    "ScalingBehavior": "DEFAULT",
+    "AntiAlias": "ENABLED",
+    "CodecSettings": {
+      "Codec": "H_264",
+      "H264Settings": {
+        "RateControlMode": "QVBR",
+        "MaxBitrate": 6000000,
+        "QvbrSettings": {
+          "QvbrQualityLevel": 8,
+          "QvbrQualityLevelFineTune": 0.33
+        },
+        "GopSize": 2.0,
+        "GopSizeUnits": "SECONDS",
+        "SceneChangeDetect": "TRANSITION_DETECTION",
+        "QualityTuningLevel": "MULTI_PASS_HQ"
+      }
+    }
+  }
+}

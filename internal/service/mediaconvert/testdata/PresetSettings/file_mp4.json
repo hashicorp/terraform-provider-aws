@@ -1,0 +1,41 @@
+{
+  "ContainerSettings": {
+    "Container": "MP4",
+    "Mp4Settings": {
+      "MoovPlacement": "PROGRESSIVE_DOWNLOAD"
+    }
+  },
+  "VideoDescription": {
+    "CodecSettings": {
+      "Codec": "H_264",
+      "H264Settings": {
+        "RateControlMode": "CBR",
+        "Bitrate": 5000000,
+        "FramerateControl": "SPECIFIED",
+        "FramerateNumerator": 30000,
+        "FramerateDenominator": 1001
+      }
+    }
+  },
+  "AudioDescriptions": [
+    {
+      "CodecSettings": {
+        "Codec": "AAC",
+        "AacSettings": {
+          "Bitrate": 128000,
+          "CodingMode": "CODING_MODE_2_0",
+          "SampleRate": 48000
+        }
+      }
+    }
+  ],
+  "CaptionDescriptions": [
+    {
+      "LanguageCode": "ENG",
+      "LanguageDescription": "English",
+      "DestinationSettings": {
+        "DestinationType": "EMBEDDED"
+      }
+    }
+  ]
+}
