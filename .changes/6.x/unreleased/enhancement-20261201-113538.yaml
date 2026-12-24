@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-01T11:35:38.124414+01:00
+custom:
+    Body: Add `hosted_zone_tier` argument and `change_history_status` and `change_history_retention_starts_at` attributes
+    Impact: resource/aws_route53_zone

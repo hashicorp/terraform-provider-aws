@@ -22,6 +22,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/create"
+	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
@@ -49,9 +50,39 @@ func resourceZone() *schema.Resource {
 		UpdateWithoutTimeout: resourceZoneUpdate,
 		DeleteWithoutTimeout: resourceZoneDelete,
 
+		CustomizeDiff: resourceZoneCustomizeDiff,
+
 		SchemaFunc: func() map[string]*schema.Schema {
 			return map[string]*schema.Schema{
 				names.AttrARN: {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"change_guardrail": {
+					Type:     schema.TypeSet,
+					Optional: true,
+					Computed: true,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							names.AttrName: {
+								Type:     schema.TypeString,
+								Required: true,
+								// NS_FORMAT_CHECK and NS_DELEGATION_AUTHORITY_CHECK are always on and can't be changed.
+								ValidateFunc: validation.StringInSlice(enum.Slice(optionalChangeGuardrailNames...), false),
+							},
+							names.AttrStatus: {
+								Type:             schema.TypeString,
+								Required:         true,
+								ValidateDiagFunc: enum.Validate[awstypes.ChangeGuardrailStatus](),
+							},
+						},
+					},
+				},
+				"change_history_retention_starts_at": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"change_history_status": {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
@@ -73,10 +104,23 @@ func resourceZone() *schema.Resource {
 					Optional: true,
 					Computed: true,
 				},
+				"enable_public_dns_fallback": {
+					Type:     schema.TypeBool,
+					Optional: true,
+					Computed: true,
+				},
 				names.AttrForceDestroy: {
 					Type:     schema.TypeBool,
 					Optional: true,
 					Default:  false,
+				},
+				// No Default: moving to STANDARD permanently deletes the change history,
+				// so removing the argument must never plan a downgrade.
+				"hosted_zone_tier": {
+					Type:             schema.TypeString,
+					Optional:         true,
+					Computed:         true,
+					ValidateDiagFunc: enum.Validate[awstypes.HostedZoneTier](),
 				},
 				names.AttrName: {
 					// AWS Provider 3.0.0 - trailing period removed from name
@@ -136,6 +180,104 @@ func resourceZone() *schema.Resource {
 	}
 }
 
+var (
+	// optionalChangeGuardrailNames are the guardrails that can be turned on or off.
+	// NS_FORMAT_CHECK and NS_DELEGATION_AUTHORITY_CHECK are always on.
+	optionalChangeGuardrailNames = []awstypes.ChangeGuardrailName{
+		awstypes.ChangeGuardrailNameNsOcclusionCheck,
+		awstypes.ChangeGuardrailNameAliasTargetCheck,
+		awstypes.ChangeGuardrailNameActiveRecordCheck,
+		awstypes.ChangeGuardrailNameActiveDelegationCheck,
+	}
+	advancedOnlyChangeGuardrailNames = []awstypes.ChangeGuardrailName{
+		awstypes.ChangeGuardrailNameAliasTargetCheck,
+		awstypes.ChangeGuardrailNameActiveRecordCheck,
+		awstypes.ChangeGuardrailNameActiveDelegationCheck,
+	}
+)
+
+// hostedZoneFeaturesMutexKey serializes UpdateHostedZoneFeatures calls.
+const hostedZoneFeaturesMutexKey = "aws_route53_zone_accelerated_recovery"
+
+func resourceZoneCustomizeDiff(_ context.Context, d *schema.ResourceDiff, _ any) error {
+	rawConfig := d.GetRawConfig()
+	rawGuardrails := rawConfig.GetAttr("change_guardrail")
+	guardrailsConfigured := !rawGuardrails.IsKnown() || (!rawGuardrails.IsNull() && rawGuardrails.LengthInt() > 0)
+
+	// Change History and the guardrails Route 53 reports follow the tier, so they are unknown until the tier change is applied.
+	if d.Id() != "" && d.HasChange("hosted_zone_tier") {
+		if err := d.SetNewComputed("change_history_status"); err != nil {
+			return err
+		}
+		if err := d.SetNewComputed("change_history_retention_starts_at"); err != nil {
+			return err
+		}
+		if !guardrailsConfigured {
+			if err := d.SetNewComputed("change_guardrail"); err != nil {
+				return err
+			}
+		}
+	}
+
+	if !rawConfig.GetAttr("hosted_zone_tier").IsKnown() || !rawGuardrails.IsWhollyKnown() || !rawConfig.GetAttr("enable_public_dns_fallback").IsKnown() {
+		return nil
+	}
+
+	// An unset tier is unknown on create, where Route 53 uses STANDARD.
+	tier := awstypes.HostedZoneTier(d.Get("hosted_zone_tier").(string))
+	if tier == "" {
+		tier = awstypes.HostedZoneTierStandard
+	}
+
+	var guardrails []awstypes.ChangeGuardrail
+	if guardrailsConfigured {
+		guardrails = expandChangeGuardrails(d.Get("change_guardrail").(*schema.Set).List())
+	}
+	publicDNSFallback := d.Get("enable_public_dns_fallback").(bool)
+	privateZone := d.Get("vpc").(*schema.Set).Len() > 0
+
+	// Route 53 rejects a downgrade while an ADVANCED-only feature is on. Only configured features are checked
+	// here; Route 53 reports any others in its error.
+	return validateZoneFeatures(tier, guardrails, publicDNSFallback, privateZone)
+}
+
+// validateZoneFeatures rejects features that the tier or zone type doesn't offer,
+// so they fail at plan rather than at apply.
+func validateZoneFeatures(tier awstypes.HostedZoneTier, guardrails []awstypes.ChangeGuardrail, publicDNSFallback, privateZone bool) error {
+	if publicDNSFallback && !privateZone {
+		return errors.New("enable_public_dns_fallback is supported only for private hosted zones")
+	}
+
+	seen := make(map[awstypes.ChangeGuardrailName]bool, len(guardrails))
+	for _, v := range guardrails {
+		if seen[v.Name] {
+			return fmt.Errorf("change guardrail %s is configured more than once", v.Name)
+		}
+		seen[v.Name] = true
+	}
+
+	if tier == awstypes.HostedZoneTierAdvanced {
+		return nil
+	}
+
+	// A STANDARD zone reports ALIAS_TARGET_CHECK as ENABLED and rejects any change to it, so no status could be applied.
+	if seen[awstypes.ChangeGuardrailNameAliasTargetCheck] {
+		return fmt.Errorf(`change guardrail %s is set by the tier when hosted_zone_tier = "%s"; remove its change_guardrail block or set hosted_zone_tier = "%s"`, awstypes.ChangeGuardrailNameAliasTargetCheck, awstypes.HostedZoneTierStandard, awstypes.HostedZoneTierAdvanced)
+	}
+
+	for _, v := range guardrails {
+		if v.Status == awstypes.ChangeGuardrailStatusEnabled && slices.Contains(advancedOnlyChangeGuardrailNames, v.Name) {
+			return fmt.Errorf(`change guardrail %s requires hosted_zone_tier = "%s"; set hosted_zone_tier = "%s" or set its status to "%s" in a change_guardrail block`, v.Name, awstypes.HostedZoneTierAdvanced, awstypes.HostedZoneTierAdvanced, awstypes.ChangeGuardrailStatusDisabled)
+		}
+	}
+
+	if publicDNSFallback {
+		return fmt.Errorf(`enable_public_dns_fallback requires hosted_zone_tier = "%s"; set hosted_zone_tier = "%s" or set enable_public_dns_fallback = false`, awstypes.HostedZoneTierAdvanced, awstypes.HostedZoneTierAdvanced)
+	}
+
+	return nil
+}
+
 func resourceZoneCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).Route53Client(ctx)
@@ -147,6 +289,22 @@ func resourceZoneCreate(ctx context.Context, d *schema.ResourceData, meta any) d
 		HostedZoneConfig: &awstypes.HostedZoneConfig{
 			Comment: aws.String(d.Get(names.AttrComment).(string)),
 		},
+	}
+
+	if v, ok := d.GetOk("hosted_zone_tier"); ok {
+		input.HostedZoneConfig.HostedZoneTier = awstypes.HostedZoneTier(v.(string))
+	}
+
+	if v, ok := d.GetOk("change_guardrail"); ok && v.(*schema.Set).Len() > 0 {
+		input.ChangeGuardrails = expandChangeGuardrails(v.(*schema.Set).List())
+		if input.HostedZoneConfig.HostedZoneTier != awstypes.HostedZoneTierAdvanced {
+			input.ChangeGuardrails = withoutAdvancedOnlyChangeGuardrails(input.ChangeGuardrails)
+		}
+	}
+
+	publicDNSFallback := d.Get("enable_public_dns_fallback").(bool)
+	if publicDNSFallback {
+		input.EnablePublicDNSFallback = aws.Bool(true)
 	}
 
 	if v, ok := d.GetOk("delegation_set_id"); ok {
@@ -172,6 +330,12 @@ func resourceZoneCreate(ctx context.Context, d *schema.ResourceData, meta any) d
 	if output.ChangeInfo != nil {
 		if _, err := waitChangeInsync(ctx, conn, aws.ToString(output.ChangeInfo.Id), timeout); err != nil {
 			return sdkdiag.AppendErrorf(diags, "waiting for Route 53 Hosted Zone (%s) synchronize: %s", d.Id(), err)
+		}
+	}
+
+	if publicDNSFallback {
+		if err := waitPublicDNSFallbackUpdated(ctx, conn, d.Id(), awstypes.FeatureStatusEnabled, timeout); err != nil {
+			return sdkdiag.AppendErrorf(diags, "waiting for Route53 Hosted Zone (%s) public DNS fallback: %s", d.Id(), err)
 		}
 	}
 
@@ -223,10 +387,22 @@ func resourceZoneFlatten(ctx context.Context, conn *route53.Client, d *schema.Re
 	d.Set(names.AttrARN, zoneARN(ctx, awsClient, zoneID))
 	d.Set(names.AttrComment, "")
 	d.Set("delegation_set_id", "")
+	d.Set("change_history_retention_starts_at", "")
+	d.Set("change_history_status", "")
+	d.Set("enable_accelerated_recovery", false)
+	d.Set("enable_public_dns_fallback", false)
+	var changeGuardrails []awstypes.ChangeGuardrail
 	if v := output.HostedZone.Features; v != nil {
 		d.Set("enable_accelerated_recovery", v.AcceleratedRecoveryStatus == awstypes.AcceleratedRecoveryStatusEnabled)
-	} else {
-		d.Set("enable_accelerated_recovery", false)
+		d.Set("enable_public_dns_fallback", v.PublicDNSFallbackStatus == awstypes.FeatureStatusEnabled)
+		changeGuardrails = v.ChangeGuardrails
+
+		if v := v.ChangeHistory; v != nil {
+			d.Set("change_history_status", v.Status)
+			if v.RetentionStartsAt != nil {
+				d.Set("change_history_retention_starts_at", aws.ToTime(v.RetentionStartsAt).Format(time.RFC3339))
+			}
+		}
 	}
 	// To be consistent with other AWS services (e.g. ACM) that do not accept a trailing period,
 	// we remove the suffix from the Hosted Zone Name returned from the API.
@@ -241,8 +417,21 @@ func resourceZoneFlatten(ctx context.Context, conn *route53.Client, d *schema.Re
 		nameServers = output.DelegationSet.NameServers
 	}
 
+	// Only the guardrails already in state are managed; a guardrail removed from
+	// configuration keeps its status in Route 53. With none in state (create without
+	// the block, import, list) every optional guardrail is recorded.
+	var managedChangeGuardrailNames []awstypes.ChangeGuardrailName
+	for _, v := range expandChangeGuardrails(d.Get("change_guardrail").(*schema.Set).List()) {
+		managedChangeGuardrailNames = append(managedChangeGuardrailNames, v.Name)
+	}
+	if err := d.Set("change_guardrail", flattenChangeGuardrails(changeGuardrails, managedChangeGuardrailNames)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting change_guardrail: %s", err)
+	}
+
+	d.Set("hosted_zone_tier", "")
 	if output.HostedZone.Config != nil {
 		d.Set(names.AttrComment, output.HostedZone.Config.Comment)
+		d.Set("hosted_zone_tier", output.HostedZone.Config.HostedZoneTier)
 
 		if output.HostedZone.Config.PrivateZone {
 			var err error
@@ -267,6 +456,33 @@ func resourceZoneFlatten(ctx context.Context, conn *route53.Client, d *schema.Re
 func resourceZoneUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).Route53Client(ctx)
+
+	// ADVANCED-only features need the ADVANCED tier, and must be off before moving to STANDARD:
+	// upgrade the tier, then change features, then downgrade the tier.
+	tier := awstypes.HostedZoneTier(d.Get("hosted_zone_tier").(string))
+	tierChanged := d.HasChange("hosted_zone_tier")
+	if tierChanged && tier == awstypes.HostedZoneTierAdvanced {
+		if err := updateHostedZoneTier(ctx, conn, d.Id(), tier, d.Timeout(schema.TimeoutUpdate)); err != nil {
+			return sdkdiag.AppendFromErr(diags, err)
+		}
+	}
+
+	if d.HasChanges("change_guardrail", "enable_public_dns_fallback") {
+		// During a tier change the zone is ADVANCED here.
+		featuresTier := tier
+		if tierChanged {
+			featuresTier = awstypes.HostedZoneTierAdvanced
+		}
+		if err := updateZoneFeatures(ctx, conn, d, featuresTier, d.Timeout(schema.TimeoutUpdate)); err != nil {
+			return sdkdiag.AppendFromErr(diags, err)
+		}
+	}
+
+	if tierChanged && tier != awstypes.HostedZoneTierAdvanced {
+		if err := updateHostedZoneTier(ctx, conn, d.Id(), tier, d.Timeout(schema.TimeoutUpdate)); err != nil {
+			return sdkdiag.AppendFromErr(diags, err)
+		}
+	}
 
 	if d.HasChange(names.AttrComment) {
 		input := route53.UpdateHostedZoneCommentInput{
@@ -350,10 +566,8 @@ func resourceZoneDelete(ctx context.Context, d *schema.ResourceData, meta any) d
 }
 
 func updateEnableAcceleratedRecovery(ctx context.Context, conn *route53.Client, zoneID string, enabled bool, timeout time.Duration) error {
-	const zoneMutexKey = "aws_route53_zone_accelerated_recovery"
-
-	conns.GlobalMutexKV.Lock(zoneMutexKey)
-	defer conns.GlobalMutexKV.Unlock(zoneMutexKey)
+	conns.GlobalMutexKV.Lock(hostedZoneFeaturesMutexKey)
+	defer conns.GlobalMutexKV.Unlock(hostedZoneFeaturesMutexKey)
 
 	input := route53.UpdateHostedZoneFeaturesInput{
 		HostedZoneId:              aws.String(zoneID),
@@ -368,6 +582,209 @@ func updateEnableAcceleratedRecovery(ctx context.Context, conn *route53.Client, 
 		return fmt.Errorf("waiting for Route53 Hosted Zone (%s) accelerated recovery to be %t: %w", zoneID, enabled, err)
 	}
 	return nil
+}
+
+// updateZoneFeatures sends only the guardrails whose status changed, plus public DNS fallback if it changed.
+// tier is the zone's tier at the time of the call.
+func updateZoneFeatures(ctx context.Context, conn *route53.Client, d *schema.ResourceData, tier awstypes.HostedZoneTier, timeout time.Duration) error {
+	input := route53.UpdateHostedZoneFeaturesInput{
+		HostedZoneId: aws.String(d.Id()),
+	}
+
+	if d.HasChange("change_guardrail") {
+		o, n := d.GetChange("change_guardrail")
+		input.ChangeGuardrails = expandChangeGuardrails(n.(*schema.Set).Difference(o.(*schema.Set)).List())
+		if tier != awstypes.HostedZoneTierAdvanced {
+			input.ChangeGuardrails = withoutAdvancedOnlyChangeGuardrails(input.ChangeGuardrails)
+		}
+	}
+
+	// Plan rejects enabling fallback on STANDARD, and Route 53 rejects any fallback setting there, even false.
+	publicDNSFallbackChanged := d.HasChange("enable_public_dns_fallback") && tier == awstypes.HostedZoneTierAdvanced
+	publicDNSFallbackTarget := awstypes.FeatureStatusDisabled
+	if publicDNSFallbackChanged {
+		publicDNSFallback := d.Get("enable_public_dns_fallback").(bool)
+		input.EnablePublicDNSFallback = aws.Bool(publicDNSFallback)
+		if publicDNSFallback {
+			publicDNSFallbackTarget = awstypes.FeatureStatusEnabled
+		}
+	}
+
+	if len(input.ChangeGuardrails) == 0 && input.EnablePublicDNSFallback == nil {
+		return nil
+	}
+
+	conns.GlobalMutexKV.Lock(hostedZoneFeaturesMutexKey)
+	defer conns.GlobalMutexKV.Unlock(hostedZoneFeaturesMutexKey)
+
+	if _, err := conn.UpdateHostedZoneFeatures(ctx, &input); err != nil {
+		return fmt.Errorf("updating Route53 Hosted Zone (%s) change guardrails and public DNS fallback: %w", d.Id(), err)
+	}
+
+	if publicDNSFallbackChanged {
+		if err := waitPublicDNSFallbackUpdated(ctx, conn, d.Id(), publicDNSFallbackTarget, timeout); err != nil {
+			return fmt.Errorf("waiting for Route53 Hosted Zone (%s) public DNS fallback: %w", d.Id(), err)
+		}
+	}
+
+	return nil
+}
+
+func statusPublicDNSFallback(conn *route53.Client, zoneID string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findHostedZoneByID(ctx, conn, zoneID)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		if output.HostedZone.Features == nil {
+			return output, string(awstypes.FeatureStatusDisabled), nil
+		}
+
+		return output, string(output.HostedZone.Features.PublicDNSFallbackStatus), nil
+	}
+}
+
+func waitPublicDNSFallbackUpdated(ctx context.Context, conn *route53.Client, zoneID string, target awstypes.FeatureStatus, timeout time.Duration) error {
+	// The status can still report the previous value before the change starts propagating.
+	pending := []awstypes.FeatureStatus{awstypes.FeatureStatusEnabling, awstypes.FeatureStatusDisabling, awstypes.FeatureStatusEnabled, awstypes.FeatureStatusDisabled}
+	pending = slices.DeleteFunc(pending, func(v awstypes.FeatureStatus) bool { return v == target })
+	stateConf := &retry.StateChangeConf{
+		Pending:    enum.Slice(pending...),
+		Target:     enum.Slice(target),
+		Refresh:    statusPublicDNSFallback(conn, zoneID),
+		MinTimeout: 5 * time.Second,
+		Timeout:    timeout,
+	}
+
+	_, err := stateConf.WaitForStateContext(ctx)
+
+	return err
+}
+
+func expandChangeGuardrails(tfList []any) []awstypes.ChangeGuardrail {
+	var apiObjects []awstypes.ChangeGuardrail
+
+	for _, tfMapRaw := range tfList {
+		tfMap, ok := tfMapRaw.(map[string]any)
+		if !ok {
+			continue
+		}
+
+		apiObjects = append(apiObjects, awstypes.ChangeGuardrail{
+			Name:   awstypes.ChangeGuardrailName(tfMap[names.AttrName].(string)),
+			Status: awstypes.ChangeGuardrailStatus(tfMap[names.AttrStatus].(string)),
+		})
+	}
+
+	return apiObjects
+}
+
+// withoutAdvancedOnlyChangeGuardrails drops the ADVANCED-only guardrails, which Route 53 rejects on a STANDARD zone
+// even when disabling them. Plan allows only DISABLED ones there, which is how a STANDARD zone reports them.
+// It returns nil rather than an empty slice, which the SDK would send as an invalid empty ChangeGuardrails element.
+func withoutAdvancedOnlyChangeGuardrails(guardrails []awstypes.ChangeGuardrail) []awstypes.ChangeGuardrail {
+	guardrails = slices.DeleteFunc(guardrails, func(v awstypes.ChangeGuardrail) bool {
+		return slices.Contains(advancedOnlyChangeGuardrailNames, v.Name)
+	})
+	if len(guardrails) == 0 {
+		return nil
+	}
+	return guardrails
+}
+
+// flattenChangeGuardrails keeps the optional guardrails, limited to managedNames when any are given.
+// A managed guardrail that Route 53 doesn't report, for example one the tier doesn't offer, is DISABLED.
+func flattenChangeGuardrails(apiObjects []awstypes.ChangeGuardrail, managedNames []awstypes.ChangeGuardrailName) []any {
+	tfList := []any{}
+	seen := make(map[awstypes.ChangeGuardrailName]bool)
+
+	for _, apiObject := range apiObjects {
+		if !slices.Contains(optionalChangeGuardrailNames, apiObject.Name) {
+			continue
+		}
+		if len(managedNames) > 0 && !slices.Contains(managedNames, apiObject.Name) {
+			continue
+		}
+
+		seen[apiObject.Name] = true
+		tfList = append(tfList, map[string]any{
+			names.AttrName:   apiObject.Name,
+			names.AttrStatus: apiObject.Status,
+		})
+	}
+
+	for _, name := range managedNames {
+		if !seen[name] && slices.Contains(optionalChangeGuardrailNames, name) {
+			tfList = append(tfList, map[string]any{
+				names.AttrName:   name,
+				names.AttrStatus: awstypes.ChangeGuardrailStatusDisabled,
+			})
+		}
+	}
+
+	return tfList
+}
+
+func updateHostedZoneTier(ctx context.Context, conn *route53.Client, zoneID string, tier awstypes.HostedZoneTier, timeout time.Duration) error {
+	input := route53.UpdateHostedZoneTierInput{
+		HostedZoneId:   aws.String(zoneID),
+		HostedZoneTier: tier,
+	}
+	if _, err := conn.UpdateHostedZoneTier(ctx, &input); err != nil {
+		return fmt.Errorf("updating Route53 Hosted Zone (%s) tier to %s: %w", zoneID, tier, err)
+	}
+
+	if _, err := waitHostedZoneTierUpdated(ctx, conn, zoneID, tier, timeout); err != nil {
+		return fmt.Errorf("waiting for Route53 Hosted Zone (%s) tier to be %s: %w", zoneID, tier, err)
+	}
+
+	return nil
+}
+
+func statusHostedZoneTier(conn *route53.Client, zoneID string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findHostedZoneByID(ctx, conn, zoneID)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		if output.HostedZone.Config == nil {
+			return output, "", nil
+		}
+
+		return output, string(output.HostedZone.Config.HostedZoneTier), nil
+	}
+}
+
+func waitHostedZoneTierUpdated(ctx context.Context, conn *route53.Client, zoneID string, tier awstypes.HostedZoneTier, timeout time.Duration) (*route53.GetHostedZoneOutput, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: tfslices.Filter(enum.Values[awstypes.HostedZoneTier](), func(v string) bool {
+			return v != string(tier)
+		}),
+		Target:     enum.Slice(tier),
+		Refresh:    statusHostedZoneTier(conn, zoneID),
+		MinTimeout: 5 * time.Second,
+		Timeout:    timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*route53.GetHostedZoneOutput); ok {
+		return output, err
+	}
+
+	return nil, err
 }
 
 func findHostedZoneByID(ctx context.Context, conn *route53.Client, id string) (*route53.GetHostedZoneOutput, error) {
