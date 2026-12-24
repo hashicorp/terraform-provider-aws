@@ -135,7 +135,7 @@ printf -v run_iam '%s|' "${SMOKE_TESTS_IAM[@]}"
 
 TF_ACC=1 "${GO_BIN}" test \
     ./internal/service/iam/... \
-    "${parallelism_args[@]}" -count 1 -timeout 60m -vet=off -buildvcs=false \
+    "${parallelism_args[@]}" -count 1 -timeout 60m -vet=off -buildvcs=false -ldflags="-s -w" \
     -run="${run_iam%|}"
 
 printf -v run_remaining '%s|' "${SMOKE_TESTS_REMAINING[@]}"
@@ -155,5 +155,5 @@ TF_ACC=1 "${GO_BIN}" test \
     ./internal/service/secretsmanager/... \
     ./internal/service/sts/... \
     ./internal/function/... \
-    "${parallelism_args[@]}" -count 1 -timeout 60m -vet=off -buildvcs=false \
+    "${parallelism_args[@]}" -count 1 -timeout 60m -vet=off -buildvcs=false -ldflags="-s -w" \
     -run="${run_remaining%|}"

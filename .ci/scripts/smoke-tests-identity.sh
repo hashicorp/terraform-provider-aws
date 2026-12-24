@@ -166,5 +166,5 @@ TF_ACC=1 "${GO_BIN}" test \
     ./internal/service/sqs/... \
     ./internal/service/ssoadmin/... \
     ./internal/service/uxc/... \
-    -count 1 "${parallelism_args[@]}" -timeout 60m -vet=off -buildvcs=false \
+    -count 1 "${parallelism_args[@]}" -timeout 60m -vet=off -buildvcs=false -ldflags="-s -w" \
     -run="${run_tests%|}"

@@ -52,7 +52,7 @@ trap cleanup EXIT
 testbin="${tmpdir}/provider.test"
 
 echo "==> Compiling benchmark binary..."
-"${GO}" test -c -o "${testbin}" -vet=off "${PKG}"
+"${GO}" test -c -o "${testbin}" -vet=off -buildvcs=false -ldflags="-s -w" "${PKG}"
 
 : >"${RESULTS_FILE}"
 
