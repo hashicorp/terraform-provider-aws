@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-20T03:44:27.966302+09:00
+custom:
+    Body: Add `associate_public_ip_address` argument
+    Impact: resource/aws_network_interface
+    PullRequest: "51973"
