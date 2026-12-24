@@ -294,6 +294,184 @@ func TestAccAPIGatewayAuthorizer_Zero_ttl(t *testing.T) {
 	})
 }
 
+func TestAccAPIGatewayAuthorizer_jwt(t *testing.T) {
+	ctx := acctest.Context(t)
+	var conf apigateway.GetAuthorizerOutput
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_api_gateway_authorizer.test"
+	userPoolClientResourceName := "aws_cognito_user_pool_client.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckAPIGatewayTypeEDGE(t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.APIGatewayServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckAuthorizerDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccAuthorizerConfig_jwt(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckAuthorizerExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, "JWT"),
+					resource.TestCheckResourceAttr(resourceName, "identity_source", "method.request.header.Authorization"),
+					resource.TestCheckResourceAttr(resourceName, "authorizer_result_ttl_in_seconds", strconv.Itoa(tfapigateway.DefaultAuthorizerTTL)),
+					resource.TestCheckResourceAttr(resourceName, "authorizer_uri", ""),
+					resource.TestCheckResourceAttr(resourceName, "provider_arns.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.default_algorithms.#", "1"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "jwt_configuration.0.default_algorithms.*", "RS256"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.#", "1"),
+					resource.TestMatchResourceAttr(resourceName, "jwt_configuration.0.issuer.0.issuer", regexache.MustCompile(`^https://cognito-idp\.[^/]+/.+`)),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.0.audiences.#", "1"),
+					resource.TestCheckTypeSetElemAttrPair(resourceName, "jwt_configuration.0.issuer.0.audiences.*", userPoolClientResourceName, names.AttrID),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.0.additional_claim.#", "0"),
+					resource.TestCheckResourceAttrSet(resourceName, "jwt_configuration.0.issuer.0.jwks_uri"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateIdFunc: testAccAuthorizerImportStateIdFunc(resourceName),
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccAuthorizerConfig_jwtUpdate(rName),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckAuthorizerExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, "JWT"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.default_algorithms.#", "2"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "jwt_configuration.0.default_algorithms.*", "RS256"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "jwt_configuration.0.default_algorithms.*", "RS512"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.0.audiences.#", "2"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.0.additional_claim.#", "2"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.0.additional_claim.0.claim_name", "token_use"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.0.additional_claim.0.format", "SINGLE_STRING"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.0.additional_claim.0.required", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.0.additional_claim.0.expected_values.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.0.additional_claim.0.expected_values.0", "access"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.0.additional_claim.1.claim_name", "tenant"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.0.additional_claim.1.format", "SINGLE_STRING"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.0.additional_claim.1.required", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.0.additional_claim.1.expected_values.#", "0"),
+					resource.TestCheckResourceAttrSet(resourceName, "jwt_configuration.0.issuer.0.jwks_uri"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateIdFunc: testAccAuthorizerImportStateIdFunc(resourceName),
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccAuthorizerConfig_jwt(rName),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckAuthorizerExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.default_algorithms.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.0.audiences.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.0.issuer.0.additional_claim.#", "0"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccAPIGatewayAuthorizer_JWT_switchAuthType(t *testing.T) {
+	ctx := acctest.Context(t)
+	var conf apigateway.GetAuthorizerOutput
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_api_gateway_authorizer.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckAPIGatewayTypeEDGE(t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.APIGatewayServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckAuthorizerDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccAuthorizerConfig_jwtSwitchCognito(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckAuthorizerExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, "COGNITO_USER_POOLS"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.#", "0"),
+				),
+			},
+			{
+				Config: testAccAuthorizerConfig_jwt(rName),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckAuthorizerExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, "JWT"),
+					resource.TestCheckResourceAttr(resourceName, "provider_arns.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.#", "1"),
+				),
+			},
+			{
+				Config: testAccAuthorizerConfig_jwtSwitchCognito(rName),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
+					},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckAuthorizerExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, "COGNITO_USER_POOLS"),
+					resource.TestCheckResourceAttr(resourceName, "jwt_configuration.#", "0"),
+				),
+			},
+		},
+	})
+}
+
+func TestAccAPIGatewayAuthorizer_JWT_validation(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckAPIGatewayTypeEDGE(t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.APIGatewayServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckAuthorizerDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccAuthorizerConfig_jwtValidationNoConfiguration(rName),
+				ExpectError: regexache.MustCompile(`jwt_configuration must be set when authorizer type is JWT`),
+			},
+			{
+				Config:      testAccAuthorizerConfig_jwtValidationConflict(rName, `authorizer_result_ttl_in_seconds = 0`),
+				ExpectError: regexache.MustCompile(`authorizer_result_ttl_in_seconds cannot be set when authorizer type is JWT`),
+			},
+			{
+				Config:      testAccAuthorizerConfig_jwtValidationConflict(rName, `identity_validation_expression = ".*"`),
+				ExpectError: regexache.MustCompile(`identity_validation_expression cannot be set when authorizer type is JWT`),
+			},
+			{
+				Config:      testAccAuthorizerConfig_jwtValidationConflict(rName, `provider_arns = [aws_cognito_user_pool.test.arn]`),
+				ExpectError: regexache.MustCompile(`provider_arns cannot be set when authorizer type is JWT`),
+			},
+			{
+				Config:      testAccAuthorizerConfig_jwtValidationConfigurationWithoutJWT(rName),
+				ExpectError: regexache.MustCompile(`jwt_configuration can only be set when authorizer type is JWT`),
+			},
+		},
+	})
+}
+
 func TestAccAPIGatewayAuthorizer_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
 	var conf apigateway.GetAuthorizerOutput
@@ -618,4 +796,132 @@ resource "aws_api_gateway_authorizer" "test" {
   rest_api_id = aws_api_gateway_rest_api.test.id
 }
 `, rName)
+}
+
+func testAccAuthorizerConfig_jwtBase(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_api_gateway_rest_api" "test" {
+  name = %[1]q
+}
+
+resource "aws_cognito_user_pool" "test" {
+  name = %[1]q
+}
+
+resource "aws_cognito_user_pool_client" "test" {
+  name         = %[1]q
+  user_pool_id = aws_cognito_user_pool.test.id
+}
+`, rName)
+}
+
+func testAccAuthorizerConfig_jwt(rName string) string {
+	return acctest.ConfigCompose(testAccAuthorizerConfig_jwtBase(rName), fmt.Sprintf(`
+resource "aws_api_gateway_authorizer" "test" {
+  name        = %[1]q
+  rest_api_id = aws_api_gateway_rest_api.test.id
+  type        = "JWT"
+
+  jwt_configuration {
+    default_algorithms = ["RS256"]
+
+    issuer {
+      issuer    = "https://${aws_cognito_user_pool.test.endpoint}"
+      audiences = [aws_cognito_user_pool_client.test.id]
+    }
+  }
+}
+`, rName))
+}
+
+func testAccAuthorizerConfig_jwtUpdate(rName string) string {
+	return acctest.ConfigCompose(testAccAuthorizerConfig_jwtBase(rName), fmt.Sprintf(`
+resource "aws_api_gateway_authorizer" "test" {
+  name        = %[1]q
+  rest_api_id = aws_api_gateway_rest_api.test.id
+  type        = "JWT"
+
+  jwt_configuration {
+    default_algorithms = ["RS256", "RS512"]
+
+    issuer {
+      issuer    = "https://${aws_cognito_user_pool.test.endpoint}"
+      audiences = [aws_cognito_user_pool_client.test.id, "%[1]s-audience"]
+
+      additional_claim {
+        claim_name      = "token_use"
+        required        = true
+        expected_values = ["access"]
+      }
+
+      additional_claim {
+        claim_name = "tenant"
+        format     = "SINGLE_STRING"
+      }
+    }
+  }
+}
+`, rName))
+}
+
+func testAccAuthorizerConfig_jwtSwitchCognito(rName string) string {
+	return acctest.ConfigCompose(testAccAuthorizerConfig_jwtBase(rName), fmt.Sprintf(`
+resource "aws_api_gateway_authorizer" "test" {
+  name          = %[1]q
+  rest_api_id   = aws_api_gateway_rest_api.test.id
+  type          = "COGNITO_USER_POOLS"
+  provider_arns = [aws_cognito_user_pool.test.arn]
+}
+`, rName))
+}
+
+func testAccAuthorizerConfig_jwtValidationNoConfiguration(rName string) string {
+	return acctest.ConfigCompose(testAccAuthorizerConfig_jwtBase(rName), fmt.Sprintf(`
+resource "aws_api_gateway_authorizer" "test" {
+  name        = %[1]q
+  rest_api_id = aws_api_gateway_rest_api.test.id
+  type        = "JWT"
+}
+`, rName))
+}
+
+func testAccAuthorizerConfig_jwtValidationConflict(rName, argument string) string {
+	return acctest.ConfigCompose(testAccAuthorizerConfig_jwtBase(rName), fmt.Sprintf(`
+resource "aws_api_gateway_authorizer" "test" {
+  name        = %[1]q
+  rest_api_id = aws_api_gateway_rest_api.test.id
+  type        = "JWT"
+
+  %[2]s
+
+  jwt_configuration {
+    default_algorithms = ["RS256"]
+
+    issuer {
+      issuer    = "https://${aws_cognito_user_pool.test.endpoint}"
+      audiences = [aws_cognito_user_pool_client.test.id]
+    }
+  }
+}
+`, rName, argument))
+}
+
+func testAccAuthorizerConfig_jwtValidationConfigurationWithoutJWT(rName string) string {
+	return acctest.ConfigCompose(testAccAuthorizerConfig_jwtBase(rName), fmt.Sprintf(`
+resource "aws_api_gateway_authorizer" "test" {
+  name          = %[1]q
+  rest_api_id   = aws_api_gateway_rest_api.test.id
+  type          = "COGNITO_USER_POOLS"
+  provider_arns = [aws_cognito_user_pool.test.arn]
+
+  jwt_configuration {
+    default_algorithms = ["RS256"]
+
+    issuer {
+      issuer    = "https://${aws_cognito_user_pool.test.endpoint}"
+      audiences = [aws_cognito_user_pool_client.test.id]
+    }
+  }
+}
+`, rName))
 }

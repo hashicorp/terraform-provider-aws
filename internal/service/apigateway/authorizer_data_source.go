@@ -50,6 +50,65 @@ func dataSourceAuthorizer() *schema.Resource {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
+				"jwt_configuration": {
+					Type:     schema.TypeList,
+					Computed: true,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"default_algorithms": {
+								Type:     schema.TypeList,
+								Computed: true,
+								Elem:     &schema.Schema{Type: schema.TypeString},
+							},
+							names.AttrIssuer: {
+								Type:     schema.TypeList,
+								Computed: true,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										"additional_claim": {
+											Type:     schema.TypeList,
+											Computed: true,
+											Elem: &schema.Resource{
+												Schema: map[string]*schema.Schema{
+													"claim_name": {
+														Type:     schema.TypeString,
+														Computed: true,
+													},
+													"expected_values": {
+														Type:     schema.TypeList,
+														Computed: true,
+														Elem:     &schema.Schema{Type: schema.TypeString},
+													},
+													names.AttrFormat: {
+														Type:     schema.TypeString,
+														Computed: true,
+													},
+													"required": {
+														Type:     schema.TypeBool,
+														Computed: true,
+													},
+												},
+											},
+										},
+										"audiences": {
+											Type:     schema.TypeList,
+											Computed: true,
+											Elem:     &schema.Schema{Type: schema.TypeString},
+										},
+										names.AttrIssuer: {
+											Type:     schema.TypeString,
+											Computed: true,
+										},
+										"jwks_uri": {
+											Type:     schema.TypeString,
+											Computed: true,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
 				names.AttrName: {
 					Type:     schema.TypeString,
 					Computed: true,
@@ -96,6 +155,9 @@ func dataSourceAuthorizerRead(ctx context.Context, d *schema.ResourceData, meta 
 	d.Set("authorizer_uri", authorizer.AuthorizerUri)
 	d.Set("identity_source", authorizer.IdentitySource)
 	d.Set("identity_validation_expression", authorizer.IdentityValidationExpression)
+	if err := d.Set("jwt_configuration", flattenJWTConfiguration(authorizer.JwtConfiguration)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting jwt_configuration: %s", err)
+	}
 	d.Set(names.AttrName, authorizer.Name)
 	d.Set("provider_arns", authorizer.ProviderARNs)
 	d.Set(names.AttrType, authorizer.Type)

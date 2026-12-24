@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-05T12:00:00.000000-06:00
+custom:
+    Body: Add `jwt_configuration` argument to support `JWT` authorizers
+    Impact: resource/aws_api_gateway_authorizer
