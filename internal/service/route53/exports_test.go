@@ -35,11 +35,13 @@ var (
 	FindTrafficPolicyInstanceByID               = findTrafficPolicyInstanceByID
 	FindVPCAssociationAuthorizationByTwoPartKey = findVPCAssociationAuthorizationByTwoPartKey
 	FindZoneAssociationByThreePartKey           = findZoneAssociationByThreePartKey
+	FlattenChangeGuardrails                     = flattenChangeGuardrails
 	KeySigningKeyStatusActive                   = keySigningKeyStatusActive
 	KeySigningKeyStatusInactive                 = keySigningKeyStatusInactive
 	RecordBatchReadEnvVar                       = recordBatchReadEnvVar
 	ServeSignatureNotSigning                    = serveSignatureNotSigning
 	ServeSignatureSigning                       = serveSignatureSigning
+	ValidateZoneFeatures                        = validateZoneFeatures
 	WaitChangeInsync                            = waitChangeInsync
 )
 
