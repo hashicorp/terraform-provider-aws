@@ -1849,11 +1849,8 @@ func startEndpointReplicationTasks(ctx context.Context, conn *dms.Client, arn st
 		}
 		_, err := conn.TestConnection(ctx, &input)
 
-		if errs.IsAErrorMessageContains[*awstypes.InvalidResourceStateFault](err, "already being tested") {
-			continue
-		}
-
-		if err != nil {
+		// DMS starts its own connection test after ModifyEndpoint, so this fault is expected.
+		if err != nil && !errs.IsAErrorMessageContains[*awstypes.InvalidResourceStateFault](err, "already being tested") {
 			return fmt.Errorf("testing connection: %w", err)
 		}
 

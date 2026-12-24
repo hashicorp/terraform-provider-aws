@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-11-27T15:39:25.52267Z
+custom:
+    Body: Fix replication tasks remaining stopped after an update with `pause_replication_tasks` enabled
+    Impact: resource/aws_dms_endpoint
+    PullRequest: "51413"
