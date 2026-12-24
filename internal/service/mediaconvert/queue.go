@@ -26,6 +26,7 @@ import (
 
 // @SDKResource("aws_media_convert_queue", name="Queue")
 // @Tags(identifierAttribute="arn")
+// @Testing(tagsTest=false)
 func resourceQueue() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceQueueCreate,
