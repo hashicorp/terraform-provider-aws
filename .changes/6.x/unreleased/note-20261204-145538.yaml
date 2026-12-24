@@ -1,0 +1,6 @@
+kind: note
+time: 2026-12-04T14:55:38.008163235+01:00
+custom:
+    Body: website/docs/r/acmpca_certificate.html.markdown changed Signing Algorithm values to point to AWS documentation to keep them up-to-date
+    Impact: resource/acmpca_certificate
+    PullRequest: "51583"
