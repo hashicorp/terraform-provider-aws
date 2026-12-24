@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-19T23:00:00.000000+01:00
+custom:
+  Name: aws_networkmanager_start_core_network_policy_dry_run
+  NewType: New Action
+  PullRequest: ""
