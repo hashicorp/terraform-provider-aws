@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-11-30T09:53:59.139453-06:00
+custom:
+    Body: Add `managed_instances_provider.instance_launch_template.nitro_enclaves_enabled` argument
+    Impact: resource/aws_ecs_capacity_provider
+    PullRequest: "50971"
