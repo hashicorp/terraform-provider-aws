@@ -578,6 +578,75 @@ func TestAccElastiCacheReplicationGroup_updateDescription(t *testing.T) {
 	})
 }
 
+func TestAccElastiCacheReplicationGroup_notificationTopicARN(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var rg awstypes.ReplicationGroup
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_elasticache_replication_group.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.ElastiCacheServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckReplicationGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccReplicationGroupConfig_notificationTopicARN(rName, 0),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg),
+					resource.TestCheckResourceAttrPair(resourceName, "notification_topic_arn", "aws_sns_topic.test.0", names.AttrARN),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{names.AttrApplyImmediately, "auth_token_update_strategy"},
+			},
+			{
+				Config: testAccReplicationGroupConfig_notificationTopicARN(rName, 1),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg),
+					resource.TestCheckResourceAttrPair(resourceName, "notification_topic_arn", "aws_sns_topic.test.1", names.AttrARN),
+				),
+			},
+			{
+				Config: testAccReplicationGroupConfig_notificationTopicARNRemoved(rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg),
+					resource.TestCheckResourceAttr(resourceName, "notification_topic_arn", ""),
+					testAccCheckReplicationGroupNoActiveNotificationTopic(ctx, t, &rg),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+			{
+				Config: testAccReplicationGroupConfig_notificationTopicARN(rName, 1),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckReplicationGroupExists(ctx, t, resourceName, &rg),
+					resource.TestCheckResourceAttrPair(resourceName, "notification_topic_arn", "aws_sns_topic.test.1", names.AttrARN),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{names.AttrApplyImmediately, "auth_token_update_strategy"},
+			},
+		},
+	})
+}
+
 func TestAccElastiCacheReplicationGroup_updateMaintenanceWindow(t *testing.T) {
 	ctx := acctest.Context(t)
 	if testing.Short() {
@@ -4747,6 +4816,26 @@ func testAccCheckReplicationGroupParameterGroupExists(ctx context.Context, t *te
 	}
 }
 
+func testAccCheckReplicationGroupNoActiveNotificationTopic(ctx context.Context, t *testing.T, rg *awstypes.ReplicationGroup) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		conn := acctest.ProviderMeta(ctx, t).ElastiCacheClient(ctx)
+
+		for _, id := range rg.MemberClusters {
+			cluster, err := tfelasticache.FindCacheClusterByID(ctx, conn, id)
+
+			if err != nil {
+				return fmt.Errorf("reading ElastiCache Cluster (%s): %w", id, err)
+			}
+
+			if v := cluster.NotificationConfiguration; v != nil && aws.ToString(v.TopicStatus) == "active" {
+				return fmt.Errorf("ElastiCache Cluster (%s) still has active notification topic %s", id, aws.ToString(v.TopicArn))
+			}
+		}
+
+		return nil
+	}
+}
+
 func testAccCheckGlobalReplicationGroupMemberParameterGroupDestroy(ctx context.Context, t *testing.T, v *awstypes.CacheParameterGroup) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		conn := acctest.ProviderMeta(ctx, t).ElastiCacheClient(ctx)
@@ -5418,6 +5507,43 @@ func testAccReplicationGroupConfig_updatedDescription(rName string) string {
 resource "aws_elasticache_replication_group" "test" {
   replication_group_id = %[1]q
   description          = "updated description"
+  node_type            = "cache.t3.small"
+  port                 = 6379
+  apply_immediately    = true
+}
+`, rName)
+}
+
+func testAccReplicationGroupConfig_notificationTopicARN(rName string, topicIndex int) string {
+	return fmt.Sprintf(`
+resource "aws_sns_topic" "test" {
+  count = 2
+
+  name = "%[1]s-${count.index}"
+}
+
+resource "aws_elasticache_replication_group" "test" {
+  replication_group_id   = %[1]q
+  description            = "test description"
+  node_type              = "cache.t3.small"
+  port                   = 6379
+  apply_immediately      = true
+  notification_topic_arn = aws_sns_topic.test[%[2]d].arn
+}
+`, rName, topicIndex)
+}
+
+func testAccReplicationGroupConfig_notificationTopicARNRemoved(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_sns_topic" "test" {
+  count = 2
+
+  name = "%[1]s-${count.index}"
+}
+
+resource "aws_elasticache_replication_group" "test" {
+  replication_group_id = %[1]q
+  description          = "test description"
   node_type            = "cache.t3.small"
   port                 = 6379
   apply_immediately    = true
