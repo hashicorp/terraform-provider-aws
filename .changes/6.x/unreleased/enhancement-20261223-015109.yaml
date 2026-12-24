@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-23T01:51:09.5682414+09:00
+custom:
+    Body: Add `certificate_configuration` configuration block
+    Impact: resource/aws_bedrockagentcore_gateway_target
+    PullRequest: "50397"

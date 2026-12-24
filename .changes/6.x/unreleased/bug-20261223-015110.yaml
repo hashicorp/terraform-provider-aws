@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-23T01:51:10.894697+09:00
+custom:
+    Body: Include `UPDATE_UNSUCCESSFUL` as a pending state while a target is deleting
+    Impact: resource/aws_bedrockagentcore_gateway_target
+    PullRequest: "50397"
