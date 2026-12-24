@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-22T19:30:53.557784+09:00
+custom:
+    Body: Add `managed_instances_provider.instance_launch_template.storage_configuration.iops`, `managed_instances_provider.instance_launch_template.storage_configuration.throughput`, and `managed_instances_provider.instance_launch_template.storage_configuration.volume_type` arguments
+    Impact: resource/aws_ecs_capacity_provider

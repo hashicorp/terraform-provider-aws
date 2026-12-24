@@ -441,18 +441,176 @@ func TestAccECSCapacityProvider_ManagedInstancesProvider_withStorageConfiguratio
 		CheckDestroy:             testAccCheckCapacityProviderDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccCapacityProviderConfig_ManagedInstancesProvider_withStorageConfiguration(rName),
+				Config: testAccCapacityProviderConfig_ManagedInstancesProvider_withStorageConfiguration(rName, `storage_size_gib = 50`),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckCapacityProviderExists(ctx, t, resourceName, &provider),
 					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.iops", "0"),
 					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.storage_size_gib", "50"),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.throughput", "0"),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.volume_type", ""),
 				),
 			},
 			{
 				ResourceName:      resourceName,
 				ImportState:       true,
 				ImportStateVerify: true,
+			},
+			{
+				Config: testAccCapacityProviderConfig_ManagedInstancesProvider_withStorageConfiguration(rName, `
+storage_size_gib = 50
+volume_type      = "gp3"
+iops             = 6000
+throughput       = 500
+`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckCapacityProviderExists(ctx, t, resourceName, &provider),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.iops", "6000"),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.storage_size_gib", "50"),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.throughput", "500"),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.volume_type", "gp3"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccCapacityProviderConfig_ManagedInstancesProvider_withStorageConfiguration(rName, `
+storage_size_gib = 50
+volume_type      = "io2"
+iops             = 4000
+`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckCapacityProviderExists(ctx, t, resourceName, &provider),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.iops", "4000"),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.throughput", "0"),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.volume_type", "io2"),
+				),
+			},
+			{
+				Config: testAccCapacityProviderConfig_ManagedInstancesProvider_withStorageConfiguration(rName, `
+storage_size_gib = 50
+volume_type      = "gp3"
+`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckCapacityProviderExists(ctx, t, resourceName, &provider),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.iops", "0"),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.throughput", "0"),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.volume_type", "gp3"),
+				),
+			},
+			{
+				Config: testAccCapacityProviderConfig_ManagedInstancesProvider_withStorageConfiguration(rName, `
+storage_size_gib = 50
+volume_type      = "gp2"
+`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckCapacityProviderExists(ctx, t, resourceName, &provider),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.iops", "0"),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.throughput", "0"),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.volume_type", "gp2"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccECSCapacityProvider_ManagedInstancesProvider_withStorageConfigurationDefaultVolumeType(t *testing.T) {
+	ctx := acctest.Context(t)
+	var provider awstypes.CapacityProvider
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_ecs_capacity_provider.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.ECSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckCapacityProviderDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCapacityProviderConfig_ManagedInstancesProvider_withStorageConfiguration(rName, `
+storage_size_gib = 50
+iops             = 6000
+throughput       = 500
+`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckCapacityProviderExists(ctx, t, resourceName, &provider),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.iops", "6000"),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.storage_size_gib", "50"),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.throughput", "500"),
+					resource.TestCheckResourceAttr(resourceName, "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.volume_type", ""),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccECSCapacityProvider_ManagedInstancesProvider_storageConfigurationValidation(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.ECSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckCapacityProviderDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCapacityProviderConfig_ManagedInstancesProvider_withStorageConfiguration(rName, `
+storage_size_gib = 50
+volume_type      = "io2"
+`),
+				ExpectError: regexache.MustCompile(`iops must be set when volume_type is io2`),
+			},
+			{
+				Config: testAccCapacityProviderConfig_ManagedInstancesProvider_withStorageConfiguration(rName, `
+storage_size_gib = 50
+volume_type      = "gp2"
+iops             = 3000
+`),
+				ExpectError: regexache.MustCompile(`iops must not be set when volume_type is gp2`),
+			},
+			{
+				Config: testAccCapacityProviderConfig_ManagedInstancesProvider_withStorageConfiguration(rName, `
+storage_size_gib = 50
+volume_type      = "io2"
+iops             = 3000
+throughput       = 250
+`),
+				ExpectError: regexache.MustCompile(`throughput must not be set when volume_type is io2`),
 			},
 		},
 	})
@@ -1216,7 +1374,7 @@ resource "aws_ecs_capacity_provider" "test" {
 `, rName))
 }
 
-func testAccCapacityProviderConfig_ManagedInstancesProvider_withStorageConfiguration(rName string) string {
+func testAccCapacityProviderConfig_ManagedInstancesProvider_withStorageConfiguration(rName, storageConfiguration string) string {
 	return acctest.ConfigCompose(testAccCapacityProviderConfig_ManagedInstancesProvider_base(rName), fmt.Sprintf(`
 resource "aws_ecs_capacity_provider" "test" {
   name    = %[1]q
@@ -1235,7 +1393,7 @@ resource "aws_ecs_capacity_provider" "test" {
       }
 
       storage_configuration {
-        storage_size_gib = 50
+        %[2]s
       }
 
       instance_requirements {
@@ -1250,7 +1408,7 @@ resource "aws_ecs_capacity_provider" "test" {
     }
   }
 }
-`, rName))
+`, rName, storageConfiguration))
 }
 
 func testAccCapacityProviderConfig_ManagedInstancesProvider_update(rName string) string {

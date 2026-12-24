@@ -8,10 +8,12 @@ package ecs
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
+	ec2types "github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	"github.com/aws/aws-sdk-go-v2/service/ecs"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/ecs/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -89,6 +91,37 @@ func resourceCapacityProvider() *schema.Resource {
 						if len(instanceRequirements) == 0 {
 							return errors.New("instance_requirements must be provided when reservation_preference is RESERVATIONS_ONLY or RESERVATIONS_FIRST")
 						}
+					}
+				}
+
+				const (
+					iopsKey       = "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.iops"
+					throughputKey = "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.throughput"
+					volumeTypeKey = "managed_instances_provider.0.instance_launch_template.0.storage_configuration.0.volume_type"
+				)
+				if diff.NewValueKnown(iopsKey) && diff.NewValueKnown(throughputKey) && diff.NewValueKnown(volumeTypeKey) {
+					iops := diff.Get(iopsKey).(int)
+					throughput := diff.Get(throughputKey).(int)
+					// ECS uses gp3 when no volume type is specified.
+					volumeType := ec2types.VolumeTypeGp3
+					if v := diff.Get(volumeTypeKey).(string); v != "" {
+						volumeType = ec2types.VolumeType(v)
+					}
+
+					switch volumeType {
+					case ec2types.VolumeTypeIo1, ec2types.VolumeTypeIo2:
+						if iops == 0 {
+							return fmt.Errorf("iops must be set when volume_type is %s", volumeType)
+						}
+					case ec2types.VolumeTypeGp3:
+					default:
+						if iops != 0 {
+							return fmt.Errorf("iops must not be set when volume_type is %s", volumeType)
+						}
+					}
+
+					if throughput != 0 && volumeType != ec2types.VolumeTypeGp3 {
+						return fmt.Errorf("throughput must not be set when volume_type is %s", volumeType)
 					}
 				}
 			}
@@ -588,10 +621,25 @@ func resourceCapacityProvider() *schema.Resource {
 											Optional: true,
 											Elem: &schema.Resource{
 												Schema: map[string]*schema.Schema{
+													names.AttrIOPS: {
+														Type:         schema.TypeInt,
+														Optional:     true,
+														ValidateFunc: validation.IntAtLeast(1),
+													},
 													"storage_size_gib": {
 														Type:         schema.TypeInt,
 														Required:     true,
 														ValidateFunc: validation.IntAtLeast(1),
+													},
+													names.AttrThroughput: {
+														Type:         schema.TypeInt,
+														Optional:     true,
+														ValidateFunc: validation.IntBetween(125, 2000),
+													},
+													names.AttrVolumeType: {
+														Type:             schema.TypeString,
+														Optional:         true,
+														ValidateDiagFunc: enum.Validate[ec2types.VolumeType](),
 													},
 												},
 											},
@@ -650,6 +698,13 @@ func resourceCapacityProviderCreate(ctx context.Context, d *schema.ResourceData,
 	}
 
 	d.SetId(aws.ToString(output.CapacityProvider.CapacityProviderArn))
+
+	const (
+		timeout = 10 * time.Minute
+	)
+	if _, err := waitCapacityProviderCreated(ctx, conn, d.Id(), timeout); err != nil {
+		return sdkdiag.AppendErrorf(diags, "waiting for ECS Capacity Provider (%s) create: %s", d.Id(), err)
+	}
 
 	// For partitions not supporting tag-on-create, attempt tag after create.
 	if tags := getTagsIn(ctx); input.Tags == nil && len(tags) > 0 {
@@ -717,9 +772,19 @@ func resourceCapacityProviderUpdate(ctx context.Context, d *schema.ResourceData,
 		const (
 			timeout = 10 * time.Minute
 		)
-		_, err := tfresource.RetryWhenIsA[any, *awstypes.UpdateInProgressException](ctx, timeout, func(ctx context.Context) (any, error) {
-			return conn.UpdateCapacityProvider(ctx, &input)
-		})
+		_, err := tfresource.RetryWhen(ctx, timeout,
+			func(ctx context.Context) (any, error) {
+				return conn.UpdateCapacityProvider(ctx, &input)
+			},
+			func(err error) (bool, error) {
+				// "ClientException: The capacity provider could not be updated because a previous update is processing. Try again later."
+				if errs.IsA[*awstypes.UpdateInProgressException](err) || errs.IsAErrorMessageContains[*awstypes.ClientException](err, "a previous update is processing") {
+					return true, err
+				}
+
+				return false, err
+			},
+		)
 
 		if err != nil {
 			return sdkdiag.AppendErrorf(diags, "updating ECS Capacity Provider (%s): %s", d.Id(), err)
@@ -741,7 +806,13 @@ func resourceCapacityProviderDelete(ctx context.Context, d *schema.ResourceData,
 	input := ecs.DeleteCapacityProviderInput{
 		CapacityProvider: aws.String(d.Id()),
 	}
-	_, err := conn.DeleteCapacityProvider(ctx, &input)
+
+	const (
+		timeout = 20 * time.Minute
+	)
+	_, err := tfresource.RetryWhenIsA[any, *awstypes.UpdateInProgressException](ctx, timeout, func(ctx context.Context) (any, error) {
+		return conn.DeleteCapacityProvider(ctx, &input)
+	})
 
 	// "An error occurred (ClientException) when calling the DeleteCapacityProvider operation: The specified capacity provider does not exist. Specify a valid name or ARN and try again."
 	if errs.IsAErrorMessageContains[*awstypes.ClientException](err, "capacity provider does not exist") {
@@ -752,9 +823,6 @@ func resourceCapacityProviderDelete(ctx context.Context, d *schema.ResourceData,
 		return sdkdiag.AppendErrorf(diags, "deleting ECS Capacity Provider (%s): %s", d.Id(), err)
 	}
 
-	const (
-		timeout = 20 * time.Minute
-	)
 	if _, err := waitCapacityProviderDeleted(ctx, conn, d.Id(), timeout); err != nil {
 		return sdkdiag.AppendErrorf(diags, "waiting for ECS Capacity Provider (%s) delete: %s", d.Id(), err)
 	}
@@ -862,6 +930,46 @@ func statusCapacityProviderUpdate(conn *ecs.Client, arn string) retry.StateRefre
 
 		return output, string(output.UpdateStatus), nil
 	}
+}
+
+func statusCapacityProviderCreate(conn *ecs.Client, arn string) retry.StateRefreshFunc {
+	return func(ctx context.Context) (any, string, error) {
+		output, err := findCapacityProviderByARN(ctx, conn, arn)
+
+		if retry.NotFound(err) {
+			return nil, "", nil
+		}
+
+		if err != nil {
+			return nil, "", err
+		}
+
+		switch output.UpdateStatus {
+		case awstypes.CapacityProviderUpdateStatusCreateFailed:
+			return output, string(output.UpdateStatus), errors.New(aws.ToString(output.UpdateStatusReason))
+		case awstypes.CapacityProviderUpdateStatusCreateInProgress:
+			return output, string(output.UpdateStatus), nil
+		}
+
+		return output, string(output.Status), nil
+	}
+}
+
+func waitCapacityProviderCreated(ctx context.Context, conn *ecs.Client, arn string, timeout time.Duration) (*awstypes.CapacityProvider, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: []string{string(awstypes.CapacityProviderStatusProvisioning), string(awstypes.CapacityProviderUpdateStatusCreateInProgress)},
+		Target:  enum.Slice(awstypes.CapacityProviderStatusActive),
+		Refresh: statusCapacityProviderCreate(conn, arn),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.CapacityProvider); ok {
+		return output, err
+	}
+
+	return nil, err
 }
 
 func waitCapacityProviderUpdated(ctx context.Context, conn *ecs.Client, arn string, timeout time.Duration) (*awstypes.CapacityProvider, error) {
@@ -1225,6 +1333,18 @@ func expandManagedInstancesStorageConfiguration(tfList []any) *awstypes.ManagedI
 
 	if v, ok := tfMap["storage_size_gib"].(int); ok && v > 0 {
 		apiObject.StorageSizeGiB = aws.Int32(int32(v))
+	}
+
+	if v, ok := tfMap[names.AttrIOPS].(int); ok && v > 0 {
+		apiObject.Iops = aws.Int32(int32(v))
+	}
+
+	if v, ok := tfMap[names.AttrThroughput].(int); ok && v > 0 {
+		apiObject.ThroughputMiBps = aws.Int32(int32(v))
+	}
+
+	if v, ok := tfMap[names.AttrVolumeType].(string); ok && v != "" {
+		apiObject.VolumeType = aws.String(v)
 	}
 
 	return apiObject
@@ -1591,7 +1711,10 @@ func flattenInstanceLaunchTemplate(apiObject *awstypes.InstanceLaunchTemplate) [
 
 	if apiObject.StorageConfiguration != nil {
 		tfMap["storage_configuration"] = []map[string]any{{
-			"storage_size_gib": aws.ToInt32(apiObject.StorageConfiguration.StorageSizeGiB),
+			names.AttrIOPS:       aws.ToInt32(apiObject.StorageConfiguration.Iops),
+			"storage_size_gib":   aws.ToInt32(apiObject.StorageConfiguration.StorageSizeGiB),
+			names.AttrThroughput: aws.ToInt32(apiObject.StorageConfiguration.ThroughputMiBps),
+			names.AttrVolumeType: aws.ToString(apiObject.StorageConfiguration.VolumeType),
 		}}
 	}
 

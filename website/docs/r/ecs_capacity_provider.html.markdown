@@ -150,7 +150,12 @@ This resource supports the following arguments:
 
 ### `storage_configuration` Block
 
+Changes to the storage configuration apply only to instances launched after the update.
+
+* `iops` - (Optional) Number of I/O operations per second (IOPS) to provision for the data volume. Only valid for `gp3`, `io1`, and `io2` volumes, and required for `io1` and `io2` volumes. The supported range depends on the volume type and size. Defaults to `3000` for `gp3` volumes.
 * `storage_size_gib` - (Required) Size of the tasks volume in GiB. Must be at least 1.
+* `throughput` - (Optional) Throughput to provision for the data volume, in MiB/s. Only valid for `gp3` volumes. Valid range is 125 to 2000. Defaults to `125` for `gp3` volumes.
+* `volume_type` - (Optional) EBS volume type of the data volume. Valid values are `standard`, `gp2`, `gp3`, `io1`, `io2`, `sc1`, and `st1`. Defaults to `gp3`.
 
 ### `local_storage_configuration` Block
 
