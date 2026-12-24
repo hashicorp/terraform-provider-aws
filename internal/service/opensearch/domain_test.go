@@ -2571,6 +2571,7 @@ func TestAccOpenSearchDomain_softwareUpdateOptions(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDomainExists(ctx, t, resourceName, &domain),
 					resource.TestCheckResourceAttr(resourceName, "software_update_options.0.auto_software_update_enabled", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "software_update_options.0.use_latest_service_software_for_blue_green", acctest.CtFalse),
 				),
 			},
 			{
@@ -2578,6 +2579,54 @@ func TestAccOpenSearchDomain_softwareUpdateOptions(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDomainExists(ctx, t, resourceName, &domain),
 					resource.TestCheckResourceAttr(resourceName, "software_update_options.0.auto_software_update_enabled", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "software_update_options.0.use_latest_service_software_for_blue_green", acctest.CtTrue),
+				),
+			},
+		},
+	})
+}
+
+func TestAccOpenSearchDomain_softwareUpdateOptionsUseLatestOmitted(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var domain awstypes.DomainStatus
+	rName := testAccRandomDomainName(t)
+	resourceName := "aws_opensearch_domain.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccPreCheckIAMServiceLinkedRole(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.OpenSearchServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckDomainDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				// Only `auto_software_update_enabled` is configured. The provider must not
+				// send `use_latest_service_software_for_blue_green`, so AWS applies its
+				// default (true) instead of an implicit false.
+				Config: testAccDomainConfig_softwareUpdateOptionsAutoOnly(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDomainExists(ctx, t, resourceName, &domain),
+					resource.TestCheckResourceAttr(resourceName, "software_update_options.0.auto_software_update_enabled", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "software_update_options.0.use_latest_service_software_for_blue_green", acctest.CtTrue),
+				),
+			},
+			{
+				// Explicitly configuring false is honored.
+				Config: testAccDomainConfig_softwareUpdateOptions(rName, false),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDomainExists(ctx, t, resourceName, &domain),
+					resource.TestCheckResourceAttr(resourceName, "software_update_options.0.use_latest_service_software_for_blue_green", acctest.CtFalse),
+				),
+			},
+			{
+				// Removing the argument keeps the domain's current value instead of resetting it.
+				Config: testAccDomainConfig_softwareUpdateOptionsAutoOnly(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDomainExists(ctx, t, resourceName, &domain),
+					resource.TestCheckResourceAttr(resourceName, "software_update_options.0.use_latest_service_software_for_blue_green", acctest.CtFalse),
 				),
 			},
 		},
@@ -4998,10 +5047,28 @@ resource "aws_opensearch_domain" "test" {
   }
 
   software_update_options {
-    auto_software_update_enabled = %[2]t
+    auto_software_update_enabled               = %[2]t
+    use_latest_service_software_for_blue_green = %[2]t
   }
 }
 `, rName, option)
+}
+
+func testAccDomainConfig_softwareUpdateOptionsAutoOnly(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_opensearch_domain" "test" {
+  domain_name = %[1]q
+
+  ebs_options {
+    ebs_enabled = true
+    volume_size = 10
+  }
+
+  software_update_options {
+    auto_software_update_enabled = false
+  }
+}
+`, rName)
 }
 
 func testAccDomainConfig_AIMLOptions(rName, desiredState string, S3VectorsEnabled bool, serverlessVectorAccelerationEnabled bool) string {

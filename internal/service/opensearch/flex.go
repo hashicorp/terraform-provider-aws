@@ -226,7 +226,13 @@ func flattenSnapshotOptions(snapshotOptions *awstypes.SnapshotOptions) []map[str
 	return []map[string]any{m}
 }
 
-func expandSoftwareUpdateOptions(in []any) *awstypes.SoftwareUpdateOptions {
+// expandSoftwareUpdateOptions expands the `software_update_options` block.
+//
+// `use_latest_service_software_for_blue_green` is only sent when it is explicitly
+// configured (`useLatestConfigured`). An unset boolean in the schema map is
+// indistinguishable from `false`, and sending `false` would override the AWS
+// service default.
+func expandSoftwareUpdateOptions(in []any, useLatestConfigured bool) *awstypes.SoftwareUpdateOptions {
 	if len(in) == 0 {
 		return nil
 	}
@@ -237,8 +243,35 @@ func expandSoftwareUpdateOptions(in []any) *awstypes.SoftwareUpdateOptions {
 	if v, ok := m["auto_software_update_enabled"].(bool); ok {
 		out.AutoSoftwareUpdateEnabled = aws.Bool(v)
 	}
+	if v, ok := m["use_latest_service_software_for_blue_green"].(bool); ok && useLatestConfigured {
+		out.UseLatestServiceSoftwareForBlueGreen = aws.Bool(v)
+	}
 
 	return &out
+}
+
+// softwareUpdateOptionsUseLatestConfigured returns true if
+// `software_update_options.use_latest_service_software_for_blue_green` is set in the configuration.
+func softwareUpdateOptionsUseLatestConfigured(d *schema.ResourceData) bool {
+	config := d.GetRawConfig()
+	if config.IsNull() || !config.IsKnown() {
+		return false
+	}
+
+	blocks := config.GetAttr("software_update_options")
+	if blocks.IsNull() || !blocks.IsKnown() {
+		return false
+	}
+
+	for _, block := range blocks.AsValueSlice() {
+		if block.IsNull() || !block.IsKnown() {
+			continue
+		}
+		v := block.GetAttr("use_latest_service_software_for_blue_green")
+		return !v.IsNull() && v.IsKnown()
+	}
+
+	return false
 }
 
 func flattenSoftwareUpdateOptions(softwareUpdateOptions *awstypes.SoftwareUpdateOptions) []any {
@@ -247,7 +280,8 @@ func flattenSoftwareUpdateOptions(softwareUpdateOptions *awstypes.SoftwareUpdate
 	}
 
 	m := map[string]any{
-		"auto_software_update_enabled": aws.ToBool(softwareUpdateOptions.AutoSoftwareUpdateEnabled),
+		"auto_software_update_enabled":               aws.ToBool(softwareUpdateOptions.AutoSoftwareUpdateEnabled),
+		"use_latest_service_software_for_blue_green": aws.ToBool(softwareUpdateOptions.UseLatestServiceSoftwareForBlueGreen),
 	}
 
 	return []any{m}
