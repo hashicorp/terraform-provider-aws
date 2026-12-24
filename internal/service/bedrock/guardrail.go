@@ -749,10 +749,20 @@ func waitGuardrailUpdated(ctx context.Context, conn *bedrock.Client, id string, 
 }
 
 func waitGuardrailDeleted(ctx context.Context, conn *bedrock.Client, id string, version string, timeout time.Duration) (*bedrock.GetGuardrailOutput, error) { //nolint:unparam
+	refresh := statusGuardrail(conn, id, version)
 	stateConf := &retry.StateChangeConf{
 		Pending: enum.Slice(awstypes.GuardrailStatusDeleting, awstypes.GuardrailStatusReady),
 		Target:  []string{},
-		Refresh: statusGuardrail(conn, id, version),
+		Refresh: func(ctx context.Context) (any, string, error) {
+			out, status, err := refresh(ctx)
+			if errs.IsA[*awstypes.AccessDeniedException](err) {
+				// Bedrock can retire its KMS grant before the guardrail disappears.
+				// Keep polling after a successful delete until GetGuardrail reports it missing.
+				pending := string(awstypes.GuardrailStatusDeleting)
+				return pending, pending, nil
+			}
+			return out, status, err
+		},
 		Timeout: timeout,
 	}
 

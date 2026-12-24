@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-21T10:35:25.165651434Z
+custom:
+    Body: Retry transient access-denied responses while waiting for guardrail deletion
+    Impact: resource/aws_bedrock_guardrail
