@@ -441,6 +441,29 @@ func resourceFunction() *schema.Resource {
 					Optional:         true,
 					ValidateDiagFunc: enum.Validate[awstypes.Runtime](),
 				},
+				"runtime_config": {
+					Type:     schema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"runtime_alias": {
+								Type:         schema.TypeString,
+								Required:     true,
+								ValidateFunc: validation.StringLenBetween(1, 128),
+							},
+							"runtime_arn": {
+								Type:     schema.TypeString,
+								Required: true,
+								ValidateFunc: validation.All(
+									validation.StringLenBetween(48, 2048),
+									verify.ValidARN,
+									lazyvalidation.StringMatch(`^arn:[a-z-]+:lambda:[a-z0-9-]+:\d{12}:runtime/.+$`, "must be a Lambda runtime ARN"),
+								),
+							},
+						},
+					},
+				},
 				names.AttrS3Bucket: {
 					Type:         schema.TypeString,
 					Optional:     true,
@@ -602,6 +625,7 @@ func resourceFunction() *schema.Resource {
 
 		CustomizeDiff: customdiff.Sequence(
 			checkHandlerRuntimeForZipFunction,
+			checkRuntimeConfig,
 			updateComputedAttributesOnPublish,
 			customdiff.ForceNewIfChange("durable_config", func(_ context.Context, old, new, meta any) bool {
 				// Force new when durable_config is being added (from empty to non-empty) or removed (from non-empty to empty)
@@ -717,6 +741,10 @@ func resourceFunctionCreate(ctx context.Context, d *schema.ResourceData, meta an
 	if packageType == awstypes.PackageTypeZip {
 		input.Handler = aws.String(d.Get("handler").(string))
 		input.Runtime = awstypes.Runtime(d.Get("runtime").(string))
+
+		if v, ok := d.GetOk("runtime_config"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
+			input.RuntimeConfig = expandFunctionRuntimeConfig(v.([]any))
+		}
 	}
 
 	if v, ok := d.GetOk("publish_to"); ok {
@@ -999,6 +1027,16 @@ func resourceFunctionUpdate(ctx context.Context, d *schema.ResourceData, meta an
 
 		if d.HasChange("runtime") {
 			input.Runtime = awstypes.Runtime(d.Get("runtime").(string))
+		}
+
+		// A customer-managed runtime is selected with runtime = "custom" plus a RuntimeConfig.
+		// Lambda requires both to be sent together, so send both whenever either changes.
+		// Setting runtime back to a Lambda-managed runtime identifier clears RuntimeConfig.
+		if d.HasChanges("runtime", "runtime_config") {
+			if v, ok := d.GetOk("runtime_config"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
+				input.Runtime = awstypes.Runtime(d.Get("runtime").(string))
+				input.RuntimeConfig = expandFunctionRuntimeConfig(v.([]any))
+			}
 		}
 
 		if d.HasChange("snap_start") {
@@ -1674,6 +1712,39 @@ func checkHandlerRuntimeForZipFunction(_ context.Context, d *schema.ResourceDiff
 	return nil
 }
 
+// checkRuntimeConfig requires runtime_config when runtime is "custom", and a Zip package with runtime = "custom"
+// when runtime_config is set.
+// Lambda needs RuntimeConfig for a customer-managed runtime and clears it when the function is switched
+// to a Lambda-managed runtime, so other combinations can't converge.
+func checkRuntimeConfig(_ context.Context, d *schema.ResourceDiff, meta any) error {
+	if !d.NewValueKnown("runtime_config") {
+		return nil
+	}
+
+	_, runtimeConfigOk := d.GetOk("runtime_config")
+
+	// Customer-managed runtimes are only supported for .zip file archives.
+	if runtimeConfigOk && d.NewValueKnown("package_type") && awstypes.PackageType(d.Get("package_type").(string)) != awstypes.PackageTypeZip {
+		return fmt.Errorf("runtime_config can only be set when package_type is %q", awstypes.PackageTypeZip)
+	}
+
+	if !d.NewValueKnown("runtime") {
+		return nil
+	}
+
+	runtime := awstypes.Runtime(d.Get("runtime").(string))
+
+	if runtime == awstypes.RuntimeCustom && !runtimeConfigOk {
+		return fmt.Errorf("runtime_config must be set when runtime is %q", awstypes.RuntimeCustom)
+	}
+
+	if runtime != awstypes.RuntimeCustom && runtimeConfigOk {
+		return fmt.Errorf("runtime_config can only be set when runtime is %q", awstypes.RuntimeCustom)
+	}
+
+	return nil
+}
+
 func updateComputedAttributesOnPublish(_ context.Context, d *schema.ResourceDiff, meta any) error {
 	configChanged := needsFunctionConfigUpdate(d)
 	codeChanged := needsFunctionCodeUpdate(d)
@@ -1736,6 +1807,7 @@ func needsFunctionConfigUpdate(d sdkv2.ResourceDiffer) bool {
 		d.HasChange("vpc_config.0.security_group_ids") ||
 		d.HasChange("vpc_config.0.subnet_ids") ||
 		d.HasChange("runtime") ||
+		d.HasChange("runtime_config") ||
 		d.HasChange(names.AttrEnvironment) ||
 		d.HasChange("ephemeral_storage") ||
 		d.HasChange("capacity_provider_config") ||
@@ -2038,6 +2110,32 @@ func flattenEphemeralStorage(apiObject *awstypes.EphemeralStorage) []any {
 	return []any{tfMap}
 }
 
+func expandFunctionRuntimeConfig(tfList []any) *awstypes.FunctionRuntimeConfig {
+	if len(tfList) == 0 || tfList[0] == nil {
+		return nil
+	}
+
+	tfMap := tfList[0].(map[string]any)
+
+	return &awstypes.FunctionRuntimeConfig{
+		RuntimeAlias: aws.String(tfMap["runtime_alias"].(string)),
+		RuntimeArn:   aws.String(tfMap["runtime_arn"].(string)),
+	}
+}
+
+func flattenFunctionRuntimeConfig(apiObject *awstypes.FunctionRuntimeConfig) []any {
+	if apiObject == nil {
+		return nil
+	}
+
+	tfMap := map[string]any{
+		"runtime_alias": aws.ToString(apiObject.RuntimeAlias),
+		"runtime_arn":   aws.ToString(apiObject.RuntimeArn),
+	}
+
+	return []any{tfMap}
+}
+
 func expandSnapStart(tfList []any) *awstypes.SnapStart {
 	apiObject := &awstypes.SnapStart{
 		ApplyOn: awstypes.SnapStartApplyOnNone,
@@ -2164,6 +2262,9 @@ func resourceFunctionFlatten(ctx context.Context, awsClient *conns.AWSClient, d 
 	d.Set("response_streaming_invoke_arn", responseStreamingInvokeARN(ctx, awsClient, functionARN))
 	d.Set(names.AttrRole, function.Role)
 	d.Set("runtime", function.Runtime)
+	if err := d.Set("runtime_config", flattenFunctionRuntimeConfig(function.RuntimeConfig)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting runtime_config: %s", err)
+	}
 	d.Set("signing_job_arn", function.SigningJobArn)
 	d.Set("signing_profile_version_arn", function.SigningProfileVersionArn)
 	// Support in-place update of non-refreshable attribute.

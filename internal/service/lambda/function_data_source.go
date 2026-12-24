@@ -250,6 +250,22 @@ func dataSourceFunction() *schema.Resource {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
+				"runtime_config": {
+					Type:     schema.TypeList,
+					Computed: true,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"runtime_alias": {
+								Type:     schema.TypeString,
+								Computed: true,
+							},
+							"runtime_arn": {
+								Type:     schema.TypeString,
+								Computed: true,
+							},
+						},
+					},
+				},
 				"signing_job_arn": {
 					Type:     schema.TypeString,
 					Computed: true,
@@ -451,6 +467,9 @@ func dataSourceFunctionRead(ctx context.Context, d *schema.ResourceData, meta an
 	d.Set("response_streaming_invoke_arn", responseStreamingInvokeARN(ctx, meta.(*conns.AWSClient), functionARN))
 	d.Set(names.AttrRole, function.Role)
 	d.Set("runtime", function.Runtime)
+	if err := d.Set("runtime_config", flattenFunctionRuntimeConfig(function.RuntimeConfig)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting runtime_config: %s", err)
+	}
 	d.Set("signing_job_arn", function.SigningJobArn)
 	d.Set("signing_profile_version_arn", function.SigningProfileVersionArn)
 	d.Set("source_code_hash", function.CodeSha256)
