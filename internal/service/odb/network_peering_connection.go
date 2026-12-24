@@ -334,7 +334,6 @@ func (r *resourceNetworkPeeringConnection) Read(ctx context.Context, req resourc
 }
 
 func (r *resourceNetworkPeeringConnection) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	conn := r.Meta().ODBClient(ctx)
 	var plan, state odbNetworkPeeringConnectionResourceModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
@@ -347,8 +346,14 @@ func (r *resourceNetworkPeeringConnection) Update(ctx context.Context, req resou
 		return
 	}
 	if !diff.HasChanges() {
+		// Tags are skipped by flex.Diff and updated by the tagging interceptor, so a
+		// tags-only change still needs to be persisted to state.
+		state.Tags = plan.Tags
+		state.TagsAll = plan.TagsAll
+		resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 		return
 	}
+	conn := r.Meta().ODBClient(ctx)
 	var input odb.UpdateOdbPeeringConnectionInput
 	var planPeeredCidrs []string
 	plan.PeerNetworkCidrs.ElementsAs(ctx, &planPeeredCidrs, false)
