@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-01T19:42:09.084518-06:00
+custom:
+    Body: Add `self_managed_kafka_event_source_config.consumption_mode` argument
+    Impact: resource/aws_lambda_event_source_mapping
+    PullRequest: "50778"
