@@ -13,4 +13,7 @@ var (
 
 	ExpandSourceSelfManagedKafkaParameters       = expandPipeSourceSelfManagedKafkaParameters
 	ExpandUpdateSourceSelfManagedKafkaParameters = expandUpdatePipeSourceSelfManagedKafkaParameters
+
+	ExpandUpdateSourceDynamoDBStreamParameters = expandUpdatePipeSourceDynamoDBStreamParameters
+	ExpandUpdateSourceKinesisStreamParameters  = expandUpdatePipeSourceKinesisStreamParameters
 )

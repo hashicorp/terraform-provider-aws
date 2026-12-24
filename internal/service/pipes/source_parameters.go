@@ -840,7 +840,7 @@ func expandUpdatePipeSourceDynamoDBStreamParameters(tfMap map[string]any) *types
 		apiObject.MaximumRecordAgeInSeconds = aws.Int32(int32(v))
 	}
 
-	if v, ok := tfMap["maximum_retry_attempts"].(int); ok {
+	if v, ok := tfMap["maximum_retry_attempts"].(int); ok && v != 0 {
 		apiObject.MaximumRetryAttempts = aws.Int32(int32(v))
 	}
 
@@ -942,7 +942,7 @@ func expandUpdatePipeSourceKinesisStreamParameters(tfMap map[string]any) *types.
 		apiObject.MaximumRecordAgeInSeconds = aws.Int32(int32(v))
 	}
 
-	if v, ok := tfMap["maximum_retry_attempts"].(int); ok {
+	if v, ok := tfMap["maximum_retry_attempts"].(int); ok && v != 0 {
 		apiObject.MaximumRetryAttempts = aws.Int32(int32(v))
 	}
 
