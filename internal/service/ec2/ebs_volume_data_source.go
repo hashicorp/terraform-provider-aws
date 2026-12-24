@@ -68,6 +68,7 @@ func dataSourceEBSVolume() *schema.Resource {
 					Type:     schema.TypeBool,
 					Computed: true,
 				},
+				multiAvailabilityZoneConfiguration: multiAvailabilityZoneConfigurationComputedSchema(),
 				names.AttrOutpostARN: {
 					Type:     schema.TypeString,
 					Computed: true,
@@ -151,6 +152,7 @@ func dataSourceEBSVolumeRead(ctx context.Context, d *schema.ResourceData, meta a
 	d.Set(names.AttrIOPS, volume.Iops)
 	d.Set(names.AttrKMSKeyID, volume.KmsKeyId)
 	d.Set("multi_attach_enabled", volume.MultiAttachEnabled)
+	d.Set(multiAvailabilityZoneConfiguration, flattenMultiAvailabilityZoneConfiguration(&volume))
 	d.Set(names.AttrOutpostARN, volume.OutpostArn)
 	d.Set(names.AttrSize, volume.Size)
 	d.Set(names.AttrSnapshotID, volume.SnapshotId)

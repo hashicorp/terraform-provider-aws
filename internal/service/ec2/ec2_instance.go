@@ -92,9 +92,11 @@ func resourceInstance() *schema.Resource {
 			Delete: schema.DefaultTimeout(20 * time.Minute),
 		},
 
-		SchemaFunc: resourceInstanceSchema,
+		SchemaFunc:                     resourceInstanceSchema,
+		ValidateRawResourceConfigFuncs: []schema.ValidateRawResourceConfigFunc{validateInstanceMultiAvailabilityZoneConfig},
 
 		CustomizeDiff: customdiff.All(
+			validateInstanceMultiAvailabilityZoneConfigurations,
 			func(ctx context.Context, diff *schema.ResourceDiff, meta any) error {
 				_, ok := diff.GetOk(names.AttrLaunchTemplate)
 
@@ -466,6 +468,7 @@ func resourceInstanceSchema() map[string]*schema.Schema {
 						Computed: true,
 						ForceNew: true,
 					},
+					multiAvailabilityZoneConfiguration: multiAvailabilityZoneConfigurationSchema(true),
 					names.AttrSnapshotID: {
 						Type:     schema.TypeString,
 						Optional: true,
@@ -962,8 +965,9 @@ func resourceInstanceSchema() map[string]*schema.Schema {
 						Computed: true,
 						ForceNew: true,
 					},
-					names.AttrTags:    tagsSchemaConflictsWith([]string{"volume_tags"}),
-					names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
+					multiAvailabilityZoneConfiguration: multiAvailabilityZoneConfigurationSchema(true),
+					names.AttrTags:                     tagsSchemaConflictsWith([]string{"volume_tags"}),
+					names.AttrTagsAll:                  tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
 					names.AttrThroughput: {
 						Type:             schema.TypeInt,
 						Optional:         true,
@@ -1374,6 +1378,21 @@ func resourceInstanceRead(ctx context.Context, rd *schema.ResourceData, meta any
 func resourceInstanceUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).EC2Client(ctx)
+
+	if d.HasChange(names.AttrInstanceType) && !d.IsNewResource() {
+		input := ec2.DescribeVolumesInput{
+			Filters: newAttributeFilterList(map[string]string{"attachment.instance-id": d.Id()}),
+		}
+		volumes, err := findEBSVolumes(ctx, conn, &input)
+		if err != nil {
+			return sdkdiag.AppendErrorf(diags, "reading volumes attached to EC2 Instance (%s) before changing instance type: %s", d.Id(), err)
+		}
+		for _, volume := range volumes {
+			if volume.MultiAvailabilityZoneConfiguration != nil {
+				return sdkdiag.AppendErrorf(diags, "cannot change the type of EC2 Instance (%s) while Multi-AZ EBS Volume (%s) is attached", d.Id(), aws.ToString(volume.VolumeId))
+			}
+		}
+	}
 
 	if d.HasChange("volume_tags") && !d.IsNewResource() {
 		volIDs, err := getInstanceVolIDs(ctx, conn, d.Id())
@@ -2217,30 +2236,29 @@ func modifyInstanceAttributeWithStopStart(ctx context.Context, conn *ec2.Client,
 	return nil
 }
 
-func readBlockDevices(ctx context.Context, d *schema.ResourceData, meta *conns.AWSClient, instance *awstypes.Instance, ds bool) error {
-	ibds, err := readBlockDevicesFromInstance(ctx, d, meta, instance, ds)
+func readBlockDevices(ctx context.Context, d *schema.ResourceData, meta *conns.AWSClient, instance *awstypes.Instance, ds, includeMultiAvailabilityZoneConfiguration bool) error {
+	ibds, err := readBlockDevicesFromInstance(ctx, d, meta, instance, ds, includeMultiAvailabilityZoneConfiguration)
 	if err != nil {
 		return fmt.Errorf("reading block devices: %w", err)
 	}
 
-	// Special handling for instances where the only block device is the root device:
-	// The call to readBlockDevicesFromInstance above will return the block device
-	// in ibds["root"] not ibds["ebs"], thus to set the state correctly,
-	// the root block device must be copied over to ibds["ebs"]
 	if ibds != nil {
-		if _, ok := d.GetOk("ebs_block_device"); ok {
-			if v, ok := ibds["ebs"].([]map[string]any); ok && len(v) == 0 {
-				if root, ok := ibds["root"].(map[string]any); ok {
-					// Make deep copy of data
-					m := make(map[string]any)
-
-					maps.Copy(m, root)
-
-					if snapshotID, ok := ibds[names.AttrSnapshotID].(string); ok {
-						m[names.AttrSnapshotID] = snapshotID
-					}
-
-					ibds["ebs"] = []any{m}
+		if v, ok := ibds["ebs"].([]map[string]any); ok {
+			if root, ok := ibds["root"].(map[string]any); ok {
+				var keepRootMapping, includeRootMultiAvailabilityZoneConfiguration bool
+				if includeMultiAvailabilityZoneConfiguration && !ds {
+					rawConfig := instanceBlockDeviceConfigOrState(d)
+					rootDeviceName := aws.ToString(instance.RootDeviceName)
+					includeRootMultiAvailabilityZoneConfiguration = rootBlockDeviceMultiAvailabilityZoneConfigurationConfigured(rawConfig, rootDeviceName)
+					keepRootMapping = includeRootMultiAvailabilityZoneConfiguration ||
+						(configuredRootBlockDeviceForEBS(rawConfig, rootDeviceName) != cty.NilVal &&
+							(root[multiAvailabilityZoneConfiguration] != nil || slices.ContainsFunc(v, func(device map[string]any) bool {
+								return device[multiAvailabilityZoneConfiguration] != nil
+							})))
+				}
+				if _, configured := d.GetOk("ebs_block_device"); configured || keepRootMapping {
+					snapshotID, _ := ibds[names.AttrSnapshotID].(string)
+					ibds["ebs"] = appendRootBlockDeviceForEBS(v, root, snapshotID, keepRootMapping, includeRootMultiAvailabilityZoneConfiguration)
 				}
 			}
 		}
@@ -2267,7 +2285,92 @@ func readBlockDevices(ctx context.Context, d *schema.ResourceData, meta *conns.A
 	return nil
 }
 
-func readBlockDevicesFromInstance(ctx context.Context, d *schema.ResourceData, meta *conns.AWSClient, instance *awstypes.Instance, ds bool) (map[string]any, error) {
+func appendRootBlockDeviceForEBS(blockDevices []map[string]any, root map[string]any, snapshotID string, keepRootMapping, includeMultiAvailabilityZoneConfiguration bool) []map[string]any {
+	if root == nil || (len(blockDevices) > 0 && !keepRootMapping) {
+		return blockDevices
+	}
+
+	if slices.ContainsFunc(blockDevices, func(blockDevice map[string]any) bool {
+		return blockDevice[names.AttrDeviceName] == root[names.AttrDeviceName]
+	}) {
+		return blockDevices
+	}
+
+	clone := cloneRootBlockDeviceForEBS(root, includeMultiAvailabilityZoneConfiguration)
+	if snapshotID != "" {
+		clone[names.AttrSnapshotID] = snapshotID
+	}
+
+	return append(blockDevices, clone)
+}
+
+func cloneRootBlockDeviceForEBS(root map[string]any, includeMultiAvailabilityZoneConfiguration bool) map[string]any {
+	clone := maps.Clone(root)
+	if !includeMultiAvailabilityZoneConfiguration {
+		delete(clone, multiAvailabilityZoneConfiguration)
+	}
+
+	return clone
+}
+
+func instanceBlockDeviceConfigOrState(d *schema.ResourceData) cty.Value {
+	rawConfig := d.GetRawConfig()
+	// ReadResource has no config. Preserve root mappings already in EBS state.
+	if rawConfig.IsNull() {
+		return d.GetRawState()
+	}
+
+	return rawConfig
+}
+
+func rootBlockDeviceMultiAvailabilityZoneConfigurationConfigured(rawConfig cty.Value, rootDeviceName string) bool {
+	blockDevice := configuredRootBlockDeviceForEBS(rawConfig, rootDeviceName)
+	if blockDevice == cty.NilVal || !blockDevice.Type().HasAttribute(multiAvailabilityZoneConfiguration) {
+		return false
+	}
+
+	configuration := blockDevice.GetAttr(multiAvailabilityZoneConfiguration)
+	return configuration.IsKnown() && !configuration.IsNull() && configuration.LengthInt() > 0
+}
+
+func rootBlockDeviceSnapshotIDConfigured(rawConfig cty.Value, rootDeviceName string) bool {
+	blockDevice := configuredRootBlockDeviceForEBS(rawConfig, rootDeviceName)
+	if blockDevice == cty.NilVal || !blockDevice.Type().HasAttribute(names.AttrSnapshotID) {
+		return false
+	}
+
+	snapshotID := blockDevice.GetAttr(names.AttrSnapshotID)
+	return !snapshotID.IsNull() && (!snapshotID.IsKnown() || snapshotID.AsString() != "")
+}
+
+func configuredRootBlockDeviceForEBS(rawConfig cty.Value, rootDeviceName string) cty.Value {
+	if rootDeviceName == "" || !rawConfig.IsKnown() || rawConfig.IsNull() || !rawConfig.Type().HasAttribute("ebs_block_device") {
+		return cty.NilVal
+	}
+
+	blockDevices := rawConfig.GetAttr("ebs_block_device")
+	if !blockDevices.IsKnown() || blockDevices.IsNull() {
+		return cty.NilVal
+	}
+
+	for it := blockDevices.ElementIterator(); it.Next(); {
+		_, blockDevice := it.Element()
+		if !blockDevice.IsKnown() || blockDevice.IsNull() {
+			continue
+		}
+
+		deviceName := blockDevice.GetAttr(names.AttrDeviceName)
+		if !deviceName.IsKnown() || deviceName.IsNull() || deviceName.AsString() != rootDeviceName {
+			continue
+		}
+
+		return blockDevice
+	}
+
+	return cty.NilVal
+}
+
+func readBlockDevicesFromInstance(ctx context.Context, d *schema.ResourceData, meta *conns.AWSClient, instance *awstypes.Instance, ds, includeMultiAvailabilityZoneConfiguration bool) (map[string]any, error) {
 	blockDevices := make(map[string]any)
 	blockDevices["ebs"] = make([]map[string]any, 0)
 	blockDevices["root"] = nil
@@ -2327,6 +2430,7 @@ func readBlockDevicesFromInstance(ctx context.Context, d *schema.ResourceData, m
 		if vol.KmsKeyId != nil {
 			bd[names.AttrKMSKeyID] = aws.ToString(vol.KmsKeyId)
 		}
+		setInstanceBlockDeviceMultiAvailabilityZoneConfiguration(bd, &vol, includeMultiAvailabilityZoneConfiguration)
 		if vol.Throughput != nil {
 			bd[names.AttrThroughput] = aws.ToInt32(vol.Throughput)
 		}
@@ -2368,6 +2472,11 @@ func readBlockDevicesFromInstance(ctx context.Context, d *schema.ResourceData, m
 
 		if blockDeviceIsRoot(instanceBd, instance) {
 			blockDevices["root"] = bd
+			// Inherited root snapshots must not change the EBS set hash.
+			if includeMultiAvailabilityZoneConfiguration && !ds &&
+				rootBlockDeviceSnapshotIDConfigured(instanceBlockDeviceConfigOrState(d), aws.ToString(instance.RootDeviceName)) {
+				blockDevices[names.AttrSnapshotID] = aws.ToString(vol.SnapshotId)
+			}
 		} else {
 			if vol.SnapshotId != nil {
 				bd[names.AttrSnapshotID] = aws.ToString(vol.SnapshotId)
@@ -2376,15 +2485,17 @@ func readBlockDevicesFromInstance(ctx context.Context, d *schema.ResourceData, m
 			blockDevices["ebs"] = append(blockDevices["ebs"].([]map[string]any), bd)
 		}
 	}
-	// If we determine the root device is the only block device mapping
-	// in the instance (including ephemerals) after returning from this function,
-	// we'll need to set the ebs_block_device as a clone of the root device
-	// with the snapshot_id populated; thus, we store the ID for safe-keeping
-	if blockDevices["root"] != nil && len(blockDevices["ebs"].([]map[string]any)) == 0 {
-		blockDevices[names.AttrSnapshotID] = volResp.Volumes[0].SnapshotId
+	return blockDevices, nil
+}
+
+func setInstanceBlockDeviceMultiAvailabilityZoneConfiguration(blockDevice map[string]any, volume *awstypes.Volume, include bool) {
+	if !include {
+		return
 	}
 
-	return blockDevices, nil
+	if configuration := flattenMultiAvailabilityZoneConfiguration(volume); len(configuration) > 0 {
+		blockDevice[multiAvailabilityZoneConfiguration] = configuration
+	}
 }
 
 func blockDeviceIsRoot(bd awstypes.InstanceBlockDeviceMapping, instance *awstypes.Instance) bool {
@@ -2560,6 +2671,7 @@ func buildNetworkInterfaceOpts(d *schema.ResourceData, groups []string, nInterfa
 
 func readBlockDeviceMappingsFromConfig(ctx context.Context, d *schema.ResourceData, conn *ec2.Client) ([]awstypes.BlockDeviceMapping, error) {
 	blockDevices := make([]awstypes.BlockDeviceMapping, 0)
+	rawConfig := d.GetRawConfig()
 
 	if v, ok := d.GetOk("ebs_block_device"); ok {
 		vL := v.(*schema.Set).List()
@@ -2607,6 +2719,22 @@ func readBlockDeviceMappingsFromConfig(ctx context.Context, d *schema.ResourceDa
 					} else {
 						return nil, fmt.Errorf("creating resource: throughput attribute not supported for ebs_block_device with volume_type %s", v)
 					}
+				}
+			}
+
+			multiAZConfiguration, _ := bd[multiAvailabilityZoneConfiguration].([]any)
+			if len(multiAZConfiguration) > 0 {
+				standbySelector := configuredBlockDeviceMultiAvailabilityZoneStandbySelector(
+					rawConfig.GetAttr("ebs_block_device"),
+					bd[names.AttrDeviceName].(string),
+				)
+				if standbySelector != "" {
+					if ebs.VolumeType != "" {
+						if err := validateMultiAvailabilityZoneVolumeType(ebs.VolumeType); err != nil {
+							return nil, fmt.Errorf("creating resource: ebs_block_device: %w", err)
+						}
+					}
+					ebs.MultiAvailabilityZoneConfiguration = expandMultiAvailabilityZoneConfigurationForBlockDevice(multiAZConfiguration, standbySelector)
 				}
 			}
 
@@ -2683,6 +2811,19 @@ func readBlockDeviceMappingsFromConfig(ctx context.Context, d *schema.ResourceDa
 						// Enforce throughput usage with a valid volume type
 						return nil, fmt.Errorf("creating resource: throughput attribute not supported for root_block_device with volume_type %s", v)
 					}
+				}
+			}
+
+			multiAZConfiguration, _ := bd[multiAvailabilityZoneConfiguration].([]any)
+			if len(multiAZConfiguration) > 0 {
+				standbySelector := configuredBlockDeviceMultiAvailabilityZoneStandbySelector(rawConfig.GetAttr("root_block_device"), "")
+				if standbySelector != "" {
+					if ebs.VolumeType != "" {
+						if err := validateMultiAvailabilityZoneVolumeType(ebs.VolumeType); err != nil {
+							return nil, fmt.Errorf("creating resource: root_block_device: %w", err)
+						}
+					}
+					ebs.MultiAvailabilityZoneConfiguration = expandMultiAvailabilityZoneConfigurationForBlockDevice(multiAZConfiguration, standbySelector)
 				}
 			}
 
@@ -3524,7 +3665,7 @@ func resourceInstanceFlatten(ctx context.Context, client *conns.AWSClient, insta
 		return sdkdiag.AppendErrorf(diags, "reading EC2 Instance (%s): %s", rd.Id(), err)
 	}
 
-	if err := readBlockDevices(ctx, rd, client, instance, false); err != nil {
+	if err := readBlockDevices(ctx, rd, client, instance, false, true); err != nil {
 		return sdkdiag.AppendErrorf(diags, "reading EC2 Instance (%s): %s", rd.Id(), err)
 	}
 

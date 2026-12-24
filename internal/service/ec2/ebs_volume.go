@@ -51,18 +51,26 @@ func resourceEBSVolume() *schema.Resource {
 			Delete: schema.DefaultTimeout(10 * time.Minute),
 		},
 
-		CustomizeDiff: resourceEBSVolumeCustomizeDiff,
+		CustomizeDiff:                  resourceEBSVolumeCustomizeDiff,
+		ValidateRawResourceConfigFuncs: []schema.ValidateRawResourceConfigFunc{validateEBSVolumeMultiAvailabilityZoneConfig},
 
 		SchemaFunc: func() map[string]*schema.Schema {
+			multiAZSchema := multiAvailabilityZoneConfigurationSchema(false)
+			multiAZSchema.ForceNew = true
+			multiAZAttributes := multiAZSchema.Elem.(*schema.Resource).Schema
+			multiAZAttributes[multiAvailabilityZoneStandbyAvailabilityZone].DiffSuppressFunc = ebsVolumeStandbyDiffSuppress
+			multiAZAttributes[multiAvailabilityZoneStandbyAvailabilityZoneID].DiffSuppressFunc = ebsVolumeStandbyDiffSuppress
+
 			return map[string]*schema.Schema{
 				names.AttrARN: {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
 				names.AttrAvailabilityZone: {
-					Type:     schema.TypeString,
-					Required: true,
-					ForceNew: true,
+					Type:             schema.TypeString,
+					Required:         true,
+					ForceNew:         true,
+					DiffSuppressFunc: ebsVolumeAvailabilityZoneDiffSuppress,
 				},
 				names.AttrCreateTime: {
 					Type:     schema.TypeString,
@@ -96,6 +104,7 @@ func resourceEBSVolume() *schema.Resource {
 					Optional: true,
 					ForceNew: true,
 				},
+				multiAvailabilityZoneConfiguration: multiAZSchema,
 				names.AttrOutpostARN: {
 					Type:         schema.TypeString,
 					Optional:     true,
@@ -162,6 +171,11 @@ func resourceEBSVolumeCreate(ctx context.Context, d *schema.ResourceData, meta a
 
 	if value, ok := d.GetOk("multi_attach_enabled"); ok {
 		input.MultiAttachEnabled = aws.Bool(value.(bool))
+	}
+
+	if value, ok := d.GetOk(multiAvailabilityZoneConfiguration); ok {
+		standbySelector := configuredMultiAvailabilityZoneStandbySelector(d.GetRawConfig().GetAttr(multiAvailabilityZoneConfiguration))
+		input.MultiAvailabilityZoneConfiguration = expandMultiAvailabilityZoneConfiguration(value.([]any), standbySelector)
 	}
 
 	if value, ok := d.GetOk(names.AttrOutpostARN); ok {
@@ -249,6 +263,9 @@ func resourceEBSVolumeFlatten(ctx context.Context, awsClient *conns.AWSClient, v
 	if err := d.Set("multi_attach_enabled", volume.MultiAttachEnabled); err != nil {
 		return fmt.Errorf("setting multi_attach_enabled: %w", err)
 	}
+	if err := d.Set(multiAvailabilityZoneConfiguration, flattenMultiAvailabilityZoneConfiguration(volume)); err != nil {
+		return fmt.Errorf("setting %s: %w", multiAvailabilityZoneConfiguration, err)
+	}
 	if err := d.Set(names.AttrOutpostARN, volume.OutpostArn); err != nil {
 		return fmt.Errorf("setting outpost_arn: %w", err)
 	}
@@ -281,6 +298,7 @@ func resourceEBSVolumeUpdate(ctx context.Context, d *schema.ResourceData, meta a
 		input := ec2.ModifyVolumeInput{
 			VolumeId: aws.String(d.Id()),
 		}
+		var standbySelector, standbyValue string
 
 		if d.HasChange(names.AttrIOPS) {
 			input.Iops = aws.Int32(int32(d.Get(names.AttrIOPS).(int)))
@@ -288,6 +306,16 @@ func resourceEBSVolumeUpdate(ctx context.Context, d *schema.ResourceData, meta a
 
 		if d.HasChange(names.AttrSize) {
 			input.Size = aws.Int32(int32(d.Get(names.AttrSize).(int)))
+		}
+
+		if d.HasChange(multiAvailabilityZoneConfiguration) {
+			rawConfiguration := d.GetRawConfig().GetAttr(multiAvailabilityZoneConfiguration)
+			standbySelector = configuredMultiAvailabilityZoneStandbySelector(rawConfiguration)
+			standbyValue = configuredMultiAvailabilityZoneStandbyValue(rawConfiguration, standbySelector)
+			if standbySelector == "" || standbyValue == "" {
+				return sdkdiag.AppendErrorf(diags, "modifying EBS Volume (%s): could not determine the configured standby Availability Zone", d.Id())
+			}
+			input.MultiAvailabilityZoneConfiguration = expandMultiAvailabilityZoneConfigurationForModify(d.Get(multiAvailabilityZoneConfiguration).([]any), standbySelector)
 		}
 
 		// "If no throughput value is specified, the existing value is retained."
@@ -309,13 +337,30 @@ func resourceEBSVolumeUpdate(ctx context.Context, d *schema.ResourceData, meta a
 			}
 		}
 
-		_, err := conn.ModifyVolume(ctx, &input)
+		var previousModification *awstypes.VolumeModification
+		if d.HasChange(multiAvailabilityZoneConfiguration) {
+			var err error
+			previousModification, err = findVolumeModificationByID(ctx, conn, d.Id())
+			if err != nil && !retry.NotFound(err) {
+				return sdkdiag.AppendErrorf(diags, "reading EBS Volume (%s) modification before update: %s", d.Id(), err)
+			}
+		}
+
+		output, err := conn.ModifyVolume(ctx, &input)
 
 		if err != nil {
 			return sdkdiag.AppendErrorf(diags, "modifying EBS Volume (%s): %s", d.Id(), err)
 		}
 
-		if _, err := waitVolumeUpdated(ctx, conn, d.Id(), d.Timeout(schema.TimeoutUpdate)); err != nil {
+		if d.HasChange(multiAvailabilityZoneConfiguration) {
+			var modification *awstypes.VolumeModification
+			if output != nil {
+				modification = output.VolumeModification
+			}
+			if _, err := waitEBSVolumeMultiAvailabilityZoneConfigurationUpdated(ctx, conn, d.Id(), standbySelector, standbyValue, modification, previousModification, d.Timeout(schema.TimeoutUpdate)); err != nil {
+				return sdkdiag.AppendErrorf(diags, "waiting for EBS Volume (%s) Multi-AZ configuration update: %s", d.Id(), err)
+			}
+		} else if _, err := waitVolumeUpdated(ctx, conn, d.Id(), d.Timeout(schema.TimeoutUpdate)); err != nil {
 			return sdkdiag.AppendErrorf(diags, "waiting for EBS Volume (%s) update: %s", d.Id(), err)
 		}
 	}
@@ -381,11 +426,36 @@ func resourceEBSVolumeDelete(ctx context.Context, d *schema.ResourceData, meta a
 	return diags
 }
 
-func resourceEBSVolumeCustomizeDiff(_ context.Context, diff *schema.ResourceDiff, meta any) error {
+func resourceEBSVolumeCustomizeDiff(ctx context.Context, diff *schema.ResourceDiff, meta any) error {
 	iops := diff.Get(names.AttrIOPS).(int)
 	multiAttachEnabled := diff.Get("multi_attach_enabled").(bool)
+	multiAZConfiguration := diff.Get(multiAvailabilityZoneConfiguration).([]any)
+	outpostARN := diff.Get(names.AttrOutpostARN).(string)
 	throughput := diff.Get(names.AttrThroughput).(int)
 	volumeType := awstypes.VolumeType(diff.Get(names.AttrType).(string))
+	rawConfig := diff.GetRawConfig()
+
+	if err := validateEBSVolumeMultiAvailabilityZoneTopology(ctx, diff, meta); err != nil {
+		return err
+	}
+
+	if !rawConfig.IsNull() {
+		fallbackVolumeType := awstypes.VolumeType("")
+		if diff.Id() != "" {
+			fallbackVolumeType = volumeType
+		}
+		if err := validateRawMultiAvailabilityZoneVolumeType(rawConfig.GetAttr(names.AttrType), rawConfig.GetAttr(multiAvailabilityZoneConfiguration), fallbackVolumeType); err != nil {
+			return err
+		}
+	}
+
+	if err := validateMultiAvailabilityZoneConfiguration(
+		multiAttachEnabled,
+		outpostARN,
+		multiAZConfiguration,
+	); err != nil {
+		return err
+	}
 
 	if diff.Id() == "" {
 		// Create.
@@ -420,10 +490,11 @@ func resourceEBSVolumeCustomizeDiff(_ context.Context, diff *schema.ResourceDiff
 			return fmt.Errorf("'throughput' must not be set when 'type' is '%s'", volumeType)
 		}
 
-		config := diff.GetRawConfig()
-		if v := config.GetAttr(names.AttrSnapshotID); v.IsKnown() && v.IsNull() {
-			if v := config.GetAttr("volume_initialization_rate"); v.IsKnown() && !v.IsNull() {
-				return fmt.Errorf("'volume_initialization_rate' must not be set unless 'snapshot_id' is set")
+		if !rawConfig.IsNull() {
+			if v := rawConfig.GetAttr(names.AttrSnapshotID); v.IsKnown() && v.IsNull() {
+				if v := rawConfig.GetAttr("volume_initialization_rate"); v.IsKnown() && !v.IsNull() {
+					return fmt.Errorf("'volume_initialization_rate' must not be set unless 'snapshot_id' is set")
+				}
 			}
 		}
 	} else {
@@ -436,6 +507,79 @@ func resourceEBSVolumeCustomizeDiff(_ context.Context, diff *schema.ResourceDiff
 	}
 
 	return nil
+}
+
+func waitEBSVolumeMultiAvailabilityZoneConfigurationUpdated(ctx context.Context, conn *ec2.Client, id, standbySelector, standbyValue string, expectedModification, previousModification *awstypes.VolumeModification, timeout time.Duration) (*awstypes.Volume, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending:    []string{"pending"},
+		Target:     []string{"updated"},
+		Timeout:    timeout,
+		Delay:      10 * time.Second,
+		MinTimeout: 3 * time.Second,
+		Refresh: func(ctx context.Context) (any, string, error) {
+			modification, err := findVolumeModificationByID(ctx, conn, id)
+			if retry.NotFound(err) {
+				return nil, "pending", nil
+			}
+			if err != nil {
+				return nil, "", err
+			}
+			if !ebsVolumeMultiAvailabilityZoneModificationMatches(modification, expectedModification, previousModification, standbySelector, standbyValue) {
+				if expectedModification != nil && expectedModification.StartTime != nil {
+					return modification, "pending", nil
+				}
+				if previousModification != nil && previousModification.StartTime != nil && modification.StartTime != nil {
+					return modification, "pending", nil
+				}
+				if !multiAvailabilityZoneConfigurationMatches(modification.TargetMultiAvailabilityZoneConfiguration, standbySelector, standbyValue) ||
+					(modification.ModificationState != awstypes.VolumeModificationStateCompleted && modification.ModificationState != awstypes.VolumeModificationStateOptimizing) {
+					return modification, "pending", nil
+				}
+			}
+			switch modification.ModificationState {
+			case awstypes.VolumeModificationStateModifying:
+				return modification, "pending", nil
+			case awstypes.VolumeModificationStateFailed:
+				return modification, "", fmt.Errorf("volume modification failed: %s", aws.ToString(modification.StatusMessage))
+			case awstypes.VolumeModificationStateCompleted, awstypes.VolumeModificationStateOptimizing:
+			default:
+				return modification, string(modification.ModificationState), nil
+			}
+
+			output, err := findEBSVolumeByID(ctx, conn, id)
+			if err != nil {
+				return nil, "", err
+			}
+			if multiAvailabilityZoneConfigurationMatches(output.MultiAvailabilityZoneConfiguration, standbySelector, standbyValue) {
+				return output, "updated", nil
+			}
+
+			return output, "pending", nil
+		},
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+	if output, ok := outputRaw.(*awstypes.Volume); ok {
+		return output, err
+	}
+
+	return nil, err
+}
+
+func ebsVolumeMultiAvailabilityZoneModificationMatches(modification, expectedModification, previousModification *awstypes.VolumeModification, standbySelector, standbyValue string) bool {
+	if modification == nil {
+		return false
+	}
+	if expectedModification != nil && expectedModification.StartTime != nil {
+		return modification.StartTime != nil && modification.StartTime.Equal(*expectedModification.StartTime)
+	}
+	if previousModification == nil || previousModification.StartTime == nil || modification.StartTime == nil {
+		return false
+	}
+
+	// A state change alone cannot identify a new operation without service timestamps.
+	return modification.StartTime.After(*previousModification.StartTime) &&
+		multiAvailabilityZoneConfigurationMatches(modification.TargetMultiAvailabilityZoneConfiguration, standbySelector, standbyValue)
 }
 
 func ebsVolumeARN(ctx context.Context, c *conns.AWSClient, volumeID string) string {

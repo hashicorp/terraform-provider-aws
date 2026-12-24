@@ -55,7 +55,7 @@ This resource supports the following arguments:
 
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 
-Spot Instance Requests support all the same arguments as [`aws_instance`](instance.html), with the addition of:
+Spot Instance Requests support the same arguments as [`aws_instance`](instance.html), except `multi_availability_zone_configuration` in `root_block_device` and `ebs_block_device`, with the addition of:
 
 * `spot_price` - (Optional; Default: On-demand price) The maximum price to request on the spot market.
 * `wait_for_fulfillment` - (Optional; Default: false) If set, Terraform will

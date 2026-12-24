@@ -101,6 +101,7 @@ func dataSourceInstance() *schema.Resource {
 								Type:     schema.TypeString,
 								Computed: true,
 							},
+							multiAvailabilityZoneConfiguration: multiAvailabilityZoneConfigurationComputedSchema(),
 							names.AttrSnapshotID: {
 								Type:     schema.TypeString,
 								Computed: true,
@@ -347,7 +348,8 @@ func dataSourceInstance() *schema.Resource {
 								Type:     schema.TypeString,
 								Computed: true,
 							},
-							names.AttrTags: tftags.TagsSchemaComputedOnly(),
+							multiAvailabilityZoneConfiguration: multiAvailabilityZoneConfigurationComputedSchema(),
+							names.AttrTags:                     tftags.TagsSchemaComputedOnly(),
 							names.AttrThroughput: {
 								Type:     schema.TypeInt,
 								Computed: true,
@@ -559,7 +561,7 @@ func instanceDescriptionAttributes(ctx context.Context, d *schema.ResourceData, 
 	}
 
 	// Block devices
-	if err := readBlockDevices(ctx, d, meta.(*conns.AWSClient), instance, true); err != nil {
+	if err := readBlockDevices(ctx, d, meta.(*conns.AWSClient), instance, true, true); err != nil {
 		return fmt.Errorf("reading EC2 Instance (%s): %w", aws.ToString(instance.InstanceId), err)
 	}
 	if _, ok := d.GetOk("ephemeral_block_device"); !ok {
