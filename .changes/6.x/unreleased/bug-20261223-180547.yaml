@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-23T18:05:47.244759-05:00
+custom:
+  Body: Fix `notification_topic_arn` not being read from AWS, causing a diff after import
+  Impact: resource/aws_elasticache_replication_group

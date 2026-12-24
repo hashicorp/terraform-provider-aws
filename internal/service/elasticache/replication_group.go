@@ -1204,7 +1204,11 @@ func resourceReplicationGroupUpdate(ctx context.Context, d *schema.ResourceData,
 		}
 
 		if d.HasChange("notification_topic_arn") {
-			input.NotificationTopicArn = aws.String(d.Get("notification_topic_arn").(string))
+			v := d.Get("notification_topic_arn").(string)
+			input.NotificationTopicArn = aws.String(v)
+			if v == "" {
+				input.NotificationTopicStatus = aws.String("inactive")
+			}
 			requestUpdate = true
 		}
 
