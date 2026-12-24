@@ -64,6 +64,7 @@ const (
 	vpcEndpointStateFailed            = "failed"
 	vpcEndpointStatePending           = "pending"
 	vpcEndpointStatePendingAcceptance = "pendingacceptance"
+	vpcEndpointStateRejected          = "rejected"
 )
 
 const (

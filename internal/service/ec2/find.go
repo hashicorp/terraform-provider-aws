@@ -3462,6 +3462,38 @@ func findVPCEndpointConnectionByServiceIDAndVPCEndpointID(ctx context.Context, c
 	return output, nil
 }
 
+// findVPCEndpointConnectionsByServiceIDAndTransitGatewayAttachmentID returns the connections between a
+// VPC endpoint service and a Transit Gateway network function attachment. The service has one connection
+// per Availability Zone of the attachment. Deleting, deleted and rejected connections are ignored.
+func findVPCEndpointConnectionsByServiceIDAndTransitGatewayAttachmentID(ctx context.Context, conn *ec2.Client, serviceID, transitGatewayAttachmentID string) ([]awstypes.VpcEndpointConnection, error) {
+	input := ec2.DescribeVpcEndpointConnectionsInput{
+		Filters: newAttributeFilterList(map[string]string{
+			"service-id":                    serviceID,
+			"transit-gateway-attachment-id": transitGatewayAttachmentID,
+		}),
+	}
+
+	vpcEndpointConnections, err := findVPCEndpointConnections(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	output := tfslices.Filter(vpcEndpointConnections, func(v awstypes.VpcEndpointConnection) bool {
+		if aws.ToString(v.TransitGatewayAttachmentId) != transitGatewayAttachmentID {
+			return false
+		}
+		state := string(v.VpcEndpointState)
+		return !strings.EqualFold(state, vpcEndpointStateDeleted) && !strings.EqualFold(state, vpcEndpointStateDeleting) && !strings.EqualFold(state, vpcEndpointStateRejected)
+	})
+
+	if len(output) == 0 {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	return output, nil
+}
+
 func findVPCEndpointConnectionNotification(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVpcEndpointConnectionNotificationsInput) (*awstypes.ConnectionNotification, error) {
 	output, err := findVPCEndpointConnectionNotifications(ctx, conn, input)
 
@@ -3514,7 +3546,7 @@ func findVPCEndpointConnectionNotificationByID(ctx context.Context, conn *ec2.Cl
 	return output, nil
 }
 
-func findVPCEndpointServicePermission(ctx context.Context, conn *ec2.Client, serviceID, principalARN string) (*awstypes.AllowedPrincipal, error) {
+func findVPCEndpointServicePermission(ctx context.Context, conn *ec2.Client, serviceID, principalARN string, permissionType awstypes.PermissionType) (*awstypes.AllowedPrincipal, error) {
 	// Applying a server-side filter on "principal" can lead to errors like
 	// "An error occurred (InvalidFilter) when calling the DescribeVpcEndpointServicePermissions operation: The filter value arn:aws:iam::123456789012:role/developer contains unsupported characters".
 	// Apply the filter client-side.
@@ -3528,8 +3560,9 @@ func findVPCEndpointServicePermission(ctx context.Context, conn *ec2.Client, ser
 		return nil, err
 	}
 
+	// A principal can hold one permission of each type, so match on both.
 	return tfresource.AssertSingleValueResult(tfslices.Filter(output, func(v awstypes.AllowedPrincipal) bool {
-		return aws.ToString(v.Principal) == principalARN
+		return aws.ToString(v.Principal) == principalARN && normalizeVPCEndpointServicePermissionType(v.PermissionType) == permissionType
 	}))
 }
 
@@ -5267,6 +5300,70 @@ func findTransitGatewayMulticastGroupSourceByThreePartKey(ctx context.Context, c
 	}
 
 	return nil, tfresource.NewEmptyResultError()
+}
+
+func findTransitGatewayNetworkFunctionAttachment(ctx context.Context, conn *ec2.Client, input *ec2.DescribeTransitGatewayNetworkFunctionAttachmentsInput) (*awstypes.TransitGatewayNetworkFunctionAttachment, error) {
+	output, err := findTransitGatewayNetworkFunctionAttachments(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return tfresource.AssertSingleValueResult(output)
+}
+
+func findTransitGatewayNetworkFunctionAttachments(ctx context.Context, conn *ec2.Client, input *ec2.DescribeTransitGatewayNetworkFunctionAttachmentsInput) ([]awstypes.TransitGatewayNetworkFunctionAttachment, error) {
+	var output []awstypes.TransitGatewayNetworkFunctionAttachment
+
+	err := describeTransitGatewayNetworkFunctionAttachmentsPages(ctx, conn, input, func(page *ec2.DescribeTransitGatewayNetworkFunctionAttachmentsOutput, lastPage bool) bool {
+		if page == nil {
+			return !lastPage
+		}
+
+		output = append(output, page.TransitGatewayNetworkFunctionAttachments...)
+
+		return !lastPage
+	})
+
+	if tfawserr.ErrCodeEquals(err, errCodeInvalidTransitGatewayAttachmentIDNotFound) {
+		return nil, &retry.NotFoundError{
+			LastError: err,
+		}
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return output, nil
+}
+
+func findTransitGatewayNetworkFunctionAttachmentByID(ctx context.Context, conn *ec2.Client, id string) (*awstypes.TransitGatewayNetworkFunctionAttachment, error) {
+	input := ec2.DescribeTransitGatewayNetworkFunctionAttachmentsInput{
+		TransitGatewayAttachmentIds: []string{id},
+	}
+
+	output, err := findTransitGatewayNetworkFunctionAttachment(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	switch state := output.State; state {
+	case awstypes.TransitGatewayAttachmentStateDeleted,
+		awstypes.TransitGatewayAttachmentStateFailed,
+		awstypes.TransitGatewayAttachmentStateRejected:
+		return nil, &retry.NotFoundError{
+			Message: string(state),
+		}
+	}
+
+	// Eventual consistency check.
+	if aws.ToString(output.TransitGatewayAttachmentId) != id {
+		return nil, &retry.NotFoundError{}
+	}
+
+	return output, nil
 }
 
 func findTransitGatewayPeeringAttachment(ctx context.Context, conn *ec2.Client, input *ec2.DescribeTransitGatewayPeeringAttachmentsInput) (*awstypes.TransitGatewayPeeringAttachment, error) {
