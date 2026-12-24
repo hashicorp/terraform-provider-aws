@@ -45,8 +45,13 @@ func testAccRegionSettings_basic(t *testing.T) {
 				Config: testAccRegionSettingsConfig_1(),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckRegionSettingsExists(ctx, t, resourceName, &settings),
-					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.%", "19"),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.%", "24"),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.Aurora", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.BackupExternal-MSSQL_DATABASE", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.BackupExternal-NAS_FILESYSTEM", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.BackupExternal-ORACLEDB_DATABASE", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.BackupExternal-SERVER_FILESYSTEM", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.BackupExternal-VMWARE_VM", acctest.CtTrue),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.DocumentDB", acctest.CtTrue),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.DynamoDB", acctest.CtTrue),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.EBS", acctest.CtTrue),
@@ -63,6 +68,7 @@ func testAccRegionSettings_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "resource_type_management_preference.%", "2"),
 					resource.TestCheckResourceAttrSet(resourceName, "resource_type_management_preference.DynamoDB"),
 					resource.TestCheckResourceAttrSet(resourceName, "resource_type_management_preference.EFS"),
+					resource.TestCheckResourceAttrSet(resourceName, "resource_type_opt_in_incremental.DynamoDB"),
 				),
 			},
 			{
@@ -74,8 +80,13 @@ func testAccRegionSettings_basic(t *testing.T) {
 				Config: testAccRegionSettingsConfig_2(),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckRegionSettingsExists(ctx, t, resourceName, &settings),
-					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.%", "19"),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.%", "24"),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.Aurora", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.BackupExternal-MSSQL_DATABASE", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.BackupExternal-NAS_FILESYSTEM", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.BackupExternal-ORACLEDB_DATABASE", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.BackupExternal-SERVER_FILESYSTEM", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.BackupExternal-VMWARE_VM", acctest.CtTrue),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.DocumentDB", acctest.CtTrue),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.DynamoDB", acctest.CtTrue),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.EBS", acctest.CtTrue),
@@ -91,14 +102,25 @@ func testAccRegionSettings_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "resource_type_management_preference.%", "2"),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_management_preference.DynamoDB", acctest.CtTrue),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_management_preference.EFS", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_incremental.DynamoDB", acctest.CtTrue),
 				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccRegionSettingsConfig_3(),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckRegionSettingsExists(ctx, t, resourceName, &settings),
-					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.%", "19"),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.%", "24"),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.Aurora", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.BackupExternal-MSSQL_DATABASE", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.BackupExternal-NAS_FILESYSTEM", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.BackupExternal-ORACLEDB_DATABASE", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.BackupExternal-SERVER_FILESYSTEM", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.BackupExternal-VMWARE_VM", acctest.CtTrue),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.DocumentDB", acctest.CtTrue),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.DynamoDB", acctest.CtTrue),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_preference.EBS", acctest.CtTrue),
@@ -114,6 +136,7 @@ func testAccRegionSettings_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "resource_type_management_preference.%", "2"),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_management_preference.DynamoDB", acctest.CtFalse),
 					resource.TestCheckResourceAttr(resourceName, "resource_type_management_preference.EFS", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "resource_type_opt_in_incremental.DynamoDB", acctest.CtFalse),
 				),
 			},
 		},
@@ -140,25 +163,30 @@ func testAccRegionSettingsConfig_1() string {
 	return `
 resource "aws_backup_region_settings" "test" {
   resource_type_opt_in_preference = {
-    "Aurora"                 = true
-    "CloudFormation"         = true
-    "DocumentDB"             = true
-    "DSQL"                   = true
-    "DynamoDB"               = true
-    "EBS"                    = true
-    "EC2"                    = true
-    "EFS"                    = true
-    "EKS"                    = true
-    "FSx"                    = true
-    "Neptune"                = true
-    "RDS"                    = true
-    "Redshift"               = true
-    "Redshift Serverless"    = true
-    "S3"                     = true
-    "SAP HANA on Amazon EC2" = true
-    "Storage Gateway"        = true
-    "Timestream"             = true
-    "VirtualMachine"         = true
+    "Aurora"                           = true
+    "BackupExternal-MSSQL_DATABASE"    = true
+    "BackupExternal-NAS_FILESYSTEM"    = true
+    "BackupExternal-ORACLEDB_DATABASE" = true
+    "BackupExternal-SERVER_FILESYSTEM" = true
+    "BackupExternal-VMWARE_VM"         = true
+    "CloudFormation"                   = true
+    "DocumentDB"                       = true
+    "DSQL"                             = true
+    "DynamoDB"                         = true
+    "EBS"                              = true
+    "EC2"                              = true
+    "EFS"                              = true
+    "EKS"                              = true
+    "FSx"                              = true
+    "Neptune"                          = true
+    "RDS"                              = true
+    "Redshift"                         = true
+    "Redshift Serverless"              = true
+    "S3"                               = true
+    "SAP HANA on Amazon EC2"           = true
+    "Storage Gateway"                  = true
+    "Timestream"                       = true
+    "VirtualMachine"                   = true
   }
 }
 `
@@ -168,30 +196,39 @@ func testAccRegionSettingsConfig_2() string {
 	return `
 resource "aws_backup_region_settings" "test" {
   resource_type_opt_in_preference = {
-    "Aurora"                 = false
-    "CloudFormation"         = true
-    "DocumentDB"             = true
-    "DSQL"                   = true
-    "DynamoDB"               = true
-    "EBS"                    = true
-    "EC2"                    = true
-    "EFS"                    = true
-    "EKS"                    = true
-    "FSx"                    = true
-    "Neptune"                = true
-    "RDS"                    = true
-    "Redshift"               = true
-    "Redshift Serverless"    = true
-    "S3"                     = true
-    "SAP HANA on Amazon EC2" = true
-    "Storage Gateway"        = true
-    "Timestream"             = true
-    "VirtualMachine"         = true
+    "Aurora"                           = false
+    "BackupExternal-MSSQL_DATABASE"    = true
+    "BackupExternal-NAS_FILESYSTEM"    = true
+    "BackupExternal-ORACLEDB_DATABASE" = true
+    "BackupExternal-SERVER_FILESYSTEM" = true
+    "BackupExternal-VMWARE_VM"         = true
+    "CloudFormation"                   = true
+    "DocumentDB"                       = true
+    "DSQL"                             = true
+    "DynamoDB"                         = true
+    "EBS"                              = true
+    "EC2"                              = true
+    "EFS"                              = true
+    "EKS"                              = true
+    "FSx"                              = true
+    "Neptune"                          = true
+    "RDS"                              = true
+    "Redshift"                         = true
+    "Redshift Serverless"              = true
+    "S3"                               = true
+    "SAP HANA on Amazon EC2"           = true
+    "Storage Gateway"                  = true
+    "Timestream"                       = true
+    "VirtualMachine"                   = true
   }
 
   resource_type_management_preference = {
     "DynamoDB" = true
     "EFS"      = true
+  }
+
+  resource_type_opt_in_incremental = {
+    "DynamoDB" = true
   }
 }
 `
@@ -201,30 +238,39 @@ func testAccRegionSettingsConfig_3() string {
 	return `
 resource "aws_backup_region_settings" "test" {
   resource_type_opt_in_preference = {
-    "Aurora"                 = false
-    "CloudFormation"         = true
-    "DocumentDB"             = true
-    "DSQL"                   = true
-    "DynamoDB"               = true
-    "EBS"                    = true
-    "EC2"                    = true
-    "EFS"                    = true
-    "EKS"                    = true
-    "FSx"                    = true
-    "Neptune"                = true
-    "RDS"                    = true
-    "Redshift"               = true
-    "Redshift Serverless"    = true
-    "S3"                     = true
-    "SAP HANA on Amazon EC2" = true
-    "Storage Gateway"        = true
-    "Timestream"             = true
-    "VirtualMachine"         = false
+    "Aurora"                           = false
+    "BackupExternal-MSSQL_DATABASE"    = true
+    "BackupExternal-NAS_FILESYSTEM"    = true
+    "BackupExternal-ORACLEDB_DATABASE" = true
+    "BackupExternal-SERVER_FILESYSTEM" = true
+    "BackupExternal-VMWARE_VM"         = true
+    "CloudFormation"                   = true
+    "DocumentDB"                       = true
+    "DSQL"                             = true
+    "DynamoDB"                         = true
+    "EBS"                              = true
+    "EC2"                              = true
+    "EFS"                              = true
+    "EKS"                              = true
+    "FSx"                              = true
+    "Neptune"                          = true
+    "RDS"                              = true
+    "Redshift"                         = true
+    "Redshift Serverless"              = true
+    "S3"                               = true
+    "SAP HANA on Amazon EC2"           = true
+    "Storage Gateway"                  = true
+    "Timestream"                       = true
+    "VirtualMachine"                   = false
   }
 
   resource_type_management_preference = {
     "DynamoDB" = false
     "EFS"      = true
+  }
+
+  resource_type_opt_in_incremental = {
+    "DynamoDB" = false
   }
 }
 `
