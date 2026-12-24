@@ -37,7 +37,7 @@ resource "aws_wafv2_regex_pattern_set" "example" {
 
 This resource supports the following arguments:
 
-* `description` - (Optional) Friendly description of the regular expression pattern set.
+* `description` - (Optional) Friendly description of the regular expression pattern set. Valid characters are alphanumeric characters, whitespace, and `_+=:#@/-,.`. Must not begin or end with whitespace.
 * `name` - (Optional, Forces new resource) Friendly name of the regular expression pattern set. If omitted, Terraform will assign a random, unique name. Conflicts with `name_prefix`.
 * `name_prefix` - (Optional) Creates a unique name beginning with the specified prefix. Conflicts with `name`.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).

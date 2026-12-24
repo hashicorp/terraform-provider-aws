@@ -1,0 +1,10 @@
+kind: enhancement
+time: 2026-12-24T17:19:41.00839+09:00
+custom:
+  Body: Validate `description` against the pattern required by the WAFv2 API so that invalid values are reported at plan time
+  Impact: |-
+    resource/aws_wafv2_ip_set
+    resource/aws_wafv2_regex_pattern_set
+    resource/aws_wafv2_rule_group
+    resource/aws_wafv2_web_acl
+  PullRequest: "52026"

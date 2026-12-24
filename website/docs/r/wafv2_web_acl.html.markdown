@@ -465,7 +465,7 @@ This resource supports the following arguments:
 * `custom_response_body` - (Optional) Custom response bodies that can be referenced by `custom_response` actions. See [`custom_response_body`](#custom_response_body-block) below for details.
 * `data_protection_config` - (Optional) Data protection to apply to the web request data for the web ACL. This is a web ACL level data protection option. See [`data_protection_config`](#data_protection_config-block) below for details.
 * `default_action` - (Required) Action to perform if none of the `rules` contained in the WebACL match. See [`default_action`](#default_action-block) below for details.
-* `description` - (Optional) Friendly description of the WebACL.
+* `description` - (Optional) Friendly description of the WebACL. Valid characters are alphanumeric characters, whitespace, and `_+=:#@/-,.`. Must not begin or end with whitespace.
 * `monetization_config` - (Optional) Monetization configuration for the web ACL. Provide this when any rule in the web ACL uses the `monetize` action. See [`monetization_config`](#monetization_config-block) below for details.
 * `name` - (Optional, Forces new resource) Friendly name of the WebACL. If omitted, Terraform will assign a random, unique name. Conflicts with `name_prefix`.
 * `name_prefix` - (Optional) Creates a unique name beginning with the specified prefix. Conflicts with `name`.

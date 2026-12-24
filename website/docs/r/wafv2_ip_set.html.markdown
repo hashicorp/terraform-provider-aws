@@ -32,7 +32,7 @@ resource "aws_wafv2_ip_set" "example" {
 This resource supports the following arguments:
 
 * `addresses` - (Optional) Array of strings that specifies zero or more IP addresses or blocks of IP addresses. All addresses must be specified using Classless Inter-Domain Routing (CIDR) notation. WAF supports all IPv4 and IPv6 CIDR ranges except for `/0`.
-* `description` - (Optional) Friendly description of the IP set.
+* `description` - (Optional) Friendly description of the IP set. Valid characters are alphanumeric characters, whitespace, and `_+=:#@/-,.`. Must not begin or end with whitespace.
 * `ip_address_version` - (Required, Forces new resource) Specify IPV4 or IPV6. Valid values are `IPV4` or `IPV6`.
 * `name` - (Optional, Forces new resource) Friendly name of the IP set. If omitted, Terraform will assign a random, unique name. Conflicts with `name_prefix`.
 * `name_prefix` - (Optional) Creates a unique name beginning with the specified prefix. Conflicts with `name`.

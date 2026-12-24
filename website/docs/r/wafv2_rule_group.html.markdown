@@ -360,7 +360,7 @@ This resource supports the following arguments:
 
 * `capacity` - (Required, Forces new resource) Web ACL capacity units (WCUs) required for this rule group. See [here](https://docs.aws.amazon.com/waf/latest/APIReference/API_CreateRuleGroup.html#API_CreateRuleGroup_RequestSyntax) for general information and [here](https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statements-list.html) for capacity specific information.
 * `custom_response_body` - (Optional) Custom response bodies that can be referenced by `custom_response` actions. See [Custom Response Body](#custom_response_body-block) below for details.
-* `description` - (Optional) Friendly description of the rule group.
+* `description` - (Optional) Friendly description of the rule group. Valid characters are alphanumeric characters, whitespace, and `_+=:#@/-,.`. Must not begin or end with whitespace.
 * `monetization_config` - (Optional) Monetization configuration for the rule group. Required when any rule uses the `monetize` action. See [`monetization_config`](#monetization_config-block) below for details.
 * `name` - (Optional, Forces new resource) Friendly name of the rule group.
 * `name_prefix` - (Optional) Creates a unique name beginning with the specified prefix. Conflicts with `name`.
