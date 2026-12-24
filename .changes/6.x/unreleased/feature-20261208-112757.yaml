@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-08T11:28:06.000000Z
+custom:
+  NewType: New Resource
+  Name: aws_redshiftserverless_express_configuration
+  PullRequest: "51851"
