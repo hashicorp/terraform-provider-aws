@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-07T12:16:17.225064+01:00
+custom:
+    Name: aws_devopsagent_association
+    NewType: New Resource
+    PullRequest: ""
