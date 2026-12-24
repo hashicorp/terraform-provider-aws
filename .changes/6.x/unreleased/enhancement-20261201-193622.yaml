@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-01T19:36:22.355972-06:00
+custom:
+    Body: Add `aws:account:id`, `aws:region`, `binary`, `boolean`, `email`, `float`, `hostname`, `integer`, `ipv4-address`, `ipv6-address`, `json`, `jsonc` and `url` as valid values for `data_type`
+    Impact: resource/aws_ssm_parameter
+    PullRequest: "50879"
