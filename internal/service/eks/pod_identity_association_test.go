@@ -8,10 +8,15 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/eks/types"
+	"github.com/hashicorp/terraform-plugin-testing/compare"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfeks "github.com/hashicorp/terraform-provider-aws/internal/service/eks"
@@ -312,6 +317,72 @@ func TestAccEKSPodIdentityAssociation_updateTargetRoleARN(t *testing.T) {
 			},
 		},
 	})
+}
+
+func TestAccEKSPodIdentityAssociation_removeTargetRoleARN(t *testing.T) {
+	ctx := acctest.Context(t)
+	var podidentityassociation types.PodIdentityAssociation
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	targetRoleName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_eks_pod_identity_association.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckAlternateAccount(t)
+			acctest.PreCheckPartitionHasService(t, names.EKSEndpointID)
+			testAccPreCheck(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.EKSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5FactoriesAlternate(ctx, t),
+		CheckDestroy:             testAccCheckPodIdentityAssociationDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccPodIdentityAssociationConfig_crossaccount(rName, targetRoleName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckPodIdentityAssociationExists(ctx, t, resourceName, &podidentityassociation),
+				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.CompareValuePairs(resourceName, tfjsonpath.New("target_role_arn"), "aws_iam_role.target_role", tfjsonpath.New(names.AttrARN), compare.ValuesSame()),
+				},
+			},
+			{
+				Config: testAccPodIdentityAssociationConfig_removeTargetRoleARN(rName, targetRoleName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckPodIdentityAssociationExists(ctx, t, resourceName, &podidentityassociation),
+					testAccCheckPodIdentityAssociationNoTargetRoleARN(&podidentityassociation),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						plancheck.ExpectKnownValue(resourceName, tfjsonpath.New("target_role_arn"), knownvalue.Null()),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("target_role_arn"), knownvalue.Null()),
+				},
+			},
+			{
+				ResourceName:      resourceName,
+				ImportStateIdFunc: testAccCheckPodIdentityAssociationImportStateIDFunc(resourceName),
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func testAccCheckPodIdentityAssociationNoTargetRoleARN(v *types.PodIdentityAssociation) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		if aws.ToString(v.TargetRoleArn) != "" {
+			return fmt.Errorf("EKS Pod Identity Association still has target role ARN %s", aws.ToString(v.TargetRoleArn))
+		}
+
+		return nil
+	}
 }
 
 func testAccCheckPodIdentityAssociationDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
@@ -747,4 +818,19 @@ resource "aws_eks_pod_identity_association" "test" {
   target_role_arn      = aws_iam_role.target_role2.arn
 }
 `, rName, targetRoleName))
+}
+
+func testAccPodIdentityAssociationConfig_removeTargetRoleARN(rName, targetRoleName string) string {
+	return acctest.ConfigCompose(
+		testAccPodIdentityAssociationConfig_clusterBase(rName),
+		testAccPodIdentityAssociationConfig_crossAccountPodIdentityRolesBase(rName, targetRoleName),
+		fmt.Sprintf(`
+resource "aws_eks_pod_identity_association" "test" {
+  cluster_name         = aws_eks_cluster.test.name
+  namespace            = %[1]q
+  service_account      = "%[1]s-sa"
+  disable_session_tags = true
+  role_arn             = aws_iam_role.test.arn
+}
+`, rName))
 }
