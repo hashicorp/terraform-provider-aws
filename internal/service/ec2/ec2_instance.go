@@ -1176,19 +1176,19 @@ func resourceInstanceSchema() map[string]*schema.Schema {
 }
 
 func iopsDiffSuppressFunc(k, old, new string, d *schema.ResourceData) bool {
-	// Suppress diff if volume_type is not io1, io2, or gp3 and iops is unset or configured as 0
+	// Suppress diff if volume_type is not io1, io2, io2a, gp3, or gp3a and iops is unset or configured as 0
 	i := strings.LastIndexByte(k, '.')
 	vt := k[:i+1] + names.AttrVolumeType
 	v := d.Get(vt).(string)
-	return (strings.ToLower(v) != string(awstypes.VolumeTypeIo1) && strings.ToLower(v) != string(awstypes.VolumeTypeIo2) && strings.ToLower(v) != string(awstypes.VolumeTypeGp3)) && new == "0"
+	return !volumeTypeSupportsIOPS(awstypes.VolumeType(strings.ToLower(v))) && new == "0"
 }
 
 func throughputDiffSuppressFunc(k, old, new string, d *schema.ResourceData) bool {
-	// Suppress diff if volume_type is not gp3 and throughput is unset or configured as 0
+	// Suppress diff if volume_type is not gp3 or gp3a and throughput is unset or configured as 0
 	i := strings.LastIndexByte(k, '.')
 	vt := k[:i+1] + names.AttrVolumeType
 	v := d.Get(vt).(string)
-	return strings.ToLower(v) != string(awstypes.VolumeTypeGp3) && new == "0"
+	return !volumeTypeSupportsThroughput(awstypes.VolumeType(strings.ToLower(v))) && new == "0"
 }
 
 func resourceInstanceCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
@@ -1921,7 +1921,7 @@ func resourceInstanceUpdate(ctx context.Context, d *schema.ResourceData, meta an
 			if v, ok := d.Get("root_block_device.0.iops").(int); ok && v != 0 {
 				// Enforce IOPs usage with a valid volume type
 				// Reference: https://github.com/hashicorp/terraform-provider-aws/issues/12667
-				if t, ok := d.Get("root_block_device.0.volume_type").(string); ok && t != string(awstypes.VolumeTypeIo1) && t != string(awstypes.VolumeTypeIo2) && t != string(awstypes.VolumeTypeGp3) {
+				if t, ok := d.Get("root_block_device.0.volume_type").(string); ok && !volumeTypeSupportsIOPS(awstypes.VolumeType(t)) {
 					if t == "" {
 						// Volume defaults to gp2
 						t = string(awstypes.VolumeTypeGp2)
@@ -1935,7 +1935,7 @@ func resourceInstanceUpdate(ctx context.Context, d *schema.ResourceData, meta an
 		if d.HasChange("root_block_device.0.throughput") {
 			if v, ok := d.Get("root_block_device.0.throughput").(int); ok && v != 0 {
 				// Enforce throughput usage with a valid volume type
-				if t, ok := d.Get("root_block_device.0.volume_type").(string); ok && t != string(awstypes.VolumeTypeGp3) {
+				if t, ok := d.Get("root_block_device.0.volume_type").(string); ok && !volumeTypeSupportsThroughput(awstypes.VolumeType(t)) {
 					return sdkdiag.AppendErrorf(diags, "updating instance: throughput attribute not supported for type %s", t)
 				}
 				modifyVolume = true
@@ -2588,9 +2588,9 @@ func readBlockDeviceMappingsFromConfig(ctx context.Context, d *schema.ResourceDa
 			if v, ok := bd[names.AttrVolumeType].(string); ok && v != "" {
 				ebs.VolumeType = awstypes.VolumeType(v)
 				if iops, ok := bd[names.AttrIOPS].(int); ok && iops > 0 {
-					if awstypes.VolumeTypeIo1 == ebs.VolumeType || awstypes.VolumeTypeIo2 == ebs.VolumeType || awstypes.VolumeTypeGp3 == ebs.VolumeType {
-						// Condition: This parameter is required for requests to create io1 or io2
-						// volumes and optional for gp3; it is not used in requests to create gp2, st1, sc1, or
+					if volumeTypeSupportsIOPS(ebs.VolumeType) {
+						// Condition: This parameter is required for requests to create io1, io2, or io2a
+						// volumes and optional for gp3 and gp3a; it is not used in requests to create gp2, st1, sc1, or
 						// standard volumes.
 						// See: http://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_EbsBlockDevice.html
 						ebs.Iops = aws.Int32(int32(iops))
@@ -2601,8 +2601,8 @@ func readBlockDeviceMappingsFromConfig(ctx context.Context, d *schema.ResourceDa
 					}
 				}
 				if throughput, ok := bd[names.AttrThroughput].(int); ok && throughput > 0 {
-					// `throughput` is only valid for gp3
-					if awstypes.VolumeTypeGp3 == ebs.VolumeType {
+					// `throughput` is only valid for gp3 and gp3a
+					if volumeTypeSupportsThroughput(ebs.VolumeType) {
 						ebs.Throughput = aws.Int32(int32(throughput))
 					} else {
 						return nil, fmt.Errorf("creating resource: throughput attribute not supported for ebs_block_device with volume_type %s", v)
@@ -2662,8 +2662,8 @@ func readBlockDeviceMappingsFromConfig(ctx context.Context, d *schema.ResourceDa
 			if v, ok := bd[names.AttrVolumeType].(string); ok && v != "" {
 				ebs.VolumeType = awstypes.VolumeType(v)
 				if iops, ok := bd[names.AttrIOPS].(int); ok && iops > 0 {
-					if awstypes.VolumeTypeIo1 == ebs.VolumeType || awstypes.VolumeTypeIo2 == ebs.VolumeType || awstypes.VolumeTypeGp3 == ebs.VolumeType {
-						// Only set the iops attribute if the volume type is io1, io2, or gp3. Setting otherwise
+					if volumeTypeSupportsIOPS(ebs.VolumeType) {
+						// Only set the iops attribute if the volume type is io1, io2, io2a, gp3, or gp3a. Setting otherwise
 						// can trigger a refresh/plan loop based on the computed value that is given
 						// from AWS, and prevent us from specifying 0 as a valid iops.
 						//   See https://github.com/hashicorp/terraform/pull/4146
@@ -2676,8 +2676,8 @@ func readBlockDeviceMappingsFromConfig(ctx context.Context, d *schema.ResourceDa
 					}
 				}
 				if throughput, ok := bd[names.AttrThroughput].(int); ok && throughput > 0 {
-					// throughput is only valid for gp3
-					if awstypes.VolumeTypeGp3 == ebs.VolumeType {
+					// throughput is only valid for gp3 and gp3a
+					if volumeTypeSupportsThroughput(ebs.VolumeType) {
 						ebs.Throughput = aws.Int32(int32(throughput))
 					} else {
 						// Enforce throughput usage with a valid volume type

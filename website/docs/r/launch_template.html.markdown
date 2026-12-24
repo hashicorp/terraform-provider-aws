@@ -160,13 +160,13 @@ To find out more information for an existing AMI to override the configuration, 
 
 * `delete_on_termination` - (Optional) Whether the volume should be destroyed on instance termination. See [Preserving Amazon EBS Volumes on Instance Termination](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html) for more information.
 * `encrypted` - (Optional) Enables [EBS encryption](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSEncryption.html) on the volume. Cannot be used with `snapshot_id`.
-* `iops` - (Optional) Amount of provisioned [IOPS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-io-characteristics.html). This must be set with a `volume_type` of `"io1/io2/gp3"`.
+* `iops` - (Optional) Amount of provisioned [IOPS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-io-characteristics.html). This must be set with a `volume_type` of `"io1/io2/io2a/gp3/gp3a"`.
 * `kms_key_id` - (Optional) Identifier (key ID, key alias, key ARN, or alias ARN) of the customer managed KMS key to use for EBS encryption. `encrypted` must be set to `true` when this is set.
 * `snapshot_id` - (Optional) Snapshot ID to mount.
-* `throughput` - (Optional) Throughput to provision for a `gp3` volume in MiB/s (specified as an integer, e.g., 500), with a maximum of 1,000 MiB/s.
+* `throughput` - (Optional) Throughput to provision for a `gp3` or `gp3a` volume in MiB/s (specified as an integer, e.g., 500), with a maximum of 2,000 MiB/s.
 * `volume_initialization_rate` - (Optional) Volume initialization rate in MiB/s (specified as an integer, e.g. 100), with a minimum of 100 MiB/s and maximum of 300 MiB/s.
 * `volume_size` - (Optional) Size of the volume in gigabytes.
-* `volume_type` - (Optional) Volume type. Can be one of `standard`, `gp2`, `gp3`, `io1`, `io2`, `sc1` or `st1`.
+* `volume_type` - (Optional) Volume type. Can be one of `standard`, `gp2`, `gp3`, `gp3a`, `io1`, `io2`, `io2a`, `sc1` or `st1`.
 
 ### `capacity_reservation_specification` Block
 
