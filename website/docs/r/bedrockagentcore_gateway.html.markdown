@@ -139,7 +139,7 @@ The `authorizer_configuration` block supports the following:
 
 ### `custom_jwt_authorizer` Block
 
-The `custom_jwt_authorizer` block supports the following:
+The `custom_jwt_authorizer` block supports the following. At least one of `allowed_audience`, `allowed_clients`, `allowed_scopes` or `custom_claim` must be specified, otherwise the AWS API rejects the gateway.
 
 * `allowed_audience` - (Optional) Set of allowed audience values for JWT token validation.
 * `allowed_clients` - (Optional) Set of allowed client IDs for JWT token validation.
