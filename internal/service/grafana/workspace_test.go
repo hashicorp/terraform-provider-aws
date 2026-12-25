@@ -773,6 +773,42 @@ func testAccWorkspace_kmsKeyID(t *testing.T) {
 	})
 }
 
+func testAccWorkspace_ipAddressType(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v1, v2 awstypes.WorkspaceDescription
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_grafana_workspace.test"
+
+	acctest.Test(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckPartitionHasService(t, names.GrafanaEndpointID) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.GrafanaServiceID),
+		CheckDestroy:             testAccCheckWorkspaceDestroy(ctx, t),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccWorkspaceConfig_ipAddressType(rName, string(awstypes.IPAddressTypeDualStack)),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckWorkspaceExists(ctx, t, resourceName, &v1),
+					resource.TestCheckResourceAttr(resourceName, names.AttrIPAddressType, string(awstypes.IPAddressTypeDualStack)),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccWorkspaceConfig_ipAddressType(rName, string(awstypes.IPAddressTypeIpv4)),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckWorkspaceExists(ctx, t, resourceName, &v2),
+					resource.TestCheckResourceAttr(resourceName, names.AttrIPAddressType, string(awstypes.IPAddressTypeIpv4)),
+					testAccCheckWorkspaceNotRecreated(&v2, &v1),
+				),
+			},
+		},
+	})
+}
+
 func testAccCheckWorkspaceExists(ctx context.Context, t *testing.T, n string, v *awstypes.WorkspaceDescription) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
@@ -1166,4 +1202,16 @@ resource "aws_grafana_workspace" "test" {
   kms_key_id               = aws_kms_key.test.arn
 }
 `, rName))
+}
+
+func testAccWorkspaceConfig_ipAddressType(rName, ipAddressType string) string {
+	return acctest.ConfigCompose(testAccWorkspaceConfig_base(rName), fmt.Sprintf(`
+resource "aws_grafana_workspace" "test" {
+  account_access_type      = "CURRENT_ACCOUNT"
+  authentication_providers = ["SAML"]
+  permission_type          = "SERVICE_MANAGED"
+  role_arn                 = aws_iam_role.test.arn
+  ip_address_type          = %[1]q
+}
+`, ipAddressType))
 }

@@ -80,6 +80,7 @@ The following arguments are optional:
 * `data_sources` - (Optional) Data sources for the workspace. Valid values are `AMAZON_OPENSEARCH_SERVICE`, `ATHENA`, `CLOUDWATCH`, `PROMETHEUS`, `REDSHIFT`, `SITEWISE`, `TIMESTREAM`, `TWINMAKER`, `XRAY`
 * `description` - (Optional) Workspace description.
 * `grafana_version` - (Optional) Version of Grafana to support in the new workspace. Supported values are `9.4`, `10.4`, `12.4` and `13.2`. If not specified, defaults to the latest version.
+* `ip_address_type` - (Optional) Type of IP addresses supported for connection to the workspace. Valid values are `IPv4` and `DualStack`. `DualStack` requires Grafana version 10.4 or later. If not set, the value assigned by AWS is used. See [Configure network access to your Amazon Managed Grafana workspace](https://docs.aws.amazon.com/grafana/latest/userguide/AMG-configure-nac.html).
 * `kms_key_id` - (Optional) ARN of the AWS KMS key for encrypting workspace data.
 * `name` - (Optional) Grafana workspace name.
 * `network_access_control` - (Optional) Configuration for network access to your workspace. See [`network_access_control` Block](#network_access_control-block) below.

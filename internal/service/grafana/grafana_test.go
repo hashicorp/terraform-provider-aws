@@ -40,6 +40,7 @@ func TestAccGrafana_serial(t *testing.T) {
 			"version":                  testAccWorkspace_version,
 			"versionUpgrade":           testAccWorkspace_versionUpgrade,
 			"kmsKeyId":                 testAccWorkspace_kmsKeyID,
+			"ipAddressType":            testAccWorkspace_ipAddressType,
 			"dataSourceBasic":          testAccWorkspaceDataSource_basic,
 		},
 		"ApiKey": {
