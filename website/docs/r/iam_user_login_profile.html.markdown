@@ -10,7 +10,7 @@ description: |-
 
 Manages an IAM User Login Profile with limited support for password creation during Terraform resource creation. Uses PGP to encrypt the password for safe transport to the user. PGP keys can be obtained from Keybase.
 
--> To reset an IAM User login password via Terraform, you can use the [`terraform taint` command](https://www.terraform.io/docs/commands/taint.html) or change any of the arguments.
+-> To reset an IAM User login password via Terraform, you can use the [`terraform taint` command](https://www.terraform.io/docs/commands/taint.html) or change `password_length`, `password_reset_required`, or `pgp_key`.
 
 ## Example Usage
 
@@ -36,6 +36,7 @@ output "password" {
 This resource supports the following arguments:
 
 * `user` - (Required) The IAM user's name.
+* `max_signin_session_duration` - (Optional) Maximum AWS Sign-In session duration (in seconds) for the user, from `3600` (1 hour) to `7776000` (90 days), applying only to OAuth-based sign-in sessions (`signin:CreateOAuth2Token`). If not specified, AWS defaults to `43200` (12 hours). Updates are applied in-place without recreating the login profile; removing this argument from configuration preserves the existing value in state.
 * `pgp_key` - (Optional) Either a base-64 encoded PGP public key, or a keybase username in the form `keybase:username`. Only applies on resource creation. Drift detection is not possible with this argument.
 * `password_length` - (Optional) The length of the generated password on resource creation. Only applies on resource creation. Drift detection is not possible with this argument. Default value is `20`.
 * `password_reset_required` - (Optional) Whether the user should be forced to reset the generated password on resource creation. Only applies on resource creation.

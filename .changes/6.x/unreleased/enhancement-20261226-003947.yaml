@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-26T00:39:47.850971+09:00
+custom:
+    Body: Add `max_signin_session_duration` argument
+    Impact: resource/aws_iam_user_login_profile
