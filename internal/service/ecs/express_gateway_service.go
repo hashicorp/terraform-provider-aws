@@ -70,6 +70,9 @@ func (r *expressGatewayServiceResource) Schema(ctx context.Context, req resource
 				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.RequiresReplaceIf(
+						expressGatewayServiceClusterReplaceIf, "Changing to a different cluster requires replacement", "Changing to a different cluster requires replacement",
+					),
 				},
 			},
 			"cpu": schema.StringAttribute{
@@ -670,6 +673,26 @@ func findExpressGatewayService(ctx context.Context, conn *ecs.Client, input *ecs
 	}
 
 	return out.Service, nil
+}
+
+// expressGatewayServiceClusterReplaceIf requires replacement unless the cluster name and
+// ARN forms refer to the same cluster. UpdateExpressGatewayService has no cluster parameter.
+func expressGatewayServiceClusterReplaceIf(_ context.Context, req planmodifier.StringRequest, resp *stringplanmodifier.RequiresReplaceIfFuncResponse) {
+	if req.PlanValue.IsUnknown() {
+		resp.RequiresReplace = true
+		return
+	}
+
+	o, n := req.StateValue.ValueString(), req.PlanValue.ValueString()
+	// Compare names only when the forms differ, as ARNs also identify the account and Region.
+	if arn.IsARN(o) != arn.IsARN(n) {
+		if arn.IsARN(o) {
+			o = clusterNameFromARN(o)
+		} else {
+			n = clusterNameFromARN(n)
+		}
+	}
+	resp.RequiresReplace = o != n
 }
 
 func checkExpressGatewayServiceExists(ctx context.Context, conn *ecs.Client, serviceName, cluster types.String) error {
