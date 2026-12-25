@@ -32,6 +32,7 @@ func resourceUserLoginProfile() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceUserLoginProfileCreate,
 		ReadWithoutTimeout:   resourceUserLoginProfileRead,
+		UpdateWithoutTimeout: resourceUserLoginProfileUpdate,
 		DeleteWithoutTimeout: resourceUserLoginProfileDelete,
 
 		Importer: &schema.ResourceImporter{
@@ -66,6 +67,12 @@ func resourceUserLoginProfile() *schema.Resource {
 					Default:      20,
 					ForceNew:     true,
 					ValidateFunc: validation.IntBetween(5, 128),
+				},
+				"max_signin_session_duration": {
+					Type:         schema.TypeInt,
+					Optional:     true,
+					Computed:     true,
+					ValidateFunc: validation.IntBetween(3600, 7776000),
 				},
 
 				"key_fingerprint": {
@@ -157,6 +164,10 @@ func resourceUserLoginProfileCreate(ctx context.Context, d *schema.ResourceData,
 		PasswordResetRequired: d.Get("password_reset_required").(bool),
 	}
 
+	if v, ok := d.GetOk("max_signin_session_duration"); ok {
+		request.MaxSigninSessionDuration = aws.Int32(int32(v.(int)))
+	}
+
 	createResp, err := conn.CreateLoginProfile(ctx, request)
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "creating IAM User Login Profile for %q: %s", username, err)
@@ -224,8 +235,30 @@ func resourceUserLoginProfileRead(ctx context.Context, d *schema.ResourceData, m
 		return sdkdiag.AppendErrorf(diags, "reading IAM User Login Profile (%s): empty response", d.Id())
 	}
 
+	d.Set("max_signin_session_duration", output.LoginProfile.MaxSigninSessionDuration)
 	d.Set("user", output.LoginProfile.UserName)
 	return diags
+}
+
+func resourceUserLoginProfileUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+	var diags diag.Diagnostics
+	conn := meta.(*conns.AWSClient).IAMClient(ctx)
+
+	if d.HasChange("max_signin_session_duration") {
+		input := iam.UpdateLoginProfileInput{
+			MaxSigninSessionDuration: aws.Int32(int32(d.Get("max_signin_session_duration").(int))),
+			UserName:                 aws.String(d.Id()),
+		}
+
+		_, err := tfresource.RetryWhenIsA[any, *awstypes.EntityTemporarilyUnmodifiableException](ctx, propagationTimeout, func(ctx context.Context) (any, error) {
+			return conn.UpdateLoginProfile(ctx, &input)
+		})
+		if err != nil {
+			return sdkdiag.AppendErrorf(diags, "updating IAM User Login Profile (%s): %s", d.Id(), err)
+		}
+	}
+
+	return append(diags, resourceUserLoginProfileRead(ctx, d, meta)...)
 }
 
 func resourceUserLoginProfileDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {

@@ -17,9 +17,12 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/iam"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/iam/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
+	"github.com/hashicorp/terraform-plugin-testing/compare"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	tfiam "github.com/hashicorp/terraform-provider-aws/internal/service/iam"
@@ -340,6 +343,98 @@ func TestAccIAMUserLoginProfile_passwordResetRequired(t *testing.T) {
 	})
 }
 
+func TestAccIAMUserLoginProfile_maxSigninSessionDuration(t *testing.T) {
+	ctx := acctest.Context(t)
+	var conf iam.GetLoginProfileOutput
+
+	resourceName := "aws_iam_user_login_profile.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	passwordSame := statecheck.CompareValue(compare.ValuesSame())
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.IAMServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckUserLoginProfileDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccUserLoginProfileConfig_maxSigninSessionDuration(rName, testPubKey1, 3600),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckUserLoginProfileExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "max_signin_session_duration", "3600"),
+					resource.TestCheckResourceAttrSet(resourceName, "encrypted_password"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					passwordSame.AddStateValue(resourceName, tfjsonpath.New("encrypted_password")),
+				},
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"encrypted_password",
+					"key_fingerprint",
+					"password_length",
+					"password_reset_required",
+					"pgp_key",
+				},
+			},
+			{
+				Config: testAccUserLoginProfileConfig_maxSigninSessionDuration(rName, testPubKey1, 7200),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckUserLoginProfileExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "max_signin_session_duration", "7200"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					passwordSame.AddStateValue(resourceName, tfjsonpath.New("encrypted_password")),
+				},
+			},
+			{
+				Config: testAccUserLoginProfileConfig_maxSigninSessionDuration(rName, testPubKey1, 7776000),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckUserLoginProfileExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "max_signin_session_duration", "7776000"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					passwordSame.AddStateValue(resourceName, tfjsonpath.New("encrypted_password")),
+				},
+			},
+			{
+				Config: testAccUserLoginProfileConfig_maxSigninSessionDuration(rName, testPubKey1, 43200),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckUserLoginProfileExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "max_signin_session_duration", "43200"),
+					testDecryptPasswordAndTest(ctx, resourceName, "aws_iam_access_key.test", testPrivKey1),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					passwordSame.AddStateValue(resourceName, tfjsonpath.New("encrypted_password")),
+				},
+			},
+		},
+	})
+}
+
 func testAccCheckUserLoginProfileDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		conn := acctest.ProviderMeta(ctx, t).IAMClient(ctx)
@@ -548,6 +643,19 @@ resource "aws_iam_user_login_profile" "test" {
   user = aws_iam_user.test.name
 }
 `)
+}
+
+func testAccUserLoginProfileConfig_maxSigninSessionDuration(rName, pgpKey string, maxSigninSessionDuration int) string {
+	return acctest.ConfigCompose(testAccUserLoginProfileConfig_base(rName), fmt.Sprintf(`
+resource "aws_iam_user_login_profile" "test" {
+  user                        = aws_iam_user.test.name
+  max_signin_session_duration = %d
+
+  pgp_key = <<EOF
+%s
+EOF
+}
+`, maxSigninSessionDuration, pgpKey))
 }
 
 const testPubKey1 = `mQENBFXbjPUBCADjNjCUQwfxKL+RR2GA6pv/1K+zJZ8UWIF9S0lk7cVIEfJiprzzwiMwBS5cD0da
