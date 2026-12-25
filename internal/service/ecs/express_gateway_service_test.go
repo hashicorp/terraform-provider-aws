@@ -11,6 +11,12 @@ import (
 	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/ecs/types"
+	fwresource "github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -426,6 +432,139 @@ func TestAccECSExpressGatewayService_checkIdempotency(t *testing.T) {
 			{
 				Config:      testAccExpressGatewayServiceConfig_duplicate(rName),
 				ExpectError: regexache.MustCompile("Express Gateway Service .* already exists in cluster"),
+			},
+		},
+	})
+}
+
+func TestExpressGatewayServiceClusterPlanModifiers(t *testing.T) {
+	t.Parallel()
+
+	const (
+		arnA             = "arn:aws:ecs:us-west-2:123456789012:cluster/a" //lintignore:AWSAT003,AWSAT005
+		arnB             = "arn:aws:ecs:us-west-2:123456789012:cluster/b" //lintignore:AWSAT003,AWSAT005
+		arnAOtherAccount = "arn:aws:ecs:us-west-2:210987654321:cluster/a" //lintignore:AWSAT003,AWSAT005
+	)
+
+	testCases := map[string]struct {
+		state       types.String
+		config      types.String
+		wantReplace bool
+	}{
+		"same name":                {state: types.StringValue("a"), config: types.StringValue("a")},
+		"different name":           {state: types.StringValue("a"), config: types.StringValue("b"), wantReplace: true},
+		"name to ARN, same":        {state: types.StringValue("a"), config: types.StringValue(arnA)},
+		"name to ARN, different":   {state: types.StringValue("a"), config: types.StringValue(arnB), wantReplace: true},
+		"ARN to name, same":        {state: types.StringValue(arnA), config: types.StringValue("a")},
+		"ARN to name, different":   {state: types.StringValue(arnA), config: types.StringValue("b"), wantReplace: true},
+		"different ARN":            {state: types.StringValue(arnA), config: types.StringValue(arnB), wantReplace: true},
+		"same name, other account": {state: types.StringValue(arnA), config: types.StringValue(arnAOtherAccount), wantReplace: true},
+		"not configured":           {state: types.StringValue("a"), config: types.StringNull()},
+		"configured but not known": {state: types.StringValue("a"), config: types.StringUnknown(), wantReplace: true},
+	}
+
+	ctx := t.Context()
+	r, err := tfecs.ResourceExpressGatewayService(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var schemaResp fwresource.SchemaResponse
+	r.Schema(ctx, fwresource.SchemaRequest{}, &schemaResp)
+	attr, ok := schemaResp.Schema.Attributes["cluster"].(schema.StringAttribute)
+	if !ok {
+		t.Fatalf("unexpected cluster attribute type: %T", schemaResp.Schema.Attributes["cluster"])
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := t.Context()
+			// Any non-null value marks the operation as an update.
+			raw := tftypes.NewValue(tftypes.String, "update")
+			plan := testCase.config
+			if plan.IsNull() {
+				// Terraform plans unknown for computed attributes that aren't configured.
+				plan = types.StringUnknown()
+			}
+			req := planmodifier.StringRequest{
+				ConfigValue: testCase.config,
+				Plan:        tfsdk.Plan{Raw: raw},
+				PlanValue:   plan,
+				State:       tfsdk.State{Raw: raw},
+				StateValue:  testCase.state,
+			}
+
+			var replace bool
+			for _, m := range attr.PlanModifiers {
+				resp := planmodifier.StringResponse{PlanValue: req.PlanValue}
+				m.PlanModifyString(ctx, req, &resp)
+				if resp.Diagnostics.HasError() {
+					t.Fatalf("unexpected diagnostics: %v", resp.Diagnostics)
+				}
+				req.PlanValue = resp.PlanValue
+				replace = replace || resp.RequiresReplace
+			}
+
+			if got, want := replace, testCase.wantReplace; got != want {
+				t.Errorf("requires replace = %t, want %t", got, want)
+			}
+		})
+	}
+}
+
+// See https://github.com/hashicorp/terraform-provider-aws/issues/47280.
+func TestAccECSExpressGatewayService_clusterForceNew(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var service awstypes.ECSExpressGatewayService
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_ecs_express_gateway_service.test"
+	clusterResourceName := "aws_ecs_cluster.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckPartitionHasService(t, names.ECSEndpointID)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.ECSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckExpressGatewayServiceDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccExpressGatewayServiceConfig_cluster(rName, rName+"-1", names.AttrName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckExpressGatewayServiceExists(ctx, t, resourceName, &service),
+					resource.TestCheckResourceAttr(resourceName, "cluster", rName+"-1"),
+				),
+			},
+			{
+				// Same cluster, identified by ARN.
+				Config: testAccExpressGatewayServiceConfig_cluster(rName, rName+"-1", names.AttrARN),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckExpressGatewayServiceExists(ctx, t, resourceName, &service),
+					resource.TestCheckResourceAttrPair(resourceName, "cluster", clusterResourceName, names.AttrARN),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				Config: testAccExpressGatewayServiceConfig_cluster(rName, rName+"-2", names.AttrName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckExpressGatewayServiceExists(ctx, t, resourceName, &service),
+					resource.TestCheckResourceAttr(resourceName, "cluster", rName+"-2"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionDestroyBeforeCreate),
+					},
+				},
 			},
 		},
 	})
@@ -1167,4 +1306,27 @@ resource "aws_ecs_express_gateway_service" "test" {
   ]
 }
 `)
+}
+
+func testAccExpressGatewayServiceConfig_cluster(rName, clusterName, clusterAttribute string) string {
+	return acctest.ConfigCompose(testAccExpressGatewayServiceConfig_base(rName, false), fmt.Sprintf(`
+resource "aws_ecs_cluster" "test" {
+  name = %[1]q
+}
+
+resource "aws_ecs_express_gateway_service" "test" {
+  cluster                 = aws_ecs_cluster.test.%[2]s
+  execution_role_arn      = aws_iam_role.execution.arn
+  infrastructure_role_arn = aws_iam_role.infrastructure.arn
+
+  primary_container {
+    image = "public.ecr.aws/nginx/nginx:1.28-alpine3.21-slim"
+  }
+
+  depends_on = [
+    aws_iam_role_policy_attachment.execution,
+    aws_iam_role_policy_attachment.infrastructure,
+  ]
+}
+`, clusterName, clusterAttribute))
 }

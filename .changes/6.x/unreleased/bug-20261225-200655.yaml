@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-25T20:06:55.983433149+09:00
+custom:
+    Body: Force replacement when `cluster` is changed to a different cluster. This fixes `Provider produced inconsistent result after apply` errors
+    Impact: resource/aws_ecs_express_gateway_service
+    PullRequest: "47281"
