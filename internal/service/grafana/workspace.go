@@ -89,6 +89,12 @@ func resourceWorkspace() *schema.Resource {
 					Optional: true,
 					Computed: true,
 				},
+				names.AttrIPAddressType: {
+					Type:             schema.TypeString,
+					Optional:         true,
+					Computed:         true,
+					ValidateDiagFunc: enum.Validate[awstypes.IPAddressType](),
+				},
 				names.AttrKMSKeyID: {
 					Type:         schema.TypeString,
 					Optional:     true,
@@ -214,6 +220,10 @@ func resourceWorkspaceCreate(ctx context.Context, d *schema.ResourceData, meta a
 		input.GrafanaVersion = aws.String(v.(string))
 	}
 
+	if v, ok := d.GetOk(names.AttrIPAddressType); ok {
+		input.IpAddressType = awstypes.IPAddressType(v.(string))
+	}
+
 	if v, ok := d.GetOk(names.AttrKMSKeyID); ok {
 		input.KmsKeyId = aws.String(v.(string))
 	}
@@ -289,6 +299,7 @@ func resourceWorkspaceRead(ctx context.Context, d *schema.ResourceData, meta any
 	d.Set(names.AttrDescription, workspace.Description)
 	d.Set(names.AttrEndpoint, workspace.Endpoint)
 	d.Set("grafana_version", workspace.GrafanaVersion)
+	d.Set(names.AttrIPAddressType, workspace.IpAddressType)
 	d.Set(names.AttrKMSKeyID, workspace.KmsKeyId)
 	d.Set(names.AttrName, workspace.Name)
 	if err := d.Set("network_access_control", flattenNetworkAccessControl(workspace.NetworkAccessControl)); err != nil {
@@ -341,6 +352,10 @@ func resourceWorkspaceUpdate(ctx context.Context, d *schema.ResourceData, meta a
 
 		if d.HasChange(names.AttrDescription) {
 			input.WorkspaceDescription = aws.String(d.Get(names.AttrDescription).(string))
+		}
+
+		if d.HasChange(names.AttrIPAddressType) {
+			input.IpAddressType = awstypes.IPAddressType(d.Get(names.AttrIPAddressType).(string))
 		}
 
 		if d.HasChange(names.AttrName) {
