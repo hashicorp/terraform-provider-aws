@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-10T23:16:50.722273628Z
+custom:
+    Name: aws_ec2_capacity_reservation
+    NewType: New Data Source
+    PullRequest: "48184"
