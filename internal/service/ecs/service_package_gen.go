@@ -63,6 +63,20 @@ func (p *servicePackage) FrameworkResources(ctx context.Context) []*inttypes.Ser
 			Tags:     inttypes.ResourceTagsAttribute("service_arn"),
 			Region:   inttypes.ResourceRegionDefault(),
 		},
+		{
+			Factory:  newGatewayClusterAssociationResource,
+			TypeName: "aws_ecs_gateway_cluster_association",
+			Name:     "Gateway Cluster Association",
+			Region:   inttypes.ResourceRegionDefault(),
+			Identity: inttypes.RegionalParameterizedIdentity([]inttypes.IdentityAttribute{
+				inttypes.StringIdentityAttribute("gateway_arn", true),
+				inttypes.StringIdentityAttribute("cluster_arn", true),
+			}),
+			Import: inttypes.FrameworkImport{
+				WrappedImport: true,
+				ImportID:      gatewayClusterAssociationImportID{},
+			},
+		},
 	}
 }
 

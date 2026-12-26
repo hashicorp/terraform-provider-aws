@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-10T18:55:00.000000Z
+custom:
+    Name: aws_ecs_gateway_cluster_association
+    NewType: New Resource
+    PullRequest: "50895"
