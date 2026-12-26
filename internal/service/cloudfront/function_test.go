@@ -325,6 +325,46 @@ func TestAccCloudFrontFunction_Update_comment(t *testing.T) {
 	})
 }
 
+func TestAccCloudFrontFunction_Update_tagsOnlyDoesNotPublish(t *testing.T) {
+	ctx := acctest.Context(t)
+	var conf cloudfront.DescribeFunctionOutput
+	var liveStageETag string
+	resourceName := "aws_cloudfront_function.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckPartitionHasService(t, names.CloudFrontEndpointID) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.CloudFrontServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckFunctionDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccFunctionConfig_publishedTags(rName, "value1"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckFunctionExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttrWith(resourceName, "live_stage_etag", func(value string) error {
+						liveStageETag = value
+						return nil
+					}),
+				),
+			},
+			{
+				Config: testAccFunctionConfig_publishedTags(rName, "value2"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckFunctionExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "tags.key1", "value2"),
+					resource.TestCheckResourceAttrWith(resourceName, "live_stage_etag", func(value string) error {
+						if value != liveStageETag {
+							return fmt.Errorf("live_stage_etag changed from %s to %s: a tags-only update published the function", liveStageETag, value)
+						}
+						return nil
+					}),
+				),
+			},
+		},
+	})
+}
+
 func TestAccCloudFrontFunction_KeyValueStoreAssociations(t *testing.T) {
 	ctx := acctest.Context(t)
 	var conf cloudfront.DescribeFunctionOutput
@@ -740,4 +780,23 @@ function handler(event) {
 EOT
 }
 `, rName))
+}
+
+func testAccFunctionConfig_publishedTags(rName, tagValue string) string {
+	return fmt.Sprintf(`
+resource "aws_cloudfront_function" "test" {
+  name    = %[1]q
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  code    = <<-EOT
+function handler(event) {
+	return event.request;
+}
+EOT
+
+  tags = {
+    key1 = %[2]q
+  }
+}
+`, rName, tagValue)
 }
