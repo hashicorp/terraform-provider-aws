@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
@@ -79,6 +80,11 @@ func (r *otelEnrichmentResource) Schema(ctx context.Context, req resource.Schema
 
 	resp.Schema = schema.Schema{
 		Attributes: map[string]schema.Attribute{
+			"enable_tag_enrichment": schema.BoolAttribute{
+				Optional: true,
+				Computed: true,
+				Default:  booldefault.StaticBool(true),
+			},
 			names.AttrID: framework.IDAttributeDeprecatedWithAlternate(path.Root(names.AttrRegion)),
 		},
 		Blocks: map[string]schema.Block{
@@ -145,10 +151,11 @@ func (r *otelEnrichmentResource) Create(ctx context.Context, req resource.Create
 	}
 
 	// StartOTelEnrichment is a no-op against an account that is already running
-	// enrichment: the filters in the request are discarded and the response
-	// carries the filters that were already stored. Comparing the two is the
-	// only way to detect this, so reconcile explicitly when they differ rather
-	// than silently leaving the configured filters unapplied.
+	// enrichment: the filters and tag enrichment setting in the request are
+	// discarded and the response carries the configuration that was already
+	// stored. Comparing the two is the only way to detect this, so reconcile
+	// explicitly when they differ rather than silently leaving the configuration
+	// unapplied.
 	var stored otelEnrichmentResourceModel
 	smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Flatten(ctx, out, &stored))
 	if resp.Diagnostics.HasError() {
@@ -156,9 +163,9 @@ func (r *otelEnrichmentResource) Create(ctx context.Context, req resource.Create
 	}
 	normalizeOTelEnrichmentFilters(ctx, &stored)
 
-	if !stored.IncludeFilters.Equal(data.IncludeFilters) || !stored.ExcludeFilters.Equal(data.ExcludeFilters) {
-		if err := putOTelEnrichmentFilters(ctx, conn, &data); err != nil {
-			smerr.AddError(ctx, &resp.Diagnostics, err, "operation", "setting CloudWatch OTel Enrichment filters")
+	if !stored.IncludeFilters.Equal(data.IncludeFilters) || !stored.ExcludeFilters.Equal(data.ExcludeFilters) || !stored.EnableTagEnrichment.Equal(data.EnableTagEnrichment) {
+		if err := putOTelEnrichmentConfiguration(ctx, conn, &data); err != nil {
+			smerr.AddError(ctx, &resp.Diagnostics, err, "operation", "setting CloudWatch OTel Enrichment configuration")
 			return
 		}
 	}
@@ -214,11 +221,11 @@ func (r *otelEnrichmentResource) Update(ctx context.Context, req resource.Update
 		return
 	}
 
-	if !new.IncludeFilters.Equal(old.IncludeFilters) || !new.ExcludeFilters.Equal(old.ExcludeFilters) {
+	if !new.IncludeFilters.Equal(old.IncludeFilters) || !new.ExcludeFilters.Equal(old.ExcludeFilters) || !new.EnableTagEnrichment.Equal(old.EnableTagEnrichment) {
 		conn := r.Meta().CloudWatchClient(ctx)
 
-		if err := putOTelEnrichmentFilters(ctx, conn, &new); err != nil {
-			smerr.AddError(ctx, &resp.Diagnostics, err, "operation", "updating CloudWatch OTel Enrichment filters")
+		if err := putOTelEnrichmentConfiguration(ctx, conn, &new); err != nil {
+			smerr.AddError(ctx, &resp.Diagnostics, err, "operation", "updating CloudWatch OTel Enrichment configuration")
 			return
 		}
 	}
@@ -250,13 +257,15 @@ func (r *otelEnrichmentResource) Delete(ctx context.Context, req resource.Delete
 	}
 }
 
-// putOTelEnrichmentFilters replaces the stored filters with those in data.
+// putOTelEnrichmentConfiguration replaces the stored filters and tag
+// enrichment setting with those in data.
 //
 // UpdateOTelEnrichment replaces rather than merges, and the two lists move as a
 // pair: whatever the request omits is cleared. Expanding the full model on every
 // call therefore expresses the configuration exactly, and an empty model clears
-// both lists, reverting enrichment to every supported namespace.
-func putOTelEnrichmentFilters(ctx context.Context, conn *cloudwatch.Client, data *otelEnrichmentResourceModel) error {
+// both lists, reverting enrichment to every supported namespace. The tag
+// enrichment setting always has a value in the model, so it is always sent.
+func putOTelEnrichmentConfiguration(ctx context.Context, conn *cloudwatch.Client, data *otelEnrichmentResourceModel) error {
 	var input cloudwatch.UpdateOTelEnrichmentInput
 	if diags := fwflex.Expand(ctx, data, &input); diags.HasError() {
 		return fwdiag.DiagnosticsError(diags)
@@ -375,10 +384,11 @@ func waitOTelEnrichmentDeleted(ctx context.Context, conn *cloudwatch.Client, tim
 
 type otelEnrichmentResourceModel struct {
 	framework.WithRegionModel
-	ExcludeFilters fwtypes.SetNestedObjectValueOf[otelEnrichmentMetricSelectorModel] `tfsdk:"exclude_filter"`
-	ID             types.String                                                      `tfsdk:"id"`
-	IncludeFilters fwtypes.SetNestedObjectValueOf[otelEnrichmentMetricSelectorModel] `tfsdk:"include_filter"`
-	Timeouts       timeouts.Value                                                    `tfsdk:"timeouts"`
+	EnableTagEnrichment types.Bool                                                        `tfsdk:"enable_tag_enrichment"`
+	ExcludeFilters      fwtypes.SetNestedObjectValueOf[otelEnrichmentMetricSelectorModel] `tfsdk:"exclude_filter"`
+	ID                  types.String                                                      `tfsdk:"id"`
+	IncludeFilters      fwtypes.SetNestedObjectValueOf[otelEnrichmentMetricSelectorModel] `tfsdk:"include_filter"`
+	Timeouts            timeouts.Value                                                    `tfsdk:"timeouts"`
 }
 
 type otelEnrichmentMetricSelectorModel struct {

@@ -56,10 +56,26 @@ resource "aws_cloudwatch_otel_enrichment" "example" {
 }
 ```
 
+### Disable Resource Tag Labels
+
+By default enriched metrics include resource tag labels as well as resource ARN labels. Set `enable_tag_enrichment` to `false` to add only resource ARN labels.
+
+```terraform
+resource "aws_observabilityadmin_telemetry_enrichment" "example" {
+}
+
+resource "aws_cloudwatch_otel_enrichment" "example" {
+  enable_tag_enrichment = false
+
+  depends_on = [aws_observabilityadmin_telemetry_enrichment.example]
+}
+```
+
 ## Argument Reference
 
 The following arguments are optional:
 
+* `enable_tag_enrichment` - (Optional) Whether enriched metrics include resource tag labels. If `false`, enriched metrics include resource ARN labels but no resource tag labels. Defaults to `true`. Including resource tag labels requires resource tags on telemetry to be enabled for the account, and enriched metrics that carry resource tag labels are charged at the OTel enrichment rate. See [Amazon CloudWatch Pricing](https://aws.amazon.com/cloudwatch/pricing/).
 * `exclude_filter` - (Optional) Namespaces and metric names to leave unenriched. [See below](#exclude_filter-block).
 * `include_filter` - (Optional) Namespaces and metric names to enrich. [See below](#include_filter-block).
 * `region` - (Optional) AWS region where this resource is managed.
