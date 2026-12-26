@@ -51,3 +51,17 @@ Using `terraform import`, import Firewall Manager administrator account associat
 ```console
 % terraform import aws_fms_admin_account.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `fms:GetAdminAccount`
+
+### Write (`apply`)
+
+- `fms:AssociateAdminAccount`
+- `fms:DisassociateAdminAccount`
+- `fms:GetAdminAccount`

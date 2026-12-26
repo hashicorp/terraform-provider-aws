@@ -116,3 +116,11 @@ This data source exports the following attributes in addition to the arguments a
     * `vpc_id` - The VPC associated with your cluster.
 * `zonal_shift_config` - Contains Zonal Shift Configuration.
     * `enabled` - Whether zonal shift is enabled.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `eks:DescribeCluster`

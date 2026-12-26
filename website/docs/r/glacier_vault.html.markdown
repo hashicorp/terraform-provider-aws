@@ -93,3 +93,29 @@ Using `terraform import`, import Glacier Vaults using the `name`. For example:
 ```console
 % terraform import aws_glacier_vault.archive my_archive
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glacier:DescribeVault`
+- `glacier:GetVaultAccessPolicy`
+- `glacier:GetVaultNotifications`
+- `glacier:ListTagsForVault`
+
+### Write (`apply`)
+
+- `glacier:AddTagsToVault`
+- `glacier:CreateVault`
+- `glacier:DeleteVault`
+- `glacier:DeleteVaultAccessPolicy`
+- `glacier:DeleteVaultNotifications`
+- `glacier:DescribeVault`
+- `glacier:GetVaultAccessPolicy`
+- `glacier:GetVaultNotifications`
+- `glacier:ListTagsForVault`
+- `glacier:RemoveTagsFromVault`
+- `glacier:SetVaultAccessPolicy`
+- `glacier:SetVaultNotifications`

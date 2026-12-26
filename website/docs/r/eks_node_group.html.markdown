@@ -283,3 +283,25 @@ Using `terraform import`, import Node Groups using the `cluster_name` and `node_
 ```console
 % terraform import aws_eks_node_group.example example-cluster:example-group
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `eks:DescribeNodegroup`
+- `eks:ListTagsForResource`
+
+### Write (`apply`)
+
+- `eks:CreateNodegroup`
+- `eks:DeleteNodegroup`
+- `eks:DescribeNodegroup`
+- `eks:DescribeUpdate`
+- `eks:ListTagsForResource`
+- `eks:TagResource`
+- `eks:UntagResource`
+- `eks:UpdateNodegroupConfig`
+- `eks:UpdateNodegroupVersion`
+- `iam:PassRole`

@@ -357,3 +357,22 @@ Using `terraform import`, import Buses using `name` (which can also be a partner
 ```console
 % terraform import aws_cloudwatch_event_bus.example example-event-bus
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `events:DescribeEventBus`
+- `events:ListTagsForResource`
+
+### Write (`apply`)
+
+- `events:CreateEventBus`
+- `events:DeleteEventBus`
+- `events:DescribeEventBus`
+- `events:ListTagsForResource`
+- `events:TagResource`
+- `events:UntagResource`
+- `events:UpdateEventBus`

@@ -250,3 +250,22 @@ Using `terraform import`, import ECS clusters using the cluster name. For exampl
 ```console
 % terraform import aws_ecs_cluster.stateless stateless-app
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecs:DescribeClusters`
+- `ecs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ecs:CreateCluster`
+- `ecs:DeleteCluster`
+- `ecs:DescribeClusters`
+- `ecs:ListTagsForResource`
+- `ecs:TagResource`
+- `ecs:UntagResource`
+- `ecs:UpdateCluster`

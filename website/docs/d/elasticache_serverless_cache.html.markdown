@@ -82,3 +82,11 @@ The `reader_endpoint` block exports the following attributes:
 
 * `address` - The DNS hostname of the cache node.
 * `port` - The port number that the cache engine is listening on. Set as integer.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `elasticache:DescribeServerlessCaches`

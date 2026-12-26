@@ -119,3 +119,21 @@ Using `terraform import`, import FSx Backups using the `id`. For example:
 ```console
 % terraform import aws_fsx_backup.example fs-543ab12b1ca672f33
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `fsx:DescribeBackups`
+- `fsx:ListTagsForResource`
+
+### Write (`apply`)
+
+- `fsx:CreateBackup`
+- `fsx:DeleteBackup`
+- `fsx:DescribeBackups`
+- `fsx:ListTagsForResource`
+- `fsx:TagResource`
+- `fsx:UntagResource`

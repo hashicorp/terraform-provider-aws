@@ -72,3 +72,17 @@ Using `terraform import`, import Trust Store Revocations using their ARN. For ex
 ```console
 % terraform import aws_lb_trust_store_revocation.example arn:aws:elasticloadbalancing:us-west-2:187416307283:truststore/my-trust-store/20cfe21448b66314,6
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticloadbalancing:DescribeTrustStoreRevocations`
+
+### Write (`apply`)
+
+- `elasticloadbalancing:AddTrustStoreRevocations`
+- `elasticloadbalancing:DescribeTrustStoreRevocations`
+- `elasticloadbalancing:RemoveTrustStoreRevocations`

@@ -1240,3 +1240,25 @@ Using `terraform import`, import Kinesis Firehose Delivery Streams using `arn`. 
 ```
 
 Note: Import does not work for stream destination `s3`. Consider using `extended_s3` since `s3` destination is deprecated.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `firehose:DescribeDeliveryStream`
+- `firehose:ListTagsForDeliveryStream`
+
+### Write (`apply`)
+
+- `firehose:CreateDeliveryStream`
+- `firehose:DeleteDeliveryStream`
+- `firehose:DescribeDeliveryStream`
+- `firehose:ListTagsForDeliveryStream`
+- `firehose:StartDeliveryStreamEncryption`
+- `firehose:StopDeliveryStreamEncryption`
+- `firehose:TagDeliveryStream`
+- `firehose:UntagDeliveryStream`
+- `firehose:UpdateDestination`
+- `iam:PassRole`

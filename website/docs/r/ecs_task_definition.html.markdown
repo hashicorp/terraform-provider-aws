@@ -376,3 +376,22 @@ Using `terraform import`, import ECS Task Definitions using their ARNs. For exam
 ```console
 % terraform import aws_ecs_task_definition.example arn:aws:ecs:us-east-1:012345678910:task-definition/mytaskfamily:123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecs:DescribeTaskDefinition`
+- `ecs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ecs:DeregisterTaskDefinition`
+- `ecs:DescribeTaskDefinition`
+- `ecs:ListTagsForResource`
+- `ecs:RegisterTaskDefinition`
+- `ecs:TagResource`
+- `ecs:UntagResource`
+- `iam:PassRole`

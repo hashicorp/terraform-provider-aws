@@ -49,3 +49,11 @@ This data source exports the following attributes in addition to the arguments a
 
 See the [LB Trust Store Resource](/docs/providers/aws/r/lb_trust_store.html) for details
 on the returned attributes - they are identical.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `elasticloadbalancing:DescribeTrustStores`

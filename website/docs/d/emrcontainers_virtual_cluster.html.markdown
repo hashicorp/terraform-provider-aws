@@ -49,3 +49,11 @@ This data source exports the following attributes in addition to the arguments a
 * `created_at` - Unix epoch time stamp in seconds for when the cluster was created.
 * `state` - Status of the EKS cluster. One of `RUNNING`, `TERMINATING`, `TERMINATED`, `ARRESTED`.
 * `tags` - Key-value mapping of resource tags.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `emr-containers:DescribeVirtualCluster`

@@ -77,3 +77,22 @@ Using `terraform import`, import GameLift Game Session Queues using their `name`
 ```console
 % terraform import aws_gamelift_game_session_queue.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `gamelift:DescribeGameSessionQueues`
+- `gamelift:ListTagsForResource`
+
+### Write (`apply`)
+
+- `gamelift:CreateGameSessionQueue`
+- `gamelift:DeleteGameSessionQueue`
+- `gamelift:DescribeGameSessionQueues`
+- `gamelift:ListTagsForResource`
+- `gamelift:TagResource`
+- `gamelift:UntagResource`
+- `gamelift:UpdateGameSessionQueue`

@@ -241,3 +241,25 @@ Using `terraform import`, import Target Groups using their ARN. For example:
 ```console
 % terraform import aws_lb_target_group.app_front_end arn:aws:elasticloadbalancing:us-west-2:187416307283:targetgroup/app-front-end/20cfe21448b66314
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticloadbalancing:DescribeTags`
+- `elasticloadbalancing:DescribeTargetGroupAttributes`
+- `elasticloadbalancing:DescribeTargetGroups`
+
+### Write (`apply`)
+
+- `elasticloadbalancing:AddTags`
+- `elasticloadbalancing:CreateTargetGroup`
+- `elasticloadbalancing:DeleteTargetGroup`
+- `elasticloadbalancing:DescribeTags`
+- `elasticloadbalancing:DescribeTargetGroupAttributes`
+- `elasticloadbalancing:DescribeTargetGroups`
+- `elasticloadbalancing:ModifyTargetGroup`
+- `elasticloadbalancing:ModifyTargetGroupAttributes`
+- `elasticloadbalancing:RemoveTags`

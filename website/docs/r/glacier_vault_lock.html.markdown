@@ -88,3 +88,18 @@ Using `terraform import`, import Glacier Vault Locks using the Glacier Vault nam
 ```console
 % terraform import aws_glacier_vault_lock.example example-vault
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glacier:GetVaultLock`
+
+### Write (`apply`)
+
+- `glacier:AbortVaultLock`
+- `glacier:CompleteVaultLock`
+- `glacier:GetVaultLock`
+- `glacier:InitiateVaultLock`

@@ -108,3 +108,17 @@ Using `terraform import`, import Access Entry Policy Associations using `cluster
 ```console
 % terraform import aws_eks_access_policy_association.example example-cluster#arn:aws:iam::123456789012:role/example#arn:aws:eks::aws:cluster-access-policy/AmazonEKSViewPolicy
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `eks:ListAssociatedAccessPolicies`
+
+### Write (`apply`)
+
+- `eks:AssociateAccessPolicy`
+- `eks:DisassociateAccessPolicy`
+- `eks:ListAssociatedAccessPolicies`

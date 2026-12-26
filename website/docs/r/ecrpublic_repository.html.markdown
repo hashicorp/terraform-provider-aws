@@ -90,3 +90,24 @@ Using `terraform import`, import ECR Public Repositories using the `repository_n
 ```console
 % terraform import aws_ecrpublic_repository.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecr-public:DescribeRepositories`
+- `ecr-public:GetRepositoryCatalogData`
+- `ecr-public:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ecr-public:CreateRepository`
+- `ecr-public:DeleteRepository`
+- `ecr-public:DescribeRepositories`
+- `ecr-public:GetRepositoryCatalogData`
+- `ecr-public:ListTagsForResource`
+- `ecr-public:PutRepositoryCatalogData`
+- `ecr-public:TagResource`
+- `ecr-public:UntagResource`

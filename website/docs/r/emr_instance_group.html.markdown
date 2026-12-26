@@ -95,3 +95,18 @@ Using `terraform import`, import EMR task instance group using their EMR Cluster
 ```console
 % terraform import aws_emr_instance_group.task_group j-123456ABCDEF/ig-15EK4O09RZLNR
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticmapreduce:ListInstanceGroups`
+
+### Write (`apply`)
+
+- `elasticmapreduce:AddInstanceGroups`
+- `elasticmapreduce:ListInstanceGroups`
+- `elasticmapreduce:ModifyInstanceGroups`
+- `elasticmapreduce:PutAutoScalingPolicy`

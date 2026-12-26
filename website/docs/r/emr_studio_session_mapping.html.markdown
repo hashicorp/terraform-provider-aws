@@ -54,3 +54,18 @@ Using `terraform import`, import EMR studio session mappings using `studio-id:id
 ```console
 % terraform import aws_emr_studio_session_mapping.example es-xxxxx:USER:xxxxx-xxx-xxx
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticmapreduce:GetStudioSessionMapping`
+
+### Write (`apply`)
+
+- `elasticmapreduce:CreateStudioSessionMapping`
+- `elasticmapreduce:DeleteStudioSessionMapping`
+- `elasticmapreduce:GetStudioSessionMapping`
+- `elasticmapreduce:UpdateStudioSessionMapping`

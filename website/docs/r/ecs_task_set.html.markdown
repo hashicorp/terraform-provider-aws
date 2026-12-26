@@ -142,3 +142,23 @@ Using `terraform import`, import ECS Task Sets using the `task_set_id`, `service
 ```console
 % terraform import aws_ecs_task_set.example ecs-svc/7177320696926227436,arn:aws:ecs:us-west-2:123456789101:service/example/example-1234567890,arn:aws:ecs:us-west-2:123456789101:cluster/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecs:DescribeTaskSets`
+- `ecs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ecs:CreateTaskSet`
+- `ecs:DeleteTaskSet`
+- `ecs:DescribeTaskSets`
+- `ecs:ListTagsForResource`
+- `ecs:TagResource`
+- `ecs:UntagResource`
+- `ecs:UpdateTaskSet`
+- `iam:PassRole`

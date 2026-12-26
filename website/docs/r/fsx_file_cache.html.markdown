@@ -148,3 +148,26 @@ Using `terraform import`, import Amazon File Cache cache using the resource `id`
 ```console
 % terraform import aws_fsx_file_cache.example fc-8012925589
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `fsx:DescribeDataRepositoryAssociations`
+- `fsx:DescribeFileCaches`
+- `fsx:ListTagsForResource`
+
+### Write (`apply`)
+
+- `fsx:CreateDataRepositoryAssociation`
+- `fsx:CreateFileCache`
+- `fsx:DeleteDataRepositoryAssociation`
+- `fsx:DeleteFileCache`
+- `fsx:DescribeDataRepositoryAssociations`
+- `fsx:DescribeFileCaches`
+- `fsx:ListTagsForResource`
+- `fsx:TagResource`
+- `fsx:UntagResource`
+- `fsx:UpdateFileCache`

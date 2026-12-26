@@ -71,3 +71,16 @@ Using `terraform import`, import ECS cluster capacity providers using the `clust
 ```console
 % terraform import aws_ecs_cluster_capacity_providers.example my-cluster
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecs:DescribeClusters`
+
+### Write (`apply`)
+
+- `ecs:DescribeClusters`
+- `ecs:PutClusterCapacityProviders`

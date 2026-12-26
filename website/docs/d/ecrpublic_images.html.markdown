@@ -50,3 +50,11 @@ This data source exports the following attributes in addition to the arguments a
     * `image_manifest_media_type` - Media type of the image manifest.
     * `registry_id` - AWS account ID associated with the public registry.
     * `repository_name` - Name of the repository.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ecr-public:DescribeImages`

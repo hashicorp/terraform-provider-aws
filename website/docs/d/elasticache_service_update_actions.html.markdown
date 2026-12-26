@@ -51,3 +51,11 @@ This data source exports the following attributes in addition to the arguments a
     * `service_update_status` - Availability of the update. One of `available`, `cancelled`, or `expired`.
     * `service_update_type` - Type of the update.
     * `update_action_status` - Status of the update action.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `elasticache:DescribeUpdateActions`

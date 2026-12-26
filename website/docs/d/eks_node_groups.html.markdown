@@ -38,3 +38,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `id` - Cluster name.
 * `names` - Set of all node group names in an EKS Cluster.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `eks:ListNodegroups`

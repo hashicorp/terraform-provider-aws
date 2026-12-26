@@ -64,3 +64,16 @@ Using `terraform import`, import ECS Account Setting defaults using the `name`. 
 ```console
 % terraform import aws_ecs_account_setting_default.example taskLongArnFormat
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecs:ListAccountSettings`
+
+### Write (`apply`)
+
+- `ecs:ListAccountSettings`
+- `ecs:PutAccountSettingDefault`

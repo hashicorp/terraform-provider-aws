@@ -44,3 +44,11 @@ This data source exports the following attributes in addition to the arguments a
     * `severity` - Severity of the update. One of `critical`, `important`, `medium`, or `low`.
     * `status` - Availability of the update. One of `available`, `cancelled`, or `expired`.
     * `type` - Type of the update.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `elasticache:DescribeServiceUpdates`

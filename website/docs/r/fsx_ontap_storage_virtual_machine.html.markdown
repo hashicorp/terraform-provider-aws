@@ -150,3 +150,22 @@ resource "aws_fsx_ontap_storage_virtual_machine" "example" {
   }
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `fsx:DescribeStorageVirtualMachines`
+- `fsx:ListTagsForResource`
+
+### Write (`apply`)
+
+- `fsx:CreateStorageVirtualMachine`
+- `fsx:DeleteStorageVirtualMachine`
+- `fsx:DescribeStorageVirtualMachines`
+- `fsx:ListTagsForResource`
+- `fsx:TagResource`
+- `fsx:UntagResource`
+- `fsx:UpdateStorageVirtualMachine`

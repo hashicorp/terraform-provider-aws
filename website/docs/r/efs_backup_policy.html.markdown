@@ -89,3 +89,16 @@ Using `terraform import`, import the EFS backup policies using the `id`. For exa
 ```console
 % terraform import aws_efs_backup_policy.example fs-6fa144c6
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticfilesystem:DescribeBackupPolicy`
+
+### Write (`apply`)
+
+- `elasticfilesystem:DescribeBackupPolicy`
+- `elasticfilesystem:PutBackupPolicy`

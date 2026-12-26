@@ -135,3 +135,26 @@ Using `terraform import`, import the EFS file systems using the `id`. For exampl
 ```console
 % terraform import aws_efs_file_system.example fs-6fa144c6
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticfilesystem:DescribeFileSystems`
+- `elasticfilesystem:DescribeLifecycleConfiguration`
+- `elasticfilesystem:ListTagsForResource`
+
+### Write (`apply`)
+
+- `elasticfilesystem:CreateFileSystem`
+- `elasticfilesystem:DeleteFileSystem`
+- `elasticfilesystem:DescribeFileSystems`
+- `elasticfilesystem:DescribeLifecycleConfiguration`
+- `elasticfilesystem:ListTagsForResource`
+- `elasticfilesystem:PutLifecycleConfiguration`
+- `elasticfilesystem:TagResource`
+- `elasticfilesystem:UntagResource`
+- `elasticfilesystem:UpdateFileSystem`
+- `elasticfilesystem:UpdateFileSystemProtection`

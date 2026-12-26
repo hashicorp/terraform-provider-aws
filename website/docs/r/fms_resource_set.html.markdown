@@ -79,3 +79,21 @@ Using `terraform import`, import FMS (Firewall Manager) Resource Set using the `
 ```console
 % terraform import aws_fms_resource_set.example resource_set-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `fms:GetResourceSet`
+- `fms:ListTagsForResource`
+
+### Write (`apply`)
+
+- `fms:DeleteResourceSet`
+- `fms:GetResourceSet`
+- `fms:ListTagsForResource`
+- `fms:PutResourceSet`
+- `fms:TagResource`
+- `fms:UntagResource`

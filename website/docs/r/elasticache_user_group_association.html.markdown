@@ -82,3 +82,16 @@ Using `terraform import`, import ElastiCache user group associations using the `
 ```console
 % terraform import aws_elasticache_user_group_association.example userGoupId1,userId
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticache:DescribeUserGroups`
+
+### Write (`apply`)
+
+- `elasticache:DescribeUserGroups`
+- `elasticache:ModifyUserGroup`

@@ -100,3 +100,21 @@ Using `terraform import`, import the EFS access points using the `id`. For examp
 ```console
 % terraform import aws_efs_access_point.test fsap-52a643fb
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticfilesystem:DescribeAccessPoints`
+- `elasticfilesystem:ListTagsForResource`
+
+### Write (`apply`)
+
+- `elasticfilesystem:CreateAccessPoint`
+- `elasticfilesystem:DeleteAccessPoint`
+- `elasticfilesystem:DescribeAccessPoints`
+- `elasticfilesystem:ListTagsForResource`
+- `elasticfilesystem:TagResource`
+- `elasticfilesystem:UntagResource`

@@ -222,3 +222,11 @@ The `advanced_configuration` block exports the following attributes:
 * `production_listener_rule` - ARN of the listener rule that routes production traffic.
 * `role_arn` - ARN of the IAM role that allows ECS to manage the target groups.
 * `test_listener_rule` - ARN of the listener rule that routes test traffic.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ecs:DescribeServices`

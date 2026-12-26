@@ -56,3 +56,18 @@ Using `terraform import`, import FIS (Fault Injection Simulator) Target Account 
 ```console
 % terraform import aws_fis_target_account_configuration.example 123456789012,abcd123456789
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `fis:GetTargetAccountConfiguration`
+
+### Write (`apply`)
+
+- `fis:CreateTargetAccountConfiguration`
+- `fis:DeleteTargetAccountConfiguration`
+- `fis:GetTargetAccountConfiguration`
+- `fis:UpdateTargetAccountConfiguration`

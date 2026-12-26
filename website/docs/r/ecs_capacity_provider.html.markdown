@@ -280,3 +280,24 @@ Using `terraform import`, import ECS Capacity Providers using the `arn`. For exa
 ```console
 % terraform import aws_ecs_capacity_provider.example arn:aws:ecs:us-west-2:123456789012:capacity-provider/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecs:DescribeCapacityProviders`
+- `ecs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ecs:CreateCapacityProvider`
+- `ecs:DeleteCapacityProvider`
+- `ecs:DescribeCapacityProviders`
+- `ecs:ListTagsForResource`
+- `ecs:PutClusterCapacityProviders`
+- `ecs:TagResource`
+- `ecs:UntagResource`
+- `ecs:UpdateCapacityProvider`
+- `iam:PassRole`

@@ -42,3 +42,14 @@ This data source exports the following attributes in addition to the arguments a
 
 See the [ELB Resource](/docs/providers/aws/r/elb.html) for details on the
 returned attributes - they are identical.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribeSecurityGroups`
+- `elasticloadbalancing:DescribeLoadBalancerAttributes`
+- `elasticloadbalancing:DescribeLoadBalancers`
+- `elasticloadbalancing:DescribeTags`

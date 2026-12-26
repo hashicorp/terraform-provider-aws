@@ -111,3 +111,28 @@ Using `terraform import`, import GameLift Fleets using the ID. For example:
 ```console
 % terraform import aws_gamelift_fleet.example <fleet-id>
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `gamelift:DescribeFleetAttributes`
+- `gamelift:DescribeFleetPortSettings`
+- `gamelift:ListTagsForResource`
+
+### Write (`apply`)
+
+- `gamelift:CreateFleet`
+- `gamelift:DeleteFleet`
+- `gamelift:DescribeFleetAttributes`
+- `gamelift:DescribeFleetEvents`
+- `gamelift:DescribeFleetPortSettings`
+- `gamelift:ListTagsForResource`
+- `gamelift:TagResource`
+- `gamelift:UntagResource`
+- `gamelift:UpdateFleetAttributes`
+- `gamelift:UpdateFleetPortSettings`
+- `gamelift:UpdateRuntimeConfiguration`
+- `iam:PassRole`

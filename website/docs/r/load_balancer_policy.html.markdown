@@ -122,3 +122,20 @@ The `policy_attribute` block supports the following:
 This resource exports the following attributes in addition to the arguments above:
 
 * `id` - ID of the policy.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `elasticloadbalancing:DescribeLoadBalancerPolicies`
+
+### Write (`apply`)
+
+- `elasticloadbalancing:CreateLoadBalancerPolicy`
+- `elasticloadbalancing:DeleteLoadBalancerPolicy`
+- `elasticloadbalancing:DescribeLoadBalancerPolicies`
+- `elasticloadbalancing:DescribeLoadBalancers`
+- `elasticloadbalancing:SetLoadBalancerPoliciesForBackendServer`
+- `elasticloadbalancing:SetLoadBalancerPoliciesOfListener`
