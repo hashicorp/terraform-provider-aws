@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-01T16:20:33.900351-08:00
+custom:
+    Body: Add optional `endpoint_network_type` argument
+    Impact: resource/aws_db_proxy_endpoint
+    PullRequest: "51502"
