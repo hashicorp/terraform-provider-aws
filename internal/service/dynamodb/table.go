@@ -302,7 +302,7 @@ func resourceTable() *schema.Resource {
 														Optional: true,
 													},
 													"header_list": {
-														Type:     schema.TypeSet,
+														Type:     schema.TypeList,
 														Optional: true,
 														Elem:     &schema.Schema{Type: schema.TypeString},
 													},
@@ -3210,8 +3210,8 @@ func expandInputFormatOptions(data []any) *awstypes.InputFormatOptions {
 			a.Csv.Delimiter = aws.String(s)
 		}
 
-		if s, ok := csv["header_list"].(*schema.Set); ok && s.Len() > 0 {
-			a.Csv.HeaderList = flex.ExpandStringValueSet(s)
+		if v, ok := csv["header_list"].([]any); ok && len(v) > 0 {
+			a.Csv.HeaderList = flex.ExpandStringValueList(v)
 		}
 	}
 
