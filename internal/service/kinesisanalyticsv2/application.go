@@ -157,6 +157,21 @@ func resourceApplication() *schema.Resource {
 								},
 								ConflictsWith: []string{"application_configuration.0.sql_application_configuration"},
 							},
+							"application_system_rollback_configuration": {
+								Type:     schema.TypeList,
+								Optional: true,
+								Computed: true,
+								MaxItems: 1,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										"rollback_enabled": {
+											Type:     schema.TypeBool,
+											Required: true,
+										},
+									},
+								},
+								ConflictsWith: []string{"application_configuration.0.sql_application_configuration"},
+							},
 							"environment_properties": {
 								Type:     schema.TypeList,
 								Optional: true,
@@ -768,6 +783,7 @@ func resourceApplication() *schema.Resource {
 								},
 								ConflictsWith: []string{
 									"application_configuration.0.application_snapshot_configuration",
+									"application_configuration.0.application_system_rollback_configuration",
 									"application_configuration.0.environment_properties",
 									"application_configuration.0.flink_application_configuration",
 									"application_configuration.0.run_configuration",
@@ -1000,6 +1016,12 @@ func resourceApplicationUpdate(ctx context.Context, d *schema.ResourceData, meta
 
 			if d.HasChange("application_configuration.0.application_snapshot_configuration") {
 				applicationConfigurationUpdate.ApplicationSnapshotConfigurationUpdate = expandApplicationSnapshotConfigurationUpdate(d.Get("application_configuration.0.application_snapshot_configuration").([]any))
+
+				updateApplication = true
+			}
+
+			if d.HasChange("application_configuration.0.application_system_rollback_configuration") {
+				applicationConfigurationUpdate.ApplicationSystemRollbackConfigurationUpdate = expandApplicationSystemRollbackConfigurationUpdate(d.Get("application_configuration.0.application_system_rollback_configuration").([]any))
 
 				updateApplication = true
 			}
@@ -1865,6 +1887,18 @@ func expandApplicationConfiguration(vApplicationConfiguration []any) *awstypes.A
 		applicationConfiguration.ApplicationSnapshotConfiguration = applicationSnapshotConfiguration
 	}
 
+	if vApplicationSystemRollbackConfiguration, ok := mApplicationConfiguration["application_system_rollback_configuration"].([]any); ok && len(vApplicationSystemRollbackConfiguration) > 0 && vApplicationSystemRollbackConfiguration[0] != nil {
+		applicationSystemRollbackConfiguration := &awstypes.ApplicationSystemRollbackConfiguration{}
+
+		mApplicationSystemRollbackConfiguration := vApplicationSystemRollbackConfiguration[0].(map[string]any)
+
+		if vRollbackEnabled, ok := mApplicationSystemRollbackConfiguration["rollback_enabled"].(bool); ok {
+			applicationSystemRollbackConfiguration.RollbackEnabled = aws.Bool(vRollbackEnabled)
+		}
+
+		applicationConfiguration.ApplicationSystemRollbackConfiguration = applicationSystemRollbackConfiguration
+	}
+
 	if vEnvironmentProperties, ok := mApplicationConfiguration["environment_properties"].([]any); ok && len(vEnvironmentProperties) > 0 && vEnvironmentProperties[0] != nil {
 		environmentProperties := &awstypes.EnvironmentProperties{}
 
@@ -2128,6 +2162,22 @@ func expandApplicationSnapshotConfigurationUpdate(vApplicationSnapshotConfigurat
 	}
 
 	return applicationSnapshotConfigurationUpdate
+}
+
+func expandApplicationSystemRollbackConfigurationUpdate(vApplicationSystemRollbackConfiguration []any) *awstypes.ApplicationSystemRollbackConfigurationUpdate {
+	if len(vApplicationSystemRollbackConfiguration) == 0 || vApplicationSystemRollbackConfiguration[0] == nil {
+		return nil
+	}
+
+	applicationSystemRollbackConfigurationUpdate := &awstypes.ApplicationSystemRollbackConfigurationUpdate{}
+
+	mApplicationSystemRollbackConfiguration := vApplicationSystemRollbackConfiguration[0].(map[string]any)
+
+	if vRollbackEnabled, ok := mApplicationSystemRollbackConfiguration["rollback_enabled"].(bool); ok {
+		applicationSystemRollbackConfigurationUpdate.RollbackEnabledUpdate = aws.Bool(vRollbackEnabled)
+	}
+
+	return applicationSystemRollbackConfigurationUpdate
 }
 
 func expandCloudWatchLoggingOptions(vCloudWatchLoggingOptions []any) []awstypes.CloudWatchLoggingOption {
@@ -2750,6 +2800,14 @@ func flattenApplicationConfigurationDescription(applicationConfigurationDescript
 		}
 
 		mApplicationConfiguration["application_snapshot_configuration"] = []any{mApplicationSnapshotConfiguration}
+	}
+
+	if applicationSystemRollbackConfigurationDescription := applicationConfigurationDescription.ApplicationSystemRollbackConfigurationDescription; applicationSystemRollbackConfigurationDescription != nil {
+		mApplicationSystemRollbackConfiguration := map[string]any{
+			"rollback_enabled": aws.ToBool(applicationSystemRollbackConfigurationDescription.RollbackEnabled),
+		}
+
+		mApplicationConfiguration["application_system_rollback_configuration"] = []any{mApplicationSystemRollbackConfiguration}
 	}
 
 	if environmentPropertyDescriptions := applicationConfigurationDescription.EnvironmentPropertyDescriptions; environmentPropertyDescriptions != nil && len(environmentPropertyDescriptions.PropertyGroupDescriptions) > 0 {
