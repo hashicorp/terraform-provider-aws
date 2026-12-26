@@ -211,8 +211,13 @@ func resourceBusUpdate(ctx context.Context, d *schema.ResourceData, meta any) di
 			Name: aws.String(d.Get(names.AttrName).(string)),
 		}
 
-		if v, ok := d.GetOk("dead_letter_config"); ok && len(v.([]any)) > 0 {
+		if v, ok := d.GetOk("dead_letter_config"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
 			input.DeadLetterConfig = expandDeadLetterConfig(v.([]any)[0].(map[string]any))
+		} else if d.HasChange("dead_letter_config") {
+			// Passing an empty Arn removes the dead-letter queue configuration.
+			input.DeadLetterConfig = &types.DeadLetterConfig{
+				Arn: aws.String(""),
+			}
 		}
 
 		// To unset the description, the only way is to explicitly set it to the empty string
@@ -224,6 +229,9 @@ func resourceBusUpdate(ctx context.Context, d *schema.ResourceData, meta any) di
 
 		if v, ok := d.GetOk("kms_key_identifier"); ok {
 			input.KmsKeyIdentifier = aws.String(v.(string))
+		} else if d.HasChange("kms_key_identifier") {
+			// Passing an empty string reverts to the AWS owned key.
+			input.KmsKeyIdentifier = aws.String("")
 		}
 
 		if v, ok := d.GetOk("log_config"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {

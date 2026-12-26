@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-13T14:28:30.000000+09:00
+custom:
+  Body: Allow `kms_key_identifier` and `dead_letter_config` to be unset after creation
+  Impact: resource/aws_cloudwatch_event_bus
