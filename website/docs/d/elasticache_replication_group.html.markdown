@@ -34,6 +34,8 @@ This data source exports the following attributes in addition to the arguments a
 * `auth_token_enabled` - Whether an AuthToken (password) is enabled.
 * `automatic_failover_enabled` - Whether a read-only replica will be automatically promoted to read/write primary if the existing primary fails.
 * `cluster_mode` - Whether cluster mode is enabled or disabled.
+* `durability` - Durability mode configured for the replication group. A configured `default` is resolved by AWS, so compare `effective_durability` to see the mode actually in use. Reported as `disabled` when durability is off.
+* `effective_durability` - Durability mode currently in effect on the replication group.
 * `node_type` - Cluster node type.
 * `num_cache_clusters` - Number of cache clusters that the replication group has.
 * `num_node_groups` - Number of node groups (shards) for the replication group.
