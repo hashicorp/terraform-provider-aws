@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-04T17:06:15.981760023Z
+custom:
+    Body: Add `create_date`, `default_version_id` and `update_date` attributes
+    Impact: data-source/aws_iam_policy

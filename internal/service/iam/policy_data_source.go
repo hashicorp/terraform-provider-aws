@@ -7,6 +7,7 @@ package iam
 
 import (
 	"context"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/iam/types"
@@ -40,7 +41,15 @@ func dataSourcePolicy() *schema.Resource {
 					Type:     schema.TypeInt,
 					Computed: true,
 				},
+				"create_date": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
 				names.AttrDescription: {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"default_version_id": {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
@@ -65,6 +74,10 @@ func dataSourcePolicy() *schema.Resource {
 					Computed: true,
 				},
 				"policy_id": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"update_date": {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
@@ -107,6 +120,7 @@ func dataSourcePolicyRead(ctx context.Context, d *schema.ResourceData, meta any)
 
 	d.SetId(arn)
 	resourcePolicyFlatten(ctx, policy, d)
+	dataSourcePolicyFlatten(policy, d)
 
 	policyVersion, err := tfresource.RetryWhenNotFound(ctx, propagationTimeout,
 		func(ctx context.Context) (*awstypes.PolicyVersion, error) {
@@ -122,4 +136,20 @@ func dataSourcePolicyRead(ctx context.Context, d *schema.ResourceData, meta any)
 	}
 
 	return diags
+}
+
+func dataSourcePolicyFlatten(policy *awstypes.Policy, d *schema.ResourceData) {
+	if policy.CreateDate != nil {
+		d.Set("create_date", aws.ToTime(policy.CreateDate).Format(time.RFC3339))
+	} else {
+		d.Set("create_date", nil)
+	}
+
+	d.Set("default_version_id", policy.DefaultVersionId)
+
+	if policy.UpdateDate != nil {
+		d.Set("update_date", aws.ToTime(policy.UpdateDate).Format(time.RFC3339))
+	} else {
+		d.Set("update_date", nil)
+	}
 }
