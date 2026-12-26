@@ -81,7 +81,8 @@ func sweepComputeEnvironments(region string) error {
 			sweeperErrs = multierror.Append(sweeperErrs, fmt.Errorf("error listing Batch Compute Environments (%s): %w", region, err))
 		}
 
-		for _, v := range page.ComputeEnvironments {
+		for i := range page.ComputeEnvironments {
+			v := &page.ComputeEnvironments[i]
 			name := aws.ToString(v.ComputeEnvironmentName)
 
 			// Reference: https://aws.amazon.com/premiumsupport/knowledge-center/batch-invalid-compute-environment/
@@ -180,10 +181,7 @@ func sweepJobDefinitions(region string) error {
 	conn := client.BatchClient(ctx)
 	sweepResources := make([]sweep.Sweepable, 0)
 
-	pages := batch.NewDescribeJobDefinitionsPaginator(conn, input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listJobDefinitions(ctx, conn, input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping Batch Job Definition sweep for %s: %s", region, err)
 			return nil
@@ -193,13 +191,11 @@ func sweepJobDefinitions(region string) error {
 			return fmt.Errorf("error listing Batch Job Definitions (%s): %w", region, err)
 		}
 
-		for _, v := range page.JobDefinitions {
-			r := resourceJobDefinition()
-			d := r.Data(nil)
-			d.SetId(aws.ToString(v.JobDefinitionArn))
+		r := resourceJobDefinition()
+		d := r.Data(nil)
+		d.SetId(aws.ToString(v.JobDefinitionArn))
 
-			sweepResources = append(sweepResources, sdk.NewSweepResource(r, d, client))
-		}
+		sweepResources = append(sweepResources, sdk.NewSweepResource(r, d, client))
 	}
 
 	err = sweep.SweepOrchestrator(ctx, sweepResources)

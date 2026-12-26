@@ -35,7 +35,8 @@ func sweepBudgets(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepab
 			return nil, err
 		}
 
-		for _, v := range page.Budgets {
+		for i := range page.Budgets {
+			v := &page.Budgets[i]
 			// skip budgets we have configured to track our spend
 			budgetName := aws.ToString(v.BudgetName)
 			if !strings.HasPrefix(budgetName, "tf-acc") {
@@ -69,7 +70,8 @@ func sweepBudgetActions(ctx context.Context, client *conns.AWSClient) ([]sweep.S
 			return nil, err
 		}
 
-		for _, v := range page.Actions {
+		for i := range page.Actions {
+			v := &page.Actions[i]
 			r := resourceBudgetAction()
 			d := r.Data(nil)
 			d.SetId(budgetActionCreateResourceID(accountID, aws.ToString(v.ActionId), aws.ToString(v.BudgetName)))

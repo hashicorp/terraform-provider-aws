@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -59,7 +60,7 @@ func (l *jobDefinitionListResource) List(ctx context.Context, request list.ListR
 			rd.SetId(arn)
 
 			tflog.Info(ctx, "Reading Batch job definition")
-			diags := resourceJobDefinitionFlatten(ctx, &item, rd)
+			diags := resourceJobDefinitionFlatten(ctx, item, rd)
 			if diags.HasError() {
 				result = fwdiag.NewListResultSDKDiagnostics(diags)
 				yield(result)
@@ -81,20 +82,22 @@ func (l *jobDefinitionListResource) List(ctx context.Context, request list.ListR
 	}
 }
 
-func listJobDefinitions(ctx context.Context, conn *batch.Client, input *batch.DescribeJobDefinitionsInput) iter.Seq2[awstypes.JobDefinition, error] {
-	return func(yield func(awstypes.JobDefinition, error) bool) {
+func listJobDefinitions(ctx context.Context, conn *batch.Client, input *batch.DescribeJobDefinitionsInput) iter.Seq2[*awstypes.JobDefinition, error] {
+	return tfiter.ConcatValuePointersWithError(listJobDefinitionPages(ctx, conn, input))
+}
+
+func listJobDefinitionPages(ctx context.Context, conn *batch.Client, input *batch.DescribeJobDefinitionsInput) iter.Seq2[[]awstypes.JobDefinition, error] {
+	return func(yield func([]awstypes.JobDefinition, error) bool) {
 		pages := batch.NewDescribeJobDefinitionsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.JobDefinition{}, fmt.Errorf("listing Batch Job Definitions: %w", err))
+				yield(nil, fmt.Errorf("listing Batch Job Definitions: %w", err))
 				return
 			}
 
-			for _, item := range page.JobDefinitions {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.JobDefinitions, nil) {
+				return
 			}
 		}
 	}

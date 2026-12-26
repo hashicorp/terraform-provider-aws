@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -83,20 +84,22 @@ func (l *evaluationJobListResource) List(ctx context.Context, request list.ListR
 	}
 }
 
-func listEvaluationJobs(ctx context.Context, conn *bedrock.Client, input *bedrock.ListEvaluationJobsInput) iter.Seq2[awstypes.EvaluationSummary, error] {
-	return func(yield func(awstypes.EvaluationSummary, error) bool) {
+func listEvaluationJobs(ctx context.Context, conn *bedrock.Client, input *bedrock.ListEvaluationJobsInput) iter.Seq2[*awstypes.EvaluationSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listEvaluationJobPages(ctx, conn, input))
+}
+
+func listEvaluationJobPages(ctx context.Context, conn *bedrock.Client, input *bedrock.ListEvaluationJobsInput) iter.Seq2[[]awstypes.EvaluationSummary, error] {
+	return func(yield func([]awstypes.EvaluationSummary, error) bool) {
 		pages := bedrock.NewListEvaluationJobsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.EvaluationSummary{}, fmt.Errorf("listing Bedrock Evaluation Job resources: %w", err))
+				yield(nil, fmt.Errorf("listing Bedrock Evaluation Job resources: %w", err))
 				return
 			}
 
-			for _, item := range page.JobSummaries {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.JobSummaries, nil) {
+				return
 			}
 		}
 	}

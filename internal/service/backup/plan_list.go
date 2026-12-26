@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -87,20 +88,22 @@ func (l *planListResource) List(ctx context.Context, request list.ListRequest, s
 	}
 }
 
-func listPlans(ctx context.Context, conn *backup.Client, input *backup.ListBackupPlansInput) iter.Seq2[awstypes.BackupPlansListMember, error] {
-	return func(yield func(awstypes.BackupPlansListMember, error) bool) {
+func listPlans(ctx context.Context, conn *backup.Client, input *backup.ListBackupPlansInput) iter.Seq2[*awstypes.BackupPlansListMember, error] {
+	return tfiter.ConcatValuePointersWithError(listPlanPages(ctx, conn, input))
+}
+
+func listPlanPages(ctx context.Context, conn *backup.Client, input *backup.ListBackupPlansInput) iter.Seq2[[]awstypes.BackupPlansListMember, error] {
+	return func(yield func([]awstypes.BackupPlansListMember, error) bool) {
 		pages := backup.NewListBackupPlansPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.BackupPlansListMember{}, fmt.Errorf("listing Backup Plans: %w", err))
+				yield(nil, fmt.Errorf("listing Backup Plans: %w", err))
 				return
 			}
 
-			for _, item := range page.BackupPlansList {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.BackupPlansList, nil) {
+				return
 			}
 		}
 	}

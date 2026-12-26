@@ -17,10 +17,10 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
-	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -93,20 +93,22 @@ func (l *registryListResource) List(ctx context.Context, request list.ListReques
 	}
 }
 
-func listRegistries(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListRegistriesInput) iter.Seq2[awstypes.RegistrySummary, error] {
-	return func(yield func(awstypes.RegistrySummary, error) bool) {
+func listRegistries(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListRegistriesInput) iter.Seq2[*awstypes.RegistrySummary, error] {
+	return tfiter.ConcatValuePointersWithError(listRegistryPages(ctx, conn, input))
+}
+
+func listRegistryPages(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListRegistriesInput) iter.Seq2[[]awstypes.RegistrySummary, error] {
+	return func(yield func([]awstypes.RegistrySummary, error) bool) {
 		pages := bedrockagentcorecontrol.NewListRegistriesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(inttypes.Zero[awstypes.RegistrySummary](), fmt.Errorf("listing Bedrock AgentCore Registries: %w", err))
+				yield(nil, fmt.Errorf("listing Bedrock AgentCore Registries: %w", err))
 				return
 			}
 
-			for _, item := range page.Registries {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Registries, nil) {
+				return
 			}
 		}
 	}

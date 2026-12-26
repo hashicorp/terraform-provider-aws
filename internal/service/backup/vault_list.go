@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
@@ -92,20 +93,22 @@ func (l *vaultListResource) List(ctx context.Context, request list.ListRequest, 
 	}
 }
 
-func listVaults(ctx context.Context, conn *backup.Client, input *backup.ListBackupVaultsInput) iter.Seq2[awstypes.BackupVaultListMember, error] {
-	return func(yield func(awstypes.BackupVaultListMember, error) bool) {
+func listVaults(ctx context.Context, conn *backup.Client, input *backup.ListBackupVaultsInput) iter.Seq2[*awstypes.BackupVaultListMember, error] {
+	return tfiter.ConcatValuePointersWithError(listVaultPages(ctx, conn, input))
+}
+
+func listVaultPages(ctx context.Context, conn *backup.Client, input *backup.ListBackupVaultsInput) iter.Seq2[[]awstypes.BackupVaultListMember, error] {
+	return func(yield func([]awstypes.BackupVaultListMember, error) bool) {
 		pages := backup.NewListBackupVaultsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.BackupVaultListMember{}, fmt.Errorf("listing Backup Vaults: %w", err))
+				yield(nil, fmt.Errorf("listing Backup Vaults: %w", err))
 				return
 			}
 
-			for _, item := range page.BackupVaultList {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.BackupVaultList, nil) {
+				return
 			}
 		}
 	}

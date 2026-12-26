@@ -16,10 +16,10 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
-	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -87,20 +87,22 @@ func (l *harnessListResource) List(ctx context.Context, request list.ListRequest
 	}
 }
 
-func listHarnesses(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListHarnessesInput) iter.Seq2[awstypes.HarnessSummary, error] {
-	return func(yield func(awstypes.HarnessSummary, error) bool) {
+func listHarnesses(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListHarnessesInput) iter.Seq2[*awstypes.HarnessSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listHarnessPages(ctx, conn, input))
+}
+
+func listHarnessPages(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListHarnessesInput) iter.Seq2[[]awstypes.HarnessSummary, error] {
+	return func(yield func([]awstypes.HarnessSummary, error) bool) {
 		pages := bedrockagentcorecontrol.NewListHarnessesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(inttypes.Zero[awstypes.HarnessSummary](), fmt.Errorf("listing Bedrock AgentCore Harnesses: %w", err))
+				yield(nil, fmt.Errorf("listing Bedrock AgentCore Harnesses: %w", err))
 				return
 			}
 
-			for _, item := range page.Harnesses {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Harnesses, nil) {
+				return
 			}
 		}
 	}

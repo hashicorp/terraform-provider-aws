@@ -16,10 +16,10 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
-	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -93,20 +93,22 @@ func (l *evaluatorListResource) List(ctx context.Context, request list.ListReque
 	}
 }
 
-func listEvaluators(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListEvaluatorsInput) iter.Seq2[awstypes.EvaluatorSummary, error] {
-	return func(yield func(awstypes.EvaluatorSummary, error) bool) {
+func listEvaluators(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListEvaluatorsInput) iter.Seq2[*awstypes.EvaluatorSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listEvaluatorPages(ctx, conn, input))
+}
+
+func listEvaluatorPages(ctx context.Context, conn *bedrockagentcorecontrol.Client, input *bedrockagentcorecontrol.ListEvaluatorsInput) iter.Seq2[[]awstypes.EvaluatorSummary, error] {
+	return func(yield func([]awstypes.EvaluatorSummary, error) bool) {
 		pages := bedrockagentcorecontrol.NewListEvaluatorsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(inttypes.Zero[awstypes.EvaluatorSummary](), fmt.Errorf("listing Bedrock AgentCore Evaluators: %w", err))
+				yield(nil, fmt.Errorf("listing Bedrock AgentCore Evaluators: %w", err))
 				return
 			}
 
-			for _, item := range page.Evaluators {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Evaluators, nil) {
+				return
 			}
 		}
 	}
