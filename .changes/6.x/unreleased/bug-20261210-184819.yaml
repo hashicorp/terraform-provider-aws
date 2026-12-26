@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-10T18:48:19.059567-07:00
+custom:
+    Body: Reduce throttling when creating document classifiers
+    Impact: resource/aws_comprehend_document_classifier
