@@ -60,3 +60,23 @@ Using `terraform import`, import S3 Access Grants locations using the `account_i
 ```console
 % terraform import aws_s3control_access_grants_location.example 123456789012,default
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetAccessGrantsLocation`
+- `s3:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `s3:CreateAccessGrantsLocation`
+- `s3:DeleteAccessGrantsLocation`
+- `s3:GetAccessGrantsLocation`
+- `s3:ListTagsForResource`
+- `s3:TagResource`
+- `s3:UntagResource`
+- `s3:UpdateAccessGrantsLocation`

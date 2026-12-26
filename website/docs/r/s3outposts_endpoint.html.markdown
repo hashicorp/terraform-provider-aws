@@ -58,3 +58,17 @@ Using `terraform import`, import S3 Outposts Endpoints using ARN, EC2 Security G
 ```console
 % terraform import aws_s3outposts_endpoint.example arn:aws:s3-outposts:us-east-1:123456789012:outpost/op-12345678/endpoint/0123456789abcdef,sg-12345678,subnet-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3-outposts:ListEndpoints`
+
+### Write (`apply`)
+
+- `s3-outposts:CreateEndpoint`
+- `s3-outposts:DeleteEndpoint`
+- `s3-outposts:ListEndpoints`

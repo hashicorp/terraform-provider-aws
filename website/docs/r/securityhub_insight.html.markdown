@@ -335,3 +335,18 @@ Using `terraform import`, import Security Hub custom insights using `arn`. For e
 ```console
 % terraform import aws_securityhub_insight.example arn:aws:securityhub:us-west-2:1234567890:insight/1234567890/custom/91299ed7-abd0-4e44-a858-d0b15e37141a
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:GetInsights`
+
+### Write (`apply`)
+
+- `securityhub:CreateInsight`
+- `securityhub:DeleteInsight`
+- `securityhub:GetInsights`
+- `securityhub:UpdateInsight`

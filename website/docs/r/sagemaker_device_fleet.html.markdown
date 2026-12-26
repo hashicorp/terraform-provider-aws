@@ -66,3 +66,17 @@ Using `terraform import`, import SageMaker AI Device Fleets using the `name`. Fo
 ```console
 % terraform import aws_sagemaker_device_fleet.example my-fleet
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:DeleteTags`
+- `sagemaker:ListTags`

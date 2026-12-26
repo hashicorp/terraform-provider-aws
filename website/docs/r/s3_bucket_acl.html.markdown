@@ -260,3 +260,16 @@ If the owner (account ID) of the source bucket _differs_ from the account used t
 ```console
 % terraform import aws_s3_bucket_acl.example bucket-name,123456789012,private
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetBucketAcl`
+
+### Write (`apply`)
+
+- `s3:GetBucketAcl`
+- `s3:PutBucketAcl`

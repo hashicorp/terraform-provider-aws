@@ -55,3 +55,22 @@ Using `terraform import`, import models using the `name`. For example:
 ```console
 % terraform import aws_sagemaker_notebook_instance_lifecycle_configuration.lc foo
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeNotebookInstanceLifecycleConfig`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:CreateNotebookInstanceLifecycleConfig`
+- `sagemaker:DeleteNotebookInstanceLifecycleConfig`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeNotebookInstanceLifecycleConfig`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateNotebookInstanceLifecycleConfig`

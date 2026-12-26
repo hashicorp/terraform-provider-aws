@@ -237,3 +237,22 @@ Using `terraform import`, import Security Hub automation rules using `arn`. For 
 ```console
 % terraform import aws_securityhub_automation_rule.example arn:aws:securityhub:us-west-2:123456789012:automation-rule/473eddde-f5c4-4ae5-85c7-e922f271fffc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:BatchGetAutomationRules`
+- `securityhub:ListTagsForResource`
+
+### Write (`apply`)
+
+- `securityhub:BatchDeleteAutomationRules`
+- `securityhub:BatchGetAutomationRules`
+- `securityhub:BatchUpdateAutomationRules`
+- `securityhub:CreateAutomationRule`
+- `securityhub:ListTagsForResource`
+- `securityhub:TagResource`
+- `securityhub:UntagResource`

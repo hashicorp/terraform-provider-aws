@@ -116,3 +116,22 @@ Using `terraform import`, import SageMaker AI Workteams using the `workteam_name
 ```console
 % terraform import aws_sagemaker_workteam.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeWorkteam`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:CreateWorkteam`
+- `sagemaker:DeleteTags`
+- `sagemaker:DeleteWorkteam`
+- `sagemaker:DescribeWorkteam`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateWorkteam`

@@ -46,3 +46,12 @@ This data source exports the following attributes in addition to the arguments a
 * `tags` - Tags assigned to the access point.
 * `vpc_configuration` - VPC configuration for the access point.
     * `vpc_id` - Access point will only allow connections from this VPC.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `s3:GetAccessPoint`
+- `s3:ListTagsForResource`

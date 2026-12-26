@@ -61,3 +61,23 @@ Using `terraform import`, import SageMaker AI MLFlow Tracking Servers using the 
 ```console
 % terraform import aws_sagemaker_mlflow_tracking_server.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeMlflowTrackingServer`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateMlflowTrackingServer`
+- `sagemaker:DeleteMlflowTrackingServer`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeMlflowTrackingServer`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateMlflowTrackingServer`

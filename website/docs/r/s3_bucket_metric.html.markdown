@@ -143,3 +143,16 @@ Using `terraform import`, import S3 bucket metric configurations using `bucket:m
 ```console
 % terraform import aws_s3_bucket_metric.my-bucket-entire-bucket my-bucket:EntireBucket
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetMetricsConfiguration`
+
+### Write (`apply`)
+
+- `s3:GetMetricsConfiguration`
+- `s3:PutMetricsConfiguration`

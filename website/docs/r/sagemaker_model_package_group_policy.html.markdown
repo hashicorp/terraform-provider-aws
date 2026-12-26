@@ -68,3 +68,17 @@ Using `terraform import`, import SageMaker AI Model Package Groups using the `na
 ```console
 % terraform import aws_sagemaker_model_package_group_policy.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:GetModelPackageGroupPolicy`
+
+### Write (`apply`)
+
+- `sagemaker:DeleteModelPackageGroupPolicy`
+- `sagemaker:GetModelPackageGroupPolicy`
+- `sagemaker:PutModelPackageGroupPolicy`

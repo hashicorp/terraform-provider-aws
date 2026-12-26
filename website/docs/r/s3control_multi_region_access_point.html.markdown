@@ -149,3 +149,18 @@ Using `terraform import`, import Multi-Region Access Points using the `account_i
 ```console
 % terraform import aws_s3control_multi_region_access_point.example 123456789012:example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetMultiRegionAccessPoint`
+
+### Write (`apply`)
+
+- `s3:CreateMultiRegionAccessPoint`
+- `s3:DeleteMultiRegionAccessPoint`
+- `s3:DescribeMultiRegionAccessPointOperation`
+- `s3:GetMultiRegionAccessPoint`

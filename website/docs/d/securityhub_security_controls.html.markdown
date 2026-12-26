@@ -52,3 +52,11 @@ Each control has the following attributes:
 * `security_control_id` - Unique identifier of the security control across standards.
 * `severity_rating` - Severity of the security control. Valid values: `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`.
 * `title` - Title of the security control.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `securityhub:ListSecurityControlDefinitions`

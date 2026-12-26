@@ -56,3 +56,21 @@ Using `terraform import`, import SageMaker AI Studio Lifecycle Configs using the
 ```console
 % terraform import aws_sagemaker_studio_lifecycle_config.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeStudioLifecycleConfig`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:CreateStudioLifecycleConfig`
+- `sagemaker:DeleteStudioLifecycleConfig`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeStudioLifecycleConfig`
+- `sagemaker:ListTags`

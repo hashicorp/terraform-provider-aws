@@ -67,3 +67,17 @@ Using `terraform import`, import AWS log sources using the source name. For exam
 ```console
 % terraform import aws_securitylake_aws_log_source.example ROUTE53
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securitylake:ListLogSources`
+
+### Write (`apply`)
+
+- `securitylake:CreateAwsLogSource`
+- `securitylake:DeleteAwsLogSource`
+- `securitylake:ListLogSources`

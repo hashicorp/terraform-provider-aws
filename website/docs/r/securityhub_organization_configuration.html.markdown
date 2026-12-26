@@ -108,3 +108,16 @@ Using `terraform import`, import an existing Security Hub enabled account using 
 ```console
 % terraform import aws_securityhub_organization_configuration.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:DescribeOrganizationConfiguration`
+
+### Write (`apply`)
+
+- `securityhub:DescribeOrganizationConfiguration`
+- `securityhub:UpdateOrganizationConfiguration`

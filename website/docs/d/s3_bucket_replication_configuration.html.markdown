@@ -118,3 +118,11 @@ This data source exports the following attributes in addition to the arguments a
 ### `sse_kms_encrypted_objects` Block
 
 * `status` - Whether Amazon S3 replicates objects created with server-side encryption using an AWS KMS key stored in KMS.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `s3:GetReplicationConfiguration`

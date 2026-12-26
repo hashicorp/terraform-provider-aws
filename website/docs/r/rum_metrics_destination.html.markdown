@@ -51,3 +51,18 @@ Using `terraform import`, import CloudWatch RUM Metrics Destination using the `i
 ```console
 % terraform import aws_rum_metrics_destination.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rum:ListRumMetricsDestinations`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rum:DeleteRumMetricsDestination`
+- `rum:ListRumMetricsDestinations`
+- `rum:PutRumMetricsDestination`

@@ -65,3 +65,11 @@ This data source exports the following attributes in addition to the arguments a
 * `last_accessed_date` - Date that this version of the secret was last accessed.
 * `version_id` - Unique version identifier of this version of the secret.
 * `version_stages` - List of staging labels attached to the version.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `secretsmanager:ListSecretVersionIds`

@@ -91,3 +91,16 @@ Using `terraform import`, import `aws_s3_bucket_public_access_block` using the b
 ```console
 % terraform import aws_s3_bucket_public_access_block.example my-bucket
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetBucketPublicAccessBlock`
+
+### Write (`apply`)
+
+- `s3:GetBucketPublicAccessBlock`
+- `s3:PutBucketPublicAccessBlock`

@@ -165,3 +165,11 @@ This data source exports the following attributes in addition to the arguments a
 * `filter_suffix` - Object key name suffix.
 * `id` - Unique identifier for the notification configuration.
 * `topic_arn` - ARN of the SNS topic.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `s3:GetBucketNotification`

@@ -81,3 +81,23 @@ Using `terraform import`, import pipelines using the `pipeline_name`. For exampl
 ```console
 % terraform import aws_sagemaker_pipeline.test_pipeline pipeline
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribePipeline`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreatePipeline`
+- `sagemaker:DeletePipeline`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribePipeline`
+- `sagemaker:ListTags`
+- `sagemaker:UpdatePipeline`

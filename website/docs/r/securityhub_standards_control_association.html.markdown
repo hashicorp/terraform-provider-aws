@@ -118,3 +118,19 @@ Using `terraform import`, import Security Hub standards control associations usi
 ```console
 % terraform import aws_securityhub_standards_control_association.example IAM.1,arn:aws:securityhub:us-east-1:123456789012:control/cis-aws-foundations-benchmark/v/1.2.0/1.10
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `securityhub:DescribeStandardsControls`
+- `securityhub:ListStandardsControlAssociations`
+
+### Write (`apply`)
+
+- `securityhub:BatchUpdateStandardsControlAssociations`
+- `securityhub:DescribeStandardsControls`
+- `securityhub:ListStandardsControlAssociations`
+- `securityhub:UpdateStandardsControl`

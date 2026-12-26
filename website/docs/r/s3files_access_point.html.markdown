@@ -113,3 +113,21 @@ Using `terraform import`, import S3 Files Access Point using `id`. For example:
 ```console
 % terraform import aws_s3files_access_point.example fsap-1234567890abcdef0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3files:GetAccessPoint`
+- `s3files:ListTagsForResource`
+
+### Write (`apply`)
+
+- `s3files:CreateAccessPoint`
+- `s3files:DeleteAccessPoint`
+- `s3files:GetAccessPoint`
+- `s3files:ListTagsForResource`
+- `s3files:TagResource`
+- `s3files:UntagResource`

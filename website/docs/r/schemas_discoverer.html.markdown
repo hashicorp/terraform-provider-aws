@@ -58,3 +58,22 @@ Using `terraform import`, import EventBridge discoverers using the `id`. For exa
 ```console
 % terraform import aws_schemas_discoverer.test 123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `schemas:DescribeDiscoverer`
+- `schemas:ListTagsForResource`
+
+### Write (`apply`)
+
+- `schemas:CreateDiscoverer`
+- `schemas:DeleteDiscoverer`
+- `schemas:DescribeDiscoverer`
+- `schemas:ListTagsForResource`
+- `schemas:TagResource`
+- `schemas:UntagResource`
+- `schemas:UpdateDiscoverer`

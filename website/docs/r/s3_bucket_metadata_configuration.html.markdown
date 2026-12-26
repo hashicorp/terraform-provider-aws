@@ -152,3 +152,25 @@ import {
 ```console
 % terraform import aws_s3_bucket_metadata_configuration.example bucket-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `s3:GetBucketMetadataTableConfiguration`
+
+### Write (`apply`)
+
+- `s3:CreateBucketMetadataTableConfiguration`
+- `s3:DeleteBucketMetadataTableConfiguration`
+- `s3:GetBucketMetadataTableConfiguration`
+- `s3:UpdateBucketMetadataInventoryTableConfiguration`
+- `s3:UpdateBucketMetadataJournalTableConfiguration`
+- `s3tables:CreateNamespace`
+- `s3tables:CreateTable`
+- `s3tables:CreateTableBucket`
+- `s3tables:GetTable`
+- `s3tables:PutTableEncryption`
+- `s3tables:PutTablePolicy`

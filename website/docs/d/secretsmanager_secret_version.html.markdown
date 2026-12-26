@@ -60,3 +60,11 @@ This data source exports the following attributes in addition to the arguments a
 * `secret_binary` - Decrypted part of the protected secret information that was originally provided as a binary.
 * `secret_string` - Decrypted part of the protected secret information that was originally provided as a string.
 * `version_stages` - List of staging labels attached to this version of the secret.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `secretsmanager:GetSecretValue`

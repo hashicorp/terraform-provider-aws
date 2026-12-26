@@ -120,3 +120,22 @@ Using `terraform import`, import endpoints using the `name`. For example:
 ```console
 % terraform import aws_sagemaker_endpoint.test_endpoint my-endpoint
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeEndpoint`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `sagemaker:AddTags`
+- `sagemaker:CreateEndpoint`
+- `sagemaker:DeleteEndpoint`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeEndpoint`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateEndpoint`

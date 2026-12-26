@@ -103,3 +103,26 @@ Using `terraform import`, import `aws_secretsmanager_secret` using the secret AR
 ```console
 % terraform import aws_secretsmanager_secret.example arn:aws:secretsmanager:us-east-1:123456789012:secret:example-123456
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `secretsmanager:DescribeSecret`
+- `secretsmanager:GetResourcePolicy`
+
+### Write (`apply`)
+
+- `secretsmanager:CreateSecret`
+- `secretsmanager:DeleteResourcePolicy`
+- `secretsmanager:DeleteSecret`
+- `secretsmanager:DescribeSecret`
+- `secretsmanager:GetResourcePolicy`
+- `secretsmanager:PutResourcePolicy`
+- `secretsmanager:RemoveRegionsFromReplication`
+- `secretsmanager:ReplicateSecretToRegions`
+- `secretsmanager:TagResource`
+- `secretsmanager:UntagResource`
+- `secretsmanager:UpdateSecret`

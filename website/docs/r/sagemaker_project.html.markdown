@@ -71,3 +71,23 @@ Using `terraform import`, import SageMaker AI Projects using the `project_name`.
 ```console
 % terraform import aws_sagemaker_project.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sagemaker:DescribeProject`
+- `sagemaker:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sagemaker:AddTags`
+- `sagemaker:CreateProject`
+- `sagemaker:DeleteProject`
+- `sagemaker:DeleteTags`
+- `sagemaker:DescribeProject`
+- `sagemaker:ListTags`
+- `sagemaker:UpdateProject`
