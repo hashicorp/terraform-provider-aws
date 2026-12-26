@@ -69,3 +69,26 @@ Using `terraform import`, import WorkSpaces IP groups using their GroupID. For e
 ```console
 % terraform import aws_workspaces_ip_group.example wsipg-488lrtl3k
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces:DescribeIpGroups`
+- `workspaces:DescribeTags`
+
+### Write (`apply`)
+
+- `workspaces:AuthorizeIpRules`
+- `workspaces:CreateIpGroup`
+- `workspaces:CreateTags`
+- `workspaces:DeleteIpGroup`
+- `workspaces:DeleteTags`
+- `workspaces:DescribeIpGroups`
+- `workspaces:DescribeTags`
+- `workspaces:DescribeWorkspaceDirectories`
+- `workspaces:DisassociateIpGroups`
+- `workspaces:RevokeIpRules`
+- `workspaces:UpdateRulesOfIpGroup`

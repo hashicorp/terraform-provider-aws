@@ -158,3 +158,22 @@ Using `terraform import`, import WorkSpaces Web User Settings using the `user_se
 ```console
 % terraform import aws_workspacesweb_user_settings.example arn:aws:workspacesweb:us-west-2:123456789012:usersettings/abcdef12345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetUserSettings`
+- `workspaces-web:ListTagsForResource`
+
+### Write (`apply`)
+
+- `workspaces-web:CreateUserSettings`
+- `workspaces-web:DeleteUserSettings`
+- `workspaces-web:GetUserSettings`
+- `workspaces-web:ListTagsForResource`
+- `workspaces-web:TagResource`
+- `workspaces-web:UntagResource`
+- `workspaces-web:UpdateUserSettings`

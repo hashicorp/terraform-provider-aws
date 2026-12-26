@@ -67,3 +67,22 @@ Using `terraform import`, import Timestream databases using the `database_name`.
 ```console
 % terraform import aws_timestreamwrite_database.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `timestream:DescribeDatabase`
+- `timestream:ListTagsForResource`
+
+### Write (`apply`)
+
+- `timestream:CreateDatabase`
+- `timestream:DeleteDatabase`
+- `timestream:DescribeDatabase`
+- `timestream:ListTagsForResource`
+- `timestream:TagResource`
+- `timestream:UntagResource`
+- `timestream:UpdateDatabase`

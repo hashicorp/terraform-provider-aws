@@ -84,3 +84,23 @@ Using `terraform import`, import WAF Regional Rate Based Rule using the ID. For 
 ```console
 % terraform import aws_wafregional_rate_based_rule.wafrule a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf-regional:GetRateBasedRule`
+- `waf-regional:ListTagsForResource`
+
+### Write (`apply`)
+
+- `waf-regional:CreateRateBasedRule`
+- `waf-regional:DeleteRateBasedRule`
+- `waf-regional:GetChangeToken`
+- `waf-regional:GetRateBasedRule`
+- `waf-regional:ListTagsForResource`
+- `waf-regional:TagResource`
+- `waf-regional:UntagResource`
+- `waf-regional:UpdateRateBasedRule`

@@ -44,3 +44,12 @@ This data source exports the following attributes in addition to the arguments a
 * `structured_log_destinations` - Set of ARNs of destinations that will receive structured logs from the transfer server such as CloudWatch Log Group ARNs.
 * `tags` - Map of tags assigned to the resource.
 * `url` - URL of the service endpoint used to authenticate users with an `identity_provider_type` of `API_GATEWAY`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `transfer:DescribeServer`
+- `transfer:ListTagsForResource`

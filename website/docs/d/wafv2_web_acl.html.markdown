@@ -51,3 +51,16 @@ This data source exports the following attributes in addition to the arguments a
 * `arn` - ARN of the entity.
 * `description` - Description of the WebACL that helps with identification.
 * `id` - Unique identifier of the WebACL.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `appsync:GetWebACLForResource`
+- `cloudfront:GetDistribution`
+- `elasticloadbalancing:GetLoadBalancerWebACL`
+- `wafv2:GetWebACL`
+- `wafv2:GetWebACLForResource`
+- `wafv2:ListWebACLs`

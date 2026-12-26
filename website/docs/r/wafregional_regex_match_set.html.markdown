@@ -78,3 +78,19 @@ Using `terraform import`, import WAF Regional Regex Match Set using the ID. For 
 ```console
 % terraform import aws_wafregional_regex_match_set.example a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf-regional:GetRegexMatchSet`
+
+### Write (`apply`)
+
+- `waf-regional:CreateRegexMatchSet`
+- `waf-regional:DeleteRegexMatchSet`
+- `waf-regional:GetChangeToken`
+- `waf-regional:GetRegexMatchSet`
+- `waf-regional:UpdateRegexMatchSet`

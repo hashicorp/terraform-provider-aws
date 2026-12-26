@@ -56,3 +56,13 @@ This data source exports the following attributes in addition to the arguments a
     * `service_network_id` - ID of the service network the service is associated with.
     * `service_network_name` - Name of the service network the service is associated with.
     * `status` - Status of the association. One of `CREATE_IN_PROGRESS`, `ACTIVE`, `DELETE_IN_PROGRESS`, `CREATE_FAILED`, or `DELETE_FAILED`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetService`
+- `vpc-lattice:GetServiceNetwork`
+- `vpc-lattice:ListServiceNetworkServiceAssociations`

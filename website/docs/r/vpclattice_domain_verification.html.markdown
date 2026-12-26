@@ -84,3 +84,21 @@ Using `terraform import`, import VPC Lattice Domain Verification using the `id`.
 ```console
 % terraform import aws_vpclattice_domain_verification.example dv-0a1b2c3d4e5f
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetDomainVerification`
+- `vpc-lattice:ListTagsForResource`
+
+### Write (`apply`)
+
+- `vpc-lattice:DeleteDomainVerification`
+- `vpc-lattice:GetDomainVerification`
+- `vpc-lattice:ListTagsForResource`
+- `vpc-lattice:StartDomainVerification`
+- `vpc-lattice:TagResource`
+- `vpc-lattice:UntagResource`

@@ -159,3 +159,21 @@ Using `terraform import`, import Transfer Workflows using the `worflow_id`. For 
 ```console
 % terraform import aws_transfer_workflow.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `transfer:DescribeWorkflow`
+- `transfer:ListTagsForResource`
+
+### Write (`apply`)
+
+- `transfer:CreateWorkflow`
+- `transfer:DeleteWorkflow`
+- `transfer:DescribeWorkflow`
+- `transfer:ListTagsForResource`
+- `transfer:TagResource`
+- `transfer:UntagResource`

@@ -89,3 +89,22 @@ Using `terraform import`, import WorkSpaces Web Browser Settings using the `brow
 ```console
 % terraform import aws_workspacesweb_browser_settings.example arn:aws:workspacesweb:us-west-2:123456789012:browsersettings/abcdef12345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetBrowserSettings`
+- `workspaces-web:ListTagsForResource`
+
+### Write (`apply`)
+
+- `workspaces-web:CreateBrowserSettings`
+- `workspaces-web:DeleteBrowserSettings`
+- `workspaces-web:GetBrowserSettings`
+- `workspaces-web:ListTagsForResource`
+- `workspaces-web:TagResource`
+- `workspaces-web:UntagResource`
+- `workspaces-web:UpdateBrowserSettings`

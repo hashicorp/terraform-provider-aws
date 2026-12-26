@@ -93,3 +93,20 @@ Using `terraform import`, import WorkMail Group using `organization_id,group_id`
 ```console
 % terraform import aws_workmail_group.example m-1234567890abcdef,S-1-1-12-1234567890-123456789-123456789-1234
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workmail:DescribeGroup`
+
+### Write (`apply`)
+
+- `workmail:CreateGroup`
+- `workmail:DeleteGroup`
+- `workmail:DeregisterFromWorkMail`
+- `workmail:DescribeGroup`
+- `workmail:RegisterToWorkMail`
+- `workmail:UpdateGroup`

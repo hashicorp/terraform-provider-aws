@@ -75,3 +75,19 @@ Using `terraform import`, import WAF Regional Byte Match Set using the ID. For e
 ```console
 % terraform import aws_wafregional_byte_match_set.byte_set a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf-regional:GetByteMatchSet`
+
+### Write (`apply`)
+
+- `waf-regional:CreateByteMatchSet`
+- `waf-regional:DeleteByteMatchSet`
+- `waf-regional:GetByteMatchSet`
+- `waf-regional:GetChangeToken`
+- `waf-regional:UpdateByteMatchSet`

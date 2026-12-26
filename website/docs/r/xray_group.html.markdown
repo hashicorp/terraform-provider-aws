@@ -84,3 +84,22 @@ Using `terraform import`, import XRay Groups using the ARN. For example:
 ```console
 % terraform import aws_xray_group.example arn:aws:xray:us-west-2:1234567890:group/example-group/TNGX7SW5U6QY36T4ZMOUA3HVLBYCZTWDIOOXY3CJAXTHSS3YCWUA
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `xray:GetGroup`
+- `xray:ListTagsForResource`
+
+### Write (`apply`)
+
+- `xray:CreateGroup`
+- `xray:DeleteGroup`
+- `xray:GetGroup`
+- `xray:ListTagsForResource`
+- `xray:TagResource`
+- `xray:UntagResource`
+- `xray:UpdateGroup`

@@ -860,3 +860,17 @@ Using `terraform import`, import WAFv2 Web ACL Rules using the `web_acl_arn` and
 ```console
 % terraform import aws_wafv2_web_acl_rule.example arn:aws:wafv2:us-east-1:123456789012:regional/webacl/example/abc123def456,my-rule
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `wafv2:GetWebACL`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `wafv2:GetWebACL`
+- `wafv2:UpdateWebACL`

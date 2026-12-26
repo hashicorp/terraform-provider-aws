@@ -101,3 +101,22 @@ Using `terraform import`, import XRay Sampling Rules using `rule_name`. For exam
 ```console
 % terraform import aws_xray_sampling_rule.example example-rule
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `xray:GetSamplingRules`
+- `xray:ListTagsForResource`
+
+### Write (`apply`)
+
+- `xray:CreateSamplingRule`
+- `xray:DeleteSamplingRule`
+- `xray:GetSamplingRules`
+- `xray:ListTagsForResource`
+- `xray:TagResource`
+- `xray:UntagResource`
+- `xray:UpdateSamplingRule`

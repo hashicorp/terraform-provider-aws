@@ -102,3 +102,22 @@ Using `terraform import`, import WorkSpaces using their ID. For example:
 ```console
 % terraform import aws_workspaces_workspace.example ws-9z9zmbkhv
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces:DescribeTags`
+- `workspaces:DescribeWorkspaces`
+
+### Write (`apply`)
+
+- `workspaces:CreateTags`
+- `workspaces:CreateWorkspaces`
+- `workspaces:DeleteTags`
+- `workspaces:DescribeTags`
+- `workspaces:DescribeWorkspaces`
+- `workspaces:ModifyWorkspaceProperties`
+- `workspaces:TerminateWorkspaces`

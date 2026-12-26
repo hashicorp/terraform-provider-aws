@@ -88,3 +88,21 @@ Using `terraform import`, import `aws_storagegateway_stored_iscsi_volume` using 
 ```console
 % terraform import aws_storagegateway_stored_iscsi_volume.example arn:aws:storagegateway:us-east-1:123456789012:gateway/sgw-12345678/volume/vol-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `storagegateway:DescribeStorediSCSIVolumes`
+- `storagegateway:ListTagsForResource`
+
+### Write (`apply`)
+
+- `storagegateway:AddTagsToResource`
+- `storagegateway:CreateStorediSCSIVolume`
+- `storagegateway:DeleteVolume`
+- `storagegateway:DescribeStorediSCSIVolumes`
+- `storagegateway:ListTagsForResource`
+- `storagegateway:RemoveTagsFromResource`

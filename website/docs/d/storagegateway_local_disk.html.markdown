@@ -34,3 +34,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `disk_id` - Disk identifierE.g., `pci-0000:03:00.0-scsi-0:0:0:0`
 * `id` - Disk identifierE.g., `pci-0000:03:00.0-scsi-0:0:0:0`
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `storagegateway:ListLocalDisks`

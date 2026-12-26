@@ -52,3 +52,17 @@ Using `terraform import`, import CloudWatch Synthetics Group Association using t
 ```console
 % terraform import aws_synthetics_group_association.example arn:aws:synthetics:us-west-2:123456789012:canary:tf-acc-test-abcd1234,examplename
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `synthetics:ListAssociatedGroups`
+
+### Write (`apply`)
+
+- `synthetics:AssociateResource`
+- `synthetics:DisassociateResource`
+- `synthetics:ListAssociatedGroups`

@@ -226,3 +226,22 @@ Using `terraform import`, import VPC Lattice Resource Configuration using the `i
 ```console
 % terraform import aws_vpclattice_resource_configuration.example rcfg-1234567890abcdef1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `vpc-lattice:GetResourceConfiguration`
+- `vpc-lattice:ListTagsForResource`
+
+### Write (`apply`)
+
+- `vpc-lattice:CreateResourceConfiguration`
+- `vpc-lattice:DeleteResourceConfiguration`
+- `vpc-lattice:GetResourceConfiguration`
+- `vpc-lattice:ListTagsForResource`
+- `vpc-lattice:TagResource`
+- `vpc-lattice:UntagResource`
+- `vpc-lattice:UpdateResourceConfiguration`

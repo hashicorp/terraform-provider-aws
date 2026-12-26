@@ -87,3 +87,19 @@ Using `terraform import`, import Transfer Accesses using the `server_id` and `ex
 ```console
 % terraform import aws_transfer_access.example s-12345678/S-1-1-12-1234567890-123456789-1234567890-1234
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `transfer:DescribeAccess`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `transfer:CreateAccess`
+- `transfer:DeleteAccess`
+- `transfer:DescribeAccess`
+- `transfer:UpdateAccess`

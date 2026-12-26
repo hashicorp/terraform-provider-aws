@@ -544,3 +544,23 @@ Using `terraform import`, import Timestream Query Scheduled Query using the `arn
 ```console
 % terraform import aws_timestreamquery_scheduled_query.example arn:aws:timestream:us-west-2:012345678901:scheduled-query/tf-acc-test-7774188528604787105-e13659544fe66c8d
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `timestream:DescribeScheduledQuery`
+- `timestream:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `timestream:CreateScheduledQuery`
+- `timestream:DeleteScheduledQuery`
+- `timestream:DescribeScheduledQuery`
+- `timestream:ListTagsForResource`
+- `timestream:TagResource`
+- `timestream:UntagResource`
+- `timestream:UpdateScheduledQuery`

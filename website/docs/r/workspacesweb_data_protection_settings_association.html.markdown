@@ -54,3 +54,17 @@ import {
   id = "arn:aws:workspaces-web:us-west-2:123456789012:dataProtectionSettings/data_protection_settings-id-12345678,arn:aws:workspaces-web:us-west-2:123456789012:portal/portal-id-12345678"
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetDataProtectionSettings`
+
+### Write (`apply`)
+
+- `workspaces-web:AssociateDataProtectionSettings`
+- `workspaces-web:DisassociateDataProtectionSettings`
+- `workspaces-web:GetDataProtectionSettings`

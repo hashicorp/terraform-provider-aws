@@ -113,3 +113,22 @@ Using `terraform import`, import WorkSpaces Web IP Access Settings using the `ip
 ```console
 % terraform import aws_workspacesweb_ip_access_settings.example arn:aws:workspaces-web:us-west-2:123456789012:ipAccessSettings/abcdef12345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetIpAccessSettings`
+- `workspaces-web:ListTagsForResource`
+
+### Write (`apply`)
+
+- `workspaces-web:CreateIpAccessSettings`
+- `workspaces-web:DeleteIpAccessSettings`
+- `workspaces-web:GetIpAccessSettings`
+- `workspaces-web:ListTagsForResource`
+- `workspaces-web:TagResource`
+- `workspaces-web:UntagResource`
+- `workspaces-web:UpdateIpAccessSettings`

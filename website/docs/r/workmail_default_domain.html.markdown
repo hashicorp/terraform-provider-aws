@@ -81,3 +81,16 @@ Using `terraform import`, import WorkMail Default Domain using the organization 
 ```console
 % terraform import aws_workmail_default_domain.example "m-1234567890abcdef0"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workmail:ListMailDomains`
+
+### Write (`apply`)
+
+- `workmail:ListMailDomains`
+- `workmail:UpdateDefaultMailDomain`

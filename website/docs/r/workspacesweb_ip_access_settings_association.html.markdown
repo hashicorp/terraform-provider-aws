@@ -58,3 +58,17 @@ import {
   id = "arn:aws:workspaces-web:us-west-2:123456789012:ipAccessSettings/ip_access_settings-id-12345678,arn:aws:workspaces-web:us-west-2:123456789012:portal/portal-id-12345678"
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `workspaces-web:GetIpAccessSettings`
+
+### Write (`apply`)
+
+- `workspaces-web:AssociateIpAccessSettings`
+- `workspaces-web:DisassociateIpAccessSettings`
+- `workspaces-web:GetIpAccessSettings`

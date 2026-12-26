@@ -63,3 +63,19 @@ Using `terraform import`, import WAF Regional Geo Match Set using the ID. For ex
 ```console
 % terraform import aws_wafregional_geo_match_set.geo_match_set a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf-regional:GetGeoMatchSet`
+
+### Write (`apply`)
+
+- `waf-regional:CreateGeoMatchSet`
+- `waf-regional:DeleteGeoMatchSet`
+- `waf-regional:GetChangeToken`
+- `waf-regional:GetGeoMatchSet`
+- `waf-regional:UpdateGeoMatchSet`

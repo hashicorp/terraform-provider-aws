@@ -57,3 +57,21 @@ Using `terraform import`, import SWF Domains using the `name`. For example:
 ```console
 % terraform import aws_swf_domain.foo test-domain
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `swf:DescribeDomain`
+- `swf:ListTagsForResource`
+
+### Write (`apply`)
+
+- `swf:DeprecateDomain`
+- `swf:DescribeDomain`
+- `swf:ListTagsForResource`
+- `swf:RegisterDomain`
+- `swf:TagResource`
+- `swf:UntagResource`

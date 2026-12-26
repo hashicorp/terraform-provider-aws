@@ -405,3 +405,29 @@ Using `terraform import`, import Timestream for InfluxDB clusters using `id`. Fo
 ```console
 % terraform import aws_timestreaminfluxdb_db_cluster.example hzfuy146ke
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `timestream-influxdb:GetDbCluster`
+- `timestream-influxdb:GetDbParameterGroup`
+- `timestream-influxdb:ListTagsForResource`
+
+### Write (`apply`)
+
+- `timestream-influxdb:CreateDbCluster`
+- `timestream-influxdb:CreateDbInstance`
+- `timestream-influxdb:CreateDbParameterGroup`
+- `timestream-influxdb:DeleteDbCluster`
+- `timestream-influxdb:DeleteDbInstance`
+- `timestream-influxdb:GetDbCluster`
+- `timestream-influxdb:GetDbParameterGroup`
+- `timestream-influxdb:ListTagsForResource`
+- `timestream-influxdb:RestoreFromDbBackup`
+- `timestream-influxdb:TagResource`
+- `timestream-influxdb:UntagResource`
+- `timestream-influxdb:UpdateDbCluster`
+- `timestream-influxdb:UpdateDbInstance`

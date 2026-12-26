@@ -101,3 +101,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `name` - Name of the header.
 * `value` - Value of the header.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `wafv2:DescribeManagedRuleGroup`

@@ -103,3 +103,16 @@ Using `terraform import`, import XRay Encryption Config using the region name. F
 ```console
 % terraform import aws_xray_encryption_config.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `xray:GetEncryptionConfig`
+
+### Write (`apply`)
+
+- `xray:GetEncryptionConfig`
+- `xray:PutEncryptionConfig`

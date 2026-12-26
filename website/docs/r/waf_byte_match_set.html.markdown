@@ -71,3 +71,19 @@ Using `terraform import`, import WAF Byte Match Set using the ID. For example:
 ```console
 % terraform import aws_waf_byte_match_set.byte_set a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `waf:GetByteMatchSet`
+
+### Write (`apply`)
+
+- `waf:CreateByteMatchSet`
+- `waf:DeleteByteMatchSet`
+- `waf:GetByteMatchSet`
+- `waf:GetChangeToken`
+- `waf:UpdateByteMatchSet`

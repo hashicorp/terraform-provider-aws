@@ -41,3 +41,12 @@ This data source exports the following attributes in addition to the arguments a
 Each `regular_expression` supports the following argument:
 
 * `regex_string` - String representing the regular expression, see the AWS WAF [documentation](https://docs.aws.amazon.com/waf/latest/developerguide/waf-regex-pattern-set-creating.html) for more information.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `wafv2:GetRegexPatternSet`
+- `wafv2:ListRegexPatternSets`

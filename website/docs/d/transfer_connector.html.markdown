@@ -53,3 +53,11 @@ This data source exports the following attributes in addition to the arguments a
     * `user_secret_id` - Identifier for the secret in AWS Secrets Manager that contains the SFTP user's private key, and/or password.
 * `tags` - Map of tags assigned to the resource.
 * `url` - URL of the partner's AS2 or SFTP endpoint.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `transfer:DescribeConnector`

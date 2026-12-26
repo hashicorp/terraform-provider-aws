@@ -83,3 +83,17 @@ Using `terraform import`, import X-Ray Resource Policies using `policy_name`. Fo
 ```console
 % terraform import aws_xray_resource_policy.example example-policy
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `xray:ListResourcePolicies`
+
+### Write (`apply`)
+
+- `xray:DeleteResourcePolicy`
+- `xray:ListResourcePolicies`
+- `xray:PutResourcePolicy`
