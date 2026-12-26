@@ -112,3 +112,24 @@ Using `terraform import`, import a cluster using the `name`. For example:
 ```console
 % terraform import aws_memorydb_cluster.example my-cluster
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `memorydb:DescribeClusters`
+- `memorydb:ListTags`
+
+### Write (`apply`)
+
+- `memorydb:CreateCluster`
+- `memorydb:CreateSnapshot`
+- `memorydb:DeleteCluster`
+- `memorydb:DescribeClusters`
+- `memorydb:DescribeMultiRegionClusters`
+- `memorydb:ListTags`
+- `memorydb:TagResource`
+- `memorydb:UntagResource`
+- `memorydb:UpdateCluster`

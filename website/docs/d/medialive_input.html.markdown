@@ -72,3 +72,11 @@ This data source exports the following attributes in addition to the arguments a
 * `password_param` - Key used to extract the password from EC2 Parameter store.
 * `url` - URL where the stream is pulled from.
 * `username` - Username for the input source.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `medialive:DescribeInput`

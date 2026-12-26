@@ -58,3 +58,28 @@ Using `terraform import`, import `aws_networkmanager_global_network` using the g
 ```console
 % terraform import aws_networkmanager_global_network.example global-network-0d47f6t230mz46dy4
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:DescribeGlobalNetworks`
+- `networkmanager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkmanager:CreateGlobalNetwork`
+- `networkmanager:DeleteGlobalNetwork`
+- `networkmanager:DeregisterTransitGateway`
+- `networkmanager:DescribeGlobalNetworks`
+- `networkmanager:DisassociateCustomerGateway`
+- `networkmanager:DisassociateTransitGatewayConnectPeer`
+- `networkmanager:GetCustomerGatewayAssociations`
+- `networkmanager:GetTransitGatewayConnectPeerAssociations`
+- `networkmanager:GetTransitGatewayRegistrations`
+- `networkmanager:ListTagsForResource`
+- `networkmanager:TagResource`
+- `networkmanager:UntagResource`
+- `networkmanager:UpdateGlobalNetwork`

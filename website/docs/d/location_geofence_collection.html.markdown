@@ -37,3 +37,11 @@ This data source exports the following attributes in addition to the arguments a
 * `kms_key_id` - Key identifier for an AWS KMS customer managed key assigned to the Amazon Location resource.
 * `tags` - Key-value map of resource tags for the geofence collection.
 * `update_time` - Timestamp for when the geofence collection resource was last updated in ISO 8601 format.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `geo:DescribeGeofenceCollection`

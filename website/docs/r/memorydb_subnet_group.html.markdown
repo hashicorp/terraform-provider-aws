@@ -70,3 +70,22 @@ Using `terraform import`, import a subnet group using its `name`. For example:
 ```console
 % terraform import aws_memorydb_subnet_group.example my-subnet-group
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `memorydb:DescribeSubnetGroups`
+- `memorydb:ListTags`
+
+### Write (`apply`)
+
+- `memorydb:CreateSubnetGroup`
+- `memorydb:DeleteSubnetGroup`
+- `memorydb:DescribeSubnetGroups`
+- `memorydb:ListTags`
+- `memorydb:TagResource`
+- `memorydb:UntagResource`
+- `memorydb:UpdateSubnetGroup`

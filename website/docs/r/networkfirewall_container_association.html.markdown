@@ -128,3 +128,22 @@ Using `terraform import`, import Network Firewall Container Association using th
 ```console
 % terraform import aws_networkfirewall_container_association.example arn:aws:network-firewall:us-west-2:123456789012:container-association/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `network-firewall:DescribeContainerAssociation`
+- `network-firewall:ListTagsForResource`
+
+### Write (`apply`)
+
+- `network-firewall:CreateContainerAssociation`
+- `network-firewall:DeleteContainerAssociation`
+- `network-firewall:DescribeContainerAssociation`
+- `network-firewall:ListTagsForResource`
+- `network-firewall:TagResource`
+- `network-firewall:UntagResource`
+- `network-firewall:UpdateContainerAssociation`

@@ -99,3 +99,22 @@ Using `terraform import`, import MediaLive Input Security Group using the `id`. 
 ```console
 % terraform import aws_medialive_input_security_group.example 123456
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `medialive:DescribeInputSecurityGroup`
+- `medialive:ListTagsForResource`
+
+### Write (`apply`)
+
+- `medialive:CreateInputSecurityGroup`
+- `medialive:CreateTags`
+- `medialive:DeleteInputSecurityGroup`
+- `medialive:DeleteTags`
+- `medialive:DescribeInputSecurityGroup`
+- `medialive:ListTagsForResource`
+- `medialive:UpdateInputSecurityGroup`

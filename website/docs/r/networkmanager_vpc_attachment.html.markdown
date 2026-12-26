@@ -100,3 +100,28 @@ Using `terraform import`, import `aws_networkmanager_vpc_attachment` using the a
 ```console
 % terraform import aws_networkmanager_vpc_attachment.example attachment-0f8fa60d2238d1bd8
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetVpcAttachment`
+- `networkmanager:ListAttachmentRoutingPolicyAssociations`
+- `networkmanager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkmanager:CreateVpcAttachment`
+- `networkmanager:DeleteAttachment`
+- `networkmanager:GetVpcAttachment`
+- `networkmanager:ListAttachmentRoutingPolicyAssociations`
+- `networkmanager:ListTagsForResource`
+- `networkmanager:PutAttachmentRoutingPolicyLabel`
+- `networkmanager:RejectAttachment`
+- `networkmanager:RemoveAttachmentRoutingPolicyLabel`
+- `networkmanager:TagResource`
+- `networkmanager:UntagResource`
+- `networkmanager:UpdateAttachmentNatConfiguration`
+- `networkmanager:UpdateVpcAttachment`

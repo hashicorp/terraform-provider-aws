@@ -97,3 +97,22 @@ Using `terraform import`, import Network Flow Monitor Scope using the scope ID. 
 ```console
 % terraform import aws_networkflowmonitor_scope.example example-scope-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkflowmonitor:GetScope`
+- `networkflowmonitor:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkflowmonitor:CreateScope`
+- `networkflowmonitor:DeleteScope`
+- `networkflowmonitor:GetScope`
+- `networkflowmonitor:ListTagsForResource`
+- `networkflowmonitor:TagResource`
+- `networkflowmonitor:UntagResource`
+- `networkflowmonitor:UpdateScope`

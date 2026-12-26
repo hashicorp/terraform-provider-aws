@@ -31,3 +31,11 @@ This data source exports the following attributes in addition to the arguments a
 * `arn` - ARN of the global network.
 * `description` - Description of the global network.
 * `tags` - Map of resource tags.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `networkmanager:DescribeGlobalNetworks`

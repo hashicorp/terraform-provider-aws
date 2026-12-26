@@ -35,3 +35,11 @@ This data source exports the following attributes in addition to the arguments a
 * `description` - Optional description of the route calculator resource.
 * `tags` - Key-value map of resource tags for the route calculator.
 * `update_time` - Timestamp for when the route calculator resource was last updated in ISO 8601 format.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `geo:DescribeRouteCalculator`

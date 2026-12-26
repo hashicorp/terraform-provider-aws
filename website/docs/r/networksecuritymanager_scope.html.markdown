@@ -218,3 +218,22 @@ Using `terraform import`, import Network Security Manager Scope using the `arn`.
 ```console
 % terraform import aws_networksecuritymanager_scope.example arn:aws:network-security-manager:us-east-1:123456789012:scope:0123456789abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `network-security-manager:GetScope`
+- `network-security-manager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `network-security-manager:CreateScope`
+- `network-security-manager:DeleteScope`
+- `network-security-manager:GetScope`
+- `network-security-manager:ListTagsForResource`
+- `network-security-manager:TagResource`
+- `network-security-manager:UntagResource`
+- `network-security-manager:UpdateScope`

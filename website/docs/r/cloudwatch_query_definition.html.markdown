@@ -87,3 +87,17 @@ Using `terraform import`, import Query Definitions using `arn`. The ARN can be f
 ```console
 % terraform import aws_cloudwatch_query_definition.example arn:aws:logs:us-west-2:123456789012:query-definition:269951d7-6f75-496d-9d7b-6b7a5486bdbd
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:DescribeQueryDefinitions`
+
+### Write (`apply`)
+
+- `logs:DeleteQueryDefinition`
+- `logs:DescribeQueryDefinitions`
+- `logs:PutQueryDefinition`

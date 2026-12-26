@@ -101,3 +101,22 @@ Using `terraform import`, import an SES Mail Manager Archive using its identifie
 ```console
 % terraform import aws_mailmanager_archive.example archive-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetArchive`
+- `ses:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ses:CreateArchive`
+- `ses:DeleteArchive`
+- `ses:GetArchive`
+- `ses:ListTagsForResource`
+- `ses:TagResource`
+- `ses:UntagResource`
+- `ses:UpdateArchive`

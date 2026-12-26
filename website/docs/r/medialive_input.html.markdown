@@ -138,3 +138,23 @@ Using `terraform import`, import MediaLive Input using the `id`. For example:
 ```console
 % terraform import aws_medialive_input.example 12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `medialive:DescribeInput`
+- `medialive:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `medialive:CreateInput`
+- `medialive:CreateTags`
+- `medialive:DeleteInput`
+- `medialive:DeleteTags`
+- `medialive:DescribeInput`
+- `medialive:ListTagsForResource`
+- `medialive:UpdateInput`

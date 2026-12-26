@@ -266,3 +266,32 @@ Using `terraform import`, import MQ Brokers using their broker ID. For example:
 ```console
 % terraform import aws_mq_broker.example a1b2c3d4-d5f6-7777-8888-9999aaaabbbbcccc
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mq:DescribeBroker`
+- `mq:DescribeSharedResources`
+- `mq:DescribeUser`
+- `mq:ListTags`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `mq:CreateBroker`
+- `mq:CreateTags`
+- `mq:CreateUser`
+- `mq:DeleteBroker`
+- `mq:DeleteTags`
+- `mq:DeleteUser`
+- `mq:DescribeBroker`
+- `mq:DescribeSharedResources`
+- `mq:DescribeUser`
+- `mq:ListTags`
+- `mq:RebootBroker`
+- `mq:UpdateBroker`
+- `mq:UpdateBrokerAccessConfiguration`
+- `mq:UpdateUser`

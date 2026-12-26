@@ -34,3 +34,12 @@ This data source exports the following attributes in addition to the arguments a
 * `minimum_engine_version` - Minimum engine version supported by the ACL.
 * `tags` - Map of tags assigned to the ACL.
 * `user_names` - Set of MemoryDB user names included in this ACL.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `memorydb:DescribeAcls`
+- `memorydb:ListTags`

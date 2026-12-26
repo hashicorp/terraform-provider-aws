@@ -100,3 +100,28 @@ Using `terraform import`, import `aws_neptune_cluster_instance` using the instan
 ```console
 % terraform import aws_neptune_cluster_instance.example my-instance
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusters`
+- `rds:DescribeDBInstances`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rds:AddTagsToResource`
+- `rds:CreateDBInstance`
+- `rds:CreateDBSnapshot`
+- `rds:CreateTenantDatabase`
+- `rds:DeleteDBInstance`
+- `rds:DeleteTenantDatabase`
+- `rds:DescribeDBClusters`
+- `rds:DescribeDBInstances`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBInstance`
+- `rds:RemoveTagsFromResource`

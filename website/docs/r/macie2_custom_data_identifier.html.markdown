@@ -72,3 +72,21 @@ Using `terraform import`, import `aws_macie2_custom_data_identifier` using the I
 ```console
 % terraform import aws_macie2_custom_data_identifier.example abcd1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `macie2:GetCustomDataIdentifier`
+- `macie2:ListTagsForResource`
+
+### Write (`apply`)
+
+- `macie2:CreateCustomDataIdentifier`
+- `macie2:DeleteCustomDataIdentifier`
+- `macie2:GetCustomDataIdentifier`
+- `macie2:ListTagsForResource`
+- `macie2:TagResource`
+- `macie2:UntagResource`

@@ -77,3 +77,22 @@ Using `terraform import`, import User Notifications Notification Configuration u
 ```console
 % terraform import aws_notifications_notification_configuration.example arn:aws:notifications::123456789012:configuration/abcdef1234567890abcdef1234567890
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `notifications:GetNotificationConfiguration`
+- `notifications:ListTagsForResource`
+
+### Write (`apply`)
+
+- `notifications:CreateNotificationConfiguration`
+- `notifications:DeleteNotificationConfiguration`
+- `notifications:GetNotificationConfiguration`
+- `notifications:ListTagsForResource`
+- `notifications:TagResource`
+- `notifications:UntagResource`
+- `notifications:UpdateNotificationConfiguration`

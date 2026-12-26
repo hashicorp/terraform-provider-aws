@@ -115,3 +115,24 @@ Using `terraform import`, import MediaLive Multiplex using the `id`. For example
 ```console
 % terraform import aws_medialive_multiplex.example 12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `medialive:DescribeMultiplex`
+- `medialive:ListTagsForResource`
+
+### Write (`apply`)
+
+- `medialive:CreateMultiplex`
+- `medialive:CreateTags`
+- `medialive:DeleteMultiplex`
+- `medialive:DeleteTags`
+- `medialive:DescribeMultiplex`
+- `medialive:ListTagsForResource`
+- `medialive:StartMultiplex`
+- `medialive:StopMultiplex`
+- `medialive:UpdateMultiplex`

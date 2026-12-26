@@ -222,3 +222,33 @@ Using `terraform import`, import Network Firewall Firewalls using their `arn`. F
 ```console
 % terraform import aws_networkfirewall_firewall.example arn:aws:network-firewall:us-west-1:123456789012:firewall/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `network-firewall:DescribeFirewall`
+- `network-firewall:ListTagsForResource`
+
+### Write (`apply`)
+
+- `network-firewall:AssociateAvailabilityZones`
+- `network-firewall:AssociateFirewallPolicy`
+- `network-firewall:AssociateSubnets`
+- `network-firewall:CreateFirewall`
+- `network-firewall:DeleteFirewall`
+- `network-firewall:DescribeFirewall`
+- `network-firewall:DisassociateAvailabilityZones`
+- `network-firewall:DisassociateSubnets`
+- `network-firewall:ListTagsForResource`
+- `network-firewall:TagResource`
+- `network-firewall:UntagResource`
+- `network-firewall:UpdateAvailabilityZoneChangeProtection`
+- `network-firewall:UpdateFirewallAnalysisSettings`
+- `network-firewall:UpdateFirewallDeleteProtection`
+- `network-firewall:UpdateFirewallDescription`
+- `network-firewall:UpdateFirewallEncryptionConfiguration`
+- `network-firewall:UpdateFirewallPolicyChangeProtection`
+- `network-firewall:UpdateSubnetChangeProtection`

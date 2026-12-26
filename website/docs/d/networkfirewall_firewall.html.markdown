@@ -103,3 +103,11 @@ This data source exports the following attributes in addition to the arguments a
 * `transit_gateway_owner_account_id` - AWS account ID that owns the transit gateway.
 * `update_token` - String token used when updating a firewall.
 * `vpc_id` - Unique identifier of the VPC where AWS Network Firewall should create the firewall.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `network-firewall:DescribeFirewall`

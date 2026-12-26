@@ -86,3 +86,22 @@ Using `terraform import`, import Network Security Manager Rule using the `arn`. 
 ```console
 % terraform import aws_networksecuritymanager_rule.example arn:aws:network-security-manager:us-east-1:123456789012:rule:0123456789abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `network-security-manager:GetRule`
+- `network-security-manager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `network-security-manager:CreateRule`
+- `network-security-manager:DeleteRule`
+- `network-security-manager:GetRule`
+- `network-security-manager:ListTagsForResource`
+- `network-security-manager:TagResource`
+- `network-security-manager:UntagResource`
+- `network-security-manager:UpdateRule`

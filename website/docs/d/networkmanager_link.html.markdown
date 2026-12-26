@@ -42,3 +42,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `download_speed` - Download speed in Mbps.
 * `upload_speed` - Upload speed in Mbps.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `networkmanager:GetLinks`

@@ -221,3 +221,22 @@ Using `terraform import`, import an SES Mail Manager Traffic Policy using its ID
 ```console
 % terraform import aws_mailmanager_traffic_policy.example example-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetTrafficPolicy`
+- `ses:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ses:CreateTrafficPolicy`
+- `ses:DeleteTrafficPolicy`
+- `ses:GetTrafficPolicy`
+- `ses:ListTagsForResource`
+- `ses:TagResource`
+- `ses:UntagResource`
+- `ses:UpdateTrafficPolicy`

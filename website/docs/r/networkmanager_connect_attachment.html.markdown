@@ -121,3 +121,25 @@ Using `terraform import`, import `aws_networkmanager_connect_attachment` using t
 ```console
 % terraform import aws_networkmanager_connect_attachment.example attachment-0f8fa60d2238d1bd8
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetConnectAttachment`
+- `networkmanager:ListAttachmentRoutingPolicyAssociations`
+- `networkmanager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkmanager:CreateConnectAttachment`
+- `networkmanager:DeleteAttachment`
+- `networkmanager:GetConnectAttachment`
+- `networkmanager:ListAttachmentRoutingPolicyAssociations`
+- `networkmanager:ListTagsForResource`
+- `networkmanager:PutAttachmentRoutingPolicyLabel`
+- `networkmanager:TagResource`
+- `networkmanager:UntagResource`
+- `networkmanager:UpdateAttachmentNatConfiguration`

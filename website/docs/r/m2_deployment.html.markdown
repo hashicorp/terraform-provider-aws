@@ -63,3 +63,21 @@ Using `terraform import`, import Mainframe Modernization Deployment using the `A
 ```console
 % terraform import aws_m2_deployment.example APPLICATION-ID,DEPLOYMENT-ID
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `m2:GetApplication`
+- `m2:GetDeployment`
+
+### Write (`apply`)
+
+- `m2:CreateDeployment`
+- `m2:DeleteApplicationFromEnvironment`
+- `m2:GetApplication`
+- `m2:GetDeployment`
+- `m2:StartApplication`
+- `m2:StopApplication`

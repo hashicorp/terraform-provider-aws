@@ -64,3 +64,22 @@ Using `terraform import`, import `aws_location_place_index` resources using the 
 ```console
 % terraform import aws_location_place_index.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `geo:DescribePlaceIndex`
+- `geo:ListTagsForResource`
+
+### Write (`apply`)
+
+- `geo:CreatePlaceIndex`
+- `geo:DeletePlaceIndex`
+- `geo:DescribePlaceIndex`
+- `geo:ListTagsForResource`
+- `geo:TagResource`
+- `geo:UntagResource`
+- `geo:UpdatePlaceIndex`

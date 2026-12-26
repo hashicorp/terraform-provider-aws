@@ -61,3 +61,17 @@ Using `terraform import`, import Network Firewall Firewall Transit Gateway Attac
 ```console
 % terraform import aws_networkfirewall_firewall_transit_gateway_attachment_accepter.example tgw-attach-0c3b7e9570eee089c
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTransitGatewayAttachments`
+
+### Write (`apply`)
+
+- `ec2:DescribeTransitGatewayAttachments`
+- `network-firewall:AcceptNetworkFirewallTransitGatewayAttachment`
+- `network-firewall:DeleteNetworkFirewallTransitGatewayAttachment`

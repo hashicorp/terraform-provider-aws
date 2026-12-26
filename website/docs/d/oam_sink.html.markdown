@@ -36,3 +36,12 @@ This data source exports the following attributes in addition to the arguments a
 * `name` - Name of the sink.
 * `sink_id` - Random ID string that AWS generated as part of the sink ARN.
 * `tags` - Tags assigned to the sink.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `oam:GetSink`
+- `oam:ListTagsForResource`

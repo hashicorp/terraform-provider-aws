@@ -50,3 +50,11 @@ This data source exports the following attributes in addition to the arguments a
 * `supports_iops` - Whether a DB instance supports provisioned IOPS.
 * `supports_performance_insights` - Whether a DB instance supports Performance Insights.
 * `supports_storage_encryption` - Whether a DB instance supports encrypted storage.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeOrderableDBInstanceOptions`

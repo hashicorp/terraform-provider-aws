@@ -55,3 +55,17 @@ Using `terraform import`, import `aws_networkmanager_link_association` using the
 ```console
 % terraform import aws_networkmanager_link_association.example global-network-0d47f6t230mz46dy4,link-444555aaabbb11223,device-07f6fd08867abc123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetLinkAssociations`
+
+### Write (`apply`)
+
+- `networkmanager:AssociateLink`
+- `networkmanager:DisassociateLink`
+- `networkmanager:GetLinkAssociations`

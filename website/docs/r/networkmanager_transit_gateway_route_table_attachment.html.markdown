@@ -71,3 +71,24 @@ Using `terraform import`, import `aws_networkmanager_transit_gateway_route_table
 ```console
 % terraform import aws_networkmanager_transit_gateway_route_table_attachment.example attachment-0f8fa60d2238d1bd8
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkmanager:GetTransitGatewayRouteTableAttachment`
+- `networkmanager:ListAttachmentRoutingPolicyAssociations`
+- `networkmanager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkmanager:CreateTransitGatewayRouteTableAttachment`
+- `networkmanager:DeleteAttachment`
+- `networkmanager:GetTransitGatewayRouteTableAttachment`
+- `networkmanager:ListAttachmentRoutingPolicyAssociations`
+- `networkmanager:ListTagsForResource`
+- `networkmanager:PutAttachmentRoutingPolicyLabel`
+- `networkmanager:TagResource`
+- `networkmanager:UntagResource`

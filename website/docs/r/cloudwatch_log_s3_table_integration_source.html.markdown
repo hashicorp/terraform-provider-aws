@@ -126,3 +126,17 @@ Using `terraform import`, import S3 Table Integration data source associations u
 ```console
 % terraform import aws_cloudwatch_log_s3_table_integration_source.example arn:aws:observabilityadmin:us-west-2:123456789012:s3tableintegration/3g5043wqe54nmw5apiugwkn1a,a8928b36-ab82-4ae2-ae5c-fcb910ec4237
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `logs:ListSourcesForS3TableIntegration`
+
+### Write (`apply`)
+
+- `logs:AssociateSourceToS3TableIntegration`
+- `logs:DisassociateSourceFromS3TableIntegration`
+- `logs:ListSourcesForS3TableIntegration`

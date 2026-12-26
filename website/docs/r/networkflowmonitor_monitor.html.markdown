@@ -95,3 +95,22 @@ Using `terraform import`, import Network Flow Monitor Monitor using the monitor 
 ```console
 % terraform import aws_networkflowmonitor_monitor.example example-monitor
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `networkflowmonitor:GetMonitor`
+- `networkflowmonitor:ListTagsForResource`
+
+### Write (`apply`)
+
+- `networkflowmonitor:CreateMonitor`
+- `networkflowmonitor:DeleteMonitor`
+- `networkflowmonitor:GetMonitor`
+- `networkflowmonitor:ListTagsForResource`
+- `networkflowmonitor:TagResource`
+- `networkflowmonitor:UntagResource`
+- `networkflowmonitor:UpdateMonitor`

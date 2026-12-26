@@ -333,3 +333,24 @@ Using `terraform import`, import Network Firewall Policies using their `arn`. Fo
 ```console
 % terraform import aws_networkfirewall_firewall_policy.example arn:aws:network-firewall:us-west-1:123456789012:firewall-policy/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `network-firewall:DescribeFirewallPolicy`
+- `network-firewall:ListTagsForResource`
+
+### Write (`apply`)
+
+- `network-firewall:CreateFirewallPolicy`
+- `network-firewall:DeleteFirewallPolicy`
+- `network-firewall:DescribeFirewallPolicy`
+- `network-firewall:ListRuleGroups`
+- `network-firewall:ListTLSInspectionConfigurations`
+- `network-firewall:ListTagsForResource`
+- `network-firewall:TagResource`
+- `network-firewall:UntagResource`
+- `network-firewall:UpdateFirewallPolicy`

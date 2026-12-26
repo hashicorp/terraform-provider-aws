@@ -37,3 +37,11 @@ This data source exports the following attributes in addition to the arguments a
 * `index_arn` - ARN for the place index resource.
 * `tags` - Key-value map of resource tags for the place index.
 * `update_time` - Timestamp for when the place index resource was last updated in ISO 8601 format.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `geo:DescribePlaceIndex`

@@ -53,3 +53,11 @@ This data source exports the following attributes in addition to the arguments a
 * `valid_upgrade_targets` - Set of engine versions that this database engine version can be upgraded to.
 * `version_actual` - Actual engine version returned by the API.
 * `version_description` - Description of the database engine version.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeDBEngineVersions`
