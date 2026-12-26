@@ -63,3 +63,26 @@ Using `terraform import`, import an Identity Store Group using the combination `
 ```console
 % terraform import aws_identitystore_group.example d-9c6705e95c/b8a1c340-8031-7071-a2fb-7dc540320c30
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `identitystore:DescribeGroup`
+- `sso-directory:DescribeGroup`
+- `sso-directory:DescribeGroups`
+
+### Write (`apply`)
+
+- `identitystore:CreateGroup`
+- `identitystore:DeleteGroup`
+- `identitystore:DescribeGroup`
+- `identitystore:UpdateGroup`
+- `sso-directory:CreateGroup`
+- `sso-directory:DeleteGroup`
+- `sso-directory:DescribeGroup`
+- `sso-directory:DescribeGroups`
+- `sso-directory:UpdateGroup`
+- `sso-directory:UpdateGroupDisplayName`

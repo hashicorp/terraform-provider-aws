@@ -51,3 +51,12 @@ This data source exports the following attributes in addition to the arguments a
 * `upload_date` is the date when the server certificate was uploaded
 * `certificate_body` is the public key certificate (PEM-encoded). This is useful when [configuring back-end instance authentication](http://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-create-https-ssl-load-balancer.html) policy for load balancer
 * `certificate_chain` is the public key certificate chain (PEM-encoded) if exists, empty otherwise
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `iam:GetServerCertificate`
+- `iam:ListServerCertificates`

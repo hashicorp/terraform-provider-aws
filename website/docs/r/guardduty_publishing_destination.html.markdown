@@ -161,3 +161,22 @@ Using `terraform import`, import GuardDuty PublishingDestination using the maste
 ```console
 % terraform import aws_guardduty_publishing_destination.test a4b86f26fa42e7e7cf0d1c333ea77777:a4b86f27a0e464e4a7e0516d242f1234
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `guardduty:DescribePublishingDestination`
+- `guardduty:ListTagsForResource`
+
+### Write (`apply`)
+
+- `guardduty:CreatePublishingDestination`
+- `guardduty:DeletePublishingDestination`
+- `guardduty:DescribePublishingDestination`
+- `guardduty:ListTagsForResource`
+- `guardduty:TagResource`
+- `guardduty:UntagResource`
+- `guardduty:UpdatePublishingDestination`

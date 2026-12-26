@@ -83,3 +83,21 @@ This resource supports the following arguments:
 ## Attribute Reference
 
 This resource exports no additional attributes.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:ListEntitiesForPolicy`
+
+### Write (`apply`)
+
+- `iam:AttachGroupPolicy`
+- `iam:AttachRolePolicy`
+- `iam:AttachUserPolicy`
+- `iam:DetachGroupPolicy`
+- `iam:DetachRolePolicy`
+- `iam:DetachUserPolicy`
+- `iam:ListEntitiesForPolicy`

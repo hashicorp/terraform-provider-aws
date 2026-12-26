@@ -55,3 +55,18 @@ Using `terraform import`, import IoT Things using the name. For example:
 ```console
 % terraform import aws_iot_thing.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:DescribeThing`
+
+### Write (`apply`)
+
+- `iot:CreateThing`
+- `iot:DeleteThing`
+- `iot:DescribeThing`
+- `iot:UpdateThing`

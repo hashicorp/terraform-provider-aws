@@ -93,3 +93,23 @@ Using `terraform import`, import Glue Catalog Databases using the `catalog_id:na
 ```console
 % terraform import aws_glue_catalog_database.database 123456789012:my_database
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetDatabase`
+- `glue:GetTags`
+
+### Write (`apply`)
+
+- `glue:CreateDatabase`
+- `glue:DeleteDatabase`
+- `glue:GetDatabase`
+- `glue:GetTags`
+- `glue:PassConnection`
+- `glue:TagResource`
+- `glue:UntagResource`
+- `glue:UpdateDatabase`

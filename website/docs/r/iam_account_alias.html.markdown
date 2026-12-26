@@ -46,3 +46,17 @@ Using `terraform import`, import the current Account Alias using the `account_al
 ```console
 % terraform import aws_iam_account_alias.alias my-account-alias
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:ListAccountAliases`
+
+### Write (`apply`)
+
+- `iam:CreateAccountAlias`
+- `iam:DeleteAccountAlias`
+- `iam:ListAccountAliases`

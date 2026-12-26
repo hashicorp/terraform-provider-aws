@@ -69,3 +69,16 @@ This resource exports no additional attributes.
 
 * `create` - (Default `10m`)
 * `delete` - (Default `10m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `grafana:ListPermissions`
+
+### Write (`apply`)
+
+- `grafana:ListPermissions`
+- `grafana:UpdatePermissions`

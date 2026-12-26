@@ -85,3 +85,17 @@ Using `terraform import`, import IAM user policy attachments using the user name
 ```console
 % terraform import aws_iam_user_policy_attachment.example test-user/arn:aws:iam::xxxxxxxxxxxx:policy/test-policy
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:ListAttachedUserPolicies`
+
+### Write (`apply`)
+
+- `iam:AttachUserPolicy`
+- `iam:DetachUserPolicy`
+- `iam:ListAttachedUserPolicies`

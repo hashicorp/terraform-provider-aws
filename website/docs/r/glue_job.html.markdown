@@ -316,3 +316,25 @@ Using `terraform import`, import Glue Jobs using `name`. For example:
 ```console
 % terraform import aws_glue_job.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `glue:GetJob`
+- `glue:GetTags`
+- `iam:PassRole`
+
+### Write (`apply`)
+
+- `glue:CreateJob`
+- `glue:DeleteJob`
+- `glue:GetJob`
+- `glue:GetTags`
+- `glue:GetUsageProfile`
+- `glue:TagResource`
+- `glue:UntagResource`
+- `glue:UpdateJob`
+- `iam:PassRole`

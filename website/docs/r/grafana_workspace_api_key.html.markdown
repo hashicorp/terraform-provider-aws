@@ -38,3 +38,12 @@ This resource supports the following arguments:
 This resource exports the following attributes in addition to the arguments above:
 
 * `key` - Key token in JSON format. Use this value as a bearer token to authenticate HTTP requests to the workspace.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Write (`apply`)
+
+- `grafana:CreateWorkspaceApiKey`
+- `grafana:DeleteWorkspaceApiKey`

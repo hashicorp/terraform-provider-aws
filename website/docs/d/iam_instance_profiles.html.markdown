@@ -33,3 +33,11 @@ This data source exports the following attributes in addition to the arguments a
 * `arns` - Set of ARNs of instance profiles.
 * `names` - Set of IAM instance profile names.
 * `paths` - Set of IAM instance profile paths.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `iam:ListInstanceProfilesForRole`

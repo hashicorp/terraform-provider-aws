@@ -81,3 +81,22 @@ Using `terraform import`, import IoT Things Groups using the name. For example:
 ```console
 % terraform import aws_iot_thing_group.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iot:DescribeThingGroup`
+- `iot:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iot:CreateThingGroup`
+- `iot:DeleteThingGroup`
+- `iot:DescribeThingGroup`
+- `iot:ListTagsForResource`
+- `iot:TagResource`
+- `iot:UntagResource`
+- `iot:UpdateThingGroup`

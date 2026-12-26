@@ -58,3 +58,11 @@ This data source exports the following attributes in addition to the arguments a
 * `user_data_base64` - Base64 encoded contents of user data. Commands or a command script to run when build instance is launched.
 * `version` - Version of the image recipe.
 * `working_directory` - Working directory used during build and test workflows.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `imagebuilder:GetImageRecipe`

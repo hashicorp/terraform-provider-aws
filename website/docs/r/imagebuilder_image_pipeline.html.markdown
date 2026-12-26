@@ -200,3 +200,28 @@ Using `terraform import`, import `aws_imagebuilder_image_pipeline` resources usi
 ```console
 % terraform import aws_imagebuilder_image_pipeline.example arn:aws:imagebuilder:us-east-1:123456789012:image-pipeline/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `imagebuilder:GetImagePipeline`
+- `imagebuilder:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `imagebuilder:CreateImagePipeline`
+- `imagebuilder:DeleteImagePipeline`
+- `imagebuilder:GetContainerRecipe`
+- `imagebuilder:GetDistributionConfiguration`
+- `imagebuilder:GetImagePipeline`
+- `imagebuilder:GetImageRecipe`
+- `imagebuilder:GetInfrastructureConfiguration`
+- `imagebuilder:GetWorkflow`
+- `imagebuilder:ListTagsForResource`
+- `imagebuilder:TagResource`
+- `imagebuilder:UntagResource`
+- `imagebuilder:UpdateImagePipeline`

@@ -96,3 +96,27 @@ Using `terraform import`, import IAM Policies using the `arn`. For example:
 ```console
 % terraform import aws_iam_policy.administrator arn:aws:iam::123456789012:policy/UsersManageOwnCredentials
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetPolicy`
+- `iam:GetPolicyVersion`
+- `iam:ListPolicyTags`
+
+### Write (`apply`)
+
+- `iam:CreatePolicy`
+- `iam:CreatePolicyVersion`
+- `iam:DeletePolicy`
+- `iam:DeletePolicyVersion`
+- `iam:GetPolicy`
+- `iam:GetPolicyVersion`
+- `iam:ListPolicyTags`
+- `iam:ListPolicyVersions`
+- `iam:SetDefaultPolicyVersion`
+- `iam:TagPolicy`
+- `iam:UntagPolicy`

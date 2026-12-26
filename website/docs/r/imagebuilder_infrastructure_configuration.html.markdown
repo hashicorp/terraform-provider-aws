@@ -142,3 +142,24 @@ Using `terraform import`, import `aws_imagebuilder_infrastructure_configuration`
 ```console
 % terraform import aws_imagebuilder_infrastructure_configuration.example arn:aws:imagebuilder:us-east-1:123456789012:infrastructure-configuration/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `imagebuilder:GetInfrastructureConfiguration`
+- `imagebuilder:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:GetInstanceProfile`
+- `iam:PassRole`
+- `imagebuilder:CreateInfrastructureConfiguration`
+- `imagebuilder:DeleteInfrastructureConfiguration`
+- `imagebuilder:GetInfrastructureConfiguration`
+- `imagebuilder:ListTagsForResource`
+- `imagebuilder:TagResource`
+- `imagebuilder:UntagResource`
+- `imagebuilder:UpdateInfrastructureConfiguration`

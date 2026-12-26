@@ -54,3 +54,11 @@ This data source exports the following attributes in addition to the arguments a
     * `schedule_expression` - Cron expression of how often the pipeline start condition is evaluated.
 * `status` - Status of the image pipeline.
 * `tags` - Key-value map of resource tags for the image pipeline.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `imagebuilder:GetImagePipeline`

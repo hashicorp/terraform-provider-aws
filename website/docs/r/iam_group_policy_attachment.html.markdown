@@ -86,3 +86,17 @@ Using `terraform import`, import IAM group policy attachments using the group na
 ```console
 % terraform import aws_iam_group_policy_attachment.test-attach test-group/arn:aws:iam::xxxxxxxxxxxx:policy/test-policy
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:ListAttachedGroupPolicies`
+
+### Write (`apply`)
+
+- `iam:AttachGroupPolicy`
+- `iam:DetachGroupPolicy`
+- `iam:ListAttachedGroupPolicies`

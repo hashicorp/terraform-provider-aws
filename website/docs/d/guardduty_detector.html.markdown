@@ -38,3 +38,12 @@ This data source exports the following attributes in addition to the arguments a
 * `service_role_arn` - Service-linked role that grants GuardDuty access to the resources in the AWS account.
 * `status` - Current status of the detector.
 * `tags` - Map of tags for the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `guardduty:GetDetector`
+- `guardduty:ListDetectors`

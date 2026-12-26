@@ -69,3 +69,18 @@ Using `terraform import`, import IAM Signing Certificates using the `id`. For ex
 ```console
 % terraform import aws_iam_signing_certificate.certificate IDIDIDIDID:user-name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:ListSigningCertificates`
+
+### Write (`apply`)
+
+- `iam:DeleteSigningCertificate`
+- `iam:ListSigningCertificates`
+- `iam:UpdateSigningCertificate`
+- `iam:UploadSigningCertificate`

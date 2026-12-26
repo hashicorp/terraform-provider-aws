@@ -36,3 +36,11 @@ This data source exports the following attributes in addition to the arguments a
 * `saml_provider_uuid` - Unique identifier assigned to the SAML provider.
 * `tags` - Tags attached to the SAML provider.
 * `valid_until` - Expiration date and time for the SAML provider in RFC1123 format, e.g. `Mon, 02 Jan 2007 15:04:05 MST`.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `iam:GetSAMLProvider`

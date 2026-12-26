@@ -50,3 +50,17 @@ This resource exports the following attributes in addition to the arguments abov
 * `expires_at` - When the service account token will expire.
 * `key` - Key for the service account token. Used when making calls to the Grafana HTTP APIs to authenticate and authorize the requests.
 * `service_account_token_id` - Identifier of the service account token in the given Grafana workspace.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `grafana:ListWorkspaceServiceAccountTokens`
+
+### Write (`apply`)
+
+- `grafana:CreateWorkspaceServiceAccountToken`
+- `grafana:DeleteWorkspaceServiceAccountToken`
+- `grafana:ListWorkspaceServiceAccountTokens`

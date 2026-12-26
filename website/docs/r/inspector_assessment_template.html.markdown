@@ -95,3 +95,24 @@ Using `terraform import`, import `aws_inspector_assessment_template` using the t
 ```console
 % terraform import aws_inspector_assessment_template.example arn:aws:inspector:us-west-2:123456789012:target/0-9IaAzhGR/template/0-WEcjR8CH
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `inspector:DescribeAssessmentTemplates`
+- `inspector:ListEventSubscriptions`
+- `inspector:ListTagsForResource`
+
+### Write (`apply`)
+
+- `inspector:CreateAssessmentTemplate`
+- `inspector:DeleteAssessmentTemplate`
+- `inspector:DescribeAssessmentTemplates`
+- `inspector:ListEventSubscriptions`
+- `inspector:ListTagsForResource`
+- `inspector:SetTagsForResource`
+- `inspector:SubscribeToEvent`
+- `inspector:UnsubscribeFromEvent`

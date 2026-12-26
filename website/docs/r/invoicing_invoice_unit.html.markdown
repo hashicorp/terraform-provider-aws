@@ -100,3 +100,22 @@ Using `terraform import`, import Invoice Units using the ARN. For example:
 ```console
 % terraform import aws_invoicing_invoice_unit.example arn:aws:invoicing::123456789012:invoice-unit/example-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `invoicing:GetInvoiceUnit`
+- `invoicing:ListTagsForResource`
+
+### Write (`apply`)
+
+- `invoicing:CreateInvoiceUnit`
+- `invoicing:DeleteInvoiceUnit`
+- `invoicing:GetInvoiceUnit`
+- `invoicing:ListTagsForResource`
+- `invoicing:TagResource`
+- `invoicing:UntagResource`
+- `invoicing:UpdateInvoiceUnit`

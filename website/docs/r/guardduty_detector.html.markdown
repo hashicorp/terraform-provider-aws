@@ -121,3 +121,22 @@ Using `terraform import`, import GuardDuty detectors using the detector ID. For 
 ```
 
 The ID of the detector can be retrieved via the [AWS CLI](https://awscli.amazonaws.com/v2/documentation/api/latest/reference/guardduty/list-detectors.html) using `aws guardduty list-detectors`.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `guardduty:GetDetector`
+- `guardduty:ListTagsForResource`
+
+### Write (`apply`)
+
+- `guardduty:CreateDetector`
+- `guardduty:DeleteDetector`
+- `guardduty:GetDetector`
+- `guardduty:ListTagsForResource`
+- `guardduty:TagResource`
+- `guardduty:UntagResource`
+- `guardduty:UpdateDetector`

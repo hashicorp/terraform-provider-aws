@@ -65,3 +65,11 @@ This data source exports the following attributes in addition to the arguments a
     * `service` - Service in which this image is registered.
 * `version` - Version of the container recipe.
 * `working_directory` - Working directory used during build and test workflows.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `imagebuilder:GetContainerRecipe`

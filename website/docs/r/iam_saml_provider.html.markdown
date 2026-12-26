@@ -73,3 +73,22 @@ Using `terraform import`, import IAM SAML Providers using the `arn`. For example
 ```console
 % terraform import aws_iam_saml_provider.default arn:aws:iam::123456789012:saml-provider/SAMLADFS
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `iam:GetSAMLProvider`
+- `iam:ListSAMLProviderTags`
+
+### Write (`apply`)
+
+- `iam:CreateSAMLProvider`
+- `iam:DeleteSAMLProvider`
+- `iam:GetSAMLProvider`
+- `iam:ListSAMLProviderTags`
+- `iam:TagSAMLProvider`
+- `iam:UntagSAMLProvider`
+- `iam:UpdateSAMLProvider`
