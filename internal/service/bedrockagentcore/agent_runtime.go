@@ -317,12 +317,12 @@ func (r *agentRuntimeResource) Schema(ctx context.Context, request resource.Sche
 	}
 }
 
-func authorizerConfigurationBlock(ctx context.Context, extraValidators ...validator.List) schema.Block {
+func authorizerConfigurationBlock(ctx context.Context, customJWTAuthorizerValidators ...validator.Object) schema.Block {
 	return schema.ListNestedBlock{
 		CustomType: fwtypes.NewListNestedObjectTypeOf[authorizerConfigurationModel](ctx),
-		Validators: append([]validator.List{
+		Validators: []validator.List{
 			listvalidator.SizeAtMost(1),
-		}, extraValidators...),
+		},
 		NestedObject: schema.NestedBlockObject{
 			Validators: []validator.Object{
 				tfobjectvalidator.ExactlyOneOfChildren(
@@ -336,6 +336,7 @@ func authorizerConfigurationBlock(ctx context.Context, extraValidators ...valida
 						listvalidator.SizeAtMost(1),
 					},
 					NestedObject: schema.NestedBlockObject{
+						Validators: customJWTAuthorizerValidators,
 						Attributes: map[string]schema.Attribute{
 							"allowed_audience": schema.SetAttribute{
 								CustomType: fwtypes.SetOfStringType,
