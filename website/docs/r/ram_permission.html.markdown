@@ -99,3 +99,22 @@ Using `terraform import`, import RAM (Resource Access Manager) Permission using 
 ```console
 % terraform import aws_ram_permission.example arn:aws:ram:us-west-1:123456789012:permission/test-permission
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ram:GetPermission`
+
+### Write (`apply`)
+
+- `ram:CreatePermission`
+- `ram:CreatePermissionVersion`
+- `ram:DeletePermission`
+- `ram:DeletePermissionVersion`
+- `ram:GetPermission`
+- `ram:ListPermissionVersions`
+- `ram:TagResource`
+- `ram:UntagResource`

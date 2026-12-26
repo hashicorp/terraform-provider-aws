@@ -66,3 +66,11 @@ This data source exports the following attributes in addition to the arguments a
 * `total_cpu_core_count` - Total number of CPU cores reserved on the DB node.
 * `vnic2_id` - OCID of the second VNIC.
 * `vnic_id` - OCID of the VNIC.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `odb:ListDbNodes`

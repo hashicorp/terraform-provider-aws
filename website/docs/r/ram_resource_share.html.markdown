@@ -71,3 +71,22 @@ Using `terraform import`, import resource shares using the `arn` of the resource
 ```console
 % terraform import aws_ram_resource_share.example arn:aws:ram:eu-west-1:123456789012:resource-share/73da1ab9-b94a-4ba3-8eb4-45917f7f4b12
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ram:GetResourceShares`
+- `ram:ListResourceSharePermissions`
+
+### Write (`apply`)
+
+- `ram:CreateResourceShare`
+- `ram:DeleteResourceShare`
+- `ram:GetResourceShares`
+- `ram:ListResourceSharePermissions`
+- `ram:TagResource`
+- `ram:UntagResource`
+- `ram:UpdateResourceShare`

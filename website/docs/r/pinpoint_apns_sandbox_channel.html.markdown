@@ -61,3 +61,17 @@ Using `terraform import`, import End User Messaging APNs Sandbox Channel using t
 ```console
 % terraform import aws_pinpoint_apns_sandbox_channel.apns_sandbox application-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mobiletargeting:GetApnsSandboxChannel`
+
+### Write (`apply`)
+
+- `mobiletargeting:DeleteApnsSandboxChannel`
+- `mobiletargeting:GetApnsSandboxChannel`
+- `mobiletargeting:UpdateApnsSandboxChannel`

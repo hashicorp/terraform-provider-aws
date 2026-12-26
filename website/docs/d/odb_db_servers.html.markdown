@@ -67,3 +67,11 @@ This data source exports the following attributes in addition to the arguments a
 * `patching_status` - Status of the patching operation.
 * `time_patching_ended` - Date and time when the patching operation ended.
 * `time_patching_started` - Date and time when the patching operation started.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `odb:ListDbServers`

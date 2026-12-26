@@ -98,3 +98,17 @@ With an account target:
 ```console
 % terraform import aws_organizations_policy_attachment.example 123456789012:p-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `organizations:ListTargetsForPolicy`
+
+### Write (`apply`)
+
+- `organizations:AttachPolicy`
+- `organizations:DetachPolicy`
+- `organizations:ListTargetsForPolicy`

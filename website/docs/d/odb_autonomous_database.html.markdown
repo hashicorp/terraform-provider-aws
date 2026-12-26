@@ -139,3 +139,12 @@ This data source exports the following attributes in addition to the arguments a
 * `day_of_week` - Day of the week.
 * `scheduled_start_time` - Scheduled start time in UTC.
 * `scheduled_stop_time` - Scheduled stop time in UTC.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `odb:GetAutonomousDatabase`
+- `odb:ListTagsForResource`

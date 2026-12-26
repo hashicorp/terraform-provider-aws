@@ -40,3 +40,12 @@ This data source exports the following attributes in addition to the arguments a
     * `state` - State of the account in the organization.
     * `status` - (**Deprecated** use `state` instead) Status of the account in the organization.
 * `id` - Parent identifier of the organizational units.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `organizations:ListAccountsForParent`
+- `organizations:ListOrganizationalUnitsForParent`

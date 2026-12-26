@@ -154,3 +154,29 @@ Using `terraform import`, import an AWS End User Messaging SMS Pool using the `i
 ```console
 % terraform import aws_pinpointsmsvoicev2_pool.example pool-abcdef0123456789abcdef0123456789
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sms-voice:DescribePools`
+- `sms-voice:ListPoolOriginationIdentities`
+- `sms-voice:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sms-voice:AssociateOriginationIdentity`
+- `sms-voice:CreatePool`
+- `sms-voice:DeletePool`
+- `sms-voice:DescribePhoneNumbers`
+- `sms-voice:DescribePools`
+- `sms-voice:DescribeSenderIds`
+- `sms-voice:DisassociateOriginationIdentity`
+- `sms-voice:ListPoolOriginationIdentities`
+- `sms-voice:ListTagsForResource`
+- `sms-voice:TagResource`
+- `sms-voice:UntagResource`
+- `sms-voice:UpdatePool`

@@ -99,3 +99,20 @@ Using `terraform import`, import OpenSearch domains using the `domain_name`. For
 ```console
 % terraform import aws_opensearch_domain_saml_options.example domain_name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `es:DescribeDomain`
+- `es:DescribeElasticsearchDomain`
+
+### Write (`apply`)
+
+- `es:DescribeDomain`
+- `es:DescribeElasticsearchDomain`
+- `es:UpdateDomainConfig`
+- `es:UpdateElasticsearchDomainConfig`
+- `iam:PassRole`

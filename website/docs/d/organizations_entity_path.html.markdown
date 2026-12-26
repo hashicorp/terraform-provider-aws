@@ -29,3 +29,12 @@ This data source supports the following arguments:
 This data source exports the following attributes in addition to the arguments above:
 
 * `entity_path` - Entity path.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `organizations:DescribeOrganization`
+- `organizations:ListParents`

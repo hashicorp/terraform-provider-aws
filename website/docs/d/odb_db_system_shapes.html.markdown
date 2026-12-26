@@ -57,3 +57,11 @@ This data source exports the following attributes in addition to the arguments a
 * `runtime_minimum_core_count` - Runtime minimum number of CPU cores that can be enabled for the shape.
 * `shape_family` - Family of the shape.
 * `shape_type` - Shape type, determined by the CPU hardware.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `odb:ListDbSystemShapes`

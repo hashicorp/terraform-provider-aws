@@ -175,3 +175,30 @@ Using `terraform import`, import a QuickSight Analysis using the AWS account ID 
 ```console
 % terraform import aws_quicksight_analysis.example 123456789012,example-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeAnalysis`
+- `quicksight:DescribeAnalysisPermissions`
+- `quicksight:ListTagsForResource`
+
+### Write (`apply`)
+
+- `quicksight:CreateAnalysis`
+- `quicksight:CreateFolderMembership`
+- `quicksight:DeleteAnalysis`
+- `quicksight:DescribeAnalysis`
+- `quicksight:DescribeAnalysisPermissions`
+- `quicksight:DescribeTemplate`
+- `quicksight:DescribeTheme`
+- `quicksight:ListTagsForResource`
+- `quicksight:PassDataSet`
+- `quicksight:PassTopic`
+- `quicksight:TagResource`
+- `quicksight:UntagResource`
+- `quicksight:UpdateAnalysis`
+- `quicksight:UpdateAnalysisPermissions`

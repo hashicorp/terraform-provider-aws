@@ -65,3 +65,16 @@ Using `terraform import`, import QuickSight Account Settings using the AWS accou
 ```console
 % terraform import aws_quicksight_account_settings.example "012345678901"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeAccountSettings`
+
+### Write (`apply`)
+
+- `quicksight:DescribeAccountSettings`
+- `quicksight:UpdateAccountSettings`

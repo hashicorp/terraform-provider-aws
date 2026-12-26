@@ -61,3 +61,17 @@ Using `terraform import`, import End User Messaging APNs VoIP Sandbox Channel us
 ```console
 % terraform import aws_pinpoint_apns_voip_sandbox_channel.apns_voip_sandbox application-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `mobiletargeting:GetApnsVoipSandboxChannel`
+
+### Write (`apply`)
+
+- `mobiletargeting:DeleteApnsVoipSandboxChannel`
+- `mobiletargeting:GetApnsVoipSandboxChannel`
+- `mobiletargeting:UpdateApnsVoipSandboxChannel`

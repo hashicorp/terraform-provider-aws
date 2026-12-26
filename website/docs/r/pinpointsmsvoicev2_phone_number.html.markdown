@@ -82,3 +82,25 @@ Using `terraform import`, import phone numbers using the `id`. For example:
 ```console
 % terraform import aws_pinpointsmsvoicev2_phone_number.example phone-abcdef0123456789abcdef0123456789
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sms-voice:DescribePhoneNumbers`
+- `sms-voice:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sms-voice:AssociateOriginationIdentity`
+- `sms-voice:DescribePhoneNumbers`
+- `sms-voice:DisassociateOriginationIdentity`
+- `sms-voice:ListTagsForResource`
+- `sms-voice:ReleasePhoneNumber`
+- `sms-voice:RequestPhoneNumber`
+- `sms-voice:TagResource`
+- `sms-voice:UntagResource`
+- `sms-voice:UpdatePhoneNumber`

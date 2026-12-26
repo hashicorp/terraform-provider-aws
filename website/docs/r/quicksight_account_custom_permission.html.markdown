@@ -84,3 +84,17 @@ Using `terraform import`, import QuickSight Account Custom Permission using the 
 ```console
 % terraform import aws_quicksight_account_custom_permission.example 012345678900
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:DescribeAccountCustomPermission`
+
+### Write (`apply`)
+
+- `quicksight:DeleteAccountCustomPermission`
+- `quicksight:DescribeAccountCustomPermission`
+- `quicksight:UpdateAccountCustomPermission`

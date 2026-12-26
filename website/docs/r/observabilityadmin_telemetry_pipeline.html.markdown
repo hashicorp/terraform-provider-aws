@@ -198,3 +198,23 @@ Using `terraform import`, import CloudWatch Observability Admin Telemetry Pipeli
 ```console
 % terraform import aws_observabilityadmin_telemetry_pipeline.example arn:aws:observabilityadmin:us-west-2:1234567890:telemetry-pipeline/id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `observabilityadmin:GetTelemetryPipeline`
+- `observabilityadmin:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `observabilityadmin:CreateTelemetryPipeline`
+- `observabilityadmin:DeleteTelemetryPipeline`
+- `observabilityadmin:GetTelemetryPipeline`
+- `observabilityadmin:ListTagsForResource`
+- `observabilityadmin:TagResource`
+- `observabilityadmin:UntagResource`
+- `observabilityadmin:UpdateTelemetryPipeline`

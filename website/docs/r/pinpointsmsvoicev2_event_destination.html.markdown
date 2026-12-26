@@ -156,3 +156,19 @@ Using `terraform import`, import an event destination using the `configuration_s
 ```console
 % terraform import aws_pinpointsmsvoicev2_event_destination.example "example-configuration-set,example-event-destination"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sms-voice:DescribeConfigurationSets`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sms-voice:CreateEventDestination`
+- `sms-voice:DeleteEventDestination`
+- `sms-voice:DescribeConfigurationSets`
+- `sms-voice:UpdateEventDestination`

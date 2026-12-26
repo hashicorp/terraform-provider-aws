@@ -107,3 +107,18 @@ Using `terraform import`, import OpenSearchServerless Security Config using the 
 ```console
 % terraform import aws_opensearchserverless_security_config.example saml/123456789012/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aoss:GetSecurityConfig`
+
+### Write (`apply`)
+
+- `aoss:CreateSecurityConfig`
+- `aoss:DeleteSecurityConfig`
+- `aoss:GetSecurityConfig`
+- `aoss:UpdateSecurityConfig`

@@ -104,3 +104,26 @@ Using `terraform import`, import OpenSearch Serverless Collection Group using th
 ```console
 % terraform import aws_opensearchserverless_collection_group.example example-group-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aoss:BatchGetCollectionGroup`
+- `aoss:ListTagsForResource`
+- `osm:ListTagsForResource`
+
+### Write (`apply`)
+
+- `aoss:BatchGetCollectionGroup`
+- `aoss:CreateCollectionGroup`
+- `aoss:DeleteCollectionGroup`
+- `aoss:ListTagsForResource`
+- `aoss:TagResource`
+- `aoss:UntagResource`
+- `aoss:UpdateCollectionGroup`
+- `osm:ListTagsForResource`
+- `osm:TagResource`
+- `osm:UntagResource`

@@ -98,3 +98,17 @@ Using `terraform import`, import OpenSearch Ingestion Pipeline Endpoint using th
 ```console
 % terraform import aws_osis_pipeline_endpoint.example endpoint-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `osis:ListPipelineEndpoints`
+
+### Write (`apply`)
+
+- `osis:CreatePipelineEndpoint`
+- `osis:DeletePipelineEndpoint`
+- `osis:ListPipelineEndpoints`

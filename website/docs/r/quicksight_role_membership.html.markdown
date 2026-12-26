@@ -55,3 +55,20 @@ Using `terraform import`, import QuickSight Role Membership using a comma-delimi
 ```console
 % terraform import aws_quicksight_role_membership.example 012345678901,default,READER,example-group
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `quicksight:GetGroupMapping`
+- `quicksight:ListRoleMemberships`
+
+### Write (`apply`)
+
+- `quicksight:CreateRoleMembership`
+- `quicksight:DeleteRoleMembership`
+- `quicksight:GetGroupMapping`
+- `quicksight:ListRoleMemberships`
+- `quicksight:SetGroupMapping`

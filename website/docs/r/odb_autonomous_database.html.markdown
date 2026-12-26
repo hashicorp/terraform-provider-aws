@@ -308,3 +308,22 @@ Using `terraform import`, import an Autonomous Database using its ID. For exampl
 ```
 
 AWS does not return the ADMIN password or the creation-only `source`, `source_configuration`, and `transportable_tablespace` values. These values are absent from imported state. Adding creation-only values to configuration after import records them in state without replacing the database or applying them to AWS. Once recorded, changing or removing these values requires replacement. Configuring `admin_password` or `admin_password_wo` can still update the password, so review the plan after import and configure a password only when setting or rotating it.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `odb:GetAutonomousDatabase`
+- `odb:ListTagsForResource`
+
+### Write (`apply`)
+
+- `odb:CreateAutonomousDatabase`
+- `odb:DeleteAutonomousDatabase`
+- `odb:GetAutonomousDatabase`
+- `odb:ListTagsForResource`
+- `odb:TagResource`
+- `odb:UntagResource`
+- `odb:UpdateAutonomousDatabase`

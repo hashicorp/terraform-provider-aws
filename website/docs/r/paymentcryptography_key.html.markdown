@@ -123,3 +123,23 @@ Using `terraform import`, import Payment Cryptography Control Plane Key using th
 ```console
 % terraform import aws_paymentcryptography_key.example arn:aws:payment-cryptography:us-east-1:123456789012:key/qtbojf64yshyvyzf
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `payment-cryptography:GetKey`
+- `payment-cryptography:ListTagsForResource`
+
+### Write (`apply`)
+
+- `payment-cryptography:CreateKey`
+- `payment-cryptography:DeleteKey`
+- `payment-cryptography:GetKey`
+- `payment-cryptography:ListTagsForResource`
+- `payment-cryptography:StartKeyUsage`
+- `payment-cryptography:StopKeyUsage`
+- `payment-cryptography:TagResource`
+- `payment-cryptography:UntagResource`

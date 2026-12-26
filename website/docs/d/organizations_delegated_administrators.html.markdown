@@ -37,3 +37,11 @@ This data source exports the following attributes in addition to the arguments a
     * `joined_timestamp` - Date when the delegated administrator's account became a part of the organization.
     * `name` - Friendly name of the delegated administrator's account.
     * `status` - Status of the delegated administrator's account in the organization.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `organizations:ListDelegatedAdministrators`

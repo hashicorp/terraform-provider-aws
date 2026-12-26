@@ -210,3 +210,23 @@ Using `terraform import`, import cloud vm cluster using the `id`. For example:
 ```console
 % terraform import aws_odb_cloud_vm_cluster.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `odb:GetCloudVmCluster`
+- `odb:ListTagsForResource`
+
+### Write (`apply`)
+
+- `odb:CreateCloudVmCluster`
+- `odb:CreateDbNode`
+- `odb:DeleteCloudVmCluster`
+- `odb:DeleteDbNode`
+- `odb:GetCloudVmCluster`
+- `odb:ListTagsForResource`
+- `odb:TagResource`
+- `odb:UntagResource`

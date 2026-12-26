@@ -159,3 +159,17 @@ Using `terraform import`, import a Capacity Task using the same composite ID. Fo
 ```console
 % terraform import aws_outposts_capacity_task.example op-1234567890abcdef/cap-1a2b3c4d5e6f7g8h9
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `outposts:GetCapacityTask`
+
+### Write (`apply`)
+
+- `outposts:CancelCapacityTask`
+- `outposts:GetCapacityTask`
+- `outposts:StartCapacityTask`
