@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-14T16:15:00.000000+09:00
+custom:
+  Body: Validate at plan time that compression and non-`none` cache key settings are rejected when `min_ttl`, `default_ttl`, and `max_ttl` are all `0`
+  Impact: resource/aws_cloudfront_cache_policy

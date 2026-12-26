@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/YakDriver/regexache"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
@@ -219,6 +220,82 @@ func TestAccCloudFrontCachePolicy_ZeroTTLs(t *testing.T) {
 	})
 }
 
+func TestAccCloudFrontCachePolicy_ZeroTTLs_invalidSettings(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckPartitionHasService(t, names.CloudFrontEndpointID) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.CloudFrontServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckCachePolicyDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccCachePolicyConfig_zeroTTLsAllInvalid(rName),
+				PlanOnly:    true,
+				ExpectError: regexache.MustCompile(`(?s)enable_accept_encoding_brotli cannot be true when min_ttl, default_ttl, and max_ttl are all 0.*enable_accept_encoding_gzip cannot be true when min_ttl, default_ttl, and max_ttl are all 0.*cookie_behavior must be "none" when min_ttl, default_ttl, and max_ttl are all 0.*header_behavior must be "none" when min_ttl, default_ttl, and max_ttl are all 0.*query_string_behavior must be "none" when min_ttl, default_ttl, and max_ttl are all 0`),
+			},
+			{
+				Config:      testAccCachePolicyConfig_zeroTTLsOmittedMinTTLInvalid(rName),
+				PlanOnly:    true,
+				ExpectError: regexache.MustCompile(`enable_accept_encoding_gzip cannot be true when min_ttl, default_ttl, and max_ttl are all 0`),
+			},
+		},
+	})
+}
+
+func TestAccCloudFrontCachePolicy_ZeroTTLs_updateInvalid(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_cloudfront_cache_policy.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckPartitionHasService(t, names.CloudFrontEndpointID) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.CloudFrontServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckCachePolicyDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCachePolicyConfig_items(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckCachePolicyExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "max_ttl", "100"),
+				),
+			},
+			{
+				Config:      testAccCachePolicyConfig_zeroTTLsAllInvalid(rName),
+				PlanOnly:    true,
+				ExpectError: regexache.MustCompile(`(?s)enable_accept_encoding_brotli cannot be true when min_ttl, default_ttl, and max_ttl are all 0.*enable_accept_encoding_gzip cannot be true when min_ttl, default_ttl, and max_ttl are all 0.*cookie_behavior must be "none" when min_ttl, default_ttl, and max_ttl are all 0.*header_behavior must be "none" when min_ttl, default_ttl, and max_ttl are all 0.*query_string_behavior must be "none" when min_ttl, default_ttl, and max_ttl are all 0`),
+			},
+		},
+	})
+}
+
+func TestAccCloudFrontCachePolicy_ZeroTTLs_unknownMaxTTL(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_cloudfront_cache_policy.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); acctest.PreCheckPartitionHasService(t, names.CloudFrontEndpointID) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.CloudFrontServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckCachePolicyDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCachePolicyConfig_zeroTTLsUnknownMaxTTL(rName),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckCachePolicyExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "min_ttl", "0"),
+					resource.TestCheckResourceAttr(resourceName, "default_ttl", "0"),
+					resource.TestCheckResourceAttr(resourceName, "max_ttl", "1"),
+					resource.TestCheckResourceAttr(resourceName, "parameters_in_cache_key_and_forwarded_to_origin.0.enable_accept_encoding_gzip", acctest.CtTrue),
+				),
+			},
+		},
+	})
+}
+
 func testAccCheckCachePolicyDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		conn := acctest.ProviderMeta(ctx, t).CloudFrontClient(ctx)
@@ -370,6 +447,103 @@ resource "aws_cloudfront_cache_policy" "test" {
   min_ttl     = 0
 
   parameters_in_cache_key_and_forwarded_to_origin {
+    cookies_config {
+      cookie_behavior = "none"
+    }
+
+    headers_config {
+      header_behavior = "none"
+    }
+
+    query_strings_config {
+      query_string_behavior = "none"
+    }
+  }
+}
+`, rName)
+}
+
+func testAccCachePolicyConfig_zeroTTLsAllInvalid(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_cloudfront_cache_policy" "test" {
+  name        = %[1]q
+  default_ttl = 0
+  max_ttl     = 0
+  min_ttl     = 0
+
+  parameters_in_cache_key_and_forwarded_to_origin {
+    enable_accept_encoding_brotli = true
+    enable_accept_encoding_gzip   = true
+
+    cookies_config {
+      cookie_behavior = "whitelist"
+
+      cookies {
+        items = ["test1"]
+      }
+    }
+
+    headers_config {
+      header_behavior = "whitelist"
+
+      headers {
+        items = ["test1"]
+      }
+    }
+
+    query_strings_config {
+      query_string_behavior = "whitelist"
+
+      query_strings {
+        items = ["test1"]
+      }
+    }
+  }
+}
+`, rName)
+}
+
+func testAccCachePolicyConfig_zeroTTLsOmittedMinTTLInvalid(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_cloudfront_cache_policy" "test" {
+  name        = %[1]q
+  default_ttl = 0
+  max_ttl     = 0
+
+  parameters_in_cache_key_and_forwarded_to_origin {
+    enable_accept_encoding_gzip = true
+
+    cookies_config {
+      cookie_behavior = "none"
+    }
+
+    headers_config {
+      header_behavior = "none"
+    }
+
+    query_strings_config {
+      query_string_behavior = "none"
+    }
+  }
+}
+`, rName)
+}
+
+func testAccCachePolicyConfig_zeroTTLsUnknownMaxTTL(rName string) string {
+	return fmt.Sprintf(`
+resource "terraform_data" "ttl" {
+  input = 1
+}
+
+resource "aws_cloudfront_cache_policy" "test" {
+  name        = %[1]q
+  min_ttl     = 0
+  default_ttl = 0
+  max_ttl     = terraform_data.ttl.output
+
+  parameters_in_cache_key_and_forwarded_to_origin {
+    enable_accept_encoding_gzip = true
+
     cookies_config {
       cookie_behavior = "none"
     }
