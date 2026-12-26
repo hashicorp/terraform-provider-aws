@@ -400,6 +400,12 @@ func RegisterSweepers() {
 
 	awsv2.Register("aws_ec2_secondary_network", sweepSecondaryNetworks)
 	awsv2.Register("aws_ec2_secondary_subnet", sweepSecondarySubnets, "aws_ec2_secondary_network")
+	awsv2.Register("aws_ec2_secondary_network_acl", sweepSecondaryNetworkACLs, "aws_ec2_secondary_network_acl_association")
+	awsv2.Register("aws_ec2_secondary_network_acl_association", sweepSecondaryNetworkACLAssociations)
+	awsv2.Register("aws_ec2_virtual_edge_network_gateway", sweepVirtualEdgeNetworkGateways, "aws_ec2_virtual_edge_network_gateway_route_table", "aws_ec2_virtual_edge_network_route_server_peer")
+	awsv2.Register("aws_ec2_virtual_edge_network_gateway_route_table", sweepVirtualEdgeNetworkGatewayRouteTables, "aws_ec2_virtual_edge_network_gateway_route_table_association")
+	awsv2.Register("aws_ec2_virtual_edge_network_gateway_route_table_association", sweepVirtualEdgeNetworkGatewayRouteTableAssociations)
+	awsv2.Register("aws_ec2_virtual_edge_network_route_server_peer", sweepVirtualEdgeNetworkRouteServerPeers)
 
 	resource.AddTestSweepers("aws_vpn_connection", &resource.Sweeper{
 		Name: "aws_vpn_connection",
@@ -3471,6 +3477,168 @@ func sweepSecondarySubnets(ctx context.Context, client *conns.AWSClient) ([]swee
 			sweepResources = append(sweepResources, framework.NewSweepResource(newSecondarySubnetResource, client,
 				framework.NewAttribute(names.AttrID, id)))
 		}
+	}
+
+	return sweepResources, nil
+}
+
+func sweepSecondaryNetworkACLs(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.EC2Client(ctx)
+	var sweepResources []sweep.Sweepable
+
+	var input ec2.DescribeSecondaryNetworkAclsInput
+	for {
+		page, err := conn.DescribeSecondaryNetworkAcls(ctx, &input)
+		if err != nil {
+			return nil, fmt.Errorf("listing EC2 Secondary Network ACLs: %w", err)
+		}
+
+		for _, v := range page.SecondaryNetworkAcls {
+			id := aws.ToString(v.SecondaryNetworkAclId)
+
+			sweepResources = append(sweepResources, framework.NewSweepResource(newSecondaryNetworkACLResource, client,
+				framework.NewAttribute(names.AttrID, id)))
+		}
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return sweepResources, nil
+}
+
+func sweepSecondaryNetworkACLAssociations(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.EC2Client(ctx)
+	var sweepResources []sweep.Sweepable
+
+	var input ec2.DescribeSecondaryNetworkAclAssociationsInput
+	for {
+		page, err := conn.DescribeSecondaryNetworkAclAssociations(ctx, &input)
+		if err != nil {
+			return nil, fmt.Errorf("listing EC2 Secondary Network ACL Associations: %w", err)
+		}
+
+		for _, v := range page.SecondaryNetworkAclAssociations {
+			id := aws.ToString(v.SecondaryNetworkAclAssociationId)
+
+			sweepResources = append(sweepResources, framework.NewSweepResource(newSecondaryNetworkACLAssociationResource, client,
+				framework.NewAttribute(names.AttrID, id)))
+		}
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return sweepResources, nil
+}
+
+func sweepVirtualEdgeNetworkGateways(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.EC2Client(ctx)
+	var sweepResources []sweep.Sweepable
+
+	var input ec2.DescribeVirtualEdgeNetworkGatewaysInput
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkGateways(ctx, &input)
+		if err != nil {
+			return nil, fmt.Errorf("listing EC2 Virtual Edge Network Gateways: %w", err)
+		}
+
+		for _, v := range page.VirtualEdgeNetworkGateways {
+			id := aws.ToString(v.VirtualEdgeNetworkGatewayId)
+
+			sweepResources = append(sweepResources, framework.NewSweepResource(newVirtualEdgeNetworkGatewayResource, client,
+				framework.NewAttribute(names.AttrID, id)))
+		}
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return sweepResources, nil
+}
+
+func sweepVirtualEdgeNetworkGatewayRouteTables(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.EC2Client(ctx)
+	var sweepResources []sweep.Sweepable
+
+	var input ec2.DescribeVirtualEdgeNetworkGatewayRouteTablesInput
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkGatewayRouteTables(ctx, &input)
+		if err != nil {
+			return nil, fmt.Errorf("listing EC2 Virtual Edge Network Gateway Route Tables: %w", err)
+		}
+
+		for _, v := range page.VirtualEdgeNetworkGatewayRouteTables {
+			id := aws.ToString(v.VirtualEdgeNetworkGatewayRouteTableId)
+
+			sweepResources = append(sweepResources, framework.NewSweepResource(newVirtualEdgeNetworkGatewayRouteTableResource, client,
+				framework.NewAttribute(names.AttrID, id)))
+		}
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return sweepResources, nil
+}
+
+func sweepVirtualEdgeNetworkGatewayRouteTableAssociations(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.EC2Client(ctx)
+	var sweepResources []sweep.Sweepable
+
+	var input ec2.DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkGatewayRouteTableAssociations(ctx, &input)
+		if err != nil {
+			return nil, fmt.Errorf("listing EC2 Virtual Edge Network Gateway Route Table Associations: %w", err)
+		}
+
+		for _, v := range page.VirtualEdgeNetworkGatewayRouteTableAssociations {
+			id := aws.ToString(v.VirtualEdgeNetworkGatewayRouteTableAssociationId)
+
+			sweepResources = append(sweepResources, framework.NewSweepResource(newVirtualEdgeNetworkGatewayRouteTableAssociationResource, client,
+				framework.NewAttribute(names.AttrID, id)))
+		}
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
+	}
+
+	return sweepResources, nil
+}
+
+func sweepVirtualEdgeNetworkRouteServerPeers(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.EC2Client(ctx)
+	var sweepResources []sweep.Sweepable
+
+	var input ec2.DescribeVirtualEdgeNetworkRouteServerPeersInput
+	for {
+		page, err := conn.DescribeVirtualEdgeNetworkRouteServerPeers(ctx, &input)
+		if err != nil {
+			return nil, fmt.Errorf("listing EC2 Virtual Edge Network Route Server Peers: %w", err)
+		}
+
+		for _, v := range page.VirtualEdgeNetworkRouteServerPeers {
+			id := aws.ToString(v.VirtualEdgeNetworkRouteServerPeerId)
+
+			sweepResources = append(sweepResources, framework.NewSweepResource(newVirtualEdgeNetworkRouteServerPeerResource, client,
+				framework.NewAttribute(names.AttrID, id)))
+		}
+
+		if page.NextToken == nil {
+			break
+		}
+		input.NextToken = page.NextToken
 	}
 
 	return sweepResources, nil
