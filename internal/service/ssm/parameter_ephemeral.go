@@ -6,8 +6,11 @@ package ssm
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	"github.com/hashicorp/terraform-plugin-framework/ephemeral/schema"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/create"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
@@ -34,10 +37,15 @@ func (e *parameterEphemeralResource) Schema(ctx context.Context, _ ephemeral.Sch
 		Attributes: map[string]schema.Attribute{
 			names.AttrARN: schema.StringAttribute{
 				CustomType: fwtypes.ARNType,
-				Required:   true,
+				Optional:   true,
+				Computed:   true,
 			},
 			names.AttrName: schema.StringAttribute{
+				Optional: true,
 				Computed: true,
+				Validators: []validator.String{
+					stringvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName(names.AttrARN)),
+				},
 			},
 			names.AttrType: schema.StringAttribute{
 				Computed: true,
@@ -76,10 +84,15 @@ func (e *parameterEphemeralResource) Open(ctx context.Context, request ephemeral
 		data.WithDecryption = types.BoolValue(true)
 	}
 
-	output, err := findParameterByName(ctx, conn, data.ARN.ValueString(), data.WithDecryption.ValueBool())
+	name := data.Name.ValueString()
+	if data.Name.IsNull() || data.Name.IsUnknown() {
+		name = data.ARN.ValueString()
+	}
+
+	output, err := findParameterByName(ctx, conn, name, data.WithDecryption.ValueBool())
 	if err != nil {
 		response.Diagnostics.AddError(
-			create.ProblemStandardMessage(names.SSM, create.ErrActionReading, ERNameParameter, data.ARN.String(), err),
+			create.ProblemStandardMessage(names.SSM, create.ErrActionReading, ERNameParameter, name, err),
 			err.Error(),
 		)
 		return

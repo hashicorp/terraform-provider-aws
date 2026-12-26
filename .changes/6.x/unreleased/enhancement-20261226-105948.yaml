@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-26T10:59:48.682182947Z
+custom:
+    Body: Support lookup by `name` including parameter paths in addition to `arn`
+    Impact: ephemeral-resource/aws_ssm_parameter

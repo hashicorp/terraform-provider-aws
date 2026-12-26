@@ -24,11 +24,20 @@ ephemeral "aws_ssm_parameter" "example" {
 }
 ```
 
+### Retrieve an SSM parameter by name
+
+```terraform
+ephemeral "aws_ssm_parameter" "example" {
+  name = "/example/path/parameter"
+}
+```
+
 ## Argument Reference
 
 This ephemeral resource supports the following arguments:
 
-* `arn` - (Required) ARN of the parameter that you want to query
+* `arn` - (Optional) ARN of the parameter that you want to query. Exactly one of `arn` or `name` must be specified.
+* `name` - (Optional) Name or path of the parameter that you want to query. Exactly one of `arn` or `name` must be specified.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `with_decryption` - (Optional) Return decrypted values for a secure string parameter (Defaults to `true`).
 
