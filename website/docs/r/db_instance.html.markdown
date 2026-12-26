@@ -37,6 +37,8 @@ Amazon RDS supports instance classes for General-purpose, Memory-optimized, Burs
 
 By default, RDS applies updates to DB Instances in-place, which can lead to service interruptions. Low-downtime updates minimize service interruptions by performing the updates with an [RDS Blue/Green deployment](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments.html) and switching over the instances when complete. Low-downtime updates are only available for MySQL, MariaDB, and PostgreSQL — other engines are not supported by RDS Blue/Green deployments — and cannot be used with DB Instances with replicas. Backups must be enabled. Enable low-downtime updates by setting `blue_green_update.enabled` to `true`.
 
+~> **Note:** Low-downtime updates are intended only to provide updates with a low downtime, they are not intended to provide a full blue/green deployment with a lifecycle that allows for pausing, testing, or other steps. See https://hashicorp.github.io/terraform-provider-aws/design-decisions/rds-bluegreen-deployments/ for more details.
+
 ## Example Usage
 
 ### Basic Usage
@@ -421,6 +423,8 @@ The `s3_import` block supports the following arguments:
 * `source_engine_version` - (Required, as of Feb 2018 only '5.6' supported) Version of the source engine used to make the backup.
 
 ### `blue_green_update` Block
+
+~> **Note:** Low-downtime updates are intended only to provide updates with a low downtime, they are not intended to provide a full blue/green deployment with a lifecycle that allows for pausing, testing, or other steps. See https://hashicorp.github.io/terraform-provider-aws/design-decisions/rds-bluegreen-deployments/ for more details.
 
 The `blue_green_update` block supports the following arguments:
 

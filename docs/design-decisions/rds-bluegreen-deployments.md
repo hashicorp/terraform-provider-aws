@@ -5,7 +5,8 @@
 
 **Summary:** Discussion of which resource types can support RDS Blue/Green Deployments for updates<br>
 **Created:** 2023-11-24<br>
-**Updated:** 2024-01-24
+**Updated:** 2024-01-24<br>
+**Updated:** 2026-12-07
 
 ---
 
@@ -19,11 +20,12 @@ Due to Terraform's resource model and how RDS implements Blue/Green Deployments,
 Terraform treats each resource as a persistent, self-contained object that can be created, modified, and deleted without interacting with other objects, other than having parameter value dependencies on other resources.
 In most cases, this more or less corresponds to how objects within AWS interrelate.
 
-RDS Blue/Green Deployments are implemented using a temporary Blue/Green Deployment orchestration object, which manages both the old and new RDS Instances, data synchronization, switchover, and deletion of the old Instances. The orchestration object is typically deleted after switchover, though it can be retained to, for example, review the operation logs for the deployment.
+RDS Blue/Green Deployments are implemented using a temporary Blue/Green Deployment orchestration object, which manages both the old and new RDS Instances, data synchronization, switchover, and deletion of the old Instances.
+The orchestration object is typically deleted after switchover, though it can be retained to, for example, review the operation logs for the deployment.
 
 ## Implementations
 
-### `aws_db_instance`
+### `aws_db_instance` in a Single `apply` Step
 
 Because the `aws_db_instance` resource type represents a single, self-contained object, we are able to fit within the Terraform resource model while using an RDS Blue/Green Deployment to reduce downtime for many Instance updates.
 For instance, changing the backing EC2 instance type or the engine version in place can cause downtimes of over 15 minutes.
@@ -31,6 +33,22 @@ When the `blue_green_update.enabled` parameter is set, the AWS Provider will use
 According to [AWS documentation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments-overview.html), "switchover typically takes under a minute".
 
 The update takes place in a single `terraform apply`, and the Blue/Green Deployment object is not exposed by the provider, since it is only an implementation detail.
+
+## Rejected Implementations
+
+The following implementations will not be added as they either do not fit the declarative Terraform model or are not supported by Terraform.
+
+### `aws_db_instance` Orchestrated Over Multiple `apply` Steps
+
+Terraform resources are not intended to be used for orchestration.
+Terraform evaluates resource configuration as desired state: a resource should converge to the configuration and subsequent `apply` operations should leave it in the same state.
+A traditional Blue/Green deployment, however, is a sequence of operations that has meaningful intermediate states.
+Attributes that select workflow operations would represent commands rather than persistent desired state and could require configuration edits between `apply` operations.
+
+The provider should not add attributes to the `blue_green_update` block for orchestration.
+Traditional multi-step Blue/Green deployments must be coordinated outside of Terraform.
+
+Terraform Actions can invoke operations in some cases, but currently cannot modify resource state.
 
 ### `aws_db_instance` Replicas
 
@@ -59,7 +77,7 @@ Once these operations are complete, any additional updates are performed on the 
 After these updates are complete, the Green instances can be promoted to be the live instances.
 
 Using a standalone Blue/Green Deployment resource would require multiple iterations of editing the Terraform configuration, applying the configuration, or importing resources.
-This isn't a good fit for Terraform.
+This is not a good fit for Terraform.
 
 The following example shows the steps that would be needed to use a standalone Blue/Green Deployment resource with a single RDS Instance (`aws_db_instance`).
 Using it with an Aurora cluster would be similar, but require changes to all of the resources making up the cluster.
