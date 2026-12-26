@@ -469,7 +469,7 @@ This resource exports the following attributes in addition to the arguments abov
 
 For `ebs_block_device`, in addition to the arguments above, the following attribute is exported:
 
-* `volume_id` - ID of the volume. For example, the ID can be accessed like this, `aws_instance.web.ebs_block_device.2.volume_id`.
+* `volume_id` - ID of the volume. Because `ebs_block_device` is a set of objects, use `one(aws_instance.web.ebs_block_device).volume_id` to access the volume ID when exactly one EBS block device is configured.
 * `tags_all` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
 
 For `root_block_device`, in addition to the arguments above, the following attributes are exported:
