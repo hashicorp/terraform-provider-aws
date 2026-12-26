@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-16T13:42:00.000000Z
+custom:
+    Body: Retry `UpdateAgentRuntime` on IAM propagation `ValidationException` errors (`Role validation failed` and `Access denied while validating ECR URI`)
+    Impact: resource/aws_bedrockagentcore_agent_runtime
