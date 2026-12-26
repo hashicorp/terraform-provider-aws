@@ -1332,6 +1332,95 @@ func TestAccVPCEndpoint_serviceNetworkPrivateDNSOptions(t *testing.T) {
 	})
 }
 
+func TestSupportsPrivateDNSOnlyForInboundResolverEndpoint(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		name            string
+		serviceName     string
+		vpcEndpointType string
+		serviceRegion   string
+		region          string
+		expected        bool
+	}{
+		{
+			name:            "same-region S3 interface endpoint without service_region",
+			serviceName:     "com.amazonaws.eu-west-1.s3",
+			vpcEndpointType: string(awstypes.VpcEndpointTypeInterface),
+			serviceRegion:   "",
+			region:          "eu-west-1",
+			expected:        true,
+		},
+		{
+			name:            "same-region S3 interface endpoint with matching service_region",
+			serviceName:     "com.amazonaws.eu-west-1.s3",
+			vpcEndpointType: string(awstypes.VpcEndpointTypeInterface),
+			serviceRegion:   "eu-west-1",
+			region:          "eu-west-1",
+			expected:        true,
+		},
+		{
+			name:            "same-region S3 FIPS interface endpoint",
+			serviceName:     "com.amazonaws.us-east-1.s3-fips",
+			vpcEndpointType: string(awstypes.VpcEndpointTypeInterface),
+			serviceRegion:   "",
+			region:          "us-east-1",
+			expected:        true,
+		},
+		{
+			name:            "cross-region S3 interface endpoint",
+			serviceName:     "com.amazonaws.eu-central-1.s3",
+			vpcEndpointType: string(awstypes.VpcEndpointTypeInterface),
+			serviceRegion:   "eu-central-1",
+			region:          "eu-west-1",
+			expected:        false,
+		},
+		{
+			name:            "cross-region S3 FIPS interface endpoint",
+			serviceName:     "com.amazonaws.us-west-2.s3-fips",
+			vpcEndpointType: string(awstypes.VpcEndpointTypeInterface),
+			serviceRegion:   "us-west-2",
+			region:          "us-east-1",
+			expected:        false,
+		},
+		{
+			name:            "same-region S3 gateway endpoint",
+			serviceName:     "com.amazonaws.eu-west-1.s3",
+			vpcEndpointType: string(awstypes.VpcEndpointTypeGateway),
+			serviceRegion:   "",
+			region:          "eu-west-1",
+			expected:        false,
+		},
+		{
+			name:            "same-region s3tables interface endpoint",
+			serviceName:     "com.amazonaws.eu-west-1.s3tables",
+			vpcEndpointType: string(awstypes.VpcEndpointTypeInterface),
+			serviceRegion:   "",
+			region:          "eu-west-1",
+			expected:        false,
+		},
+		{
+			name:            "non-S3 interface endpoint",
+			serviceName:     "com.amazonaws.eu-west-1.rds",
+			vpcEndpointType: string(awstypes.VpcEndpointTypeInterface),
+			serviceRegion:   "",
+			region:          "eu-west-1",
+			expected:        false,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			got := tfec2.SupportsPrivateDNSOnlyForInboundResolverEndpoint(tc.serviceName, tc.vpcEndpointType, tc.serviceRegion, tc.region)
+			if got != tc.expected {
+				t.Fatalf("expected %t, got %t", tc.expected, got)
+			}
+		})
+	}
+}
+
 func TestAccVPCEndpoint_crossRegionInterfaceAlternateRegion(t *testing.T) {
 	ctx := acctest.Context(t)
 	var endpoint awstypes.VpcEndpoint
@@ -1361,6 +1450,45 @@ func TestAccVPCEndpoint_crossRegionInterfaceAlternateRegion(t *testing.T) {
 				ResourceName:      resourceName,
 				ImportState:       true,
 				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccVPCEndpoint_crossRegionInterfacePrivateDNSUpdate(t *testing.T) {
+	ctx := acctest.Context(t)
+	var endpoint awstypes.VpcEndpoint
+	resourceName := "aws_vpc_endpoint.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	serviceName := fmt.Sprintf("com.amazonaws.%s.s3", acctest.AlternateRegion())
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			acctest.PreCheckMultipleRegion(t, 2)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckVPCEndpointDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccVPCEndpointConfig_crossRegionInterfacePrivateDNSToggle(rName, acctest.AlternateRegion(), serviceName, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckVPCEndpointExists(ctx, t, resourceName, &endpoint),
+					resource.TestCheckResourceAttr(resourceName, "private_dns_enabled", acctest.CtFalse),
+				),
+			},
+			{
+				Config: testAccVPCEndpointConfig_crossRegionInterfacePrivateDNSToggle(rName, acctest.AlternateRegion(), serviceName, true),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckVPCEndpointExists(ctx, t, resourceName, &endpoint),
+					resource.TestCheckResourceAttr(resourceName, "private_dns_enabled", acctest.CtTrue),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
 			},
 		},
 	})
@@ -3291,6 +3419,10 @@ resource "aws_vpc_endpoint" "test" {
 }
 
 func testAccVPCEndpointConfig_crossRegionInterfacePrivateDNS(rName string, serviceRegion string, serviceName string) string {
+	return testAccVPCEndpointConfig_crossRegionInterfacePrivateDNSToggle(rName, serviceRegion, serviceName, true)
+}
+
+func testAccVPCEndpointConfig_crossRegionInterfacePrivateDNSToggle(rName string, serviceRegion string, serviceName string, privateDNSEnabled bool) string {
 	return fmt.Sprintf(`
 resource "aws_vpc" "test" {
   cidr_block           = "10.0.0.0/16"
@@ -3307,7 +3439,7 @@ data "aws_region" "current" {}
 resource "aws_vpc_endpoint" "test" {
   vpc_id              = aws_vpc.test.id
   service_name        = %[3]q
-  private_dns_enabled = true
+  private_dns_enabled = %[4]t
   vpc_endpoint_type   = "Interface"
   ip_address_type     = "ipv4"
   service_region      = %[2]q
@@ -3317,7 +3449,7 @@ resource "aws_vpc_endpoint" "test" {
   }
 
 }
-`, rName, serviceRegion, serviceName)
+`, rName, serviceRegion, serviceName, privateDNSEnabled)
 }
 
 func testAccVPCEndpointConfig_gatewayIPv6(rName string) string {
