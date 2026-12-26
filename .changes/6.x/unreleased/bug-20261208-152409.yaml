@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-08T15:24:09.974438+09:00
+custom:
+  Body: Fix eventual consistency issues that could result in `couldn't find resource` errors when opening a version immediately after creation
+  Impact: ephemeral-resource/aws_secretsmanager_secret_version
