@@ -4,6 +4,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -30,7 +31,7 @@ func main() {
 	time.Sleep(time.Duration(delay) * time.Second)
 
 	// Find terraform process doing apply
-	cmd := exec.Command("ps", "aux") //lintignore:XR007
+	cmd := exec.CommandContext(context.Background(), "ps", "aux") //lintignore:XR007
 	output, err := cmd.Output()
 	if err != nil {
 		fmt.Printf("Error running ps: %v\n", err) // nosemgrep:ci.calling-fmt.Print-and-variants

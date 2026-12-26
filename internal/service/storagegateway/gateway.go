@@ -302,7 +302,7 @@ func resourceGatewayCreate(ctx context.Context, d *schema.ResourceData, meta any
 			requestURL = fmt.Sprintf("%[1]s&vpcEndpoint=%[2]s", requestURL, v.(string))
 		}
 
-		request, err := http.NewRequest(http.MethodGet, requestURL, nil)
+		request, err := http.NewRequestWithContext(ctx, http.MethodGet, requestURL, nil)
 
 		if err != nil {
 			return sdkdiag.AppendFromErr(diags, err)

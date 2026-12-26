@@ -9,6 +9,7 @@ linters:
     - nakedret
     - nilerr
     - nilnesserr
+    - noctx
     - nolintlint
     - nosprintfhostport
     - paralleltest
@@ -82,6 +83,9 @@ linters:
   exclusions:
     generated: strict
     rules:
+      - linters:
+          - noctx
+        path: _test\.go
       - linters:
           - paralleltest
         text: Function TestAcc
