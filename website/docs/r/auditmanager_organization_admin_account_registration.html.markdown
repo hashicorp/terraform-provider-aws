@@ -50,3 +50,17 @@ Using `terraform import`, import Audit Manager Organization Admin Account Regist
 ```console
 % terraform import aws_auditmanager_organization_admin_account_registration.example 123456789012 
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `auditmanager:GetOrganizationAdminAccount`
+
+### Write (`apply`)
+
+- `auditmanager:DeregisterOrganizationAdminAccount`
+- `auditmanager:GetOrganizationAdminAccount`
+- `auditmanager:RegisterOrganizationAdminAccount`

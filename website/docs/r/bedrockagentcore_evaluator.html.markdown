@@ -236,3 +236,22 @@ Using `terraform import`, import Bedrock AgentCore Evaluator using the evaluator
 ```console
 % terraform import aws_bedrockagentcore_evaluator.example helpfulness_evaluator-abc1234567
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetEvaluator`
+- `bedrock-agentcore:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateEvaluator`
+- `bedrock-agentcore:DeleteEvaluator`
+- `bedrock-agentcore:GetEvaluator`
+- `bedrock-agentcore:ListTagsForResource`
+- `bedrock-agentcore:TagResource`
+- `bedrock-agentcore:UntagResource`
+- `bedrock-agentcore:UpdateEvaluator`

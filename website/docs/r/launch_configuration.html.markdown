@@ -264,3 +264,20 @@ Using `terraform import`, import launch configurations using the `name`. For exa
 ```console
 % terraform import aws_launch_configuration.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `autoscaling:DescribeLaunchConfigurations`
+- `ec2:DescribeImages`
+
+### Write (`apply`)
+
+- `autoscaling:CreateLaunchConfiguration`
+- `autoscaling:DeleteLaunchConfiguration`
+- `autoscaling:DescribeLaunchConfigurations`
+- `ec2:DescribeImages`
+- `iam:PassRole`

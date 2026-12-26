@@ -61,3 +61,17 @@ Using `terraform import`, import Audit Manager Assessment Delegation using the `
 ```console
 % terraform import aws_auditmanager_assessment_delegation.example abcdef-123456,arn:aws:iam::123456789012:role/example,example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `auditmanager:GetDelegations`
+
+### Write (`apply`)
+
+- `auditmanager:BatchCreateDelegationByAssessment`
+- `auditmanager:BatchDeleteDelegationByAssessment`
+- `auditmanager:GetDelegations`

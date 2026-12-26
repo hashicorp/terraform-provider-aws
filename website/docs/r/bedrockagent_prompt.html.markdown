@@ -203,3 +203,24 @@ Using `terraform import`, import Bedrock Agents Prompt using the `id`. For examp
 ```console
 % terraform import aws_bedrockagent_prompt.example 1A2BC3DEFG
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetPrompt`
+- `bedrock:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:CreatePrompt`
+- `bedrock:DeletePrompt`
+- `bedrock:GetPrompt`
+- `bedrock:ListTagsForResource`
+- `bedrock:TagResource`
+- `bedrock:UntagResource`
+- `bedrock:UpdatePrompt`

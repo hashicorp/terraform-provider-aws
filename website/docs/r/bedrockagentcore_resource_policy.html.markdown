@@ -99,3 +99,17 @@ Using `terraform import`, import Bedrock AgentCore Resource Policy using the `re
 ```console
 % terraform import aws_bedrockagentcore_resource_policy.example arn:aws:bedrock-agentcore:us-west-2:012345678901:runtime/abcd1234
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetResourcePolicy`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:DeleteResourcePolicy`
+- `bedrock-agentcore:GetResourcePolicy`
+- `bedrock-agentcore:PutResourcePolicy`

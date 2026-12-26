@@ -95,3 +95,16 @@ Using `terraform import`, import Backup Region Settings using the `region`. For 
 ```console
 % terraform import aws_backup_region_settings.test us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `backup:DescribeRegionSettings`
+
+### Write (`apply`)
+
+- `backup:DescribeRegionSettings`
+- `backup:UpdateRegionSettings`

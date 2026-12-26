@@ -163,3 +163,20 @@ Using `terraform import`, import Bedrock Model Invocation Logging Configuration 
 ```console
 % terraform import aws_bedrock_model_invocation_logging_configuration.example us-east-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetModelInvocationLoggingConfiguration`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:DeleteModelInvocationLoggingConfiguration`
+- `bedrock:GetModelInvocationLoggingConfiguration`
+- `bedrock:PutModelInvocationLoggingConfiguration`
+- `iam:PassRole`

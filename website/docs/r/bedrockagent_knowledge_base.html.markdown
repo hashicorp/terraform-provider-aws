@@ -663,3 +663,26 @@ Using `terraform import`, import Agents for Amazon Bedrock Knowledge Base using 
 ```console
 % terraform import aws_bedrockagent_knowledge_base.example EMDPPAYPZI
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetKnowledgeBase`
+- `bedrock:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock:AssociateThirdPartyKnowledgeBase`
+- `bedrock:CallWithBearerToken`
+- `bedrock:CreateKnowledgeBase`
+- `bedrock:DeleteKnowledgeBase`
+- `bedrock:GetKnowledgeBase`
+- `bedrock:ListTagsForResource`
+- `bedrock:TagResource`
+- `bedrock:UntagResource`
+- `bedrock:UpdateKnowledgeBase`
+- `iam:PassRole`

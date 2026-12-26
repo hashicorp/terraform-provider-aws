@@ -157,3 +157,23 @@ Using `terraform import`, import Backup Plan using the `id`. For example:
 ```console
 % terraform import aws_backup_plan.example abc123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `backup:GetBackupPlan`
+- `backup:ListTags`
+
+### Write (`apply`)
+
+- `backup:CreateBackupPlan`
+- `backup:DeleteBackupPlan`
+- `backup:GetBackupPlan`
+- `backup:ListTags`
+- `backup:TagResource`
+- `backup:UntagResource`
+- `backup:UpdateBackupPlan`
+- `iam:PassRole`

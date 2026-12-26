@@ -682,3 +682,29 @@ Using `terraform import`, import Bedrock AgentCore Harnesses using `harness_id`.
 ```console
 % terraform import aws_bedrockagentcore_harness.example example-Ab12Cd34Ef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetHarness`
+- `bedrock-agentcore:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateAgentRuntime`
+- `bedrock-agentcore:CreateHarness`
+- `bedrock-agentcore:CreateMemory`
+- `bedrock-agentcore:DeleteAgentRuntime`
+- `bedrock-agentcore:DeleteHarness`
+- `bedrock-agentcore:GetHarness`
+- `bedrock-agentcore:GetMemory`
+- `bedrock-agentcore:ListTagsForResource`
+- `bedrock-agentcore:TagResource`
+- `bedrock-agentcore:UntagResource`
+- `bedrock-agentcore:UpdateAgentRuntime`
+- `bedrock-agentcore:UpdateHarness`
+- `bedrock-agentcore:UpdateMemory`
+- `iam:PassRole`

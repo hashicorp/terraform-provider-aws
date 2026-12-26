@@ -76,3 +76,22 @@ Using `terraform import`, import AWS Chime SDK Voice Profile Domain using the `i
 ```console
 % terraform import aws_chimesdkvoice_voice_profile_domain.example abcdef123456
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `chime:GetVoiceProfileDomain`
+- `chime:ListTagsForResource`
+
+### Write (`apply`)
+
+- `chime:CreateVoiceProfileDomain`
+- `chime:DeleteVoiceProfileDomain`
+- `chime:GetVoiceProfileDomain`
+- `chime:ListTagsForResource`
+- `chime:TagResource`
+- `chime:UntagResource`
+- `chime:UpdateVoiceProfileDomain`

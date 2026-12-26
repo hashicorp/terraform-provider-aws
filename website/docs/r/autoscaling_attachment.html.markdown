@@ -42,3 +42,19 @@ This resource supports the following arguments:
 ## Attribute Reference
 
 This resource exports no additional attributes.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `autoscaling:DescribeAutoScalingGroups`
+
+### Write (`apply`)
+
+- `autoscaling:AttachLoadBalancerTargetGroups`
+- `autoscaling:AttachLoadBalancers`
+- `autoscaling:DescribeAutoScalingGroups`
+- `autoscaling:DetachLoadBalancerTargetGroups`
+- `autoscaling:DetachLoadBalancers`

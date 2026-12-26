@@ -115,3 +115,22 @@ Using `terraform import`, import an Audit Manager Control using the `id`. For ex
 ```console
 % terraform import aws_auditmanager_control.example abc123-de45
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `auditmanager:GetControl`
+- `auditmanager:ListTagsForResource`
+
+### Write (`apply`)
+
+- `auditmanager:CreateControl`
+- `auditmanager:DeleteControl`
+- `auditmanager:GetControl`
+- `auditmanager:ListTagsForResource`
+- `auditmanager:TagResource`
+- `auditmanager:UntagResource`
+- `auditmanager:UpdateControl`

@@ -109,3 +109,13 @@ This data source exports the following attributes in addition to the arguments a
 * `amount` - Amount of cost or usage measured for the budget.
 * `start_time` - Start time of the budget limit. Format: `2017-01-01_12:00`.
 * `unit` - Unit of measurement used for the budget, such as dollars or GB.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `aws-portal:ViewBilling`
+- `budgets:ListTagsForResource`
+- `budgets:ViewBudget`

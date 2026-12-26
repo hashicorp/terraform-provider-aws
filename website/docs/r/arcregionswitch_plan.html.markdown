@@ -702,3 +702,24 @@ Using `terraform import`, import Application Recovery Controller Region Switch P
 ```console
 % terraform import aws_arcregionswitch_plan.example arn:aws:arcregionswitch:us-east-1:123456789012:plan/example-plan
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `arc-region-switch:GetPlan`
+- `arc-region-switch:ListTagsForResource`
+
+### Write (`apply`)
+
+- `arc-region-switch:CreatePlan`
+- `arc-region-switch:DeletePlan`
+- `arc-region-switch:GetPlan`
+- `arc-region-switch:ListRoute53HealthChecks`
+- `arc-region-switch:ListTagsForResource`
+- `arc-region-switch:TagResource`
+- `arc-region-switch:UntagResource`
+- `arc-region-switch:UpdatePlan`
+- `iam:PassRole`

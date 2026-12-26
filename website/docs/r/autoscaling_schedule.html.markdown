@@ -105,3 +105,17 @@ Using `terraform import`, import AutoScaling Schedules using `autoscaling_group_
 ```console
 % terraform import aws_autoscaling_schedule.example example-asg/example-action
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `autoscaling:DescribeScheduledActions`
+
+### Write (`apply`)
+
+- `autoscaling:DeleteScheduledAction`
+- `autoscaling:DescribeScheduledActions`
+- `autoscaling:PutScheduledUpdateGroupAction`

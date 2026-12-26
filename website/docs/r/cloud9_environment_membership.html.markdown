@@ -61,3 +61,18 @@ Using `terraform import`, import Cloud9 environment membership using the `enviro
 ```console
 % terraform import aws_cloud9_environment_membership.test environment-id#user-arn
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloud9:DescribeEnvironmentMemberships`
+
+### Write (`apply`)
+
+- `cloud9:CreateEnvironmentMembership`
+- `cloud9:DeleteEnvironmentMembership`
+- `cloud9:DescribeEnvironmentMemberships`
+- `cloud9:UpdateEnvironmentMembership`

@@ -82,3 +82,23 @@ Using `terraform import`, import Provisioned Throughput using the `provisioned_m
 ```console
 % terraform import aws_bedrock_provisioned_model_throughput.example arn:aws:bedrock:us-west-2:123456789012:provisioned-model/1y5n57gh5y2e
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetProvisionedModelThroughput`
+- `bedrock:ListTagsForResource`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:CreateProvisionedModelThroughput`
+- `bedrock:DeleteProvisionedModelThroughput`
+- `bedrock:GetProvisionedModelThroughput`
+- `bedrock:ListTagsForResource`
+- `bedrock:TagResource`
+- `bedrock:UntagResource`

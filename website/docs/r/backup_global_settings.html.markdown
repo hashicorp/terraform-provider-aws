@@ -52,3 +52,16 @@ Using `terraform import`, import Backup Global Settings using the `id`. For exam
 ```console
 % terraform import aws_backup_global_settings.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `backup:DescribeGlobalSettings`
+
+### Write (`apply`)
+
+- `backup:DescribeGlobalSettings`
+- `backup:UpdateGlobalSettings`

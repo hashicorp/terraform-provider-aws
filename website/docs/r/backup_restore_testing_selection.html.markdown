@@ -94,3 +94,19 @@ Using `terraform import`, import Backup Restore Testing Selection using `name:re
 ```console
 % terraform import aws_backup_restore_testing_selection.example restore_testing_selection_12345678:restore_testing_plan_12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `backup:GetRestoreTestingSelection`
+
+### Write (`apply`)
+
+- `backup:CreateRestoreTestingSelection`
+- `backup:DeleteRestoreTestingSelection`
+- `backup:GetRestoreTestingSelection`
+- `backup:UpdateRestoreTestingSelection`
+- `iam:PassRole`

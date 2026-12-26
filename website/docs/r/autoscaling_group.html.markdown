@@ -895,3 +895,45 @@ Using `terraform import`, import Auto Scaling groups using the `name`. For examp
 ```console
 % terraform import aws_autoscaling_group.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `autoscaling:DescribeAutoScalingGroups`
+
+### Write (`apply`)
+
+- `autoscaling:AttachLoadBalancerTargetGroups`
+- `autoscaling:AttachLoadBalancers`
+- `autoscaling:AttachTrafficSources`
+- `autoscaling:CancelInstanceRefresh`
+- `autoscaling:CreateAutoScalingGroup`
+- `autoscaling:CreateOrUpdateTags`
+- `autoscaling:DeleteAutoScalingGroup`
+- `autoscaling:DeleteTags`
+- `autoscaling:DeleteWarmPool`
+- `autoscaling:DescribeAutoScalingGroups`
+- `autoscaling:DescribeInstanceRefreshes`
+- `autoscaling:DescribeLoadBalancerTargetGroups`
+- `autoscaling:DescribeLoadBalancers`
+- `autoscaling:DescribeScalingActivities`
+- `autoscaling:DescribeTrafficSources`
+- `autoscaling:DescribeWarmPool`
+- `autoscaling:DetachLoadBalancerTargetGroups`
+- `autoscaling:DetachLoadBalancers`
+- `autoscaling:DetachTrafficSources`
+- `autoscaling:DisableMetricsCollection`
+- `autoscaling:EnableMetricsCollection`
+- `autoscaling:PutLifecycleHook`
+- `autoscaling:PutWarmPool`
+- `autoscaling:ResumeProcesses`
+- `autoscaling:SetInstanceProtection`
+- `autoscaling:StartInstanceRefresh`
+- `autoscaling:SuspendProcesses`
+- `autoscaling:UpdateAutoScalingGroup`
+- `elasticloadbalancing:DescribeInstanceHealth`
+- `elasticloadbalancing:DescribeTargetHealth`
+- `iam:PassRole`

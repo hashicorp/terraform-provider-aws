@@ -94,3 +94,19 @@ Using `terraform import`, import Bedrock Foundation Model Agreement using the `m
 ```console
 % terraform import aws_bedrock_foundation_model_agreement.example eu.anthropic.claude-opus-4-5-20251101-v1:0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetFoundationModelAvailability`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:CreateFoundationModelAgreement`
+- `bedrock:DeleteFoundationModelAgreement`
+- `bedrock:GetFoundationModelAvailability`

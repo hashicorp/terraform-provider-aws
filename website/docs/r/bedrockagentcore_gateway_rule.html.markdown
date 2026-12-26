@@ -254,3 +254,18 @@ Using `terraform import`, import gateway rules using `gateway_identifier` and `r
 ```console
 % terraform import aws_bedrockagentcore_gateway_rule.example example-gateway-abcdef1234,11111111-2222-3333-4444-555555555555
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock-agentcore:GetGatewayRule`
+
+### Write (`apply`)
+
+- `bedrock-agentcore:CreateGatewayRule`
+- `bedrock-agentcore:DeleteGatewayRule`
+- `bedrock-agentcore:GetGatewayRule`
+- `bedrock-agentcore:UpdateGatewayRule`

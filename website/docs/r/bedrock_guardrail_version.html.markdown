@@ -62,3 +62,19 @@ Using `terraform import`, import Amazon Bedrock Guardrail Version using a comma-
 ```console
 % terraform import aws_bedrock_guardrail_version.example arn:aws:bedrock:us-west-2:123456789012:guardrail/guardrail-id-12345678,1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:GetGuardrail`
+
+### Write (`apply`)
+
+- `bedrock:CallWithBearerToken`
+- `bedrock:CreateGuardrailVersion`
+- `bedrock:DeleteGuardrail`
+- `bedrock:GetGuardrail`
