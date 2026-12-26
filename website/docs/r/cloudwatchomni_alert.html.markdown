@@ -123,6 +123,42 @@ resource "aws_cloudwatchomni_alert" "example" {
 }
 ```
 
+### SLO Alert
+
+An SLO alert fires on how fast an [`aws_cloudwatchomni_slo`](cloudwatchomni_slo.html) consumes its error budget, or on how much of the budget is already consumed.
+
+```terraform
+resource "aws_cloudwatchomni_alert" "example" {
+  space_id   = aws_cloudwatchomni_space.example.space_id
+  profile_id = aws_cloudwatchomni_access_profile.example.profile_id
+  name       = "checkout-fast-burn"
+
+  rule {
+    slo_rule {
+      slo_id = aws_cloudwatchomni_slo.example.slo_id
+
+      condition {
+        burn_rate {
+          window_minutes       = 60
+          short_window_minutes = 5
+          critical_threshold   = 14.4
+        }
+      }
+
+      evaluation {
+        interval_seconds = 300
+      }
+
+      no_data {
+        treat_as = "OK"
+      }
+    }
+  }
+
+  depends_on = [aws_cloudwatchomni_access_grant.example]
+}
+```
+
 ## Argument Reference
 
 The following arguments are required:
@@ -144,7 +180,42 @@ The following arguments are optional:
 
 The `rule` configuration block supports the following arguments:
 
-* `telemetry_rule` - (Required) Rule that evaluates a telemetry query. [See below](#telemetry_rule-block).
+Exactly one of the following must be set. Switching between them replaces the alert.
+
+* `slo_rule` - (Optional) Rule that evaluates an SLO. [See below](#slo_rule-block).
+* `telemetry_rule` - (Optional) Rule that evaluates a telemetry query. [See below](#telemetry_rule-block).
+
+### `slo_rule` Block
+
+The `slo_rule` configuration block supports the following arguments:
+
+* `condition` - (Required) Condition that determines when the alert fires. [See below](#slo_rule-condition-block).
+* `evaluation` - (Required) Evaluation cadence and durations. [See below](#evaluation-block). `interval_seconds` can't be `30` for an SLO rule.
+* `no_data` - (Required) How the alert behaves when no SLO measurement is available. [See below](#no_data-block).
+* `slo_id` - (Required) ID of the SLO. The SLO must be in the same space as the alert.
+
+### `slo_rule` `condition` Block
+
+Exactly one of the following must be set:
+
+* `burn_rate` - (Optional) Fires on the rate the error budget is consumed. [See below](#burn_rate-block).
+* `error_budget` - (Optional) Fires on the share of the error budget already consumed. [See below](#error_budget-block).
+
+### `burn_rate` Block
+
+At least one of `critical_threshold` or `warning_threshold` must be set. When both are set, `critical_threshold` must be greater than `warning_threshold`.
+
+* `critical_threshold` - (Optional) Multiple of the sustainable burn rate at which the alert enters the `CRITICAL` state. A burn rate of `1` consumes the error budget exactly over the SLO window.
+* `short_window_minutes` - (Optional) Short window of a multi-window burn-rate alert, in minutes. Must be a multiple of 5 from 5 through 10080 and shorter than `window_minutes`. Common pairs of `window_minutes`/`short_window_minutes` are 60/5, 360/30, 1440/60 and 4320/360.
+* `warning_threshold` - (Optional) Multiple of the sustainable burn rate at which the alert enters the `WARNING` state.
+* `window_minutes` - (Required) Burn-rate window, in minutes. Must be a multiple of 5 from 5 through 10080 (7 days).
+
+### `error_budget` Block
+
+At least one of `critical_threshold` or `warning_threshold` must be set. When both are set, `critical_threshold` must be greater than `warning_threshold`.
+
+* `critical_threshold` - (Optional) Share of the error budget consumed, greater than 0 and at most 1, at which the alert enters the `CRITICAL` state.
+* `warning_threshold` - (Optional) Share of the error budget consumed, greater than 0 and at most 1, at which the alert enters the `WARNING` state.
 
 ### `telemetry_rule` Block
 
@@ -169,7 +240,7 @@ The `condition` configuration block supports the following arguments. At least o
 
 The `evaluation` configuration block supports the following arguments:
 
-* `interval_seconds` - (Required) Interval between evaluations, in seconds. Valid values: `30`, `60`, `120`, `300`, `600`, `900`, `1800`, `3600`.
+* `interval_seconds` - (Required) Interval between evaluations, in seconds. Valid values: `30` (`telemetry_rule` only), `60`, `120`, `300`, `600`, `900`, `1800`, `3600`.
 * `pending_duration_seconds` - (Optional) How long a breach must last before the alert fires, in seconds. Must be a multiple of `interval_seconds`.
 * `recovery_duration_seconds` - (Optional) How long a recovery must last before the alert clears, in seconds. Must be a multiple of `interval_seconds`.
 
