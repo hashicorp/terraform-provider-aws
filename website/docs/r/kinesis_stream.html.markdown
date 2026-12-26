@@ -139,3 +139,33 @@ Using `terraform import`, import Kinesis Streams using `name`. For example:
 ```console
 % terraform import aws_kinesis_stream.example example-stream
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kinesis:DescribeLimits`
+- `kinesis:DescribeStreamSummary`
+- `kinesis:ListTagsForStream`
+
+### Write (`apply`)
+
+- `kinesis:AddTagsToStream`
+- `kinesis:CreateStream`
+- `kinesis:DecreaseStreamRetentionPeriod`
+- `kinesis:DeleteStream`
+- `kinesis:DescribeLimits`
+- `kinesis:DescribeStreamSummary`
+- `kinesis:DisableEnhancedMonitoring`
+- `kinesis:EnableEnhancedMonitoring`
+- `kinesis:IncreaseStreamRetentionPeriod`
+- `kinesis:ListTagsForStream`
+- `kinesis:RemoveTagsFromStream`
+- `kinesis:StartStreamEncryption`
+- `kinesis:StopStreamEncryption`
+- `kinesis:UpdateMaxRecordSize`
+- `kinesis:UpdateShardCount`
+- `kinesis:UpdateStreamMode`
+- `kinesis:UpdateStreamWarmThroughput`

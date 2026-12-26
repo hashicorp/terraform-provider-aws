@@ -125,3 +125,16 @@ Using `terraform import`, import Lightsail Container Service Deployment Version 
 ```console
 % terraform import aws_lightsail_container_service_deployment_version.example container-service-1/1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetContainerServiceDeployments`
+
+### Write (`apply`)
+
+- `lightsail:CreateContainerServiceDeployment`
+- `lightsail:GetContainerServiceDeployments`

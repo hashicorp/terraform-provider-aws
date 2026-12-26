@@ -250,3 +250,23 @@ Using `terraform import`, import MSK Connect Connector using the connector's `ar
 ```console
 % terraform import aws_mskconnect_connector.example 'arn:aws:kafkaconnect:eu-central-1:123456789012:connector/example/264edee4-17a3-412e-bd76-6681cfc93805-3'
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kafkaconnect:DescribeConnector`
+- `kafkaconnect:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `kafkaconnect:CreateConnector`
+- `kafkaconnect:DeleteConnector`
+- `kafkaconnect:DescribeConnector`
+- `kafkaconnect:ListTagsForResource`
+- `kafkaconnect:TagResource`
+- `kafkaconnect:UntagResource`
+- `kafkaconnect:UpdateConnector`

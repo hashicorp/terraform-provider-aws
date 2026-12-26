@@ -912,3 +912,44 @@ Using `terraform import`, import Lambda Functions using the `function_name`. For
 ```console
 % terraform import aws_lambda_function.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetFunction`
+- `lambda:GetFunctionCodeSigningConfig`
+- `lambda:GetFunctionConcurrency`
+- `lambda:ListTags`
+- `lambda:ListVersionsByFunction`
+
+### Write (`apply`)
+
+- `ec2:DescribeSecurityGroups`
+- `iam:PassRole`
+- `lambda:AssociateRuntimeAlias`
+- `lambda:AssociateRuntimeVersion`
+- `lambda:CreateFunction`
+- `lambda:DeleteFunction`
+- `lambda:DeleteFunctionCodeSigningConfig`
+- `lambda:DeleteFunctionConcurrency`
+- `lambda:GetDurableExecution`
+- `lambda:GetFunction`
+- `lambda:GetFunctionCodeSigningConfig`
+- `lambda:GetFunctionConcurrency`
+- `lambda:GetFunctionConfiguration`
+- `lambda:GetLayerVersion`
+- `lambda:ListDurableExecutionsByFunction`
+- `lambda:ListTags`
+- `lambda:ListVersionsByFunction`
+- `lambda:PassCapacityProvider`
+- `lambda:PublishVersion`
+- `lambda:PutFunctionCodeSigningConfig`
+- `lambda:PutFunctionConcurrency`
+- `lambda:StopDurableExecution`
+- `lambda:TagResource`
+- `lambda:UntagResource`
+- `lambda:UpdateFunctionCode`
+- `lambda:UpdateFunctionConfiguration`

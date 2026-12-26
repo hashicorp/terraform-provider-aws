@@ -71,3 +71,17 @@ Using `terraform import`, import Managed Streaming for Kafka Cluster Policy usin
 ```console
 % terraform import aws_msk_cluster_policy.example arn:aws:kafka:us-west-2:123456789012:cluster/example/279c0212-d057-4dba-9aa9-1c4e5a25bfc7-3
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kafka:GetClusterPolicy`
+
+### Write (`apply`)
+
+- `kafka:DeleteClusterPolicy`
+- `kafka:GetClusterPolicy`
+- `kafka:PutClusterPolicy`

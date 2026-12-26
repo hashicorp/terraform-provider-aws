@@ -237,3 +237,15 @@ This data source exports the following attributes in addition to the arguments a
 * `security_group_ids` - List of security group IDs associated with the Lambda function.
 * `subnet_ids` - List of subnet IDs associated with the Lambda function.
 * `vpc_id` - ID of the VPC.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `lambda:GetFunction`
+- `lambda:GetFunctionCodeSigningConfig`
+- `lambda:GetFunctionConcurrency`
+- `lambda:ListTags`
+- `lambda:ListVersionsByFunction`

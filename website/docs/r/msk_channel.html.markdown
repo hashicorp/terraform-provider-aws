@@ -329,3 +329,23 @@ Using `terraform import`, import Managed Streaming for Kafka Channel using the `
 ```console
 % terraform import aws_msk_channel.example arn:aws:kafka:us-west-2:123456789012:channel/example/279c0212-d057-4dba-9aa9-1c4e5a25bfc7-3/a1b2c3d4,arn:aws:kafka:us-west-2:123456789012:cluster/example/279c0212-d057-4dba-9aa9-1c4e5a25bfc7-3
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kafka:DescribeChannel`
+- `kafka:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `kafka:CreateChannel`
+- `kafka:DeleteChannel`
+- `kafka:DescribeChannel`
+- `kafka:ListTagsForResource`
+- `kafka:TagResource`
+- `kafka:UntagResource`
+- `kafka:UpdateChannel`

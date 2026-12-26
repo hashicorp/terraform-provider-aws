@@ -188,3 +188,22 @@ Using `terraform import`, import IVS (Interactive Video) Chat Room using the ARN
 ```console
 % terraform import aws_ivschat_room.example arn:aws:ivschat:us-west-2:326937407773:room/GoXEXyB4VwHb
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ivschat:GetRoom`
+- `ivschat:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ivschat:CreateRoom`
+- `ivschat:DeleteRoom`
+- `ivschat:GetRoom`
+- `ivschat:ListTagsForResource`
+- `ivschat:TagResource`
+- `ivschat:UntagResource`
+- `ivschat:UpdateRoom`

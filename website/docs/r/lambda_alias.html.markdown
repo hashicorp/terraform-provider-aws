@@ -143,3 +143,18 @@ Using `terraform import`, import Lambda Function Aliases using `function_name/al
 ```console
 % terraform import aws_lambda_alias.example example-function/production
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetAlias`
+
+### Write (`apply`)
+
+- `lambda:CreateAlias`
+- `lambda:DeleteAlias`
+- `lambda:GetAlias`
+- `lambda:UpdateAlias`

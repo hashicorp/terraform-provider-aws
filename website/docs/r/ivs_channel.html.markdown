@@ -111,3 +111,22 @@ Using `terraform import`, import IVS (Interactive Video) Channel using the ARN. 
 ```console
 % terraform import aws_ivs_channel.example arn:aws:ivs:us-west-2:326937407773:channel/0Y1lcs4U7jk5
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ivs:GetChannel`
+- `ivs:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ivs:CreateChannel`
+- `ivs:DeleteChannel`
+- `ivs:GetChannel`
+- `ivs:ListTagsForResource`
+- `ivs:TagResource`
+- `ivs:UntagResource`
+- `ivs:UpdateChannel`

@@ -35,3 +35,13 @@ This data source exports the following attributes in addition to the arguments a
 * `configs` - Aggregated Kafka configuration in JSON format for the topic.
 * `partition_count` - Number of partitions for the topic.
 * `replication_factor` - Replication factor for the topic.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kafka-cluster:Connect`
+- `kafka-cluster:DescribeTopic`
+- `kafka-cluster:DescribeTopicDynamicConfiguration`

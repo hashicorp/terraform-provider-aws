@@ -74,3 +74,17 @@ Using `terraform import`, import `aws_lightsail_lb_https_redirection_policy` usi
 ```console
 % terraform import aws_lightsail_lb_https_redirection_policy.example example-load-balancer
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetLoadBalancer`
+
+### Write (`apply`)
+
+- `lightsail:GetLoadBalancer`
+- `lightsail:GetOperation`
+- `lightsail:UpdateLoadBalancerAttribute`

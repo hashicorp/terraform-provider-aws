@@ -56,3 +56,21 @@ Using `terraform import`, import MSK configurations using the configuration ARN.
 ```console
 % terraform import aws_msk_vpc_connection.example arn:aws:kafka:eu-west-2:123456789012:vpc-connection/123456789012/example/38173259-79cd-4ee8-87f3-682ea6023f48-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kafka:DescribeVpcConnection`
+- `kafka:ListTagsForResource`
+
+### Write (`apply`)
+
+- `kafka:CreateVpcConnection`
+- `kafka:DeleteVpcConnection`
+- `kafka:DescribeVpcConnection`
+- `kafka:ListTagsForResource`
+- `kafka:TagResource`
+- `kafka:UntagResource`

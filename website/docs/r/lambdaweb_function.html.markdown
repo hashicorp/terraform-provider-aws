@@ -91,3 +91,22 @@ Using `terraform import`, import a function using `function_name`. For example:
 ```console
 % terraform import aws_lambdaweb_function.example example-function
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetWebFunction`
+- `lambda:ListTags`
+
+### Write (`apply`)
+
+- `cloudformation:CreateResource`
+- `iam:PassRole`
+- `lambda:DeleteWebFunction`
+- `lambda:GetWebFunction`
+- `lambda:ListTags`
+- `lambda:TagResource`
+- `lambda:UntagResource`

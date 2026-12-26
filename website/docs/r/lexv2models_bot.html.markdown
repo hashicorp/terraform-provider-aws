@@ -114,3 +114,36 @@ Using `terraform import`, import Lex V2 Models Bot using the `id`. For example:
 ```console
 % terraform import aws_lexv2models_bot.example bot-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lex:DescribeBot`
+- `lex:DescribeBotAlias`
+- `lex:DescribeBotVersion`
+- `lex:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `lex:CreateBot`
+- `lex:DeleteBot`
+- `lex:DeleteBotAlias`
+- `lex:DeleteBotChannel`
+- `lex:DeleteBotLocale`
+- `lex:DeleteBotVersion`
+- `lex:DeleteCustomVocabulary`
+- `lex:DeleteIntent`
+- `lex:DeleteResourcePolicy`
+- `lex:DeleteSlot`
+- `lex:DeleteSlotType`
+- `lex:DescribeBot`
+- `lex:DescribeBotAlias`
+- `lex:DescribeBotVersion`
+- `lex:ListTagsForResource`
+- `lex:TagResource`
+- `lex:UntagResource`
+- `lex:UpdateBot`

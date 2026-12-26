@@ -86,3 +86,17 @@ Using `terraform import`, import Lake Formation Identity Center Configuration us
 ```console
 % terraform import aws_lakeformation_identity_center_configuration.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lakeformation:DescribeLakeFormationIdentityCenterConfiguration`
+
+### Write (`apply`)
+
+- `lakeformation:CreateLakeFormationIdentityCenterConfiguration`
+- `lakeformation:DeleteLakeFormationIdentityCenterConfiguration`
+- `lakeformation:DescribeLakeFormationIdentityCenterConfiguration`

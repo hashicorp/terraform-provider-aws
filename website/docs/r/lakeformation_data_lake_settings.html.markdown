@@ -109,3 +109,16 @@ The following arguments are optional:
 ## Attribute Reference
 
 This resource exports no additional attributes.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lakeformation:GetDataLakeSettings`
+
+### Write (`apply`)
+
+- `lakeformation:GetDataLakeSettings`
+- `lakeformation:PutDataLakeSettings`

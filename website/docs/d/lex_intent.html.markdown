@@ -37,3 +37,11 @@ This data source exports the following attributes in addition to the arguments a
 * `description` - Description of the intent.
 * `last_updated_date` - Date when the $LATEST version of this intent was updated.
 * `parent_intent_signature` - Unique identifier for the built-in intent to base this intent on. To find the signature for an intent, see [Standard Built-in Intents](https://developer.amazon.com/public/solutions/alexa/alexa-skills-kit/docs/built-in-intent-ref/standard-intents) in the Alexa Skills Kit.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `lex:GetIntent`

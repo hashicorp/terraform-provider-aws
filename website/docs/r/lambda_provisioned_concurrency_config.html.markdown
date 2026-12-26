@@ -76,3 +76,18 @@ Using `terraform import`, import a Lambda Provisioned Concurrency Configuration 
 ```console
 % terraform import aws_lambda_provisioned_concurrency_config.example example,production
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetProvisionedConcurrencyConfig`
+
+### Write (`apply`)
+
+- `lambda:DeleteProvisionedConcurrencyConfig`
+- `lambda:GetAlias`
+- `lambda:GetProvisionedConcurrencyConfig`
+- `lambda:PutProvisionedConcurrencyConfig`

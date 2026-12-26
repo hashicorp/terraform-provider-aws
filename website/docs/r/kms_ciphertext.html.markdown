@@ -52,3 +52,11 @@ This resource supports the following arguments:
 This resource exports the following attributes in addition to the arguments above:
 
 * `ciphertext_blob` - Base64 encoded ciphertext
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Write (`apply`)
+
+- `kms:Encrypt`

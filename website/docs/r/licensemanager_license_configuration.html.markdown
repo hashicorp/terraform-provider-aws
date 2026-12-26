@@ -70,3 +70,20 @@ Using `terraform import`, import license configurations using the `id`. For exam
 ```console
 % terraform import aws_licensemanager_license_configuration.example arn:aws:license-manager:eu-west-1:123456789012:license-configuration:lic-0123456789abcdef0123456789abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `license-manager:GetLicenseConfiguration`
+
+### Write (`apply`)
+
+- `license-manager:CreateLicenseConfiguration`
+- `license-manager:DeleteLicenseConfiguration`
+- `license-manager:GetLicenseConfiguration`
+- `license-manager:TagResource`
+- `license-manager:UntagResource`
+- `license-manager:UpdateLicenseConfiguration`

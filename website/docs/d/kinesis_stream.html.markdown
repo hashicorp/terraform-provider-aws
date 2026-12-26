@@ -55,3 +55,13 @@ This data source exports the following attributes in addition to the arguments a
 
 * `current_mib_ps` - Current warm throughput value on the stream.
 * `target_mib_ps` - Target warm throughput value on the stream.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kinesis:DescribeStreamSummary`
+- `kinesis:ListShards`
+- `kinesis:ListTagsForStream`

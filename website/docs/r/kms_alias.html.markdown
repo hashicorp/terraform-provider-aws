@@ -81,3 +81,18 @@ Using `terraform import`, import KMS aliases using the `name`. For example:
 ```console
 % terraform import aws_kms_alias.a alias/my-key-alias
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kms:ListAliases`
+
+### Write (`apply`)
+
+- `kms:CreateAlias`
+- `kms:DeleteAlias`
+- `kms:ListAliases`
+- `kms:UpdateAlias`

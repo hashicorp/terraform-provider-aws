@@ -598,3 +598,23 @@ Using `terraform import`, import Kendra Data Source using the unique identifiers
 ```console
 % terraform import aws_kendra_data_source.example 1045d08d-66ef-4882-b3ed-dfb7df183e90/b34dfdf7-1f2b-4704-9581-79e00296845f
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kendra:DescribeDataSource`
+- `kendra:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `kendra:CreateDataSource`
+- `kendra:DeleteDataSource`
+- `kendra:DescribeDataSource`
+- `kendra:ListTagsForResource`
+- `kendra:TagResource`
+- `kendra:UntagResource`
+- `kendra:UpdateDataSource`

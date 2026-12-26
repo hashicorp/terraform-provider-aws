@@ -59,3 +59,17 @@ Using `terraform import`, import `aws_kinesisanalyticsv2_application` using `app
 ```console
 % terraform import aws_kinesisanalyticsv2_application_snapshot.example example-application/example-snapshot
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kinesisanalytics:DescribeApplicationSnapshot`
+
+### Write (`apply`)
+
+- `kinesisanalytics:CreateApplicationSnapshot`
+- `kinesisanalytics:DeleteApplicationSnapshot`
+- `kinesisanalytics:DescribeApplicationSnapshot`

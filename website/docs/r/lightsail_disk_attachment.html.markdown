@@ -73,3 +73,21 @@ Using `terraform import`, import `aws_lightsail_disk_attachment` using the `id` 
 ```console
 % terraform import aws_lightsail_disk_attachment.example example-disk,example-instance
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetDisk`
+
+### Write (`apply`)
+
+- `lightsail:AttachDisk`
+- `lightsail:DetachDisk`
+- `lightsail:GetDisk`
+- `lightsail:GetInstanceState`
+- `lightsail:GetOperation`
+- `lightsail:StartInstance`
+- `lightsail:StopInstance`

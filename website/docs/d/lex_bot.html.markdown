@@ -45,3 +45,11 @@ This data source exports the following attributes in addition to the arguments a
 * `nlu_intent_confidence_threshold` - Threshold where Amazon Lex will insert the AMAZON.FallbackIntent, AMAZON.KendraSearchIntent, or both when returning alternative intents in a PostContent or PostText response. AMAZON.FallbackIntent and AMAZON.KendraSearchIntent are only inserted if they are configured for the bot.
 * `status` - Status of the bot.
 * `voice_id` - Amazon Polly voice ID that the Amazon Lex Bot uses for voice interactions with the user.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `lex:GetBot`

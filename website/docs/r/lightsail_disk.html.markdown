@@ -68,3 +68,20 @@ Using `terraform import`, import `aws_lightsail_disk` using the name attribute. 
 ```console
 % terraform import aws_lightsail_disk.example example-disk
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetDisk`
+
+### Write (`apply`)
+
+- `lightsail:CreateDisk`
+- `lightsail:DeleteDisk`
+- `lightsail:GetDisk`
+- `lightsail:GetOperation`
+- `lightsail:TagResource`
+- `lightsail:UntagResource`

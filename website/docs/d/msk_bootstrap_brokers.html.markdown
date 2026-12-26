@@ -43,3 +43,11 @@ This data source exports the following attributes in addition to the arguments a
 * `bootstrap_brokers_vpc_connectivity_sasl_iam` - One or more DNS names (or IP addresses) and SASL IAM port pairs for VPC connectivity.
 * `bootstrap_brokers_vpc_connectivity_sasl_scram` - One or more DNS names (or IP addresses) and SASL SCRAM port pairs for VPC connectivity.
 * `bootstrap_brokers_vpc_connectivity_tls` - One or more DNS names (or IP addresses) and TLS port pairs for VPC connectivity.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kafka:GetBootstrapBrokers`

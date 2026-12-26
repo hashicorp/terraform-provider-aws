@@ -113,3 +113,18 @@ Using `terraform import`, import KMS (Key Management) Custom Key Store using the
 ```console
 % terraform import aws_kms_custom_key_store.example cks-5ebd4ef395a96288e
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kms:DescribeCustomKeyStores`
+
+### Write (`apply`)
+
+- `kms:CreateCustomKeyStore`
+- `kms:DeleteCustomKeyStore`
+- `kms:DescribeCustomKeyStores`
+- `kms:UpdateCustomKeyStore`

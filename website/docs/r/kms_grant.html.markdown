@@ -94,3 +94,18 @@ Using `terraform import`, import KMS Grants using the Key ID and Grant ID separa
 ```console
 % terraform import aws_kms_grant.test 1234abcd-12ab-34cd-56ef-1234567890ab:abcde1237f76e4ba7987489ac329fbfba6ad343d6f7075dbd1ef191f0120514
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `kms:ListGrants`
+
+### Write (`apply`)
+
+- `kms:CreateGrant`
+- `kms:ListGrants`
+- `kms:RetireGrant`
+- `kms:RevokeGrant`

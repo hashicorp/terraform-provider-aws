@@ -169,3 +169,19 @@ Using `terraform import`, import a revision using `function_name` and `revision_
 ```console
 % terraform import aws_lambdaweb_function_revision.example example-function,rev-sglsh
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lambda:GetWebFunctionRevision`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `lambda:CreateWebFunctionRevision`
+- `lambda:DeleteWebFunctionRevision`
+- `lambda:GetWebFunctionRevision`
+- `lambda:PassNetworkConnector`

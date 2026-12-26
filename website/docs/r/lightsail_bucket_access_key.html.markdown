@@ -56,3 +56,18 @@ Using `terraform import`, import `aws_lightsail_bucket_access_key` using the `id
 ```console
 % terraform import aws_lightsail_bucket_access_key.example example-bucket,AKIAIOSFODNN7EXAMPLE
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetBucketAccessKeys`
+
+### Write (`apply`)
+
+- `lightsail:CreateBucketAccessKey`
+- `lightsail:DeleteBucketAccessKey`
+- `lightsail:GetBucketAccessKeys`
+- `lightsail:GetOperation`

@@ -78,3 +78,17 @@ The `port_info` configuration block supports the following arguments:
 This resource exports the following attributes in addition to the arguments above:
 
 * `id` - ID of the resource.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetInstancePortStates`
+
+### Write (`apply`)
+
+- `lightsail:CloseInstancePublicPorts`
+- `lightsail:GetInstancePortStates`
+- `lightsail:PutInstancePublicPorts`

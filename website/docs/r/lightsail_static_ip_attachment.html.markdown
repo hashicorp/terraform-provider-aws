@@ -67,3 +67,17 @@ Using `terraform import`, import `aws_lightsail_static_ip_attachment` using the 
 ```console
 % terraform import aws_lightsail_static_ip_attachment.example example-static-ip
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetStaticIp`
+
+### Write (`apply`)
+
+- `lightsail:AttachStaticIp`
+- `lightsail:DetachStaticIp`
+- `lightsail:GetStaticIp`

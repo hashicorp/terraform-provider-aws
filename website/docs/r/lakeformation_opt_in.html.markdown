@@ -122,3 +122,17 @@ This resource exports the following attributes in addition to the arguments abov
 ### `condition` Block
 
 * `expression` - Expression written based on the Cedar Policy Language used to match the principal attributes.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lakeformation:ListLakeFormationOptIns`
+
+### Write (`apply`)
+
+- `lakeformation:CreateLakeFormationOptIn`
+- `lakeformation:DeleteLakeFormationOptIn`
+- `lakeformation:ListLakeFormationOptIns`

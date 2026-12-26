@@ -39,3 +39,11 @@ This data source exports the following attributes in addition to the arguments a
 * `client_vpc_ip_address` - Client VPC IP address.
 * `endpoints` - Set of endpoints for accessing the broker. This does not include ports.
 * `node_arn` - ARN of the node.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `kafka:ListNodes`

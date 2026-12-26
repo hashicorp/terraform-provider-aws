@@ -154,3 +154,18 @@ Using `terraform import`, import Lake Formation Data Cells Filter using the `dat
 ```console
 % terraform import aws_lakeformation_data_cells_filter.example database_name,name,table_catalog_id,table_name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lakeformation:GetDataCellsFilter`
+
+### Write (`apply`)
+
+- `lakeformation:CreateDataCellsFilter`
+- `lakeformation:DeleteDataCellsFilter`
+- `lakeformation:GetDataCellsFilter`
+- `lakeformation:UpdateDataCellsFilter`

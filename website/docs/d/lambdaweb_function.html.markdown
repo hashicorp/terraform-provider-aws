@@ -40,3 +40,13 @@ This data source exports the following attributes in addition to the arguments a
 * `state` - Current state of the function.
 * `state_reason` - Reason for the current state.
 * `tags` - Map of tags assigned to the function.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `lambda:GetWebFunction`
+- `lambda:ListTags`
+- `lambda:ListWebFunctionRevisions`

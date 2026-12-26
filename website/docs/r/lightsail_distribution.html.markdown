@@ -243,3 +243,24 @@ Using `terraform import`, import Lightsail Distribution using the `name`. For ex
 ```console
 % terraform import aws_lightsail_distribution.example example-distribution
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `lightsail:GetDistributions`
+
+### Write (`apply`)
+
+- `lightsail:AttachCertificateToDistribution`
+- `lightsail:CreateDistribution`
+- `lightsail:DeleteDistribution`
+- `lightsail:GetDistributions`
+- `lightsail:GetOperation`
+- `lightsail:SetIpAddressType`
+- `lightsail:TagResource`
+- `lightsail:UntagResource`
+- `lightsail:UpdateDistribution`
+- `lightsail:UpdateDistributionBundle`
