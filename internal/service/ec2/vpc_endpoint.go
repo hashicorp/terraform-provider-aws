@@ -525,20 +525,16 @@ func resourceVPCEndpointDelete(ctx context.Context, d *schema.ResourceData, meta
 }
 
 func vpcEndpointAccept(ctx context.Context, conn *ec2.Client, vpceID, serviceName string, timeout time.Duration) error {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
 	serviceConfiguration, err := findVPCEndpointServiceConfigurationByServiceName(ctx, conn, serviceName)
 
 	if err != nil {
 		return fmt.Errorf("reading EC2 VPC Endpoint Service Configuration (%s): %w", serviceName, err)
 	}
 
-	input := &ec2.AcceptVpcEndpointConnectionsInput{
-		ServiceId:      serviceConfiguration.ServiceId,
-		VpcEndpointIds: []string{vpceID},
-	}
-
-	_, err = conn.AcceptVpcEndpointConnections(ctx, input)
-
-	if err != nil {
+	if err := acceptVPCEndpointConnection(ctx, conn, aws.ToString(serviceConfiguration.ServiceId), vpceID, timeout); err != nil {
 		return fmt.Errorf("accepting EC2 VPC Endpoint (%s) connection: %w", vpceID, err)
 	}
 

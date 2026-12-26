@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"log"
 	"strings"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
@@ -61,20 +62,17 @@ func resourceVPCEndpointConnectionAccepterCreate(ctx context.Context, d *schema.
 	serviceID := d.Get("vpc_endpoint_service_id").(string)
 	vpcEndpointID := d.Get(names.AttrVPCEndpointID).(string)
 	id := vpcEndpointConnectionAccepterCreateResourceID(serviceID, vpcEndpointID)
-	input := &ec2.AcceptVpcEndpointConnectionsInput{
-		ServiceId:      aws.String(serviceID),
-		VpcEndpointIds: []string{vpcEndpointID},
-	}
+	timeout := d.Timeout(schema.TimeoutCreate)
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
 
-	_, err := conn.AcceptVpcEndpointConnections(ctx, input)
-
-	if err != nil {
+	if err := acceptVPCEndpointConnection(ctx, conn, serviceID, vpcEndpointID, timeout); err != nil {
 		return sdkdiag.AppendErrorf(diags, "accepting VPC Endpoint Connection (%s): %s", id, err)
 	}
 
 	d.SetId(id)
 
-	if _, err := waitVPCEndpointConnectionAccepted(ctx, conn, serviceID, vpcEndpointID, d.Timeout(schema.TimeoutCreate)); err != nil {
+	if _, err := waitVPCEndpointConnectionAccepted(ctx, conn, serviceID, vpcEndpointID, timeout); err != nil {
 		return sdkdiag.AppendErrorf(diags, "waiting for VPC Endpoint Connection (%s) accept: %s", d.Id(), err)
 	}
 
@@ -134,6 +132,27 @@ func resourceVPCEndpointConnectionAccepterDelete(ctx context.Context, d *schema.
 	}
 
 	return diags
+}
+
+func acceptVPCEndpointConnection(ctx context.Context, conn *ec2.Client, serviceID, vpcEndpointID string, timeout time.Duration) error {
+	input := &ec2.AcceptVpcEndpointConnectionsInput{
+		ServiceId:      aws.String(serviceID),
+		VpcEndpointIds: []string{vpcEndpointID},
+	}
+
+	_, err := retry.Op(func(ctx context.Context) (*ec2.AcceptVpcEndpointConnectionsOutput, error) {
+		return conn.AcceptVpcEndpointConnections(ctx, input)
+	}).If(func(output *ec2.AcceptVpcEndpointConnectionsOutput, err error) (bool, error) {
+		if err != nil {
+			return false, err
+		}
+
+		// EC2 can return a per-endpoint error in a successful HTTP response.
+		err = unsuccessfulItemsError(output.Unsuccessful)
+		return tfawserr.ErrMessageContains(err, "Unavailable", "still provisioning"), err
+	})(ctx, timeout)
+
+	return err
 }
 
 const vpcEndpointConnectionAccepterResourceIDSeparator = "_"
