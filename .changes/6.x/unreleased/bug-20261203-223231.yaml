@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-03T22:32:31.721468+05:30
+custom:
+    Body: Fix delete returning while the daemon is still `DELETE_IN_PROGRESS`
+    Impact: resource/aws_ecs_daemon
+    PullRequest: "51566"

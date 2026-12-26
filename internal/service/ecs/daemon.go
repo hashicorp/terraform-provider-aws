@@ -457,10 +457,26 @@ func updateDaemonWithRetry(ctx context.Context, conn *ecs.Client, input *ecs.Upd
 }
 
 func findDaemonByARN(ctx context.Context, conn *ecs.Client, arn string) (*awstypes.DaemonDetail, error) {
-	input := &ecs.DescribeDaemonInput{
+	input := ecs.DescribeDaemonInput{
 		DaemonArn: aws.String(arn),
 	}
 
+	output, err := findDaemon(ctx, conn, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	if output.Status == awstypes.DaemonStatusDeleteInProgress {
+		return nil, &retry.NotFoundError{
+			Message: string(awstypes.DaemonStatusDeleteInProgress),
+		}
+	}
+
+	return output, nil
+}
+
+func findDaemon(ctx context.Context, conn *ecs.Client, input *ecs.DescribeDaemonInput) (*awstypes.DaemonDetail, error) {
 	output, err := conn.DescribeDaemon(ctx, input)
 
 	if errs.IsA[*awstypes.DaemonNotFoundException](err) {
@@ -475,12 +491,6 @@ func findDaemonByARN(ctx context.Context, conn *ecs.Client, arn string) (*awstyp
 
 	if output == nil || output.Daemon == nil {
 		return nil, tfresource.NewEmptyResultError()
-	}
-
-	if output.Daemon.Status == awstypes.DaemonStatusDeleteInProgress {
-		return nil, &retry.NotFoundError{
-			Message: string(awstypes.DaemonStatusDeleteInProgress),
-		}
 	}
 
 	return output.Daemon, nil
@@ -500,9 +510,14 @@ func findDaemonRevisionByARN(ctx context.Context, conn *ecs.Client, arn string) 
 	return tfresource.AssertSingleValueResult(output.DaemonRevisions)
 }
 
+// statusDaemon reports DELETE_IN_PROGRESS as a status, unlike findDaemonByARN, so that waitDaemonDeleted
+// keeps waiting until the daemon is gone.
 func statusDaemon(conn *ecs.Client, arn string) retry.StateRefreshFunc {
 	return func(ctx context.Context) (any, string, error) {
-		output, err := findDaemonByARN(ctx, conn, arn)
+		input := ecs.DescribeDaemonInput{
+			DaemonArn: aws.String(arn),
+		}
+		output, err := findDaemon(ctx, conn, &input)
 
 		if retry.NotFound(err) {
 			return nil, "", nil
