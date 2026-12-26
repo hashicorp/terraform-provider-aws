@@ -197,6 +197,12 @@ func resourceLoadBalancer() *schema.Resource {
 					ValidateDiagFunc: enum.Validate[awstypes.EnablePrefixForIpv6SourceNatEnum](),
 					DiffSuppressFunc: suppressIfLBTypeNot(awstypes.LoadBalancerTypeEnumNetwork),
 				},
+				"enable_tls_key_exchange_header": {
+					Type:             schema.TypeBool,
+					Optional:         true,
+					Default:          false,
+					DiffSuppressFunc: suppressIfLBTypeNot(awstypes.LoadBalancerTypeEnumApplication),
+				},
 				"enable_tls_version_and_cipher_suite_headers": {
 					Type:             schema.TypeBool,
 					Optional:         true,
@@ -972,6 +978,11 @@ var loadBalancerAttributes = loadBalancerAttributeMap(map[string]loadBalancerAtt
 		tfType:                     schema.TypeBool,
 		loadBalancerTypesSupported: []awstypes.LoadBalancerTypeEnum{awstypes.LoadBalancerTypeEnumApplication},
 	},
+	"enable_tls_key_exchange_header": {
+		apiAttributeKey:            loadBalancerAttributeRoutingHTTPXAmznTLSKXEnabled,
+		tfType:                     schema.TypeBool,
+		loadBalancerTypesSupported: []awstypes.LoadBalancerTypeEnum{awstypes.LoadBalancerTypeEnumApplication},
+	},
 	"enable_tls_version_and_cipher_suite_headers": {
 		apiAttributeKey:            loadBalancerAttributeRoutingHTTPXAmznTLSVersionAndCipherSuiteEnabled,
 		tfType:                     schema.TypeBool,
@@ -1461,6 +1472,7 @@ type loadBalancerResourceModel struct {
 	EnableDeletionProtection                             types.Bool                                                                            `tfsdk:"enable_deletion_protection"`
 	EnableHTTP2                                          types.Bool                                                                            `tfsdk:"enable_http2"`
 	EnablePrefixForIPv6SourceNAT                         fwtypes.StringEnum[awstypes.EnablePrefixForIpv6SourceNatEnum]                         `tfsdk:"enable_prefix_for_ipv6_source_nat"`
+	EnableTLSKeyExchangeHeader                           types.Bool                                                                            `tfsdk:"enable_tls_key_exchange_header"`
 	EnableTLSVersionAndCipherSuiteHeaders                types.Bool                                                                            `tfsdk:"enable_tls_version_and_cipher_suite_headers"`
 	EnableWAFFailOpen                                    types.Bool                                                                            `tfsdk:"enable_waf_fail_open"`
 	EnableXFFClientPort                                  types.Bool                                                                            `tfsdk:"enable_xff_client_port"`

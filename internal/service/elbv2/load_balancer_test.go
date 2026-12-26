@@ -97,6 +97,7 @@ func TestAccELBV2LoadBalancer_ALB_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "desync_mitigation_mode", "defensive"),
 					resource.TestCheckResourceAttrSet(resourceName, names.AttrDNSName),
 					resource.TestCheckResourceAttr(resourceName, "enable_deletion_protection", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "enable_tls_key_exchange_header", acctest.CtFalse),
 					resource.TestCheckResourceAttr(resourceName, "enable_tls_version_and_cipher_suite_headers", acctest.CtFalse),
 					resource.TestCheckResourceAttr(resourceName, "enable_xff_client_port", acctest.CtFalse),
 					resource.TestCheckResourceAttr(resourceName, "enable_zonal_shift", acctest.CtFalse),
@@ -2740,6 +2741,51 @@ func TestAccELBV2LoadBalancer_ALB_updateTLSVersionAndCipherSuite(t *testing.T) {
 	})
 }
 
+func TestAccELBV2LoadBalancer_ALB_updateTLSKeyExchangeHeader(t *testing.T) {
+	ctx := acctest.Context(t)
+	var conf awstypes.LoadBalancer
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_lb.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.ELBV2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckLoadBalancerDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccLoadBalancerConfig_albTLSKeyExchangeHeaderEnabled(rName, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckLoadBalancerExists(ctx, t, resourceName, &conf),
+					testAccCheckLoadBalancerAttribute(ctx, t, resourceName, "routing.http.x_amzn_tls_kx.enabled", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "enable_tls_key_exchange_header", acctest.CtFalse),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccLoadBalancerConfig_albTLSKeyExchangeHeaderEnabled(rName, true),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckLoadBalancerExists(ctx, t, resourceName, &conf),
+					testAccCheckLoadBalancerAttribute(ctx, t, resourceName, "routing.http.x_amzn_tls_kx.enabled", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "enable_tls_key_exchange_header", acctest.CtTrue),
+				),
+			},
+			{
+				Config: testAccLoadBalancerConfig_albTLSKeyExchangeHeaderEnabled(rName, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckLoadBalancerExists(ctx, t, resourceName, &conf),
+					testAccCheckLoadBalancerAttribute(ctx, t, resourceName, "routing.http.x_amzn_tls_kx.enabled", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "enable_tls_key_exchange_header", acctest.CtFalse),
+				),
+			},
+		},
+	})
+}
+
 func TestAccELBV2LoadBalancer_ALB_updateXffHeaderProcessingMode(t *testing.T) {
 	ctx := acctest.Context(t)
 	var conf awstypes.LoadBalancer
@@ -4387,6 +4433,22 @@ resource "aws_lb" "test" {
   enable_deletion_protection = false
 
   enable_tls_version_and_cipher_suite_headers = %[2]t
+}
+`, rName, enabled))
+}
+
+func testAccLoadBalancerConfig_albTLSKeyExchangeHeaderEnabled(rName string, enabled bool) string {
+	return acctest.ConfigCompose(testAccLoadBalancerConfig_baseInternal(rName, 2), fmt.Sprintf(`
+resource "aws_lb" "test" {
+  name            = %[1]q
+  internal        = true
+  security_groups = [aws_security_group.test.id]
+  subnets         = aws_subnet.test[*].id
+
+  idle_timeout               = 30
+  enable_deletion_protection = false
+
+  enable_tls_key_exchange_header = %[2]t
 }
 `, rName, enabled))
 }
