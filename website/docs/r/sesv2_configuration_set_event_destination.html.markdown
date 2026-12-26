@@ -209,3 +209,19 @@ Using `terraform import`, import SESv2 (Simple Email V2) Configuration Set Event
 ```console
 % terraform import aws_sesv2_configuration_set_event_destination.example example_configuration_set|example_event_destination
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetConfigurationSetEventDestinations`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `ses:CreateConfigurationSetEventDestination`
+- `ses:DeleteConfigurationSetEventDestination`
+- `ses:GetConfigurationSetEventDestinations`
+- `ses:UpdateConfigurationSetEventDestination`

@@ -132,3 +132,23 @@ Using `terraform import`, import SSM Parameters using the parameter store `name`
 ```console
 % terraform import aws_ssm_parameter.example /my_path/my_paramname
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm:DescribeParameters`
+- `ssm:GetParameter`
+- `ssm:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ssm:AddTagsToResource`
+- `ssm:DeleteParameter`
+- `ssm:DescribeParameters`
+- `ssm:GetParameter`
+- `ssm:ListTagsForResource`
+- `ssm:PutParameter`
+- `ssm:RemoveTagsFromResource`

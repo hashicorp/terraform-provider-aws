@@ -63,3 +63,21 @@ Using `terraform import`, import SESv2 (Simple Email V2) Dedicated IP Pool using
 ```console
 % terraform import aws_sesv2_dedicated_ip_pool.example my-pool
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetDedicatedIpPool`
+- `ses:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ses:CreateDedicatedIpPool`
+- `ses:DeleteDedicatedIpPool`
+- `ses:GetDedicatedIpPool`
+- `ses:ListTagsForResource`
+- `ses:TagResource`
+- `ses:UntagResource`

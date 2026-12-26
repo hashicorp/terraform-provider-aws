@@ -60,3 +60,16 @@ Using `terraform import`, import SESv2 (Simple Email V2) Dedicated IP Assignment
 ```console
 % terraform import aws_sesv2_dedicated_ip_assignment.example "0.0.0.0,my-pool"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetDedicatedIp`
+
+### Write (`apply`)
+
+- `ses:GetDedicatedIp`
+- `ses:PutDedicatedIpInPool`

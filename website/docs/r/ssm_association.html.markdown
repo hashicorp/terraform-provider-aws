@@ -326,3 +326,23 @@ Using `terraform import`, import SSM associations using the `association_id`. Fo
 ```console
 % terraform import aws_ssm_association.example 10abcdef-0abc-1234-5678-90abcdef123456
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm:DescribeAssociation`
+- `ssm:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `ssm:AddTagsToResource`
+- `ssm:CreateAssociation`
+- `ssm:DeleteAssociation`
+- `ssm:DescribeAssociation`
+- `ssm:ListTagsForResource`
+- `ssm:RemoveTagsFromResource`
+- `ssm:UpdateAssociation`

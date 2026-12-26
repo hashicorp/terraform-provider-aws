@@ -62,3 +62,17 @@ Using `terraform import`, import Service Catalog AppRegistry Attribute Group Ass
 ```console
 % terraform import aws_servicecatalogappregistry_attribute_group_association.example 12456778723424sdffsdfsdq34,12234t3564dsfsdf34asff4ww3
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicecatalog:ListAssociatedAttributeGroups`
+
+### Write (`apply`)
+
+- `servicecatalog:AssociateAttributeGroup`
+- `servicecatalog:DisassociateAttributeGroup`
+- `servicecatalog:ListAssociatedAttributeGroups`

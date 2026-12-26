@@ -37,3 +37,12 @@ This data source exports the following attributes in addition to the arguments a
 * `creation_date` - Date the state machine Alias was created.
 * `description` - Description of state machine alias.
 * `routing_configuration` - Routing Configuration of state machine alias
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `states:DescribeStateMachineAlias`
+- `states:ListStateMachineAliases`

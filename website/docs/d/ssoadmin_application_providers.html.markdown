@@ -42,3 +42,13 @@ This data source exports the following attributes in addition to the arguments a
 * `description` - Description of the application provider.
 * `display_name` - Name of the application provider.
 * `icon_url` - URL that points to an icon that represents the application provider.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `sso:GetApplicationTemplate`
+- `sso:ListApplicationProviders`
+- `sso:ListApplicationTemplates`

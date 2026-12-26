@@ -61,3 +61,17 @@ Using `terraform import`, import `aws_servicecatalog_budget_resource_association
 ```console
 % terraform import aws_servicecatalog_budget_resource_association.example budget-pjtvyakdlyo3m:prod-dnigbtea24ste
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicecatalog:ListBudgetsForResource`
+
+### Write (`apply`)
+
+- `servicecatalog:AssociateBudgetWithResource`
+- `servicecatalog:DisassociateBudgetFromResource`
+- `servicecatalog:ListBudgetsForResource`

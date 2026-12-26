@@ -114,3 +114,23 @@ Using `terraform import`, import SESv2 (Simple Email V2) Email Identity using th
 ```console
 % terraform import aws_sesv2_email_identity.example example.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetEmailIdentity`
+- `ses:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ses:CreateEmailIdentity`
+- `ses:DeleteEmailIdentity`
+- `ses:GetEmailIdentity`
+- `ses:ListTagsForResource`
+- `ses:PutEmailIdentityConfigurationSetAttributes`
+- `ses:PutEmailIdentityDkimSigningAttributes`
+- `ses:TagResource`
+- `ses:UntagResource`

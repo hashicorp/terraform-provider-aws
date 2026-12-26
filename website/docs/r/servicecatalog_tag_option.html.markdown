@@ -65,3 +65,18 @@ Using `terraform import`, import `aws_servicecatalog_tag_option` using the tag o
 ```console
 % terraform import aws_servicecatalog_tag_option.example tag-pjtvagohlyo3m
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicecatalog:DescribeTagOption`
+
+### Write (`apply`)
+
+- `servicecatalog:CreateTagOption`
+- `servicecatalog:DeleteTagOption`
+- `servicecatalog:DescribeTagOption`
+- `servicecatalog:UpdateTagOption`

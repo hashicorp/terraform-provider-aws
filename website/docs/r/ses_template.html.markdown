@@ -54,3 +54,18 @@ Using `terraform import`, import SES templates using the template name. For exam
 ```console
 % terraform import aws_ses_template.MyTemplate MyTemplate
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetTemplate`
+
+### Write (`apply`)
+
+- `ses:CreateTemplate`
+- `ses:DeleteTemplate`
+- `ses:GetTemplate`
+- `ses:UpdateTemplate`

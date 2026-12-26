@@ -40,3 +40,11 @@ The `filter` configuration block supports the following arguments:
 This data source exports the following attributes in addition to the arguments above:
 
 * `ids` - List of window IDs of the matched SSM maintenance windows.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ssm:DescribeMaintenanceWindows`

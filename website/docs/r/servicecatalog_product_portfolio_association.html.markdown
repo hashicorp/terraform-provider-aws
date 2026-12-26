@@ -70,3 +70,17 @@ Using `terraform import`, import `aws_servicecatalog_product_portfolio_associati
 ```console
 % terraform import aws_servicecatalog_product_portfolio_association.example en:port-68656c6c6f:prod-dnigbtea24ste
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicecatalog:ListPortfoliosForProduct`
+
+### Write (`apply`)
+
+- `servicecatalog:AssociateProductWithPortfolio`
+- `servicecatalog:DisassociateProductFromPortfolio`
+- `servicecatalog:ListPortfoliosForProduct`

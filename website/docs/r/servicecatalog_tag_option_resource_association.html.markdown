@@ -65,3 +65,17 @@ Using `terraform import`, import `aws_servicecatalog_tag_option_resource_associa
 ```console
 % terraform import aws_servicecatalog_tag_option_resource_association.example tag-pjtvyakdlyo3m:prod-dnigbtea24ste
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicecatalog:ListResourcesForTagOption`
+
+### Write (`apply`)
+
+- `servicecatalog:AssociateTagOptionWithResource`
+- `servicecatalog:DisassociateTagOptionFromResource`
+- `servicecatalog:ListResourcesForTagOption`

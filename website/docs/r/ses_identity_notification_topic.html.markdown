@@ -51,3 +51,17 @@ Using `terraform import`, import Identity Notification Topics using the ID of th
 ```console
 % terraform import aws_ses_identity_notification_topic.test 'example.com|Bounce'
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetIdentityNotificationAttributes`
+
+### Write (`apply`)
+
+- `ses:GetIdentityNotificationAttributes`
+- `ses:SetIdentityHeadersInNotificationsEnabled`
+- `ses:SetIdentityNotificationTopic`

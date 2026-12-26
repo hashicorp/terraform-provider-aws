@@ -72,3 +72,22 @@ Using `terraform import`, import AWS Service Catalog AppRegistry Application usi
 ```console
 % terraform import aws_servicecatalogappregistry_application.example application-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicecatalog:GetApplication`
+- `servicecatalog:ListTagsForResource`
+
+### Write (`apply`)
+
+- `servicecatalog:CreateApplication`
+- `servicecatalog:DeleteApplication`
+- `servicecatalog:GetApplication`
+- `servicecatalog:ListTagsForResource`
+- `servicecatalog:TagResource`
+- `servicecatalog:UntagResource`
+- `servicecatalog:UpdateApplication`

@@ -52,3 +52,17 @@ Using `terraform import`, import SESv2 (Simple Email V2) Tenant Resource Associa
 ```console
 % terraform import aws_sesv2_tenant_resource_association.example "example-tenant|arn:aws:ses:us-east-1:123456789012:configuration-set/example"
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:ListTenantResources`
+
+### Write (`apply`)
+
+- `ses:CreateTenantResourceAssociation`
+- `ses:DeleteTenantResourceAssociation`
+- `ses:ListTenantResources`

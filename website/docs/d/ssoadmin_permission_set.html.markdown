@@ -45,3 +45,14 @@ This data source exports the following attributes in addition to the arguments a
 * `relay_state` - Relay state URL used to redirect users within the application during the federation authentication process.
 * `session_duration` - Length of time that the application user sessions are valid in the ISO-8601 standard.
 * `tags` - Key-value map of resource tags.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `sso:DescribePermissionSet`
+- `sso:GetPermissionSet`
+- `sso:ListPermissionSets`
+- `sso:ListTagsForResource`

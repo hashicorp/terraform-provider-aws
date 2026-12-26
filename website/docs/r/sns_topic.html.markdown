@@ -150,3 +150,24 @@ Using `terraform import`, import SNS Topics using the topic `arn`. For example:
 ```console
 % terraform import aws_sns_topic.user_updates arn:aws:sns:us-west-2:123456789012:my-topic
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sns:GetTopicAttributes`
+- `sns:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sns:CreateTopic`
+- `sns:DeleteTopic`
+- `sns:GetTopicAttributes`
+- `sns:ListTagsForResource`
+- `sns:PutDataProtectionPolicy`
+- `sns:SetTopicAttributes`
+- `sns:TagResource`
+- `sns:UntagResource`

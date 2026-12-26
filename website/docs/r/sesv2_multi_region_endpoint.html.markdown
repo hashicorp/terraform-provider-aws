@@ -71,3 +71,21 @@ The `routes` block supports:
 
 * `create` - (Default `5m`)
 * `delete` - (Default `5m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetMultiRegionEndpoint`
+- `ses:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ses:CreateMultiRegionEndpoint`
+- `ses:DeleteMultiRegionEndpoint`
+- `ses:GetMultiRegionEndpoint`
+- `ses:ListTagsForResource`
+- `ses:TagResource`
+- `ses:UntagResource`

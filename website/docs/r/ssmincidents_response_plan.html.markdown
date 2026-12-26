@@ -165,3 +165,23 @@ Using `terraform import`, import an Incident Manager response plan using the res
 ```console
 % terraform import aws_ssmincidents_response_plan.responsePlanName ARNValue
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm-incidents:GetResponsePlan`
+- `ssm-incidents:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `ssm-incidents:CreateResponsePlan`
+- `ssm-incidents:DeleteResponsePlan`
+- `ssm-incidents:GetResponsePlan`
+- `ssm-incidents:ListTagsForResource`
+- `ssm-incidents:TagResource`
+- `ssm-incidents:UntagResource`
+- `ssm-incidents:UpdateResponsePlan`

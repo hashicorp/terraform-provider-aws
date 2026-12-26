@@ -77,3 +77,19 @@ Using `terraform import`, import `aws_servicecatalog_portfolio_share` using the 
 ```console
 % terraform import aws_servicecatalog_portfolio_share.example port-12344321:ACCOUNT:123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `servicecatalog:DescribePortfolioShares`
+
+### Write (`apply`)
+
+- `servicecatalog:CreatePortfolioShare`
+- `servicecatalog:DeletePortfolioShare`
+- `servicecatalog:DescribePortfolioShareStatus`
+- `servicecatalog:DescribePortfolioShares`
+- `servicecatalog:UpdatePortfolioShare`

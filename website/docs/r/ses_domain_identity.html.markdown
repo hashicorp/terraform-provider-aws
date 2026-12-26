@@ -66,3 +66,17 @@ Using `terraform import`, import SES domain identities using the domain name. Fo
 ```console
 % terraform import aws_ses_domain_identity.example example.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ses:GetIdentityVerificationAttributes`
+
+### Write (`apply`)
+
+- `ses:DeleteIdentity`
+- `ses:GetIdentityVerificationAttributes`
+- `ses:VerifyDomainIdentity`

@@ -40,3 +40,11 @@ The `filter` configuration block supports the following arguments:
 This data source exports the following attributes in addition to the arguments above:
 
 * `ids` - Set of instance IDs of the matched SSM managed instances.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ssm:DescribeInstanceInformation`

@@ -80,3 +80,16 @@ Using `terraform import`, import SSO Admin Application Assignment Configuration 
 ```console
 % terraform import aws_ssoadmin_application_assignment_configuration.example arn:aws:sso::123456789012:application/id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sso:GetApplicationAssignmentConfiguration`
+
+### Write (`apply`)
+
+- `sso:GetApplicationAssignmentConfiguration`
+- `sso:PutApplicationAssignmentConfiguration`

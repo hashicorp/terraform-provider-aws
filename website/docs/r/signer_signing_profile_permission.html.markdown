@@ -82,3 +82,17 @@ Using `terraform import`, import Signer signing profile permission statements us
 ```console
 % terraform import aws_signer_signing_profile_permission.test_signer_signing_profile_permission prod_profile_DdW3Mk1foYL88fajut4mTVFGpuwfd4ACO6ANL0D1uIj7lrn8adK/ProdAccountStartSigningJobStatementId
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `signer:ListProfilePermissions`
+
+### Write (`apply`)
+
+- `signer:AddProfilePermission`
+- `signer:ListProfilePermissions`
+- `signer:RemoveProfilePermission`

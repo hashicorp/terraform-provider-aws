@@ -370,3 +370,21 @@ Using `terraform import`, import SNS Topic Subscriptions using the subscription 
 ```console
 % terraform import aws_sns_topic_subscription.user_updates_sqs_target arn:aws:sns:us-west-2:123456789012:my-topic:8a21d249-4329-4871-acc6-7be709c6ea7f
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sns:GetSubscriptionAttributes`
+- `sns:ListSubscriptionsByTopic`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `sns:GetSubscriptionAttributes`
+- `sns:ListSubscriptionsByTopic`
+- `sns:SetSubscriptionAttributes`
+- `sns:Subscribe`
+- `sns:Unsubscribe`

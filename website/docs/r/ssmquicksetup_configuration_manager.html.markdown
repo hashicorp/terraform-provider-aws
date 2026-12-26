@@ -122,3 +122,24 @@ Using `terraform import`, import SSM Quick Setup Configuration Manager using the
 ```console
 % terraform import aws_ssmquicksetup_configuration_manager.example arn:aws:ssm-quicksetup:us-east-1:012345678901:configuration-manager/abcd-1234
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ssm-quicksetup:GetConfigurationManager`
+- `ssm-quicksetup:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `ssm-quicksetup:CreateConfigurationManager`
+- `ssm-quicksetup:DeleteConfigurationManager`
+- `ssm-quicksetup:GetConfigurationManager`
+- `ssm-quicksetup:ListTagsForResource`
+- `ssm-quicksetup:TagResource`
+- `ssm-quicksetup:UntagResource`
+- `ssm-quicksetup:UpdateConfigurationDefinition`
+- `ssm-quicksetup:UpdateConfigurationManager`

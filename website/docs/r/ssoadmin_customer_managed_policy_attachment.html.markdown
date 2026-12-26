@@ -96,3 +96,19 @@ Using `terraform import`, import SSO Managed Policy Attachments using the `name`
 ```console
 % terraform import aws_ssoadmin_customer_managed_policy_attachment.example TestPolicy,/,arn:aws:sso:::permissionSet/ssoins-2938j0x8920sbj72/ps-80383020jr9302rk,arn:aws:sso:::instance/ssoins-2938j0x8920sbj72
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `sso:ListCustomerManagedPolicyReferencesInPermissionSet`
+
+### Write (`apply`)
+
+- `sso:AttachCustomerManagedPolicyReferenceToPermissionSet`
+- `sso:DescribePermissionSetProvisioningStatus`
+- `sso:DetachCustomerManagedPolicyReferenceFromPermissionSet`
+- `sso:ListCustomerManagedPolicyReferencesInPermissionSet`
+- `sso:ProvisionPermissionSet`
