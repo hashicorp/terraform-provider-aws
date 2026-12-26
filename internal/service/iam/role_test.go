@@ -13,8 +13,10 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/iam"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/iam/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	"github.com/hashicorp/terraform-provider-aws/internal/create"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
@@ -47,6 +49,7 @@ func TestAccIAMRole_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "inline_policy.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, "managed_policy_arns.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, "max_session_duration", "3600"),
+					resource.TestCheckResourceAttr(resourceName, "max_signin_session_duration", "3600"),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName),
 					resource.TestCheckResourceAttr(resourceName, names.AttrNamePrefix, ""),
 					resource.TestCheckResourceAttr(resourceName, names.AttrPath, "/"),
@@ -459,6 +462,7 @@ func TestAccIAMRole_maxSessionDuration(t *testing.T) {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckRoleExists(ctx, t, resourceName, &conf),
 					resource.TestCheckResourceAttr(resourceName, "max_session_duration", "3700"),
+					resource.TestCheckResourceAttr(resourceName, "max_signin_session_duration", "3700"),
 				),
 			},
 			{
@@ -471,12 +475,164 @@ func TestAccIAMRole_maxSessionDuration(t *testing.T) {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckRoleExists(ctx, t, resourceName, &conf),
 					resource.TestCheckResourceAttr(resourceName, "max_session_duration", "3701"),
+					resource.TestCheckResourceAttr(resourceName, "max_signin_session_duration", "3701"),
 				),
 			},
 			{
 				ResourceName:      resourceName,
 				ImportState:       true,
 				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccIAMRole_maxSigninSessionDuration(t *testing.T) {
+	ctx := acctest.Context(t)
+	var conf awstypes.Role
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_iam_role.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.IAMServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckRoleDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccRoleConfig_maxSigninSessionDuration(rName, 3599),
+				ExpectError: regexache.MustCompile(`expected max_signin_session_duration to be in the range`),
+			},
+			{
+				Config:      testAccRoleConfig_maxSigninSessionDuration(rName, 7776001),
+				ExpectError: regexache.MustCompile(`expected max_signin_session_duration to be in the range`),
+			},
+			{
+				Config: testAccRoleConfig_maxSigninSessionDuration(rName, 3600),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckRoleExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "max_session_duration", "3600"),
+					resource.TestCheckResourceAttr(resourceName, "max_signin_session_duration", "3600"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+				},
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccRoleConfig_maxSigninSessionDuration(rName, 7776000),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckRoleExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "max_session_duration", "3600"),
+					resource.TestCheckResourceAttr(resourceName, "max_signin_session_duration", "7776000"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				Config: testAccRoleConfig_maxSessionAndSigninSessionDuration(rName, 7200, 86400),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckRoleExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "max_session_duration", "7200"),
+					resource.TestCheckResourceAttr(resourceName, "max_signin_session_duration", "86400"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				Config: testAccRoleConfig_maxSessionAndSigninSessionDuration(rName, 10800, 86400),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckRoleExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "max_session_duration", "10800"),
+					resource.TestCheckResourceAttr(resourceName, "max_signin_session_duration", "86400"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccRoleConfig_maxSessionDuration(rName, 10800),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckRoleExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "max_session_duration", "10800"),
+					resource.TestCheckResourceAttr(resourceName, "max_signin_session_duration", "86400"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+			},
+			{
+				Config: testAccRoleConfig_maxSessionDuration(rName, 7200),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckRoleExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "max_session_duration", "7200"),
+					resource.TestCheckResourceAttr(resourceName, "max_signin_session_duration", "86400"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						plancheck.ExpectKnownValue(resourceName, tfjsonpath.New("max_signin_session_duration"), knownvalue.Int64Exact(86400)),
+					},
+				},
+			},
+		},
+	})
+}
+
+func TestAccIAMRole_maxSigninSessionDurationPreserveDefault(t *testing.T) {
+	ctx := acctest.Context(t)
+	var conf awstypes.Role
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_iam_role.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.IAMServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckRoleDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccRoleConfig_maxSessionDuration(rName, 3600),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckRoleExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "max_session_duration", "3600"),
+					resource.TestCheckResourceAttr(resourceName, "max_signin_session_duration", "3600"),
+				),
+			},
+			{
+				Config: testAccRoleConfig_maxSessionAndSigninSessionDuration(rName, 7200, 3600),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckRoleExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "max_session_duration", "7200"),
+					resource.TestCheckResourceAttr(resourceName, "max_signin_session_duration", "3600"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						plancheck.ExpectKnownValue(resourceName, tfjsonpath.New("max_signin_session_duration"), knownvalue.Int64Exact(3600)),
+					},
+				},
 			},
 		},
 	})
@@ -1355,6 +1511,59 @@ resource "aws_iam_role" "test" {
   })
 }
 `, rName, maxSessionDuration)
+}
+
+func testAccRoleConfig_maxSigninSessionDuration(rName string, maxSigninSessionDuration int) string {
+	return fmt.Sprintf(`
+data "aws_service_principal" "ec2" {
+  service_name = "ec2"
+}
+
+resource "aws_iam_role" "test" {
+  name                        = %[1]q
+  path                        = "/"
+  max_signin_session_duration = %[2]d
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Action = "sts:AssumeRole",
+      Principal = {
+        Service = data.aws_service_principal.ec2.name,
+      }
+      Effect = "Allow"
+      Sid    = ""
+    }]
+  })
+}
+`, rName, maxSigninSessionDuration)
+}
+
+func testAccRoleConfig_maxSessionAndSigninSessionDuration(rName string, maxSessionDuration, maxSigninSessionDuration int) string {
+	return fmt.Sprintf(`
+data "aws_service_principal" "ec2" {
+  service_name = "ec2"
+}
+
+resource "aws_iam_role" "test" {
+  name                        = %[1]q
+  path                        = "/"
+  max_session_duration        = %[2]d
+  max_signin_session_duration = %[3]d
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Action = "sts:AssumeRole",
+      Principal = {
+        Service = data.aws_service_principal.ec2.name,
+      }
+      Effect = "Allow"
+      Sid    = ""
+    }]
+  })
+}
+`, rName, maxSessionDuration, maxSigninSessionDuration)
 }
 
 func testAccRoleConfig_permissionsBoundary(rName, permissionsBoundary string) string {

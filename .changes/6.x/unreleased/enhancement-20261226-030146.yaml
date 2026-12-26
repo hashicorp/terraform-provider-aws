@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-26T03:01:46.174725Z
+custom:
+    Body: Add `max_signin_session_duration` argument
+    Impact: resource/aws_iam_role

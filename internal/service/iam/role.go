@@ -168,6 +168,12 @@ func resourceRole() *schema.Resource {
 					Default:      3600,
 					ValidateFunc: validation.IntBetween(3600, 43200),
 				},
+				"max_signin_session_duration": {
+					Type:         schema.TypeInt,
+					Optional:     true,
+					Computed:     true,
+					ValidateFunc: validation.IntBetween(3600, 7776000),
+				},
 				names.AttrName: {
 					Type:          schema.TypeString,
 					Optional:      true,
@@ -204,6 +210,24 @@ func resourceRole() *schema.Resource {
 				},
 			}
 		},
+
+		CustomizeDiff: func(_ context.Context, diff *schema.ResourceDiff, _ any) error {
+			if diff.Id() != "" && diff.HasChange("max_session_duration") {
+				if rawConfig := diff.GetRawConfig(); rawConfig.IsKnown() && !rawConfig.IsNull() {
+					if v := rawConfig.GetAttr("max_signin_session_duration"); v.IsKnown() && v.IsNull() {
+						oldMaxSession, _ := diff.GetChange("max_session_duration")
+						currentSignin := diff.Get("max_signin_session_duration").(int)
+						if currentSignin == 0 || oldMaxSession.(int) == currentSignin {
+							if err := diff.SetNewComputed("max_signin_session_duration"); err != nil {
+								return err
+							}
+						}
+					}
+				}
+			}
+
+			return nil
+		},
 	}
 }
 
@@ -230,6 +254,10 @@ func resourceRoleCreate(ctx context.Context, d *schema.ResourceData, meta any) d
 
 	if v, ok := d.GetOk("max_session_duration"); ok {
 		input.MaxSessionDuration = aws.Int32(int32(v.(int)))
+	}
+
+	if v, ok := d.GetOk("max_signin_session_duration"); ok {
+		input.MaxSigninSessionDuration = aws.Int32(int32(v.(int)))
 	}
 
 	if v, ok := d.GetOk("permissions_boundary"); ok {
@@ -391,16 +419,41 @@ func resourceRoleUpdate(ctx context.Context, d *schema.ResourceData, meta any) d
 		}
 	}
 
-	if d.HasChange("max_session_duration") {
+	if d.HasChanges("max_session_duration", "max_signin_session_duration") {
 		input := iam.UpdateRoleInput{
-			MaxSessionDuration: aws.Int32(int32(d.Get("max_session_duration").(int))),
-			RoleName:           aws.String(d.Id()),
+			RoleName: aws.String(d.Id()),
 		}
 
-		_, err := conn.UpdateRole(ctx, &input)
+		if d.HasChange("max_session_duration") {
+			input.MaxSessionDuration = aws.Int32(int32(d.Get("max_session_duration").(int)))
+		}
 
-		if err != nil {
-			return sdkdiag.AppendErrorf(diags, "updating IAM Role (%s) MaxSessionDuration: %s", d.Id(), err)
+		// Only send MaxSigninSessionDuration when explicitly configured; CustomizeDiff
+		// may mark it as computed when max_session_duration changes while unset.
+		// Also send it when max_session_duration changes and the configured value
+		// matches the prior max_session_duration, since AWS may still treat it as
+		// unset and otherwise update it along with MaxSessionDuration.
+		if rawConfig := d.GetRawConfig(); rawConfig.IsKnown() && !rawConfig.IsNull() {
+			if rawVal := rawConfig.GetAttr("max_signin_session_duration"); rawVal.IsKnown() && !rawVal.IsNull() {
+				if v, ok := d.GetOk("max_signin_session_duration"); ok {
+					sendSigninDuration := d.HasChange("max_signin_session_duration")
+					if !sendSigninDuration && d.HasChange("max_session_duration") {
+						oldMaxSession, _ := d.GetChange("max_session_duration")
+						sendSigninDuration = oldMaxSession.(int) == v.(int)
+					}
+					if sendSigninDuration {
+						input.MaxSigninSessionDuration = aws.Int32(int32(v.(int)))
+					}
+				}
+			}
+		}
+
+		if input.MaxSessionDuration != nil || input.MaxSigninSessionDuration != nil {
+			_, err := conn.UpdateRole(ctx, &input)
+
+			if err != nil {
+				return sdkdiag.AppendErrorf(diags, "updating IAM Role (%s): %s", d.Id(), err)
+			}
 		}
 	}
 
@@ -747,6 +800,7 @@ func resourceRoleFlatten(ctx context.Context, role *awstypes.Role, d *schema.Res
 	d.Set("create_date", role.CreateDate.Format(time.RFC3339))
 	d.Set(names.AttrDescription, role.Description)
 	d.Set("max_session_duration", role.MaxSessionDuration)
+	d.Set("max_signin_session_duration", role.MaxSigninSessionDuration)
 	d.Set(names.AttrName, role.RoleName)
 	d.Set(names.AttrNamePrefix, create.NamePrefixFromName(aws.ToString(role.RoleName)))
 	d.Set(names.AttrPath, role.Path)
