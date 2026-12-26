@@ -94,6 +94,12 @@ func resourceService() *schema.Resource {
 					Computed:     true,
 					ValidateFunc: validation.IntBetween(60, 600),
 				},
+				"max_request_duration_seconds": {
+					Type:         schema.TypeInt,
+					Optional:     true,
+					Computed:     true,
+					ValidateFunc: validation.IntBetween(60, 1800),
+				},
 				names.AttrName: {
 					Type:         schema.TypeString,
 					Required:     true,
@@ -141,6 +147,10 @@ func resourceServiceCreate(ctx context.Context, d *schema.ResourceData, meta any
 		in.IdleTimeoutSeconds = aws.Int32(int32(v.(int)))
 	}
 
+	if v, ok := d.GetOk("max_request_duration_seconds"); ok {
+		in.MaxRequestDurationSeconds = aws.Int32(int32(v.(int)))
+	}
+
 	out, err := conn.CreateService(ctx, in)
 
 	if err != nil {
@@ -184,6 +194,7 @@ func resourceServiceRead(ctx context.Context, d *schema.ResourceData, meta any) 
 		d.Set("dns_entry", nil)
 	}
 	d.Set("idle_timeout_seconds", out.IdleTimeoutSeconds)
+	d.Set("max_request_duration_seconds", out.MaxRequestDurationSeconds)
 	d.Set(names.AttrName, out.Name)
 	d.Set(names.AttrStatus, out.Status)
 
@@ -209,6 +220,10 @@ func resourceServiceUpdate(ctx context.Context, d *schema.ResourceData, meta any
 
 		if d.HasChanges("idle_timeout_seconds") {
 			in.IdleTimeoutSeconds = aws.Int32(int32(d.Get("idle_timeout_seconds").(int)))
+		}
+
+		if d.HasChanges("max_request_duration_seconds") {
+			in.MaxRequestDurationSeconds = aws.Int32(int32(d.Get("max_request_duration_seconds").(int)))
 		}
 
 		_, err := conn.UpdateService(ctx, in)
