@@ -81,3 +81,22 @@ Using `terraform import`, import App Mesh virtual routers using `mesh_name` toge
 ```console
 % terraform import aws_appmesh_virtual_router.serviceb simpleapp/serviceB
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appmesh:DescribeVirtualRouter`
+- `appmesh:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appmesh:CreateVirtualRouter`
+- `appmesh:DeleteVirtualRouter`
+- `appmesh:DescribeVirtualRouter`
+- `appmesh:ListTagsForResource`
+- `appmesh:TagResource`
+- `appmesh:UntagResource`
+- `appmesh:UpdateVirtualRouter`

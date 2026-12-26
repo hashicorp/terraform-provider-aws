@@ -139,3 +139,22 @@ Using `terraform import`, import `aws_appstream_stack` using the ID. For example
 ```console
 % terraform import aws_appstream_stack.example stackID
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appstream:DescribeStacks`
+- `appstream:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appstream:CreateStack`
+- `appstream:DeleteStack`
+- `appstream:DescribeStacks`
+- `appstream:ListTagsForResource`
+- `appstream:TagResource`
+- `appstream:UntagResource`
+- `appstream:UpdateStack`

@@ -91,3 +91,27 @@ Using `terraform import`, import AMP Workspaces using the identifier. For exampl
 ```console
 % terraform import aws_prometheus_workspace.demo ws-C6DCB907-F2D7-4D96-957B-66691F865D8B
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aps:DescribeLoggingConfiguration`
+- `aps:DescribeWorkspace`
+- `aps:ListTagsForResource`
+
+### Write (`apply`)
+
+- `aps:CreateLoggingConfiguration`
+- `aps:CreateWorkspace`
+- `aps:DeleteLoggingConfiguration`
+- `aps:DeleteWorkspace`
+- `aps:DescribeLoggingConfiguration`
+- `aps:DescribeWorkspace`
+- `aps:ListTagsForResource`
+- `aps:TagResource`
+- `aps:UntagResource`
+- `aps:UpdateLoggingConfiguration`
+- `aps:UpdateWorkspaceAlias`

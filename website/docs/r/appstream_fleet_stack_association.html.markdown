@@ -63,3 +63,17 @@ Using `terraform import`, import AppStream Stack Fleet Association using the `fl
 ```console
 % terraform import aws_appstream_fleet_stack_association.example fleetName/stackName
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appstream:ListAssociatedStacks`
+
+### Write (`apply`)
+
+- `appstream:AssociateFleet`
+- `appstream:DisassociateFleet`
+- `appstream:ListAssociatedStacks`

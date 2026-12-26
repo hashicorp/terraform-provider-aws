@@ -97,3 +97,17 @@ Using `terraform import`, import API Gateway Accounts using the account ID. For 
 ```console
 % terraform import aws_api_gateway_account.demo 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `iam:PassRole`

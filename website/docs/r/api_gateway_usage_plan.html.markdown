@@ -164,3 +164,19 @@ Using `terraform import`, import AWS API Gateway Usage Plan using the `id`. For 
 ```console
 % terraform import aws_api_gateway_usage_plan.myusageplan <usage_plan_id>
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:POST`
+- `apigateway:PUT`

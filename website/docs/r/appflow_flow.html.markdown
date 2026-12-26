@@ -561,3 +561,24 @@ Using `terraform import`, import AppFlow flows using the `name`. For example:
 ```console
 % terraform import aws_appflow_flow.example example-flow
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appflow:DescribeFlow`
+- `appflow:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appflow:CreateFlow`
+- `appflow:DeleteFlow`
+- `appflow:DescribeFlow`
+- `appflow:ListTagsForResource`
+- `appflow:TagResource`
+- `appflow:UntagResource`
+- `appflow:UpdateFlow`
+- `appflow:UseConnectorProfile`
+- `iam:PassRole`

@@ -191,3 +191,21 @@ Using `terraform import`, import Access Analyzer Analyzers using the `analyzer_n
 ```console
 % terraform import aws_accessanalyzer_analyzer.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `access-analyzer:GetAnalyzer`
+- `access-analyzer:ListTagsForResource`
+
+### Write (`apply`)
+
+- `access-analyzer:CreateAnalyzer`
+- `access-analyzer:DeleteAnalyzer`
+- `access-analyzer:GetAnalyzer`
+- `access-analyzer:ListTagsForResource`
+- `access-analyzer:TagResource`
+- `access-analyzer:UntagResource`

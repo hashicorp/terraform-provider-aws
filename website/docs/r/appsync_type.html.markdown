@@ -66,3 +66,18 @@ Using `terraform import`, import AppSync Types using the `id`. For example:
 ```console
 % terraform import aws_appsync_type.example api-id:format:name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appsync:GetType`
+
+### Write (`apply`)
+
+- `appsync:CreateType`
+- `appsync:DeleteType`
+- `appsync:GetType`
+- `appsync:UpdateType`

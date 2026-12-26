@@ -109,3 +109,23 @@ Using `terraform import`, import AppConfig Extensions using their extension ID. 
 ```console
 % terraform import aws_appconfig_extension.example 71rxuzt
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appconfig:GetExtension`
+- `appconfig:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appconfig:CreateExtension`
+- `appconfig:DeleteExtension`
+- `appconfig:GetExtension`
+- `appconfig:ListTagsForResource`
+- `appconfig:TagResource`
+- `appconfig:UntagResource`
+- `appconfig:UpdateExtension`
+- `iam:PassRole`

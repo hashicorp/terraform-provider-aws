@@ -220,3 +220,26 @@ Using `terraform import`, import `aws_acmpca_certificate_authority` using the ce
 ```console
 % terraform import aws_acmpca_certificate_authority.example arn:aws:acm-pca:us-east-1:123456789012:certificate-authority/12345678-1234-1234-1234-123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `acm-pca:DescribeCertificateAuthority`
+- `acm-pca:GetCertificateAuthorityCertificate`
+- `acm-pca:GetCertificateAuthorityCsr`
+- `acm-pca:ListTags`
+
+### Write (`apply`)
+
+- `acm-pca:CreateCertificateAuthority`
+- `acm-pca:DeleteCertificateAuthority`
+- `acm-pca:DescribeCertificateAuthority`
+- `acm-pca:GetCertificateAuthorityCertificate`
+- `acm-pca:GetCertificateAuthorityCsr`
+- `acm-pca:ListTags`
+- `acm-pca:TagCertificateAuthority`
+- `acm-pca:UntagCertificateAuthority`
+- `acm-pca:UpdateCertificateAuthority`

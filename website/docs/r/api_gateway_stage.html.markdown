@@ -155,3 +155,19 @@ Using `terraform import`, import `aws_api_gateway_stage` using `REST-API-ID/STAG
 ```console
 % terraform import aws_api_gateway_stage.example 12345abcde/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:POST`
+- `apigateway:PUT`

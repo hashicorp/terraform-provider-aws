@@ -56,3 +56,14 @@ This data source exports the following attributes in addition to the arguments a
 * `certificate` - ACM-issued certificate.
 * `certificate_chain` - Certificates forming the requested ACM-issued certificate's chain of trust. The chain consists of the certificate of the issuing CA and the intermediate certificates of any other subordinate CAs.
 * `tags` - Mapping of tags for the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `acm:DescribeCertificate`
+- `acm:GetCertificate`
+- `acm:ListCertificates`
+- `acm:ListTagsForCertificate`

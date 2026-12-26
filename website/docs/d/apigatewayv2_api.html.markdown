@@ -51,3 +51,11 @@ This data source exports the following attributes in addition to the arguments a
 * `allow_origins` - Set of allowed origins.
 * `expose_headers` - Set of exposed HTTP headers.
 * `max_age` - Number of seconds that the browser should cache preflight request results.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `apigateway:GET`

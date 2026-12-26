@@ -173,3 +173,22 @@ Using `terraform import`, import AMP (Managed Prometheus) Anomaly Detector using
 ```console
 % terraform import aws_prometheus_anomaly_detector.example ad-12345678-abcd-1234-abcd-123456789012,ws-12345678-abcd-1234-abcd-123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aps:DescribeAnomalyDetector`
+- `aps:ListTagsForResource`
+
+### Write (`apply`)
+
+- `aps:CreateAnomalyDetector`
+- `aps:DeleteAnomalyDetector`
+- `aps:DescribeAnomalyDetector`
+- `aps:ListTagsForResource`
+- `aps:PutAnomalyDetector`
+- `aps:TagResource`
+- `aps:UntagResource`

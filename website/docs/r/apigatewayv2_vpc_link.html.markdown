@@ -61,3 +61,19 @@ Using `terraform import`, import `aws_apigatewayv2_vpc_link` using the VPC Link 
 ```console
 % terraform import aws_apigatewayv2_vpc_link.example aabbccddee
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:POST`
+- `apigateway:PUT`

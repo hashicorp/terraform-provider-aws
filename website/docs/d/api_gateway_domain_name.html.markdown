@@ -50,3 +50,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `ip_address_type` - IP address types that can invoke a DomainName.
 * `types` - List of endpoint types.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `apigateway:GET`

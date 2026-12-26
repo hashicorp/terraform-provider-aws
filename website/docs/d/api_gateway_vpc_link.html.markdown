@@ -39,3 +39,11 @@ This data source exports the following attributes in addition to the arguments a
 * `status_message` - Status message of the VPC link.
 * `tags` - Key-value map of resource tags
 * `target_arns` - List of network load balancer arns in the VPC targeted by the VPC link. Currently AWS only supports 1 target.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `apigateway:GET`

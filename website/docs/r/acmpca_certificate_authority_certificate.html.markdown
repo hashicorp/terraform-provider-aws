@@ -116,3 +116,16 @@ This resource supports the following arguments:
 ## Attribute Reference
 
 This resource exports no additional attributes.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `acm-pca:GetCertificateAuthorityCertificate`
+
+### Write (`apply`)
+
+- `acm-pca:GetCertificateAuthorityCertificate`
+- `acm-pca:ImportCertificateAuthorityCertificate`

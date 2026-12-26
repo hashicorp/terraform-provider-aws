@@ -213,3 +213,23 @@ Using `terraform import`, import AppSync Event API using the `api_id`. For examp
 ```console
 % terraform import aws_appsync_api.example example-api-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appsync:GetApi`
+- `appsync:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appsync:CreateApi`
+- `appsync:DeleteApi`
+- `appsync:GetApi`
+- `appsync:ListTagsForResource`
+- `appsync:TagResource`
+- `appsync:UntagResource`
+- `appsync:UpdateApi`
+- `iam:PassRole`

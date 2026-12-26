@@ -170,3 +170,18 @@ Using `terraform import`, import API Gateway REST API Put using the `rest_api_id
 ```console
 % terraform import aws_api_gateway_rest_api_put.example import-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:GET`
+- `apigateway:PUT`
+- `apigateway:UpdateRestApiPolicy`
+- `iam:PassRole`

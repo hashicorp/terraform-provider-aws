@@ -43,3 +43,11 @@ This data source exports the following attributes in addition to the arguments a
 * `stage_keys` - List of stage keys associated with the API Key.
 * `tags` - Map of tags for the resource.
 * `value` - Value of the API Key.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `apigateway:GET`

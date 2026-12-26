@@ -59,3 +59,17 @@ Using `terraform import`, import Amplify backend environment using `app_id` and 
 ```console
 % terraform import aws_amplify_backend_environment.example d2ypk4k47z8u6/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `amplify:GetBackendEnvironment`
+
+### Write (`apply`)
+
+- `amplify:CreateBackendEnvironment`
+- `amplify:DeleteBackendEnvironment`
+- `amplify:GetBackendEnvironment`

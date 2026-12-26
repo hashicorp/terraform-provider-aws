@@ -57,3 +57,18 @@ Using `terraform import`, import `aws_appsync_api_key` using the AppSync API ID 
 ```console
 % terraform import aws_appsync_api_key.example xxxxx:yyyyy
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appsync:ListApiKeys`
+
+### Write (`apply`)
+
+- `appsync:CreateApiKey`
+- `appsync:DeleteApiKey`
+- `appsync:ListApiKeys`
+- `appsync:UpdateApiKey`

@@ -148,3 +148,17 @@ Using `terraform import`, import scraper logging configurations using `scraper_i
 ```console
 % terraform import aws_prometheus_scraper_logging_configuration.example s-b6f487db-4761-4930-9215-e9d588a7efe2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aps:DescribeScraperLoggingConfiguration`
+
+### Write (`apply`)
+
+- `aps:DeleteScraperLoggingConfiguration`
+- `aps:DescribeScraperLoggingConfiguration`
+- `aps:UpdateScraperLoggingConfiguration`

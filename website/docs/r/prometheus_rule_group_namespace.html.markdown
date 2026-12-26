@@ -83,3 +83,22 @@ Using `terraform import`, import the prometheus rule group namespace using the A
 ```console
 % terraform import aws_prometheus_rule_group_namespace.demo arn:aws:aps:us-west-2:123456789012:rulegroupsnamespace/IDstring/namespace_name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aps:DescribeRuleGroupsNamespace`
+- `aps:ListTagsForResource`
+
+### Write (`apply`)
+
+- `aps:CreateRuleGroupsNamespace`
+- `aps:DeleteRuleGroupsNamespace`
+- `aps:DescribeRuleGroupsNamespace`
+- `aps:ListTagsForResource`
+- `aps:PutRuleGroupsNamespace`
+- `aps:TagResource`
+- `aps:UntagResource`

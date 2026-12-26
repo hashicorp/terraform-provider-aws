@@ -47,3 +47,17 @@ This resource supports the following arguments:
 This resource exports the following attributes in addition to the arguments above:
 
 * `policy` - IAM policy that is associated with the permission.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `acm-pca:ListPermissions`
+
+### Write (`apply`)
+
+- `acm-pca:CreatePermission`
+- `acm-pca:DeletePermission`
+- `acm-pca:ListPermissions`

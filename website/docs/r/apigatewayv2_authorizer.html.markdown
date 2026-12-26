@@ -89,3 +89,19 @@ Using `terraform import`, import `aws_apigatewayv2_authorizer` using the API ide
 ```console
 % terraform import aws_apigatewayv2_authorizer.example aabbccddee/1122334
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apigateway:GET`
+
+### Write (`apply`)
+
+- `apigateway:DELETE`
+- `apigateway:GET`
+- `apigateway:PATCH`
+- `apigateway:POST`
+- `iam:PassRole`

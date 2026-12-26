@@ -69,3 +69,20 @@ Using `terraform import`, import AppConfig Deployments using the application ID,
 ```console
 % terraform import aws_appconfig_deployment.example 71abcde/11xxxxx/1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `appconfig:GetDeployment`
+- `appconfig:ListTagsForResource`
+
+### Write (`apply`)
+
+- `appconfig:GetDeployment`
+- `appconfig:ListTagsForResource`
+- `appconfig:StartDeployment`
+- `appconfig:TagResource`
+- `appconfig:UntagResource`

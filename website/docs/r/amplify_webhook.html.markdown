@@ -61,3 +61,18 @@ Using `terraform import`, import Amplify webhook using a webhook ID. For example
 ```console
 % terraform import aws_amplify_webhook.master a26b22a0-748b-4b57-b9a0-ae7e601fe4b1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `amplify:GetWebHook`
+
+### Write (`apply`)
+
+- `amplify:CreateWebHook`
+- `amplify:DeleteWebHook`
+- `amplify:GetWebHook`
+- `amplify:UpdateWebHook`

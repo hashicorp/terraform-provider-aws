@@ -38,3 +38,16 @@ This resource exports the following attributes in addition to the arguments abov
 [Configuration options](https://developer.hashicorp.com/terraform/language/resources/syntax#operation-timeouts):
 
 * `create` - (Default `20m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `apprunner:ListOperations`
+
+### Write (`apply`)
+
+- `apprunner:ListOperations`
+- `apprunner:StartDeployment`
