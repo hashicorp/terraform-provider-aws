@@ -360,7 +360,9 @@ func resourceStackDelete(ctx context.Context, d *schema.ResourceData, meta any) 
 	}
 	_, err := conn.DeleteStack(ctx, &input)
 
-	if tfawserr.ErrCodeEquals(err, errCodeValidationError) {
+	// DeleteStack returns ValidationError for many failures, such as termination
+	// protection being enabled, so only treat a missing stack as already deleted.
+	if tfawserr.ErrMessageContains(err, errCodeValidationError, "does not exist") {
 		return diags
 	}
 
