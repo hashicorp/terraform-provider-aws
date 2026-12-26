@@ -17,10 +17,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
-	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -89,20 +89,22 @@ func (l *alarmMuteRuleListResource) List(ctx context.Context, request list.ListR
 	}
 }
 
-func listAlarmMuteRules(ctx context.Context, conn *cloudwatch.Client, input *cloudwatch.ListAlarmMuteRulesInput) iter.Seq2[awstypes.AlarmMuteRuleSummary, error] {
-	return func(yield func(awstypes.AlarmMuteRuleSummary, error) bool) {
+func listAlarmMuteRules(ctx context.Context, conn *cloudwatch.Client, input *cloudwatch.ListAlarmMuteRulesInput) iter.Seq2[*awstypes.AlarmMuteRuleSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listAlarmMuteRulePages(ctx, conn, input))
+}
+
+func listAlarmMuteRulePages(ctx context.Context, conn *cloudwatch.Client, input *cloudwatch.ListAlarmMuteRulesInput) iter.Seq2[[]awstypes.AlarmMuteRuleSummary, error] {
+	return func(yield func([]awstypes.AlarmMuteRuleSummary, error) bool) {
 		pages := cloudwatch.NewListAlarmMuteRulesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(inttypes.Zero[awstypes.AlarmMuteRuleSummary](), fmt.Errorf("listing CloudWatch Alarm Mute Rules: %w", err))
+				yield(nil, fmt.Errorf("listing CloudWatch Alarm Mute Rules: %w", err))
 				return
 			}
 
-			for _, item := range page.AlarmMuteRuleSummaries {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.AlarmMuteRuleSummaries, nil) {
+				return
 			}
 		}
 	}

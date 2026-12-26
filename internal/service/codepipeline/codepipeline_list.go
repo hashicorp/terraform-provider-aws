@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
@@ -98,20 +99,22 @@ func (l *pipelineListResource) List(ctx context.Context, request list.ListReques
 	}
 }
 
-func listPipelines(ctx context.Context, conn *codepipeline.Client, input *codepipeline.ListPipelinesInput) iter.Seq2[awstypes.PipelineSummary, error] {
-	return func(yield func(awstypes.PipelineSummary, error) bool) {
+func listPipelines(ctx context.Context, conn *codepipeline.Client, input *codepipeline.ListPipelinesInput) iter.Seq2[*awstypes.PipelineSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listPipelinePages(ctx, conn, input))
+}
+
+func listPipelinePages(ctx context.Context, conn *codepipeline.Client, input *codepipeline.ListPipelinesInput) iter.Seq2[[]awstypes.PipelineSummary, error] {
+	return func(yield func([]awstypes.PipelineSummary, error) bool) {
 		pages := codepipeline.NewListPipelinesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.PipelineSummary{}, fmt.Errorf("listing CodePipeline Pipelines: %w", err))
+				yield(nil, fmt.Errorf("listing CodePipeline Pipelines: %w", err))
 				return
 			}
 
-			for _, pipeline := range page.Pipelines {
-				if !yield(pipeline, nil) {
-					return
-				}
+			if !yield(page.Pipelines, nil) {
+				return
 			}
 		}
 	}

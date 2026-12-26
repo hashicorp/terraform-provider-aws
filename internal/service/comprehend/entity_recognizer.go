@@ -29,6 +29,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfec2 "github.com/hashicorp/terraform-provider-aws/internal/service/ec2"
 	tfkms "github.com/hashicorp/terraform-provider-aws/internal/service/kms"
@@ -455,7 +456,8 @@ func resourceEntityRecognizerDelete(ctx context.Context, d *schema.ResourceData,
 				return fmt.Errorf("finding ENIs for version (%s): %w", aws.ToString(v.VersionName), err)
 			}
 
-			for _, v := range networkInterfaces {
+			for i := range networkInterfaces {
+				v := &networkInterfaces[i]
 				g.Go(ctx, func(ctx context.Context) error {
 					networkInterfaceID := aws.ToString(v.NetworkInterfaceId)
 
@@ -624,7 +626,7 @@ func findEntityRecognizer(ctx context.Context, conn *comprehend.Client, in *comp
 	return out.EntityRecognizerProperties, nil
 }
 
-func findEntityRecognizerVersionsByName(ctx context.Context, conn *comprehend.Client, name string) ([]types.EntityRecognizerProperties, error) {
+func findEntityRecognizerVersionsByName(ctx context.Context, conn *comprehend.Client, name string) ([]*types.EntityRecognizerProperties, error) {
 	input := comprehend.ListEntityRecognizersInput{
 		Filter: &types.EntityRecognizerFilter{
 			RecognizerName: aws.String(name),
@@ -634,8 +636,8 @@ func findEntityRecognizerVersionsByName(ctx context.Context, conn *comprehend.Cl
 	return findEntityRecognizerVersions(ctx, conn, &input)
 }
 
-func findEntityRecognizerVersions(ctx context.Context, conn *comprehend.Client, input *comprehend.ListEntityRecognizersInput) ([]types.EntityRecognizerProperties, error) {
-	output := []types.EntityRecognizerProperties{}
+func findEntityRecognizerVersions(ctx context.Context, conn *comprehend.Client, input *comprehend.ListEntityRecognizersInput) ([]*types.EntityRecognizerProperties, error) {
+	output := []*types.EntityRecognizerProperties{}
 
 	pages := comprehend.NewListEntityRecognizersPaginator(conn, input)
 	for pages.HasMorePages() {
@@ -645,7 +647,9 @@ func findEntityRecognizerVersions(ctx context.Context, conn *comprehend.Client, 
 			return nil, err
 		}
 
-		output = append(output, page.EntityRecognizerPropertiesList...)
+		for i := range page.EntityRecognizerPropertiesList {
+			output = append(output, &page.EntityRecognizerPropertiesList[i])
+		}
 	}
 
 	return output, nil
@@ -943,7 +947,11 @@ func entityRecognizerParseARN(arnString string) (string, error) {
 }
 
 func listEntityRecognizers(ctx context.Context, conn *comprehend.Client, input *comprehend.ListEntityRecognizersInput) iter.Seq2[*types.EntityRecognizerProperties, error] {
-	return func(yield func(*types.EntityRecognizerProperties, error) bool) {
+	return tfiter.ConcatValuePointersWithError(listEntityRecognizerPages(ctx, conn, input))
+}
+
+func listEntityRecognizerPages(ctx context.Context, conn *comprehend.Client, input *comprehend.ListEntityRecognizersInput) iter.Seq2[[]types.EntityRecognizerProperties, error] {
+	return func(yield func([]types.EntityRecognizerProperties, error) bool) {
 		pages := comprehend.NewListEntityRecognizersPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
@@ -952,10 +960,8 @@ func listEntityRecognizers(ctx context.Context, conn *comprehend.Client, input *
 				return
 			}
 
-			for i := range page.EntityRecognizerPropertiesList {
-				if !yield(&page.EntityRecognizerPropertiesList[i], nil) {
-					return
-				}
+			if !yield(page.EntityRecognizerPropertiesList, nil) {
+				return
 			}
 		}
 	}

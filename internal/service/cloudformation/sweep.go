@@ -151,7 +151,8 @@ func sweepStacks(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepabl
 			return nil, err
 		}
 
-		for _, v := range page.StackSummaries {
+		for i := range page.StackSummaries {
+			v := &page.StackSummaries[i]
 			name := aws.ToString(v.StackName)
 			input := cloudformation.UpdateTerminationProtectionInput{
 				EnableTerminationProtection: aws.Bool(false),

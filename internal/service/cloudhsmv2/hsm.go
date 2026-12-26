@@ -196,13 +196,14 @@ func findHSMByTwoPartKey(ctx context.Context, conn *cloudhsmv2.Client, hsmID, en
 		return nil, err
 	}
 
-	for _, v := range output {
-		for _, v := range v.Hsms {
+	for i := range output {
+		for j := range output[i].Hsms {
+			v := &output[i].Hsms[j]
 			// CloudHSMv2 HSM instances can be recreated, but the ENI ID will
 			// remain consistent. Without this ENI matching, HSM instances
 			// instances can become orphaned.
 			if aws.ToString(v.HsmId) == hsmID || aws.ToString(v.EniId) == eniID {
-				return &v, nil
+				return v, nil
 			}
 		}
 	}

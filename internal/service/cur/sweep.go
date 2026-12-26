@@ -49,7 +49,8 @@ func sweepReportDefinitions(region string) error {
 			return fmt.Errorf("error listing Cost And Usage Report Definitions (%s): %w", region, err)
 		}
 
-		for _, v := range page.ReportDefinitions {
+		for i := range page.ReportDefinitions {
+			v := &page.ReportDefinitions[i]
 			r := resourceReportDefinition()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.ReportName))

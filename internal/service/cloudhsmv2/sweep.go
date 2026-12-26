@@ -50,7 +50,8 @@ func sweepClusters(region string) error {
 			return fmt.Errorf("error listing CloudHSMv2 Clusters (%s): %w", region, err)
 		}
 
-		for _, v := range page.Clusters {
+		for i := range page.Clusters {
+			v := &page.Clusters[i]
 			r := resourceCluster()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.ClusterId))
@@ -90,7 +91,8 @@ func sweepHSMs(region string) error {
 			return fmt.Errorf("error listing CloudHSMv2 Clusters (%s): %w", region, err)
 		}
 
-		for _, v := range page.Clusters {
+		for i := range page.Clusters {
+			v := &page.Clusters[i]
 			clusterID := aws.ToString(v.ClusterId)
 
 			for _, v := range v.Hsms {
