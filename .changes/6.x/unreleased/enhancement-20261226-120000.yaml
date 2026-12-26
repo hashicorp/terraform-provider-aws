@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-26T12:00:00.000000+01:00
+custom:
+    Body: Add plan-time validation that at least one of `allowed_audience`, `allowed_clients`, `allowed_scopes`, or `custom_claim` is set in `authorizer_configuration.custom_jwt_authorizer`
+    Impact: resource/aws_bedrockagentcore_gateway
