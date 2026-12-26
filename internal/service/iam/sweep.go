@@ -83,6 +83,7 @@ func RegisterSweepers() {
 			"aws_launch_configuration",
 			"aws_opensearch_domain",
 			"aws_redshift_cluster",
+			"aws_redshift_idc_application",
 			"aws_redshift_scheduled_action",
 			"aws_spot_fleet_request",
 			"aws_vpc",
