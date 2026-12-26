@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-10T18:48:38.639790751Z
+custom:
+    Name: aws_ecs_gateway
+    NewType: New Resource
+    PullRequest: "50894"
