@@ -25,40 +25,35 @@ func sweepGroups(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepabl
 	var input autoscaling.DescribeAutoScalingGroupsInput
 	sweepResources := make([]sweep.Sweepable, 0)
 
-	pages := autoscaling.NewDescribeAutoScalingGroupsPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listGroups(ctx, conn, &input) {
 		if err != nil {
 			return nil, err
 		}
 
-		for _, v := range page.AutoScalingGroups {
-			asgName := aws.ToString(v.AutoScalingGroupName)
+		asgName := aws.ToString(v.AutoScalingGroupName)
 
-			// "ValidationError: You can't force delete this Auto Scaling group because the TerminateHookAbandon retention trigger is set to retain. Change the retention trigger to terminate and try again".
-			if v.InstanceLifecyclePolicy != nil && v.InstanceLifecyclePolicy.RetentionTriggers != nil && v.InstanceLifecyclePolicy.RetentionTriggers.TerminateHookAbandon == awstypes.RetentionActionRetain {
-				input := autoscaling.UpdateAutoScalingGroupInput{
-					AutoScalingGroupName: aws.String(asgName),
-					InstanceLifecyclePolicy: &awstypes.InstanceLifecyclePolicy{
-						RetentionTriggers: &awstypes.RetentionTriggers{
-							TerminateHookAbandon: awstypes.RetentionActionTerminate,
-						},
+		// "ValidationError: You can't force delete this Auto Scaling group because the TerminateHookAbandon retention trigger is set to retain. Change the retention trigger to terminate and try again".
+		if v.InstanceLifecyclePolicy != nil && v.InstanceLifecyclePolicy.RetentionTriggers != nil && v.InstanceLifecyclePolicy.RetentionTriggers.TerminateHookAbandon == awstypes.RetentionActionRetain {
+			input := autoscaling.UpdateAutoScalingGroupInput{
+				AutoScalingGroupName: aws.String(asgName),
+				InstanceLifecyclePolicy: &awstypes.InstanceLifecyclePolicy{
+					RetentionTriggers: &awstypes.RetentionTriggers{
+						TerminateHookAbandon: awstypes.RetentionActionTerminate,
 					},
-				}
-				_, err := conn.UpdateAutoScalingGroup(ctx, &input)
-				if err != nil {
-					return nil, err
-				}
+				},
 			}
-
-			r := resourceGroup()
-			d := r.Data(nil)
-			d.SetId(asgName)
-			d.Set(names.AttrForceDelete, true)
-
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
+			_, err := conn.UpdateAutoScalingGroup(ctx, &input)
+			if err != nil {
+				return nil, err
+			}
 		}
+
+		r := resourceGroup()
+		d := r.Data(nil)
+		d.SetId(asgName)
+		d.Set(names.AttrForceDelete, true)
+
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	return sweepResources, nil
@@ -77,7 +72,8 @@ func sweepLaunchConfigurations(ctx context.Context, client *conns.AWSClient) ([]
 			return nil, err
 		}
 
-		for _, v := range page.LaunchConfigurations {
+		for i := range page.LaunchConfigurations {
+			v := &page.LaunchConfigurations[i]
 			r := resourceLaunchConfiguration()
 			d := r.Data(nil)
 			d.SetId(aws.ToString(v.LaunchConfigurationName))

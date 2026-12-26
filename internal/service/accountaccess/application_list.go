@@ -84,8 +84,8 @@ func (l *applicationListResource) List(ctx context.Context, request list.ListReq
 	}
 }
 
-func listApplications(ctx context.Context, conn *accountaccess.Client, input *accountaccess.ListApplicationsInput, optFns ...func(*accountaccess.Options)) iter.Seq2[awstypes.ApplicationSummary, error] {
-	return tfiter.ConcatValuesWithError(listApplicationPages(ctx, conn, input, optFns...))
+func listApplications(ctx context.Context, conn *accountaccess.Client, input *accountaccess.ListApplicationsInput, optFns ...func(*accountaccess.Options)) iter.Seq2[*awstypes.ApplicationSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listApplicationPages(ctx, conn, input, optFns...))
 }
 
 func listApplicationPages(ctx context.Context, conn *accountaccess.Client, input *accountaccess.ListApplicationsInput, optFns ...func(*accountaccess.Options)) iter.Seq2[[]awstypes.ApplicationSummary, error] {

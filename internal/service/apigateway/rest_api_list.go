@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/internal/verify"
@@ -64,7 +65,7 @@ func (l *restAPIListResource) List(ctx context.Context, request list.ListRequest
 			rd.SetId(id)
 
 			if request.IncludeResource {
-				if err := listResourceRestAPIFlatten(ctx, awsClient, rd, &item); err != nil {
+				if err := listResourceRestAPIFlatten(ctx, awsClient, rd, item); err != nil {
 					tflog.Error(ctx, "Reading API Gateway REST API", map[string]any{
 						"error": err.Error(),
 					})
@@ -122,20 +123,22 @@ func listResourceRestAPIFlatten(ctx context.Context, c *conns.AWSClient, d *sche
 	return nil
 }
 
-func listRestAPIs(ctx context.Context, conn *apigateway.Client, input *apigateway.GetRestApisInput) iter.Seq2[awstypes.RestApi, error] {
-	return func(yield func(awstypes.RestApi, error) bool) {
+func listRestAPIs(ctx context.Context, conn *apigateway.Client, input *apigateway.GetRestApisInput) iter.Seq2[*awstypes.RestApi, error] {
+	return tfiter.ConcatValuePointersWithError(listRestAPIPages(ctx, conn, input))
+}
+
+func listRestAPIPages(ctx context.Context, conn *apigateway.Client, input *apigateway.GetRestApisInput) iter.Seq2[[]awstypes.RestApi, error] {
+	return func(yield func([]awstypes.RestApi, error) bool) {
 		pages := apigateway.NewGetRestApisPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.RestApi{}, fmt.Errorf("listing API Gateway REST API resources: %w", err))
+				yield(nil, fmt.Errorf("listing API Gateway REST API resources: %w", err))
 				return
 			}
 
-			for _, item := range page.Items {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Items, nil) {
+				return
 			}
 		}
 	}

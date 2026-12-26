@@ -199,7 +199,8 @@ func sweepFrameworkShares(ctx context.Context, client *conns.AWSClient) ([]sweep
 			return nil, err
 		}
 
-		for _, v := range page.AssessmentFrameworkShareRequests {
+		for i := range page.AssessmentFrameworkShareRequests {
+			v := &page.AssessmentFrameworkShareRequests[i]
 			id := aws.ToString(v.Id)
 
 			log.Printf("[INFO] Deleting AuditManager Framework Share: %s", id)

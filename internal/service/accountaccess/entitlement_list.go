@@ -116,8 +116,8 @@ func (l *entitlementListResource) List(ctx context.Context, request list.ListReq
 	}
 }
 
-func listEntitlements(ctx context.Context, conn *accountaccess.Client, input *accountaccess.ListEntitlementsInput, optFns ...func(*accountaccess.Options)) iter.Seq2[awstypes.EntitlementsListMember, error] {
-	return tfiter.ConcatValuesWithError(listEntitlementPages(ctx, conn, input, optFns...))
+func listEntitlements(ctx context.Context, conn *accountaccess.Client, input *accountaccess.ListEntitlementsInput, optFns ...func(*accountaccess.Options)) iter.Seq2[*awstypes.EntitlementsListMember, error] {
+	return tfiter.ConcatValuePointersWithError(listEntitlementPages(ctx, conn, input, optFns...))
 }
 
 func listEntitlementPages(ctx context.Context, conn *accountaccess.Client, input *accountaccess.ListEntitlementsInput, optFns ...func(*accountaccess.Options)) iter.Seq2[[]awstypes.EntitlementsListMember, error] {

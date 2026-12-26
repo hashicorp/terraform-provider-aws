@@ -56,10 +56,7 @@ func sweepCertificates(region string) error {
 			KeyTypes: enum.EnumValues[awstypes.KeyAlgorithm](),
 		},
 	}
-	pages := acm.NewListCertificatesPaginator(conn, &input)
-	for pages.HasMorePages() {
-		page, err := pages.NextPage(ctx)
-
+	for v, err := range listCertificates(ctx, conn, &input) {
 		if awsv2.SkipSweepError(err) {
 			log.Printf("[WARN] Skipping ACM Certificate sweep for %s: %s", region, err)
 			return nil
@@ -69,40 +66,38 @@ func sweepCertificates(region string) error {
 			return fmt.Errorf("error listing ACM Certificates (%s): %w", region, err)
 		}
 
-		for _, v := range page.CertificateSummaryList {
-			arn := aws.ToString(v.CertificateArn)
-			input := acm.DescribeCertificateInput{
-				CertificateArn: aws.String(arn),
-			}
-			certificate, err := findCertificate(ctx, conn, &input)
-
-			if err != nil {
-				log.Printf("[ERROR] Reading ACM Certificate (%s): %s", arn, err)
-				continue
-			}
-
-			if n := len(certificate.InUseBy); n > 0 {
-				log.Printf("[INFO] ACM Certificate (%s) skipped, in use by, e.g., (%d tot):", arn, n)
-				m := make(map[string]string)
-				for _, iub := range certificate.InUseBy {
-					if len(iub) < 77 {
-						m[iub] = ""
-					} else {
-						m[iub[:77]] = ""
-					}
-				}
-				for k := range m {
-					log.Printf("[INFO]  %s...", k)
-				}
-				continue
-			}
-
-			r := resourceCertificate()
-			d := r.Data(nil)
-			d.SetId(arn)
-
-			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
+		arn := aws.ToString(v.CertificateArn)
+		input := acm.DescribeCertificateInput{
+			CertificateArn: aws.String(arn),
 		}
+		certificate, err := findCertificate(ctx, conn, &input)
+
+		if err != nil {
+			log.Printf("[ERROR] Reading ACM Certificate (%s): %s", arn, err)
+			continue
+		}
+
+		if n := len(certificate.InUseBy); n > 0 {
+			log.Printf("[INFO] ACM Certificate (%s) skipped, in use by, e.g., (%d tot):", arn, n)
+			m := make(map[string]string)
+			for _, iub := range certificate.InUseBy {
+				if len(iub) < 77 {
+					m[iub] = ""
+				} else {
+					m[iub[:77]] = ""
+				}
+			}
+			for k := range m {
+				log.Printf("[INFO]  %s...", k)
+			}
+			continue
+		}
+
+		r := resourceCertificate()
+		d := r.Data(nil)
+		d.SetId(arn)
+
+		sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 	}
 
 	err = sweep.SweepOrchestrator(ctx, sweepResources)
