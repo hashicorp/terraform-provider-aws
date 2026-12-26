@@ -29,6 +29,7 @@ func TestAccEC2SecondarySubnet_serial(t *testing.T) {
 		acctest.CtDisappears: testAccEC2SecondarySubnet_disappears,
 		"tags":               testAccEC2SecondarySubnet_tags,
 		"availabilityZoneID": testAccEC2SecondarySubnet_availabilityZoneID,
+		"ipv6":               testAccEC2SecondarySubnet_ipv6,
 		"Identity":           testAccEC2SecondarySubnet_identitySerial,
 		"List":               testAccEC2SecondarySubnet_listSerial,
 	}
@@ -172,6 +173,35 @@ func testAccEC2SecondarySubnet_availabilityZoneID(t *testing.T) {
 	})
 }
 
+func testAccEC2SecondarySubnet_ipv6(t *testing.T) {
+	ctx := acctest.Context(t)
+	resourceName := "aws_ec2_secondary_subnet.test"
+
+	acctest.Test(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccPreCheckSecondaryNetwork(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckSecondarySubnetDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSecondarySubnetConfig_ipv6(),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckSecondarySubnetExists(ctx, t, resourceName),
+					resource.TestCheckNoResourceAttr(resourceName, "ipv4_cidr_block"),
+					resource.TestCheckResourceAttrSet(resourceName, "ipv6_cidr_block"),
+					resource.TestCheckResourceAttr(resourceName, "ipv6_cidr_block_associations.#", "1"),
+					resource.TestCheckResourceAttrPair(resourceName, "ipv6_cidr_block", resourceName, "ipv6_cidr_block_associations.0.ipv6_cidr_block"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
 func testAccCheckSecondarySubnetExists(ctx context.Context, t *testing.T, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
@@ -274,6 +304,36 @@ resource "aws_ec2_secondary_subnet" "test" {
   secondary_network_id = aws_ec2_secondary_network.test.id
   ipv4_cidr_block      = "10.0.0.0/24"
   availability_zone_id = data.aws_availability_zones.available.zone_ids[0]
+}
+`)
+}
+
+func testAccSecondarySubnetConfig_ipv6() string {
+	return acctest.ConfigCompose(
+		testAccVirtualEdgeNetworkAZConfig(),
+		`
+resource "aws_ec2_secondary_network" "test" {
+  network_type         = "virtual-edge"
+  availability_zone_id = data.aws_availability_zones.available.zone_ids[0]
+  vlan_mode            = "access"
+  default_native_vlan  = 1
+}
+
+resource "aws_ec2_virtual_edge_network_gateway" "test" {
+  secondary_network_id = aws_ec2_secondary_network.test.id
+}
+
+# An IPv6 subnet must be within an allowed advertisement of the gateway.
+resource "aws_ec2_virtual_edge_network_gateway_allowed_advertisement" "test" {
+  virtual_edge_network_gateway_id = aws_ec2_virtual_edge_network_gateway.test.id
+  ipv6_netmask_length             = 56
+  types                           = ["internet"]
+}
+
+resource "aws_ec2_secondary_subnet" "test" {
+  secondary_network_id = aws_ec2_secondary_network.test.id
+  availability_zone_id = data.aws_availability_zones.available.zone_ids[0]
+  ipv6_cidr_block      = cidrsubnet(aws_ec2_virtual_edge_network_gateway_allowed_advertisement.test.ipv6_cidr_block, 8, 0)
 }
 `)
 }

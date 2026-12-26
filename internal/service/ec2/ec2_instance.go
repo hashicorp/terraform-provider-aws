@@ -40,6 +40,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/provider/sdkv2/importer"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/sdkv2"
+	tfslices "github.com/hashicorp/terraform-provider-aws/internal/slices"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
@@ -1001,6 +1002,7 @@ func resourceInstanceSchema() map[string]*schema.Schema {
 			Type:     schema.TypeSet,
 			Optional: true,
 			Computed: true,
+			Set:      sdkv2.SimpleSchemaSetFunc("secondary_subnet_id", "network_card_index", "device_index"),
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					names.AttrDeleteOnTermination: {
@@ -1015,6 +1017,12 @@ func resourceInstanceSchema() map[string]*schema.Schema {
 						Default:  0,
 						ForceNew: true,
 					},
+					"ena_queue_count": {
+						Type:     schema.TypeInt,
+						Optional: true,
+						Computed: true,
+						ForceNew: true,
+					},
 					"interface_type": {
 						Type:     schema.TypeString,
 						Optional: true,
@@ -1023,6 +1031,19 @@ func resourceInstanceSchema() map[string]*schema.Schema {
 						ValidateFunc: validation.StringInSlice([]string{
 							"secondary",
 						}, false),
+					},
+					"ipv6_address_count": {
+						Type:     schema.TypeInt,
+						Optional: true,
+						ForceNew: true,
+					},
+					"ipv6_addresses": {
+						Type:     schema.TypeList,
+						Computed: true,
+						Elem: &schema.Schema{
+							Type:         schema.TypeString,
+							ValidateFunc: validation.IsIPv6Address,
+						},
 					},
 					"mac_address": {
 						Type:     schema.TypeString,
@@ -1041,7 +1062,9 @@ func resourceInstanceSchema() map[string]*schema.Schema {
 					},
 					"private_ip_addresses": {
 						Type:     schema.TypeList,
+						Optional: true,
 						Computed: true,
+						ForceNew: true,
 						Elem: &schema.Schema{
 							Type:         schema.TypeString,
 							ValidateFunc: validation.IsIPv4Address,
@@ -1067,6 +1090,13 @@ func resourceInstanceSchema() map[string]*schema.Schema {
 					names.AttrStatus: {
 						Type:     schema.TypeString,
 						Computed: true,
+					},
+					"vlan_mode": {
+						Type:             schema.TypeString,
+						Optional:         true,
+						Computed:         true,
+						ForceNew:         true,
+						ValidateDiagFunc: enum.Validate[awstypes.SecondaryInterfaceVlanMode](),
 					},
 				},
 			},
@@ -2496,6 +2526,10 @@ func buildNetworkInterfaceOpts(d *schema.ResourceData, groups []string, nInterfa
 			Groups:      groups,
 		}
 
+		if _, ok := d.GetOk("secondary_network_interface"); ok {
+			ni.NetworkCardIndex = aws.Int32(0)
+		}
+
 		if v, ok := d.GetOkExists("associate_public_ip_address"); ok {
 			ni.AssociatePublicIpAddress = aws.Bool(v.(bool))
 		}
@@ -3047,9 +3081,11 @@ func buildInstanceOpts(ctx context.Context, d *schema.ResourceData, meta any) (*
 	_, secPrivIP := d.GetOk("secondary_private_ips")
 	networkInterfaces, interfacesOk := d.GetOk("network_interface")
 	primaryNetworkInterface, primaryNetworkInterfaceOk := d.GetOk("primary_network_interface")
+	_, secondaryInterfacesOk := d.GetOk("secondary_network_interface")
 
 	// If setting subnet and public address, OR manual network interfaces, populate those now.
-	if (hasSubnet && (assocPubIPA || privIP || secPrivIP)) || interfacesOk || primaryNetworkInterfaceOk {
+	// Launching with secondary interfaces requires the primary interface to be specified in NetworkInterfaces.
+	if (hasSubnet && (assocPubIPA || privIP || secPrivIP || secondaryInterfacesOk)) || interfacesOk || primaryNetworkInterfaceOk {
 		// Otherwise we're attaching (a) network interface(s)
 		opts.NetworkInterfaces = buildNetworkInterfaceOpts(d, groups, networkInterfaces, primaryNetworkInterface)
 	} else {
@@ -4284,8 +4320,23 @@ func expandSecondaryNetworkInterfaces(tfList []any) []awstypes.InstanceSecondary
 			apiObject.DeleteOnTermination = aws.Bool(v)
 		}
 
-		if v, ok := tfMap["private_ip_address_count"].(int); ok && v > 0 {
-			apiObject.PrivateIpAddressCount = aws.Int32(int32(v))
+		if v, ok := tfMap["ena_queue_count"].(int); ok && v > 0 {
+			apiObject.EnaQueueCount = aws.Int32(int32(v))
+		}
+
+		if v, ok := tfMap["ipv6_address_count"].(int); ok && v > 0 {
+			apiObject.Ipv6AddressCount = aws.Int32(int32(v))
+		}
+
+		if v, ok := tfMap["vlan_mode"].(string); ok && v != "" {
+			apiObject.VlanMode = awstypes.SecondaryInterfaceVlanMode(v)
+		}
+
+		// Explicit addresses and a count are mutually exclusive in the API: send the count only without addresses.
+		if v, ok := tfMap["private_ip_addresses"].([]any); !ok || len(v) == 0 {
+			if v, ok := tfMap["private_ip_address_count"].(int); ok && v > 0 {
+				apiObject.PrivateIpAddressCount = aws.Int32(int32(v))
+			}
 		}
 
 		// Handle private IP addresses if specified
@@ -4334,7 +4385,20 @@ func flattenSecondaryNetworkInterfaces(apiObjects []awstypes.InstanceSecondaryIn
 			if v := apiObject.Attachment.DeleteOnTermination; v != nil {
 				tfMap[names.AttrDeleteOnTermination] = aws.ToBool(v)
 			}
+
+			if v := apiObject.Attachment.EnaQueueCount; v != nil {
+				tfMap["ena_queue_count"] = aws.ToInt32(v)
+			}
 		}
+
+		if v := apiObject.VlanMode; v != "" {
+			tfMap["vlan_mode"] = string(v)
+		}
+
+		tfMap["ipv6_addresses"] = tfslices.ApplyToAll(apiObject.Ipv6Addresses, func(v awstypes.InstanceSecondaryInterfaceIpv6Address) string {
+			return aws.ToString(v.Ipv6Address)
+		})
+		tfMap["ipv6_address_count"] = len(apiObject.Ipv6Addresses)
 
 		if v := apiObject.InterfaceType; v != "" {
 			tfMap["interface_type"] = string(v)
