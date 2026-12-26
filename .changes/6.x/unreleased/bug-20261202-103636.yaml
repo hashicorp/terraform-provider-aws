@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-02T10:36:36.621842-07:00
+custom:
+    Body: Fix removing all authorized token issuers
+    Impact: resource/aws_redshift_idc_application

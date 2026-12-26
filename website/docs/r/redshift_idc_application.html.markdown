@@ -26,13 +26,13 @@ resource "aws_redshift_idc_application" "example" {
 
 This resource supports the following arguments:
 
-* `application_type` - (Optional) Type of application being created. Valid values are `None` or `Lakehouse`.
+* `application_type` - (Optional, Forces new resource) Type of application being created. Valid values are `None` or `Lakehouse`.
 * `authorized_token_issuer` - (Optional) Token issuer list for the Amazon Redshift IAM Identity Center application instance. Refer to the [authorized_token_issuer](#authorized_token_issuer) documentation for more details.
 * `iam_role_arn` - (Required) IAM role ARN for the Amazon Redshift IAM Identity Center application instance.
 * `idc_display_name` - (Required) Display name for the Amazon Redshift IAM Identity Center application instance.
-* `idc_instance_arn` - (Required) ARN of the IAM Identity Center instance where Amazon Redshift creates a new managed application.
+* `idc_instance_arn` - (Required, Forces new resource) ARN of the IAM Identity Center instance where Amazon Redshift creates a new managed application.
 * `identity_namespace` - (Optional) Namespace for the Amazon Redshift IAM Identity Center application instance.
-* `redshift_idc_application_name` - (Required) Name of the Redshift application in IAM Identity Center.
+* `redshift_idc_application_name` - (Required, Forces new resource) Name of the Redshift application in IAM Identity Center.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `service_integration` - (Optional) Collection of service integrations for the Redshift IAM Identity Center application. Refer to the [service_integration](#service_integration) documentation for more details.
 

@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-01T16:03:25.78056-07:00
+custom:
+    Body: Correctly handles updating and removing service integrations
+    Impact: resource/aws_redshift_idc_application

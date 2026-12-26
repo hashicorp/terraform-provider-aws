@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-01T14:03:19.389654-07:00
+custom:
+    Body: Allows setting service integrations with disabled authorization
+    Impact: resource/aws_redshift_idc_application
