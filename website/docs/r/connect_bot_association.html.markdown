@@ -114,3 +114,17 @@ Using `terraform import`, import `aws_connect_bot_association` using the Amazon 
 ```console
 % terraform import aws_connect_bot_association.example aaaaaaaa-bbbb-cccc-dddd-111111111111:Example:us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `connect:ListBots`
+
+### Write (`apply`)
+
+- `connect:AssociateBot`
+- `connect:DisassociateBot`
+- `connect:ListBots`

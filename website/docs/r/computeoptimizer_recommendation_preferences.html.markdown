@@ -109,3 +109,17 @@ Using `terraform import`, import recommendation preferences using the resource t
 ```console
 % terraform import aws_computeoptimizer_recommendation_preferences.example Ec2Instance,AccountId,123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `compute-optimizer:GetRecommendationPreferences`
+
+### Write (`apply`)
+
+- `compute-optimizer:DeleteRecommendationPreferences`
+- `compute-optimizer:GetRecommendationPreferences`
+- `compute-optimizer:PutRecommendationPreferences`

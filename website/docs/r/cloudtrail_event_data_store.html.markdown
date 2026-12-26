@@ -162,3 +162,24 @@ Using `terraform import`, import event data stores using their `arn`. For exampl
 ```console
 % terraform import aws_cloudtrail_event_data_store.example arn:aws:cloudtrail:us-east-1:123456789123:eventdatastore/22333815-4414-412c-b155-dd254033gfhf
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudtrail:GetEventDataStore`
+- `cloudtrail:ListTags`
+
+### Write (`apply`)
+
+- `cloudtrail:AddTags`
+- `cloudtrail:CreateEventDataStore`
+- `cloudtrail:DeleteEventDataStore`
+- `cloudtrail:GetEventDataStore`
+- `cloudtrail:ListTags`
+- `cloudtrail:RemoveTags`
+- `cloudtrail:StartEventDataStoreIngestion`
+- `cloudtrail:StopEventDataStoreIngestion`
+- `cloudtrail:UpdateEventDataStore`

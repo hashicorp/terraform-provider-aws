@@ -402,3 +402,24 @@ Using `terraform import`, import CodePipelines using the `name`. For example:
 ```console
 % terraform import aws_codepipeline.example example-pipeline
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codepipeline:GetPipeline`
+- `codepipeline:ListTagsForResource`
+
+### Write (`apply`)
+
+- `codepipeline:CreatePipeline`
+- `codepipeline:DeletePipeline`
+- `codepipeline:GetPipeline`
+- `codepipeline:ListTagsForResource`
+- `codepipeline:TagResource`
+- `codepipeline:UntagResource`
+- `codepipeline:UpdatePipeline`
+- `codestar-connections:PassConnection`
+- `iam:PassRole`

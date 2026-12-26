@@ -119,3 +119,31 @@ Using `terraform import`, import CloudSearch Domains using the `name`. For examp
 ```console
 % terraform import aws_cloudsearch_domain.example example-domain
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudsearch:DescribeAvailabilityOptions`
+- `cloudsearch:DescribeDomainEndpointOptions`
+- `cloudsearch:DescribeDomains`
+- `cloudsearch:DescribeIndexFields`
+- `cloudsearch:DescribeScalingParameters`
+
+### Write (`apply`)
+
+- `cloudsearch:CreateDomain`
+- `cloudsearch:DefineIndexField`
+- `cloudsearch:DeleteDomain`
+- `cloudsearch:DeleteIndexField`
+- `cloudsearch:DescribeAvailabilityOptions`
+- `cloudsearch:DescribeDomainEndpointOptions`
+- `cloudsearch:DescribeDomains`
+- `cloudsearch:DescribeIndexFields`
+- `cloudsearch:DescribeScalingParameters`
+- `cloudsearch:IndexDocuments`
+- `cloudsearch:UpdateAvailabilityOptions`
+- `cloudsearch:UpdateDomainEndpointOptions`
+- `cloudsearch:UpdateScalingParameters`

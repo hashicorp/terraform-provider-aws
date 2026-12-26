@@ -191,3 +191,24 @@ Using `terraform import`, import Amazon Connect Users using the `instance_id` an
 ```console
 % terraform import aws_connect_user.example f1288a1f-6193-445a-b47e-af739b2:c1d4e5f6-1b3c-1b3c-1b3c-c1d4e5f6c1d4e5
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `connect:DescribeUser`
+
+### Write (`apply`)
+
+- `connect:CreateUser`
+- `connect:DeleteUser`
+- `connect:DescribeUser`
+- `connect:TagResource`
+- `connect:UntagResource`
+- `connect:UpdateUserHierarchy`
+- `connect:UpdateUserIdentityInfo`
+- `connect:UpdateUserPhoneConfig`
+- `connect:UpdateUserRoutingProfile`
+- `connect:UpdateUserSecurityProfiles`

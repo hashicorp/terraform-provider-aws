@@ -37,3 +37,11 @@ This data source exports the following attributes in addition to the arguments a
 * `origin_access_control_origin_type` - The type of origin that this origin access control is for.
 * `signing_behavior` - Specifies which requests CloudFront signs.
 * `signing_protocol` - The signing protocol of the origin access control, which determines how CloudFront signs (authenticates) requests.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `cloudfront:GetOriginAccessControl`

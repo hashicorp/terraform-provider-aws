@@ -83,3 +83,16 @@ Using `terraform import`, import CloudSearch domain service access policies usin
 ```console
 % terraform import aws_cloudsearch_domain_service_access_policy.example example-domain
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudsearch:DescribeServiceAccessPolicies`
+
+### Write (`apply`)
+
+- `cloudsearch:DescribeServiceAccessPolicies`
+- `cloudsearch:UpdateServiceAccessPolicies`

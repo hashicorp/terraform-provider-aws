@@ -116,3 +116,23 @@ Using `terraform import`, import CodeStar notification rule using the ARN. For e
 ```console
 % terraform import aws_codestarnotifications_notification_rule.foo arn:aws:codestar-notifications:us-west-1:0123456789:notificationrule/2cdc68a3-8f7c-4893-b6a5-45b362bd4f2b
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codestar-notifications:DescribeNotificationRule`
+- `codestar-notifications:ListTagsForResource`
+
+### Write (`apply`)
+
+- `codestar-notifications:CreateNotificationRule`
+- `codestar-notifications:DeleteNotificationRule`
+- `codestar-notifications:DeleteTarget`
+- `codestar-notifications:DescribeNotificationRule`
+- `codestar-notifications:ListTagsForResource`
+- `codestar-notifications:TagResource`
+- `codestar-notifications:UntagResource`
+- `codestar-notifications:UpdateNotificationRule`

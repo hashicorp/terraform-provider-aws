@@ -153,3 +153,24 @@ Using `terraform import`, import CloudFront Distribution Tenants using the `id`.
 ```console
 % terraform import aws_cloudfront_distribution_tenant.example TENANT123EXAMPLE
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetDistributionTenant`
+- `cloudfront:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudfront:CreateDistributionTenant`
+- `cloudfront:DeleteDistributionTenant`
+- `cloudfront:GetDistributionTenant`
+- `cloudfront:GetManagedCertificateDetails`
+- `cloudfront:GetVpcOrigin`
+- `cloudfront:ListTagsForResource`
+- `cloudfront:TagResource`
+- `cloudfront:UntagResource`
+- `cloudfront:UpdateDistributionTenant`

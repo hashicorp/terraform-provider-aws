@@ -101,3 +101,26 @@ Using `terraform import`, import HSM modules using their HSM ID. For example:
 ```console
 % terraform import aws_cloudhsm_v2_hsm.bar hsm-quo8dahtaca
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudhsm:DescribeClusters`
+
+### Write (`apply`)
+
+- `cloudhsm:CreateHsm`
+- `cloudhsm:DeleteHsm`
+- `cloudhsm:DescribeClusters`
+- `ec2:AuthorizeSecurityGroupEgress`
+- `ec2:AuthorizeSecurityGroupIngress`
+- `ec2:CreateNetworkInterface`
+- `ec2:CreateSecurityGroup`
+- `ec2:DeleteNetworkInterface`
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DescribeSecurityGroups`
+- `ec2:DescribeSubnets`
+- `ec2:RevokeSecurityGroupEgress`

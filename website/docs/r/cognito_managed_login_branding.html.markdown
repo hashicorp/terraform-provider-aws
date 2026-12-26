@@ -88,3 +88,22 @@ Using `terraform import`, import Cognito branding settings using `user_pool_id` 
 ```console
 % terraform import aws_cognito_managed_login_branding.example us-west-2_rSss9Zltr,06c6ae7b-1e66-46d2-87a9-1203ea3307bd
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cognito-idp:DescribeManagedLoginBranding`
+- `cognito-idp:DescribeManagedLoginBrandingByClient`
+- `cognito-idp:ListUserPoolClients`
+
+### Write (`apply`)
+
+- `cognito-idp:CreateManagedLoginBranding`
+- `cognito-idp:DeleteManagedLoginBranding`
+- `cognito-idp:DescribeManagedLoginBranding`
+- `cognito-idp:DescribeManagedLoginBrandingByClient`
+- `cognito-idp:ListUserPoolClients`
+- `cognito-idp:UpdateManagedLoginBranding`

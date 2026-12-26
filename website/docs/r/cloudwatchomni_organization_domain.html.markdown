@@ -159,3 +159,27 @@ Using `terraform import`, import a CloudWatch Omni Organization Domain by domain
 ```console
 % terraform import aws_cloudwatchomni_organization_domain.example d-0123456789abcdefghijklmno
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudwatch:GetDomainForOrganization`
+- `cloudwatch:ListTagsForResource`
+- `oam:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudwatch:CreateDomainForOrganization`
+- `cloudwatch:DeleteDomainForOrganization`
+- `cloudwatch:GetDomainForOrganization`
+- `cloudwatch:ListTagsForResource`
+- `cloudwatch:TagResource`
+- `cloudwatch:UntagResource`
+- `cloudwatch:UpdateDomainForOrganization`
+- `iam:PassRole`
+- `oam:ListTagsForResource`
+- `oam:TagResource`
+- `oam:UntagResource`

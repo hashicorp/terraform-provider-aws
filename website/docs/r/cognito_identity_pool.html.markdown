@@ -91,3 +91,22 @@ Using `terraform import`, import Cognito Identity Pool using its ID. For example
 ```console
 % terraform import aws_cognito_identity_pool.mypool us-west-2:1a234567-8901-234b-5cde-f6789g01h2i3
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cognito-identity:DescribeIdentityPool`
+- `cognito-identity:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cognito-identity:CreateIdentityPool`
+- `cognito-identity:DeleteIdentityPool`
+- `cognito-identity:DescribeIdentityPool`
+- `cognito-identity:ListTagsForResource`
+- `cognito-identity:TagResource`
+- `cognito-identity:UntagResource`
+- `cognito-identity:UpdateIdentityPool`

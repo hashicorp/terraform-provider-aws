@@ -112,3 +112,18 @@ Using `terraform import`, import CloudFront Origin Access Identities using the `
 ```console
 % terraform import aws_cloudfront_origin_access_identity.origin_access E74FTE3AEXAMPLE
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetCloudFrontOriginAccessIdentity`
+
+### Write (`apply`)
+
+- `cloudfront:CreateCloudFrontOriginAccessIdentity`
+- `cloudfront:DeleteCloudFrontOriginAccessIdentity`
+- `cloudfront:GetCloudFrontOriginAccessIdentity`
+- `cloudfront:UpdateCloudFrontOriginAccessIdentity`

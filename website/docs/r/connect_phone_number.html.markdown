@@ -127,3 +127,21 @@ Using `terraform import`, import Amazon Connect Phone Numbers using its `id`. Fo
 ```console
 % terraform import aws_connect_phone_number.example 12345678-abcd-1234-efgh-9876543210ab
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `connect:DescribePhoneNumber`
+
+### Write (`apply`)
+
+- `connect:ClaimPhoneNumber`
+- `connect:DescribePhoneNumber`
+- `connect:ReleasePhoneNumber`
+- `connect:SearchAvailablePhoneNumbers`
+- `connect:TagResource`
+- `connect:UntagResource`
+- `connect:UpdatePhoneNumber`

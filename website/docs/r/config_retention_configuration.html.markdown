@@ -74,3 +74,17 @@ Using `terraform import`, import Config Retention Configurations using the `name
 ```console
 % terraform import aws_config_retention_configuration.example default
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `config:DescribeRetentionConfigurations`
+
+### Write (`apply`)
+
+- `config:DeleteRetentionConfiguration`
+- `config:DescribeRetentionConfigurations`
+- `config:PutRetentionConfiguration`

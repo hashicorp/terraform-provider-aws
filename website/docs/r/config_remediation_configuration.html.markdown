@@ -146,3 +146,18 @@ Using `terraform import`, import Remediation Configurations using the `config_ru
 ```console
 % terraform import aws_config_remediation_configuration.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `config:DescribeRemediationConfigurations`
+
+### Write (`apply`)
+
+- `config:DeleteRemediationConfiguration`
+- `config:DescribeRemediationConfigurations`
+- `config:PutRemediationConfigurations`
+- `iam:PassRole`

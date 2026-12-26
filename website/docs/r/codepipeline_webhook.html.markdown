@@ -174,3 +174,21 @@ Using `terraform import`, import CodePipeline Webhooks using their ARN. For exam
 ```console
 % terraform import aws_codepipeline_webhook.example arn:aws:codepipeline:us-west-2:123456789012:webhook:example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codepipeline:ListTagsForResource`
+- `codepipeline:ListWebhooks`
+
+### Write (`apply`)
+
+- `codepipeline:DeleteWebhook`
+- `codepipeline:ListTagsForResource`
+- `codepipeline:ListWebhooks`
+- `codepipeline:PutWebhook`
+- `codepipeline:TagResource`
+- `codepipeline:UntagResource`

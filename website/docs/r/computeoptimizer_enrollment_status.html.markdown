@@ -55,3 +55,16 @@ Using `terraform import`, import enrollment status using the account ID. For exa
 ```console
 % terraform import aws_computeoptimizer_enrollment_status.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `compute-optimizer:GetEnrollmentStatus`
+
+### Write (`apply`)
+
+- `compute-optimizer:GetEnrollmentStatus`
+- `compute-optimizer:UpdateEnrollmentStatus`

@@ -57,3 +57,18 @@ Using `terraform import`, import CloudFront Key Group using the `id`. For exampl
 ```console
 % terraform import aws_cloudfront_key_group.example 4b4f2r1c-315d-5c2e-f093-216t50jed10f
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:GetKeyGroup`
+
+### Write (`apply`)
+
+- `cloudfront:CreateKeyGroup`
+- `cloudfront:DeleteKeyGroup`
+- `cloudfront:GetKeyGroup`
+- `cloudfront:UpdateKeyGroup`

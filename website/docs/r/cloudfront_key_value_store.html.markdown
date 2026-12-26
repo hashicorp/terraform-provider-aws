@@ -86,3 +86,22 @@ Using `terraform import`, import CloudFront Key Value Store using the `name`. Fo
 ```console
 % terraform import aws_cloudfront_key_value_store.example example_store
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cloudfront:DescribeKeyValueStore`
+- `cloudfront:ListTagsForResource`
+
+### Write (`apply`)
+
+- `cloudfront:CreateKeyValueStore`
+- `cloudfront:DeleteKeyValueStore`
+- `cloudfront:DescribeKeyValueStore`
+- `cloudfront:ListTagsForResource`
+- `cloudfront:TagResource`
+- `cloudfront:UntagResource`
+- `cloudfront:UpdateKeyValueStore`

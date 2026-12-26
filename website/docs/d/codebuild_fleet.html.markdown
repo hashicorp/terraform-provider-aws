@@ -87,3 +87,11 @@ This data source exports the following attributes in addition to the arguments a
     * `security_group_ids` - A list of one or more security groups IDs in your Amazon VPC.
     * `subnets` - A list of one or more subnet IDs in your Amazon VPC.
     * `vpc_id` - The ID of the Amazon VPC.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `codebuild:BatchGetFleets`

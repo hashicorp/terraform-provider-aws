@@ -101,3 +101,21 @@ Using `terraform import`, import CodeDeploy CustomActionType using the `id`. For
 ```console
 % terraform import aws_codepipeline_custom_action_type.example Build:terraform:1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codepipeline:ListActionTypes`
+- `codepipeline:ListTagsForResource`
+
+### Write (`apply`)
+
+- `codepipeline:CreateCustomActionType`
+- `codepipeline:DeleteCustomActionType`
+- `codepipeline:ListActionTypes`
+- `codepipeline:ListTagsForResource`
+- `codepipeline:TagResource`
+- `codepipeline:UntagResource`

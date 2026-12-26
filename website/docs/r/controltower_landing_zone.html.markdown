@@ -66,3 +66,33 @@ Using `terraform import`, import a Control Tower Landing Zone using the `id`. Fo
 ```console
 % terraform import aws_controltower_landing_zone.example 1A2B3C4D5E6F7G8H
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `controltower:DescribeLandingZoneConfiguration`
+- `controltower:GetAvailableUpdates`
+- `controltower:GetLandingZone`
+- `controltower:GetLandingZoneDriftStatus`
+- `controltower:GetLandingZoneStatus`
+- `controltower:ListTagsForResource`
+
+### Write (`apply`)
+
+- `controltower:CreateLandingZone`
+- `controltower:DeleteLandingZone`
+- `controltower:DescribeLandingZoneConfiguration`
+- `controltower:GetAvailableUpdates`
+- `controltower:GetLandingZone`
+- `controltower:GetLandingZoneDriftStatus`
+- `controltower:GetLandingZoneOperation`
+- `controltower:GetLandingZoneStatus`
+- `controltower:ListTagsForResource`
+- `controltower:PerformPreLaunchChecks`
+- `controltower:SetupLandingZone`
+- `controltower:TagResource`
+- `controltower:UntagResource`
+- `controltower:UpdateLandingZone`

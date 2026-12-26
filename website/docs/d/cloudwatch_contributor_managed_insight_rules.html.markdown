@@ -43,3 +43,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `rule_name` - Name of the Contributor Insights rule that contains data for the specified Amazon Web Services resource.
 * `state` - Indicates whether the rule is enabled or disabled.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `cloudwatch:ListManagedInsightRules`

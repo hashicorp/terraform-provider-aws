@@ -117,3 +117,29 @@ Using `terraform import`, import CodeStar connections using the ARN. For example
 ```console
 % terraform import aws_codestarconnections_connection.test-connection arn:aws:codestar-connections:us-west-1:0123456789:connection/79d4d357-a2ee-41e4-b350-2fe39ae59448
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codeconnections:GetConnection`
+- `codeconnections:ListTagsForResource`
+- `codestar-connections:GetConnection`
+- `codestar-connections:ListTagsForResource`
+
+### Write (`apply`)
+
+- `codeconnections:CreateConnection`
+- `codeconnections:DeleteConnection`
+- `codeconnections:GetConnection`
+- `codeconnections:ListTagsForResource`
+- `codeconnections:TagResource`
+- `codeconnections:UntagResource`
+- `codestar-connections:CreateConnection`
+- `codestar-connections:DeleteConnection`
+- `codestar-connections:GetConnection`
+- `codestar-connections:ListTagsForResource`
+- `codestar-connections:TagResource`
+- `codestar-connections:UntagResource`

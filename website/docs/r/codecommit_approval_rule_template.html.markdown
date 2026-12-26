@@ -64,3 +64,20 @@ Using `terraform import`, import CodeCommit approval rule templates using the `n
 ```console
 % terraform import aws_codecommit_approval_rule_template.imported ExistingApprovalRuleTemplateName
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codecommit:GetApprovalRuleTemplate`
+
+### Write (`apply`)
+
+- `codecommit:CreateApprovalRuleTemplate`
+- `codecommit:DeleteApprovalRuleTemplate`
+- `codecommit:GetApprovalRuleTemplate`
+- `codecommit:UpdateApprovalRuleTemplateContent`
+- `codecommit:UpdateApprovalRuleTemplateDescription`
+- `codecommit:UpdateApprovalRuleTemplateName`

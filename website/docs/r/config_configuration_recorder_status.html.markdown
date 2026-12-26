@@ -130,3 +130,17 @@ Using `terraform import`, import Configuration Recorder Statuses using the `name
 ```console
 % terraform import aws_config_configuration_recorder_status.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `config:DescribeConfigurationRecorderStatus`
+
+### Write (`apply`)
+
+- `config:DescribeConfigurationRecorderStatus`
+- `config:StartConfigurationRecorder`
+- `config:StopConfigurationRecorder`

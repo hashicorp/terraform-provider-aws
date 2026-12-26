@@ -169,3 +169,28 @@ Using `terraform import`, import Comprehend Document Classifier using the ARN. F
 ```console
 % terraform import aws_comprehend_document_classifier.example arn:aws:comprehend:us-west-2:123456789012:document_classifier/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `comprehend:DescribeDocumentClassifier`
+- `comprehend:ListTagsForResource`
+
+### Write (`apply`)
+
+- `comprehend:CreateDocumentClassifier`
+- `comprehend:DeleteDocumentClassifier`
+- `comprehend:DescribeDocumentClassifier`
+- `comprehend:ListDocumentClassifiers`
+- `comprehend:ListTagsForResource`
+- `comprehend:StopTrainingDocumentClassifier`
+- `comprehend:TagResource`
+- `comprehend:UntagResource`
+- `ec2:CreateTags`
+- `ec2:DeleteNetworkInterface`
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DetachNetworkInterface`
+- `iam:PassRole`

@@ -49,3 +49,21 @@ Using `terraform import`, import `aws_connect_phone_number_contact_flow_associat
 ```console
 % terraform import aws_connect_phone_number_contact_flow_association.example 36727a4c-4683-4e49-880c-3347c61110a4,fa6c1691-e2eb-4487-bdb9-1aaed6268ebd,c4acdc79-395e-4280-a294-9062f56b07bb
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `connect:DescribeContactFlow`
+- `connect:DescribePhoneNumber`
+- `connect:ListFlowAssociations`
+
+### Write (`apply`)
+
+- `connect:AssociatePhoneNumberContactFlow`
+- `connect:DescribeContactFlow`
+- `connect:DescribePhoneNumber`
+- `connect:DisassociatePhoneNumberContactFlow`
+- `connect:ListFlowAssociations`

@@ -50,3 +50,17 @@ Using `terraform import`, import `aws_connect_lambda_function_association` using
 ```console
 % terraform import aws_connect_lambda_function_association.example aaaaaaaa-bbbb-cccc-dddd-111111111111,arn:aws:lambda:us-west-2:123456789123:function:example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `connect:ListLambdaFunctions`
+
+### Write (`apply`)
+
+- `connect:AssociateLambdaFunction`
+- `connect:DisassociateLambdaFunction`
+- `connect:ListLambdaFunctions`

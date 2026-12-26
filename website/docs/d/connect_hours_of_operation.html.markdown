@@ -69,3 +69,12 @@ A `start_time` block supports the following arguments:
 
 * `hours` - Hour of opening.
 * `minutes` - Minute of opening.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `connect:DescribeHoursOfOperation`
+- `connect:ListHoursOfOperations`

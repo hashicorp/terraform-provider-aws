@@ -123,3 +123,16 @@ Import using the user pool ID and Client ID separated by a `:`:
 ```console
 % terraform import aws_cognito_risk_configuration.main example:example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `cognito-idp:DescribeRiskConfiguration`
+
+### Write (`apply`)
+
+- `cognito-idp:DescribeRiskConfiguration`
+- `cognito-idp:SetRiskConfiguration`
