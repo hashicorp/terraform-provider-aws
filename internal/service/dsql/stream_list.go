@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
@@ -120,20 +121,22 @@ type streamListModel struct {
 	ClusterIdentifier types.String `tfsdk:"cluster_identifier"`
 }
 
-func listStreams(ctx context.Context, conn *dsql.Client, input *dsql.ListStreamsInput) iter.Seq2[awstypes.StreamSummary, error] {
-	return func(yield func(awstypes.StreamSummary, error) bool) {
+func listStreams(ctx context.Context, conn *dsql.Client, input *dsql.ListStreamsInput) iter.Seq2[*awstypes.StreamSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listStreamPages(ctx, conn, input))
+}
+
+func listStreamPages(ctx context.Context, conn *dsql.Client, input *dsql.ListStreamsInput) iter.Seq2[[]awstypes.StreamSummary, error] {
+	return func(yield func([]awstypes.StreamSummary, error) bool) {
 		pages := dsql.NewListStreamsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.StreamSummary{}, fmt.Errorf("listing DSQL Streams: %w", err))
+				yield(nil, fmt.Errorf("listing DSQL Streams: %w", err))
 				return
 			}
 
-			for _, item := range page.Streams {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Streams, nil) {
+				return
 			}
 		}
 	}

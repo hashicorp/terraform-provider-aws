@@ -2977,8 +2977,8 @@ func flattenReplicaDescriptions(apiObjects []awstypes.ReplicaDescription) []any 
 
 	var tfList []any
 
-	for _, apiObject := range apiObjects {
-		tfList = append(tfList, flattenReplicaDescription(&apiObject))
+	for i := range apiObjects {
+		tfList = append(tfList, flattenReplicaDescription(&apiObjects[i]))
 	}
 
 	return tfList

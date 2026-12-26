@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
@@ -65,7 +66,7 @@ func (l *migrationProjectListResource) List(ctx context.Context, request list.Li
 			result := request.NewListResult(ctx)
 			var data migrationProjectResourceModel
 			l.SetResult(ctx, l.Meta(), request.IncludeResource, &data, &result, func() {
-				smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, &item, &data))
+				smerr.AddEnrich(ctx, &result.Diagnostics, l.flatten(ctx, item, &data))
 				if result.Diagnostics.HasError() {
 					return
 				}
@@ -86,19 +87,21 @@ func (l *migrationProjectListResource) List(ctx context.Context, request list.Li
 	}
 }
 
-func listMigrationProjects(ctx context.Context, conn *databasemigrationservice.Client, input *databasemigrationservice.DescribeMigrationProjectsInput) iter.Seq2[awstypes.MigrationProject, error] {
-	return func(yield func(awstypes.MigrationProject, error) bool) {
+func listMigrationProjects(ctx context.Context, conn *databasemigrationservice.Client, input *databasemigrationservice.DescribeMigrationProjectsInput) iter.Seq2[*awstypes.MigrationProject, error] {
+	return tfiter.ConcatValuePointersWithError(listMigrationProjectPages(ctx, conn, input))
+}
+
+func listMigrationProjectPages(ctx context.Context, conn *databasemigrationservice.Client, input *databasemigrationservice.DescribeMigrationProjectsInput) iter.Seq2[[]awstypes.MigrationProject, error] {
+	return func(yield func([]awstypes.MigrationProject, error) bool) {
 		pages := databasemigrationservice.NewDescribeMigrationProjectsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.MigrationProject{}, smarterr.NewError(err))
+				yield(nil, smarterr.NewError(err))
 				return
 			}
-			for _, item := range page.MigrationProjects {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.MigrationProjects, nil) {
+				return
 			}
 		}
 	}

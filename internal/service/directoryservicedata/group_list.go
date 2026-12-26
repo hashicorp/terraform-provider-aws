@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 )
@@ -118,20 +119,22 @@ type listGroupModel struct {
 	DirectoryID types.String `tfsdk:"directory_id"`
 }
 
-func listGroups(ctx context.Context, conn *directoryservicedata.Client, input *directoryservicedata.ListGroupsInput) iter.Seq2[awstypes.GroupSummary, error] {
-	return func(yield func(awstypes.GroupSummary, error) bool) {
+func listGroups(ctx context.Context, conn *directoryservicedata.Client, input *directoryservicedata.ListGroupsInput) iter.Seq2[*awstypes.GroupSummary, error] {
+	return tfiter.ConcatValuePointersWithError(listGroupPages(ctx, conn, input))
+}
+
+func listGroupPages(ctx context.Context, conn *directoryservicedata.Client, input *directoryservicedata.ListGroupsInput) iter.Seq2[[]awstypes.GroupSummary, error] {
+	return func(yield func([]awstypes.GroupSummary, error) bool) {
 		pages := directoryservicedata.NewListGroupsPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.GroupSummary{}, fmt.Errorf("listing Directory Service Data Group resources: %w", err))
+				yield(nil, fmt.Errorf("listing Directory Service Data Group resources: %w", err))
 				return
 			}
 
-			for _, item := range page.Groups {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Groups, nil) {
+				return
 			}
 		}
 	}

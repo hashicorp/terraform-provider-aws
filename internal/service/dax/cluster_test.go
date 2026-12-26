@@ -386,9 +386,9 @@ func testAccCheckClusterExists(ctx context.Context, t *testing.T, n string, v *a
 			return fmt.Errorf("DAX error: %w", err)
 		}
 
-		for _, c := range resp.Clusters {
-			if aws.ToString(c.ClusterName) == rs.Primary.ID {
-				*v = c
+		for i := range resp.Clusters {
+			if aws.ToString(resp.Clusters[i].ClusterName) == rs.Primary.ID {
+				*v = resp.Clusters[i]
 			}
 		}
 

@@ -33,8 +33,8 @@ func sweepUsers(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable
 			return nil, smarterr.NewError(err)
 		}
 
-		for _, directory := range page.DirectoryDescriptions {
-			directoryID := aws.ToString(directory.DirectoryId)
+		for i := range page.DirectoryDescriptions {
+			directoryID := aws.ToString(page.DirectoryDescriptions[i].DirectoryId)
 
 			input := directoryservicedata.ListUsersInput{
 				DirectoryId: aws.String(directoryID),
@@ -75,8 +75,8 @@ func sweepGroups(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepabl
 			return nil, smarterr.NewError(err)
 		}
 
-		for _, directory := range page.DirectoryDescriptions {
-			directoryID := aws.ToString(directory.DirectoryId)
+		for i := range page.DirectoryDescriptions {
+			directoryID := aws.ToString(page.DirectoryDescriptions[i].DirectoryId)
 
 			input := directoryservicedata.ListGroupsInput{
 				DirectoryId: aws.String(directoryID),

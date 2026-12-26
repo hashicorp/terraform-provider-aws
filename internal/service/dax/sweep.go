@@ -30,10 +30,10 @@ func sweepClusters(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepa
 			return !lastPage
 		}
 
-		for _, cluster := range page.Clusters {
+		for i := range page.Clusters {
 			r := ResourceCluster()
 			d := r.Data(nil)
-			d.SetId(aws.ToString(cluster.ClusterName))
+			d.SetId(aws.ToString(page.Clusters[i].ClusterName))
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
 		}
