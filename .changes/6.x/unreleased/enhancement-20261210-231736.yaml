@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-10T23:17:36.85060346Z
+custom:
+    Body: Add `ena_queue_count` attribute
+    Impact: data-source/aws_instance
+    PullRequest: "49814"
