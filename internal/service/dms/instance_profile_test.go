@@ -167,7 +167,7 @@ func testAccCheckInstanceProfileExists(ctx context.Context, t *testing.T, name s
 			return fmt.Errorf("Not found: %s", name)
 		}
 
-		ctx = conns.NewResourceContext(ctx, "", "", "", rs.Primary.Attributes[names.AttrRegion])
+		ctx := conns.NewResourceContext(ctx, "", "", "", rs.Primary.Attributes[names.AttrRegion])
 		conn := acctest.ProviderMeta(ctx, t).DMSClient(ctx)
 
 		_, err := tfdms.FindInstanceProfileByARN(ctx, conn, rs.Primary.Attributes[names.AttrARN])

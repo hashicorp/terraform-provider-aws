@@ -400,7 +400,7 @@ func Test_resourceValidateRequiredTagsInterceptor(t *testing.T) {
 			t.Parallel()
 
 			r := resourceValidateRequiredTags()
-			ctx = bootstrapContext(ctx, tt.opts.c)
+			ctx := bootstrapContext(ctx, tt.opts.c)
 			r.modifyPlan(ctx, tt.opts)
 
 			if !tt.opts.response.Diagnostics.Equal(tt.wantDiags) {

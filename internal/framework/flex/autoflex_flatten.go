@@ -2995,7 +2995,7 @@ func handleDirectXMLWrapperStruct(ctx context.Context, sourcePath path.Path, sou
 
 				targetPath = targetPath.AtName(toFieldName)
 				typ := sourceItemsField.Type()
-				ctx = tflog.SubsystemSetField(ctx, subsystemName, logAttrKeySourceType, fullTypeName(typ))
+				ctx := tflog.SubsystemSetField(ctx, subsystemName, logAttrKeySourceType, fullTypeName(typ))
 				// Use XML wrapper flattening to convert the source Items field to the target collection
 				diags.Append(flattenXMLWrapper(ctx, flattener, sourcePath, sourceFieldName, valFrom, targetPath, toAttr.Type(ctx), toFieldVal, toOpts)...)
 			} else {
@@ -3223,7 +3223,7 @@ func flattenHandleXMLWrapperSplit(ctx context.Context, flattener *autoFlattener,
 						// `convertXMLWrapperFieldToCollection` calls on to `convert` with sourcePath, and there's no test to confirm that it works
 						// sourcePath = sourcePath.AtName(sourceFieldName)
 						// ctx = tflog.SubsystemSetField(ctx, subsystemName, logAttrKeySourcePath, sourcePath.String())
-						ctx = tflog.SubsystemSetField(ctx, subsystemName, logAttrKeySourceType, fullTypeName(sourceField.Type))
+						ctx := tflog.SubsystemSetField(ctx, subsystemName, logAttrKeySourceType, fullTypeName(sourceField.Type))
 
 						tflog.SubsystemTrace(ctx, subsystemName, "Mapping Items to main target field", map[string]any{
 							logAttrKeySourcePath: sourcePath.AtName(sourceFieldName).String(),

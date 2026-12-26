@@ -38,7 +38,7 @@ func sweepPolicy(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepabl
 	r := resourcePolicy()
 
 	for _, serviceNamespace := range enum.EnumValues[awstypes.ServiceNamespace]() {
-		ctx = tflog.SetField(ctx, loggingKeyServiceNamespace, serviceNamespace)
+		ctx := tflog.SetField(ctx, loggingKeyServiceNamespace, serviceNamespace)
 		tflog.Debug(ctx, "listing by service namespace")
 		input := applicationautoscaling.DescribeScalingPoliciesInput{
 			ServiceNamespace: serviceNamespace,
@@ -79,7 +79,7 @@ func sweepTarget(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepabl
 	r := resourceTarget()
 
 	for _, serviceNamespace := range enum.EnumValues[awstypes.ServiceNamespace]() {
-		ctx = tflog.SetField(ctx, loggingKeyServiceNamespace, serviceNamespace)
+		ctx := tflog.SetField(ctx, loggingKeyServiceNamespace, serviceNamespace)
 		tflog.Debug(ctx, "listing by service namespace")
 		input := applicationautoscaling.DescribeScalableTargetsInput{
 			ServiceNamespace: serviceNamespace,

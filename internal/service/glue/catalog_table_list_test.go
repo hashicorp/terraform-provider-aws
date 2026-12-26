@@ -212,7 +212,7 @@ func TestAccGlueCatalogTable_List_regionOverride(t *testing.T) {
 
 func testAccCheckCatalogTableDestroyWithRegion(ctx context.Context, t *testing.T) acctest.TestCheckWithRegionFunc {
 	return func(s *terraform.State, region string) error {
-		ctx = conns.NewResourceContext(ctx, "Glue", "Catalog Table", "aws_glue_catalog_table", region)
+		ctx := conns.NewResourceContext(ctx, "Glue", "Catalog Table", "aws_glue_catalog_table", region)
 		for _, rs := range s.RootModule().Resources {
 			conn := acctest.ProviderMeta(ctx, t).GlueClient(ctx)
 

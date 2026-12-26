@@ -239,7 +239,7 @@ func TestAccRDSClusterInstance_List_regionOverride(t *testing.T) {
 
 func testAccCheckClusterInstanceDestroyWithRegion(ctx context.Context, t *testing.T) acctest.TestCheckWithRegionFunc {
 	return func(s *terraform.State, region string) error {
-		ctx = conns.NewResourceContext(ctx, "RDS", "Cluster Instance", "aws_rds_cluster_instance", region)
+		ctx := conns.NewResourceContext(ctx, "RDS", "Cluster Instance", "aws_rds_cluster_instance", region)
 		conn := acctest.ProviderMeta(ctx, t).RDSClient(ctx)
 
 		for _, rs := range s.RootModule().Resources {

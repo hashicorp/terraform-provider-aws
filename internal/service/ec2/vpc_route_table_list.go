@@ -83,7 +83,7 @@ func (l *routeTableListResource) List(ctx context.Context, request list.ListRequ
 		otelaws.RegionAttr(awsClient.Region(ctx)),
 	}
 	for _, attribute := range attributes {
-		ctx = tflog.SetField(ctx, string(attribute.Key), attribute.Value.AsInterface())
+		ctx = tflog.SetField(ctx, string(attribute.Key), attribute.Value.AsInterface()) //nolint:fatcontext // waiting for tflog.SetFields
 	}
 
 	var query routeTableListResourceModel
