@@ -66,3 +66,20 @@ Using `terraform import`, import DAX Parameter Group using the `name`. For examp
 ```console
 % terraform import aws_dax_parameter_group.example my_dax_pg
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dax:DescribeParameterGroups`
+- `dax:DescribeParameters`
+
+### Write (`apply`)
+
+- `dax:CreateParameterGroup`
+- `dax:DeleteParameterGroup`
+- `dax:DescribeParameterGroups`
+- `dax:DescribeParameters`
+- `dax:UpdateParameterGroup`

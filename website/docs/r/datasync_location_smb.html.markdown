@@ -90,3 +90,23 @@ Using `terraform import`, import `aws_datasync_location_smb` using the ARN. For 
 ```console
 % terraform import aws_datasync_location_smb.example arn:aws:datasync:us-east-1:123456789012:location/loc-12345678901234567
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datasync:DescribeLocationSmb`
+- `datasync:ListTagsForResource`
+
+### Write (`apply`)
+
+- `datasync:CreateLocationSmb`
+- `datasync:DeleteLocation`
+- `datasync:DescribeLocationSmb`
+- `datasync:ListTagsForResource`
+- `datasync:TagResource`
+- `datasync:UntagResource`
+- `datasync:UpdateLocationSmb`
+- `iam:PassRole`

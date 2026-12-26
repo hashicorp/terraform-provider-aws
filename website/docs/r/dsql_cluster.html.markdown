@@ -102,3 +102,30 @@ Using `terraform import`, import DSQL Cluster using the `identifier`. For exampl
 ```console
 % terraform import aws_dsql_cluster.example abcde1f234ghijklmnop5qr6st
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dsql:GetCluster`
+- `dsql:GetVpcEndpointServiceName`
+- `dsql:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dsql:AddPeerCluster`
+- `dsql:CreateCluster`
+- `dsql:DeleteCluster`
+- `dsql:DeleteClusterPolicy`
+- `dsql:GetCluster`
+- `dsql:GetVpcEndpointServiceName`
+- `dsql:ListTagsForResource`
+- `dsql:PutClusterPolicy`
+- `dsql:PutMultiRegionProperties`
+- `dsql:PutWitnessRegion`
+- `dsql:RemovePeerCluster`
+- `dsql:TagResource`
+- `dsql:UntagResource`
+- `dsql:UpdateCluster`

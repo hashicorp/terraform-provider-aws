@@ -139,3 +139,15 @@ Using `terraform import`, import an asset file using its Agent Space ID, asset I
 ```console
 % terraform import aws_devopsagent_asset_file.example 12345678-1234-1234-1234-123456789012,87654321-4321-4321-4321-210987654321,references/runbook.md
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `aidevops:GetAgentSpace`
+
+### Write (`apply`)
+
+- `aidevops:GetAgentSpace`

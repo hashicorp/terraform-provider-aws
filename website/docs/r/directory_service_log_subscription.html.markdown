@@ -75,3 +75,17 @@ Using `terraform import`, import Directory Service Log Subscriptions using the d
 ```console
 % terraform import aws_directory_service_log_subscription.msad d-1234567890
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ds:ListLogSubscriptions`
+
+### Write (`apply`)
+
+- `ds:CreateLogSubscription`
+- `ds:DeleteLogSubscription`
+- `ds:ListLogSubscriptions`

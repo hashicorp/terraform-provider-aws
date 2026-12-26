@@ -52,3 +52,24 @@ Using `terraform import`, import DataExchange Revisions using their `data-set-id
 ```console
 % terraform import aws_dataexchange_revision.example 4fa784c7-ccb4-4dbf-ba4f-02198320daa1:4fa784c7-ccb4-4dbf-ba4f-02198320daa1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dataexchange:GetRevision`
+- `dataexchange:ListTagsForResource`
+
+### Write (`apply`)
+
+- `dataexchange:CreateRevision`
+- `dataexchange:DeleteRevision`
+- `dataexchange:GetRevision`
+- `dataexchange:ListTagsForResource`
+- `dataexchange:PublishDataSet`
+- `dataexchange:PublishToDataGrant`
+- `dataexchange:TagResource`
+- `dataexchange:UntagResource`
+- `dataexchange:UpdateRevision`

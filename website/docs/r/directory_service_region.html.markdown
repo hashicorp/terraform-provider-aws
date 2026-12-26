@@ -163,3 +163,23 @@ Using `terraform import`, import Replicated Regions using directory ID,Region na
 ```console
 % terraform import aws_directory_service_region.example d-9267651497,us-east-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ds:DescribeRegions`
+- `ds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `ds:AddRegion`
+- `ds:AddTagsToResource`
+- `ds:DescribeDomainControllers`
+- `ds:DescribeRegions`
+- `ds:ListTagsForResource`
+- `ds:RemoveRegion`
+- `ds:RemoveTagsFromResource`
+- `ds:UpdateNumberOfDomainControllers`

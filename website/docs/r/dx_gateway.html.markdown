@@ -84,3 +84,22 @@ Using `terraform import`, import Direct Connect Gateways using the gateway `id`.
 ```console
 % terraform import aws_dx_gateway.example abcd1234-dcba-5678-be23-cdef9876ab45
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `directconnect:DescribeDirectConnectGateways`
+- `directconnect:DescribeTags`
+
+### Write (`apply`)
+
+- `directconnect:CreateDirectConnectGateway`
+- `directconnect:DeleteDirectConnectGateway`
+- `directconnect:DescribeDirectConnectGateways`
+- `directconnect:DescribeTags`
+- `directconnect:TagResource`
+- `directconnect:UntagResource`
+- `directconnect:UpdateDirectConnectGateway`

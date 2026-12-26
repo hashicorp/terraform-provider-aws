@@ -54,3 +54,12 @@ This data source exports the following attributes in addition to the arguments a
 * `in_use` - Number of rate limiters currently in use.
 * `remaining` - Number of rate limiters remaining (available).
 * `total_bandwidth` - Total bandwidth allocated across all rate limiters.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `directconnect:DescribeConnections`
+- `directconnect:DescribeTags`

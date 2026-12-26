@@ -73,3 +73,25 @@ Using `terraform import`, import Direct Connect LAGs using the LAG `id`. For exa
 ```console
 % terraform import aws_dx_lag.test_lag dxlag-fgnsp5rq
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `directconnect:DescribeLags`
+- `directconnect:DescribeTags`
+
+### Write (`apply`)
+
+- `directconnect:CreateLag`
+- `directconnect:DeleteConnection`
+- `directconnect:DeleteLag`
+- `directconnect:DescribeConnections`
+- `directconnect:DescribeLags`
+- `directconnect:DescribeTags`
+- `directconnect:DisassociateConnectionFromLag`
+- `directconnect:TagResource`
+- `directconnect:UntagResource`
+- `directconnect:UpdateLag`

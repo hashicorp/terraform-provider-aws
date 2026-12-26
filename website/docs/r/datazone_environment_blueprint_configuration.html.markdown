@@ -103,3 +103,18 @@ Using `terraform import`, import DataZone Environment Blueprint Configuration us
 ```console
 % terraform import aws_datazone_environment_blueprint_configuration.example domain-id-12345/environment-blueprint-id-54321
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datazone:GetEnvironmentBlueprintConfiguration`
+
+### Write (`apply`)
+
+- `datazone:DeleteEnvironmentBlueprintConfiguration`
+- `datazone:GetEnvironmentBlueprintConfiguration`
+- `datazone:PutEnvironmentBlueprintConfiguration`
+- `iam:PassRole`

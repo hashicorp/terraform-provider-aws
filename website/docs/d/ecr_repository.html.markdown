@@ -52,3 +52,13 @@ This data source exports the following attributes in addition to the arguments a
 ### Image Scanning Configuration
 
 * `scan_on_push` - Whether images are scanned after being pushed to the repository.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ecr:DescribeImages`
+- `ecr:DescribeRepositories`
+- `ecr:ListTagsForResource`

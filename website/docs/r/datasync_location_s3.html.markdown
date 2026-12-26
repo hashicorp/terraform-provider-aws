@@ -103,3 +103,22 @@ Using `terraform import`, import `aws_datasync_location_s3` using the DataSync T
 ```console
 % terraform import aws_datasync_location_s3.example arn:aws:datasync:us-east-1:123456789012:location/loc-12345678901234567
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datasync:DescribeLocationS3`
+- `datasync:ListTagsForResource`
+
+### Write (`apply`)
+
+- `datasync:CreateLocationS3`
+- `datasync:DeleteLocation`
+- `datasync:DescribeLocationS3`
+- `datasync:ListTagsForResource`
+- `datasync:TagResource`
+- `datasync:UntagResource`
+- `iam:PassRole`

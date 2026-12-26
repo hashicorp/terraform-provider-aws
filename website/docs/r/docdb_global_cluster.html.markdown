@@ -162,3 +162,26 @@ resource "aws_docdb_global_cluster" "example" {
   }
 }
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeGlobalClusters`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rds:AddTagsToResource`
+- `rds:CreateGlobalCluster`
+- `rds:DeleteGlobalCluster`
+- `rds:DescribeDBClusters`
+- `rds:DescribeGlobalClusters`
+- `rds:DisableInternetAccessGateway`
+- `rds:EnableVpcNetworking`
+- `rds:ModifyDBCluster`
+- `rds:ModifyDBInstance`
+- `rds:ModifyGlobalCluster`
+- `rds:RemoveFromGlobalCluster`

@@ -110,3 +110,19 @@ Using `terraform import`, import DataZone Project using a colon-delimited string
 ```console
 % terraform import aws_datazone_project.example domain-1234:project-1234
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datazone:GetProject`
+
+### Write (`apply`)
+
+- `datazone:CreateProject`
+- `datazone:DeleteProject`
+- `datazone:GetProject`
+- `datazone:UpdateProject`
+- `iam:PassRole`

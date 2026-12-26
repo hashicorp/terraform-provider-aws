@@ -125,3 +125,16 @@ Using `terraform import`, import ECR Replication Configuration using the `regist
 ```console
 % terraform import aws_ecr_replication_configuration.service 012345678912
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecr:DescribeRegistry`
+
+### Write (`apply`)
+
+- `ecr:DescribeRegistry`
+- `ecr:PutReplicationConfiguration`

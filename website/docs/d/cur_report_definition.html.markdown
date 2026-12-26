@@ -43,3 +43,12 @@ This data source exports the following attributes in addition to the arguments a
 * `refresh_closed_reports` - If true reports are updated after they have been finalized.
 * `report_versioning` - Overwrite the previous version of each report or to deliver the report in addition to the previous versions.
 * `tags` - Map of key-value pairs assigned to the resource.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `cur:DescribeReportDefinitions`
+- `cur:ListTagsForResource`

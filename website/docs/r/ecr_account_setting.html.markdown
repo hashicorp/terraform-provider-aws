@@ -72,3 +72,16 @@ Using `terraform import`, import EMR Security Configurations using the account s
 ```console
 % terraform import aws_ecr_account_setting.foo BASIC_SCAN_TYPE_VERSION
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecr:GetAccountSetting`
+
+### Write (`apply`)
+
+- `ecr:GetAccountSetting`
+- `ecr:PutAccountSetting`

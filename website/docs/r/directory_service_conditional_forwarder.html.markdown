@@ -53,3 +53,18 @@ Using `terraform import`, import conditional forwarders using the directory ID a
 ```console
 % terraform import aws_directory_service_conditional_forwarder.example d-1234567890:example.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ds:DescribeConditionalForwarders`
+
+### Write (`apply`)
+
+- `ds:CreateConditionalForwarder`
+- `ds:DeleteConditionalForwarder`
+- `ds:DescribeConditionalForwarders`
+- `ds:UpdateConditionalForwarder`

@@ -56,3 +56,19 @@ Using `terraform import`, import a pull-through cache rule using the `ecr_reposi
 ```console
 % terraform import aws_ecr_pull_through_cache_rule.example ecr-public
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecr:DescribePullThroughCacheRules`
+
+### Write (`apply`)
+
+- `ecr:CreatePullThroughCacheRule`
+- `ecr:DeletePullThroughCacheRule`
+- `ecr:DescribePullThroughCacheRules`
+- `ecr:UpdatePullThroughCacheRule`
+- `iam:PassRole`

@@ -93,3 +93,22 @@ Using `terraform import`, import `aws_datasync_location_nfs` using the DataSync 
 ```console
 % terraform import aws_datasync_location_nfs.example arn:aws:datasync:us-east-1:123456789012:location/loc-12345678901234567
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datasync:DescribeLocationNfs`
+- `datasync:ListTagsForResource`
+
+### Write (`apply`)
+
+- `datasync:CreateLocationNfs`
+- `datasync:DeleteLocation`
+- `datasync:DescribeLocationNfs`
+- `datasync:ListTagsForResource`
+- `datasync:TagResource`
+- `datasync:UntagResource`
+- `datasync:UpdateLocationNfs`

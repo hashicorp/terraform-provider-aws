@@ -105,3 +105,25 @@ Using `terraform import`, import DAX Clusters using the `cluster_name`. For exam
 ```console
 % terraform import aws_dax_cluster.my_cluster my_cluster
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dax:DescribeClusters`
+- `dax:ListTags`
+
+### Write (`apply`)
+
+- `dax:CreateCluster`
+- `dax:DecreaseReplicationFactor`
+- `dax:DeleteCluster`
+- `dax:DescribeClusters`
+- `dax:IncreaseReplicationFactor`
+- `dax:ListTags`
+- `dax:TagResource`
+- `dax:UntagResource`
+- `dax:UpdateCluster`
+- `iam:PassRole`

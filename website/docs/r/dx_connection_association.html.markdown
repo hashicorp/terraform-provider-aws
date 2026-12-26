@@ -42,3 +42,17 @@ This resource supports the following arguments:
 ## Attribute Reference
 
 This resource exports no additional attributes.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `directconnect:DescribeConnections`
+
+### Write (`apply`)
+
+- `directconnect:AssociateConnectionWithLag`
+- `directconnect:DescribeConnections`
+- `directconnect:DisassociateConnectionFromLag`

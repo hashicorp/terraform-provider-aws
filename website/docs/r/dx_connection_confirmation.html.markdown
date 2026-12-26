@@ -41,3 +41,16 @@ This resource exports the following attributes in addition to the arguments abov
 [Configuration options](https://developer.hashicorp.com/terraform/language/resources/syntax#operation-timeouts):
 
 - `create` - (Default `10m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `directconnect:DescribeConnections`
+
+### Write (`apply`)
+
+- `directconnect:ConfirmConnection`
+- `directconnect:DescribeConnections`

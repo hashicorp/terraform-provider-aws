@@ -88,3 +88,23 @@ Using `terraform import`, import `aws_datasync_location_azure_blob` using the AR
 ```console
 % terraform import aws_datasync_location_azure_blob.example arn:aws:datasync:us-east-1:123456789012:location/loc-12345678901234567
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datasync:DescribeLocationAzureBlob`
+- `datasync:ListTagsForResource`
+
+### Write (`apply`)
+
+- `datasync:CreateLocationAzureBlob`
+- `datasync:DeleteLocation`
+- `datasync:DescribeLocationAzureBlob`
+- `datasync:ListTagsForResource`
+- `datasync:TagResource`
+- `datasync:UntagResource`
+- `datasync:UpdateLocationAzureBlob`
+- `iam:PassRole`

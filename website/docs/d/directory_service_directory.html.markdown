@@ -65,3 +65,12 @@ This data source exports the following attributes in addition to the arguments a
 * `radius_servers` - Set of strings that contains the fully qualified domain name (FQDN) or IP addresses of the RADIUS server endpoints, or the FQDN or IP addresses of your RADIUS server load balancer.
 * `radius_timeout` - Amount of time, in seconds, to wait for the RADIUS server to respond.
 * `use_same_username` - Not currently used.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ds:DescribeDirectories`
+- `ds:ListTagsForResource`

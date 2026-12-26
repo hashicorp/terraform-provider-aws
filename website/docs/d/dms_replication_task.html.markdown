@@ -42,3 +42,12 @@ This data source exports the following attributes in addition to the arguments a
 * `table_mappings` - An escaped JSON string that contains the table mappings. For information on table mapping see [Using Table Mapping with an AWS Database Migration Service Task to Select and Filter Data](http://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.CustomizingTasks.TableMapping.html)
 * `target_endpoint_arn` - ARN string that uniquely identifies the target endpoint.
 * `replication_task_arn` - ARN for the replication task.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `dms:DescribeReplicationTasks`
+- `dms:ListTagsForResource`

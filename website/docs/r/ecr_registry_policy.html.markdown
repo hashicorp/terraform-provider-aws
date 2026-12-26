@@ -72,3 +72,17 @@ Using `terraform import`, import ECR Registry Policy using the registry ID. For 
 ```console
 % terraform import aws_ecr_registry_policy.example 123456789012
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ecr:GetRegistryPolicy`
+
+### Write (`apply`)
+
+- `ecr:DeleteRegistryPolicy`
+- `ecr:GetRegistryPolicy`
+- `ecr:PutRegistryPolicy`

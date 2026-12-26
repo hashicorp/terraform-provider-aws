@@ -86,3 +86,16 @@ Using `terraform import`, import DevOps Guru Event Sources Config using the regi
 ```console
 % terraform import aws_devopsguru_event_sources_config.example us-east-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `devops-guru:DescribeEventSourcesConfig`
+
+### Write (`apply`)
+
+- `devops-guru:DescribeEventSourcesConfig`
+- `devops-guru:UpdateEventSourcesConfig`

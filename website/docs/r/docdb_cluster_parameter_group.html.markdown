@@ -69,3 +69,24 @@ Using `terraform import`, import DocumentDB Cluster Parameter Groups using the `
 ```console
 % terraform import aws_docdb_cluster_parameter_group.cluster_pg production-pg-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusterParameterGroups`
+- `rds:DescribeDBClusterParameters`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateDBClusterParameterGroup`
+- `rds:DeleteDBClusterParameterGroup`
+- `rds:DescribeDBClusterParameterGroups`
+- `rds:DescribeDBClusterParameters`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBClusterParameterGroup`
+- `rds:RemoveTagsFromResource`

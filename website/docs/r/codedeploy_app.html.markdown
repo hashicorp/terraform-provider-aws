@@ -76,3 +76,22 @@ Using `terraform import`, import CodeDeploy Applications using the `name`. For e
 ```console
 % terraform import aws_codedeploy_app.example my-application
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codedeploy:GetApplication`
+- `codedeploy:ListTagsForResource`
+
+### Write (`apply`)
+
+- `codedeploy:CreateApplication`
+- `codedeploy:DeleteApplication`
+- `codedeploy:GetApplication`
+- `codedeploy:ListTagsForResource`
+- `codedeploy:TagResource`
+- `codedeploy:UntagResource`
+- `codedeploy:UpdateApplication`

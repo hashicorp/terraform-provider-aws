@@ -159,3 +159,17 @@ Using `terraform import`, import CodeDeploy Deployment Configurations using the 
 ```console
 % terraform import aws_codedeploy_deployment_config.example my-deployment-config
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `codedeploy:GetDeploymentConfig`
+
+### Write (`apply`)
+
+- `codedeploy:CreateDeploymentConfig`
+- `codedeploy:DeleteDeploymentConfig`
+- `codedeploy:GetDeploymentConfig`

@@ -95,3 +95,17 @@ Using `terraform import`, import DataZone Asset Type using the `domain_identifie
 ```console
 % terraform import aws_datazone_asset_type.example domain-id-12345678,example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datazone:GetAssetType`
+
+### Write (`apply`)
+
+- `datazone:CreateAssetType`
+- `datazone:DeleteAssetType`
+- `datazone:GetAssetType`

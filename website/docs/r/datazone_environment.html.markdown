@@ -128,3 +128,18 @@ Using `terraform import`, import DataZone Environment using the `domain_idntifie
 ```console
 % terraform import aws_datazone_environment.example dzd_d2i7tzk3tnjjf4,5vpywijpwryec0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `datazone:GetEnvironment`
+
+### Write (`apply`)
+
+- `datazone:CreateEnvironment`
+- `datazone:DeleteEnvironment`
+- `datazone:GetEnvironment`
+- `datazone:UpdateEnvironment`

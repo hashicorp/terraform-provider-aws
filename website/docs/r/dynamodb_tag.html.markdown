@@ -80,3 +80,17 @@ Using `terraform import`, import `aws_dynamodb_tag` using the DynamoDB resource 
 ```console
 % terraform import aws_dynamodb_tag.example arn:aws:dynamodb:us-east-1:123456789012:table/example,Name
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dynamodb:ListTagsOfResource`
+
+### Write (`apply`)
+
+- `dynamodb:ListTagsOfResource`
+- `dynamodb:TagResource`
+- `dynamodb:UntagResource`

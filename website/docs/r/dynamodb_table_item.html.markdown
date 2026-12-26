@@ -124,3 +124,25 @@ Use [`terraform import`](https://developer.hashicorp.com/terraform/cli/commands/
 ~> **Note:** If a hash key or range key value contains the separator character (`,`), use the `import` block with the `identity` attribute. The legacy `terraform import` command and `id`-based `import` block cannot disambiguate separators from value content.
 
 For Binary (`B`) key attributes, the value in the import ID and the identity attribute must be standard base64.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `dynamodb:DescribeTable`
+- `dynamodb:GetItem`
+- `dynamodb:ReadDataForReplication`
+- `dynamodb:ReplicateSettings`
+
+### Write (`apply`)
+
+- `dynamodb:DeleteItem`
+- `dynamodb:DescribeTable`
+- `dynamodb:GetItem`
+- `dynamodb:PutItem`
+- `dynamodb:ReadDataForReplication`
+- `dynamodb:ReplicateSettings`
+- `dynamodb:UpdateItem`
+- `dynamodb:WriteDataForReplication`
