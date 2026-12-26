@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-04T13:58:46.035498+11:00
+custom:
+    Body: Fix intermittent `couldn't find resource` error after creation caused by eventual consistency
+    Impact: resource/aws_s3_bucket_policy
+    PullRequest: "50508"
