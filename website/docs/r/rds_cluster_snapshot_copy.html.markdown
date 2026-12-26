@@ -88,3 +88,24 @@ Using `terraform import`, import `aws_rds_cluster_snapshot_copy` using the `id`.
 ```console
 % terraform import aws_rds_cluster_snapshot_copy.example my-snapshot
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusterSnapshotAttributes`
+- `rds:DescribeDBClusterSnapshots`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CopyDBClusterSnapshot`
+- `rds:DeleteDBClusterSnapshot`
+- `rds:DescribeDBClusterSnapshotAttributes`
+- `rds:DescribeDBClusterSnapshots`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBClusterSnapshotAttribute`
+- `rds:RemoveTagsFromResource`

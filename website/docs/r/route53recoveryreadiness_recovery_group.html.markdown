@@ -58,3 +58,22 @@ Using `terraform import`, import Route53 Recovery Readiness recovery groups usin
 ```console
 % terraform import aws_route53recoveryreadiness_recovery_group.my-high-availability-app my-high-availability-app
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53-recovery-readiness:GetRecoveryGroup`
+- `route53-recovery-readiness:ListTagsForResources`
+
+### Write (`apply`)
+
+- `route53-recovery-readiness:CreateRecoveryGroup`
+- `route53-recovery-readiness:DeleteRecoveryGroup`
+- `route53-recovery-readiness:GetRecoveryGroup`
+- `route53-recovery-readiness:ListTagsForResources`
+- `route53-recovery-readiness:TagResource`
+- `route53-recovery-readiness:UntagResource`
+- `route53-recovery-readiness:UpdateRecoveryGroup`

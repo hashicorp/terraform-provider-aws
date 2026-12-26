@@ -178,3 +178,19 @@ Using `terraform import`, import Route 53 Records Exclusive using the `zone_id`.
 ```console
 % terraform import aws_route53_records_exclusive.example ABCD1234
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53:GetHostedZone`
+- `route53:ListResourceRecordSets`
+
+### Write (`apply`)
+
+- `route53:ChangeResourceRecordSets`
+- `route53:GetChange`
+- `route53:GetHostedZone`
+- `route53:ListResourceRecordSets`

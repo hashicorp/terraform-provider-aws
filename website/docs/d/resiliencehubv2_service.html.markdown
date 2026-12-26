@@ -60,3 +60,12 @@ The `cross_account_role` block supports:
 
 * `cross_account_role_arn` - ARN of the IAM Role for the profile.
 * `external_id` - External ID used for assuming the cross-account role.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `resiliencehub:GetService`
+- `resiliencehub:ListTagsForResource`

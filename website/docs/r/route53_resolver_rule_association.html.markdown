@@ -83,3 +83,17 @@ Using `terraform import`, import Route53 Resolver rule associations using the `i
 ```console
 % terraform import aws_route53_resolver_rule_association.example rslvr-rrassoc-97242eaf88example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53resolver:GetResolverRuleAssociation`
+
+### Write (`apply`)
+
+- `route53resolver:AssociateResolverRule`
+- `route53resolver:DisassociateResolverRule`
+- `route53resolver:GetResolverRuleAssociation`

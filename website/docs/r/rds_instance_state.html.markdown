@@ -58,3 +58,19 @@ Using `terraform import`, import RDS (Relational Database) RDS Instance State us
 ```console
 % terraform import aws_rds_instance_state.example rds_instance_state-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBInstances`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateDBSnapshot`
+- `rds:DescribeDBInstances`
+- `rds:StartDBInstance`
+- `rds:StopDBInstance`

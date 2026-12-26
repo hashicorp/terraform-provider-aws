@@ -55,3 +55,18 @@ Using `terraform import`, import Redshift Authentication by `authentication_prof
 ```console
 % terraform import aws_redshift_authentication_profile.test example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeAuthenticationProfiles`
+
+### Write (`apply`)
+
+- `redshift:CreateAuthenticationProfile`
+- `redshift:DeleteAuthenticationProfile`
+- `redshift:DescribeAuthenticationProfiles`
+- `redshift:ModifyAuthenticationProfile`

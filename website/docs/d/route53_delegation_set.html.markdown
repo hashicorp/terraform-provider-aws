@@ -35,3 +35,11 @@ This data source exports the following attributes in addition to the arguments a
 * `arn` - ARN of the Delegation Set.
 * `caller_reference` - Caller Reference of the delegation set.
 * `name_servers` - List of DNS name servers for the delegation set.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `route53:GetReusableDelegationSet`

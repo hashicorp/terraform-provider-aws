@@ -104,3 +104,22 @@ Using `terraform import`, import Redshift Serverless Workgroups using the `workg
 ```console
 % terraform import aws_redshiftserverless_workgroup.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift-serverless:GetWorkgroup`
+- `redshift-serverless:ListTagsForResource`
+
+### Write (`apply`)
+
+- `redshift-serverless:CreateWorkgroup`
+- `redshift-serverless:DeleteWorkgroup`
+- `redshift-serverless:GetWorkgroup`
+- `redshift-serverless:ListTagsForResource`
+- `redshift-serverless:TagResource`
+- `redshift-serverless:UntagResource`
+- `redshift-serverless:UpdateWorkgroup`

@@ -222,3 +222,25 @@ Using `terraform import`, import DB Parameter groups using the `name`. For examp
 ```console
 % terraform import aws_db_parameter_group.example rds-pg
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBParameterGroups`
+- `rds:DescribeDBParameters`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateDBParameterGroup`
+- `rds:DeleteDBParameterGroup`
+- `rds:DescribeDBParameterGroups`
+- `rds:DescribeDBParameters`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBParameterGroup`
+- `rds:RemoveTagsFromResource`
+- `rds:ResetDBParameterGroup`

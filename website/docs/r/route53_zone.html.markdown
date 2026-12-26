@@ -154,3 +154,30 @@ Using `terraform import`, import Route53 Zones using the zone `id`. For example:
 ```console
 % terraform import aws_route53_zone.myzone Z1D633PJN98FT9
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53:GetHostedZone`
+- `route53:ListResourceRecordSets`
+- `route53:ListTagsForResource`
+
+### Write (`apply`)
+
+- `route53:AssociateVPCWithHostedZone`
+- `route53:ChangeResourceRecordSets`
+- `route53:ChangeTagsForResource`
+- `route53:CreateHostedZone`
+- `route53:DeleteHostedZone`
+- `route53:DisableHostedZoneDNSSEC`
+- `route53:DisassociateVPCFromHostedZone`
+- `route53:GetChange`
+- `route53:GetDNSSEC`
+- `route53:GetHostedZone`
+- `route53:ListResourceRecordSets`
+- `route53:ListTagsForResource`
+- `route53:UpdateHostedZoneComment`
+- `route53:UpdateHostedZoneFeatures`

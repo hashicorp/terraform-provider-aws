@@ -60,3 +60,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `id` - AWS Region.
 * `resolver_rule_ids` - IDs of the matched resolver rules.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `route53resolver:ListResolverRules`

@@ -60,3 +60,21 @@ Using `terraform import`, import Redshift Snapshot Copy Grants by name. For exam
 ```console
 % terraform import aws_redshift_snapshot_copy_grant.test my-grant
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeSnapshotCopyGrants`
+- `redshift:DescribeTags`
+
+### Write (`apply`)
+
+- `redshift:CreateSnapshotCopyGrant`
+- `redshift:CreateTags`
+- `redshift:DeleteSnapshotCopyGrant`
+- `redshift:DeleteTags`
+- `redshift:DescribeSnapshotCopyGrants`
+- `redshift:DescribeTags`

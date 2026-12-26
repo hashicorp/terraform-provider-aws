@@ -54,3 +54,11 @@ This data source exports the following attributes in addition to the arguments a
 * `name` - The name of the rule.
 * `priority` - The priority of the rule in the rule group.
 * `q_type` - The DNS query type that the rule evaluates.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `route53resolver:ListFirewallRules`

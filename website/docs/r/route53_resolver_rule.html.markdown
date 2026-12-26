@@ -141,3 +141,22 @@ Using `terraform import`, import Route53 Resolver rules using the `id`. For exam
 ```console
 % terraform import aws_route53_resolver_rule.example rslvr-rr-0123456789abcdef0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53resolver:GetResolverRule`
+- `route53resolver:ListTagsForResource`
+
+### Write (`apply`)
+
+- `route53resolver:CreateResolverRule`
+- `route53resolver:DeleteResolverRule`
+- `route53resolver:GetResolverRule`
+- `route53resolver:ListTagsForResource`
+- `route53resolver:TagResource`
+- `route53resolver:UntagResource`
+- `route53resolver:UpdateResolverRule`

@@ -37,3 +37,11 @@ This data source exports the following attributes in addition to the arguments a
 * `kms_key_id` - ARN of the Amazon Web Services KMS key used to encrypt your data.
 * `log_exports` - The types of logs the namespace can export. Available export types are `userlog`, `connectionlog`, and `useractivitylog`.
 * `namespace_id` - The Redshift Namespace ID.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `redshift-serverless:GetNamespace`

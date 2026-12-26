@@ -89,3 +89,11 @@ This data source exports the following attributes in addition to the arguments a
 * `valid_upgrade_targets` - Set of versions that are valid major or minor upgrades for the engine version.
 * `version_actual` - Complete engine version.
 * `version_description` - Description of the engine version.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeDBEngineVersions`

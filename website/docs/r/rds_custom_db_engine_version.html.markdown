@@ -143,3 +143,22 @@ Using `terraform import`, import custom engine versions for Amazon RDS custom us
 ```console
 % terraform import aws_rds_custom_db_engine_version.example custom-oracle-ee-cdb:19.cdb_cev1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBEngineVersions`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateCustomDBEngineVersion`
+- `rds:DeleteCustomDBEngineVersion`
+- `rds:DescribeDBEngineVersions`
+- `rds:ListTagsForResource`
+- `rds:ModifyCustomDBEngineVersion`
+- `rds:RemoveTagsFromResource`

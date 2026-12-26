@@ -61,3 +61,17 @@ Using `terraform import`, import Redshift Serverless Resource Policies using the
 ```console
 % terraform import aws_redshiftserverless_resource_policy.example example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift-serverless:GetResourcePolicy`
+
+### Write (`apply`)
+
+- `redshift-serverless:DeleteResourcePolicy`
+- `redshift-serverless:GetResourcePolicy`
+- `redshift-serverless:PutResourcePolicy`

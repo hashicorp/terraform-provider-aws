@@ -89,3 +89,21 @@ Using `terraform import`, import Rekognition Collection using the `collection_id
 ```console
 % terraform import aws_rekognition_collection.example collection-id-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rekognition:DescribeCollection`
+- `rekognition:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rekognition:CreateCollection`
+- `rekognition:DeleteCollection`
+- `rekognition:DescribeCollection`
+- `rekognition:ListTagsForResource`
+- `rekognition:TagResource`
+- `rekognition:UntagResource`

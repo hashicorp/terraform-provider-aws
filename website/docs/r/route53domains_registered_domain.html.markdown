@@ -120,3 +120,27 @@ Using `terraform import`, import domains using the domain name. For example:
 ```console
 % terraform import aws_route53domains_registered_domain.example example.com
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53domains:GetDomainDetail`
+- `route53domains:ListTagsForDomain`
+
+### Write (`apply`)
+
+- `route53domains:DeleteTagsForDomain`
+- `route53domains:DisableDomainAutoRenew`
+- `route53domains:DisableDomainTransferLock`
+- `route53domains:EnableDomainAutoRenew`
+- `route53domains:EnableDomainTransferLock`
+- `route53domains:GetDomainDetail`
+- `route53domains:GetOperationDetail`
+- `route53domains:ListTagsForDomain`
+- `route53domains:UpdateDomainContact`
+- `route53domains:UpdateDomainContactPrivacy`
+- `route53domains:UpdateDomainNameservers`
+- `route53domains:UpdateTagsForDomain`

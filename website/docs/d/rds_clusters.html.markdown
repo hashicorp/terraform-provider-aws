@@ -43,3 +43,11 @@ This data source exports the following attributes in addition to the arguments a
 
 * `cluster_arns` - Set of cluster ARNs of the matched RDS clusters.
 * `cluster_identifiers` - Set of ARNs of cluster identifiers of the matched RDS clusters.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeDBClusters`

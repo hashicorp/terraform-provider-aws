@@ -96,3 +96,25 @@ Using `terraform import`, import `aws_db_snapshot_copy` using the snapshot ident
 ```console
 % terraform import aws_db_snapshot_copy.example my-snapshot
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBSnapshotAttributes`
+- `rds:DescribeDBSnapshots`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CopyCustomDBEngineVersion`
+- `rds:CopyDBSnapshot`
+- `rds:DeleteDBSnapshot`
+- `rds:DescribeDBSnapshotAttributes`
+- `rds:DescribeDBSnapshots`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBSnapshotAttribute`
+- `rds:RemoveTagsFromResource`

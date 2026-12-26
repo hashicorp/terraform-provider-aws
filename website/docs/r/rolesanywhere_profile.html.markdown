@@ -78,3 +78,25 @@ Using `terraform import`, import `aws_rolesanywhere_profile` using its `id`. For
 ```console
 % terraform import aws_rolesanywhere_profile.example db138a85-8925-4f9f-a409-08231233cacf
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rolesanywhere:GetProfile`
+- `rolesanywhere:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rolesanywhere:CreateProfile`
+- `rolesanywhere:DeleteProfile`
+- `rolesanywhere:DisableProfile`
+- `rolesanywhere:EnableProfile`
+- `rolesanywhere:GetProfile`
+- `rolesanywhere:ListTagsForResource`
+- `rolesanywhere:TagResource`
+- `rolesanywhere:UntagResource`
+- `rolesanywhere:UpdateProfile`

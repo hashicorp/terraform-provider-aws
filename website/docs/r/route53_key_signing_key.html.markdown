@@ -144,3 +144,20 @@ Using `terraform import`, import `aws_route53_key_signing_key` resources using t
 ```console
 % terraform import aws_route53_key_signing_key.example Z1D633PJN98FT9,example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53:GetDNSSEC`
+
+### Write (`apply`)
+
+- `route53:ActivateKeySigningKey`
+- `route53:CreateKeySigningKey`
+- `route53:DeactivateKeySigningKey`
+- `route53:DeleteKeySigningKey`
+- `route53:GetChange`
+- `route53:GetDNSSEC`

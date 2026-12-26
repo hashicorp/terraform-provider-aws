@@ -146,3 +146,23 @@ Using `terraform import`, import RBin Rule using the `id`. For example:
 ```console
 % terraform import aws_rbin_rule.example examplerule
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rbin:GetRule`
+- `rbin:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rbin:CreateRule`
+- `rbin:DeleteRule`
+- `rbin:GetRule`
+- `rbin:ListTagsForResource`
+- `rbin:LockRule`
+- `rbin:TagResource`
+- `rbin:UntagResource`
+- `rbin:UpdateRule`

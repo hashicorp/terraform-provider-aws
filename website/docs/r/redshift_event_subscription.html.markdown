@@ -93,3 +93,22 @@ Using `terraform import`, import Redshift Event Subscriptions using the `name`. 
 ```console
 % terraform import aws_redshift_event_subscription.default redshift-event-sub
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeEventSubscriptions`
+- `redshift:DescribeTags`
+
+### Write (`apply`)
+
+- `redshift:CreateEventSubscription`
+- `redshift:CreateTags`
+- `redshift:DeleteEventSubscription`
+- `redshift:DeleteTags`
+- `redshift:DescribeEventSubscriptions`
+- `redshift:DescribeTags`
+- `redshift:ModifyEventSubscription`

@@ -120,3 +120,23 @@ Using `terraform import`, import DB option groups using the `name`. For example:
 ```console
 % terraform import aws_db_option_group.example mysql-option-group
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeOptionGroups`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `iam:PassRole`
+- `rds:AddTagsToResource`
+- `rds:CreateOptionGroup`
+- `rds:DeleteOptionGroup`
+- `rds:DescribeOptionGroups`
+- `rds:ListTagsForResource`
+- `rds:ModifyOptionGroup`
+- `rds:RemoveTagsFromResource`

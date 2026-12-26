@@ -35,3 +35,11 @@ This data source exports the following attributes in addition to the arguments a
 * `subnet_ids` - List of subnet identifiers.
 * `supported_network_types` - Network type of the DB subnet group.
 * `vpc_id` - Provides the VPC ID of the DB subnet group.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `rds:DescribeDBSubnetGroups`

@@ -89,3 +89,22 @@ Using `terraform import`, import Route53 Recovery Control Config Safety Rule usi
 ```console
 % terraform import aws_route53recoverycontrolconfig_safety_rule.myrule arn:aws:route53-recovery-control::313517334327:controlpanel/1bfba17df8684f5dab0467b71424f7e8/safetyrule/3bacc77003364c0f
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53-recovery-control-config:DescribeSafetyRule`
+- `route53-recovery-control-config:ListTagsForResource`
+
+### Write (`apply`)
+
+- `route53-recovery-control-config:CreateSafetyRule`
+- `route53-recovery-control-config:DeleteSafetyRule`
+- `route53-recovery-control-config:DescribeSafetyRule`
+- `route53-recovery-control-config:ListTagsForResource`
+- `route53-recovery-control-config:TagResource`
+- `route53-recovery-control-config:UntagResource`
+- `route53-recovery-control-config:UpdateSafetyRule`

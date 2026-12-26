@@ -67,3 +67,22 @@ Using `terraform import`, import DB proxy endpoints using the `DB-PROXY-NAME/DB-
 ```console
 % terraform import aws_db_proxy_endpoint.example example/example
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `rds:DescribeDBProxyEndpoints`
+- `rds:ListTagsForResource`
+
+### Write (`apply`)
+
+- `rds:AddTagsToResource`
+- `rds:CreateDBProxyEndpoint`
+- `rds:DeleteDBProxyEndpoint`
+- `rds:DescribeDBProxyEndpoints`
+- `rds:ListTagsForResource`
+- `rds:ModifyDBProxyEndpoint`
+- `rds:RemoveTagsFromResource`

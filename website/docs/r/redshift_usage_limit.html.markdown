@@ -58,3 +58,22 @@ Using `terraform import`, import Redshift usage limits using the `id`. For examp
 ```console
 % terraform import aws_redshift_usage_limit.example example-id
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeTags`
+- `redshift:DescribeUsageLimits`
+
+### Write (`apply`)
+
+- `redshift:CreateTags`
+- `redshift:CreateUsageLimit`
+- `redshift:DeleteTags`
+- `redshift:DeleteUsageLimit`
+- `redshift:DescribeTags`
+- `redshift:DescribeUsageLimits`
+- `redshift:ModifyUsageLimit`

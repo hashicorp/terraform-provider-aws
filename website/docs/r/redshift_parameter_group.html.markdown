@@ -76,3 +76,24 @@ Using `terraform import`, import Redshift Parameter Groups using the `name`. For
 ```console
 % terraform import aws_redshift_parameter_group.paramgroup1 parameter-group-test-terraform
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `redshift:DescribeClusterParameterGroups`
+- `redshift:DescribeClusterParameters`
+- `redshift:DescribeTags`
+
+### Write (`apply`)
+
+- `redshift:CreateClusterParameterGroup`
+- `redshift:CreateTags`
+- `redshift:DeleteClusterParameterGroup`
+- `redshift:DeleteTags`
+- `redshift:DescribeClusterParameterGroups`
+- `redshift:DescribeClusterParameters`
+- `redshift:DescribeTags`
+- `redshift:ModifyClusterParameterGroup`

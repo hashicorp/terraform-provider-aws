@@ -85,3 +85,11 @@ This data source exports the following attributes in addition to the arguments a
     * `ttl` - The resource record cache time to live (TTL), in seconds.
     * `type` - The DNS record type.
     * `weight` - Among resource record sets that have the same combination of DNS name and type, a value that determines the proportion of DNS queries that Amazon Route 53 responds to using the current resource record set.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `route53:ListResourceRecordSets`

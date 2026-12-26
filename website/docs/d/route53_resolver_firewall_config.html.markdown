@@ -36,3 +36,11 @@ This data source exports the following attributes in addition to the arguments a
 * `firewall_fail_open` - Determines how DNS Firewall operates during failures, for example when all traffic that is sent to DNS Firewall fails to receive a reply.
 * `id` - The ID of the firewall configuration.
 * `owner_id` - The Amazon Web Services account ID of the owner of the VPC that this firewall configuration applies to.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `route53resolver:GetFirewallConfig`

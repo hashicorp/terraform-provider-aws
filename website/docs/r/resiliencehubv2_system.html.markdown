@@ -97,3 +97,22 @@ Using `terraform import`, import Resilience Hub V2 System using the `arn`. For e
 ```console
 % terraform import aws_resiliencehubv2_system.example arn:aws:resiliencehub:us-west-2:123456789012:system/example-system:abc123
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `resiliencehub:GetSystem`
+- `resiliencehub:ListTagsForResource`
+
+### Write (`apply`)
+
+- `resiliencehub:CreateSystem`
+- `resiliencehub:DeleteSystem`
+- `resiliencehub:GetSystem`
+- `resiliencehub:ListTagsForResource`
+- `resiliencehub:TagResource`
+- `resiliencehub:UntagResource`
+- `resiliencehub:UpdateSystem`

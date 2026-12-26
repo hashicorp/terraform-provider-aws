@@ -54,3 +54,17 @@ Using `terraform import`, import CIDR locations using their the CIDR collection 
 ```console
 % terraform import aws_route53_cidr_location.example 9ac32814-3e67-0932-6048-8d779cc6f511,office
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `route53:ListCidrBlocks`
+
+### Write (`apply`)
+
+- `route53:ChangeCidrCollection`
+- `route53:ListCidrBlocks`
+- `route53:ListCidrCollections`
