@@ -4108,3 +4108,41 @@ func waitSecondarySubnetDeleted(ctx context.Context, conn *ec2.Client, id string
 
 	return nil, err
 }
+
+func waitVirtualEdgeNetworkGatewayCreated(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGateway, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkGatewayStateCreateInProgress),
+		Target:  enum.Slice(awstypes.VirtualEdgeNetworkGatewayStateCreateComplete),
+		Refresh: statusVirtualEdgeNetworkGateway(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGateway); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
+
+func waitVirtualEdgeNetworkGatewayDeleted(ctx context.Context, conn *ec2.Client, id string, timeout time.Duration) (*awstypes.VirtualEdgeNetworkGateway, error) {
+	stateConf := &retry.StateChangeConf{
+		Pending: enum.Slice(awstypes.VirtualEdgeNetworkGatewayStateDeleteInProgress, awstypes.VirtualEdgeNetworkGatewayStateCreateComplete, awstypes.VirtualEdgeNetworkGatewayStateUpdateInProgress, awstypes.VirtualEdgeNetworkGatewayStateUpdateComplete),
+		Target:  []string{},
+		Refresh: statusVirtualEdgeNetworkGateway(conn, id),
+		Timeout: timeout,
+	}
+
+	outputRaw, err := stateConf.WaitForStateContext(ctx)
+
+	if output, ok := outputRaw.(*awstypes.VirtualEdgeNetworkGateway); ok {
+		retry.SetLastError(err, errors.New(aws.ToString(output.StateReason)))
+
+		return output, err
+	}
+
+	return nil, err
+}
