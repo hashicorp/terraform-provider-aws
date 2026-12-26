@@ -21,8 +21,8 @@ func listOfMap(tags tftags.KeyValueTags) []any {
 {{- end }}
 
 {{- if .TagKeyType }}
-// TagKeys returns {{ .ServicePackage }} service tag keys.
-func TagKeys(tags tftags.KeyValueTags) []awstypes.{{ .TagKeyType }} {
+// tagKeys returns {{ .ServicePackage }} service tag keys.
+func tagKeys(tags tftags.KeyValueTags) []awstypes.{{ .TagKeyType }} {
 	result := make([]awstypes.{{ .TagKeyType }}, 0, len(tags))
 
 	for k := range tags.Map() {

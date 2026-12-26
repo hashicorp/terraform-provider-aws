@@ -8,3 +8,7 @@ var (
 	FindRegionByEC2Endpoint = findRegionByEC2Endpoint
 	FindRegionByName        = findRegionByName
 )
+
+const (
+	PseudoServiceID = "meta"
+)
