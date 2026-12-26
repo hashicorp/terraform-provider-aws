@@ -877,7 +877,8 @@ func flattenRoutes(ctx context.Context, conn *ec2.Client, d *schema.ResourceData
 
 	var tfList []any
 
-	for _, apiObject := range apiObjects {
+	for i := range apiObjects {
+		apiObject := &apiObjects[i]
 		if gatewayID := aws.ToString(apiObject.GatewayId); gatewayID == gatewayIDVPCLattice {
 			continue
 		}
@@ -909,7 +910,7 @@ func flattenRoutes(ctx context.Context, conn *ec2.Client, d *schema.ResourceData
 			}
 		}
 
-		tfList = append(tfList, flattenRoute(&apiObject))
+		tfList = append(tfList, flattenRoute(apiObject))
 	}
 
 	return tfList
@@ -922,7 +923,7 @@ func flattenRoutes(ctx context.Context, conn *ec2.Client, d *schema.ResourceData
 // config. However, in this case, a local gateway route in ResourceData must
 // come from config because of the gatekeeping done by hasLocalConfig and
 // flattenRoutes.
-func hasLocalConfig(d *schema.ResourceData, apiObject awstypes.Route) bool {
+func hasLocalConfig(d *schema.ResourceData, apiObject *awstypes.Route) bool {
 	if v, ok := d.GetOk("route"); ok && v.(*schema.Set).Len() > 0 {
 		for _, v := range v.(*schema.Set).List() {
 			v := v.(map[string]any)

@@ -1501,9 +1501,10 @@ func resourceInstanceUpdate(ctx context.Context, d *schema.ResourceData, meta an
 		}
 
 		var primaryInterface *awstypes.InstanceNetworkInterface
-		for _, ni := range instance.NetworkInterfaces {
+		for i := range instance.NetworkInterfaces {
+			ni := &instance.NetworkInterfaces[i]
 			if aws.ToInt32(ni.Attachment.DeviceIndex) == 0 {
-				primaryInterface = &ni
+				primaryInterface = ni
 			}
 		}
 
@@ -1530,14 +1531,15 @@ func resourceInstanceUpdate(ctx context.Context, d *schema.ResourceData, meta an
 			return sdkdiag.AppendErrorf(diags, "reading EC2 Instance (%s): %s", d.Id(), err)
 		}
 
-		var primaryInterface awstypes.InstanceNetworkInterface
-		for _, ni := range instance.NetworkInterfaces {
+		var primaryInterface *awstypes.InstanceNetworkInterface
+		for i := range instance.NetworkInterfaces {
+			ni := &instance.NetworkInterfaces[i]
 			if aws.ToInt32(ni.Attachment.DeviceIndex) == 0 {
 				primaryInterface = ni
 			}
 		}
 
-		if primaryInterface.NetworkInterfaceId == nil {
+		if primaryInterface == nil || primaryInterface.NetworkInterfaceId == nil {
 			return sdkdiag.AppendErrorf(diags, "Failed to update ipv6_address_count on %q, which does not contain a primary network interface", d.Id())
 		}
 
@@ -1587,15 +1589,16 @@ func resourceInstanceUpdate(ctx context.Context, d *schema.ResourceData, meta an
 			return sdkdiag.AppendErrorf(diags, "reading EC2 Instance (%s): %s", d.Id(), err)
 		}
 
-		var primaryInterface awstypes.InstanceNetworkInterface
-		for _, ni := range instance.NetworkInterfaces {
+		var primaryInterface *awstypes.InstanceNetworkInterface
+		for i := range instance.NetworkInterfaces {
+			ni := &instance.NetworkInterfaces[i]
 			if aws.ToInt32(ni.Attachment.DeviceIndex) == 0 {
 				primaryInterface = ni
 			}
 		}
 
 		if d.HasChange("secondary_private_ips") {
-			if primaryInterface.NetworkInterfaceId == nil {
+			if primaryInterface == nil || primaryInterface.NetworkInterfaceId == nil {
 				return sdkdiag.AppendErrorf(diags, "Failed to update secondary_private_ips on %q, which does not contain a primary network interface",
 					d.Id())
 			}
@@ -1640,7 +1643,7 @@ func resourceInstanceUpdate(ctx context.Context, d *schema.ResourceData, meta an
 		}
 
 		if d.HasChange(names.AttrVPCSecurityGroupIDs) {
-			if primaryInterface.NetworkInterfaceId == nil {
+			if primaryInterface == nil || primaryInterface.NetworkInterfaceId == nil {
 				return sdkdiag.AppendErrorf(diags, "Failed to update vpc_security_group_ids on %q, which does not contain a primary network interface",
 					d.Id())
 			}
@@ -2303,7 +2306,8 @@ func readBlockDevicesFromInstance(ctx context.Context, d *schema.ResourceData, m
 	defaultTagsConfig := meta.DefaultTagsConfig(ctx)
 	ignoreTagsConfig := meta.IgnoreTagsConfig(ctx)
 
-	for _, vol := range volResp.Volumes {
+	for i := range volResp.Volumes {
+		vol := &volResp.Volumes[i]
 		instanceBd := instanceBlockDevices[aws.ToString(vol.VolumeId)]
 		bd := make(map[string]any)
 
@@ -3236,8 +3240,8 @@ func getInstanceVolIDs(ctx context.Context, conn *ec2.Client, instanceId string)
 		return nil, fmt.Errorf("getting volumes: %w", err)
 	}
 
-	for _, v := range resp.Volumes {
-		volIDs = append(volIDs, aws.ToString(v.VolumeId))
+	for i := range resp.Volumes {
+		volIDs = append(volIDs, aws.ToString(resp.Volumes[i].VolumeId))
 	}
 
 	return volIDs, nil
@@ -3402,9 +3406,10 @@ func resourceInstanceFlatten(ctx context.Context, client *conns.AWSClient, insta
 	var secondaryPrivateIPs []string
 	var ipv6Addresses []string
 	if len(instance.NetworkInterfaces) > 0 {
-		var primaryNetworkInterface awstypes.InstanceNetworkInterface
+		var primaryNetworkInterface *awstypes.InstanceNetworkInterface
 		var networkInterfaces []map[string]any
-		for _, iNi := range instance.NetworkInterfaces {
+		for i := range instance.NetworkInterfaces {
+			iNi := &instance.NetworkInterfaces[i]
 			ni := make(map[string]any)
 			if aws.ToInt32(iNi.Attachment.DeviceIndex) == 0 {
 				primaryNetworkInterface = iNi
@@ -3432,7 +3437,7 @@ func resourceInstanceFlatten(ctx context.Context, client *conns.AWSClient, insta
 		// Set primary network interface details
 		// If an instance is shutting down, network interfaces are detached, and attributes may be nil,
 		// need to protect against nil pointer dereferences
-		if primaryNetworkInterface.NetworkInterfaceId != nil {
+		if primaryNetworkInterface != nil && primaryNetworkInterface.NetworkInterfaceId != nil {
 			pni := map[string]any{
 				names.AttrNetworkInterfaceID:  aws.ToString(primaryNetworkInterface.NetworkInterfaceId),
 				names.AttrDeleteOnTermination: aws.ToBool(primaryNetworkInterface.Attachment.DeleteOnTermination),
@@ -4314,7 +4319,8 @@ func flattenSecondaryNetworkInterfaces(apiObjects []awstypes.InstanceSecondaryIn
 	}
 
 	var tfList []any
-	for _, apiObject := range apiObjects {
+	for i := range apiObjects {
+		apiObject := &apiObjects[i]
 		tfMap := map[string]any{}
 
 		// Fields from the request that are preserved

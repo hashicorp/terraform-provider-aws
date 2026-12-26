@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 )
@@ -55,7 +56,7 @@ func (l *keyPairListResource) List(ctx context.Context, request list.ListRequest
 			rd.Set("key_name", keyName)
 
 			if request.IncludeResource {
-				resourceKeyPairFlatten(ctx, l.Meta(), &item, rd)
+				resourceKeyPairFlatten(ctx, l.Meta(), item, rd)
 			}
 
 			result.DisplayName = keyName
@@ -73,18 +74,18 @@ func (l *keyPairListResource) List(ctx context.Context, request list.ListRequest
 	}
 }
 
-func listKeyPairs(ctx context.Context, conn *ec2.Client, input *ec2.DescribeKeyPairsInput) iter.Seq2[awstypes.KeyPairInfo, error] {
-	return func(yield func(awstypes.KeyPairInfo, error) bool) {
+func listKeyPairs(ctx context.Context, conn *ec2.Client, input *ec2.DescribeKeyPairsInput) iter.Seq2[*awstypes.KeyPairInfo, error] {
+	return tfiter.ConcatValuePointersWithError(listKeyPairPages(ctx, conn, input))
+}
+
+func listKeyPairPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeKeyPairsInput) iter.Seq2[[]awstypes.KeyPairInfo, error] {
+	return func(yield func([]awstypes.KeyPairInfo, error) bool) {
 		items, err := findKeyPairs(ctx, conn, input)
 		if err != nil {
-			yield(awstypes.KeyPairInfo{}, fmt.Errorf("listing EC2 Key Pair resources: %w", err))
+			yield(nil, fmt.Errorf("listing EC2 Key Pair resources: %w", err))
 			return
 		}
 
-		for _, item := range items {
-			if !yield(item, nil) {
-				return
-			}
-		}
+		yield(items, nil)
 	}
 }

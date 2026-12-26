@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -62,7 +63,7 @@ func (l *networkInsightsAccessScopeListResource) List(ctx context.Context, reque
 				data.ID = fwflex.StringValueToFramework(ctx, id)
 
 				if request.IncludeResource {
-					result.Diagnostics.Append(l.flatten(ctx, &item, &data)...)
+					result.Diagnostics.Append(l.flatten(ctx, item, &data)...)
 				}
 			})
 
@@ -100,20 +101,22 @@ func (r *networkInsightsAccessScopeResource) flatten(ctx context.Context, scope 
 	return diags
 }
 
-func listNetworkInsightsAccessScopeItems(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNetworkInsightsAccessScopesInput) iter.Seq2[awstypes.NetworkInsightsAccessScope, error] {
-	return func(yield func(awstypes.NetworkInsightsAccessScope, error) bool) {
+func listNetworkInsightsAccessScopeItems(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNetworkInsightsAccessScopesInput) iter.Seq2[*awstypes.NetworkInsightsAccessScope, error] {
+	return tfiter.ConcatValuePointersWithError(listNetworkInsightsAccessScopePages(ctx, conn, input))
+}
+
+func listNetworkInsightsAccessScopePages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeNetworkInsightsAccessScopesInput) iter.Seq2[[]awstypes.NetworkInsightsAccessScope, error] {
+	return func(yield func([]awstypes.NetworkInsightsAccessScope, error) bool) {
 		pages := ec2.NewDescribeNetworkInsightsAccessScopesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.NetworkInsightsAccessScope{}, fmt.Errorf("listing EC2 Network Insights Access Scopes: %w", err))
+				yield(nil, fmt.Errorf("listing EC2 Network Insights Access Scopes: %w", err))
 				return
 			}
 
-			for _, item := range page.NetworkInsightsAccessScopes {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.NetworkInsightsAccessScopes, nil) {
+				return
 			}
 		}
 	}

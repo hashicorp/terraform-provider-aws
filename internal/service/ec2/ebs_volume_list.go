@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -97,7 +98,7 @@ func (l *ebsVolumeListResource) List(ctx context.Context, request list.ListReque
 			rd.SetId(id)
 
 			if request.IncludeResource {
-				if err := resourceEBSVolumeFlatten(ctx, awsClient, &item, rd); err != nil {
+				if err := resourceEBSVolumeFlatten(ctx, awsClient, item, rd); err != nil {
 					tflog.Error(ctx, "Reading EC2 EBS Volume", map[string]any{
 						"error": err.Error(),
 					})
@@ -124,20 +125,22 @@ func (l *ebsVolumeListResource) List(ctx context.Context, request list.ListReque
 	}
 }
 
-func listEBSVolumes(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVolumesInput) iter.Seq2[awstypes.Volume, error] {
-	return func(yield func(awstypes.Volume, error) bool) {
+func listEBSVolumes(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVolumesInput) iter.Seq2[*awstypes.Volume, error] {
+	return tfiter.ConcatValuePointersWithError(listEBSVolumePages(ctx, conn, input))
+}
+
+func listEBSVolumePages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeVolumesInput) iter.Seq2[[]awstypes.Volume, error] {
+	return func(yield func([]awstypes.Volume, error) bool) {
 		pages := ec2.NewDescribeVolumesPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.Volume{}, fmt.Errorf("listing EC2 EBS Volumes: %w", err))
+				yield(nil, fmt.Errorf("listing EC2 EBS Volumes: %w", err))
 				return
 			}
 
-			for _, item := range page.Volumes {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.Volumes, nil) {
+				return
 			}
 		}
 	}

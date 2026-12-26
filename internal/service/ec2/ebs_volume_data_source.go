@@ -127,7 +127,7 @@ func dataSourceEBSVolumeRead(ctx context.Context, d *schema.ResourceData, meta a
 		return sdkdiag.AppendErrorf(diags, "Your query returned no results. Please change your search criteria and try again.")
 	}
 
-	var volume awstypes.Volume
+	var volume *awstypes.Volume
 
 	if len(output) > 1 {
 		recent := d.Get(names.AttrMostRecent).(bool)
@@ -164,8 +164,8 @@ func dataSourceEBSVolumeRead(ctx context.Context, d *schema.ResourceData, meta a
 	return diags
 }
 
-func mostRecentVolume(volumes []awstypes.Volume) awstypes.Volume {
-	return slices.MaxFunc(volumes, func(a, b awstypes.Volume) int {
+func mostRecentVolume(volumes []*awstypes.Volume) *awstypes.Volume {
+	return slices.MaxFunc(volumes, func(a, b *awstypes.Volume) int {
 		return a.CreateTime.Compare(aws.ToTime(b.CreateTime))
 	})
 }

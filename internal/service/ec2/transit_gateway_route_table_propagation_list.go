@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -91,7 +92,7 @@ func (l *transitGatewayRouteTablePropagationListResource) List(ctx context.Conte
 			rd.Set("transit_gateway_route_table_id", routeTableID)
 
 			if request.IncludeResource {
-				resourceTransitGatewayRouteTablePropagationFlatten(&propagation, routeTableID, rd)
+				resourceTransitGatewayRouteTablePropagationFlatten(propagation, routeTableID, rd)
 			}
 
 			result.DisplayName = fmt.Sprintf("%s (%s)", routeTableID, attachmentID)
@@ -114,8 +115,12 @@ type listTransitGatewayRouteTablePropagationModel struct {
 	TransitGatewayRouteTableID types.String `tfsdk:"transit_gateway_route_table_id"`
 }
 
-func listTransitGatewayRouteTablePropagations(ctx context.Context, conn *ec2.Client, routeTableID string) iter.Seq2[awstypes.TransitGatewayRouteTablePropagation, error] {
-	return func(yield func(awstypes.TransitGatewayRouteTablePropagation, error) bool) {
+func listTransitGatewayRouteTablePropagations(ctx context.Context, conn *ec2.Client, routeTableID string) iter.Seq2[*awstypes.TransitGatewayRouteTablePropagation, error] {
+	return tfiter.ConcatValuePointersWithError(listTransitGatewayRouteTablePropagationPages(ctx, conn, routeTableID))
+}
+
+func listTransitGatewayRouteTablePropagationPages(ctx context.Context, conn *ec2.Client, routeTableID string) iter.Seq2[[]awstypes.TransitGatewayRouteTablePropagation, error] {
+	return func(yield func([]awstypes.TransitGatewayRouteTablePropagation, error) bool) {
 		input := &ec2.GetTransitGatewayRouteTablePropagationsInput{
 			TransitGatewayRouteTableId: aws.String(routeTableID),
 		}
@@ -124,14 +129,12 @@ func listTransitGatewayRouteTablePropagations(ctx context.Context, conn *ec2.Cli
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.TransitGatewayRouteTablePropagation{}, fmt.Errorf("listing EC2 Transit Gateway Route Table Propagation resources for route table (%s): %w", routeTableID, err))
+				yield(nil, fmt.Errorf("listing EC2 Transit Gateway Route Table Propagation resources for route table (%s): %w", routeTableID, err))
 				return
 			}
 
-			for _, propagation := range page.TransitGatewayRouteTablePropagations {
-				if !yield(propagation, nil) {
-					return
-				}
+			if !yield(page.TransitGatewayRouteTablePropagations, nil) {
+				return
 			}
 		}
 	}

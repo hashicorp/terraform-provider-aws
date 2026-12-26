@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
+	tfiter "github.com/hashicorp/terraform-provider-aws/internal/iter"
 	"github.com/hashicorp/terraform-provider-aws/internal/logging"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -97,7 +98,7 @@ func (l *internetGatewayListResource) List(ctx context.Context, request list.Lis
 			rd.SetId(id)
 
 			if request.IncludeResource {
-				if err := resourceInternetGatewayFlatten(ctx, awsClient, &item, rd); err != nil {
+				if err := resourceInternetGatewayFlatten(ctx, awsClient, item, rd); err != nil {
 					tflog.Error(ctx, "Reading EC2 Internet Gateway", map[string]any{
 						"error": err.Error(),
 					})
@@ -124,20 +125,22 @@ func (l *internetGatewayListResource) List(ctx context.Context, request list.Lis
 	}
 }
 
-func listInternetGateways(ctx context.Context, conn *ec2.Client, input *ec2.DescribeInternetGatewaysInput) iter.Seq2[awstypes.InternetGateway, error] {
-	return func(yield func(awstypes.InternetGateway, error) bool) {
+func listInternetGateways(ctx context.Context, conn *ec2.Client, input *ec2.DescribeInternetGatewaysInput) iter.Seq2[*awstypes.InternetGateway, error] {
+	return tfiter.ConcatValuePointersWithError(listInternetGatewayPages(ctx, conn, input))
+}
+
+func listInternetGatewayPages(ctx context.Context, conn *ec2.Client, input *ec2.DescribeInternetGatewaysInput) iter.Seq2[[]awstypes.InternetGateway, error] {
+	return func(yield func([]awstypes.InternetGateway, error) bool) {
 		pages := ec2.NewDescribeInternetGatewaysPaginator(conn, input)
 		for pages.HasMorePages() {
 			page, err := pages.NextPage(ctx)
 			if err != nil {
-				yield(awstypes.InternetGateway{}, fmt.Errorf("listing EC2 Internet Gateways: %w", err))
+				yield(nil, fmt.Errorf("listing EC2 Internet Gateways: %w", err))
 				return
 			}
 
-			for _, item := range page.InternetGateways {
-				if !yield(item, nil) {
-					return
-				}
+			if !yield(page.InternetGateways, nil) {
+				return
 			}
 		}
 	}

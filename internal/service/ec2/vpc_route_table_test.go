@@ -1338,8 +1338,8 @@ func testAccCheckRouteTableWaitForVPCEndpointRoute(ctx context.Context, t *testi
 				return tfresource.NonRetryableError(fmt.Errorf("Route Table not found"))
 			}
 
-			for _, route := range resp.RouteTables[0].Routes {
-				if aws.ToString(route.DestinationPrefixListId) == plId {
+			for i := range resp.RouteTables[0].Routes {
+				if aws.ToString(resp.RouteTables[0].Routes[i].DestinationPrefixListId) == plId {
 					return nil
 				}
 			}

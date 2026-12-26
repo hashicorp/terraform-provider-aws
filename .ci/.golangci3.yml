@@ -116,7 +116,7 @@ linters:
         linters:
           - gocritic
         text: '^rangeValCopy:'
-      - path: '(^|/)internal/service/(ec2|ecs|efs|elasticache|elasticbeanstalk|elb|elbv2|emr|events|finspace|fsx|gamelift|globalaccelerator|glue|grafana|guardduty)/'
+      - path: '(^|/)internal/service/(ecs|efs|elasticache|elasticbeanstalk|elb|elbv2|emr|events|finspace|fsx|gamelift|globalaccelerator|glue|grafana|guardduty)/'
         linters:
           - gocritic
         text: '^rangeValCopy:'

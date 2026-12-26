@@ -96,7 +96,8 @@ func (l *routeTableAssociationListResource) List(ctx context.Context, request li
 				yield(result)
 				return
 			}
-			for _, subnet := range subnets {
+			for i := range subnets {
+				subnet := subnets[i]
 				tags := keyValueTags(ctx, subnet.Tags)
 				if v, ok := tags["Name"]; ok {
 					targetNames[aws.ToString(subnet.SubnetId)] = v.ValueString()
