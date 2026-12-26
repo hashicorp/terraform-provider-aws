@@ -1194,6 +1194,54 @@ func TestAccSSMParameter_Secure_insecureChangeSecure(t *testing.T) {
 	})
 }
 
+func TestAccSSMParameter_Secure_valueToUnknownInsecure(t *testing.T) {
+	ctx := acctest.Context(t)
+	var param awstypes.Parameter
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_ssm_parameter.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.SSMServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckParameterDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccParameterConfig_valueOverwrite(rName, "old"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckParameterExists(ctx, t, resourceName, &param),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, "String"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrValue, `{"node_group":"old"}`),
+					resource.TestCheckResourceAttr(resourceName, names.AttrVersion, "1"),
+				),
+			},
+			{
+				Config: testAccParameterConfig_unknownInsecureOverwrite(rName, "new"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						plancheck.ExpectUnknownValue(resourceName, tfjsonpath.New(names.AttrValue)),
+						plancheck.ExpectUnknownValue(resourceName, tfjsonpath.New("insecure_value")),
+						plancheck.ExpectUnknownValue(resourceName, tfjsonpath.New(names.AttrVersion)),
+					},
+					PostApplyPreRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckParameterExists(ctx, t, resourceName, &param),
+					resource.TestCheckResourceAttr(resourceName, names.AttrType, "String"),
+					resource.TestCheckResourceAttr(resourceName, "insecure_value", `{"node_group":"new"}`),
+					resource.TestCheckResourceAttr(resourceName, names.AttrVersion, "2"),
+				),
+			},
+		},
+	})
+}
+
 func TestAccSSMParameter_DataType_ec2Image(t *testing.T) {
 	ctx := acctest.Context(t)
 	var param awstypes.Parameter
@@ -1873,4 +1921,30 @@ resource "aws_ssm_parameter" "test" {
   value_wo_version = data.aws_ssm_parameter.prereq.version
 }
 `, rName, typ, value)
+}
+
+func testAccParameterConfig_valueOverwrite(rName, nodeGroup string) string {
+	return fmt.Sprintf(`
+resource "aws_ssm_parameter" "test" {
+  name      = %[1]q
+  type      = "String"
+  value     = jsonencode({ node_group = %[2]q })
+  overwrite = true
+}
+`, rName, nodeGroup)
+}
+
+func testAccParameterConfig_unknownInsecureOverwrite(rName, nodeGroup string) string {
+	return fmt.Sprintf(`
+resource "terraform_data" "node_group" {
+  input = { node_group = %[2]q }
+}
+
+resource "aws_ssm_parameter" "test" {
+  name           = %[1]q
+  type           = "String"
+  insecure_value = jsonencode(terraform_data.node_group.output)
+  overwrite      = true
+}
+`, rName, nodeGroup)
 }
