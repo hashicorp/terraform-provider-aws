@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-04T19:48:17.226845-06:00
+custom:
+    Body: Return `null` tags and a warning when AWS denies a consumer's tag lookup on a RAM-shared ODB network or rejects the owner's ARN as invalid
+    Impact: data-source/aws_odb_network
