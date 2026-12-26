@@ -42,7 +42,6 @@ import (
 // @SDKResource("aws_lb_target_group", name="Target Group")
 // @Tags(identifierAttribute="arn")
 // @Testing(existsType="github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2/types;types.TargetGroup")
-// @Testing(importIgnore="lambda_multi_value_headers_enabled;proxy_protocol_v2")
 // @Testing(plannableImportAction="NoOp")
 // @ArnIdentity
 // @Testing(preIdentityVersion="v6.3.0")
@@ -933,7 +932,14 @@ func (m targetGroupAttributeMap) expand(d *schema.ResourceData, targetType awsty
 
 func (m targetGroupAttributeMap) flatten(d *schema.ResourceData, targetType awstypes.TargetTypeEnum, apiObjects []awstypes.TargetGroupAttribute) {
 	for tfAttributeName, attributeInfo := range m {
+		setDefault := func() {
+			if attributeInfo.tfType == schema.TypeBool && attributeInfo.tfNullableType == 0 {
+				d.Set(tfAttributeName, false)
+			}
+		}
+
 		if !slices.Contains(attributeInfo.targetTypesSupported, targetType) {
+			setDefault()
 			continue
 		}
 
@@ -943,6 +949,7 @@ func (m targetGroupAttributeMap) flatten(d *schema.ResourceData, targetType awst
 		})
 
 		if i == -1 {
+			setDefault()
 			continue
 		}
 
