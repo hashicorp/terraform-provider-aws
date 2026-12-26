@@ -49,3 +49,11 @@ This data source exports the following attributes in addition to the arguments a
 * `security_group_id` - ID of the security group.
 * `tags` - Map of tags assigned to the resource.
 * `to_port` - End of port range for the TCP and UDP protocols, or an ICMP/ICMPv6 code.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribeSecurityGroupRules`

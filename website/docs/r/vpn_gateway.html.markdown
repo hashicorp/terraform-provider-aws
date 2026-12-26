@@ -56,3 +56,23 @@ Using `terraform import`, import VPN Gateways using the VPN gateway `id`. For ex
 ```console
 % terraform import aws_vpn_gateway.testvpngateway vgw-9a4cacf3
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeVpnGateways`
+
+### Write (`apply`)
+
+- `ec2:AttachVpnGateway`
+- `ec2:CreateTags`
+- `ec2:CreateVpnGateway`
+- `ec2:DeleteTags`
+- `ec2:DeleteVpnGateway`
+- `ec2:DescribeTags`
+- `ec2:DescribeVpnGateways`
+- `ec2:DetachVpnGateway`

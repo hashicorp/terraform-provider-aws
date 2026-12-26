@@ -159,3 +159,28 @@ Using `terraform import`, import Network Interfaces using the `id`. For example:
 ```console
 % terraform import aws_network_interface.test eni-e5aa89a3
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:AssignIpv6Addresses`
+- `ec2:AssignPrivateIpAddresses`
+- `ec2:AttachNetworkInterface`
+- `ec2:CreateNetworkInterface`
+- `ec2:CreateTags`
+- `ec2:DeleteNetworkInterface`
+- `ec2:DeleteTags`
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DescribeTags`
+- `ec2:DetachNetworkInterface`
+- `ec2:ModifyNetworkInterfaceAttribute`
+- `ec2:UnassignIpv6Addresses`
+- `ec2:UnassignPrivateIpAddresses`

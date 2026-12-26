@@ -144,3 +144,17 @@ interpolation.
 [Configuration options](https://developer.hashicorp.com/terraform/language/resources/syntax#operation-timeouts):
 
 - `read` - (Default `20m`)
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribeInstanceAttribute`
+- `ec2:DescribeInstanceCreditSpecifications`
+- `ec2:DescribeInstanceTypes`
+- `ec2:DescribeInstances`
+- `ec2:DescribeVolumes`
+- `ec2:DescribeVpcs`
+- `ec2:GetPasswordData`

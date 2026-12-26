@@ -88,3 +88,17 @@ Using `terraform import`, import `aws_ec2_transit_gateway_route` using the EC2 T
 ```console
 % terraform import aws_ec2_transit_gateway_route.example tgw-rtb-12345678_0.0.0.0/0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:SearchTransitGatewayRoutes`
+
+### Write (`apply`)
+
+- `ec2:CreateTransitGatewayRoute`
+- `ec2:DeleteTransitGatewayRoute`
+- `ec2:SearchTransitGatewayRoutes`

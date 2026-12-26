@@ -35,3 +35,17 @@ This resource supports the following arguments:
 This resource exports the following attributes in addition to the arguments above:
 
 * `id` - EC2 Transit Gateway Multicast Group Member identifier.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:SearchTransitGatewayMulticastGroups`
+
+### Write (`apply`)
+
+- `ec2:DeregisterTransitGatewayMulticastGroupMembers`
+- `ec2:RegisterTransitGatewayMulticastGroupMembers`
+- `ec2:SearchTransitGatewayMulticastGroups`

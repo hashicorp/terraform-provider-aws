@@ -81,3 +81,18 @@ Using `terraform import`, import VPC Endpoint connection notifications using the
 ```console
 % terraform import aws_vpc_endpoint_connection_notification.foo vpce-nfn-09e6ed3b4efba2263
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVpcEndpointConnectionNotifications`
+
+### Write (`apply`)
+
+- `ec2:CreateVpcEndpointConnectionNotification`
+- `ec2:DeleteVpcEndpointConnectionNotifications`
+- `ec2:DescribeVpcEndpointConnectionNotifications`
+- `ec2:ModifyVpcEndpointConnectionNotification`

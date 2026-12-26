@@ -34,3 +34,17 @@ This resource supports the following arguments:
 This resource exports the following attributes in addition to the arguments above:
 
 * `period` - Data aggregation time for the subscription.
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeAwsNetworkPerformanceMetricSubscriptions`
+
+### Write (`apply`)
+
+- `ec2:DescribeAwsNetworkPerformanceMetricSubscriptions`
+- `ec2:DisableAwsNetworkPerformanceMetricSubscription`
+- `ec2:EnableAwsNetworkPerformanceMetricSubscription`

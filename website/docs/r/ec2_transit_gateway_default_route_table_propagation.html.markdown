@@ -39,3 +39,16 @@ This resource exports no additional attributes.
 * `create` - (Default `5m`)
 * `update` - (Default `5m`)
 * `delete` - (Default `5m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTransitGateways`
+
+### Write (`apply`)
+
+- `ec2:DescribeTransitGateways`
+- `ec2:ModifyTransitGateway`

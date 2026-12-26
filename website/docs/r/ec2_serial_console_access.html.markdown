@@ -69,3 +69,17 @@ Using `terraform import`, import serial console access state. For example:
 ```console
 % terraform import aws_ec2_serial_console_access.example default
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetSerialConsoleAccessStatus`
+
+### Write (`apply`)
+
+- `ec2:DisableSerialConsoleAccess`
+- `ec2:EnableSerialConsoleAccess`
+- `ec2:GetSerialConsoleAccessStatus`

@@ -53,3 +53,18 @@ Using `terraform import`, import Existing CIDR reservations using `SUBNET_ID:RES
 ```console
 % terraform import aws_ec2_subnet_cidr_reservation.example subnet-01llsxvsxabqiymcz:scr-4mnvz6wb7otksjcs9
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetSubnetCidrReservations`
+
+### Write (`apply`)
+
+- `ec2:CreateSubnetCidrReservation`
+- `ec2:CreateTags`
+- `ec2:DeleteSubnetCidrReservation`
+- `ec2:GetSubnetCidrReservations`

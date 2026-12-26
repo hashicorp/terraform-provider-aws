@@ -41,3 +41,17 @@ This resource exports no additional attributes.
 
 - `create` - (Default `2m`)
 - `delete` - (Default `2m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeRouteTables`
+
+### Write (`apply`)
+
+- `ec2:DescribeRouteTables`
+- `ec2:DisableVgwRoutePropagation`
+- `ec2:EnableVgwRoutePropagation`

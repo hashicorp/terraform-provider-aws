@@ -67,3 +67,17 @@ Using `terraform import`, import prefix list entries using `prefix_list_id` and 
 ```console
 % terraform import aws_ec2_managed_prefix_list_entry.default pl-0570a1d2d725c16be,10.0.3.0/24
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetManagedPrefixListEntries`
+
+### Write (`apply`)
+
+- `ec2:DescribeManagedPrefixLists`
+- `ec2:GetManagedPrefixListEntries`
+- `ec2:ModifyManagedPrefixList`

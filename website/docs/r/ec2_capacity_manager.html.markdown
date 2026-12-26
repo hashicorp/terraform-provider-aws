@@ -107,3 +107,18 @@ Using `terraform import`, import EC2 Capacity Manager settings using the region 
 ```console
 % terraform import aws_ec2_capacity_manager.example us-west-2
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetCapacityManagerAttributes`
+
+### Write (`apply`)
+
+- `ec2:DisableCapacityManager`
+- `ec2:EnableCapacityManager`
+- `ec2:GetCapacityManagerAttributes`
+- `ec2:UpdateCapacityManagerOrganizationsAccess`

@@ -55,3 +55,17 @@ This resource exports the following attributes in addition to the arguments abov
 
 - `create` - (Default `10m`)
 - `delete` - (Default `10m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetTransitGatewayMulticastDomainAssociations`
+
+### Write (`apply`)
+
+- `ec2:AssociateTransitGatewayMulticastDomain`
+- `ec2:DisassociateTransitGatewayMulticastDomain`
+- `ec2:GetTransitGatewayMulticastDomainAssociations`

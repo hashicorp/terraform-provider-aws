@@ -69,3 +69,17 @@ Using `terraform import`, import a static reverse DNS record to an Elastic IP ad
 ```console
 % terraform import aws_eip_domain_name.test eipalloc-ab12c345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeAddressesAttribute`
+
+### Write (`apply`)
+
+- `ec2:DescribeAddressesAttribute`
+- `ec2:ModifyAddressAttribute`
+- `ec2:ResetAddressAttribute`

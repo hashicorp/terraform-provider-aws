@@ -105,3 +105,16 @@ Using `terraform import`, import AMI Launch Permissions using `[ACCOUNT-ID|GROUP
 ```console
 % terraform import aws_ami_launch_permission.example 123456789012/ami-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeImageAttribute`
+
+### Write (`apply`)
+
+- `ec2:DescribeImageAttribute`
+- `ec2:ModifyImageAttribute`

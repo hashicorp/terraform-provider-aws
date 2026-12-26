@@ -70,3 +70,21 @@ Using `terraform import`, import `aws_ec2_local_gateway_route_table_virtual_inte
 ```console
 % terraform import aws_ec2_local_gateway_route_table_virtual_interface_group_association.example lgw-vif-grp-assoc-1234567890abcdef
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeLocalGatewayRouteTableVirtualInterfaceGroupAssociations`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateLocalGatewayRouteTableVirtualInterfaceGroupAssociation`
+- `ec2:CreateTags`
+- `ec2:DeleteLocalGatewayRouteTableVirtualInterfaceGroupAssociation`
+- `ec2:DeleteTags`
+- `ec2:DescribeLocalGatewayRouteTableVirtualInterfaceGroupAssociations`
+- `ec2:DescribeTags`

@@ -69,3 +69,17 @@ Using `terraform import`, import Network Interface Permissions using the `networ
 ```console
 % terraform import aws_network_interface_permission.example eni-perm-056ad97ce2ac377ed
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkInterfacePermissions`
+
+### Write (`apply`)
+
+- `ec2:CreateNetworkInterfacePermission`
+- `ec2:DeleteNetworkInterfacePermission`
+- `ec2:DescribeNetworkInterfacePermissions`

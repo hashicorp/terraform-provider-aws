@@ -58,3 +58,16 @@ Using `terraform import`, import VPC Block Public Access Options using the `aws_
 ```console
 % terraform import aws_vpc_block_public_access_options.example us-east-1
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVpcBlockPublicAccessOptions`
+
+### Write (`apply`)
+
+- `ec2:DescribeVpcBlockPublicAccessOptions`
+- `ec2:ModifyVpcBlockPublicAccessOptions`

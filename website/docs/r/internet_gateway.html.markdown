@@ -103,3 +103,23 @@ Using `terraform import`, import Internet Gateways using the `id`. For example:
 ```console
 % terraform import aws_internet_gateway.gw igw-c0a643a9
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeInternetGateways`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:AttachInternetGateway`
+- `ec2:CreateInternetGateway`
+- `ec2:CreateTags`
+- `ec2:DeleteInternetGateway`
+- `ec2:DeleteTags`
+- `ec2:DescribeInternetGateways`
+- `ec2:DescribeTags`
+- `ec2:DetachInternetGateway`

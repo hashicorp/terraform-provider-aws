@@ -287,3 +287,28 @@ Using `terraform import`, import VPC Endpoints using the VPC endpoint `id`. For 
 ```console
 % terraform import aws_vpc_endpoint.example vpce-3ecf2a57
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DescribePrefixLists`
+- `ec2:DescribeTags`
+- `ec2:DescribeVpcEndpoints`
+
+### Write (`apply`)
+
+- `ec2:AcceptVpcEndpointConnections`
+- `ec2:CreateTags`
+- `ec2:CreateVpcEndpoint`
+- `ec2:DeleteTags`
+- `ec2:DeleteVpcEndpoints`
+- `ec2:DescribeNetworkInterfaces`
+- `ec2:DescribePrefixLists`
+- `ec2:DescribeTags`
+- `ec2:DescribeVpcEndpointServiceConfigurations`
+- `ec2:DescribeVpcEndpoints`
+- `ec2:ModifyVpcEndpoint`

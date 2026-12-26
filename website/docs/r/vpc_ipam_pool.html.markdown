@@ -173,3 +173,24 @@ Using `terraform import`, import IPAMs using the IPAM pool `id`. For example:
 ```console
 % terraform import aws_vpc_ipam_pool.example ipam-pool-0958f95207d978e1e
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeIpamPools`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateIpamPool`
+- `ec2:CreateTags`
+- `ec2:DeleteIpamPool`
+- `ec2:DeleteTags`
+- `ec2:DescribeIpamPools`
+- `ec2:DescribeIpamScopes`
+- `ec2:DescribeTags`
+- `ec2:GetIpamResourceCidrs`
+- `ec2:ModifyIpamPool`

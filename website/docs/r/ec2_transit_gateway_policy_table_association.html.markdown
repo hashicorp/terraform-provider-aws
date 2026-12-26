@@ -51,3 +51,20 @@ Using `terraform import`, import `aws_ec2_transit_gateway_policy_table_associati
 ```console
 % terraform import aws_ec2_transit_gateway_policy_table_association.example tgw-rtb-12345678_tgw-attach-87654321
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetTransitGatewayPolicyTableAssociations`
+
+### Write (`apply`)
+
+- `ec2:AssociateTransitGatewayPolicyTable`
+- `ec2:DescribeTransitGatewayAttachments`
+- `ec2:DisassociateTransitGatewayPolicyTable`
+- `ec2:DisassociateTransitGatewayRouteTable`
+- `ec2:GetTransitGatewayPolicyTableAssociations`
+- `ec2:GetTransitGatewayRouteTableAssociations`

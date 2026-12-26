@@ -212,3 +212,26 @@ Using `terraform import`, import NAT Gateways using the `id`. For example:
 ```console
 % terraform import aws_nat_gateway.private_gw nat-05dba92075d71c408
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNatGateways`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:AssignPrivateNatGatewayAddress`
+- `ec2:AssociateNatGatewayAddress`
+- `ec2:CreateNatGateway`
+- `ec2:CreateTags`
+- `ec2:DeleteNatGateway`
+- `ec2:DeleteTags`
+- `ec2:DescribeAvailabilityZones`
+- `ec2:DescribeNatGateways`
+- `ec2:DescribeTags`
+- `ec2:DisassociateNatGatewayAddress`
+- `ec2:UnassignPrivateNatGatewayAddress`

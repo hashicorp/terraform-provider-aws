@@ -75,3 +75,21 @@ Using `terraform import`, import Network Insights Analyzes using the `id`. For e
 ```console
 % terraform import aws_ec2_network_insights_analysis.test nia-0462085c957f11a55
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeNetworkInsightsAnalyses`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:DeleteNetworkInsightsAnalysis`
+- `ec2:DeleteTags`
+- `ec2:DescribeNetworkInsightsAnalyses`
+- `ec2:DescribeTags`
+- `ec2:StartNetworkInsightsAnalysis`

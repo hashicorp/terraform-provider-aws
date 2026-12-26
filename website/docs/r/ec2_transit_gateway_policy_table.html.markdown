@@ -55,3 +55,21 @@ Using `terraform import`, import `aws_ec2_transit_gateway_policy_table` using th
 ```console
 % terraform import aws_ec2_transit_gateway_policy_table.example tgw-rtb-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayPolicyTables`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateTransitGatewayPolicyTable`
+- `ec2:DeleteTags`
+- `ec2:DeleteTransitGatewayPolicyTable`
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayPolicyTables`

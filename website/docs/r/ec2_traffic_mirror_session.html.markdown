@@ -73,3 +73,22 @@ Using `terraform import`, import traffic mirror sessions using the `id`. For exa
 ```console
 % terraform import aws_ec2_traffic_mirror_session.session tms-0d8aa3ca35897b82e
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeTrafficMirrorSessions`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateTrafficMirrorSession`
+- `ec2:DeleteTags`
+- `ec2:DeleteTrafficMirrorSession`
+- `ec2:DescribeTags`
+- `ec2:DescribeTrafficMirrorSessions`
+- `ec2:ModifyTrafficMirrorSession`

@@ -73,3 +73,22 @@ Using `terraform import`, import IPAMs using the `scope_id`. For example:
 ```console
 % terraform import aws_vpc_ipam_scope.example ipam-scope-0513c69f283d11dfb
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeIpamScopes`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateIpamScope`
+- `ec2:CreateTags`
+- `ec2:DeleteIpamScope`
+- `ec2:DeleteTags`
+- `ec2:DescribeIpamScopes`
+- `ec2:DescribeTags`
+- `ec2:ModifyIpamScope`

@@ -186,3 +186,26 @@ Using `terraform import`, import `aws_ec2_transit_gateway_multicast_domain` usin
 ```console
 % terraform import aws_ec2_transit_gateway_multicast_domain.example tgw-mcast-domain-12345
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayMulticastDomains`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateTransitGatewayMulticastDomain`
+- `ec2:DeleteTags`
+- `ec2:DeleteTransitGatewayMulticastDomain`
+- `ec2:DeregisterTransitGatewayMulticastGroupMembers`
+- `ec2:DeregisterTransitGatewayMulticastGroupSources`
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGatewayMulticastDomains`
+- `ec2:DisassociateTransitGatewayMulticastDomain`
+- `ec2:GetTransitGatewayMulticastDomainAssociations`
+- `ec2:SearchTransitGatewayMulticastGroups`

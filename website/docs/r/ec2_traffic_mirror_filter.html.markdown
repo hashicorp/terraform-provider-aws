@@ -55,3 +55,22 @@ Using `terraform import`, import traffic mirror filter using the `id`. For examp
 ```console
 % terraform import aws_ec2_traffic_mirror_filter.foo tmf-0fbb93ddf38198f64
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeTrafficMirrorFilters`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateTrafficMirrorFilter`
+- `ec2:DeleteTags`
+- `ec2:DeleteTrafficMirrorFilter`
+- `ec2:DescribeTags`
+- `ec2:DescribeTrafficMirrorFilters`
+- `ec2:ModifyTrafficMirrorFilterNetworkServices`

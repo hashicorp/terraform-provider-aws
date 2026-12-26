@@ -74,3 +74,22 @@ Using `terraform import`, import `aws_ec2_transit_gateway` using the EC2 Transit
 ```console
 % terraform import aws_ec2_transit_gateway.example tgw-12345678
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGateways`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateTransitGateway`
+- `ec2:DeleteTags`
+- `ec2:DeleteTransitGateway`
+- `ec2:DescribeTags`
+- `ec2:DescribeTransitGateways`
+- `ec2:ModifyTransitGateway`

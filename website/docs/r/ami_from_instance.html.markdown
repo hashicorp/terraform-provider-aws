@@ -66,3 +66,27 @@ configuration.
 * `create` - (Default `40m`)
 * `update` - (Default `40m`)
 * `delete` - (Default `90m`)
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeImages`
+- `ec2:DescribeTags`
+- `ec2:GetInstanceUefiData`
+
+### Write (`apply`)
+
+- `ec2:CreateImage`
+- `ec2:CreateTags`
+- `ec2:DeleteSnapshot`
+- `ec2:DeleteTags`
+- `ec2:DeregisterImage`
+- `ec2:DescribeImages`
+- `ec2:DescribeTags`
+- `ec2:DisableImageDeprecation`
+- `ec2:EnableImageDeprecation`
+- `ec2:GetInstanceUefiData`
+- `ec2:ModifyImageAttribute`

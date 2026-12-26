@@ -50,3 +50,11 @@ This data source exports the following attributes in addition to the arguments a
 * `peer_bgp_asn` - BGP Autonomous System Number (ASN) of the peer.
 * `tags` - Key-value map of resource tags.
 * `vlan` - Virtual Local Area Network.
+
+## IAM Permissions
+
+The following permissions are required to read this data source.
+
+### Read (`plan`)
+
+- `ec2:DescribeServiceLinkVirtualInterfaces`

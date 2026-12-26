@@ -83,3 +83,17 @@ Using `terraform import`, import `aws_ec2_transit_gateway_metering_policy_entry`
 ```console
 % terraform import aws_ec2_transit_gateway_metering_policy_entry.example tgw-policy-12345678,100
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:GetTransitGatewayMeteringPolicyEntries`
+
+### Write (`apply`)
+
+- `ec2:CreateTransitGatewayMeteringPolicyEntry`
+- `ec2:DeleteTransitGatewayMeteringPolicyEntry`
+- `ec2:GetTransitGatewayMeteringPolicyEntries`

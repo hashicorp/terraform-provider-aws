@@ -61,3 +61,21 @@ Using `terraform import`, import Egress-only Internet gateways using the `id`. F
 ```console
 % terraform import aws_egress_only_internet_gateway.example eigw-015e0e244e24dfe8a
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeEgressOnlyInternetGateways`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:CreateEgressOnlyInternetGateway`
+- `ec2:CreateTags`
+- `ec2:DeleteEgressOnlyInternetGateway`
+- `ec2:DeleteTags`
+- `ec2:DescribeEgressOnlyInternetGateways`
+- `ec2:DescribeTags`

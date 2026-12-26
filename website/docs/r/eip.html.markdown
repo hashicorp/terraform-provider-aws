@@ -193,3 +193,26 @@ Using `terraform import`, import EIPs in a VPC using their Allocation ID. For ex
 ```console
 % terraform import aws_eip.example eipalloc-00a10e96
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeAddresses`
+- `ec2:DescribeAddressesAttribute`
+- `ec2:DescribeTags`
+
+### Write (`apply`)
+
+- `ec2:AllocateAddress`
+- `ec2:AssociateAddress`
+- `ec2:CreateTags`
+- `ec2:DeleteTags`
+- `ec2:DescribeAddresses`
+- `ec2:DescribeAddressesAttribute`
+- `ec2:DescribeTags`
+- `ec2:DisassociateAddress`
+- `ec2:GetIpamPoolAllocations`
+- `ec2:ReleaseAddress`

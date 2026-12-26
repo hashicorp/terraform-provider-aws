@@ -176,3 +176,16 @@ Using `terraform import`, import VPC Peering Connection Options using the VPC pe
 ```console
 % terraform import aws_vpc_peering_connection_options.foo pcx-111aaa111
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeVpcPeeringConnections`
+
+### Write (`apply`)
+
+- `ec2:DescribeVpcPeeringConnections`
+- `ec2:ModifyVpcPeeringConnectionOptions`

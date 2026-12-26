@@ -86,3 +86,22 @@ Using `terraform import`, import Verified Access Instances using the  `id`. For 
 ```console
 % terraform import aws_verifiedaccess_instance.example vai-1234567890abcdef0
 ```
+
+## IAM Permissions
+
+The following permissions are required to manage this resource.
+
+### Read (`plan`)
+
+- `ec2:DescribeTags`
+- `ec2:DescribeVerifiedAccessInstances`
+
+### Write (`apply`)
+
+- `ec2:CreateTags`
+- `ec2:CreateVerifiedAccessInstance`
+- `ec2:DeleteTags`
+- `ec2:DeleteVerifiedAccessInstance`
+- `ec2:DescribeTags`
+- `ec2:DescribeVerifiedAccessInstances`
+- `ec2:ModifyVerifiedAccessInstance`
