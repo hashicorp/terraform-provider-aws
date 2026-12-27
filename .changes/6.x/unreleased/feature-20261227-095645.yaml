@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-27T09:56:45.68791-05:00
+custom:
+    Name: aws_mwaa_environment
+    NewType: New Data Source
+    PullRequest: ""
