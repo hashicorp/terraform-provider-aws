@@ -2863,22 +2863,7 @@ func dbInstanceModify(ctx context.Context, conn *rds.Client, resourceID string, 
 		func(ctx context.Context) (any, error) {
 			return conn.ModifyDBInstance(ctx, input)
 		},
-		func(err error) (bool, error) {
-			// Retry for IAM eventual consistency.
-			if tfawserr.ErrMessageContains(err, errCodeInvalidParameterValue, "IAM role ARN value is invalid or does not include the required permissions") {
-				return true, err
-			}
-
-			if tfawserr.ErrMessageContains(err, errCodeInvalidParameterCombination, "previous storage change is being optimized") {
-				return true, err
-			}
-
-			if errs.IsA[*types.InvalidDBClusterStateFault](err) {
-				return true, err
-			}
-
-			return false, err
-		},
+		isRetryableDBInstanceModifyError,
 	)
 
 	if err != nil {
@@ -2890,6 +2875,23 @@ func dbInstanceModify(ctx context.Context, conn *rds.Client, resourceID string, 
 	}
 
 	return nil
+}
+
+func isRetryableDBInstanceModifyError(err error) (bool, error) {
+	// Retry for IAM eventual consistency.
+	if tfawserr.ErrMessageContains(err, errCodeInvalidParameterValue, "IAM role ARN value is invalid or does not include the required permissions") {
+		return true, err
+	}
+
+	if tfawserr.ErrMessageContains(err, errCodeInvalidParameterCombination, "previous storage change is being optimized") {
+		return true, err
+	}
+
+	if errs.IsA[*types.InvalidDBClusterStateFault](err) || errs.IsA[*types.InvalidDBInstanceStateFault](err) {
+		return true, err
+	}
+
+	return false, err
 }
 
 func dbInstanceConvertToMultiTenant(ctx context.Context, conn *rds.Client, resourceID string, timeout time.Duration) error {
