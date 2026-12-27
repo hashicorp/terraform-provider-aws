@@ -78,9 +78,6 @@ func (r *imageResource) Schema(ctx context.Context, req resource.SchemaRequest, 
 			"base_image_version": schema.StringAttribute{
 				Optional: true,
 				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
-				},
 			},
 			"build_role_arn": schema.StringAttribute{
 				CustomType: fwtypes.ARNType,
@@ -249,8 +246,6 @@ func (r *imageResource) Read(ctx context.Context, req resource.ReadRequest, resp
 }
 
 func (r *imageResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	conn := r.Meta().LambdaMicroVMsClient(ctx)
-
 	var plan, state imageResourceModel
 	smerr.AddEnrich(ctx, &resp.Diagnostics, req.Plan.Get(ctx, &plan))
 	smerr.AddEnrich(ctx, &resp.Diagnostics, req.State.Get(ctx, &state))
@@ -265,6 +260,7 @@ func (r *imageResource) Update(ctx context.Context, req resource.UpdateRequest, 
 	}
 
 	if diff.HasChanges() {
+		conn := r.Meta().LambdaMicroVMsClient(ctx)
 		var input lambdamicrovms.UpdateMicrovmImageInput
 		smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Expand(ctx, plan, &input, fwflex.WithFieldNamePrefix("Image")))
 		input.ImageIdentifier = plan.ARN.ValueStringPointer()
@@ -309,6 +305,9 @@ func (r *imageResource) Update(ctx context.Context, req resource.UpdateRequest, 
 	} else {
 		// Tag-only update: no API call was made, so carry forward the computed
 		// fields from prior state to avoid "unknown value after apply" errors.
+		if plan.BaseImageVersion.IsUnknown() {
+			plan.BaseImageVersion = state.BaseImageVersion
+		}
 		plan.ImageVersion = state.ImageVersion
 		plan.LatestActiveImageVersion = state.LatestActiveImageVersion
 		plan.LatestFailedImageVersion = state.LatestFailedImageVersion
