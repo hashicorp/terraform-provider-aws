@@ -78,9 +78,6 @@ func (r *imageResource) Schema(ctx context.Context, req resource.SchemaRequest, 
 			"base_image_version": schema.StringAttribute{
 				Optional: true,
 				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
-				},
 			},
 			"build_role_arn": schema.StringAttribute{
 				CustomType: fwtypes.ARNType,
@@ -309,6 +306,9 @@ func (r *imageResource) Update(ctx context.Context, req resource.UpdateRequest, 
 	} else {
 		// Tag-only update: no API call was made, so carry forward the computed
 		// fields from prior state to avoid "unknown value after apply" errors.
+		if plan.BaseImageVersion.IsUnknown() {
+			plan.BaseImageVersion = state.BaseImageVersion
+		}
 		plan.ImageVersion = state.ImageVersion
 		plan.LatestActiveImageVersion = state.LatestActiveImageVersion
 		plan.LatestFailedImageVersion = state.LatestFailedImageVersion
