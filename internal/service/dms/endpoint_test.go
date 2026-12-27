@@ -6,10 +6,17 @@ package dms_test
 import (
 	"context"
 	"fmt"
+	"maps"
+	"strings"
 	"testing"
 
 	"github.com/YakDriver/regexache"
+	"github.com/aws/aws-sdk-go-v2/aws"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/databasemigrationservice/types"
+	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
+	"github.com/hashicorp/go-cty/cty"
+	sdkterraform "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -21,6 +28,147 @@ import (
 	tfdms "github.com/hashicorp/terraform-provider-aws/internal/service/dms"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
+
+func TestExpandRedshiftSettings(t *testing.T) {
+	t.Parallel()
+
+	rawConfig := func(overrides map[string]cty.Value) cty.Value {
+		attrs := map[string]cty.Value{
+			"accept_any_date":  cty.NullVal(cty.Bool),
+			"date_format":      cty.NullVal(cty.String),
+			"empty_as_null":    cty.NullVal(cty.Bool),
+			"remove_quotes":    cty.NullVal(cty.Bool),
+			"time_format":      cty.NullVal(cty.String),
+			"trim_blanks":      cty.NullVal(cty.Bool),
+			"truncate_columns": cty.NullVal(cty.Bool),
+		}
+		maps.Copy(attrs, overrides)
+		return cty.ListVal([]cty.Value{cty.ObjectVal(attrs)})
+	}
+
+	testCases := map[string]struct {
+		tfMap     map[string]any
+		rawConfig cty.Value
+		want      awstypes.RedshiftSettings
+	}{
+		"unset settings are not sent": {
+			tfMap:     map[string]any{"accept_any_date": false, "trim_blanks": true, "date_format": "auto"},
+			rawConfig: rawConfig(nil),
+		},
+		"block not configured": {
+			tfMap:     map[string]any{"trim_blanks": true},
+			rawConfig: cty.ListValEmpty(cty.EmptyObject),
+		},
+		"null configuration": {
+			tfMap:     map[string]any{"trim_blanks": true},
+			rawConfig: cty.NullVal(cty.List(cty.EmptyObject)),
+		},
+		"explicit false is sent": {
+			tfMap:     map[string]any{"trim_blanks": false},
+			rawConfig: rawConfig(map[string]cty.Value{"trim_blanks": cty.False}),
+			want:      awstypes.RedshiftSettings{TrimBlanks: aws.Bool(false)},
+		},
+		"all formatting settings": {
+			rawConfig: rawConfig(map[string]cty.Value{
+				"accept_any_date":  cty.True,
+				"date_format":      cty.StringVal("auto"),
+				"empty_as_null":    cty.True,
+				"remove_quotes":    cty.True,
+				"time_format":      cty.StringVal("epochsecs"),
+				"trim_blanks":      cty.True,
+				"truncate_columns": cty.True,
+			}),
+			want: awstypes.RedshiftSettings{
+				AcceptAnyDate:   aws.Bool(true),
+				DateFormat:      aws.String("auto"),
+				EmptyAsNull:     aws.Bool(true),
+				RemoveQuotes:    aws.Bool(true),
+				TimeFormat:      aws.String("epochsecs"),
+				TrimBlanks:      aws.Bool(true),
+				TruncateColumns: aws.Bool(true),
+			},
+		},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			var got awstypes.RedshiftSettings
+			tfdms.ExpandRedshiftSettings(testCase.tfMap, testCase.rawConfig, &got)
+
+			if diff := cmp.Diff(testCase.want, got, cmpopts.IgnoreUnexported(awstypes.RedshiftSettings{})); diff != "" {
+				t.Errorf("unexpected diff (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
+
+// Settings made outside redshift_settings, such as via extra_connection_attributes,
+// must not produce a diff when they aren't configured in the block.
+func TestEndpointRedshiftSettingsDiff(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]struct {
+		settings map[string]any
+		wantDiff bool
+	}{
+		"unset":          {settings: map[string]any{}},
+		"same value":     {settings: map[string]any{"accept_any_date": true}},
+		"explicit false": {settings: map[string]any{"accept_any_date": false}, wantDiff: true},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			settings := map[string]any{names.AttrBucketName: "test"}
+			maps.Copy(settings, testCase.settings)
+
+			state := &sdkterraform.InstanceState{
+				ID: "test",
+				Attributes: map[string]string{
+					"redshift_settings.#":                  "1",
+					"redshift_settings.0.accept_any_date":  acctest.CtTrue,
+					"redshift_settings.0.bucket_name":      "test",
+					"redshift_settings.0.date_format":      "auto",
+					"redshift_settings.0.empty_as_null":    acctest.CtFalse,
+					"redshift_settings.0.encryption_mode":  "SSE_S3",
+					"redshift_settings.0.remove_quotes":    acctest.CtFalse,
+					"redshift_settings.0.time_format":      "auto",
+					"redshift_settings.0.trim_blanks":      acctest.CtFalse,
+					"redshift_settings.0.truncate_columns": acctest.CtFalse,
+				},
+			}
+			config := sdkterraform.NewResourceConfigRaw(map[string]any{
+				"redshift_settings": []any{settings},
+			})
+
+			diff, err := tfdms.ResourceEndpoint().SimpleDiff(t.Context(), state, config, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			var got []string
+			if diff != nil {
+				for k := range diff.Attributes {
+					if strings.HasPrefix(k, "redshift_settings.") {
+						got = append(got, k)
+					}
+				}
+			}
+
+			var want []string
+			if testCase.wantDiff {
+				want = []string{"redshift_settings.0.accept_any_date"}
+			}
+
+			if diff := cmp.Diff(want, got); diff != "" {
+				t.Errorf("unexpected changed attributes (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
 
 func TestAccDMSEndpoint_basic(t *testing.T) {
 	ctx := acctest.Context(t)
@@ -2159,6 +2307,55 @@ func TestAccDMSEndpoint_Redshift_update(t *testing.T) {
 	})
 }
 
+func TestAccDMSEndpoint_Redshift_formatting(t *testing.T) {
+	ctx := acctest.Context(t)
+	resourceName := "aws_dms_endpoint.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.DMSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckEndpointDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccEndpointConfig_redshiftFormatting(rName, true),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckEndpointExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.0.accept_any_date", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.0.date_format", "auto"),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.0.empty_as_null", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.0.remove_quotes", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.0.time_format", "auto"),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.0.trim_blanks", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.0.truncate_columns", acctest.CtTrue),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{names.AttrPassword},
+			},
+			{
+				Config: testAccEndpointConfig_redshiftFormatting(rName, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckEndpointExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.0.accept_any_date", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.0.date_format", "auto"),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.0.empty_as_null", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.0.remove_quotes", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.0.time_format", "auto"),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.0.trim_blanks", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "redshift_settings.0.truncate_columns", acctest.CtFalse),
+				),
+			},
+		},
+	})
+}
+
 func TestAccDMSEndpoint_Redshift_kmsKey(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_dms_endpoint.test"
@@ -4277,6 +4474,35 @@ resource "aws_dms_endpoint" "test" {
   }
 }
 `, rName))
+}
+
+func testAccEndpointConfig_redshiftFormatting(rName string, enabled bool) string {
+	return acctest.ConfigCompose(testAccEndpointConfig_redshiftBase(rName), fmt.Sprintf(`
+resource "aws_dms_endpoint" "test" {
+  endpoint_id   = %[1]q
+  endpoint_type = "target"
+  engine_name   = "redshift"
+  server_name   = aws_redshift_cluster.test.dns_name
+  port          = 27017
+  username      = "tftest"
+  password      = "tftest"
+  database_name = "tftest"
+
+  redshift_settings {
+    service_access_role_arn = aws_iam_role.test.arn
+    bucket_name             = "bucket_name"
+    bucket_folder           = "bucket_folder"
+
+    accept_any_date  = %[2]t
+    date_format      = "auto"
+    empty_as_null    = %[2]t
+    remove_quotes    = %[2]t
+    time_format      = "auto"
+    trim_blanks      = %[2]t
+    truncate_columns = %[2]t
+  }
+}
+`, rName, enabled))
 }
 
 func testAccEndpointConfig_redshiftKMSKey(rName string) string {

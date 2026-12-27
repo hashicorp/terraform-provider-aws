@@ -17,6 +17,7 @@ var (
 	ResourceReplicationTask        = resourceReplicationTask
 	ResourceS3Endpoint             = resourceS3Endpoint
 
+	ExpandRedshiftSettings         = expandRedshiftSettings
 	FindCertificateByID            = findCertificateByID
 	FindDataProviderByARN          = findDataProviderByARN
 	FindEndpointByID               = findEndpointByID

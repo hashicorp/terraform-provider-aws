@@ -775,6 +775,11 @@ func resourceEndpoint() *schema.Resource {
 					DiffSuppressFunc: verify.SuppressMissingOptionalConfigurationBlock,
 					Elem: &schema.Resource{
 						Schema: map[string]*schema.Schema{
+							"accept_any_date": {
+								Type:     schema.TypeBool,
+								Optional: true,
+								Computed: true,
+							},
 							"bucket_folder": {
 								Type:     schema.TypeString,
 								Optional: true,
@@ -783,11 +788,26 @@ func resourceEndpoint() *schema.Resource {
 								Type:     schema.TypeString,
 								Optional: true,
 							},
+							"date_format": {
+								Type:     schema.TypeString,
+								Optional: true,
+								Computed: true,
+							},
+							"empty_as_null": {
+								Type:     schema.TypeBool,
+								Optional: true,
+								Computed: true,
+							},
 							"encryption_mode": {
 								Type:         schema.TypeString,
 								Optional:     true,
 								Default:      encryptionModeSseS3,
 								ValidateFunc: validation.StringInSlice(encryptionMode_Values(), false),
+							},
+							"remove_quotes": {
+								Type:     schema.TypeBool,
+								Optional: true,
+								Computed: true,
 							},
 							"server_side_encryption_kms_key_id": {
 								Type:             schema.TypeString,
@@ -799,6 +819,21 @@ func resourceEndpoint() *schema.Resource {
 								Type:         schema.TypeString,
 								Optional:     true,
 								ValidateFunc: verify.ValidARN,
+							},
+							"time_format": {
+								Type:     schema.TypeString,
+								Optional: true,
+								Computed: true,
+							},
+							"trim_blanks": {
+								Type:     schema.TypeBool,
+								Optional: true,
+								Computed: true,
+							},
+							"truncate_columns": {
+								Type:     schema.TypeBool,
+								Optional: true,
+								Computed: true,
 							},
 						},
 					},
@@ -1027,27 +1062,7 @@ func resourceEndpointCreate(ctx context.Context, d *schema.ResourceData, meta an
 		}
 
 		if v, ok := d.GetOk("redshift_settings"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
-			tfMap := v.([]any)[0].(map[string]any)
-
-			if v, ok := tfMap["bucket_folder"].(string); ok && v != "" {
-				settings.BucketFolder = aws.String(v)
-			}
-
-			if v, ok := tfMap[names.AttrBucketName].(string); ok && v != "" {
-				settings.BucketName = aws.String(v)
-			}
-
-			if v, ok := tfMap["encryption_mode"].(string); ok && v != "" {
-				settings.EncryptionMode = awstypes.EncryptionModeValue(v)
-			}
-
-			if v, ok := tfMap["server_side_encryption_kms_key_id"].(string); ok && v != "" {
-				settings.ServerSideEncryptionKmsKeyId = aws.String(v)
-			}
-
-			if v, ok := tfMap["service_access_role_arn"].(string); ok && v != "" {
-				settings.ServiceAccessRoleArn = aws.String(v)
-			}
+			expandRedshiftSettings(v.([]any)[0].(map[string]any), d.GetRawConfig().GetAttr("redshift_settings"), settings)
 		}
 
 		input.RedshiftSettings = settings
@@ -1383,27 +1398,7 @@ func resourceEndpointUpdate(ctx context.Context, d *schema.ResourceData, meta an
 					}
 
 					if v, ok := d.GetOk("redshift_settings"); ok && len(v.([]any)) > 0 && v.([]any)[0] != nil {
-						tfMap := v.([]any)[0].(map[string]any)
-
-						if v, ok := tfMap["bucket_folder"].(string); ok && v != "" {
-							settings.BucketFolder = aws.String(v)
-						}
-
-						if v, ok := tfMap[names.AttrBucketName].(string); ok && v != "" {
-							settings.BucketName = aws.String(v)
-						}
-
-						if v, ok := tfMap["encryption_mode"].(string); ok && v != "" {
-							settings.EncryptionMode = awstypes.EncryptionModeValue(v)
-						}
-
-						if v, ok := tfMap["server_side_encryption_kms_key_id"].(string); ok && v != "" {
-							settings.ServerSideEncryptionKmsKeyId = aws.String(v)
-						}
-
-						if v, ok := tfMap["service_access_role_arn"].(string); ok && v != "" {
-							settings.ServiceAccessRoleArn = aws.String(v)
-						}
+						expandRedshiftSettings(v.([]any)[0].(map[string]any), d.GetRawConfig().GetAttr("redshift_settings"), settings)
 
 						input.RedshiftSettings = settings
 					}
@@ -2216,17 +2211,85 @@ func flattenRedisSettings(apiObject *awstypes.RedisSettings) map[string]any {
 	return tfMap
 }
 
+// expandRedshiftSettings copies the arguments of a redshift_settings block into apiObject.
+// The connection fields (database, server, credentials) are set by the caller.
+// rawConfig is the redshift_settings value from the raw configuration.
+func expandRedshiftSettings(tfMap map[string]any, rawConfig cty.Value, apiObject *awstypes.RedshiftSettings) {
+	if v, ok := tfMap["bucket_folder"].(string); ok && v != "" {
+		apiObject.BucketFolder = aws.String(v)
+	}
+
+	if v, ok := tfMap[names.AttrBucketName].(string); ok && v != "" {
+		apiObject.BucketName = aws.String(v)
+	}
+
+	if v, ok := tfMap["encryption_mode"].(string); ok && v != "" {
+		apiObject.EncryptionMode = awstypes.EncryptionModeValue(v)
+	}
+
+	if v, ok := tfMap["server_side_encryption_kms_key_id"].(string); ok && v != "" {
+		apiObject.ServerSideEncryptionKmsKeyId = aws.String(v)
+	}
+
+	if v, ok := tfMap["service_access_role_arn"].(string); ok && v != "" {
+		apiObject.ServiceAccessRoleArn = aws.String(v)
+	}
+
+	// These settings can also be made via extra_connection_attributes, so only send those that are
+	// explicitly configured. Sending an unset Boolean as false could turn off a setting made there.
+	if rawConfig.IsNull() || !rawConfig.IsKnown() || rawConfig.LengthInt() == 0 {
+		return
+	}
+
+	tfRaw := rawConfig.Index(cty.NumberIntVal(0))
+
+	if v := tfRaw.GetAttr("accept_any_date"); v.IsKnown() && !v.IsNull() {
+		apiObject.AcceptAnyDate = aws.Bool(v.True())
+	}
+
+	if v := tfRaw.GetAttr("date_format"); v.IsKnown() && !v.IsNull() && v.AsString() != "" {
+		apiObject.DateFormat = aws.String(v.AsString())
+	}
+
+	if v := tfRaw.GetAttr("empty_as_null"); v.IsKnown() && !v.IsNull() {
+		apiObject.EmptyAsNull = aws.Bool(v.True())
+	}
+
+	if v := tfRaw.GetAttr("remove_quotes"); v.IsKnown() && !v.IsNull() {
+		apiObject.RemoveQuotes = aws.Bool(v.True())
+	}
+
+	if v := tfRaw.GetAttr("time_format"); v.IsKnown() && !v.IsNull() && v.AsString() != "" {
+		apiObject.TimeFormat = aws.String(v.AsString())
+	}
+
+	if v := tfRaw.GetAttr("trim_blanks"); v.IsKnown() && !v.IsNull() {
+		apiObject.TrimBlanks = aws.Bool(v.True())
+	}
+
+	if v := tfRaw.GetAttr("truncate_columns"); v.IsKnown() && !v.IsNull() {
+		apiObject.TruncateColumns = aws.Bool(v.True())
+	}
+}
+
 func flattenRedshiftSettings(apiObject *awstypes.RedshiftSettings) []any {
 	if apiObject == nil {
 		return []any{}
 	}
 
 	tfMap := map[string]any{
+		"accept_any_date":                   aws.ToBool(apiObject.AcceptAnyDate),
 		"bucket_folder":                     aws.ToString(apiObject.BucketFolder),
 		names.AttrBucketName:                aws.ToString(apiObject.BucketName),
+		"date_format":                       aws.ToString(apiObject.DateFormat),
+		"empty_as_null":                     aws.ToBool(apiObject.EmptyAsNull),
 		"encryption_mode":                   apiObject.EncryptionMode,
+		"remove_quotes":                     aws.ToBool(apiObject.RemoveQuotes),
 		"server_side_encryption_kms_key_id": aws.ToString(apiObject.ServerSideEncryptionKmsKeyId),
 		"service_access_role_arn":           aws.ToString(apiObject.ServiceAccessRoleArn),
+		"time_format":                       aws.ToString(apiObject.TimeFormat),
+		"trim_blanks":                       aws.ToBool(apiObject.TrimBlanks),
+		"truncate_columns":                  aws.ToBool(apiObject.TruncateColumns),
 	}
 
 	return []any{tfMap}

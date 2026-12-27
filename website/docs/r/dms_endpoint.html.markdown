@@ -232,11 +232,20 @@ The following arguments are optional:
 
 -> Additional information can be found in the [Using Amazon Redshift as a Target for AWS Database Migration Service documentation](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Target.Redshift.html).
 
+* `accept_any_date` - (Optional) Whether to load any date format, including invalid formats such as `00/00/00 00:00:00`, without generating an error. AWS defaults to `false`.
 * `bucket_folder` - (Optional) Custom S3 Bucket Object prefix for intermediate storage.
 * `bucket_name` - (Optional) Custom S3 Bucket name for intermediate storage.
+* `date_format` - (Optional) Date format to use. Specify `auto` or a date format string enclosed in quotes. AWS defaults to `YYYY-MM-DD`.
+* `empty_as_null` - (Optional) Whether to migrate empty `CHAR` and `VARCHAR` fields as `NULL`. AWS defaults to `false`.
 * `encryption_mode` - (Optional) The server-side encryption mode that you want to encrypt your intermediate `.csv` object files copied to S3. Defaults to `SSE_S3`. Valid values are `SSE_S3` and `SSE_KMS`.
+* `remove_quotes` - (Optional) Whether to remove surrounding quotation marks from strings in the incoming data. AWS defaults to `false`.
 * `server_side_encryption_kms_key_id` - (Required when `encryption_mode` is  `SSE_KMS`, must not be set otherwise) ARN or ID of KMS Key to use when `encryption_mode` is `SSE_KMS`.
 * `service_access_role_arn` - (Optional) ARN of the IAM Role with permissions to read from or write to the S3 Bucket for intermediate storage.
+* `time_format` - (Optional) Time format to use. Valid values are `auto`, a time format string enclosed in quotes, `epochsecs`, and `epochmillisecs`.
+* `trim_blanks` - (Optional) Whether to remove trailing white space from `VARCHAR` strings. AWS defaults to `false`.
+* `truncate_columns` - (Optional) Whether to truncate `VARCHAR` and `CHAR` data to fit the column. AWS defaults to `false`.
+
+~> **Note:** Removing `accept_any_date`, `date_format`, `empty_as_null`, `remove_quotes`, `time_format`, `trim_blanks`, or `truncate_columns` from the configuration leaves the current value unchanged on the endpoint. To turn off a Boolean setting, set it to `false`.
 
 ## Attribute Reference
 

@@ -429,6 +429,10 @@ func dataSourceEndpoint() *schema.Resource {
 					Computed: true,
 					Elem: &schema.Resource{
 						Schema: map[string]*schema.Schema{
+							"accept_any_date": {
+								Type:     schema.TypeBool,
+								Computed: true,
+							},
 							"bucket_folder": {
 								Type:     schema.TypeString,
 								Computed: true,
@@ -437,8 +441,20 @@ func dataSourceEndpoint() *schema.Resource {
 								Type:     schema.TypeString,
 								Computed: true,
 							},
+							"date_format": {
+								Type:     schema.TypeString,
+								Computed: true,
+							},
+							"empty_as_null": {
+								Type:     schema.TypeBool,
+								Computed: true,
+							},
 							"encryption_mode": {
 								Type:     schema.TypeString,
+								Computed: true,
+							},
+							"remove_quotes": {
+								Type:     schema.TypeBool,
 								Computed: true,
 							},
 							"server_side_encryption_kms_key_id": {
@@ -447,6 +463,18 @@ func dataSourceEndpoint() *schema.Resource {
 							},
 							"service_access_role_arn": {
 								Type:     schema.TypeString,
+								Computed: true,
+							},
+							"time_format": {
+								Type:     schema.TypeString,
+								Computed: true,
+							},
+							"trim_blanks": {
+								Type:     schema.TypeBool,
+								Computed: true,
+							},
+							"truncate_columns": {
+								Type:     schema.TypeBool,
 								Computed: true,
 							},
 						},
