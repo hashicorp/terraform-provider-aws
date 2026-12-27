@@ -9,6 +9,6 @@ import (
 	"context"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/service/{{ .AWSService }}"
+	{{ if ne .AWSServiceAlias .AWSService }}{{ .AWSServiceAlias }} {{ end }}"github.com/aws/aws-sdk-go-v2/service/{{ .AWSService }}"
 	"github.com/YakDriver/smarterr"
 )

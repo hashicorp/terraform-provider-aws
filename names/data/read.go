@@ -65,6 +65,26 @@ func (sr ServiceRecord) ProviderPackage() string {
 	return sr.service.ProviderPackage
 }
 
+// GoV2PackageAlias returns the identifier generated code uses for the AWS SDK for Go v2 package.
+// Generated files also import the standard library's context package, so an SDK package named
+// "context" must be imported under an alias.
+func (sr ServiceRecord) GoV2PackageAlias() string {
+	return importAlias(sr.GoV2Package(), "aws")
+}
+
+// ProviderPackageAlias returns the identifier generated code uses for the provider's service package.
+// See GoV2PackageAlias.
+func (sr ServiceRecord) ProviderPackageAlias() string {
+	return importAlias(sr.ProviderPackage(), "tf")
+}
+
+func importAlias(pkg, prefix string) string {
+	if pkg == "context" {
+		return prefix + pkg
+	}
+	return pkg
+}
+
 func (sr ServiceRecord) ProviderPackageCorrect() string {
 	result := sr.service.ProviderPackage
 	if len(sr.service.ServiceProviderPackageCorrect) > 0 {

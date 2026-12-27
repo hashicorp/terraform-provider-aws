@@ -93,6 +93,7 @@ variable "service_labels" {
     "connectcases",
     "connectcontactlens",
     "connectparticipant",
+    "context",
     "continuum",
     "controltower",
     "costoptimizationhub",

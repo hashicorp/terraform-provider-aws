@@ -155,6 +155,7 @@ provider "aws" {
 |Config|`configservice`(or `config`)|`AWS_ENDPOINT_URL_CONFIG_SERVICE`|`config_service`|
 |Connect|`connect`|`AWS_ENDPOINT_URL_CONNECT`|`connect`|
 |Connect Cases|`connectcases`|`AWS_ENDPOINT_URL_CONNECTCASES`|`connectcases`|
+|Context|`context`|`AWS_ENDPOINT_URL_CONTEXT`|`context`|
 |Continuum|`continuum`|`AWS_ENDPOINT_URL_CONTINUUM`|`continuum`|
 |Control Tower|`controltower`|`AWS_ENDPOINT_URL_CONTROLTOWER`|`controltower`|
 |Cost Optimization Hub|`costoptimizationhub`|`AWS_ENDPOINT_URL_COST_OPTIMIZATION_HUB`|`cost_optimization_hub`|

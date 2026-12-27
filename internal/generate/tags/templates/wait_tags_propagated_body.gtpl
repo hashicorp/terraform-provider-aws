@@ -1,7 +1,7 @@
 // {{ .WaitTagsPropagatedFunc }} waits for {{ .ServicePackage }} service tags to be propagated.
 // The identifier is typically the Amazon Resource Name (ARN), although
 // it may also be a different identifier depending on the service.
-func {{ .WaitTagsPropagatedFunc }}(ctx context.Context, conn {{ .ClientType }}, id string, tags tftags.KeyValueTags, optFns ...func(*{{ .AWSService }}.Options)) error {
+func {{ .WaitTagsPropagatedFunc }}(ctx context.Context, conn {{ .ClientType }}, id string, tags tftags.KeyValueTags, optFns ...func(*{{ .AWSServiceAlias }}.Options)) error {
 	tflog.Debug(ctx, "Waiting for tag propagation", map[string]any{
 		names.AttrTags: tags,
 	})
