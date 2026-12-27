@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
@@ -94,5 +95,53 @@ func TestImageBaseImageVersionPlanHandling(t *testing.T) {
 	}
 	if input.BaseImageVersion != nil {
 		t.Fatalf("expected nil input.BaseImageVersion when unconfigured, got %q", *input.BaseImageVersion)
+	}
+}
+
+func TestImageResourceUpdateTagOnlyCarriesForwardUnknownBaseImageVersion(t *testing.T) {
+	t.Parallel()
+
+	ctx := t.Context()
+	r := &imageResource{}
+	var schemaResp resource.SchemaResponse
+	r.Schema(ctx, resource.SchemaRequest{}, &schemaResp)
+	if schemaResp.Diagnostics.HasError() {
+		t.Fatalf("unexpected schema diagnostics: %v", schemaResp.Diagnostics)
+	}
+
+	testSchema := schemaResp.Schema
+	if _, ok := testSchema.Attributes["region"]; !ok {
+		testSchema.Attributes["region"] = schema.StringAttribute{Optional: true, Computed: true}
+	}
+
+	stateModel := newTestImageModel(ctx, types.StringValue("4.2"), types.StringValue("v1"))
+	stateModel.ImageVersion = types.StringValue("1")
+	planModel := newTestImageModel(ctx, types.StringUnknown(), types.StringValue("v1"))
+	planModel.ImageVersion = types.StringUnknown()
+
+	reqState := tfsdk.State{Schema: testSchema}
+	if diags := reqState.Set(ctx, stateModel); diags.HasError() {
+		t.Fatalf("unexpected state setup diagnostics: %v", diags)
+	}
+	reqPlan := tfsdk.Plan{Schema: testSchema}
+	if diags := reqPlan.Set(ctx, planModel); diags.HasError() {
+		t.Fatalf("unexpected plan setup diagnostics: %v", diags)
+	}
+
+	updateResp := resource.UpdateResponse{State: tfsdk.State{Schema: testSchema}}
+	r.Update(ctx, resource.UpdateRequest{Plan: reqPlan, State: reqState}, &updateResp)
+	if updateResp.Diagnostics.HasError() {
+		t.Fatalf("unexpected update diagnostics: %v", updateResp.Diagnostics)
+	}
+
+	var got imageResourceModel
+	if diags := updateResp.State.Get(ctx, &got); diags.HasError() {
+		t.Fatalf("unexpected state read diagnostics: %v", diags)
+	}
+	if !got.BaseImageVersion.Equal(types.StringValue("4.2")) {
+		t.Fatalf("expected BaseImageVersion to carry forward \"4.2\", got %s", got.BaseImageVersion)
+	}
+	if !got.ImageVersion.Equal(types.StringValue("1")) {
+		t.Fatalf("expected ImageVersion to carry forward \"1\", got %s", got.ImageVersion)
 	}
 }
