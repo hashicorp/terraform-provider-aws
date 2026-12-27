@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-25T22:34:15.038320427+05:00
+custom:
+    Body: Add `redshift_settings.accept_any_date`, `redshift_settings.date_format`, `redshift_settings.empty_as_null`, `redshift_settings.remove_quotes`, `redshift_settings.time_format`, `redshift_settings.trim_blanks`, and `redshift_settings.truncate_columns` arguments
+    Impact: resource/aws_dms_endpoint
