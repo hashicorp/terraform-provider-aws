@@ -7,6 +7,7 @@ import (
 	"context"
 
 	awstypes "github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol/types"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -37,6 +38,7 @@ func (d *registryDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 				CustomType: timetypes.RFC3339Type{},
 				Computed:   true,
 			},
+			"custom_metadata_schema_configuration": framework.DataSourceComputedListOfObjectAttribute[customMetadataSchemaConfigurationModel](ctx),
 			names.AttrDescription: schema.StringAttribute{
 				Computed: true,
 			},
@@ -44,6 +46,10 @@ func (d *registryDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 			names.AttrEncryptionConfiguration: framework.DataSourceComputedListOfObjectAttribute[encryptionConfigurationModel](ctx),
 			names.AttrName: schema.StringAttribute{
 				Computed: true,
+			},
+			"record_visibility_configuration": schema.StringAttribute{
+				CustomType: jsontypes.NormalizedType{},
+				Computed:   true,
 			},
 			"registry_arn": schema.StringAttribute{
 				Computed: true,
@@ -84,21 +90,24 @@ func (d *registryDataSource) Read(ctx context.Context, req datasource.ReadReques
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	data.RecordVisibilityConfiguration = flattenRecordVisibilityConfiguration(out.RecordVisibilityConfigurationState)
 
 	smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, &data))
 }
 
 type registryDataSourceModel struct {
 	framework.WithRegionModel
-	ApprovalConfiguration   fwtypes.ListNestedObjectValueOf[approvalConfigurationModel]   `tfsdk:"approval_configuration"`
-	CreatedAt               timetypes.RFC3339                                             `tfsdk:"created_at"`
-	Description             types.String                                                  `tfsdk:"description"`
-	DiscoveryConfiguration  fwtypes.ListNestedObjectValueOf[discoveryConfigurationModel]  `tfsdk:"discovery_configuration"`
-	EncryptionConfiguration fwtypes.ListNestedObjectValueOf[encryptionConfigurationModel] `tfsdk:"encryption_configuration"`
-	Name                    types.String                                                  `tfsdk:"name"`
-	RegistryARN             types.String                                                  `tfsdk:"registry_arn"`
-	RegistryID              types.String                                                  `tfsdk:"registry_id"`
-	Status                  fwtypes.StringEnum[awstypes.RegistryStatus]                   `tfsdk:"status"`
-	Tags                    tftags.Map                                                    `tfsdk:"tags"`
-	UpdatedAt               timetypes.RFC3339                                             `tfsdk:"updated_at"`
+	ApprovalConfiguration             fwtypes.ListNestedObjectValueOf[approvalConfigurationModel]             `tfsdk:"approval_configuration"`
+	CreatedAt                         timetypes.RFC3339                                                       `tfsdk:"created_at"`
+	CustomMetadataSchemaConfiguration fwtypes.ListNestedObjectValueOf[customMetadataSchemaConfigurationModel] `tfsdk:"custom_metadata_schema_configuration"`
+	Description                       types.String                                                            `tfsdk:"description"`
+	DiscoveryConfiguration            fwtypes.ListNestedObjectValueOf[discoveryConfigurationModel]            `tfsdk:"discovery_configuration"`
+	EncryptionConfiguration           fwtypes.ListNestedObjectValueOf[encryptionConfigurationModel]           `tfsdk:"encryption_configuration"`
+	Name                              types.String                                                            `tfsdk:"name"`
+	RecordVisibilityConfiguration     jsontypes.Normalized                                                    `tfsdk:"record_visibility_configuration" autoflex:"-"`
+	RegistryARN                       types.String                                                            `tfsdk:"registry_arn"`
+	RegistryID                        types.String                                                            `tfsdk:"registry_id"`
+	Status                            fwtypes.StringEnum[awstypes.RegistryStatus]                             `tfsdk:"status"`
+	Tags                              tftags.Map                                                              `tfsdk:"tags"`
+	UpdatedAt                         timetypes.RFC3339                                                       `tfsdk:"updated_at"`
 }
