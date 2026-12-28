@@ -1195,6 +1195,14 @@ func TestAccELBV2TargetGroup_Geneve_sendTCPReset(t *testing.T) {
 		CheckDestroy:             testAccCheckTargetGroupDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
+				Config: testAccTargetGroupConfig_protocolGeneveSendTCPReset(rName, true),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckTargetGroupExists(ctx, t, resourceName, &conf),
+					resource.TestCheckResourceAttr(resourceName, "send_tcp_reset.0.on_deregistration", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "send_tcp_reset.0.on_unhealthy", acctest.CtTrue),
+				),
+			},
+			{
 				Config: testAccTargetGroupConfig_protocolGeneveSendTCPReset(rName, false),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckTargetGroupExists(ctx, t, resourceName, &conf),
