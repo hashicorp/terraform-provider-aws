@@ -7,11 +7,13 @@ import (
 	"context"
 	"reflect"
 	"runtime"
+	"sync"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-go/tfprotov5"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/internal/provider"
+	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 func TestProtoV5ProviderServerFactory_schemaKeptOnFirstUse(t *testing.T) { //nolint:paralleltest // counts allocations
@@ -42,6 +44,36 @@ func TestProtoV5ProviderServerFactory_schemaKeptOnFirstUse(t *testing.T) { //nol
 			t.Errorf("%s: schema was not kept after first use", name)
 		}
 	}
+}
+
+// Run with -race: kept schemas are shared by all callers, so nothing may write to one after it is built.
+func TestProtoV5ProviderServerFactory_schemaConcurrentUse(t *testing.T) {
+	t.Parallel()
+
+	ctx := t.Context()
+
+	factory, p, err := provider.ProtoV5ProviderServerFactory(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := factory()
+
+	var wg sync.WaitGroup
+	wg.Go(func() {
+		if _, err := server.GetProviderSchema(ctx, &tfprotov5.GetProviderSchemaRequest{}); err != nil {
+			t.Error(err)
+		}
+	})
+	for range 4 {
+		wg.Go(func() {
+			for _, m := range []map[string]*schema.Resource{p.ResourcesMap, p.DataSourcesMap} {
+				for _, r := range m {
+					_ = r.SchemaMap()[names.AttrRegion]
+				}
+			}
+		})
+	}
+	wg.Wait()
 }
 
 // To run this benchmark:
