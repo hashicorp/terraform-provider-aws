@@ -4,13 +4,44 @@
 package wafv2
 
 import (
+	"context"
 	"testing"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/wafv2/types"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
+	fwflex "github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 )
+
+func TestWebACLRuleImmunityTimeFlex(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+	immunityTime := &awstypes.ImmunityTimeProperty{ImmunityTime: aws.Int64(300)}
+	want := awstypes.Rule{
+		CaptchaConfig:   &awstypes.CaptchaConfig{ImmunityTimeProperty: immunityTime},
+		ChallengeConfig: &awstypes.ChallengeConfig{ImmunityTimeProperty: immunityTime},
+	}
+
+	var model webACLRuleModel
+	if diags := fwflex.Flatten(ctx, want, &model); diags.HasError() {
+		t.Fatalf("flattening: %v", diags)
+	}
+
+	var got awstypes.Rule
+	if diags := fwflex.Expand(ctx, model, &got); diags.HasError() {
+		t.Fatalf("expanding: %v", diags)
+	}
+
+	opts := cmpopts.IgnoreUnexported(awstypes.CaptchaConfig{}, awstypes.ChallengeConfig{}, awstypes.ImmunityTimeProperty{})
+	if diff := cmp.Diff(got.CaptchaConfig, want.CaptchaConfig, opts); diff != "" {
+		t.Errorf("unexpected captcha_config diff (+wanted, -got): %s", diff)
+	}
+	if diff := cmp.Diff(got.ChallengeConfig, want.ChallengeConfig, opts); diff != "" {
+		t.Errorf("unexpected challenge_config diff (+wanted, -got): %s", diff)
+	}
+}
 
 func Test_expandWebACLRulesJSON(t *testing.T) {
 	t.Parallel()
