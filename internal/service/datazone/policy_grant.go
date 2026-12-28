@@ -802,22 +802,6 @@ func (m detailModel) Expand(ctx context.Context) (any, diag.Diagnostics) {
 func (m *detailModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
-	// Initialize all variants to null; the matching case below will set the active one.
-	m.AddToProjectMemberPool = fwtypes.NewListNestedObjectValueOfNull[includeChildDomainUnitsDetailModel](ctx)
-	m.CreateAssetType = fwtypes.NewListNestedObjectValueOfNull[includeChildDomainUnitsDetailModel](ctx)
-	m.CreateDomainUnit = fwtypes.NewListNestedObjectValueOfNull[includeChildDomainUnitsDetailModel](ctx)
-	m.CreateEnvironment = fwtypes.NewListNestedObjectValueOfNull[unitModel](ctx)
-	m.CreateEnvironmentFromBlueprint = fwtypes.NewListNestedObjectValueOfNull[unitModel](ctx)
-	m.CreateEnvironmentProfile = fwtypes.NewListNestedObjectValueOfNull[domainUnitIDDetailModel](ctx)
-	m.CreateFormType = fwtypes.NewListNestedObjectValueOfNull[includeChildDomainUnitsDetailModel](ctx)
-	m.CreateGlossary = fwtypes.NewListNestedObjectValueOfNull[includeChildDomainUnitsDetailModel](ctx)
-	m.CreateProject = fwtypes.NewListNestedObjectValueOfNull[includeChildDomainUnitsDetailModel](ctx)
-	m.CreateProjectFromProjectProfile = fwtypes.NewListNestedObjectValueOfNull[createProjectFromProjectProfileDetailModel](ctx)
-	m.DelegateCreateEnvironmentProfile = fwtypes.NewListNestedObjectValueOfNull[unitModel](ctx)
-	m.OverrideDomainUnitOwners = fwtypes.NewListNestedObjectValueOfNull[includeChildDomainUnitsDetailModel](ctx)
-	m.OverrideProjectOwners = fwtypes.NewListNestedObjectValueOfNull[includeChildDomainUnitsDetailModel](ctx)
-	m.UseAssetType = fwtypes.NewListNestedObjectValueOfNull[domainUnitIDDetailModel](ctx)
-
 	switch t := v.(type) {
 	case awstypes.PolicyGrantDetailMemberAddToProjectMemberPool:
 		m.AddToProjectMemberPool = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &includeChildDomainUnitsDetailModel{
@@ -985,12 +969,6 @@ func (m principalModel) Expand(ctx context.Context) (any, diag.Diagnostics) {
 // PolicyGrantPrincipal union type to the Terraform model.
 func (m *principalModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
-	// Initialize all variants to null; the matching case below will set the active one.
-	m.DomainUnit = fwtypes.NewListNestedObjectValueOfNull[domainUnitPrincipalModel](ctx)
-	m.Group = fwtypes.NewListNestedObjectValueOfNull[groupPrincipalModel](ctx)
-	m.Project = fwtypes.NewListNestedObjectValueOfNull[projectPrincipalModel](ctx)
-	m.User = fwtypes.NewListNestedObjectValueOfNull[userPrincipalModel](ctx)
 
 	switch t := v.(type) {
 	case awstypes.PolicyGrantPrincipalMemberDomainUnit:
