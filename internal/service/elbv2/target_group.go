@@ -684,12 +684,12 @@ func resourceTargetGroupFlatten(ctx context.Context, awsClient *conns.AWSClient,
 		return fmt.Errorf("reading ELBv2 Target Group (%s) attributes: %w", d.Id(), err)
 	}
 
-	var sendTCPReset []any
-	if v := flattenTargetGroupSendTCPResetAttributes(attributes, protocol); len(v) > 0 {
-		sendTCPReset = []any{v}
-	}
-	if err := d.Set("send_tcp_reset", sendTCPReset); err != nil {
-		return fmt.Errorf("setting send_tcp_reset: %w", err)
+	if tfMap := flattenTargetGroupSendTCPResetAttributes(attributes, protocol); len(tfMap) > 0 {
+		if err := d.Set("send_tcp_reset", []any{tfMap}); err != nil {
+			return fmt.Errorf("setting send_tcp_reset: %w", err)
+		}
+	} else {
+		d.Set("send_tcp_reset", nil)
 	}
 
 	if err := d.Set("stickiness", []any{flattenTargetGroupStickinessAttributes(attributes, protocol)}); err != nil {
