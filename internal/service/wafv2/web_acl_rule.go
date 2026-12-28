@@ -2110,8 +2110,6 @@ func (m webACLRuleImmunityTimeModel) ExpandTo(ctx context.Context, targetType re
 }
 
 func (m *webACLRuleImmunityTimeModel) Flatten(ctx context.Context, v any) (diags diag.Diagnostics) {
-	m.ImmunityTimeProperty = fwtypes.NewListNestedObjectValueOfNull[webACLRuleImmunityTimePropertyModel](ctx)
-
 	var itp *awstypes.ImmunityTimeProperty
 	switch cfg := v.(type) {
 	case awstypes.CaptchaConfig:
@@ -2148,9 +2146,6 @@ func (m webACLRuleOverrideActionModel) Expand(ctx context.Context) (result any, 
 }
 
 func (m *webACLRuleOverrideActionModel) Flatten(ctx context.Context, v any) (diags diag.Diagnostics) {
-	m.Count = fwtypes.NewListNestedObjectValueOfNull[webACLRuleOverrideActionEmptyModel](ctx)
-	m.None = fwtypes.NewListNestedObjectValueOfNull[webACLRuleOverrideActionEmptyModel](ctx)
-
 	oa, ok := v.(awstypes.OverrideAction)
 	if !ok {
 		return diags
