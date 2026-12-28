@@ -437,6 +437,69 @@ func TestMultiTenantDistributionExpand(t *testing.T) {
 		})
 	})
 
+	t.Run("trusted key groups", func(t *testing.T) {
+		t.Parallel()
+
+		testCases := map[string]struct {
+			model trustedKeyGroupsModel
+			want  *awstypes.TrustedKeyGroups
+		}{
+			"enabled without items": {
+				model: trustedKeyGroupsModel{Items: fwtypes.NewListValueOfNull[types.String](ctx), Enabled: types.BoolValue(true)},
+				want:  &awstypes.TrustedKeyGroups{Items: []string{}, Enabled: aws.Bool(true), Quantity: aws.Int32(0)},
+			},
+			"empty items": {
+				model: trustedKeyGroupsModel{Items: testStringList(ctx), Enabled: types.BoolValue(false)},
+				want:  &awstypes.TrustedKeyGroups{Items: []string{}, Enabled: aws.Bool(false), Quantity: aws.Int32(0)},
+			},
+			"unknown enabled": {
+				model: trustedKeyGroupsModel{Items: testStringList(ctx, "key-group-1"), Enabled: types.BoolUnknown()},
+				want:  &awstypes.TrustedKeyGroups{Items: []string{"key-group-1"}, Quantity: aws.Int32(1)},
+			},
+		}
+
+		for name, testCase := range testCases {
+			t.Run(name, func(t *testing.T) {
+				t.Parallel()
+
+				model := testDefaultCacheBehaviorNullModel(ctx)
+				model.TrustedKeyGroups = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &testCase.model)
+				var got awstypes.DefaultCacheBehavior
+				if diags := fwflex.Expand(ctx, model, &got); diags.HasError() {
+					t.Fatalf("unexpected diagnostics: %v", diags)
+				}
+				if diff := cmp.Diff(testCase.want, got.TrustedKeyGroups, ignoreSmithyDocumentSerde); diff != "" {
+					t.Errorf("unexpected diff (-want +got):\n%s", diff)
+				}
+			})
+		}
+	})
+
+	t.Run("allowed methods empty sets", func(t *testing.T) {
+		t.Parallel()
+
+		model := testDefaultCacheBehaviorNullModel(ctx)
+		model.AllowedMethods = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &allowedMethodsModel{
+			Items:         testMethodSet(ctx),
+			CachedMethods: testMethodSet(ctx),
+		})
+		var got awstypes.DefaultCacheBehavior
+		if diags := fwflex.Expand(ctx, model, &got); diags.HasError() {
+			t.Fatalf("unexpected diagnostics: %v", diags)
+		}
+		want := &awstypes.AllowedMethods{
+			Items:    []awstypes.Method{},
+			Quantity: aws.Int32(0),
+			CachedMethods: &awstypes.CachedMethods{
+				Items:    []awstypes.Method{},
+				Quantity: aws.Int32(0),
+			},
+		}
+		if diff := cmp.Diff(want, got.AllowedMethods, ignoreSmithyDocumentSerde); diff != "" {
+			t.Errorf("unexpected diff (-want +got):\n%s", diff)
+		}
+	})
+
 	// Update expands the plan over the configuration returned by AWS.
 	t.Run("removed blocks over existing config", func(t *testing.T) {
 		t.Parallel()
@@ -486,6 +549,69 @@ func TestMultiTenantDistributionFlatten(t *testing.T) {
 		}
 		want := testDefaultCacheBehaviorNullModel(ctx)
 		testFlatten(ctx, t, api, &defaultCacheBehaviorModel{}, &want)
+	})
+
+	t.Run("wrappers with empty items", func(t *testing.T) {
+		t.Parallel()
+
+		api := awstypes.DefaultCacheBehavior{
+			AllowedMethods: &awstypes.AllowedMethods{
+				Items:    []awstypes.Method{},
+				Quantity: aws.Int32(0),
+				CachedMethods: &awstypes.CachedMethods{
+					Items:    []awstypes.Method{},
+					Quantity: aws.Int32(0),
+				},
+			},
+			TargetOriginId:       aws.String("origin1"),
+			TrustedKeyGroups:     &awstypes.TrustedKeyGroups{Enabled: aws.Bool(true), Items: []string{}, Quantity: aws.Int32(0)},
+			ViewerProtocolPolicy: awstypes.ViewerProtocolPolicyAllowAll,
+		}
+		want := testDefaultCacheBehaviorNullModel(ctx)
+		want.AllowedMethods = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &allowedMethodsModel{
+			Items:         testMethodSet(ctx),
+			CachedMethods: testMethodSet(ctx),
+		})
+		want.TrustedKeyGroups = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &trustedKeyGroupsModel{
+			Items:   testStringList(ctx),
+			Enabled: types.BoolValue(true),
+		})
+		testFlatten(ctx, t, api, &defaultCacheBehaviorModel{}, &want)
+	})
+
+	t.Run("allowed methods without cached methods", func(t *testing.T) {
+		t.Parallel()
+
+		api := awstypes.DefaultCacheBehavior{
+			AllowedMethods:       &awstypes.AllowedMethods{},
+			TargetOriginId:       aws.String("origin1"),
+			ViewerProtocolPolicy: awstypes.ViewerProtocolPolicyAllowAll,
+		}
+		want := testDefaultCacheBehaviorNullModel(ctx)
+		want.AllowedMethods = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &allowedMethodsModel{
+			Items:         fwtypes.NewSetValueOfNull[fwtypes.StringEnum[awstypes.Method]](ctx),
+			CachedMethods: fwtypes.NewSetValueOfNull[fwtypes.StringEnum[awstypes.Method]](ctx),
+		})
+		testFlatten(ctx, t, api, &defaultCacheBehaviorModel{}, &want)
+	})
+
+	t.Run("geo restriction with empty items", func(t *testing.T) {
+		t.Parallel()
+
+		api := awstypes.Restrictions{
+			GeoRestriction: &awstypes.GeoRestriction{
+				Items:           []string{},
+				Quantity:        aws.Int32(0),
+				RestrictionType: awstypes.GeoRestrictionTypeNone,
+			},
+		}
+		want := restrictionsModel{
+			GeoRestriction: fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &geoRestrictionModel{
+				Items:           fwtypes.NewSetValueOfNull[types.String](ctx),
+				RestrictionType: fwtypes.StringEnumValue(awstypes.GeoRestrictionTypeNone),
+			}),
+		}
+		testFlatten(ctx, t, api, &restrictionsModel{}, &want)
 	})
 
 	t.Run("distribution config populated", func(t *testing.T) {
