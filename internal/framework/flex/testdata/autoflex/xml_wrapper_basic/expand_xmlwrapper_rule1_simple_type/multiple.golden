@@ -17,17 +17,6 @@
   },
   {
     "@level": "trace",
-    "@message": "TRACE: Found xmlwrapper tag",
-    "@module": "provider.autoflex",
-    "autoflex.source.fieldname": "Whales",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.mammalModel",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Mammals",
-    "xmlWrapperField": "Items"
-  },
-  {
-    "@level": "trace",
     "@message": "Matched fields",
     "@module": "provider.autoflex",
     "autoflex.source.fieldname": "Whales",

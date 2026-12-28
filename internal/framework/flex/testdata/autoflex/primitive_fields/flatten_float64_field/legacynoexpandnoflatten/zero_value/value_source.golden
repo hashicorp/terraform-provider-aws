@@ -7,15 +7,6 @@
     "autoflex.target.type": "*"
   },
   {
-    "@level": "trace",
-    "@message": "Source is not XML wrapper struct",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.awsPrimitiveField[float64]",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "*"
-  },
-  {
     "@level": "info",
     "@message": "Converting",
     "@module": "provider.autoflex",

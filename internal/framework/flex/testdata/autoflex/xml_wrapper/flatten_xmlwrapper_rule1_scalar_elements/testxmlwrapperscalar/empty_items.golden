@@ -7,15 +7,6 @@
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.targetStruct"
   },
   {
-    "@level": "trace",
-    "@message": "Source is not XML wrapper struct",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.sourceStruct",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.targetStruct"
-  },
-  {
     "@level": "info",
     "@message": "Converting",
     "@module": "provider.autoflex",
@@ -37,33 +28,12 @@
   },
   {
     "@level": "trace",
-    "@message": "Converting pointer to XML wrapper struct to collection via wrapper tag",
-    "@module": "provider.autoflex",
-    "autoflex.source.fieldname": "XMLWrapper",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.sourceStruct",
-    "autoflex.target.fieldname": "XMLWrapper",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.targetStruct",
-    "wrapper_field": "Items"
-  },
-  {
-    "@level": "trace",
-    "@message": "Starting XML wrapper flatten",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.sourceStruct",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]"
-  },
-  {
-    "@level": "trace",
     "@message": "Flattening XML wrapper items",
     "@module": "provider.autoflex",
     "autoflex.source.path": "",
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.sourceStruct",
     "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]",
+    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.targetStruct",
     "wrapper_field": "Items"
   },
   {

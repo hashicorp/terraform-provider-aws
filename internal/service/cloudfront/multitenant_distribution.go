@@ -1076,7 +1076,7 @@ func disableMultiTenantDistribution(ctx context.Context, conn *cloudfront.Client
 }
 
 type multiTenantDistributionResourceModel struct {
-	ActiveTrustedKeyGroups        fwtypes.ListNestedObjectValueOf[activeTrustedKeyGroupsModel] `tfsdk:"active_trusted_key_groups" autoflex:",omitempty"`
+	ActiveTrustedKeyGroups        fwtypes.ListNestedObjectValueOf[activeTrustedKeyGroupsModel] `tfsdk:"active_trusted_key_groups" autoflex:",xmlwrapper=Items,omitempty"`
 	ARN                           types.String                                                 `tfsdk:"arn"`
 	CacheBehavior                 fwtypes.ListNestedObjectValueOf[cacheBehaviorModel]          `tfsdk:"cache_behavior" autoflex:",xmlwrapper=Items,omitempty"`
 	CallerReference               types.String                                                 `tfsdk:"caller_reference"`
@@ -1174,7 +1174,7 @@ type defaultCacheBehaviorModel struct {
 	RealtimeLogConfigARN      types.String                                                   `tfsdk:"realtime_log_config_arn"`
 	ResponseHeadersPolicyID   types.String                                                   `tfsdk:"response_headers_policy_id"`
 	TargetOriginID            types.String                                                   `tfsdk:"target_origin_id"`
-	TrustedKeyGroups          fwtypes.ListNestedObjectValueOf[trustedKeyGroupsModel]         `tfsdk:"trusted_key_groups" autoflex:",omitempty"`
+	TrustedKeyGroups          fwtypes.ListNestedObjectValueOf[trustedKeyGroupsModel]         `tfsdk:"trusted_key_groups" autoflex:",xmlwrapper=Items,omitempty"`
 	ViewerProtocolPolicy      fwtypes.StringEnum[awstypes.ViewerProtocolPolicy]              `tfsdk:"viewer_protocol_policy"`
 	// Note: SmoothStreaming and TrustedSigners removed - not supported for multi-tenant distributions
 }
@@ -1237,7 +1237,7 @@ type cacheBehaviorModel struct {
 	RealtimeLogConfigARN      types.String                                                   `tfsdk:"realtime_log_config_arn"`
 	ResponseHeadersPolicyID   types.String                                                   `tfsdk:"response_headers_policy_id"`
 	TargetOriginID            types.String                                                   `tfsdk:"target_origin_id"`
-	TrustedKeyGroups          fwtypes.ListNestedObjectValueOf[trustedKeyGroupsModel]         `tfsdk:"trusted_key_groups" autoflex:",omitempty"`
+	TrustedKeyGroups          fwtypes.ListNestedObjectValueOf[trustedKeyGroupsModel]         `tfsdk:"trusted_key_groups" autoflex:",xmlwrapper=Items,omitempty"`
 	ViewerProtocolPolicy      fwtypes.StringEnum[awstypes.ViewerProtocolPolicy]              `tfsdk:"viewer_protocol_policy"`
 	// Note: SmoothStreaming and TrustedSigners removed - not supported for multi-tenant distributions
 }

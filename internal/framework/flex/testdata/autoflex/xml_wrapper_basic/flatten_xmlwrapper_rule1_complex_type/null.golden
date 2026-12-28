@@ -7,15 +7,6 @@
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.fruitModel"
   },
   {
-    "@level": "trace",
-    "@message": "Source is not XML wrapper struct",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Fruits",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.fruitModel"
-  },
-  {
     "@level": "info",
     "@message": "Converting",
     "@module": "provider.autoflex",
@@ -37,14 +28,30 @@
   },
   {
     "@level": "trace",
-    "@message": "Converting nil pointer to XML wrapper struct to null collection",
+    "@message": "Flattening XML wrapper items",
     "@module": "provider.autoflex",
-    "autoflex.source.fieldname": "Apples",
     "autoflex.source.path": "",
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Fruits",
-    "autoflex.target.fieldname": "Apple",
     "autoflex.target.path": "",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.fruitModel",
     "wrapper_field": "Items"
+  },
+  {
+    "@level": "info",
+    "@message": "Converting",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Items",
+    "autoflex.source.type": "[]github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apple",
+    "autoflex.target.path": "",
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·80]"
+  },
+  {
+    "@level": "trace",
+    "@message": "Flattening with NullValue (for nested object collection)",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Items",
+    "autoflex.source.type": "[]github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apple",
+    "autoflex.target.path": "",
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·80]"
   }
 ]

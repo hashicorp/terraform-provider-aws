@@ -2,8 +2,15 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // Some AWS APIs, mainly CloudFront's, wrap each list in a struct of the form
-// {Items []T, Quantity *int32}. A collection field tagged `autoflex:",xmlwrapper=Items"`
-// maps to such a struct: the items are converted like any other slice.
+// {Items []T, Quantity *int32}. Tagging a model field `autoflex:",xmlwrapper=Items"`
+// marks it as mapping to such a struct:
+//
+//   - A collection, or a nested block of a struct holding only Items and Quantity, maps to the items,
+//     which are converted like any other slice.
+//   - A null value expands to an empty wrapper, unless also tagged omitempty.
+//   - With omitempty, an empty wrapper flattens to null.
+//
+// Wrappers with more fields are mapped by the nested model's Expander and Flattener.
 
 package flex
 
@@ -44,6 +51,25 @@ func isPlainXMLWrapper(t reflect.Type, itemsFieldName string) bool {
 	}
 
 	return hasItems && hasQuantity
+}
+
+// newEmptyXMLWrapper returns a pointer to a new wrapper struct of type t with no items.
+// Any other bool and int32 fields are set to their zero values, as AWS requires them.
+func newEmptyXMLWrapper(t reflect.Type, itemsFieldName string) reflect.Value {
+	wrapper := reflect.New(t)
+	for field, v := range wrapper.Elem().Fields() {
+		switch {
+		case !field.IsExported():
+		case field.Name == itemsFieldName && v.Kind() == reflect.Slice:
+			v.Set(reflect.MakeSlice(v.Type(), 0, 0))
+		case v.Type() == reflect.TypeFor[*bool]():
+			v.Set(reflect.ValueOf(new(bool)))
+		case v.Type() == reflect.TypeFor[*int32]():
+			v.Set(reflect.ValueOf(new(int32)))
+		}
+	}
+
+	return wrapper
 }
 
 // expandsToXMLWrapper reports whether vFrom supplies the items of the wrapper struct (or pointer to struct) tTo.
@@ -119,28 +145,37 @@ func setXMLWrapperQuantityField(quantityField reflect.Value, count int32) error 
 	return nil
 }
 
-// setXMLWrapperQuantity sets the Quantity field based on Items field length.
-func setXMLWrapperQuantity(vStruct reflect.Value, itemsFieldName string) {
-	if vStruct.Kind() == reflect.Pointer {
-		if vStruct.IsNil() {
-			return
-		}
-		vStruct = vStruct.Elem()
+// flattensFromXMLWrapper is the flatten counterpart of expandsToXMLWrapper.
+func flattensFromXMLWrapper(tFrom reflect.Type, tTo attr.Type, itemsFieldName string) bool {
+	if tFrom.Kind() == reflect.Pointer {
+		tFrom = tFrom.Elem()
+	}
+	if tFrom.Kind() != reflect.Struct {
+		return false
 	}
 
-	itemsField := vStruct.FieldByName(itemsFieldName)
-	quantityField := vStruct.FieldByName(xmlWrapperFieldQuantity)
-
-	if itemsField.IsValid() && itemsField.Kind() == reflect.Slice && quantityField.IsValid() {
-		count := int32(itemsField.Len())
-		_ = setXMLWrapperQuantityField(quantityField, count)
+	switch tTo.(type) {
+	case fwtypes.NestedObjectCollectionType:
+		return isPlainXMLWrapper(tFrom, itemsFieldName)
+	case basetypes.ListTypable, basetypes.SetTypable:
+		return true
 	}
+
+	return false
 }
 
-// flattenXMLWrapperRule1 flattens the items of the wrapper struct vFrom into a collection.
-// Nil items flatten to null and nil elements are dropped.
+// flattenXMLWrapper flattens the items of the wrapper struct (or pointer to struct) vFrom into a collection.
+// A nil wrapper or nil items flatten to null and nil elements are dropped.
 func flattenXMLWrapperRule1(ctx context.Context, flattener *autoFlattener, sourcePath path.Path, itemsFieldName string, vFrom reflect.Value, targetPath path.Path, vTo reflect.Value) diag.Diagnostics {
 	var diags diag.Diagnostics
+
+	if vFrom.Kind() == reflect.Pointer {
+		if vFrom.IsNil() {
+			vFrom = reflect.Zero(vFrom.Type().Elem())
+		} else {
+			vFrom = vFrom.Elem()
+		}
+	}
 
 	items := vFrom.FieldByName(itemsFieldName)
 	if !items.IsValid() || items.Kind() != reflect.Slice {

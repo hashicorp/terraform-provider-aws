@@ -533,7 +533,7 @@ func TestMultiTenantDistributionFlatten(t *testing.T) {
 			FunctionAssociations:       &awstypes.FunctionAssociations{Quantity: aws.Int32(0)},
 			LambdaFunctionAssociations: &awstypes.LambdaFunctionAssociations{Quantity: aws.Int32(0)},
 			TargetOriginId:             aws.String("origin1"),
-			TrustedKeyGroups:           &awstypes.TrustedKeyGroups{Enabled: aws.Bool(false), Quantity: aws.Int32(0)},
+			TrustedKeyGroups:           &awstypes.TrustedKeyGroups{Enabled: aws.Bool(false), Items: []string{}, Quantity: aws.Int32(0)},
 			ViewerProtocolPolicy:       awstypes.ViewerProtocolPolicyAllowAll,
 		}
 		want := testDefaultCacheBehaviorNullModel(ctx)
@@ -682,6 +682,7 @@ func TestMultiTenantDistributionFlatten(t *testing.T) {
 		api := awstypes.Distribution{
 			ActiveTrustedKeyGroups: &awstypes.ActiveTrustedKeyGroups{
 				Enabled:  aws.Bool(false),
+				Items:    []awstypes.KGKeyPairIds{},
 				Quantity: aws.Int32(0),
 			},
 		}

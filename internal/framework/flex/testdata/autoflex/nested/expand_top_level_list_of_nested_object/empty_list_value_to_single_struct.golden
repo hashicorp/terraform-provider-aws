@@ -14,16 +14,5 @@
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.tfSingleStringField]",
     "autoflex.target.path": "",
     "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.awsSingleStringValue"
-  },
-  {
-    "@level": "trace",
-    "@message": "TRACE: nestedObjectCollection entry",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.tfSingleStringField]",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.awsSingleStringValue",
-    "xmlWrapper": false,
-    "xmlWrapperField": ""
   }
 ]
