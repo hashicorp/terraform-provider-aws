@@ -1156,7 +1156,7 @@ type originGroupModel struct {
 }
 
 type failoverCriteriaModel struct {
-	StatusCodes fwtypes.SetValueOf[types.Int64] `tfsdk:"status_codes"`
+	StatusCodes fwtypes.SetValueOf[types.Int64] `tfsdk:"status_codes" autoflex:",xmlwrapper=Items"`
 }
 
 type memberModel struct {
