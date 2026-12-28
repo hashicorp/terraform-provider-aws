@@ -29,7 +29,7 @@ func (p schemaReadProvider) Provider() *schema.Provider {
 	return p.sdkProvider.provider
 }
 
-func (p schemaReadProvider) ProviderServer() func() tfprotov5.ProviderServer {
+func (p schemaReadProvider) NewProviderServerFactory() func() tfprotov5.ProviderServer {
 	return func() tfprotov5.ProviderServer {
 		return schemaReadServer{
 			GRPCProviderServer: schema.NewGRPCProviderServer(p.provider),

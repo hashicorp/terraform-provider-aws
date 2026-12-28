@@ -33,7 +33,7 @@ func ProtoV5ProviderServerFactory(ctx context.Context) (func() tfprotov5.Provide
 	}
 
 	servers := []func() tfprotov5.ProviderServer{
-		primary.ProviderServer(),
+		primary.NewProviderServerFactory(),
 		providerserver.NewProtocol5(secondary),
 	}
 	muxServer, err := tf5muxserver.NewMuxServer(ctx, servers...)
