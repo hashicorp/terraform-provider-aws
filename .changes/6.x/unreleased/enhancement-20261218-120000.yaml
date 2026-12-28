@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-18T12:00:00.000000Z
+custom:
+  Body: Support `passthrough` as a value for `viewer_mtls_config.mode`
+  Impact: resource/aws_cloudfront_distribution
+  PullRequest: "47930"
