@@ -3509,6 +3509,55 @@ func TestAccEC2Instance_gp3RootBlockDevice(t *testing.T) {
 	})
 }
 
+func TestAccEC2Instance_adaptiveBlockDevices(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v awstypes.Instance
+	resourceName := "aws_instance.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EC2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckInstanceDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccInstanceConfig_adaptiveBlockDevices(rName, 3000, 125),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckInstanceExists(ctx, t, resourceName, &v),
+					resource.TestCheckResourceAttr(resourceName, "root_block_device.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "root_block_device.0.iops", "3000"),
+					resource.TestCheckResourceAttr(resourceName, "root_block_device.0.throughput", "125"),
+					resource.TestCheckResourceAttr(resourceName, "root_block_device.0.volume_size", "10"),
+					resource.TestCheckResourceAttr(resourceName, "root_block_device.0.volume_type", "gp3a"),
+					resource.TestCheckResourceAttr(resourceName, "ebs_block_device.#", "1"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "ebs_block_device.*", map[string]string{
+						names.AttrDeviceName: "/dev/sdb",
+						names.AttrIOPS:       "100",
+						names.AttrVolumeSize: "4",
+						names.AttrVolumeType: "io2a",
+					}),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{names.AttrForceDestroy, "user_data_replace_on_change"},
+			},
+			{
+				Config: testAccInstanceConfig_adaptiveBlockDevices(rName, 4000, 200),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckInstanceExists(ctx, t, resourceName, &v),
+					resource.TestCheckResourceAttr(resourceName, "root_block_device.0.iops", "4000"),
+					resource.TestCheckResourceAttr(resourceName, "root_block_device.0.throughput", "200"),
+					resource.TestCheckResourceAttr(resourceName, "root_block_device.0.volume_type", "gp3a"),
+				),
+			},
+		},
+	})
+}
+
 func TestAccEC2Instance_PrimaryNetworkInterface_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var instance awstypes.Instance
@@ -8242,6 +8291,36 @@ resource "aws_instance" "test" {
   }
 }
 `, rName))
+}
+
+func testAccInstanceConfig_adaptiveBlockDevices(rName string, rootIOPS, rootThroughput int) string {
+	return acctest.ConfigCompose(
+		acctest.ConfigLatestAmazonLinux2HVMEBSX8664AMI(),
+		acctest.AvailableEC2InstanceTypeForRegion("t3.micro", "t3a.micro"),
+		fmt.Sprintf(`
+resource "aws_instance" "test" {
+  ami           = data.aws_ami.amzn2-ami-minimal-hvm-ebs-x86_64.id
+  instance_type = data.aws_ec2_instance_type_offering.available.instance_type
+
+  root_block_device {
+    iops        = %[2]d
+    throughput  = %[3]d
+    volume_size = 10
+    volume_type = "gp3a"
+  }
+
+  ebs_block_device {
+    device_name = "/dev/sdb"
+    iops        = 100
+    volume_size = 4
+    volume_type = "io2a"
+  }
+
+  tags = {
+    Name = %[1]q
+  }
+}
+`, rName, rootIOPS, rootThroughput))
 }
 
 const testAccInstanceAMIWithEBSRootVolume = `
