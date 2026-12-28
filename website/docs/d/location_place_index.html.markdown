@@ -32,6 +32,7 @@ This data source exports the following attributes in addition to the arguments a
 * `create_time` - Timestamp for when the place index resource was created in ISO 8601 format.
 * `data_source` - Data provider of geospatial data.
 * `data_source_configuration` - List of configurations that specify data storage option for requesting Places.
+    * `intended_use` - Intended use of the results of the operation.
 * `description` - Optional description for the place index resource.
 * `index_arn` - ARN for the place index resource.
 * `tags` - Key-value map of resource tags for the place index.

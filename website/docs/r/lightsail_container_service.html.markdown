@@ -100,30 +100,36 @@ The following arguments are required:
 The following arguments are optional:
 
 * `is_disabled` - (Optional) Whether to disable the container service. Defaults to `false`.
-* `private_registry_access` - (Optional) Configuration for the container service to access private container image repositories, such as Amazon Elastic Container Registry (Amazon ECR) private repositories. [See below](#private-registry-access).
-* `public_domain_names` - (Optional) Public domain names to use with the container service, such as example.com and www.example.com. You can specify up to four public domain names for a container service. The domain names that you specify are used when you create a deployment with a container configured as the public endpoint of your container service. If you don't specify public domain names, then you can use the default domain of the container service. [See below](#public-domain-names).
+* `private_registry_access` - (Optional) Configuration for the container service to access private container image repositories, such as Amazon Elastic Container Registry (Amazon ECR) private repositories. [See below](#private_registry_access-block).
+* `public_domain_names` - (Optional) Public domain names to use with the container service, such as example.com and www.example.com. You can specify up to four public domain names for a container service. The domain names that you specify are used when you create a deployment with a container configured as the public endpoint of your container service. If you don't specify public domain names, then you can use the default domain of the container service. [See below](#public_domain_names-block).
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `tags` - (Optional) Map of tags to assign to the resource. To create a key-only tag, use an empty string as the value. If configured with a provider `default_tags` configuration block present, tags with matching keys will overwrite those defined at the provider-level.
 
-### Private Registry Access
+### `private_registry_access` Block
 
 The `private_registry_access` block supports the following arguments:
 
-* `ecr_image_puller_role` - (Optional) Configuration to access private container image repositories, such as Amazon Elastic Container Registry (Amazon ECR) private repositories. [See below](#ecr-image-puller-role).
+* `ecr_image_puller_role` - (Optional) Configuration to access private container image repositories, such as Amazon Elastic Container Registry (Amazon ECR) private repositories. [See below](#ecr_image_puller_role-block).
 
-### ECR Image Puller Role
+### `ecr_image_puller_role` Block
 
 The `ecr_image_puller_role` block supports the following arguments:
 
 * `is_active` - (Optional) Whether to activate the role. Defaults to `false`.
+* `principal_arn` - (Read-Only) Principal ARN of the container service. The principal ARN can be used to create a trust relationship between your standard AWS account and your Lightsail container service.
 
-### Public Domain Names
+### `public_domain_names` Block
 
 The `public_domain_names` block supports the following arguments:
 
-* `certificate` - (Required) Set of certificate configurations for the public domain names. Each element contains the following attributes:
-    * `certificate_name` - (Required) Name of the certificate.
-    * `domain_names` - (Required) List of domain names for the certificate.
+* `certificate` - (Required) Set of certificate configurations for the public domain names. [See below](#certificate-block).
+
+### `certificate` Block
+
+The `certificate` block supports the following arguments:
+
+* `certificate_name` - (Required) Name of the certificate.
+* `domain_names` - (Required) List of domain names for the certificate.
 
 ## Attribute Reference
 
@@ -136,10 +142,6 @@ This resource exports the following attributes in addition to the arguments abov
 * `power_id` - Power ID of the container service.
 * `principal_arn` - Principal ARN of the container service. The principal ARN can be used to create a trust relationship between your standard AWS account and your Lightsail container service. This allows you to give your service permission to access resources in your standard AWS account.
 * `private_domain_name` - Private domain name of the container service. The private domain name is accessible only by other resources within the default VPC of your Lightsail account.
-* `private_registry_access` - Configuration for the container service to access private container image repositories. Contains the following attributes:
-    * `ecr_image_puller_role` - Configuration to access private container image repositories. Contains the following attributes:
-        * `principal_arn` - Principal ARN of the container service. The principal ARN can be used to create a trust relationship between your standard AWS account and your Lightsail container service.
-* `region_name` - AWS Region name.
 * `resource_type` - Lightsail resource type of the container service (i.e., ContainerService).
 * `state` - Current state of the container service.
 * `tags_all` - Map of tags assigned to the resource, including those inherited from the provider `default_tags` configuration block.

@@ -104,17 +104,21 @@ resource "aws_load_balancer_listener_policy" "wu-tang-listener-policies-443" {
 
 This resource supports the following arguments:
 
+* `load_balancer_name` - (Required) Load balancer on which the policy is defined.
+* `policy_attribute` - (Optional) Policy attribute to apply to the policy. See [`policy_attribute` Block](#policy_attribute-block) for details.
+* `policy_name` - (Required) Name of the load balancer policy.
+* `policy_type_name` - (Required) Policy type.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `load_balancer_name` - (Required) The load balancer on which the policy is defined.
-* `policy_name` - (Required) The name of the load balancer policy.
-* `policy_type_name` - (Required) The policy type.
-* `policy_attribute` - (Optional) Policy attribute to apply to the policy.
+
+### `policy_attribute` Block
+
+The `policy_attribute` block supports the following:
+
+* `name` - (Optional) Name of the attribute.
+* `value` - (Optional) Value of the attribute.
 
 ## Attribute Reference
 
 This resource exports the following attributes in addition to the arguments above:
 
-* `id` - The ID of the policy.
-* `policy_name` - The name of the stickiness policy.
-* `policy_type_name` - The policy type of the policy.
-* `load_balancer_name` - The load balancer on which the policy is defined.
+* `id` - ID of the policy.

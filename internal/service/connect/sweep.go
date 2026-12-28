@@ -4,47 +4,43 @@
 package connect
 
 import (
-	"fmt"
-	"log"
+	"context"
+	"errors"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/connect"
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	awstypes "github.com/aws/aws-sdk-go-v2/service/connect/types"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
+	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
 )
 
 func RegisterSweepers() {
-	resource.AddTestSweepers("aws_connect_instance", &resource.Sweeper{
-		Name: "aws_connect_instance",
-		F:    sweepInstances,
-	})
+	awsv2.Register("aws_connect_instance", sweepInstances)
 }
 
-func sweepInstances(region string) error {
-	ctx := sweep.Context(region)
-	client, err := sweep.SharedRegionalSweepClient(ctx, region)
-	if err != nil {
-		return fmt.Errorf("getting client: %w", err)
-	}
-	const maxResults = 10
-	input := &connect.ListInstancesInput{
-		MaxResults: aws.Int32(maxResults),
-	}
+func sweepInstances(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
 	conn := client.ConnectClient(ctx)
-	sweepResources := make([]sweep.Sweepable, 0)
+	input := connect.ListInstancesInput{
+		MaxResults: aws.Int32(10),
+	}
+	var sweepResources []sweep.Sweepable
 
-	pages := connect.NewListInstancesPaginator(conn, input)
+	pages := connect.NewListInstancesPaginator(conn, &input)
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 
-		if awsv2.SkipSweepError(err) {
-			log.Printf("[WARN] Skipping Connect Instance sweep for %s: %s", region, err)
-			return nil
+		// The Connect API returns an InvalidRequestException with no message in unsupported regions
+		if v, ok := errors.AsType[*awstypes.InvalidRequestException](err); ok && aws.ToString(v.Message) == "" {
+			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+				"skip_reason": "Unsupported region",
+				"error":       err.Error(),
+			})
+			return sweepResources, nil
 		}
-
 		if err != nil {
-			return fmt.Errorf("error listing Connect Instances (%s): %w", region, err)
+			return nil, err
 		}
 
 		for _, v := range page.InstanceSummaryList {
@@ -56,11 +52,5 @@ func sweepInstances(region string) error {
 		}
 	}
 
-	err = sweep.SweepOrchestrator(ctx, sweepResources)
-
-	if err != nil {
-		return fmt.Errorf("error sweeping Connect Instances (%s): %w", region, err)
-	}
-
-	return nil
+	return sweepResources, nil
 }

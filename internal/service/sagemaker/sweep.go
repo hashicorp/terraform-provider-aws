@@ -12,6 +12,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/sagemaker"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/sagemaker/types"
 	"github.com/hashicorp/aws-sdk-go-base/v2/endpoints"
+	"github.com/hashicorp/aws-sdk-go-base/v2/tfawserr"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep"
 	"github.com/hashicorp/terraform-provider-aws/internal/sweep/awsv2"
@@ -33,7 +35,9 @@ func RegisterSweepers() {
 	awsv2.Register("aws_sagemaker_endpoint", sweepEndpoints,
 		"aws_sagemaker_model",
 		"aws_sagemaker_endpoint_configuration",
+		"aws_sagemaker_inference_component",
 	)
+	awsv2.Register("aws_sagemaker_inference_component", sweepInferenceComponents)
 	awsv2.Register("aws_sagemaker_feature_group", sweepFeatureGroups)
 	awsv2.Register("aws_sagemaker_flow_definition", sweepFlowDefinitions)
 	awsv2.Register("aws_sagemaker_human_task_ui", sweepHumanTaskUIs)
@@ -283,6 +287,14 @@ func sweepFlowDefinitions(ctx context.Context, client *conns.AWSClient) ([]sweep
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 
+		// The SageMaker API returns a ThrottlingException in unsupported regions
+		if tfawserr.ErrCodeEquals(err, "ThrottlingException") {
+			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+				"skip_reason": "Unsupported region",
+				"error":       err.Error(),
+			})
+			return sweepResources, nil
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -308,6 +320,14 @@ func sweepHumanTaskUIs(ctx context.Context, client *conns.AWSClient) ([]sweep.Sw
 	for pages.HasMorePages() {
 		page, err := pages.NextPage(ctx)
 
+		// The SageMaker API returns a ThrottlingException in unsupported regions
+		if tfawserr.ErrCodeEquals(err, "ThrottlingException") {
+			tflog.Warn(ctx, "Skipping sweeper", map[string]any{
+				"skip_reason": "Unsupported region",
+				"error":       err.Error(),
+			})
+			return sweepResources, nil
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -343,6 +363,33 @@ func sweepImages(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepabl
 			d.SetId(aws.ToString(v.ImageName))
 
 			sweepResources = append(sweepResources, sweep.NewSweepResource(r, d, client))
+		}
+	}
+
+	return sweepResources, nil
+}
+
+func sweepInferenceComponents(ctx context.Context, client *conns.AWSClient) ([]sweep.Sweepable, error) {
+	conn := client.SageMakerClient(ctx)
+	input := sagemaker.ListInferenceComponentsInput{
+		NameContains: aws.String(sweep.ResourcePrefix),
+	}
+	var sweepResources []sweep.Sweepable
+
+	pages := sagemaker.NewListInferenceComponentsPaginator(conn, &input)
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		// An adapter component must be deleted before the base component it attaches to.
+		// No ordering is imposed here: deleting a base component while an adapter still
+		// references it fails with a retryable error that the resource's Delete retries.
+		for _, v := range page.InferenceComponents {
+			sweepResources = append(sweepResources, framework.NewSweepResource(newInferenceComponentResource, client,
+				framework.NewAttribute(names.AttrName, aws.ToString(v.InferenceComponentName))),
+			)
 		}
 	}
 
