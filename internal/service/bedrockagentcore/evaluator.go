@@ -909,8 +909,6 @@ func (m *bedrockEvaluatorModelConfigModel) Flatten(ctx context.Context, v any) d
 			return diags
 		}
 		m.InferenceConfig = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &ic)
-	} else {
-		m.InferenceConfig = fwtypes.NewListNestedObjectValueOfNull[inferenceConfigurationModel](ctx)
 	}
 
 	if in.AdditionalModelRequestFields != nil {
