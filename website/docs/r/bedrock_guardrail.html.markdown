@@ -146,6 +146,8 @@ The `cross_region_config` configuration block supports the following arguments:
 
 ### `sensitive_information_policy_config` Block
 
+~> **NOTE:** Specify `action`, `input_action`, `output_action`, `input_enabled` and `output_enabled` explicitly, even though they are optional. If they are omitted, the AWS API can block matching input by default, even when the AWS Management Console shows `NONE` or `Disabled`.
+
 The `sensitive_information_policy_config` configuration block supports the following arguments:
 
 * `pii_entities_config` - (Optional) List of entities. See [`pii_entities_config` Block](#pii_entities_config-block) for more information.
