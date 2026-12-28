@@ -10,9 +10,13 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
-func TestSchemaOnFirstUse(t *testing.T) { //nolint:paralleltest // readingEverySchema is process-wide
+func TestSchemaOnFirstUse(t *testing.T) {
+	t.Parallel()
+
+	p := &sdkProvider{}
+
 	var builds int
-	f := schemaOnFirstUse(func() map[string]*schema.Schema {
+	f := p.schemaOnFirstUse(func() map[string]*schema.Schema {
 		builds++
 		return map[string]*schema.Schema{}
 	})
@@ -27,7 +31,7 @@ func TestSchemaOnFirstUse(t *testing.T) { //nolint:paralleltest // readingEveryS
 		return reflect.ValueOf(s).Pointer()
 	}
 
-	done := readingEverySchema()
+	done := p.readingEverySchema()
 	call(1)
 	call(2) // Not kept while every schema is being read.
 	done()
@@ -37,10 +41,32 @@ func TestSchemaOnFirstUse(t *testing.T) { //nolint:paralleltest // readingEveryS
 		t.Error("schema was not kept after first use")
 	}
 
-	done = readingEverySchema()
+	done = p.readingEverySchema()
 	defer done()
 
 	if call(3) != kept {
 		t.Error("kept schema was not returned while every schema is being read")
+	}
+}
+
+func TestSchemaOnFirstUse_providerIsolation(t *testing.T) {
+	t.Parallel()
+
+	p1, p2 := &sdkProvider{}, &sdkProvider{}
+
+	done := p1.readingEverySchema()
+	defer done()
+
+	var builds int
+	f := p2.schemaOnFirstUse(func() map[string]*schema.Schema {
+		builds++
+		return map[string]*schema.Schema{}
+	})
+
+	f()
+	f()
+
+	if builds != 1 {
+		t.Errorf("builds = %d, want 1", builds)
 	}
 }

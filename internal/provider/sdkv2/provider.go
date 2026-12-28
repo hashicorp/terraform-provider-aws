@@ -13,6 +13,8 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -38,8 +40,9 @@ import (
 )
 
 type sdkProvider struct {
-	provider        *schema.Provider
-	servicePackages iter.Seq2[int, conns.ServicePackage]
+	provider                *schema.Provider
+	readingEverySchemaCount atomic.Int32
+	servicePackages         iter.Seq2[int, conns.ServicePackage]
 }
 
 // providerMeta matches the shape of ProviderMetaSchema
@@ -50,6 +53,15 @@ type providerMeta struct {
 // NewProvider returns a new, initialized Terraform Plugin SDK v2-style provider instance.
 // The provider instance is fully configured once the `ConfigureContextFunc` has been called.
 func NewProvider(ctx context.Context) (*schema.Provider, error) {
+	p, err := newSDKProvider(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return p.provider, nil
+}
+
+func newSDKProvider(ctx context.Context) (*sdkProvider, error) {
 	log.Printf("Creating Terraform AWS Provider (SDKv2-style)...")
 
 	sdkProvider := &sdkProvider{
@@ -311,7 +323,6 @@ func NewProvider(ctx context.Context) (*schema.Provider, error) {
 	sdkProvider.provider.ConfigureContextFunc = sdkProvider.configure
 
 	servicePackageMap, err := sdkProvider.initialize(ctx)
-
 	if err != nil {
 		return nil, err
 	}
@@ -328,7 +339,7 @@ func NewProvider(ctx context.Context) (*schema.Provider, error) {
 	c.SetServicePackages(ctx, servicePackageMap)
 	sdkProvider.provider.SetMeta(c)
 
-	return sdkProvider.provider, nil
+	return sdkProvider, nil
 }
 
 // configure ensures that the provider is fully configured.
@@ -588,7 +599,7 @@ func (p *sdkProvider) initialize(ctx context.Context) (map[string]conns.ServiceP
 			}
 
 			if r.SchemaFunc != nil {
-				r.SchemaFunc = schemaOnFirstUse(r.SchemaFunc)
+				r.SchemaFunc = p.schemaOnFirstUse(r.SchemaFunc)
 			}
 
 			if v.Tags.Enabled() {
@@ -704,7 +715,7 @@ func (p *sdkProvider) initialize(ctx context.Context) (map[string]conns.ServiceP
 			}
 
 			if r.SchemaFunc != nil {
-				r.SchemaFunc = schemaOnFirstUse(r.SchemaFunc)
+				r.SchemaFunc = p.schemaOnFirstUse(r.SchemaFunc)
 			}
 
 			if resource.Tags.Enabled() {
@@ -800,6 +811,32 @@ func (p *sdkProvider) initialize(ctx context.Context) (map[string]conns.ServiceP
 	}
 
 	return servicePackageMap, errors.Join(errs...)
+}
+
+// readingEverySchema suspends caching of new schemas for this provider
+// until the returned function is called.
+func (p *sdkProvider) readingEverySchema() func() {
+	p.readingEverySchemaCount.Add(1)
+
+	return func() { p.readingEverySchemaCount.Add(-1) }
+}
+
+// schemaOnFirstUse retains the schema on first use unless a full
+// schema read is in progress.
+func (p *sdkProvider) schemaOnFirstUse(build schemaFunc) schemaFunc {
+	kept := sync.OnceValue(build)
+	var built atomic.Bool
+
+	return func() map[string]*schema.Schema {
+		if !built.Load() && p.readingEverySchemaCount.Load() > 0 {
+			return build()
+		}
+
+		s := kept()
+		built.Store(true)
+
+		return s
+	}
 }
 
 type schemaFunc func() map[string]*schema.Schema
