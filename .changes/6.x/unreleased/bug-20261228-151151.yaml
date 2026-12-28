@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-28T15:11:51.6499118Z
+custom:
+    Body: Fix requiring `kms:Decrypt` permission when `value_wo` is set and `type` is `SecureString`
+    Impact: resource/aws_ssm_parameter
+    PullRequest: "49719"
