@@ -1180,8 +1180,49 @@ type defaultCacheBehaviorModel struct {
 }
 
 type allowedMethodsModel struct {
-	Items         fwtypes.SetValueOf[fwtypes.StringEnum[awstypes.Method]] `tfsdk:"items" autoflex:",xmlwrapper=Items"`
-	CachedMethods fwtypes.SetValueOf[fwtypes.StringEnum[awstypes.Method]] `tfsdk:"cached_methods" autoflex:",xmlwrapper=Items"`
+	Items         fwtypes.SetValueOf[fwtypes.StringEnum[awstypes.Method]] `tfsdk:"items"`
+	CachedMethods fwtypes.SetValueOf[fwtypes.StringEnum[awstypes.Method]] `tfsdk:"cached_methods"`
+}
+
+var (
+	_ fwflex.Expander  = allowedMethodsModel{}
+	_ fwflex.Flattener = &allowedMethodsModel{}
+)
+
+func (m allowedMethodsModel) Expand(ctx context.Context) (any, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// The API requires empty lists, not missing ones.
+	items, cachedMethods := []awstypes.Method{}, []awstypes.Method{}
+	diags.Append(fwflex.Expand(ctx, m.Items, &items)...)
+	diags.Append(fwflex.Expand(ctx, m.CachedMethods, &cachedMethods)...)
+
+	return &awstypes.AllowedMethods{
+		Items:    items,
+		Quantity: aws.Int32(int32(len(items))),
+		CachedMethods: &awstypes.CachedMethods{
+			Items:    cachedMethods,
+			Quantity: aws.Int32(int32(len(cachedMethods))),
+		},
+	}, diags
+}
+
+func (m *allowedMethodsModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
+	var diags diag.Diagnostics
+
+	switch v := v.(type) {
+	case awstypes.AllowedMethods:
+		var cachedMethods []awstypes.Method
+		if v.CachedMethods != nil {
+			cachedMethods = v.CachedMethods.Items
+		}
+		diags.Append(fwflex.Flatten(ctx, v.Items, &m.Items)...)
+		diags.Append(fwflex.Flatten(ctx, cachedMethods, &m.CachedMethods)...)
+	default:
+		diags.AddError("Unsupported Type", fmt.Sprintf("allowed methods flatten: %T", v))
+	}
+
+	return diags
 }
 
 type cacheBehaviorModel struct {
@@ -1213,8 +1254,45 @@ type restrictionsModel struct {
 }
 
 type geoRestrictionModel struct {
-	Items           fwtypes.SetValueOf[types.String]                `tfsdk:"items" autoflex:",omitempty"`
+	Items           fwtypes.SetValueOf[types.String]                `tfsdk:"items"`
 	RestrictionType fwtypes.StringEnum[awstypes.GeoRestrictionType] `tfsdk:"restriction_type"`
+}
+
+var (
+	_ fwflex.Expander  = geoRestrictionModel{}
+	_ fwflex.Flattener = &geoRestrictionModel{}
+)
+
+func (m geoRestrictionModel) Expand(ctx context.Context) (any, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	items := []string{}
+	diags.Append(fwflex.Expand(ctx, m.Items, &items)...)
+
+	return &awstypes.GeoRestriction{
+		Items:           items,
+		Quantity:        aws.Int32(int32(len(items))),
+		RestrictionType: m.RestrictionType.ValueEnum(),
+	}, diags
+}
+
+func (m *geoRestrictionModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
+	var diags diag.Diagnostics
+
+	switch v := v.(type) {
+	case awstypes.GeoRestriction:
+		// No items is null, not an empty set.
+		var items []string
+		if len(v.Items) > 0 {
+			items = v.Items
+		}
+		diags.Append(fwflex.Flatten(ctx, items, &m.Items)...)
+		m.RestrictionType = fwtypes.StringEnumValue(v.RestrictionType)
+	default:
+		diags.AddError("Unsupported Type", fmt.Sprintf("geo restriction flatten: %T", v))
+	}
+
+	return diags
 }
 
 type viewerCertificateModel struct {
@@ -1255,8 +1333,40 @@ type stringSchemaConfigModel struct {
 }
 
 type trustedKeyGroupsModel struct {
-	Items   fwtypes.ListValueOf[types.String] `tfsdk:"items" autoflex:",xmlwrapper=Items,omitempty"`
+	Items   fwtypes.ListValueOf[types.String] `tfsdk:"items"`
 	Enabled types.Bool                        `tfsdk:"enabled"`
+}
+
+var (
+	_ fwflex.Expander  = trustedKeyGroupsModel{}
+	_ fwflex.Flattener = &trustedKeyGroupsModel{}
+)
+
+func (m trustedKeyGroupsModel) Expand(ctx context.Context) (any, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	items := []string{}
+	diags.Append(fwflex.Expand(ctx, m.Items, &items)...)
+
+	return &awstypes.TrustedKeyGroups{
+		Enabled:  fwflex.BoolFromFramework(ctx, m.Enabled),
+		Items:    items,
+		Quantity: aws.Int32(int32(len(items))),
+	}, diags
+}
+
+func (m *trustedKeyGroupsModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
+	var diags diag.Diagnostics
+
+	switch v := v.(type) {
+	case awstypes.TrustedKeyGroups:
+		m.Enabled = fwflex.BoolToFramework(ctx, v.Enabled)
+		diags.Append(fwflex.Flatten(ctx, v.Items, &m.Items)...)
+	default:
+		diags.AddError("Unsupported Type", fmt.Sprintf("trusted key groups flatten: %T", v))
+	}
+
+	return diags
 }
 
 type activeTrustedKeyGroupsModel struct {

@@ -2173,6 +2173,18 @@ func expandHandleXMLWrapperCollapse(ctx context.Context, expander *autoExpander,
 			continue
 		}
 
+		// A nested block that expands itself is left to normal field matching.
+		if sourceField := valFrom.FieldByName(toFieldName); sourceField.IsValid() {
+			selfExpanding, d := isExpanderBlock(ctx, sourceField)
+			diags.Append(d...)
+			if diags.HasError() {
+				return diags
+			}
+			if selfExpanding {
+				continue
+			}
+		}
+
 		tflog.SubsystemTrace(ctx, subsystemName, "Found XML wrapper collapse target", map[string]any{
 			logAttrKeyTargetFieldname: toFieldName,
 			logAttrKeyTargetType:      targetStructType.String(),
@@ -2186,6 +2198,30 @@ func expandHandleXMLWrapperCollapse(ctx context.Context, expander *autoExpander,
 	}
 
 	return diags
+}
+
+// isExpanderBlock reports whether a field is a nested block whose model implements Expander or TypedExpander.
+func isExpanderBlock(ctx context.Context, field reflect.Value) (bool, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	value, ok := reflect.TypeAssert[fwtypes.NestedObjectCollectionValue](field)
+	if !ok {
+		return false, diags
+	}
+	typ, ok := value.Type(ctx).(fwtypes.NestedObjectCollectionType)
+	if !ok {
+		return false, diags
+	}
+
+	object, d := typ.NewObjectPtr(ctx)
+	diags.Append(d...)
+
+	switch object.(type) {
+	case Expander, TypedExpander:
+		return true, diags
+	}
+
+	return false, diags
 }
 
 // expandIsXMLWrapperCollapseTarget checks if a struct type represents a target that should be
