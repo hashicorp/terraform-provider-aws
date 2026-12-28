@@ -809,19 +809,36 @@ func flattenSlice(ctx context.Context, flattener *autoFlattener, sourcePath path
 			}
 
 		case reflect.String:
+			var elementType attr.Type = types.StringType
+			attrValueFromReflectValue := newStringValueFromReflectPointerValue
+			if tTo, ok := tTo.(attr.TypeWithElementType); ok {
+				if tElem, ok := tTo.ElementType().(basetypes.StringTypable); ok {
+					//
+					// []*stringy -> types.List/Set(OfStringEnum).
+					//
+					elementType = tElem
+					attrValueFromReflectValue = func(val reflect.Value) (attr.Value, diag.Diagnostics) {
+						if val.IsNil() {
+							return tElem.ValueFromString(ctx, types.StringNull())
+						}
+						return tElem.ValueFromString(ctx, types.StringValue(val.Elem().String()))
+					}
+				}
+			}
+
 			switch tTo := tTo.(type) {
 			case basetypes.ListTypable:
 				//
 				// []*string -> types.List(OfString).
 				//
-				diags.Append(flattenSliceOfPrimitiveToList(ctx, flattener, vFrom, tTo, vTo, types.StringType, newStringValueFromReflectPointerValue, fieldOpts)...)
+				diags.Append(flattenSliceOfPrimitiveToList(ctx, flattener, vFrom, tTo, vTo, elementType, attrValueFromReflectValue, fieldOpts)...)
 				return diags
 
 			case basetypes.SetTypable:
 				//
 				// []*string -> types.Set(OfString).
 				//
-				diags.Append(flattenSliceOfPrimitiveToSet(ctx, flattener, vFrom, tTo, vTo, types.StringType, newStringValueFromReflectPointerValue, fieldOpts)...)
+				diags.Append(flattenSliceOfPrimitiveToSet(ctx, flattener, vFrom, tTo, vTo, elementType, attrValueFromReflectValue, fieldOpts)...)
 				return diags
 			}
 

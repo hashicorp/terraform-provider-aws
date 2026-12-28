@@ -824,7 +824,29 @@ func expandListOrSetOfString(ctx context.Context, expander *autoExpander, vFrom 
 				//
 				// types.List(OfString) -> []*string.
 				//
-				return expandWithElementsAs[[]*string](ctx, vFrom, vTo)
+				if tSliceElem.Elem() == reflect.TypeFor[string]() {
+					return expandWithElementsAs[[]*string](ctx, vFrom, vTo)
+				}
+
+				var to []*string
+				diags.Append(vFrom.ElementsAs(ctx, &to, false)...)
+				if diags.HasError() {
+					return diags
+				}
+
+				// Copy elements individually to enable expansion of lists of
+				// custom string types (AWS enums)
+				vals := reflect.MakeSlice(vTo.Type(), len(to), len(to))
+				for i, v := range to {
+					if v == nil {
+						continue
+					}
+					ptr := reflect.New(tSliceElem.Elem())
+					ptr.Elem().SetString(*v)
+					vals.Index(i).Set(ptr)
+				}
+				vTo.Set(vals)
+				return diags
 			}
 		}
 
