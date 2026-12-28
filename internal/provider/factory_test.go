@@ -59,6 +59,12 @@ func TestProtoV5ProviderServerFactory_schemaConcurrentUse(t *testing.T) {
 	}
 	server := factory()
 
+	for _, m := range []map[string]*schema.Resource{p.ResourcesMap, p.DataSourcesMap} {
+		for _, r := range m {
+			_ = r.SchemaMap()
+		}
+	}
+
 	var wg sync.WaitGroup
 	wg.Go(func() {
 		if _, err := server.GetProviderSchema(ctx, &tfprotov5.GetProviderSchemaRequest{}); err != nil {
