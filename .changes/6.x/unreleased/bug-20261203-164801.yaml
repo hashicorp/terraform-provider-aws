@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-03T16:48:01.220162-07:00
+custom:
+  Body: Use the `Name` tag in result display names
+  Impact: list-resource/aws_vpc_security_group_egress_rule
+  PullRequest: "51573"

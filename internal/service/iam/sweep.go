@@ -731,8 +731,8 @@ func sweepVirtualMFADevice(ctx context.Context, client *conns.AWSClient) ([]swee
 		for _, device := range page.VirtualMFADevices {
 			serialNum := aws.ToString(device.SerialNumber)
 
-			if strings.Contains(serialNum, "root-account-mfa-device") {
-				log.Printf("[INFO] Skipping IAM Root Virtual MFA Device: %s", serialNum)
+			if name := serialNum[strings.LastIndex(serialNum, "/")+1:]; !strings.HasPrefix(name, sweep.ResourcePrefix) {
+				log.Printf("[INFO] Skipping IAM Virtual MFA Device: %s", serialNum)
 				continue
 			}
 

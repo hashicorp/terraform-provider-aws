@@ -31,4 +31,4 @@ jobs:
         with:
           tools: github.com/katbyte/actionlint/cmd/actionlint
       - name: Run actionlint on workflow files
-        run: actionlint -shellcheck=
+        run: make gh-workflow-lint

@@ -265,7 +265,7 @@ func TestAccResilienceHubV2InputSource_resourceTagsShuffled(t *testing.T) {
 	resourceName := "aws_resiliencehubv2_input_source.test"
 	keys := []string{"Key1", "Key2", "Key3", "Key4"}
 	keysShuffled := slices.Clone(keys)
-	rand.Shuffle(len(keysShuffled), func(i, j int) { keysShuffled[i], keysShuffled[j] = keysShuffled[j], keysShuffled[i] })
+	rand.Shuffle(len(keysShuffled), func(i, j int) { keysShuffled[i], keysShuffled[j] = keysShuffled[j], keysShuffled[i] }) //nolint:gosec // Weak RNG OK for tests
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck: func() {

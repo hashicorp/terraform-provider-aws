@@ -48,7 +48,7 @@ jobs:
           PR_NUMBER: ${{ github.event.issue.number }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          pkgs=$(gh api repos/${{ github.repository }}/pulls/${PR_NUMBER}/files --paginate \
+          pkgs=$(gh api "repos/${{ github.repository }}/pulls/${PR_NUMBER}/files" --paginate \
             --jq '[.[].filename | select(startswith("internal/service/")) | split("/")[2]] | unique | join(",")')
           echo "pkgs=${pkgs}" >> "$GITHUB_OUTPUT"
 

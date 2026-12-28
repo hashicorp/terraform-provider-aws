@@ -24,61 +24,60 @@ data "aws_licensemanager_received_license" "test" {
 
 This data source supports the following arguments:
 
+* `license_arn` - (Required) ARN of the received license you want data for.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `license_arn` - (Required) The ARN of the received license you want data for.
 
 ## Attribute Reference
 
 This data source exports the following attributes in addition to the arguments above:
 
-* `id` - The received license ARN (Same as: `license_arn`).
 * `beneficiary` - Granted license beneficiary. This is in the form of the ARN of the root user of the account.
-* `consumption_configuration` - Configuration for consumption of the license. [Detailed below](#consumption_configuration)
+* `consumption_configuration` - Configuration for consumption of the license. [Detailed below](#consumption_configuration-block)
 * `create_time` - Creation time of the granted license in RFC 3339 format.
-* `entitlements` - License entitlements. [Detailed below](#entitlements)
+* `entitlements` - License entitlements. [Detailed below](#entitlements-block)
 * `home_region` - Home Region of the granted license.
-* `issuer` - Granted license issuer. [Detailed below](#issuer)
-* `license_arn` - ARN of the license.
-* `license_metadata`- Granted license metadata. This is in the form of a set of all meta data. [Detailed below](#license_metadata)
+* `id` - Received license ARN (Same as: `license_arn`).
+* `issuer` - Granted license issuer. [Detailed below](#issuer-block)
+* `license_metadata`- Granted license metadata. This is in the form of a set of all meta data. [Detailed below](#license_metadata-block)
 * `license_name` - License name.
 * `product_name` - Product name.
-* `product_sku ` - Product SKU.
-* `received_metadata` - Granted license received metadata. [Detailed below](#received_metadata)
+* `product_sku` - Product SKU.
+* `received_metadata` - Granted license received metadata. [Detailed below](#received_metadata-block)
 * `status` - Granted license status.
-* `validity` - Date and time range during which the granted license is valid, in ISO8601-UTC format. [Detailed below](#validity)
+* `validity` - Date and time range during which the granted license is valid, in ISO8601-UTC format. [Detailed below](#validity-block)
 * `version` - Version of the granted license.
 
-### consumption_configuration
+### `consumption_configuration` Block
 
-* `borrow_configuration` - Details about a borrow configuration. [Detailed below](#borrow_configuration)
-* `provisional_configuration` - Details about a provisional configuration. [Detailed below](#provisional_configuration)
-* `renewal_frequency` - Renewal frequency.
+* `borrow_configuration` - Details about a borrow configuration. [Detailed below](#borrow_configuration-block)
+* `provisional_configuration` - Details about a provisional configuration. [Detailed below](#provisional_configuration-block)
+* `renew_type` - Renewal frequency.
 
-#### borrow_configuration
+#### `borrow_configuration` Block
 
 A list with a single map.
 
-* `allow_early_check_in` - Indicates whether early check-ins are allowed.
+* `allow_early_check_in` - Whether early check-ins are allowed.
 * `max_time_to_live_in_minutes` - Maximum time for the borrow configuration, in minutes.
 
-#### provisional_configuration
+#### `provisional_configuration` Block
 
 A list with a single map.
 
 * `max_time_to_live_in_minutes` - Maximum time for the provisional configuration, in minutes.
 
-### entitlements
+### `entitlements` Block
 
 A list with a single map.
 
-* `allow_check_in` - Indicates whether check-ins are allowed.
+* `allow_check_in` - Whether check-ins are allowed.
 * `max_count` - Maximum entitlement count. Use if the unit is not None.
 * `name` - Entitlement name.
-* `overage` - Indicates whether overages are allowed.
+* `overage` - Whether overages are allowed.
 * `unit` - Entitlement unit.
 * `value` - Entitlement resource. Use only if the unit is None.
 
-### issuer
+### `issuer` Block
 
 A list with a single map.
 
@@ -86,22 +85,22 @@ A list with a single map.
 * `name` - Issuer name.
 * `sign_key` - Asymmetric KMS key from KMS. The KMS key must have a key usage of sign and verify, and support the RSASSA-PSS SHA-256 signing algorithm.
 
-### license_metadata
+### `license_metadata` Block
 
 Each metadata item will have the following attributes.
 
-* `name` - The key name.
-* `value` - The value.
+* `name` - Key name.
+* `value` - Value.
 
-### received_metadata
+### `received_metadata` Block
 
 A list with a single map.
 
-* `allowed_operations` - A list of allowed operations.
+* `allowed_operations` - List of allowed operations.
 * `received_status` - Received status.
 * `received_status_reason` - Received status reason.
 
-### validity
+### `validity` Block
 
 A list with a single map.
 

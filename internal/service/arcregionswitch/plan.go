@@ -6,6 +6,7 @@ package arcregionswitch
 import (
 	"cmp"
 	"context"
+	"fmt"
 	"slices"
 	"time"
 
@@ -15,19 +16,25 @@ import (
 	awstypes "github.com/aws/aws-sdk-go-v2/service/arcregionswitch/types"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	fwdiag "github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	fwschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int32planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	fwtypes "github.com/hashicorp/terraform-provider-aws/internal/framework/types"
 	fwvalidators "github.com/hashicorp/terraform-provider-aws/internal/framework/validators"
+	lazystringvalidator "github.com/hashicorp/terraform-provider-aws/internal/framework/validators/stringvalidator/lazy"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
@@ -137,6 +144,10 @@ func customActionLambdaConfigBlock(ctx context.Context) fwschema.Block {
 							names.AttrExternalID: fwschema.StringAttribute{
 								Optional: true,
 							},
+							"payload": fwschema.StringAttribute{
+								Optional:  true,
+								Sensitive: true,
+							},
 						},
 					},
 				},
@@ -214,6 +225,10 @@ func ec2ASGCapacityIncreaseConfigBlock(ctx context.Context) fwschema.Block {
 				"timeout_minutes": fwschema.Int32Attribute{
 					Optional: true,
 				},
+				"wait_elb_target_group_healthy": fwschema.StringAttribute{
+					CustomType: fwtypes.StringEnumType[awstypes.WaitELBTargetGroupHealthy](),
+					Optional:   true,
+				},
 			},
 			Blocks: map[string]fwschema.Block{
 				"asg": fwschema.ListNestedBlock{
@@ -264,6 +279,10 @@ func ecsCapacityIncreaseConfigBlock(ctx context.Context) fwschema.Block {
 				},
 				"timeout_minutes": fwschema.Int32Attribute{
 					Optional: true,
+				},
+				"wait_elb_target_group_healthy": fwschema.StringAttribute{
+					CustomType: fwtypes.StringEnumType[awstypes.WaitELBTargetGroupHealthy](),
+					Optional:   true,
 				},
 			},
 			Blocks: map[string]fwschema.Block{
@@ -756,6 +775,13 @@ func (r *resourcePlan) Schema(ctx context.Context, req resource.SchemaRequest, r
 			"recovery_time_objective_minutes": fwschema.Int64Attribute{
 				Optional: true,
 			},
+			"service_quota_checks_enabled": fwschema.BoolAttribute{
+				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
+			},
 			names.AttrTags:    tftags.TagsAttribute(),
 			names.AttrTagsAll: tftags.TagsAttributeComputedOnly(),
 		},
@@ -937,6 +963,7 @@ func (r *resourcePlan) Schema(ctx context.Context, req resource.SchemaRequest, r
 															"rds_switchover_read_replica_config":          rdsSwitchoverReadReplicaConfigBlock(ctx),
 															"region_switch_plan_config":                   regionSwitchPlanConfigBlock(ctx),
 															"route53_health_check_config":                 route53HealthCheckConfigBlock(ctx),
+															"ssm_send_command_config":                     ssmSendCommandConfigBlock(ctx),
 														},
 													},
 												},
@@ -944,6 +971,7 @@ func (r *resourcePlan) Schema(ctx context.Context, req resource.SchemaRequest, r
 										},
 									},
 									"route53_health_check_config": route53HealthCheckConfigBlock(ctx),
+									"ssm_send_command_config":     ssmSendCommandConfigBlock(ctx),
 								}, // blocks
 							},
 						},
@@ -1076,6 +1104,7 @@ func (r *resourcePlan) Update(ctx context.Context, req resource.UpdateRequest, r
 	input.AssociatedAlarms = createInput.AssociatedAlarms
 	input.Triggers = createInput.Triggers
 	input.ReportConfiguration = createInput.ReportConfiguration
+	input.ServiceQuotaChecksEnabled = createInput.ServiceQuotaChecksEnabled
 
 	_, err := conn.UpdatePlan(ctx, &input)
 	if err != nil {
@@ -1224,6 +1253,7 @@ type resourcePlanModel struct {
 	RecoveryTimeObjectiveMinutes types.Int64                                               `tfsdk:"recovery_time_objective_minutes"`
 	Regions                      fwtypes.ListOfString                                      `tfsdk:"regions"`
 	ReportConfiguration          fwtypes.ListNestedObjectValueOf[reportConfigurationModel] `tfsdk:"report_configuration"`
+	ServiceQuotaChecksEnabled    types.Bool                                                `tfsdk:"service_quota_checks_enabled"`
 	Tags                         tftags.Map                                                `tfsdk:"tags"`
 	TagsAll                      tftags.Map                                                `tfsdk:"tags_all"`
 	Timeouts                     timeouts.Value                                            `tfsdk:"timeouts"`
@@ -1321,6 +1351,7 @@ type stepModel struct {
 	RdsSwitchoverReadReplicaConfig        fwtypes.ListNestedObjectValueOf[rdsSwitchoverReadReplicaConfigModel]        `tfsdk:"rds_switchover_read_replica_config" autoflex:"-"`
 	RegionSwitchPlanConfig                fwtypes.ListNestedObjectValueOf[regionSwitchPlanConfigModel]                `tfsdk:"region_switch_plan_config" autoflex:"-"`
 	Route53HealthCheckConfig              fwtypes.ListNestedObjectValueOf[route53HealthCheckConfigModel]              `tfsdk:"route53_health_check_config" autoflex:"-"`
+	SsmSendCommandConfig                  fwtypes.ListNestedObjectValueOf[ssmSendCommandConfigModel]                  `tfsdk:"ssm_send_command_config" autoflex:"-"`
 }
 
 var (
@@ -1558,6 +1589,18 @@ func (m stepModel) Expand(ctx context.Context) (any, fwdiag.Diagnostics) {
 			return nil, diags
 		}
 		result.ExecutionBlockConfiguration = &r
+	case !m.SsmSendCommandConfig.IsNull():
+		config, d := m.SsmSendCommandConfig.ToPtr(ctx)
+		diags.Append(d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		var r awstypes.ExecutionBlockConfigurationMemberSsmSendCommandConfig
+		diags.Append(flex.Expand(ctx, config, &r.Value)...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		result.ExecutionBlockConfiguration = &r
 	}
 
 	return &result, diags
@@ -1619,6 +1662,8 @@ func (m *stepModel) Flatten(ctx context.Context, v any) fwdiag.Diagnostics {
 			diags.Append(flex.Flatten(ctx, &v.Value, &m.RdsSwitchoverReadReplicaConfig)...)
 		case *awstypes.ExecutionBlockConfigurationMemberRoute53HealthCheckConfig:
 			diags.Append(flex.Flatten(ctx, &v.Value, &m.Route53HealthCheckConfig)...)
+		case *awstypes.ExecutionBlockConfigurationMemberSsmSendCommandConfig:
+			diags.Append(flex.Flatten(ctx, &v.Value, &m.SsmSendCommandConfig)...)
 		}
 	}
 
@@ -1750,6 +1795,7 @@ type lambdaModel struct {
 	ARN              types.String `tfsdk:"arn"`
 	CrossAccountRole types.String `tfsdk:"cross_account_role"`
 	ExternalID       types.String `tfsdk:"external_id"`
+	Payload          types.String `tfsdk:"payload"`
 }
 
 type ungracefulModel struct {
@@ -1778,6 +1824,7 @@ type ec2ASGCapacityIncreaseConfigModel struct {
 	TargetPercent              types.Int64                                                   `tfsdk:"target_percent"`
 	TimeoutMinutes             types.Int32                                                   `tfsdk:"timeout_minutes"`
 	Ungraceful                 fwtypes.ListNestedObjectValueOf[ec2UngracefulModel]           `tfsdk:"ungraceful"`
+	WaitELBTargetGroupHealthy  fwtypes.StringEnum[awstypes.WaitELBTargetGroupHealthy]        `tfsdk:"wait_elb_target_group_healthy"`
 }
 
 type asgModel struct {
@@ -1797,6 +1844,7 @@ type ecsCapacityIncreaseConfigModel struct {
 	TargetPercent              types.Int64                                                `tfsdk:"target_percent"`
 	TimeoutMinutes             types.Int32                                                `tfsdk:"timeout_minutes"`
 	Ungraceful                 fwtypes.ListNestedObjectValueOf[ecsUngracefulModel]        `tfsdk:"ungraceful"`
+	WaitELBTargetGroupHealthy  fwtypes.StringEnum[awstypes.WaitELBTargetGroupHealthy]     `tfsdk:"wait_elb_target_group_healthy"`
 }
 
 type serviceModel struct {
@@ -1997,6 +2045,7 @@ type parallelStepModel struct {
 	RdsSwitchoverReadReplicaConfig        fwtypes.ListNestedObjectValueOf[rdsSwitchoverReadReplicaConfigModel]        `tfsdk:"rds_switchover_read_replica_config" autoflex:"-"`
 	RegionSwitchPlanConfig                fwtypes.ListNestedObjectValueOf[regionSwitchPlanConfigModel]                `tfsdk:"region_switch_plan_config" autoflex:"-"`
 	Route53HealthCheckConfig              fwtypes.ListNestedObjectValueOf[route53HealthCheckConfigModel]              `tfsdk:"route53_health_check_config" autoflex:"-"`
+	SsmSendCommandConfig                  fwtypes.ListNestedObjectValueOf[ssmSendCommandConfigModel]                  `tfsdk:"ssm_send_command_config" autoflex:"-"`
 }
 
 var (
@@ -2222,6 +2271,18 @@ func (m parallelStepModel) Expand(ctx context.Context) (any, fwdiag.Diagnostics)
 			return nil, diags
 		}
 		result.ExecutionBlockConfiguration = &r
+	case !m.SsmSendCommandConfig.IsNull():
+		config, d := m.SsmSendCommandConfig.ToPtr(ctx)
+		diags.Append(d...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		var r awstypes.ExecutionBlockConfigurationMemberSsmSendCommandConfig
+		diags.Append(flex.Expand(ctx, config, &r.Value)...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		result.ExecutionBlockConfiguration = &r
 	}
 
 	return &result, diags
@@ -2281,6 +2342,8 @@ func (m *parallelStepModel) Flatten(ctx context.Context, v any) fwdiag.Diagnosti
 			diags.Append(flex.Flatten(ctx, &v.Value, &m.RdsSwitchoverReadReplicaConfig)...)
 		case *awstypes.ExecutionBlockConfigurationMemberRoute53HealthCheckConfig:
 			diags.Append(flex.Flatten(ctx, &v.Value, &m.Route53HealthCheckConfig)...)
+		case *awstypes.ExecutionBlockConfigurationMemberSsmSendCommandConfig:
+			diags.Append(flex.Flatten(ctx, &v.Value, &m.SsmSendCommandConfig)...)
 		}
 	}
 
@@ -2611,5 +2674,317 @@ func (m *lambdaEventSourceMappingConfigModel) Flatten(ctx context.Context, v any
 		}
 		m.RegionEventSourceMappings = mappings
 	}
+	return diags
+}
+
+// SSM Send Command Configuration
+
+func ssmSendCommandConfigBlock(ctx context.Context) fwschema.Block {
+	return fwschema.ListNestedBlock{
+		CustomType: fwtypes.NewListNestedObjectTypeOf[ssmSendCommandConfigModel](ctx),
+		NestedObject: fwschema.NestedBlockObject{
+			Attributes: map[string]fwschema.Attribute{
+				"retry_interval_minutes": fwschema.Float32Attribute{
+					Required: true,
+				},
+				// Region switch applies a default timeout when none is set, so the value is Computed.
+				"timeout_minutes": fwschema.Int32Attribute{
+					Optional: true,
+					Computed: true,
+					PlanModifiers: []planmodifier.Int32{
+						int32planmodifier.UseNonNullStateForUnknown(),
+					},
+				},
+			},
+			Blocks: map[string]fwschema.Block{
+				"region_document": fwschema.SetNestedBlock{
+					CustomType: fwtypes.NewSetNestedObjectTypeOf[ssmRegionDocumentModel](ctx),
+					NestedObject: fwschema.NestedBlockObject{
+						Attributes: map[string]fwschema.Attribute{
+							"cross_account_role": fwschema.StringAttribute{
+								Optional: true,
+								Validators: []validator.String{
+									fwvalidators.ARN(),
+								},
+							},
+							"document_arn": fwschema.StringAttribute{
+								Required: true,
+								Validators: []validator.String{
+									stringvalidator.LengthBetween(20, 256),
+									lazystringvalidator.RegexMatches(`^arn:[0-9a-z-]+:ssm:[0-9a-z-]+:([0-9]{12})?:document/[0-9A-Za-z_.-]+$`, "must be a valid Systems Manager document ARN"),
+								},
+							},
+							"document_version": fwschema.StringAttribute{
+								Optional: true,
+								Validators: []validator.String{
+									stringvalidator.LengthBetween(1, 8),
+									lazystringvalidator.RegexMatches(`^(\$LATEST|\$DEFAULT|[1-9][0-9]*)$`, "must be $LATEST, $DEFAULT, or a positive integer"),
+								},
+							},
+							names.AttrExternalID: fwschema.StringAttribute{Optional: true},
+							names.AttrParameters: fwschema.MapAttribute{
+								CustomType: fwtypes.NewMapTypeOf[fwtypes.ListValueOf[types.String]](ctx),
+								Optional:   true,
+							},
+							names.AttrRegion: fwschema.StringAttribute{
+								Required: true,
+								Validators: []validator.String{
+									fwvalidators.AWSRegion(),
+								},
+							},
+						},
+						Blocks: map[string]fwschema.Block{
+							names.AttrTarget: fwschema.ListNestedBlock{
+								CustomType: fwtypes.NewListNestedObjectTypeOf[ssmTargetModel](ctx),
+								NestedObject: fwschema.NestedBlockObject{
+									Attributes: map[string]fwschema.Attribute{
+										names.AttrKey: fwschema.StringAttribute{Required: true},
+										names.AttrValues: fwschema.ListAttribute{
+											CustomType: fwtypes.ListOfStringType,
+											Required:   true,
+										},
+									},
+								},
+								Validators: []validator.List{
+									listvalidator.IsRequired(),
+									listvalidator.SizeBetween(1, 5),
+								},
+							},
+						},
+					},
+					Validators: []validator.Set{
+						setvalidator.IsRequired(),
+						setvalidator.SizeBetween(1, 2),
+						ssmRegionDocumentUniqueRegionsValidator{},
+					},
+				},
+				"ungraceful": fwschema.ListNestedBlock{
+					CustomType: fwtypes.NewListNestedObjectTypeOf[ssmSendCommandUngracefulModel](ctx),
+					NestedObject: fwschema.NestedBlockObject{
+						Attributes: map[string]fwschema.Attribute{
+							"behavior": fwschema.StringAttribute{CustomType: fwtypes.StringEnumType[awstypes.SsmSendCommandUngracefulBehavior](), Required: true},
+						},
+					},
+					Validators: []validator.List{
+						listvalidator.SizeAtMost(1),
+					},
+				},
+			},
+		},
+		Validators: []validator.List{
+			listvalidator.SizeAtMost(1),
+		},
+	}
+}
+
+type ssmSendCommandConfigModel struct {
+	RegionDocuments      fwtypes.SetNestedObjectValueOf[ssmRegionDocumentModel]         `tfsdk:"region_document" autoflex:"-"`
+	RetryIntervalMinutes types.Float32                                                  `tfsdk:"retry_interval_minutes"`
+	TimeoutMinutes       types.Int32                                                    `tfsdk:"timeout_minutes"`
+	Ungraceful           fwtypes.ListNestedObjectValueOf[ssmSendCommandUngracefulModel] `tfsdk:"ungraceful"`
+}
+
+type ssmRegionDocumentModel struct {
+	CrossAccountRole types.String                                          `tfsdk:"cross_account_role"`
+	DocumentARN      types.String                                          `tfsdk:"document_arn"`
+	DocumentVersion  types.String                                          `tfsdk:"document_version"`
+	ExternalID       types.String                                          `tfsdk:"external_id"`
+	Parameters       fwtypes.MapValueOf[fwtypes.ListValueOf[types.String]] `tfsdk:"parameters"`
+	Region           types.String                                          `tfsdk:"region"`
+	Targets          fwtypes.ListNestedObjectValueOf[ssmTargetModel]       `tfsdk:"target" autoflex:"-"`
+}
+
+type ssmTargetModel struct {
+	Key    types.String                      `tfsdk:"key"`
+	Values fwtypes.ListValueOf[types.String] `tfsdk:"values"`
+}
+
+type ssmSendCommandUngracefulModel struct {
+	Behavior fwtypes.StringEnum[awstypes.SsmSendCommandUngracefulBehavior] `tfsdk:"behavior"`
+}
+
+// RegionDocuments is a map keyed by Region, so a duplicate would silently overwrite another entry on Expand.
+type ssmRegionDocumentUniqueRegionsValidator struct{}
+
+func (v ssmRegionDocumentUniqueRegionsValidator) Description(context.Context) string {
+	return "each region_document must have a unique region"
+}
+
+func (v ssmRegionDocumentUniqueRegionsValidator) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+
+func (v ssmRegionDocumentUniqueRegionsValidator) ValidateSet(ctx context.Context, req validator.SetRequest, resp *validator.SetResponse) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+
+	seen := make(map[string]struct{})
+	for _, elem := range req.ConfigValue.Elements() {
+		objValuable, ok := elem.(basetypes.ObjectValuable)
+		if !ok {
+			continue
+		}
+		obj, d := objValuable.ToObjectValue(ctx)
+		smerr.AddEnrich(ctx, &resp.Diagnostics, d)
+		if d.HasError() {
+			return
+		}
+
+		region, ok := obj.Attributes()[names.AttrRegion].(types.String)
+		if !ok || region.IsNull() || region.IsUnknown() {
+			continue
+		}
+		if _, ok := seen[region.ValueString()]; ok {
+			resp.Diagnostics.AddAttributeError(
+				req.Path.AtSetValue(elem).AtName(names.AttrRegion),
+				"Duplicate Region",
+				fmt.Sprintf("Region %q is configured in more than one region_document block.", region.ValueString()),
+			)
+			continue
+		}
+		seen[region.ValueString()] = struct{}{}
+	}
+}
+
+var (
+	_ flex.Expander  = ssmSendCommandConfigModel{}
+	_ flex.Flattener = &ssmSendCommandConfigModel{}
+)
+
+func (m ssmSendCommandConfigModel) Expand(ctx context.Context) (any, fwdiag.Diagnostics) {
+	var result awstypes.SsmSendCommandConfiguration
+	var diags fwdiag.Diagnostics
+
+	diags.Append(flex.Expand(ctx, m.RetryIntervalMinutes, &result.RetryIntervalMinutes)...)
+	diags.Append(flex.Expand(ctx, m.TimeoutMinutes, &result.TimeoutMinutes)...)
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	if !m.Ungraceful.IsNull() && !m.Ungraceful.IsUnknown() {
+		ungracefulModel, d := m.Ungraceful.ToPtr(ctx)
+		diags.Append(d...)
+		if !diags.HasError() && ungracefulModel != nil {
+			result.Ungraceful = &awstypes.SsmSendCommandUngraceful{Behavior: ungracefulModel.Behavior.ValueEnum()}
+		}
+	}
+
+	if !m.RegionDocuments.IsNull() && !m.RegionDocuments.IsUnknown() {
+		var docModels []ssmRegionDocumentModel
+		diags.Append(m.RegionDocuments.ElementsAs(ctx, &docModels, false)...)
+		if diags.HasError() {
+			return nil, diags
+		}
+		result.RegionDocuments = make(map[string]awstypes.SsmDocumentConfig, len(docModels))
+		for _, dm := range docModels {
+			var doc awstypes.SsmDocumentConfig
+			doc.DocumentArn = dm.DocumentARN.ValueStringPointer()
+			diags.Append(flex.Expand(ctx, dm.DocumentVersion, &doc.DocumentVersion)...)
+			diags.Append(flex.Expand(ctx, dm.CrossAccountRole, &doc.CrossAccountRole)...)
+			diags.Append(flex.Expand(ctx, dm.ExternalID, &doc.ExternalId)...)
+			if diags.HasError() {
+				return nil, diags
+			}
+			if !dm.Targets.IsNull() && !dm.Targets.IsUnknown() {
+				var targetModels []ssmTargetModel
+				diags.Append(dm.Targets.ElementsAs(ctx, &targetModels, false)...)
+				if diags.HasError() {
+					return nil, diags
+				}
+				doc.Targets = make([]awstypes.SsmTarget, len(targetModels))
+				for i, tm := range targetModels {
+					var values []string
+					diags.Append(tm.Values.ElementsAs(ctx, &values, false)...)
+					if diags.HasError() {
+						return nil, diags
+					}
+					doc.Targets[i] = awstypes.SsmTarget{Key: tm.Key.ValueStringPointer(), Values: values}
+				}
+			}
+			diags.Append(flex.Expand(ctx, dm.Parameters, &doc.Parameters)...)
+			if diags.HasError() {
+				return nil, diags
+			}
+			if _, exists := result.RegionDocuments[dm.Region.ValueString()]; exists {
+				diags.AddError("Duplicate Region", "Each region_document must have a unique region; duplicate region: "+dm.Region.ValueString())
+				return nil, diags
+			}
+			result.RegionDocuments[dm.Region.ValueString()] = doc
+		}
+	}
+
+	return &result, diags
+}
+
+func (m *ssmSendCommandConfigModel) Flatten(ctx context.Context, v any) fwdiag.Diagnostics {
+	var diags fwdiag.Diagnostics
+
+	config, ok := v.(awstypes.SsmSendCommandConfiguration)
+	if !ok {
+		diags.AddError("Unexpected Type", "Expected awstypes.SsmSendCommandConfiguration")
+		return diags
+	}
+
+	diags.Append(flex.Flatten(ctx, config.RetryIntervalMinutes, &m.RetryIntervalMinutes)...)
+	diags.Append(flex.Flatten(ctx, config.TimeoutMinutes, &m.TimeoutMinutes)...)
+	if diags.HasError() {
+		return diags
+	}
+
+	if config.Ungraceful != nil {
+		ungraceful, d := fwtypes.NewListNestedObjectValueOfValueSlice(ctx, []ssmSendCommandUngracefulModel{{Behavior: fwtypes.StringEnumValue(config.Ungraceful.Behavior)}})
+		diags.Append(d...)
+		if diags.HasError() {
+			return diags
+		}
+		m.Ungraceful = ungraceful
+	}
+
+	if len(config.RegionDocuments) > 0 {
+		docModels := make([]ssmRegionDocumentModel, 0, len(config.RegionDocuments))
+		for region, doc := range config.RegionDocuments {
+			dm := ssmRegionDocumentModel{
+				Region:      types.StringValue(region),
+				DocumentARN: types.StringValue(aws.ToString(doc.DocumentArn)),
+			}
+			diags.Append(flex.Flatten(ctx, doc.DocumentVersion, &dm.DocumentVersion)...)
+			diags.Append(flex.Flatten(ctx, doc.CrossAccountRole, &dm.CrossAccountRole)...)
+			diags.Append(flex.Flatten(ctx, doc.ExternalId, &dm.ExternalID)...)
+			if diags.HasError() {
+				return diags
+			}
+			if len(doc.Targets) > 0 {
+				targetModels := make([]ssmTargetModel, len(doc.Targets))
+				for i, t := range doc.Targets {
+					var tm ssmTargetModel
+					tm.Key = types.StringValue(aws.ToString(t.Key))
+					diags.Append(flex.Flatten(ctx, t.Values, &tm.Values)...)
+					if diags.HasError() {
+						return diags
+					}
+					targetModels[i] = tm
+				}
+				targets, d := fwtypes.NewListNestedObjectValueOfValueSlice(ctx, targetModels)
+				diags.Append(d...)
+				if diags.HasError() {
+					return diags
+				}
+				dm.Targets = targets
+			}
+			diags.Append(flex.Flatten(ctx, doc.Parameters, &dm.Parameters)...)
+			if diags.HasError() {
+				return diags
+			}
+			docModels = append(docModels, dm)
+		}
+		docs, d := fwtypes.NewSetNestedObjectValueOfValueSlice(ctx, docModels)
+		diags.Append(d...)
+		if diags.HasError() {
+			return diags
+		}
+		m.RegionDocuments = docs
+	}
+
 	return diags
 }
