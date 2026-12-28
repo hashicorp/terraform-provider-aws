@@ -1041,8 +1041,6 @@ func (m *inferenceComponentContainerModel) Flatten(ctx context.Context, v any) d
 
 		if t.ContainerMetricsConfig != nil {
 			diags.Append(fwflex.Flatten(ctx, t.ContainerMetricsConfig, &m.ContainerMetricsConfig)...)
-		} else {
-			m.ContainerMetricsConfig = fwtypes.NewListNestedObjectValueOfNull[inferenceComponentContainerMetricsConfigModel](ctx)
 		}
 	default:
 		diags.AddError("Unexpected Type", fmt.Sprintf("container flatten: %T", v))
