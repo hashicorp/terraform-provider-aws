@@ -23,6 +23,13 @@ func (s schemaReadServer) GetProviderSchema(ctx context.Context, request *tfprot
 	return s.GRPCProviderServer.GetProviderSchema(ctx, request)
 }
 
+func (s schemaReadServer) PrepareProviderConfig(ctx context.Context, request *tfprotov5.PrepareProviderConfigRequest) (*tfprotov5.PrepareProviderConfigResponse, error) {
+	done := readingEverySchema()
+	defer done()
+
+	return s.GRPCProviderServer.PrepareProviderConfig(ctx, request)
+}
+
 // NewSchemaReadServer returns the Plugin SDK's server for p, wrapped as a schemaReadServer.
 func NewSchemaReadServer(p *schema.Provider) func() tfprotov5.ProviderServer {
 	return func() tfprotov5.ProviderServer {
