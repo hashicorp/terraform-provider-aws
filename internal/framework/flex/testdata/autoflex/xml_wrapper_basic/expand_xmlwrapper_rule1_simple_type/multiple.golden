@@ -45,5 +45,34 @@
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]",
     "autoflex.target.path": "Whales",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Whales"
+  },
+  {
+    "@level": "trace",
+    "@message": "Expanding XML wrapper items",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Whales",
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]",
+    "autoflex.target.path": "Whales",
+    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Whales",
+    "wrapper_field": "Items"
+  },
+  {
+    "@level": "info",
+    "@message": "Converting",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Whales",
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]",
+    "autoflex.target.path": "Whales.Items",
+    "autoflex.target.type": "[]string"
+  },
+  {
+    "@level": "trace",
+    "@message": "Expanding with ElementsAs",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Whales",
+    "autoflex.source.size": 2,
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]",
+    "autoflex.target.path": "Whales.Items",
+    "autoflex.target.type": "[]string"
   }
 ]

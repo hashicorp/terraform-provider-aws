@@ -87,41 +87,30 @@
   },
   {
     "@level": "trace",
-    "@message": "Using target element type",
+    "@message": "Flattening XML wrapper items",
     "@module": "provider.autoflex",
     "autoflex.source.path": "",
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Fruits",
     "autoflex.target.path": "",
     "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·96]",
-    "element_type": "ObjectTypeOf[flex.appleModel]"
+    "wrapper_field": "Items"
   },
   {
-    "@level": "trace",
-    "@message": "Converting items to list elements",
+    "@level": "info",
+    "@message": "Converting",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Fruits",
+    "autoflex.source.path": "Items",
+    "autoflex.source.type": "[]github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apple",
     "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·96]",
-    "items_count": 0,
-    "valid_count": 0
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·96]"
   },
   {
     "@level": "trace",
-    "@message": "Creating list value",
+    "@message": "Flattening nested object collection",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Fruits",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·96]",
-    "element_count": 0
-  },
-  {
-    "@level": "trace",
-    "@message": "Setting target list value",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Fruits",
+    "autoflex.source.path": "Items",
+    "autoflex.source.size": 0,
+    "autoflex.source.type": "[]github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apple",
     "autoflex.target.path": "",
     "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·96]"
   }

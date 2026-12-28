@@ -58,42 +58,31 @@
   },
   {
     "@level": "trace",
-    "@message": "Using target element type",
+    "@message": "Flattening XML wrapper items",
     "@module": "provider.autoflex",
     "autoflex.source.path": "",
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.sourceStruct",
     "autoflex.target.path": "",
     "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]",
-    "element_type": "basetypes.StringType"
+    "wrapper_field": "Items"
   },
   {
-    "@level": "trace",
-    "@message": "Converting items to set elements",
+    "@level": "info",
+    "@message": "Converting",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.sourceStruct",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]",
-    "items_count": 1,
-    "valid_count": 1
-  },
-  {
-    "@level": "trace",
-    "@message": "Processing item",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "[0]",
-    "autoflex.source.type": "string",
+    "autoflex.source.path": "Items",
+    "autoflex.source.type": "[]string",
     "autoflex.target.path": "",
     "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]"
   },
   {
     "@level": "trace",
-    "@message": "Creating set value",
+    "@message": "Flattening with SetValue",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.sourceStruct",
+    "autoflex.source.path": "Items",
+    "autoflex.source.size": 1,
+    "autoflex.source.type": "[]string",
     "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]",
-    "element_count": 1
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]"
   }
 ]

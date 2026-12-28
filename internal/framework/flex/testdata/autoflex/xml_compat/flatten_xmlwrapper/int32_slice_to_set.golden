@@ -81,51 +81,31 @@
   },
   {
     "@level": "trace",
-    "@message": "Using target element type",
+    "@message": "Flattening XML wrapper items",
     "@module": "provider.autoflex",
     "autoflex.source.path": "Items",
     "autoflex.source.type": "[]int32",
     "autoflex.target.path": "StatusCodes",
     "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.Int64Value]",
-    "element_type": "basetypes.Int64Type"
+    "wrapper_field": "Items"
   },
   {
-    "@level": "trace",
-    "@message": "Converting items to set elements",
+    "@level": "info",
+    "@message": "Converting",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "Items",
+    "autoflex.source.path": "Items.Items",
     "autoflex.source.type": "[]int32",
-    "autoflex.target.path": "StatusCodes",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.Int64Value]",
-    "items_count": 2,
-    "valid_count": 2
-  },
-  {
-    "@level": "trace",
-    "@message": "Processing item",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "Items[0]",
-    "autoflex.source.type": "int32",
     "autoflex.target.path": "StatusCodes",
     "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.Int64Value]"
   },
   {
     "@level": "trace",
-    "@message": "Processing item",
+    "@message": "Flattening with SetValue",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "Items[1]",
-    "autoflex.source.type": "int32",
-    "autoflex.target.path": "StatusCodes",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.Int64Value]"
-  },
-  {
-    "@level": "trace",
-    "@message": "Creating set value",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "Items",
+    "autoflex.source.path": "Items.Items",
+    "autoflex.source.size": 2,
     "autoflex.source.type": "[]int32",
     "autoflex.target.path": "StatusCodes",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.Int64Value]",
-    "element_count": 2
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.Int64Value]"
   }
 ]

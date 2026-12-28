@@ -104,6 +104,35 @@
   },
   {
     "@level": "trace",
+    "@message": "Expanding XML wrapper items",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "",
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]",
+    "autoflex.target.path": "",
+    "autoflex.target.type": "*github.com/aws/aws-sdk-go-v2/service/cloudfront/types.CachedMethods",
+    "wrapper_field": "Items"
+  },
+  {
+    "@level": "info",
+    "@message": "Converting",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "",
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]",
+    "autoflex.target.path": "Items",
+    "autoflex.target.type": "[]github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method"
+  },
+  {
+    "@level": "trace",
+    "@message": "Expanding with ElementsAs",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "",
+    "autoflex.source.size": 0,
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]",
+    "autoflex.target.path": "Items",
+    "autoflex.target.type": "[]github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method"
+  },
+  {
+    "@level": "trace",
     "@message": "Skipping field already processed by XML wrapper collapse",
     "@module": "provider.autoflex",
     "autoflex.source.fieldname": "AllowedMethods",

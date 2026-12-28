@@ -226,8 +226,13 @@ func expandConvert(ctx context.Context, expander *autoExpander, sourcePath path.
 		tflog.SubsystemTrace(ctx, subsystemName, "Expanding null value")
 		return diags
 	}
-	if vFrom.IsUnknown() {
+	if vFrom.IsUnknown() && !(fieldOpts.xmlWrapper && !fieldOpts.omitempty && expandsToXMLWrapper(vFrom, vTo.Type(), fieldOpts.xmlWrapperField)) {
 		tflog.SubsystemTrace(ctx, subsystemName, "Expanding unknown value")
+		return diags
+	}
+
+	if fieldOpts.xmlWrapper && expandsToXMLWrapper(vFrom, vTo.Type(), fieldOpts.xmlWrapperField) {
+		diags.Append(expandXMLWrapper(ctx, expander, sourcePath, vFrom, targetPath, vTo, fieldOpts.xmlWrapperField)...)
 		return diags
 	}
 
@@ -716,13 +721,6 @@ func expandListOrSetOfInt64(ctx context.Context, expander *autoExpander, vFrom v
 	var diags diag.Diagnostics
 
 	switch vTo.Kind() {
-	case reflect.Struct:
-		// Check if target is an XML wrapper struct
-		if fieldOpts.xmlWrapper {
-			diags.Append(expandXMLWrapper(ctx, expander, vFrom, vTo, fieldOpts.xmlWrapperField)...)
-			return diags
-		}
-
 	case reflect.Slice:
 		switch tSliceElem := vTo.Type().Elem(); tSliceElem.Kind() {
 		case reflect.Int32, reflect.Int64:
@@ -760,21 +758,6 @@ func expandListOrSetOfInt64(ctx context.Context, expander *autoExpander, vFrom v
 				return expandWithElementsAs[[]*int64](ctx, vFrom, vTo)
 			}
 		}
-
-	case reflect.Pointer:
-		switch tElem := vTo.Type().Elem(); tElem.Kind() {
-		case reflect.Struct:
-			// Check if target is a pointer to an XML wrapper struct
-			if fieldOpts.xmlWrapper {
-				// Create new instance of the XML wrapper struct
-				newStruct := reflect.New(tElem).Elem()
-				diags.Append(expandXMLWrapper(ctx, expander, vFrom, newStruct, fieldOpts.xmlWrapperField)...)
-				if !diags.HasError() {
-					vTo.Set(newStruct.Addr())
-				}
-				return diags
-			}
-		}
 	}
 
 	tflog.SubsystemError(ctx, subsystemName, "Expanding incompatible types")
@@ -787,13 +770,6 @@ func expandListOrSetOfString(ctx context.Context, expander *autoExpander, vFrom 
 	var diags diag.Diagnostics
 
 	switch vTo.Kind() {
-	case reflect.Struct:
-		// Check if target is an XML wrapper struct
-		if fieldOpts.xmlWrapper {
-			diags.Append(expandXMLWrapper(ctx, expander, vFrom, vTo, fieldOpts.xmlWrapperField)...)
-			return diags
-		}
-
 	case reflect.Slice:
 		switch tSliceElem := vTo.Type().Elem(); tSliceElem.Kind() {
 		case reflect.String:
@@ -849,21 +825,6 @@ func expandListOrSetOfString(ctx context.Context, expander *autoExpander, vFrom 
 				return diags
 			}
 		}
-
-	case reflect.Pointer:
-		switch tElem := vTo.Type().Elem(); tElem.Kind() {
-		case reflect.Struct:
-			// Check if target is a pointer to an XML wrapper struct
-			if fieldOpts.xmlWrapper {
-				// Create new instance of the XML wrapper struct
-				newStruct := reflect.New(tElem).Elem()
-				diags.Append(expandXMLWrapper(ctx, expander, vFrom, newStruct, fieldOpts.xmlWrapperField)...)
-				if !diags.HasError() {
-					vTo.Set(newStruct.Addr())
-				}
-				return diags
-			}
-		}
 	}
 
 	tflog.SubsystemError(ctx, subsystemName, "AutoFlex Expand; incompatible types", map[string]any{
@@ -879,13 +840,6 @@ func expandListOrSetOfInt32(ctx context.Context, expander *autoExpander, vFrom v
 	var diags diag.Diagnostics
 
 	switch vTo.Kind() {
-	case reflect.Struct:
-		// Check if target is an XML wrapper struct
-		if fieldOpts.xmlWrapper {
-			diags.Append(expandXMLWrapper(ctx, expander, vFrom, vTo, fieldOpts.xmlWrapperField)...)
-			return diags
-		}
-
 	case reflect.Slice:
 		switch tSliceElem := vTo.Type().Elem(); tSliceElem.Kind() {
 		case reflect.Int32:
@@ -901,21 +855,6 @@ func expandListOrSetOfInt32(ctx context.Context, expander *autoExpander, vFrom v
 				// types.Set(OfInt32) -> []*int32
 				//
 				return expandWithElementsAs[[]*int32](ctx, vFrom, vTo)
-			}
-		}
-
-	case reflect.Pointer:
-		switch tElem := vTo.Type().Elem(); tElem.Kind() {
-		case reflect.Struct:
-			// Check if target is a pointer to an XML wrapper struct
-			if fieldOpts.xmlWrapper {
-				// Create new instance of the XML wrapper struct
-				newStruct := reflect.New(tElem).Elem()
-				diags.Append(expandXMLWrapper(ctx, expander, vFrom, newStruct, fieldOpts.xmlWrapperField)...)
-				if !diags.HasError() {
-					vTo.Set(newStruct.Addr())
-				}
-				return diags
 			}
 		}
 	}
@@ -1710,183 +1649,6 @@ func diagExpandingIncompatibleTypes(sourceType, targetType reflect.Type) diag.Er
 // - we need to eventually refactor this into a coherent whole
 // - for now, we just try to contain the complexity from here down
 
-const (
-	xmlWrapperFieldQuantity = "Quantity"
-)
-
-// expandXMLWrapper handles expansion from TF collection types to AWS XML wrapper structs
-// that follow the pattern: {Items: []T, Quantity: *int32}
-func expandXMLWrapper(ctx context.Context, expander *autoExpander, vFrom valueWithElementsAs, vTo reflect.Value, wrapperField string) diag.Diagnostics {
-	var diags diag.Diagnostics
-
-	// Validate target structure
-	itemsField, quantityField, d := expandValidateXMLWrapperTarget(expander, vTo, wrapperField)
-	diags.Append(d...)
-	if diags.HasError() {
-		return diags
-	}
-
-	// Convert elements to slice
-	itemsSlice, d := expandConvertElementsToXMLWrapperSlice(ctx, expander, vFrom.Elements(), itemsField.Type())
-	diags.Append(d...)
-	if diags.HasError() {
-		return diags
-	}
-
-	// Set fields
-	itemsField.Set(itemsSlice)
-	if err := setXMLWrapperQuantityField(quantityField, int32(vFrom.Length(fwtypes.CollectionLengthUnhandledAsZero))); err != nil {
-		diags.Append(diagExpandingIncompatibleTypes(reflect.TypeOf(vFrom), vTo.Type()))
-		return diags
-	}
-
-	return diags
-}
-
-// expandValidateXMLWrapperTarget validates target structure and returns field references
-func expandValidateXMLWrapperTarget(expander *autoExpander, vTo reflect.Value, wrapperField string) (itemsField, quantityField reflect.Value, diags diag.Diagnostics) {
-	itemsField = expandGetCachedFieldValue(expander, vTo, wrapperField)
-	quantityField = expandGetCachedFieldValue(expander, vTo, xmlWrapperFieldQuantity)
-
-	if !itemsField.IsValid() || !quantityField.IsValid() {
-		diags.Append(diagExpandingIncompatibleTypes(reflect.TypeOf(vTo.Interface()), vTo.Type()))
-	}
-	return
-}
-
-// expandConvertElementsToXMLWrapperSlice converts collection elements to target slice
-func expandConvertElementsToXMLWrapperSlice(ctx context.Context, expander *autoExpander, elements []attr.Value, sliceType reflect.Type) (reflect.Value, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	slice := reflect.MakeSlice(sliceType, len(elements), len(elements))
-	targetElemType := sliceType.Elem()
-
-	for i, elem := range elements {
-		itemValue := slice.Index(i)
-		if !itemValue.CanSet() {
-			continue
-		}
-
-		diags.Append(expandConvertElementToXMLWrapperItem(ctx, expander, elem, itemValue, targetElemType)...)
-		if diags.HasError() {
-			return reflect.Value{}, diags
-		}
-	}
-
-	return slice, diags
-}
-
-// expandConvertElementToXMLWrapperItem converts single element to target item
-func expandConvertElementToXMLWrapperItem(ctx context.Context, _ *autoExpander, elem attr.Value, itemValue reflect.Value, targetElemType reflect.Type) diag.Diagnostics {
-	switch elemTyped := elem.(type) {
-	case basetypes.StringValuable:
-		return convertStringValueableToXMLItem(ctx, elemTyped, itemValue, targetElemType)
-	case basetypes.Int64Valuable:
-		return convertInt64ValueableToXMLItem(ctx, elemTyped, itemValue, targetElemType)
-	case basetypes.Int32Valuable:
-		return convertInt32ValueableToXMLItem(ctx, elemTyped, itemValue, targetElemType)
-	default:
-		return convertComplexValueToXMLItem(elem, itemValue)
-	}
-}
-
-// convertStringValueableToXMLItem converts string values to XML wrapper items
-func convertStringValueableToXMLItem(ctx context.Context, elem basetypes.StringValuable, itemValue reflect.Value, targetElemType reflect.Type) diag.Diagnostics {
-	var diags diag.Diagnostics
-
-	strVal, d := elem.ToStringValue(ctx)
-	diags.Append(d...)
-	if diags.HasError() || strVal.IsNull() {
-		return diags
-	}
-
-	switch targetElemType.Kind() {
-	case reflect.Pointer:
-		enumPtr := reflect.New(targetElemType.Elem())
-		enumPtr.Elem().SetString(strVal.ValueString())
-		itemValue.Set(enumPtr)
-	case reflect.String:
-		itemValue.SetString(strVal.ValueString())
-	}
-	return diags
-}
-
-// convertInt64ValueableToXMLItem converts int64 values to XML wrapper items
-func convertInt64ValueableToXMLItem(ctx context.Context, elem basetypes.Int64Valuable, itemValue reflect.Value, targetElemType reflect.Type) diag.Diagnostics {
-	var diags diag.Diagnostics
-
-	int64Val, d := elem.ToInt64Value(ctx)
-	diags.Append(d...)
-	if diags.HasError() {
-		return diags
-	}
-
-	switch targetElemType.Kind() {
-	case reflect.Int32:
-		itemValue.SetInt(int64(int32(int64Val.ValueInt64())))
-	case reflect.Int64:
-		itemValue.SetInt(int64Val.ValueInt64())
-	}
-	return diags
-}
-
-// convertInt32ValueableToXMLItem converts int32 values to XML wrapper items
-func convertInt32ValueableToXMLItem(ctx context.Context, elem basetypes.Int32Valuable, itemValue reflect.Value, targetElemType reflect.Type) diag.Diagnostics {
-	var diags diag.Diagnostics
-
-	int32Val, d := elem.ToInt32Value(ctx)
-	diags.Append(d...)
-	if diags.HasError() {
-		return diags
-	}
-
-	if targetElemType.Kind() == reflect.Int32 {
-		itemValue.SetInt(int64(int32Val.ValueInt32()))
-	}
-	return diags
-}
-
-// convertComplexValueToXMLItem handles complex type conversions
-func convertComplexValueToXMLItem(elem attr.Value, itemValue reflect.Value) diag.Diagnostics {
-	var diags diag.Diagnostics
-	if elem != nil && !elem.IsNull() && !elem.IsUnknown() {
-		if itemValue.Type().AssignableTo(reflect.TypeOf(elem)) {
-			itemValue.Set(reflect.ValueOf(elem))
-		}
-	}
-	return diags
-}
-
-// setXMLWrapperQuantityField sets the Quantity field in XML wrapper struct
-func setXMLWrapperQuantityField(quantityField reflect.Value, count int32) error {
-	if !quantityField.CanSet() || quantityField.Type().Kind() != reflect.Pointer {
-		return fmt.Errorf("quantity field cannot be set")
-	}
-
-	quantityPtr := reflect.New(quantityField.Type().Elem())
-	quantityPtr.Elem().Set(reflect.ValueOf(count))
-	quantityField.Set(quantityPtr)
-	return nil
-}
-
-// setXMLWrapperQuantity sets the Quantity field based on Items field length
-func setXMLWrapperQuantity(vStruct reflect.Value, itemsFieldName string) {
-	if vStruct.Kind() == reflect.Pointer {
-		if vStruct.IsNil() {
-			return
-		}
-		vStruct = vStruct.Elem()
-	}
-
-	itemsField := vStruct.FieldByName(itemsFieldName)
-	quantityField := vStruct.FieldByName(xmlWrapperFieldQuantity)
-
-	if itemsField.IsValid() && itemsField.Kind() == reflect.Slice && quantityField.IsValid() {
-		count := int32(itemsField.Len())
-		_ = setXMLWrapperQuantityField(quantityField, count)
-	}
-}
-
 // potentialXMLWrapperStruct detects AWS SDK types that follow the XML wrapper pattern
 // with Items slice and Quantity pointer fields
 func potentialXMLWrapperStruct(t reflect.Type) bool {
@@ -1967,7 +1729,7 @@ func getXMLWrapperSliceFieldName(t reflect.Type) string {
 //	TF:  Single plural block (e.g., trusted_signers { items = [...], enabled = true })
 //
 // Supports both Rule 1 (Items/Quantity only) and Rule 2 (Items/Quantity + additional fields)
-func expandNestedObjectCollectionToXMLWrapper(ctx context.Context, expander *autoExpander, _ path.Path, vFrom fwtypes.NestedObjectCollectionValue, _ path.Path, vTo reflect.Value, wrapperField string) diag.Diagnostics {
+func expandNestedObjectCollectionToXMLWrapper(ctx context.Context, expander *autoExpander, sourcePath path.Path, vFrom fwtypes.NestedObjectCollectionValue, targetPath path.Path, vTo reflect.Value, wrapperField string) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	tflog.SubsystemTrace(ctx, subsystemName, "Expanding NestedObjectCollection to XML wrapper")
@@ -2014,8 +1776,7 @@ func expandNestedObjectCollectionToXMLWrapper(ctx context.Context, expander *aut
 
 	tflog.SubsystemTrace(ctx, subsystemName, "TRACE: Using Rule 1 - direct collection to XML wrapper")
 
-	// Rule 1: Direct collection to XML wrapper (existing logic)
-	return expandRule1XMLWrapper(ctx, expander, fromSlice, vTo, wrapperField)
+	return expandXMLWrapper(ctx, expander, sourcePath, vFrom, targetPath, vTo, wrapperField)
 }
 
 // expandRule2XMLWrapper handles Rule 2: single plural block with items + additional fields
@@ -2089,79 +1850,6 @@ func expandRule2XMLWrapper(ctx context.Context, expander *autoExpander, nestedOb
 	return diags
 }
 
-// expandRule1XMLWrapper handles Rule 1: direct collection to XML wrapper (existing logic)
-func expandRule1XMLWrapper(ctx context.Context, expander *autoExpander, fromSlice reflect.Value, vTo reflect.Value, wrapperField string) diag.Diagnostics {
-	var diags diag.Diagnostics
-
-	tflog.SubsystemTrace(ctx, subsystemName, "Expanding Rule 1 XML wrapper (direct collection)")
-
-	// Get the wrapper fields from target struct
-	itemsField := expandGetCachedFieldValue(expander, vTo, wrapperField)
-	quantityField := expandGetCachedFieldValue(expander, vTo, xmlWrapperFieldQuantity)
-
-	if !itemsField.IsValid() || !quantityField.IsValid() {
-		diags.Append(diagExpandingIncompatibleTypes(fromSlice.Type(), vTo.Type()))
-		return diags
-	}
-
-	// Create the Items slice
-	itemsSliceType := itemsField.Type()
-	itemsCount := fromSlice.Len()
-	itemsSlice := reflect.MakeSlice(itemsSliceType, itemsCount, itemsCount)
-
-	tflog.SubsystemTrace(ctx, subsystemName, "Converting nested objects to items", map[string]any{
-		"items_count": itemsCount,
-		"items_type":  itemsSliceType.String(),
-	})
-
-	// Convert each nested object
-	for i := range itemsCount {
-		sourceItem := fromSlice.Index(i)
-		targetItem := itemsSlice.Index(i)
-
-		// Create new instance for the target item
-		targetItemType := itemsSliceType.Elem()
-		if targetItemType.Kind() == reflect.Pointer {
-			// For []*struct
-			newItem := reflect.New(targetItemType.Elem())
-			diags.Append(autoExpandConvert(ctx, sourceItem.Interface(), newItem.Interface(), expander)...)
-			if diags.HasError() {
-				return diags
-			}
-			targetItem.Set(newItem)
-		} else if targetItemType.Kind() == reflect.Struct {
-			// For []struct - need to set the value directly
-			newItem := reflect.New(targetItemType)
-			diags.Append(autoExpandConvert(ctx, sourceItem.Interface(), newItem.Interface(), expander)...)
-			if diags.HasError() {
-				return diags
-			}
-			targetItem.Set(newItem.Elem())
-		} else {
-			// For primitive types ([]int32, []string, etc.) - direct conversion
-			diags.Append(autoExpandConvert(ctx, sourceItem.Interface(), targetItem.Addr().Interface(), expander)...)
-			if diags.HasError() {
-				return diags
-			}
-		}
-	}
-
-	// Set the Items field
-	if itemsField.CanSet() {
-		itemsField.Set(itemsSlice)
-	}
-
-	// Set the Quantity field
-	if quantityField.CanSet() && quantityField.Type().Kind() == reflect.Pointer {
-		quantity := int32(itemsCount)
-		quantityPtr := reflect.New(quantityField.Type().Elem())
-		quantityPtr.Elem().Set(reflect.ValueOf(quantity))
-		quantityField.Set(quantityPtr)
-	}
-
-	return diags
-}
-
 // expandHandleXMLWrapperCollapse handles the special case where multiple source fields
 // need to be combined into a single complex target field containing XML wrapper structures.
 // This handles patterns like:
@@ -2193,6 +1881,13 @@ func expandHandleXMLWrapperCollapse(ctx context.Context, expander *autoExpander,
 		// - Contains additional fields that should come from other source fields
 		if !expandIsXMLWrapperCollapseTarget(expander, targetStructType) {
 			continue
+		}
+
+		// A tagged field sets a plain wrapper's items through normal field matching.
+		if sourceField, ok := typeFrom.FieldByName(toFieldName); ok {
+			if _, opts := autoflexTags(sourceField); isPlainXMLWrapper(targetStructType, opts.XMLWrapperField()) {
+				continue
+			}
 		}
 
 		// A nested block that expands itself is left to normal field matching.

@@ -41,6 +41,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/cloudfront/types"
+	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -730,6 +731,66 @@ func TestFlattenXMLWrapperRule1ComplexStructItems(t *testing.T) {
 		elements := target.Origin.Elements()
 		if len(elements) != 2 {
 			t.Errorf("Expected 2 origins, got %d", len(elements))
+		}
+	})
+}
+
+// Declared at package level: function-local types renumber the local type names
+// recorded in other tests' golden files.
+type awsEnumPointerWrapper struct {
+	Items    []*testEnum
+	Quantity *int32
+}
+
+type awsEnumPointerWrapperModel struct {
+	Wrapper *awsEnumPointerWrapper
+}
+
+type tfEnumPointerWrapperModel struct {
+	Wrapper fwtypes.ListValueOf[fwtypes.StringEnum[testEnum]] `autoflex:",xmlwrapper=Items"`
+}
+
+func TestXMLWrapperItemElements(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+
+	enums := fwtypes.NewListValueOfMust[fwtypes.StringEnum[testEnum]](ctx, []attr.Value{fwtypes.StringEnumValue(testEnumList)})
+
+	t.Run("pointer enum items", func(t *testing.T) {
+		t.Parallel()
+
+		var got tfEnumPointerWrapperModel
+		diags := Flatten(ctx, awsEnumPointerWrapperModel{Wrapper: &awsEnumPointerWrapper{Items: []*testEnum{nil, new(testEnumList)}, Quantity: aws.Int32(2)}}, &got)
+		if diags.HasError() {
+			t.Fatalf("Flatten: %v", diags)
+		}
+		if !got.Wrapper.Equal(enums) {
+			t.Errorf("got %s, want %s", got.Wrapper, enums)
+		}
+
+		var expanded awsEnumPointerWrapperModel
+		diags = Expand(ctx, got, &expanded)
+		if diags.HasError() {
+			t.Fatalf("Expand: %v", diags)
+		}
+		want := awsEnumPointerWrapperModel{Wrapper: &awsEnumPointerWrapper{Items: []*testEnum{new(testEnumList)}, Quantity: aws.Int32(1)}}
+		if diff := cmp.Diff(expanded, want); diff != "" {
+			t.Errorf("unexpected diff (+want, -got): %s", diff)
+		}
+	})
+
+	t.Run("unknown", func(t *testing.T) {
+		t.Parallel()
+
+		var expanded awsEnumPointerWrapperModel
+		diags := Expand(ctx, tfEnumPointerWrapperModel{Wrapper: fwtypes.NewListValueOfUnknown[fwtypes.StringEnum[testEnum]](ctx)}, &expanded)
+		if diags.HasError() {
+			t.Fatalf("Expand: %v", diags)
+		}
+		want := awsEnumPointerWrapperModel{Wrapper: &awsEnumPointerWrapper{Items: []*testEnum{new(testEnumList)}[:0], Quantity: aws.Int32(0)}}
+		if diff := cmp.Diff(expanded, want); diff != "" {
+			t.Errorf("unexpected diff (+want, -got): %s", diff)
 		}
 	})
 }

@@ -81,19 +81,28 @@
   },
   {
     "@level": "trace",
-    "@message": "Using target element type",
+    "@message": "Flattening XML wrapper items",
     "@module": "provider.autoflex",
     "autoflex.source.path": "Items",
     "autoflex.source.type": "[]int32",
     "autoflex.target.path": "StatusCodes",
     "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.Int64Value]",
-    "element_type": "basetypes.Int64Type"
+    "wrapper_field": "Items"
+  },
+  {
+    "@level": "info",
+    "@message": "Converting",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Items.Items",
+    "autoflex.source.type": "[]int32",
+    "autoflex.target.path": "StatusCodes",
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.Int64Value]"
   },
   {
     "@level": "trace",
-    "@message": "Flattening XML wrapper with SetNull",
+    "@message": "Flattening with SetNull",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "Items",
+    "autoflex.source.path": "Items.Items",
     "autoflex.source.type": "[]int32",
     "autoflex.target.path": "StatusCodes",
     "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.Int64Value]"

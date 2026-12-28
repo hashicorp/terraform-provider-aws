@@ -207,105 +207,6 @@
   },
   {
     "@level": "trace",
-    "@message": "Found XML wrapper split source",
-    "@module": "provider.autoflex",
-    "autoflex.source.fieldname": "CachedMethods",
-    "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods",
-    "autoflex.source.type": "github.com/aws/aws-sdk-go-v2/service/cloudfront/types.AllowedMethods",
-    "autoflex.target.fieldname": "CachedMethods",
-    "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.allowedMethodsModel",
-    "is_nil": false
-  },
-  {
-    "@level": "trace",
-    "@message": "Handling XML wrapper split",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods",
-    "autoflex.source.type": "github.com/aws/aws-sdk-go-v2/service/cloudfront/types.CachedMethods",
-    "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]"
-  },
-  {
-    "@level": "trace",
-    "@message": "Processing source field for split",
-    "@module": "provider.autoflex",
-    "autoflex.source.fieldname": "Items",
-    "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods",
-    "autoflex.source.type": "github.com/aws/aws-sdk-go-v2/service/cloudfront/types.CachedMethods",
-    "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]",
-    "source_type": "[]types.Method"
-  },
-  {
-    "@level": "trace",
-    "@message": "Mapping Items to main target field",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods.Items",
-    "autoflex.source.type": "[]github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method",
-    "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]"
-  },
-  {
-    "@level": "trace",
-    "@message": "Converting XML wrapper struct to collection",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods.Items",
-    "autoflex.source.type": "[]github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method",
-    "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]"
-  },
-  {
-    "@level": "trace",
-    "@message": "Starting XML wrapper flatten",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods.Items",
-    "autoflex.source.type": "[]github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method",
-    "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]"
-  },
-  {
-    "@level": "trace",
-    "@message": "Using target element type",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods.Items",
-    "autoflex.source.type": "[]github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method",
-    "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]",
-    "element_type": "StringEnumType[types.Method]"
-  },
-  {
-    "@level": "trace",
-    "@message": "Converting items to set elements",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods.Items",
-    "autoflex.source.type": "[]github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method",
-    "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]",
-    "items_count": 0,
-    "valid_count": 0
-  },
-  {
-    "@level": "trace",
-    "@message": "Creating set value",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods.Items",
-    "autoflex.source.type": "[]github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method",
-    "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]",
-    "element_count": 0
-  },
-  {
-    "@level": "trace",
-    "@message": "Skipping ignored source field",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods",
-    "autoflex.source.type": "[]github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method",
-    "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods.CachedMethods",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]"
-  },
-  {
-    "@level": "trace",
     "@message": "Matched fields",
     "@module": "provider.autoflex",
     "autoflex.source.fieldname": "Items",
@@ -346,13 +247,64 @@
   },
   {
     "@level": "trace",
-    "@message": "Skipping field already processed by XML wrapper split",
+    "@message": "Matched fields",
     "@module": "provider.autoflex",
     "autoflex.source.fieldname": "CachedMethods",
     "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods",
     "autoflex.source.type": "github.com/aws/aws-sdk-go-v2/service/cloudfront/types.AllowedMethods",
+    "autoflex.target.fieldname": "CachedMethods",
     "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.allowedMethodsModel"
+  },
+  {
+    "@level": "trace",
+    "@message": "Converting pointer to XML wrapper struct to collection via wrapper tag",
+    "@module": "provider.autoflex",
+    "autoflex.source.fieldname": "CachedMethods",
+    "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods",
+    "autoflex.source.type": "github.com/aws/aws-sdk-go-v2/service/cloudfront/types.AllowedMethods",
+    "autoflex.target.fieldname": "CachedMethods",
+    "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods",
+    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.allowedMethodsModel",
+    "wrapper_field": "Items"
+  },
+  {
+    "@level": "trace",
+    "@message": "Starting XML wrapper flatten",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods",
+    "autoflex.source.type": "github.com/aws/aws-sdk-go-v2/service/cloudfront/types.AllowedMethods",
+    "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods",
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]"
+  },
+  {
+    "@level": "trace",
+    "@message": "Flattening XML wrapper items",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods",
+    "autoflex.source.type": "github.com/aws/aws-sdk-go-v2/service/cloudfront/types.AllowedMethods",
+    "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods",
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]",
+    "wrapper_field": "Items"
+  },
+  {
+    "@level": "info",
+    "@message": "Converting",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods.Items",
+    "autoflex.source.type": "[]github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method",
+    "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods",
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]"
+  },
+  {
+    "@level": "trace",
+    "@message": "Flattening with SetValue",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "DefaultCacheBehavior.AllowedMethods.Items",
+    "autoflex.source.size": 0,
+    "autoflex.source.type": "[]github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method",
+    "autoflex.target.path": "DefaultCacheBehavior.AllowedMethods",
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/types.StringEnum[github.com/aws/aws-sdk-go-v2/service/cloudfront/types.Method]]"
   },
   {
     "@level": "debug",

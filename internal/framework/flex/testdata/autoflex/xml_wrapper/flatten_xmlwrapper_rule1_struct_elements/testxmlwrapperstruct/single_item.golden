@@ -87,61 +87,86 @@
   },
   {
     "@level": "trace",
-    "@message": "Using target element type",
+    "@message": "Flattening XML wrapper items",
     "@module": "provider.autoflex",
     "autoflex.source.path": "",
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.sourceStruct",
     "autoflex.target.path": "",
     "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItemModel]",
-    "element_type": "ObjectTypeOf[flex.testStructItemModel]"
-  },
-  {
-    "@level": "trace",
-    "@message": "Converting items to set elements",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.sourceStruct",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItemModel]",
-    "items_count": 1,
-    "valid_count": 1
-  },
-  {
-    "@level": "trace",
-    "@message": "Processing item",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "[0]",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItem",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItemModel]"
+    "wrapper_field": "Items"
   },
   {
     "@level": "info",
     "@message": "Converting",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItem",
+    "autoflex.source.path": "Items",
+    "autoflex.source.type": "[]github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItem",
     "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItemModel]"
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItemModel]"
+  },
+  {
+    "@level": "trace",
+    "@message": "Flattening nested object collection",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Items",
+    "autoflex.source.size": 1,
+    "autoflex.source.type": "[]github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItem",
+    "autoflex.target.path": "",
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItemModel]"
+  },
+  {
+    "@level": "debug",
+    "@message": "DEBUG: First element of nested object collection",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Items",
+    "autoflex.source.type": "[]github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItem",
+    "autoflex.target.path": "",
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItemModel]"
+  },
+  {
+    "@level": "debug",
+    "@message": "DEBUG: Struct field",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Items",
+    "autoflex.source.type": "[]github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItem",
+    "autoflex.target.path": "",
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItemModel]",
+    "field_name": "Name",
+    "field_type": "*string",
+    "is_nil": false,
+    "is_zero": false
+  },
+  {
+    "@level": "debug",
+    "@message": "DEBUG: Struct field",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Items",
+    "autoflex.source.type": "[]github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItem",
+    "autoflex.target.path": "",
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItemModel]",
+    "field_name": "Value",
+    "field_type": "*int32",
+    "is_nil": false,
+    "is_zero": false
   },
   {
     "@level": "trace",
     "@message": "Matched fields",
     "@module": "provider.autoflex",
     "autoflex.source.fieldname": "Name",
-    "autoflex.source.path": "",
+    "autoflex.source.path": "Items[0]",
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItem",
     "autoflex.target.fieldname": "Name",
-    "autoflex.target.path": "",
+    "autoflex.target.path": "[0]",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItemModel"
   },
   {
     "@level": "info",
     "@message": "Converting",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "Name",
+    "autoflex.source.path": "Items[0].Name",
     "autoflex.source.type": "*string",
-    "autoflex.target.path": "Name",
+    "autoflex.target.path": "[0].Name",
     "autoflex.target.type": "github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue"
   },
   {
@@ -149,29 +174,19 @@
     "@message": "Matched fields",
     "@module": "provider.autoflex",
     "autoflex.source.fieldname": "Value",
-    "autoflex.source.path": "",
+    "autoflex.source.path": "Items[0]",
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItem",
     "autoflex.target.fieldname": "Value",
-    "autoflex.target.path": "",
+    "autoflex.target.path": "[0]",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItemModel"
   },
   {
     "@level": "info",
     "@message": "Converting",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "Value",
+    "autoflex.source.path": "Items[0].Value",
     "autoflex.source.type": "*int32",
-    "autoflex.target.path": "Value",
+    "autoflex.target.path": "[0].Value",
     "autoflex.target.type": "github.com/hashicorp/terraform-plugin-framework/types/basetypes.Int32Value"
-  },
-  {
-    "@level": "trace",
-    "@message": "Creating set value",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.sourceStruct",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testStructItemModel]",
-    "element_count": 1
   }
 ]
