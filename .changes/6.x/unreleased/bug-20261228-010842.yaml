@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-28T01:08:42.432751Z
+custom:
+    Body: Fail on `LimitExceededException` instead of retrying it for up to an hour (such as `ebs_options.throughput` too low for the new `volume_size`)
+    Impact: resource/aws_opensearch_domain
+    PullRequest: ""
