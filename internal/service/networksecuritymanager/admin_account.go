@@ -622,10 +622,6 @@ func (m scopeFilterModel) Expand(ctx context.Context) (any, diag.Diagnostics) {
 func (m *scopeFilterModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
-	m.IncludeAll = types.BoolNull()
-	m.IncludeOnly = fwtypes.NewListNestedObjectValueOfNull[scopeSelectionModel](ctx)
-	m.ExcludeOnly = fwtypes.NewListNestedObjectValueOfNull[scopeSelectionModel](ctx)
-
 	switch t := v.(type) {
 	case awstypes.AdminScopeFilterMemberIncludeAll:
 		m.IncludeAll = types.BoolValue(true)
