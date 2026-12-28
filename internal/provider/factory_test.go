@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-go/tfprotov5"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/internal/provider"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -74,6 +75,103 @@ func TestProtoV5ProviderServerFactory_schemaConcurrentUse(t *testing.T) {
 		})
 	}
 	wg.Wait()
+}
+
+// BenchmarkProviderResourceRequests measures requests Terraform repeats for each resource instance,
+// where a kept schema saves rebuilding it. Compare branches with benchstat:
+//
+//	go test -bench=BenchmarkProviderResourceRequests -benchmem -count=6 -run=^$ ./internal/provider
+func BenchmarkProviderResourceRequests(b *testing.B) {
+	ctx := b.Context()
+
+	factory, _, err := provider.ProtoV5ProviderServerFactory(ctx)
+	if err != nil {
+		b.Fatal(err)
+	}
+	server := factory()
+
+	schemas, err := server.GetProviderSchema(ctx, &tfprotov5.GetProviderSchemaRequest{})
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	checkResponse := func(b *testing.B, diags []*tfprotov5.Diagnostic, err error) {
+		b.Helper()
+
+		if err != nil {
+			b.Fatal(err)
+		}
+		for _, d := range diags {
+			if d.Severity == tfprotov5.DiagnosticSeverityError {
+				b.Fatalf("%s: %s", d.Summary, d.Detail)
+			}
+		}
+	}
+
+	for _, tc := range []struct {
+		typeName  string
+		arguments map[string]string
+	}{
+		{typeName: "aws_instance", arguments: map[string]string{"ami": "ami-12345678", names.AttrInstanceType: "t3.micro"}},
+		{typeName: "aws_lambda_function", arguments: map[string]string{"filename": "test.zip", "function_name": "test", names.AttrRole: "arn:aws:iam::123456789012:role/test"}},
+		{typeName: "aws_s3_bucket"},
+		{typeName: "aws_vpc"},
+	} {
+		s := schemas.ResourceSchemas[tc.typeName]
+		config := minimalConfig(b, s, tc.arguments)
+
+		b.Run("Validate/"+tc.typeName, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				resp, err := server.ValidateResourceTypeConfig(ctx, &tfprotov5.ValidateResourceTypeConfigRequest{
+					TypeName: tc.typeName,
+					Config:   config,
+				})
+				checkResponse(b, resp.Diagnostics, err)
+			}
+		})
+		b.Run("UpgradeState/"+tc.typeName, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				resp, err := server.UpgradeResourceState(ctx, &tfprotov5.UpgradeResourceStateRequest{
+					TypeName: tc.typeName,
+					Version:  s.Version,
+					RawState: &tfprotov5.RawState{JSON: []byte(`{"id":"test"}`)},
+				})
+				checkResponse(b, resp.Diagnostics, err)
+			}
+		})
+	}
+}
+
+// minimalConfig returns a configuration with no blocks and only the given string arguments set.
+func minimalConfig(tb testing.TB, s *tfprotov5.Schema, arguments map[string]string) *tfprotov5.DynamicValue {
+	tb.Helper()
+
+	typ, ok := s.ValueType().(tftypes.Object)
+	if !ok {
+		tb.Fatalf("unexpected schema type: %s", s.ValueType())
+	}
+
+	values := make(map[string]tftypes.Value, len(typ.AttributeTypes))
+	for name, t := range typ.AttributeTypes {
+		values[name] = tftypes.NewValue(t, nil)
+	}
+	for _, block := range s.Block.BlockTypes {
+		if t := typ.AttributeTypes[block.TypeName]; block.Nesting != tfprotov5.SchemaNestedBlockNestingModeSingle {
+			values[block.TypeName] = tftypes.NewValue(t, []tftypes.Value{})
+		}
+	}
+	for name, v := range arguments {
+		values[name] = tftypes.NewValue(tftypes.String, v)
+	}
+
+	config, err := tfprotov5.NewDynamicValue(typ, tftypes.NewValue(typ, values))
+	if err != nil {
+		tb.Fatal(err)
+	}
+
+	return &config
 }
 
 // To run this benchmark:
