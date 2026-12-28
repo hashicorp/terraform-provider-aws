@@ -666,10 +666,12 @@ func TestMultiTenantDistributionFlatten(t *testing.T) {
 		}
 		target := testDistributionConfigNullModel(ctx)
 		want := testDistributionConfigNullModel(ctx)
-		// Current behavior: the key groups returned by AWS are dropped.
 		want.ActiveTrustedKeyGroups = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &activeTrustedKeyGroupsModel{
 			Enabled: types.BoolValue(true),
-			Items:   fwtypes.NewListNestedObjectValueOfNull[kgKeyPairIDsModel](ctx),
+			Items: fwtypes.NewListNestedObjectValueOfValueSliceMust(ctx, []kgKeyPairIDsModel{{
+				KeyGroupID: types.StringValue("key-group-1"),
+				KeyPairIDs: testStringList(ctx, "key-pair-1"),
+			}}),
 		})
 		testFlatten(ctx, t, api, &target, &want)
 	})

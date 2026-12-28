@@ -1076,7 +1076,7 @@ func disableMultiTenantDistribution(ctx context.Context, conn *cloudfront.Client
 }
 
 type multiTenantDistributionResourceModel struct {
-	ActiveTrustedKeyGroups        fwtypes.ListNestedObjectValueOf[activeTrustedKeyGroupsModel] `tfsdk:"active_trusted_key_groups" autoflex:",xmlwrapper=Items,omitempty"`
+	ActiveTrustedKeyGroups        fwtypes.ListNestedObjectValueOf[activeTrustedKeyGroupsModel] `tfsdk:"active_trusted_key_groups" autoflex:",omitempty"`
 	ARN                           types.String                                                 `tfsdk:"arn"`
 	CacheBehavior                 fwtypes.ListNestedObjectValueOf[cacheBehaviorModel]          `tfsdk:"cache_behavior" autoflex:",xmlwrapper=Items,omitempty"`
 	CallerReference               types.String                                                 `tfsdk:"caller_reference"`
@@ -1372,6 +1372,23 @@ func (m *trustedKeyGroupsModel) Flatten(ctx context.Context, v any) diag.Diagnos
 type activeTrustedKeyGroupsModel struct {
 	Enabled types.Bool                                         `tfsdk:"enabled"`
 	Items   fwtypes.ListNestedObjectValueOf[kgKeyPairIDsModel] `tfsdk:"items"`
+}
+
+// Read-only, so there's no Expander.
+var _ fwflex.Flattener = &activeTrustedKeyGroupsModel{}
+
+func (m *activeTrustedKeyGroupsModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
+	var diags diag.Diagnostics
+
+	switch v := v.(type) {
+	case awstypes.ActiveTrustedKeyGroups:
+		m.Enabled = fwflex.BoolToFramework(ctx, v.Enabled)
+		diags.Append(fwflex.Flatten(ctx, v.Items, &m.Items)...)
+	default:
+		diags.AddError("Unsupported Type", fmt.Sprintf("active trusted key groups flatten: %T", v))
+	}
+
+	return diags
 }
 
 type kgKeyPairIDsModel struct {
