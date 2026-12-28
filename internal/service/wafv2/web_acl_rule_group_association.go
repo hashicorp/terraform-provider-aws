@@ -1992,13 +1992,11 @@ func (m *awsManagedRulesACFPRuleSetModel) Flatten(ctx context.Context, v any) (d
 		m.CreationPath = fwflex.StringToFramework(ctx, val.CreationPath)
 		m.RegistrationPagePath = fwflex.StringToFramework(ctx, val.RegistrationPagePath)
 		m.EnableRegexInPath = types.BoolValue(val.EnableRegexInPath)
-		m.ResponseInspection = fwtypes.NewListNestedObjectValueOfNull[responseInspectionModel](ctx)
 		diags.Append(fwflex.Flatten(ctx, val.RequestInspection, &m.RequestInspection)...)
 	case awstypes.AWSManagedRulesACFPRuleSet:
 		m.CreationPath = fwflex.StringToFramework(ctx, val.CreationPath)
 		m.RegistrationPagePath = fwflex.StringToFramework(ctx, val.RegistrationPagePath)
 		m.EnableRegexInPath = types.BoolValue(val.EnableRegexInPath)
-		m.ResponseInspection = fwtypes.NewListNestedObjectValueOfNull[responseInspectionModel](ctx)
 		diags.Append(fwflex.Flatten(ctx, val.RequestInspection, &m.RequestInspection)...)
 	default:
 		diags.AddError("Unexpected type", fmt.Sprintf("expected *awstypes.AWSManagedRulesACFPRuleSet, got %T", v))
