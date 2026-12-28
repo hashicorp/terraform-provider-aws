@@ -638,9 +638,6 @@ func (m networkConfigurationModel) Expand(ctx context.Context) (any, diag.Diagno
 func (m *networkConfigurationModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
 	var diags diag.Diagnostics
 
-	m.PrivateNetworkConfiguration = fwtypes.NewListNestedObjectValueOfNull[privateNetworkConfigurationModel](ctx)
-	m.PublicNetworkConfiguration = fwtypes.NewListNestedObjectValueOfNull[publicNetworkConfigurationModel](ctx)
-
 	switch t := v.(type) {
 	case awstypes.NetworkConfigurationMemberPublicNetworkConfiguration:
 		pub := publicNetworkConfigurationModel{
