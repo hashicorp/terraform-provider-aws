@@ -124,8 +124,9 @@ This resource supports the following arguments:
 * `protocol_version` - (Optional, Forces new resource) Only applicable when `protocol` is `HTTP` or `HTTPS`. The protocol version. Specify `GRPC` to send requests to targets using gRPC. Specify `HTTP2` to send requests to targets using HTTP/2. The default is `HTTP1`, which sends requests to targets using HTTP/1.1.
 * `proxy_protocol_v2` - (Optional) Whether to enable support for proxy protocol v2 on Network Load Balancers. See [doc](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-target-groups.html#proxy-protocol) for more information. Default is `false`.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
+* `send_tcp_reset` - (Optional) Send TCP reset configuration block. Only applicable for Gateway Load Balancer target groups. See [`send_tcp_reset`](#send_tcp_reset-block) for more information.
 * `slow_start` - (Optional) Amount time for targets to warm up before the load balancer sends them a full share of requests. The range is 30-900 seconds or 0 to disable. The default value is 0 seconds.
-* `stickiness` - (Optional, Maximum of 1) Stickiness configuration block. Detailed below.
+* `stickiness` - (Optional, Maximum of 1) Stickiness configuration block. See [`stickiness`](#stickiness-block) for more information.
 * `tags` - (Optional) Map of tags to assign to the resource. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 * `target_control_port` - (Optional) Port on which the target control agent and application load balancer exchange management traffic for the target optimizer feature. Only applicable for Application Load Balancer target groups when `target_type` is `instance` or `ip`.
 * `target_failover` - (Optional) Target failover block. Only applicable for Gateway Load Balancer target groups. See [`target_failover`](#target_failover-block) for more information.
@@ -147,6 +148,13 @@ This resource supports the following arguments:
 * `protocol` - (Optional) Protocol the load balancer uses when performing health checks on targets. Must be one of `TCP`, `HTTP`, or `HTTPS`. The `TCP` protocol is not supported for health checks if the protocol of the target group is `HTTP` or `HTTPS`. Default is `HTTP`. Cannot be specified when the `target_type` is `lambda`.
 * `timeout` - (Optional) Amount of time, in seconds, during which no response from a target means a failed health check. The range is 2–120 seconds. For target groups with a protocol of HTTP, the default is 6 seconds. For target groups with a protocol of TCP, TLS or HTTPS, the default is 10 seconds. For target groups with a protocol of GENEVE, the default is 5 seconds. If the target type is lambda, the default is 30 seconds.
 * `unhealthy_threshold` - (Optional) Number of consecutive health check failures required before considering a target unhealthy. The range is 2-10. Defaults to 3.
+
+### `send_tcp_reset` Block
+
+~> **NOTE:** This block is only applicable for a Gateway Load Balancer (GWLB). This feature requires 5-tuple flow stickiness, which the target group uses by default when `stickiness` is not enabled.
+
+* `on_deregistration` - (Optional) Whether the GWLB sends a TCP reset (RST) to the sender of traffic when a target is deregistered. The reset occurs after the connection drain time has elapsed. Possible values are `true` or `false`. Default: `false`. This attribute does not apply when `target_failover.on_deregistration` is set to `rebalance`.
+* `on_unhealthy` - (Optional) Whether the GWLB sends a TCP reset (RST) to the sender of traffic when a target becomes unhealthy. Possible values are `true` or `false`. Default: `false`. This attribute does not apply when `target_failover.on_unhealthy` is set to `rebalance`.
 
 ### `stickiness` Block
 
