@@ -695,6 +695,75 @@ func TestAccWAFV2WebACLRule_notStatement(t *testing.T) {
 	})
 }
 
+func TestAccWAFV2WebACLRule_captchaAndChallengeConfig(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_wafv2_web_acl_rule.test"
+
+	immunityTimeCheck := func(attribute string, immunityTime int64) statecheck.StateCheck {
+		return statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(attribute), knownvalue.ListExact([]knownvalue.Check{
+			knownvalue.ObjectExact(map[string]knownvalue.Check{
+				"immunity_time_property": knownvalue.ListExact([]knownvalue.Check{
+					knownvalue.ObjectExact(map[string]knownvalue.Check{
+						"immunity_time": knownvalue.Int64Exact(immunityTime),
+					}),
+				}),
+			}),
+		}))
+	}
+	importStep := resource.TestStep{
+		ResourceName:                         resourceName,
+		ImportState:                          true,
+		ImportStateIdFunc:                    acctest.AttrsImportStateIdFunc(resourceName, flex.ResourceIdSeparator, "web_acl_arn", names.AttrName),
+		ImportStateVerify:                    true,
+		ImportStateVerifyIdentifierAttribute: "web_acl_arn",
+	}
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.WAFV2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckWebACLRuleDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccWebACLRuleConfig_immunityTime(rName, "captcha", 300),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckWebACLRuleExists(ctx, t, resourceName),
+				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					immunityTimeCheck("captcha_config", 300),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("challenge_config"), knownvalue.ListSizeExact(0)),
+				},
+			},
+			importStep,
+			{
+				Config: testAccWebACLRuleConfig_immunityTime(rName, "captcha", 600),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					immunityTimeCheck("captcha_config", 600),
+				},
+			},
+			{
+				Config: testAccWebACLRuleConfig_immunityTime(rName, "challenge", 900),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					immunityTimeCheck("challenge_config", 900),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("captcha_config"), knownvalue.ListSizeExact(0)),
+				},
+			},
+			importStep,
+		},
+	})
+}
+
 func TestAccWAFV2WebACLRule_fieldToMatch(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1428,6 +1497,57 @@ resource "aws_wafv2_web_acl_rule" "test" {
   }
 }
 `, rName)
+}
+
+func testAccWebACLRuleConfig_immunityTime(rName, action string, immunityTime int) string {
+	return fmt.Sprintf(`
+resource "aws_wafv2_web_acl" "test" {
+  name  = %[1]q
+  scope = "REGIONAL"
+
+  default_action {
+    allow {}
+  }
+
+  visibility_config {
+    cloudwatch_metrics_enabled = false
+    metric_name                = %[1]q
+    sampled_requests_enabled   = false
+  }
+
+  lifecycle {
+    ignore_changes = [rule]
+  }
+}
+
+resource "aws_wafv2_web_acl_rule" "test" {
+  name        = %[1]q
+  priority    = 1
+  web_acl_arn = aws_wafv2_web_acl.test.arn
+
+  action {
+    %[2]s {}
+  }
+
+  %[2]s_config {
+    immunity_time_property {
+      immunity_time = %[3]d
+    }
+  }
+
+  statement {
+    geo_match_statement {
+      country_codes = ["US", "CA"]
+    }
+  }
+
+  visibility_config {
+    cloudwatch_metrics_enabled = false
+    metric_name                = %[1]q
+    sampled_requests_enabled   = false
+  }
+}
+`, rName, action, immunityTime)
 }
 
 func testAccWebACLRuleConfig_regexMatchStatement(rName string) string {
