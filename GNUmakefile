@@ -3,7 +3,10 @@ SHELL := /bin/bash
 ACCTEST_PARALLELISM          ?= 20
 ACCTEST_TIMEOUT              ?= 360m
 BASE_REF                     ?= main
+GOFMT                        ?= $(shell $(GO_VER) env GOROOT 2>/dev/null)/bin/gofmt
 GO_VER                       ?= $(shell echo go`cat .go-version | xargs`)
+GOVULNCHECK_ARGS             ?=
+INJECTR_ARGS                 ?=
 P                            ?= 20
 PKG_NAME                     ?= internal
 SEMGREP_ARGS                 ?= --error
@@ -58,7 +61,7 @@ export GOTOOLCHAIN
 # work too.
 AUTODETECT_PKG := $(and $(filter undefined,$(origin PKG)),$(filter undefined,$(origin K)),$(filter-out undefined,$(origin T)))
 ifneq ($(AUTODETECT_PKG),)
-  AUTO_DIRS := $(shell seg=$$(printf '%s' '$(T)' | cut -d/ -f1); grep -rHE '^func Test' --include='*_test.go' internal 2>/dev/null | awk -F: -v re="$$seg" '{ fn=$$2; sub("^func ","",fn); sub("[^A-Za-z0-9_].*","",fn); if (fn ~ re) { d=$$1; sub("/[^/]*$$","",d); print d } }' | sort -u)
+  AUTO_DIRS := $(shell seg=$$(printf '%s' '$(T)' | cut -d/ -f1); grep -rHE '^func Test' --include='*_test.go' --exclude-dir=testdata internal 2>/dev/null | awk -F: -v re="$$seg" '{ fn=$$2; sub("^func ","",fn); sub("[^A-Za-z0-9_].*","",fn); if (fn ~ re) { d=$$1; sub("/[^/]*$$","",d); print d } }' | sort -u)
   ifeq ($(words $(AUTO_DIRS)),0)
     $(error make: no test matching T='$(T)' found under internal/ (check the test name/regex). Scope it yourself with PKG=<service> or K=<service>, or use TESTS instead of T to skip autodetection)
   else
@@ -175,11 +178,11 @@ build: prereq-go fmt-check ## Build provider
 
 changelog-misspell: ## [CI] CHANGELOG Misspell / misspell
 	@echo "make: CHANGELOG Misspell / misspell..."
-	@misspell -error -source text CHANGELOG.md .changelog
+	@misspell -error -source text CHANGELOG.md .changelog .changes
 
-ci: tools go-build gen-check acctest-lint copyright deps-check docs examples-tflint gh-workflow-lint golangci-lint import-lint makefile-lint provider-lint provider-markdown-lint semgrep shellcheck skaff-check-compile sweeper-check swissshepherd test website yamllint ## [CI] Run all CI checks (requires docker)
+ci: tools go-build gen-check acctest-lint copyright deps-check docs gh-workflow-lint golangci-lint govulncheck import-lint makefile-lint provider-lint provider-markdown-lint semgrep shellcheck skaff-check-compile sweeper-check swissshepherd test website yamllint ## [CI] Run all CI checks (requires docker)
 
-ci-quick: tools go-build testacc-lint copyright deps-check docs-misspell examples-tflint gh-workflow-lint golangci-lint1 import-lint makefile-lint provider-lint semgrep-code-quality semgrep-constants semgrep-naming semgrep-naming-cae shellcheck website-misspell website-terrafmt yamllint ## [CI] Run quicker CI checks (no docker)
+ci-quick: tools go-build testacc-lint copyright deps-check docs-misspell gh-workflow-lint golangci-lint1 govulncheck import-lint makefile-lint provider-lint semgrep-code-quality semgrep-constants semgrep-naming semgrep-naming-cae shellcheck website-misspell website-terrafmt yamllint ## [CI] Run quicker CI checks (no docker)
 
 clean: clean-make-tests clean-go clean-tidy build tools ## Clean up Go cache, tidy and re-install tools
 	@echo "make: Clean complete"
@@ -290,6 +293,9 @@ clean-tidy: prereq-go ## Clean up tidy
 	$$gover mod tidy
 	@echo "make: Go mods tidied"
 
+convert-changelog: ## Convert go-changelog fragment to Changie format
+	@.ci/scripts/convert-changelog.sh $(FILE)
+
 copyright: ## [CI] Copyright Checks / headers check
 	@echo "make: Copyright Checks / headers check..."
 	@which copyplop > /dev/null || go install github.com/YakDriver/copyplop
@@ -348,16 +354,22 @@ docs-markdown-lint: ## [CI] Documentation Checks / markdown-lint
 
 docs-misspell: ## [CI] Documentation Checks / misspell
 	@echo "make: Documentation Checks / misspell..."
-	@misspell -error -source text docs/
+	@misspell -error -source text docs/*.md docs/*/*.md
 
-examples-tflint: tflint-init tflint-opa-tests ## [CI] Examples Checks / tflint
-	@echo "make: Examples Checks / tflint..."
-	TFLINT_OPA_POLICY_DIR="$(PWD)/.ci/opa-policies" \
-	TFLINT_CONFIG="$(PWD)/.ci/.tflint.hcl" ; \
-	tflint --config="$$TFLINT_CONFIG" --chdir=./examples --recursive \
-		--disable-rule=terraform_typed_variables
+fix: prereq-go ## Apply go fix (all packages, or scoped to a service with PKG/K)
+	@echo "make: Applying go fix..."
+	@$(GO_VER) fix $(TEST)
+
+fix-check: prereq-go ## [CI] Go Fix Check / go fix (all packages, or scoped to a service with PKG/K)
+	@echo "make: Checking go fix..."
+	@$(GO_VER) fix -diff $(TEST)
 
 fix-constants: semgrep-fix-constants fmt ## Use Semgrep to fix constants
+
+fix-core: prereq-go ## Apply go fix in core directories (non-internal/service)
+	@echo "make: Applying go fix in core directories..."
+	@core_pkgs=$$(go list ./... 2>/dev/null | grep -v '/internal/service/'); \
+	$(GO_VER) fix $$core_pkgs
 
 fix-imports: ## Fixing source code imports with goimports
 	@echo "make: Fixing source code imports with goimports..."
@@ -381,19 +393,19 @@ fix-imports-core: ## Fixing core directory imports with goimports
 		fi; \
 	done
 
-fmt: ## Fix Go source formatting
+fmt: prereq-go ## Fix Go source formatting
 	@echo "make: Fixing source code with gofmt..."
-	gofmt -s -w ./$(PKG_NAME) ./names $(filter-out ./.ci/providerlint/go% ./.ci/providerlint/README.md ./.ci/providerlint/vendor, $(wildcard ./.ci/providerlint/*))
+	"$(GOFMT)" -s -w ./$(PKG_NAME) ./names $(filter-out ./.ci/providerlint/go% ./.ci/providerlint/README.md ./.ci/providerlint/vendor, $(wildcard ./.ci/providerlint/*))
 
-fmt-core: ## Fix Go source formatting in core directories
+fmt-core: prereq-go ## Fix Go source formatting in core directories
 	@echo "make: Fixing core directory source code with gofmt..."
 	@core_pkgs=$$(go list ./... 2>/dev/null | grep -v '/internal/service/' | sed 's|github.com/hashicorp/terraform-provider-aws|.|'); \
-	gofmt -s -w $$core_pkgs
+	"$(GOFMT)" -s -w $$core_pkgs
 
 # Currently required by tf-deploy compile
-fmt-check: ## Verify Go source is formatted
+fmt-check: prereq-go ## Verify Go source is formatted
 	@echo "make: Verifying source code with gofmt..."
-	@sh -c "'$(CURDIR)/.ci/scripts/gofmtcheck.sh'"
+	@GOFMT="$(GOFMT)" sh -c "'$(CURDIR)/.ci/scripts/gofmtcheck.sh'"
 
 fumpt: ## Run gofumpt
 	@echo "make: Fixing source code with gofumpt..."
@@ -421,22 +433,45 @@ gen-check: gen ## [CI] Provider Checks / go_generate
 	@git diff origin/$(BASE_REF) --compact-summary --exit-code || \
 		(echo; echo "Unexpected difference in directories after code generation. Run 'make gen' command and commit."; exit 1)
 
-generate-changelog: ## Generate changelog
-	@echo "make: Generating changelog..."
-	@sh -c "'$(CURDIR)/.ci/scripts/generate-changelog.sh'"
+generate-changelog: ## Legacy target. CHANGELOG generation is now handled by GitHub Actions workflows; see docs/changelog-process.md
+	@echo "make: generate-changelog is deprecated"
+	@echo "make: CHANGELOG generation is now handled by GitHub Actions workflows"
+	@echo "make: See docs/changelog-process.md for current process"
+	@exit 1
 
 gh-workflow-lint: ## [CI] Workflow Linting / actionlint
 	@echo "make: Workflow Linting / actionlint..."
-	@actionlint -shellcheck=
+	@command -v shellcheck >/dev/null || { echo "make: gh-workflow-lint requires ShellCheck on PATH" >&2; exit 1; }
+	@SHELLCHECK_OPTS=--severity=style actionlint
 
 go-build: ## [CI] Provider Checks / go-build
 	@os_arch=`go env GOOS`_`go env GOARCH` ; \
 	echo "make: Provider Checks / go-build ($$os_arch)..." ; \
 	go build -o terraform-plugin-dir/registry.terraform.io/hashicorp/aws/99.99.99/$$os_arch/terraform-provider-aws .
 
-go-misspell: ## [CI] Provider Checks / misspell
-	@echo "make: Provider Checks / misspell..."
-	@misspell -error -source auto -i "littel,ceasar,ect" internal/
+go-fix-check-shard: prereq-go ## [CI] Go Fix Check / go fix for a specific shard (SHARD=0 TOTAL_SHARDS=4)
+	@if [ -z "$(SHARD)" ] || [ -z "$(TOTAL_SHARDS)" ]; then \
+		echo "Error: SHARD and TOTAL_SHARDS must be set"; \
+		echo "Example: make go-fix-check-shard SHARD=0 TOTAL_SHARDS=4"; \
+		exit 1; \
+	fi
+	@echo "make: Checking go fix for shard $(SHARD) of $(TOTAL_SHARDS)..."
+	@packages=$$($(GO_VER) list ./...) || { echo "make: go list failed"; exit 1; }; \
+	packages=$$(echo "$$packages" | sort); \
+	count=0; \
+	shard_packages=""; \
+	for pkg in $$packages; do \
+		if [ $$((count % $(TOTAL_SHARDS))) -eq $(SHARD) ]; then \
+			shard_packages="$$shard_packages $$pkg"; \
+		fi; \
+		count=$$((count + 1)); \
+	done; \
+	if [ -z "$$shard_packages" ]; then \
+		echo "No packages assigned to shard $(SHARD)"; \
+		exit 0; \
+	fi; \
+	echo "Checking $$(echo $$shard_packages | wc -w | xargs) packages..."; \
+	$(GO_VER) fix -diff $$shard_packages
 
 golangci-lint: golangci-lint1 golangci-lint2 golangci-lint3 golangci-lint4 golangci-lint5 ## [CI] All golangci-lint Checks
 
@@ -470,12 +505,19 @@ golangci-lint5: ## [CI] golangci-lint Checks / 5 of 5
 		--config .ci/.golangci5.yml \
 		$(TEST)
 
+govulncheck: ## Run govulncheck
+	@echo "make: Running govulncheck..."
+	@govulncheck $(GOVULNCHECK_ARGS) ./...
+
 help: ## Display this help
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | grep -v '## \[internal\]' | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-27s\033[0m %s\n", $$1, $$2}'
 
 import-lint: ## [CI] Provider Checks / import-lint
 	@echo "make: Provider Checks / import-lint..."
 	@impi --local . --scheme stdThirdPartyLocal $(TEST)
+
+injectr: ## Generate IAM permissions and optionally inject them into registry documentation
+	@injectr $(INJECTR_ARGS)
 
 install: build ## build
 
@@ -487,24 +529,17 @@ makefile-lint: prereq-go ## [CI] Makefile Linting / alignment check
 	@echo "make: Makefile Linting / alignment check..."
 	@cd tools/makelign && $(GO_VER) run . -strict ../..
 
-misspell: changelog-misspell docs-misspell website-misspell go-misspell ## [CI] Run all CI misspell checks
+misspell: changelog-misspell docs-misspell website-misspell ## [CI] Run all CI misspell checks
 
-modern-check: prereq-go ## [CI] Check for modern Go code (best run in individual services)
-	@echo "make: Checking for modern Go code..."
-	@$(GO_VER) run golang.org/x/tools/gopls/internal/analysis/modernize/cmd/modernize@v0.21.0 -test $(TEST)
+modern-check: fix-check ## Legacy alias to fix-check
 
-modern-fix: prereq-go ## [CI] Fix checks for modern Go code (best run in individual services)
-	@echo "make: Fixing checks for modern Go code..."
-	@$(GO_VER) run golang.org/x/tools/gopls/internal/analysis/modernize/cmd/modernize@v0.21.0 -fix -test $(TEST)
+modern-fix: fix ## Legacy alias to fix
 
-modern-fix-core: prereq-go ## Fix checks for modern Go code in core directories
-	@echo "make: Fixing checks for modern Go code in core directories..."
-	@core_pkgs=$$(go list ./... 2>/dev/null | grep -v '/internal/service/'); \
-	$(GO_VER) run golang.org/x/tools/gopls/internal/analysis/modernize/cmd/modernize@v0.21.0 -fix -test $$core_pkgs
+modern-fix-core: fix-core ## Legacy alias to fix-core
 
 pr-target-check: ## [CI] Check for pull request target
 	@echo "make: Checking for pull request target..."
-	@disallowed_files=$$(grep -rl 'pull_request_target' ./.github/workflows/*.yml | grep -vE './.github/workflows/(maintainer_helpers|triage|closed_items|community_note|readiness_comment).yml' || true); \
+	@disallowed_files=$$(grep -rl 'pull_request_target' ./.github/workflows/*.yml | grep -vE './.github/workflows/(maintainer_helpers|triage|closed_items|community_note|readiness_comment|update-changelog).yml' || true); \
 	if [ -n "$$disallowed_files" ]; then \
 		echo "Error: 'pull_request_target' found in disallowed files:"; \
 		echo "$$disallowed_files"; \
@@ -550,17 +585,20 @@ provider-lint: ## [CI] ProviderLint Checks / providerlint
 		-XS002=false \
 		$(SVC_DIR)/... ./internal/provider/...
 
+provider-memory: prereq-go ## Run provider memory benchmarks (SAMPLES=N)
+	@GO="$(GO_VER)" .ci/scripts/provider-memory.sh
+
 quick-fix-core-heading: ## [internal] Just a heading for quick-fix-core
 	@echo "make: Quick fixes for core (non-service) directories..."
 	@echo "make: Multiple runs are needed if it finds errors (later targets not reached)"
 
-quick-fix-core: quick-fix-core-heading copyright-fix fmt-core testacc-lint-fix-core fix-imports-core modern-fix-core semgrep-fix-core website-terrafmt-fix ## Quick fixes for core directories (non-internal/service)
+quick-fix-core: quick-fix-core-heading copyright-fix fmt-core testacc-lint-fix-core fix-imports-core fix-core semgrep-fix-core website-terrafmt-fix ## Quick fixes for core directories (non-internal/service)
 
 quick-fix-heading: ## [internal] Just a heading for quick-fix
 	@echo "make: Quick fixes..."
 	@echo "make: Multiple runs are needed if it finds errors (later targets not reached)"
 
-quick-fix: quick-fix-heading copyright-fix fmt testacc-lint-fix fix-imports modern-fix semgrep-fix terraform-fmt website-terrafmt-fix ## Some quick fixes
+quick-fix: quick-fix-heading copyright-fix fmt testacc-lint-fix fix-imports fix semgrep-fix terraform-fmt website-terrafmt-fix ## Some quick fixes
 
 provider-markdown-lint: ## [CI] Provider Check / markdown-lint
 	@echo "make: Provider Check / markdown-lint..."
@@ -902,7 +940,7 @@ skaff-check-compile: ## [CI] Skaff Checks / Compile skaff
 	@cd skaff ; \
 	go build
 
-smoke: sane ## Smoke tests (alias of sane)
+smoke: smoke-core-services smoke-identity smoke-logging ## Run smoke tests
 
 smoke-core-services: prereq-go ## Run core-service smoke tests
 	@cores=$$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 8); \
@@ -913,8 +951,9 @@ smoke-identity: prereq-go ## Run Resource Identity smoke tests
 	GO_BIN=$(GO_VER) PACKAGE_PARALLELISM=$$((cores / 2)) sh -c "'$(CURDIR)/.ci/scripts/smoke-tests-identity.sh'"
 
 SMOKE_LOGGING_LEVELS := DEBUG WARN
+SMOKE_LOGGING_TARGETS := $(addprefix smoke-logging-,$(SMOKE_LOGGING_LEVELS))
 
-smoke-logging: $(addprefix smoke-logging-,$(SMOKE_LOGGING_LEVELS)) ## Run logging smoke tests at all log levels
+smoke-logging: $(SMOKE_LOGGING_TARGETS) ## Run logging smoke tests at all log levels
 
 smoke-logging-%: prereq-go ## Run logging smoke tests at a specific log level (e.g. make smoke-logging-DEBUG)
 	GO_BIN=$(GO_VER) TF_LOG=$* sh -c "'$(CURDIR)/.ci/scripts/smoke-tests-logging.sh'"
@@ -988,11 +1027,10 @@ test: prereq-go ## Run unit tests (auto-detects environment and scope)
 	fi
 
 test-single-service: ## [internal] test single service
-	@# macOS: use temp cache to avoid CrowdStrike scanning
+	@# macOS: use a temporary work directory to avoid CrowdStrike scanning.
 	@if [ "$$(uname)" = "Darwin" ]; then \
-		build_dir="/tmp/terraform-$(or $(PKG),$(K))-$$$$"; \
-		mkdir -p "$$build_dir/cache"; \
-		export GOCACHE="$$build_dir/cache"; \
+		build_dir="$${TMPDIR:-/tmp}/terraform-$(or $(PKG),$(K))-$$$$"; \
+		mkdir -p "$$build_dir"; \
 		export GOTMPDIR="$$build_dir"; \
 	fi; \
 	cores=$$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || echo 8); \
@@ -1009,12 +1047,11 @@ test-single-service: ## [internal] test single service
 	if [ "$$(uname)" = "Darwin" ] && [ -n "$$build_dir" ]; then rm -rf "$$build_dir"; fi
 
 test-full: ## [internal] test full codebase
-	@# macOS: use temp cache to avoid CrowdStrike scanning
+	@# macOS: use a temporary work directory to avoid CrowdStrike scanning.
 	@if [ "$$(uname)" = "Darwin" ]; then \
-		build_dir="/tmp/terraform-aws-build-$$$$"; \
-		mkdir -p "$$build_dir/cache" "$$build_dir/tmp"; \
-		export GOCACHE="$$build_dir/cache"; \
-		export GOTMPDIR="$$build_dir/tmp"; \
+		build_dir="$${TMPDIR:-/tmp}/terraform-aws-build-$$$$"; \
+		mkdir -p "$$build_dir"; \
+		export GOTMPDIR="$$build_dir"; \
 	fi; \
 	cores=$$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 8); \
 	test_p=$${TEST_P:-$$cores}; \
@@ -1138,17 +1175,20 @@ tflint-init: ## Initialize tflint
 tools: prereq-go ## Install tools
 	@echo "make: Installing tools..."
 	cd .ci/providerlint && $(GO_VER) install .
-	cd .ci/tools && $(GO_VER) install github.com/YakDriver/swissshepherd
-	cd .ci/tools && $(GO_VER) install github.com/client9/misspell/cmd/misspell
-	cd .ci/tools && $(GO_VER) install github.com/golangci/golangci-lint/v2/cmd/golangci-lint
+	cd tools/injectr && $(GO_VER) install .
 	cd .ci/tools && $(GO_VER) install github.com/YakDriver/copyplop
+	cd .ci/tools && $(GO_VER) install github.com/YakDriver/swissshepherd
+	cd .ci/tools && $(GO_VER) install github.com/golangci/misspell/cmd/misspell
+	cd .ci/tools && $(GO_VER) install github.com/golangci/golangci-lint/v2/cmd/golangci-lint
 	cd .ci/tools && $(GO_VER) install github.com/hashicorp/go-changelog/cmd/changelog-build
+	cd .ci/tools && $(GO_VER) install github.com/katbyte/actionlint/cmd/actionlint
 	cd .ci/tools && $(GO_VER) install github.com/katbyte/terrafmt
 	cd .ci/tools && $(GO_VER) install github.com/pavius/impi/cmd/impi
-	cd .ci/tools && $(GO_VER) install github.com/rhysd/actionlint/cmd/actionlint
 	cd .ci/tools && $(GO_VER) install github.com/terraform-linters/tflint
 	cd .ci/tools && $(GO_VER) install golang.org/x/tools/cmd/stringer
+	cd .ci/tools && $(GO_VER) install golang.org/x/vuln/cmd/govulncheck
 	cd .ci/tools && $(GO_VER) install mvdan.cc/gofumpt
+	cd .ci/tools && $(GO_VER) install github.com/miniscruff/changie
 
 ts: testacc-short ## Alias to testacc-short
 
@@ -1236,7 +1276,7 @@ website-markdown-lint: ## [CI] Website Checks / markdown-lint
 
 website-misspell: ## [CI] Website Checks / misspell
 	@echo "make: Website Checks / misspell..."
-	@misspell -error -source text website/
+	@misspell -error -source text website/docs/*.html.markdown website/docs/*/*.html.markdown
 
 website-terrafmt: ## [CI] Website Checks / terrafmt
 	@echo "make: Website Checks / terrafmt..."
@@ -1317,6 +1357,7 @@ yamllint: ## [CI] YAML Linting / yamllint
 	clean-go-cache-trim \
 	clean-make-tests \
 	clean-tidy \
+	convert-changelog \
 	copyright \
 	copyright-fix \
 	default \
@@ -1328,8 +1369,10 @@ yamllint: ## [CI] YAML Linting / yamllint
 	docs-lint-fix \
 	docs-markdown-lint \
 	docs-misspell \
-	examples-tflint \
+	fix \
+	fix-check \
 	fix-constants \
+	fix-core \
 	fix-imports \
 	fix-imports-core \
 	fmt \
@@ -1342,15 +1385,17 @@ yamllint: ## [CI] YAML Linting / yamllint
 	generate-changelog \
 	gh-workflow-lint \
 	go-build \
-	go-misspell \
+	go-fix-check-shard \
 	golangci-lint \
 	golangci-lint1 \
 	golangci-lint2 \
 	golangci-lint3 \
 	golangci-lint4 \
 	golangci-lint5 \
+	govulncheck \
 	help \
 	import-lint \
+	injectr \
 	install \
 	lint \
 	lint-fix \
@@ -1363,6 +1408,7 @@ yamllint: ## [CI] YAML Linting / yamllint
 	prereq-go \
 	provider-lint \
 	provider-markdown-lint \
+	provider-memory \
 	quick-fix \
 	quick-fix-core \
 	quick-fix-core-heading \
@@ -1389,7 +1435,6 @@ yamllint: ## [CI] YAML Linting / yamllint
 	smoke-core-services \
 	smoke-identity \
 	smoke-logging \
-	smoke-logging-% \
 	sweep \
 	sweeper \
 	sweeper-check \

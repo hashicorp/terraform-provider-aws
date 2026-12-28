@@ -1,9 +1,8 @@
 # Copyright IBM Corp. 2014, 2026
 # SPDX-License-Identifier: MPL-2.0
 
-
 resource "aws_vpc_security_group_ingress_rule" "test" {
-  count = 2
+  count = var.resource_count
 
   region = var.region
 
@@ -17,7 +16,7 @@ resource "aws_vpc_security_group_ingress_rule" "test" {
 resource "aws_security_group" "test" {
   region = var.region
 
-  name   = "tf-acc-test"
+  name   = var.rName
   vpc_id = aws_vpc.test.id
 }
 
@@ -25,6 +24,18 @@ resource "aws_vpc" "test" {
   region = var.region
 
   cidr_block = "10.0.0.0/16"
+}
+
+variable "rName" {
+  description = "Name for resource"
+  type        = string
+  nullable    = false
+}
+
+variable "resource_count" {
+  description = "Number of resources to create"
+  type        = number
+  nullable    = false
 }
 
 variable "region" {

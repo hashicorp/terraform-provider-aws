@@ -1,0 +1,9 @@
+{
+  "Name": "cognito-idp",
+  "ServiceName": "Amazon Cognito User Pools",
+  "Version": "v1.5",
+  "Operations": [
+    {"Name": "CreateUserPool", "AuthorizedActions": [{"Name": "CreateUserPool", "Service": "cognito-idp"}, {"Name": "PassRole", "Service": "iam"}, {"Name": "TagResource", "Service": "cognito-idp"}], "SDK": [{"Name": "cognito-idp", "Method": "create_user_pool", "Package": "Boto3"}]},
+    {"Name": "DescribeUserPool", "AuthorizedActions": [{"Name": "DescribeUserPool", "Service": "cognito-idp"}], "SDK": [{"Name": "cognito-idp", "Method": "describe_user_pool", "Package": "Boto3"}]}
+  ]
+}

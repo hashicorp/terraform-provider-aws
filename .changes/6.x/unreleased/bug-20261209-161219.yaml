@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-09T16:12:19.021251-07:00
+custom:
+    Body: Reduce throttling when creating entity recognizers
+    Impact: resource/aws_comprehend_entity_recognizer

@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -61,19 +61,75 @@ jobs:
       - if: steps.cache-go-pkg-mod.outputs.cache-hit != 'true' || steps.cache-go-pkg-mod.outcome == 'failure'
         run: go mod download
 
+  # Single WRITER for the tools cache lane (see .github/workflows/README.md).
+  # Installs the full .ci/tools toolset and saves the installed binaries plus
+  # the tools build cache. Reader jobs in other workflows restore this cache
+  # read-only and skip `go install` on a hit. Saves only on refs/heads/main.
+  tools_cache:
+    name: tools cache
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .ci/tools/go.mod
+          cache: false
+      - name: go env
+        run: |
+          echo "GOCACHE=$(go env GOCACHE)" >> "$GITHUB_ENV"
+          echo "GOBIN_PATH=$(go env GOPATH)/bin" >> "$GITHUB_ENV"
+      # Restore first so an existing entry short-circuits reinstalling all tools.
+      - name: Restore tools cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache-tools
+        continue-on-error: true
+        timeout-minutes: 3
+        with:
+          path: |
+            ${{ env.GOBIN_PATH }}
+            ${{ env.GOCACHE }}
+          key: ${{ runner.os }}-tools-go-${{ hashFiles('.ci/tools/go.mod', '.ci/tools/go.sum', '.ci/tools/main.go') }}
+      # Install every tool imported by .ci/tools/main.go, the single source of
+      # truth for the toolset. Do not hardcode the list here: readers trust an
+      # exact cache hit to contain every tool they need.
+      - name: Install tools
+        if: steps.cache-tools.outputs.cache-hit != 'true'
+        run: |
+          cd .ci/tools
+          # -e: the imports are main packages, which go list otherwise rejects.
+          tools=$(go list -e -tags tools -f '{{join .Imports " "}}' .)
+          if [[ -z "$tools" ]]; then
+            echo "::error::No tools found in .ci/tools/main.go"
+            exit 1
+          fi
+          echo "Installing: $tools"
+          # shellcheck disable=SC2086
+          go install $tools
+      - name: Save tools cache
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.cache-tools.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 5
+        with:
+          path: |
+            ${{ env.GOBIN_PATH }}
+            ${{ env.GOCACHE }}
+          key: ${{ runner.os }}-tools-go-${{ hashFiles('.ci/tools/go.mod', '.ci/tools/go.sum', '.ci/tools/main.go') }}
+
   go_build:
     name: go build
     needs: [go_mod_download]
     runs-on: custom-ubuntu-22.04-large
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - name: go env
         run: |
-          echo "GOCACHE=$(go env GOCACHE)" >> $GITHUB_ENV
-          echo "CACHE_DATE=$(date +%Y-%m-%d)" >> $GITHUB_ENV
+          echo "GOCACHE=$(go env GOCACHE)" >> "$GITHUB_ENV"
+          echo "CACHE_DATE=$(date +%Y-%m-%d)" >> "$GITHUB_ENV"
 
       # Restore build cache with daily rotation to prevent unbounded growth
       # Falls back to yesterday's cache if today's doesn't exist
@@ -106,17 +162,17 @@ jobs:
         run: |
           if [ -d "$GOCACHE" ]; then
             echo "Cache size before cleanup:"
-            du -sh $GOCACHE
+            du -sh "$GOCACHE"
 
             # Remove test binaries
-            find $GOCACHE -name "*.test" -type f -delete 2>/dev/null || true
+            find "$GOCACHE" -name "*.test" -type f -delete 2>/dev/null || true
 
             # Remove entries older than 1 day
-            find $GOCACHE -type f -mtime +1 -delete 2>/dev/null || true
-            find $GOCACHE -type d -empty -delete 2>/dev/null || true
+            find "$GOCACHE" -type f -mtime +1 -delete 2>/dev/null || true
+            find "$GOCACHE" -type d -empty -delete 2>/dev/null || true
 
             echo "Cache size after cleanup:"
-            du -sh $GOCACHE
+            du -sh "$GOCACHE"
           fi
 
       # Save build cache for reuse by go_test and future runs
@@ -135,13 +191,13 @@ jobs:
     runs-on: custom-ubuntu-22.04-medium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - name: go env
         run: |
-          echo "GOCACHE=$(go env GOCACHE)" >> $GITHUB_ENV
-          echo "CACHE_DATE=$(date +%Y-%m-%d)" >> $GITHUB_ENV
+          echo "GOCACHE=$(go env GOCACHE)" >> "$GITHUB_ENV"
+          echo "CACHE_DATE=$(date +%Y-%m-%d)" >> "$GITHUB_ENV"
 
       # Reuse build cache from go_build
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -198,13 +254,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - name: go env
         run: |
-          echo "GOCACHE=$(go env GOCACHE)" >> $GITHUB_ENV
-          echo "CACHE_DATE=$(date +%Y-%m-%d)" >> $GITHUB_ENV
+          echo "GOCACHE=$(go env GOCACHE)" >> "$GITHUB_ENV"
+          echo "CACHE_DATE=$(date +%Y-%m-%d)" >> "$GITHUB_ENV"
 
       # Reuse build cache from go_build job to avoid recompilation
       # This is the key optimization - tests reuse production build artifacts
@@ -235,17 +291,17 @@ jobs:
         run: |
           if [ -d "$GOCACHE" ]; then
             echo "Cache size before cleanup:"
-            du -sh $GOCACHE
+            du -sh "$GOCACHE"
 
             # Remove test binaries (*.test files) - they're huge and rarely reused
-            find $GOCACHE -name "*.test" -type f -delete 2>/dev/null || true
+            find "$GOCACHE" -name "*.test" -type f -delete 2>/dev/null || true
 
             # Remove entries older than 1 day
-            find $GOCACHE -type f -mtime +1 -delete 2>/dev/null || true
-            find $GOCACHE -type d -empty -delete 2>/dev/null || true
+            find "$GOCACHE" -type f -mtime +1 -delete 2>/dev/null || true
+            find "$GOCACHE" -type d -empty -delete 2>/dev/null || true
 
             echo "Cache size after cleanup:"
-            du -sh $GOCACHE
+            du -sh "$GOCACHE"
           fi
 
       # Save updated cache with test compilation (but cleaned)
@@ -264,13 +320,13 @@ jobs:
     runs-on: custom-ubuntu-22.04-medium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - name: go env
         run: |
-          echo "GOCACHE=$(go env GOCACHE)" >> $GITHUB_ENV
-          echo "CACHE_DATE=$(date +%Y-%m-%d)" >> $GITHUB_ENV
+          echo "GOCACHE=$(go env GOCACHE)" >> "$GITHUB_ENV"
+          echo "CACHE_DATE=$(date +%Y-%m-%d)" >> "$GITHUB_ENV"
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         continue-on-error: true
         timeout-minutes: 2
@@ -299,13 +355,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - name: go env
         run: |
-          echo "GOCACHE=$(go env GOCACHE)" >> $GITHUB_ENV
-          echo "CACHE_DATE=$(date +%Y-%m-%d)" >> $GITHUB_ENV
+          echo "GOCACHE=$(go env GOCACHE)" >> "$GITHUB_ENV"
+          echo "CACHE_DATE=$(date +%Y-%m-%d)" >> "$GITHUB_ENV"
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         continue-on-error: true
         timeout-minutes: 2
@@ -326,8 +382,8 @@ jobs:
           go test -c -o ./sweeper-bin ./internal/sweep/
           count=$(strings ./sweeper-bin | \
             grep --count --extended-regexp 'internal/service/[a-zA-Z0-9]+\.sweep[a-zA-Z0-9]+$')
-          [ $count -gt 0 ] || \
-            (echo; echo "Expected `strings` to detect sweeper function names in sweeper binary."; exit 1)
+          [ "$count" -gt 0 ] || \
+            (echo; echo "Expected \`strings\` to detect sweeper function names in sweeper binary."; exit 1)
 
       # Use cached provider or rebuild
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -339,7 +395,7 @@ jobs:
           key: ${{ runner.os }}-terraform-plugin-dir-${{ hashFiles('go.sum') }}-${{ hashFiles('internal/**') }}
       - if: steps.cache-terraform-plugin-dir.outputs.cache-hit != 'true' || steps.cache-terraform-plugin-dir.outcome == 'failure'
         name: go build
-        run: go build -o terraform-plugin-dir/registry.terraform.io/hashicorp/aws/99.99.99/$(go env GOOS)_$(go env GOARCH)/terraform-provider-aws .
+        run: go build -o "terraform-plugin-dir/registry.terraform.io/hashicorp/aws/99.99.99/$(go env GOOS)_$(go env GOARCH)/terraform-provider-aws" .
 
       - name: Check provider binary
         run: |
@@ -348,20 +404,20 @@ jobs:
           count=$(strings "terraform-plugin-dir/registry.terraform.io/hashicorp/aws/99.99.99/$(go env GOOS)_$(go env GOARCH)/terraform-provider-aws" | \
             grep --count --extended-regexp 'internal/service/[a-zA-Z0-9]+\.sweep[a-zA-Z0-9]+$')
           set -e
-          [ $count -eq 0 ] || \
-            (echo; echo "Expected `strings` to detect no sweeper function names in provider binary."; exit 1)
+          [ "$count" -eq 0 ] || \
+            (echo; echo "Expected \`strings\` to detect no sweeper function names in provider binary."; exit 1)
 
   cache-info:
     runs-on: custom-ubuntu-22.04-medium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - name: go env
         run: |
-          echo "GOCACHE=$(go env GOCACHE)" >> $GITHUB_ENV
-          echo "CACHE_DATE=$(date +%Y-%m-%d)" >> $GITHUB_ENV
+          echo "GOCACHE=$(go env GOCACHE)" >> "$GITHUB_ENV"
+          echo "CACHE_DATE=$(date +%Y-%m-%d)" >> "$GITHUB_ENV"
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         continue-on-error: true
         timeout-minutes: 2
@@ -393,20 +449,4 @@ jobs:
       - uses: avto-dev/markdown-lint@04d43ee9191307b50935a753da3b775ab695eceb # v1.5.0
         with:
           args: "."
-          ignore: "./.agents ./docs ./website/docs ./AGENTS.md ./CHANGELOG.md ./internal/service/cloudformation/test-fixtures/examplecompany-exampleservice-exampleresource/docs"
-
-  misspell:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: go.mod
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        continue-on-error: true
-        timeout-minutes: 3
-        with:
-          path: ~/go/pkg/mod
-          key: ${{ runner.os }}-go-pkg-mod-${{ hashFiles('go.sum') }}
-      - run: cd .ci/tools && go install github.com/client9/misspell/cmd/misspell
-      - run: make go-misspell
+          ignore: "./.agents ./docs ./website/docs ./AGENTS.md ./CHANGELOG.md ./internal/service/cloudformation/test-fixtures/examplecompany-exampleservice-exampleresource/docs ./internal/generate/injectr/testdata/docs"
