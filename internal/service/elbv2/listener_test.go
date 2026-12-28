@@ -214,7 +214,7 @@ func TestAccELBV2Listener_Gateway_basic(t *testing.T) {
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccPreCheckGatewayLoadBalancer(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.ELBV2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckListenerDestroy(ctx, t),
@@ -1089,7 +1089,7 @@ func TestAccELBV2Listener_Forward_ignoreFields(t *testing.T) {
 	})
 }
 
-func TestAccELBV2Listener_attributes_gwlb_TCPIdleTimeoutSeconds(t *testing.T) {
+func TestAccELBV2Listener_Gateway_attributes_tcpIdleTimeoutSeconds(t *testing.T) {
 	ctx := acctest.Context(t)
 	var conf awstypes.Listener
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1103,7 +1103,7 @@ func TestAccELBV2Listener_attributes_gwlb_TCPIdleTimeoutSeconds(t *testing.T) {
 	}
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccPreCheckGatewayLoadBalancer(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.ELBV2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckListenerDestroy(ctx, t),
@@ -1140,7 +1140,7 @@ func TestAccELBV2Listener_attributes_gwlb_TCPIdleTimeoutSeconds(t *testing.T) {
 	})
 }
 
-func TestAccELBV2Listener_attributes_gwlb_SendTCPResetOnIdleTimeoutEnabled(t *testing.T) {
+func TestAccELBV2Listener_Gateway_attributes_sendTCPResetOnIdleTimeoutEnabled(t *testing.T) {
 	ctx := acctest.Context(t)
 	var conf awstypes.Listener
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -1152,7 +1152,7 @@ func TestAccELBV2Listener_attributes_gwlb_SendTCPResetOnIdleTimeoutEnabled(t *te
 	}
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccPreCheckGatewayLoadBalancer(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.ELBV2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckListenerDestroy(ctx, t),
@@ -1830,7 +1830,7 @@ func TestAccELBV2Listener_Gateway_lbARN(t *testing.T) {
 	}
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccPreCheckGatewayLoadBalancer(ctx, t) },
 		ErrorCheck:               acctest.ErrorCheck(t, names.ELBV2ServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
 		CheckDestroy:             testAccCheckListenerDestroy(ctx, t),
