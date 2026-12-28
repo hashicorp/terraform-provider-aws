@@ -635,8 +635,6 @@ func (m functionSchemaModel) Expand(ctx context.Context) (result any, diags diag
 }
 
 func (m *functionSchemaModel) Flatten(ctx context.Context, v any) (diags diag.Diagnostics) {
-	m.MemberFunctions = fwtypes.NewListNestedObjectValueOfNull[memberFunctionsModel](ctx)
-
 	switch t := v.(type) {
 	case awstypes.FunctionSchemaMemberFunctions:
 		var functions fwtypes.ListNestedObjectValueOf[functionModel]
