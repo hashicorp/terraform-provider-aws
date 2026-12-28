@@ -625,17 +625,33 @@ var requestBodySchema = sync.OnceValue(func() *schema.Schema {
 		Optional: true,
 		Elem: &schema.Resource{
 			Schema: map[string]*schema.Schema{
-				"api_gateway":              requestBodyAssociatedResourceTypeSchema(),
-				"app_runner_service":       requestBodyAssociatedResourceTypeSchema(),
-				"cloudfront":               requestBodyAssociatedResourceTypeSchema(),
-				"cognito_user_pool":        requestBodyAssociatedResourceTypeSchema(),
-				"verified_access_instance": requestBodyAssociatedResourceTypeSchema(),
+				"api_gateway":               requestBodyAssociatedResourceTypeSchema(),
+				"app_runner_service":        requestBodyAssociatedResourceTypeSchema(),
+				"application_load_balancer": requestBodyApplicationLoadBalancerSchema(),
+				"cloudfront":                requestBodyAssociatedResourceTypeSchema(),
+				"cognito_user_pool":         requestBodyAssociatedResourceTypeSchema(),
+				"verified_access_instance":  requestBodyAssociatedResourceTypeSchema(),
 			},
 		},
 	}
 })
 
+// AWS WAF accepts KB_8 only for APPLICATION_LOAD_BALANCER and rejects it for
+// every other associated resource type with WAFInvalidParameterException.
 var requestBodyAssociatedResourceTypeSchema = sync.OnceValue(func() *schema.Schema {
+	return requestBodyAssociatedResourceTypeSchemaWithValidator(validation.ToDiagFunc(validation.StringInSlice(enum.Slice(
+		awstypes.SizeInspectionLimitKb16,
+		awstypes.SizeInspectionLimitKb32,
+		awstypes.SizeInspectionLimitKb48,
+		awstypes.SizeInspectionLimitKb64,
+	), false)))
+})
+
+var requestBodyApplicationLoadBalancerSchema = sync.OnceValue(func() *schema.Schema {
+	return requestBodyAssociatedResourceTypeSchemaWithValidator(enum.Validate[awstypes.SizeInspectionLimit]())
+})
+
+func requestBodyAssociatedResourceTypeSchemaWithValidator(validateDiagFunc schema.SchemaValidateDiagFunc) *schema.Schema {
 	return &schema.Schema{
 		Type:     schema.TypeList,
 		Optional: true,
@@ -645,12 +661,12 @@ var requestBodyAssociatedResourceTypeSchema = sync.OnceValue(func() *schema.Sche
 				"default_size_inspection_limit": {
 					Type:             schema.TypeString,
 					Required:         true,
-					ValidateDiagFunc: enum.Validate[awstypes.SizeInspectionLimit](),
+					ValidateDiagFunc: validateDiagFunc,
 				},
 			},
 		},
 	}
-})
+}
 
 var allowConfigSchema = sync.OnceValue(func() *schema.Schema {
 	return &schema.Schema{

@@ -3502,6 +3502,8 @@ func TestAccWAFV2WebACL_associationConfigRegional(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "association_config.0.request_body.0.cognito_user_pool.0.default_size_inspection_limit", "KB_32"),
 					resource.TestCheckResourceAttr(resourceName, "association_config.0.request_body.0.app_runner_service.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "association_config.0.request_body.0.app_runner_service.0.default_size_inspection_limit", "KB_48"),
+					resource.TestCheckResourceAttr(resourceName, "association_config.0.request_body.0.application_load_balancer.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "association_config.0.request_body.0.application_load_balancer.0.default_size_inspection_limit", "KB_8"),
 					resource.TestCheckResourceAttr(resourceName, "association_config.0.request_body.0.verified_access_instance.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "association_config.0.request_body.0.verified_access_instance.0.default_size_inspection_limit", "KB_64"),
 					resource.TestCheckResourceAttr(resourceName, "default_action.#", "1"),
@@ -4054,6 +4056,39 @@ func TestAccWAFV2WebACL_monetize(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 				ImportStateIdFunc: testAccWebACLImportStateIdFunc(resourceName),
+			},
+		},
+	})
+}
+
+func TestAccWAFV2WebACL_associationConfigSizeInspectionLimitKB8(t *testing.T) {
+	ctx := acctest.Context(t)
+	var v awstypes.WebACL
+	webACLName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_wafv2_web_acl.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.WAFV2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckWebACLDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccWebACLConfig_associationConfigSizeInspectionLimit(webACLName, "cognito_user_pool", "KB_8"),
+				ExpectError: regexache.MustCompile(`expected .*default_size_inspection_limit to be one of .*, got KB_8`),
+			},
+			{
+				Config: testAccWebACLConfig_associationConfigSizeInspectionLimit(webACLName, "application_load_balancer", "KB_8"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckWebACLExists(ctx, t, resourceName, &v),
+					resource.TestCheckResourceAttr(resourceName, "association_config.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "association_config.0.request_body.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "association_config.0.request_body.0.application_load_balancer.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "association_config.0.request_body.0.application_load_balancer.0.default_size_inspection_limit", "KB_8"),
+					resource.TestCheckResourceAttr(resourceName, "association_config.0.request_body.0.cognito_user_pool.#", "0"),
+				),
 			},
 		},
 	})
@@ -7760,6 +7795,9 @@ resource "aws_wafv2_web_acl" "test" {
       app_runner_service {
         default_size_inspection_limit = "KB_48"
       }
+      application_load_balancer {
+        default_size_inspection_limit = "KB_8"
+      }
       verified_access_instance {
         default_size_inspection_limit = "KB_64"
       }
@@ -8177,4 +8215,31 @@ resource "aws_wafv2_web_acl" "test" {
   }
 }
 `, rName)
+}
+
+func testAccWebACLConfig_associationConfigSizeInspectionLimit(rName, resourceType, limit string) string {
+	return fmt.Sprintf(`
+resource "aws_wafv2_web_acl" "test" {
+  name  = %[1]q
+  scope = "REGIONAL"
+
+  default_action {
+    allow {}
+  }
+
+  association_config {
+    request_body {
+      %[2]s {
+        default_size_inspection_limit = %[3]q
+      }
+    }
+  }
+
+  visibility_config {
+    cloudwatch_metrics_enabled = false
+    metric_name                = "friendly-metric-name"
+    sampled_requests_enabled   = false
+  }
+}
+`, rName, resourceType, limit)
 }
