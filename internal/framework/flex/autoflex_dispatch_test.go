@@ -1994,3 +1994,42 @@ func (m *tfFlattenerStructValueModel) Flatten(ctx context.Context, v any) (diags
 }
 
 type tfFlattenerStructValueListNestedObject tfListNestedObject[tfFlattenerStructValueModel]
+
+func TestFlattenFlattener_PrePopulatesNestedObjects(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+
+	testCases := autoFlexTestCases{
+		"*struct to ListNestedObjectValueOf": {
+			Source: awsFlattenerSinglePtr{
+				Field1: &awsFlattenerUnion{},
+			},
+			Target: &tfFlattenerPrePopulatedListNestedObject{},
+			WantTarget: &tfFlattenerPrePopulatedListNestedObject{
+				Field1: fwtypes.NewListNestedObjectValueOfValueSliceMust(ctx, []tfFlattenerPrePopulatedModel{
+					{
+						Nested: fwtypes.NewListNestedObjectValueOfNull[tfFlattenerUnionModel](ctx),
+					},
+				}),
+			},
+		},
+	}
+	runAutoFlattenTestCases(t, testCases, runChecks{SkipGoldenLogs: true})
+}
+
+type tfFlattenerPrePopulatedModel struct {
+	Nested fwtypes.ListNestedObjectValueOf[tfFlattenerUnionModel] `tfsdk:"nested"`
+}
+
+var _ Flattener = &tfFlattenerPrePopulatedModel{}
+
+func (m *tfFlattenerPrePopulatedModel) Flatten(ctx context.Context, _ any) (diags diag.Diagnostics) {
+	// A zero value has no element type.
+	if m.Nested.ElementType(ctx) == nil {
+		diags.AddError("Not pre-populated", "Nested is a zero value")
+	}
+	return diags
+}
+
+type tfFlattenerPrePopulatedListNestedObject tfListNestedObject[tfFlattenerPrePopulatedModel]

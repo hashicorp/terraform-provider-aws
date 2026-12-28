@@ -1517,7 +1517,7 @@ func flattenStructToNestedObject(ctx context.Context, flattener *autoFlattener, 
 		tflog.SubsystemInfo(ctx, subsystemName, "Target implements flex.Flattener", map[string]any{
 			logAttrKeyTargetType: fullTypeName(reflect.TypeOf(to)),
 		})
-		diags.Append(targetFlattener.Flatten(ctx, vFrom.Interface())...)
+		diags.Append(flattenFlattener(ctx, vFrom, targetFlattener)...)
 		if diags.HasError() {
 			return diags
 		}
