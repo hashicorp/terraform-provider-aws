@@ -12,6 +12,7 @@ import (
 	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/service/sagemaker"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/sagemaker/types"
+	terraformsdk "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
@@ -20,6 +21,51 @@ import (
 	tfsagemaker "github.com/hashicorp/terraform-provider-aws/internal/service/sagemaker"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
+
+func TestDomainRetentionPolicyDiff(t *testing.T) {
+	t.Parallel()
+
+	for name, tc := range map[string]struct {
+		state  string
+		config string
+	}{
+		"add after import": {config: "Retain"},
+		"change":           {state: "Retain", config: "Delete"},
+		"remove":           {state: "Delete"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			state := &terraformsdk.InstanceState{
+				ID: "d-123456789012",
+				Attributes: map[string]string{
+					"app_network_access_type": "PublicInternetOnly",
+					"tag_propagation":         "DISABLED",
+				},
+			}
+			if tc.state != "" {
+				state.Attributes["retention_policy.#"] = "1"
+				state.Attributes["retention_policy.0.home_efs_file_system"] = tc.state
+			}
+
+			raw := map[string]any{}
+			if tc.config != "" {
+				raw["retention_policy"] = []any{map[string]any{"home_efs_file_system": tc.config}}
+			}
+
+			diff, err := tfsagemaker.ResourceDomain().Diff(t.Context(), state, terraformsdk.NewResourceConfigRaw(raw), nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if diff == nil || diff.Attributes["retention_policy.0.home_efs_file_system"] == nil {
+				t.Fatal("expected a retention_policy change")
+			}
+			if diff.RequiresNew() {
+				t.Error("changing retention_policy should not replace the domain")
+			}
+		})
+	}
+}
 
 func testAccDomain_basic(t *testing.T) {
 	ctx := acctest.Context(t)

@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-28T18:30:14.098492+03:00
+custom:
+    Body: Prevent changes to `retention_policy` from forcing domain replacement
+    Impact: resource/aws_sagemaker_domain
