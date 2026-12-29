@@ -61,7 +61,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/cloud9 v1.44.4
 	github.com/aws/aws-sdk-go-v2/service/cloudcontrol v1.40.4
 	github.com/aws/aws-sdk-go-v2/service/cloudformation v1.90.2
-	github.com/aws/aws-sdk-go-v2/service/cloudfront v1.81.1
+	github.com/aws/aws-sdk-go-v2/service/cloudfront v1.81.2
 	github.com/aws/aws-sdk-go-v2/service/cloudfrontkeyvaluestore v1.25.3
 	github.com/aws/aws-sdk-go-v2/service/cloudhsmv2 v1.47.3
 	github.com/aws/aws-sdk-go-v2/service/cloudsearch v1.43.3
