@@ -568,6 +568,24 @@ func TestAccRDSCluster_availabilityZonesExceedMax(t *testing.T) {
 	})
 }
 
+func TestAccRDSCluster_windowsOverlap(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.RDSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckClusterDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccClusterConfig_windowsOverlap(rName),
+				ExpectError: regexache.MustCompile(`"preferred_backup_window" \(03:00-04:00\) and "preferred_maintenance_window" \(Mon:03:30-Mon:04:30\) must not overlap`),
+			},
+		},
+	})
+}
+
 func TestAccRDSCluster_availabilityZones_caCertificateIdentifier(t *testing.T) {
 	ctx := acctest.Context(t)
 	var dbCluster types.DBCluster
@@ -4767,6 +4785,20 @@ resource "aws_rds_cluster" "test" {
   master_password     = "avoid-plaintext-passwords"
   master_username     = "tfacctest"
   skip_final_snapshot = true
+}
+`, rName, tfrds.ClusterEngineAuroraMySQL)
+}
+
+func testAccClusterConfig_windowsOverlap(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_rds_cluster" "test" {
+  cluster_identifier           = %[1]q
+  engine                       = %[2]q
+  master_password              = "avoid-plaintext-passwords"
+  master_username              = "tfacctest"
+  preferred_backup_window      = "03:00-04:00"
+  preferred_maintenance_window = "Mon:03:30-Mon:04:30"
+  skip_final_snapshot          = true
 }
 `, rName, tfrds.ClusterEngineAuroraMySQL)
 }

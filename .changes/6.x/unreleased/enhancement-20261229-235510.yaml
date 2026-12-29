@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-29T23:55:10.268464788Z
+custom:
+    Body: Validate at plan time that `backup_window` and `maintenance_window` do not overlap
+    Impact: resource/aws_db_instance

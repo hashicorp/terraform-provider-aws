@@ -4,10 +4,13 @@
 package rds
 
 import (
+	"context"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/YakDriver/regexache"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 func validEventSubscriptionName(v any, k string) (ws []string, errors []error) {
@@ -208,4 +211,67 @@ func validIdentifierPrefix(v any, k string) (ws []string, errors []error) {
 			"%q cannot contain two consecutive hyphens", k))
 	}
 	return
+}
+
+// customizeDiffValidateWindows returns an error if the daily backup window overlaps the weekly maintenance window.
+func customizeDiffValidateWindows(backupAttr, maintenanceAttr string) schema.CustomizeDiffFunc {
+	return func(_ context.Context, d *schema.ResourceDiff, _ any) error {
+		if d.Id() != "" && !d.HasChanges(backupAttr, maintenanceAttr) {
+			return nil
+		}
+
+		// Unknown values, including a window that RDS chooses at creation, are read as "".
+		backup, maintenance := d.Get(backupAttr).(string), d.Get(maintenanceAttr).(string)
+		if backup == "" || maintenance == "" {
+			return nil
+		}
+
+		overlap, err := windowsOverlap(backup, maintenance)
+		if err != nil {
+			return err
+		}
+		if overlap {
+			return fmt.Errorf("%q (%s) and %q (%s) must not overlap", backupAttr, backup, maintenanceAttr, maintenance)
+		}
+
+		return nil
+	}
+}
+
+// windowsOverlap reports whether a daily window (hh24:mi-hh24:mi) and a weekly window (ddd:hh24:mi-ddd:hh24:mi)
+// have any time in common. Windows that only touch don't overlap.
+func windowsOverlap(daily, weekly string) (bool, error) {
+	const (
+		minutesPerDay  = 24 * 60
+		minutesPerWeek = 7 * minutesPerDay
+	)
+	var startHour, startMinute, endHour, endMinute int
+
+	if _, err := fmt.Sscanf(daily, "%d:%d-%d:%d", &startHour, &startMinute, &endHour, &endMinute); err != nil {
+		return false, fmt.Errorf("parsing window (%s): %w", daily, err)
+	}
+	dailyStart, dailyEnd := startHour*60+startMinute, endHour*60+endMinute
+	if dailyEnd < dailyStart {
+		dailyEnd += minutesPerDay
+	}
+
+	var startDay, endDay string
+	if _, err := fmt.Sscanf(strings.ToLower(weekly), "%3s:%d:%d-%3s:%d:%d", &startDay, &startHour, &startMinute, &endDay, &endHour, &endMinute); err != nil {
+		return false, fmt.Errorf("parsing window (%s): %w", weekly, err)
+	}
+	days := []string{"sun", "mon", "tue", "wed", "thu", "fri", "sat"}
+	weeklyStart := slices.Index(days, startDay)*minutesPerDay + startHour*60 + startMinute
+	weeklyEnd := slices.Index(days, endDay)*minutesPerDay + endHour*60 + endMinute
+	if weeklyEnd < weeklyStart {
+		weeklyEnd += minutesPerWeek
+	}
+
+	// Start from the previous day, whose daily window can run past midnight.
+	for offset := -minutesPerDay; offset < weeklyEnd; offset += minutesPerDay {
+		if dailyStart+offset < weeklyEnd && weeklyStart < dailyEnd+offset {
+			return true, nil
+		}
+	}
+
+	return false, nil
 }

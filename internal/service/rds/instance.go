@@ -782,6 +782,7 @@ func resourceInstance() *schema.Resource {
 				old, new := d.GetChange("multi_tenant")
 				return old.(bool) && !new.(bool)
 			}),
+			customizeDiffValidateWindows("backup_window", "maintenance_window"),
 		),
 	}
 }

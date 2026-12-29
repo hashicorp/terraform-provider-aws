@@ -4670,6 +4670,24 @@ func TestAccRDSInstance_SnapshotIdentifier_vpcSecurityGroupIDsTags(t *testing.T)
 	})
 }
 
+func TestAccRDSInstance_windowsOverlap(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.RDSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckDBInstanceDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccInstanceConfig_windowsOverlap(rName),
+				ExpectError: regexache.MustCompile(`"backup_window" \(03:00-04:00\) and "maintenance_window" \(Mon:03:30-Mon:04:30\) must not overlap`),
+			},
+		},
+	})
+}
+
 func TestAccRDSInstance_monitoringInterval(t *testing.T) {
 	ctx := acctest.Context(t)
 
@@ -9541,6 +9559,22 @@ resource "aws_db_instance" "test" {
   warning_event_categories = %[2]s
 }
 `, rName, categories))
+}
+
+func testAccInstanceConfig_windowsOverlap(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_db_instance" "test" {
+  allocated_storage   = 20
+  backup_window       = "03:00-04:00"
+  engine              = %[2]q
+  identifier          = %[1]q
+  instance_class      = "db.t3.micro"
+  maintenance_window  = "Mon:03:30-Mon:04:30"
+  password            = "avoid-plaintext-passwords"
+  skip_final_snapshot = true
+  username            = "tfacctest"
+}
+`, rName, tfrds.InstanceEngineMySQL)
 }
 
 func testAccInstanceConfig_monitoringInterval(rName string, monitoringInterval int) string {
