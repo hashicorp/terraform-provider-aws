@@ -117,6 +117,212 @@ func TestAccNetworkManagerCoreNetwork_description(t *testing.T) {
 	})
 }
 
+func TestAccNetworkManagerCoreNetwork_policyDocument(t *testing.T) {
+	ctx := acctest.Context(t)
+	resourceName := "aws_networkmanager_core_network.test"
+	originalSegmentValue := "segmentValue1"
+	updatedSegmentValue := "segmentValue2"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.NetworkManagerServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckCoreNetworkDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCoreNetworkConfig_policyDocument(originalSegmentValue),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckCoreNetworkExists(ctx, t, resourceName),
+					resource.TestMatchResourceAttr(resourceName, "policy_document", regexache.MustCompile(fmt.Sprintf(`"name":"%s"`, originalSegmentValue))),
+					resource.TestCheckResourceAttr(resourceName, "policy_version_id", "1"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "edges.*", map[string]string{
+						"asn":                  "65022",
+						"edge_location":        acctest.Region(),
+						"inside_cidr_blocks.#": "0",
+					}),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "segments.*", map[string]string{
+						"edge_locations.#":  "1",
+						"edge_locations.0":  acctest.Region(),
+						names.AttrName:      originalSegmentValue,
+						"shared_segments.#": "0",
+					}),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+				// policy_document is only refreshed into state when it is
+				// managed by this resource, so it is unset after import.
+				ImportStateVerifyIgnore: []string{"create_base_policy", "policy_document", "policy_version_id"},
+			},
+			{
+				Config: testAccCoreNetworkConfig_policyDocument(updatedSegmentValue),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckCoreNetworkExists(ctx, t, resourceName),
+					resource.TestMatchResourceAttr(resourceName, "policy_document", regexache.MustCompile(fmt.Sprintf(`"name":"%s"`, updatedSegmentValue))),
+					resource.TestCheckResourceAttr(resourceName, "policy_version_id", "2"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "edges.*", map[string]string{
+						"asn":                  "65022",
+						"edge_location":        acctest.Region(),
+						"inside_cidr_blocks.#": "0",
+					}),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "segments.*", map[string]string{
+						"edge_locations.#":  "1",
+						"edge_locations.0":  acctest.Region(),
+						names.AttrName:      updatedSegmentValue,
+						"shared_segments.#": "0",
+					}),
+				),
+			},
+			{
+				// Removing policy_document stops managing the policy; the LIVE policy is left in place.
+				Config: testAccCoreNetworkConfig_basic(),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckCoreNetworkExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "policy_document", ""),
+					resource.TestCheckResourceAttr(resourceName, "policy_version_id", "0"),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "edges.*", map[string]string{
+						"asn":                  "65022",
+						"edge_location":        acctest.Region(),
+						"inside_cidr_blocks.#": "0",
+					}),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "segments.*", map[string]string{
+						"edge_locations.#":  "1",
+						"edge_locations.0":  acctest.Region(),
+						names.AttrName:      updatedSegmentValue,
+						"shared_segments.#": "0",
+					}),
+				),
+			},
+		},
+	})
+}
+
+func TestAccNetworkManagerCoreNetwork_policyDocumentExecuteChangeSet(t *testing.T) {
+	ctx := acctest.Context(t)
+	resourceName := "aws_networkmanager_core_network.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.NetworkManagerServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckCoreNetworkDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				// Creating a core network with a policy always executes version 1.
+				Config: testAccCoreNetworkConfig_policyDocumentExecuteChangeSet([]string{"prod"}, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckCoreNetworkExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "execute_change_set", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "policy_version_id", "1"),
+					resource.TestCheckResourceAttr(resourceName, "segments.#", "1"),
+					testAccCheckCoreNetworkPolicyAttachmentLiveVersion(ctx, t, resourceName, 1),
+				),
+			},
+			{
+				// Version 2 is put without being executed.
+				Config: testAccCoreNetworkConfig_policyDocumentExecuteChangeSet([]string{"prod", "dev"}, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "policy_version_id", "2"),
+					resource.TestMatchResourceAttr(resourceName, "policy_document", regexache.MustCompile(`"name":"dev"`)),
+					resource.TestCheckResourceAttr(resourceName, "segments.#", "1"),
+					testAccCheckCoreNetworkPolicyAttachmentLiveVersion(ctx, t, resourceName, 1),
+					testAccCheckCoreNetworkPolicyAttachmentChangeSetState(ctx, t, resourceName, 2, awstypes.ChangeSetStateReadyToExecute),
+				),
+			},
+			{
+				Config: testAccCoreNetworkConfig_policyDocumentExecuteChangeSet([]string{"prod", "dev", "test"}, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "policy_version_id", "3"),
+					resource.TestCheckResourceAttr(resourceName, "segments.#", "1"),
+					testAccCheckCoreNetworkPolicyAttachmentLiveVersion(ctx, t, resourceName, 1),
+					testAccCheckCoreNetworkPolicyAttachmentChangeSetState(ctx, t, resourceName, 3, awstypes.ChangeSetStateReadyToExecute),
+				),
+			},
+			{
+				// Setting execute_change_set to true executes the version already put.
+				Config: testAccCoreNetworkConfig_policyDocumentExecuteChangeSet([]string{"prod", "dev", "test"}, true),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "execute_change_set", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "policy_version_id", "3"),
+					resource.TestCheckResourceAttr(resourceName, "segments.#", "3"),
+					testAccCheckCoreNetworkPolicyAttachmentLiveVersion(ctx, t, resourceName, 3),
+				),
+			},
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"create_base_policy", "policy_document", "policy_version_id"},
+			},
+		},
+	})
+}
+
+func TestAccNetworkManagerCoreNetwork_executeChangeSetRequiresPolicyDocument(t *testing.T) {
+	ctx := acctest.Context(t)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.NetworkManagerServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             acctest.CheckDestroyNoop,
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccCoreNetworkConfig_executeChangeSetWithoutPolicyDocument(),
+				ExpectError: regexache.MustCompile("`execute_change_set` requires `policy_document`"),
+			},
+		},
+	})
+}
+
+func TestAccNetworkManagerCoreNetwork_upgradeFromV6(t *testing.T) {
+	ctx := acctest.Context(t)
+	resourceName := "aws_networkmanager_core_network.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:   acctest.ErrorCheck(t, names.NetworkManagerServiceID),
+		CheckDestroy: testAccCheckCoreNetworkDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				ExternalProviders: map[string]resource.ExternalProvider{
+					"aws": {
+						Source:            "hashicorp/aws",
+						VersionConstraint: "6.75.0",
+					},
+				},
+				Config: testAccCoreNetworkConfig_basic(),
+			},
+			{
+				ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+				Config:                   testAccCoreNetworkConfig_basic(),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "execute_change_set", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "policy_version_id", "0"),
+				),
+			},
+		},
+	})
+}
+
 func TestAccNetworkManagerCoreNetwork_createBasePolicyDocumentWithoutRegion(t *testing.T) {
 	ctx := acctest.Context(t)
 	resourceName := "aws_networkmanager_core_network.test"
@@ -401,6 +607,72 @@ resource "aws_networkmanager_core_network" "test" {
   description       = %[1]q
 }
 `, description)
+}
+
+func testAccCoreNetworkConfig_policyDocument(segmentValue string) string {
+	return fmt.Sprintf(`
+resource "aws_networkmanager_global_network" "test" {}
+
+data "aws_networkmanager_core_network_policy_document" "test" {
+  core_network_configuration {
+    asn_ranges = ["65022-65534"]
+
+    edge_locations {
+      location = %[2]q
+    }
+  }
+
+  segments {
+    name = %[1]q
+  }
+}
+
+resource "aws_networkmanager_core_network" "test" {
+  global_network_id = aws_networkmanager_global_network.test.id
+  policy_document   = data.aws_networkmanager_core_network_policy_document.test.json
+}
+`, segmentValue, acctest.Region())
+}
+
+func testAccCoreNetworkConfig_policyDocumentExecuteChangeSet(segments []string, executeChangeSet bool) string {
+	return fmt.Sprintf(`
+resource "aws_networkmanager_global_network" "test" {}
+
+data "aws_networkmanager_core_network_policy_document" "test" {
+  core_network_configuration {
+    asn_ranges = ["64512-65534"]
+
+    edge_locations {
+      location = %[1]q
+    }
+  }
+
+  dynamic "segments" {
+    for_each = [%[2]s]
+
+    content {
+      name = segments.value
+    }
+  }
+}
+
+resource "aws_networkmanager_core_network" "test" {
+  global_network_id  = aws_networkmanager_global_network.test.id
+  policy_document    = data.aws_networkmanager_core_network_policy_document.test.json
+  execute_change_set = %[3]t
+}
+`, acctest.Region(), acctest.ListOfStrings(segments...), executeChangeSet)
+}
+
+func testAccCoreNetworkConfig_executeChangeSetWithoutPolicyDocument() string {
+	return `
+resource "aws_networkmanager_global_network" "test" {}
+
+resource "aws_networkmanager_core_network" "test" {
+  global_network_id  = aws_networkmanager_global_network.test.id
+  execute_change_set = false
+}
+`
 }
 
 func testAccCoreNetworkConfig_basePolicyDocumentWithoutRegion() string {

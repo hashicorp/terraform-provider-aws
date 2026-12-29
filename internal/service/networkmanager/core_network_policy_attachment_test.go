@@ -9,9 +9,12 @@ import (
 	"testing"
 
 	"github.com/YakDriver/regexache"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/networkmanager"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/networkmanager/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	tfnetworkmanager "github.com/hashicorp/terraform-provider-aws/internal/service/networkmanager"
@@ -53,6 +56,103 @@ func TestAccNetworkManagerCoreNetworkPolicyAttachment_basic(t *testing.T) {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckCoreNetworkPolicyAttachmentExists(ctx, t, resourceName),
 					acctest.CheckResourceAttrJSONNoDiff(resourceName, "policy_document", expectedJSONUpdated),
+				),
+			},
+		},
+	})
+}
+
+func TestAccNetworkManagerCoreNetworkPolicyAttachment_executeChangeSet(t *testing.T) {
+	ctx := acctest.Context(t)
+	resourceName := "aws_networkmanager_core_network_policy_attachment.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.NetworkManagerServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             acctest.CheckDestroyNoop,
+		Steps: []resource.TestStep{
+			{
+				// The first apply executes version 1, so that the core network has a LIVE policy.
+				Config: testAccCoreNetworkPolicyAttachmentConfig_executeChangeSet([]string{"prod"}, true),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "policy_version_id", "1"),
+					testAccCheckCoreNetworkPolicyAttachmentLiveVersion(ctx, t, resourceName, 1),
+				),
+			},
+			{
+				// Version 2 is put without being executed.
+				Config: testAccCoreNetworkPolicyAttachmentConfig_executeChangeSet([]string{"prod", "dev"}, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "execute_change_set", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, "policy_version_id", "2"),
+					testAccCheckCoreNetworkPolicyAttachmentLiveVersion(ctx, t, resourceName, 1),
+					testAccCheckCoreNetworkPolicyAttachmentChangeSetState(ctx, t, resourceName, 2, awstypes.ChangeSetStateReadyToExecute),
+				),
+			},
+			{
+				Config: testAccCoreNetworkPolicyAttachmentConfig_executeChangeSet([]string{"prod", "dev", "test"}, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "policy_version_id", "3"),
+					testAccCheckCoreNetworkPolicyAttachmentLiveVersion(ctx, t, resourceName, 1),
+					testAccCheckCoreNetworkPolicyAttachmentChangeSetState(ctx, t, resourceName, 3, awstypes.ChangeSetStateReadyToExecute),
+				),
+			},
+			{
+				// Setting execute_change_set to true executes the version already put.
+				Config: testAccCoreNetworkPolicyAttachmentConfig_executeChangeSet([]string{"prod", "dev", "test"}, true),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "execute_change_set", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "policy_version_id", "3"),
+					testAccCheckCoreNetworkPolicyAttachmentLiveVersion(ctx, t, resourceName, 3),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccNetworkManagerCoreNetworkPolicyAttachment_upgradeFromV6(t *testing.T) {
+	ctx := acctest.Context(t)
+	resourceName := "aws_networkmanager_core_network_policy_attachment.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:     func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:   acctest.ErrorCheck(t, names.NetworkManagerServiceID),
+		CheckDestroy: acctest.CheckDestroyNoop,
+		Steps: []resource.TestStep{
+			{
+				ExternalProviders: map[string]resource.ExternalProvider{
+					"aws": {
+						Source:            "hashicorp/aws",
+						VersionConstraint: "6.75.0",
+					},
+				},
+				Config: testAccCoreNetworkPolicyAttachmentConfig_basic("segmentValue1"),
+			},
+			{
+				ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+				Config:                   testAccCoreNetworkPolicyAttachmentConfig_basic("segmentValue1"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "execute_change_set", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, "policy_version_id", "1"),
 				),
 			},
 		},
@@ -472,6 +572,54 @@ func testAccCheckCoreNetworkPolicyAttachmentExists(ctx context.Context, t *testi
 	}
 }
 
+func testAccCheckCoreNetworkPolicyAttachmentLiveVersion(ctx context.Context, t *testing.T, n string, want int32) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		rs, ok := s.RootModule().Resources[n]
+		if !ok {
+			return fmt.Errorf("Not found: %s", n)
+		}
+
+		conn := acctest.ProviderMeta(ctx, t).NetworkManagerClient(ctx)
+
+		input := networkmanager.GetCoreNetworkPolicyInput{
+			Alias:         awstypes.CoreNetworkPolicyAliasLive,
+			CoreNetworkId: aws.String(rs.Primary.ID),
+		}
+		output, err := conn.GetCoreNetworkPolicy(ctx, &input)
+		if err != nil {
+			return err
+		}
+
+		if got := aws.ToInt32(output.CoreNetworkPolicy.PolicyVersionId); got != want {
+			return fmt.Errorf("live policy version of core network %s is %d, want %d", rs.Primary.ID, got, want)
+		}
+
+		return nil
+	}
+}
+
+func testAccCheckCoreNetworkPolicyAttachmentChangeSetState(ctx context.Context, t *testing.T, n string, policyVersionID int32, want awstypes.ChangeSetState) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		rs, ok := s.RootModule().Resources[n]
+		if !ok {
+			return fmt.Errorf("Not found: %s", n)
+		}
+
+		conn := acctest.ProviderMeta(ctx, t).NetworkManagerClient(ctx)
+
+		output, err := tfnetworkmanager.FindCoreNetworkPolicyByTwoPartKey(ctx, conn, rs.Primary.ID, policyVersionID)
+		if err != nil {
+			return err
+		}
+
+		if got := output.ChangeSetState; got != want {
+			return fmt.Errorf("change set state of policy version %d on core network %s is %s, want %s", policyVersionID, rs.Primary.ID, got, want)
+		}
+
+		return nil
+	}
+}
+
 func testAccCoreNetworkPolicyAttachmentConfig_basic(segmentValue string) string {
 	return fmt.Sprintf(`
 resource "aws_networkmanager_global_network" "test" {}
@@ -499,6 +647,40 @@ resource "aws_networkmanager_core_network_policy_attachment" "test" {
   policy_document = data.aws_networkmanager_core_network_policy_document.test.json
 }
 `, segmentValue, acctest.Region())
+}
+
+func testAccCoreNetworkPolicyAttachmentConfig_executeChangeSet(segments []string, executeChangeSet bool) string {
+	return fmt.Sprintf(`
+resource "aws_networkmanager_global_network" "test" {}
+
+data "aws_networkmanager_core_network_policy_document" "test" {
+  core_network_configuration {
+    asn_ranges = ["64512-65534"]
+
+    edge_locations {
+      location = %[1]q
+    }
+  }
+
+  dynamic "segments" {
+    for_each = [%[2]s]
+
+    content {
+      name = segments.value
+    }
+  }
+}
+
+resource "aws_networkmanager_core_network" "test" {
+  global_network_id = aws_networkmanager_global_network.test.id
+}
+
+resource "aws_networkmanager_core_network_policy_attachment" "test" {
+  core_network_id    = aws_networkmanager_core_network.test.id
+  policy_document    = data.aws_networkmanager_core_network_policy_document.test.json
+  execute_change_set = %[3]t
+}
+`, acctest.Region(), acctest.ListOfStrings(segments...), executeChangeSet)
 }
 
 // Step 1: Base policy with attachment_policies (no create-route) to create VPC attachment first

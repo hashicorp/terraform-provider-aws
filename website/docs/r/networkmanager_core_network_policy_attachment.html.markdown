@@ -12,7 +12,9 @@ Manages a Network Manager Core Network Policy Attachment.
 
 Use this resource to attach a Core Network Policy to an existing Core Network and execute the change set, which deploys changes globally based on the policy submitted (sets the policy to `LIVE`).
 
-~> **NOTE:** Deleting this resource will not delete the current policy defined in this resource. Deleting this resource will also not revert the current `LIVE` policy to the previous version.
+~> **Note:** Use this resource when the policy references attachment IDs or [prefix list associations](networkmanager_prefix_list_association.html), typically alongside `create_base_policy` on the [`aws_networkmanager_core_network` resource](networkmanager_core_network.html). Otherwise, set the policy directly with that resource's `policy_document` argument. Do not manage the same core network's policy with both.
+
+~> **Note:** Deleting this resource will not delete the current policy defined in this resource. Deleting this resource will also not revert the current `LIVE` policy to the previous version.
 
 ## Example Usage
 
@@ -26,6 +28,22 @@ resource "aws_networkmanager_core_network" "example" {
 resource "aws_networkmanager_core_network_policy_attachment" "example" {
   core_network_id = aws_networkmanager_core_network.example.id
   policy_document = data.aws_networkmanager_core_network_policy_document.example.json
+}
+```
+
+### Review a Policy Before Executing It
+
+Set `execute_change_set` to `false` to put a new policy document as a new policy version without executing it, so the core network keeps its current `LIVE` policy while you review the new version. A core network needs a `LIVE` policy before anything can be reviewed against it, so leave `execute_change_set` unset (or `true`) on the first apply, and set it to `false` for the policy changes you want to review.
+
+```terraform
+resource "aws_networkmanager_core_network" "example" {
+  global_network_id = aws_networkmanager_global_network.example.id
+}
+
+resource "aws_networkmanager_core_network_policy_attachment" "example" {
+  core_network_id    = aws_networkmanager_core_network.example.id
+  policy_document    = data.aws_networkmanager_core_network_policy_document.example.json
+  execute_change_set = false
 }
 ```
 
@@ -331,19 +349,25 @@ resource "aws_networkmanager_vpc_attachment" "example_us_east_1" {
 The following arguments are required:
 
 * `core_network_id` - (Required) ID of the core network that a policy will be attached to and made `LIVE`.
-* `policy_document` - (Required) Policy document for creating a core network. Note that updating this argument will result in the new policy document version being set as the `LATEST` and `LIVE` policy document. Refer to the [Core network policies documentation](https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-policy-change-sets.html) for more information.
+* `policy_document` - (Required) Policy document for creating a core network. Note that updating this argument will result in the new policy document version being set as the `LATEST` policy document, and also as the `LIVE` policy document unless `execute_change_set` is `false`. Refer to the [Core network policies documentation](https://docs.aws.amazon.com/network-manager/latest/cloudwan/cloudwan-policy-change-sets.html) for more information.
+
+The following arguments are optional:
+
+* `execute_change_set` - (Optional) Whether to execute the change set of the policy version put by this resource, making it `LIVE`. Defaults to `true`. If `false`, the policy version is put and left `READY_TO_EXECUTE`, and this resource reads the `LATEST` policy version instead of the `LIVE` one. Changing it from `false` to `true` executes the policy version already put.
 
 ## Attribute Reference
 
 This resource exports the following attributes in addition to the arguments above:
 
+* `policy_version_id` - ID of the policy version this resource manages: the `LIVE` version, or the `LATEST` version if `execute_change_set` is `false`.
 * `state` - Current state of a core network.
 
 ## Timeouts
 
 [Configuration options](https://developer.hashicorp.com/terraform/language/resources/syntax#operation-timeouts):
 
-* `update` - (Default `30m`). If this is the first time attaching a policy to a core network then this timeout value is also used as the `create` timeout value.
+* `create` - (Default `30m`) Used when first attaching a policy to a core network, including waiting for the policy change set to finish generating.
+* `update` - (Default `30m`) Used when attaching an updated policy document to a core network, including waiting for the policy change set to finish generating.
 
 ## Import
 
