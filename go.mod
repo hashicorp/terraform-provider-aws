@@ -283,7 +283,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/taxsettings v1.32.4
 	github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb v1.35.4
 	github.com/aws/aws-sdk-go-v2/service/timestreamquery v1.48.4
-	github.com/aws/aws-sdk-go-v2/service/timestreamwrite v1.47.3
+	github.com/aws/aws-sdk-go-v2/service/timestreamwrite v1.47.4
 	github.com/aws/aws-sdk-go-v2/service/transcribe v1.70.3
 	github.com/aws/aws-sdk-go-v2/service/transfer v1.88.3
 	github.com/aws/aws-sdk-go-v2/service/uxc v1.11.3
