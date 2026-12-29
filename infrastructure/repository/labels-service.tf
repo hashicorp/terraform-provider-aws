@@ -137,6 +137,7 @@ variable "service_labels" {
     "elasticsearch",
     "elastictranscoder",
     "elb",
+    "elbproxy",
     "elbv2",
     "emr",
     "emrcontainers",
