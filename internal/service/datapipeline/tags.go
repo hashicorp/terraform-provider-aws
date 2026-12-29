@@ -16,7 +16,7 @@ import (
 // The identifier is typically the Amazon Resource Name (ARN), although
 // it may also be a different identifier depending on the service.
 func listPipelineTags(ctx context.Context, conn *datapipeline.Client, identifier string) (tftags.KeyValueTags, error) {
-	output, err := findPipeline(ctx, conn, identifier)
+	output, err := findPipelineByID(ctx, conn, identifier)
 	if err != nil {
 		return tftags.New(ctx, nil), err
 	}

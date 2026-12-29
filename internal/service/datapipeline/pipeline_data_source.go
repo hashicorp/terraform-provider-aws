@@ -25,17 +25,17 @@ func dataSourcePipeline() *schema.Resource {
 
 		SchemaFunc: func() map[string]*schema.Schema {
 			return map[string]*schema.Schema{
-				"pipeline_id": {
+				names.AttrDescription: {
 					Type:     schema.TypeString,
-					Required: true,
+					Computed: true,
 				},
 				names.AttrName: {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
-				names.AttrDescription: {
+				"pipeline_id": {
 					Type:     schema.TypeString,
-					Computed: true,
+					Required: true,
 				},
 				names.AttrTags: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
 			}
@@ -49,15 +49,14 @@ func dataSourcePipelineRead(ctx context.Context, d *schema.ResourceData, meta an
 	conn := meta.(*conns.AWSClient).DataPipelineClient(ctx)
 
 	pipelineId := d.Get("pipeline_id").(string)
-
-	v, err := findPipeline(ctx, conn, pipelineId)
+	v, err := findPipelineByID(ctx, conn, pipelineId)
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "describing DataPipeline Pipeline (%s): %s", pipelineId, err)
+		return sdkdiag.AppendErrorf(diags, "reading Data Pipeline Pipeline (%s): %s", pipelineId, err)
 	}
 
 	d.SetId(pipelineId)
-	d.Set(names.AttrName, v.Name)
 	d.Set(names.AttrDescription, v.Description)
+	d.Set(names.AttrName, v.Name)
 
 	setTagsOut(ctx, v.Tags)
 
