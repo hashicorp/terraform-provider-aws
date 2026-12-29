@@ -1,0 +1,7 @@
+kind: enhancement
+time: 2026-12-29T09:06:56.000000+00:00
+custom:
+  Body: Add `policy_document` argument
+  Impact: |-
+    resource/aws_networkmanager_core_network
+  PullRequest: ""
