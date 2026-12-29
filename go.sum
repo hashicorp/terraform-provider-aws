@@ -389,8 +389,8 @@ github.com/aws/aws-sdk-go-v2/service/medialive v1.123.0 h1:wfOqmjpLf11KbTkdWxURv
 github.com/aws/aws-sdk-go-v2/service/medialive v1.123.0/go.mod h1:P5LcOCvX9QflnQ/7pan0RAO2GTkg7P0FGhJ69bOpBeE=
 github.com/aws/aws-sdk-go-v2/service/mediapackage v1.50.4 h1:TRWN08kZ/Wi6ClSRM5qcbhrUUSD/L1lH28fLbAjVOik=
 github.com/aws/aws-sdk-go-v2/service/mediapackage v1.50.4/go.mod h1:0jF0VZDjhZMHIl+7jKzxyratBNVjqa1kVwU332L5nvg=
-github.com/aws/aws-sdk-go-v2/service/mediapackagev2 v1.55.3 h1:ccHOOxoGsk4nJScc5kAqpca+/seL39FR8/uenDNHSM0=
-github.com/aws/aws-sdk-go-v2/service/mediapackagev2 v1.55.3/go.mod h1:nCRCo767IxgL4uzSlGFU6N/dJg3FkQYwvMXPe7x5uQk=
+github.com/aws/aws-sdk-go-v2/service/mediapackagev2 v1.55.4 h1:43icJ/GoqopruoJi/gzxtYHdgU/dg7uiuQoqbCubkkg=
+github.com/aws/aws-sdk-go-v2/service/mediapackagev2 v1.55.4/go.mod h1:dvbiyBMFpAJtCEt3CNKmdiM5DekJXvI6TimwwdN1MaU=
 github.com/aws/aws-sdk-go-v2/service/mediapackagevod v1.50.3 h1:znbGKXocsYw1qfRF4RE6OHPKG8UI6zhZpB/5vEshtdA=
 github.com/aws/aws-sdk-go-v2/service/mediapackagevod v1.50.3/go.mod h1:qTcT+i2/NvVknInejeqs9WyfULWn0W5dy4uToadQbWw=
 github.com/aws/aws-sdk-go-v2/service/mediastore v1.40.3 h1:QN8aYw7JdDF+7xuRXb1cOYfYj5YDinolfXtPxcotfIw=
