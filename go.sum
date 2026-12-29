@@ -503,8 +503,8 @@ github.com/aws/aws-sdk-go-v2/service/route53recoverycontrolconfig v1.43.4 h1:mLq
 github.com/aws/aws-sdk-go-v2/service/route53recoverycontrolconfig v1.43.4/go.mod h1:5E5vvLnWbaUeIKWkf+9HBWifssrZ2Oq8tCOb2rBFCoo=
 github.com/aws/aws-sdk-go-v2/service/route53recoveryreadiness v1.37.4 h1:JVDzKxaUVJ0QKx5JtFtzc+XdgZHpPv3U4W4M1u/s538=
 github.com/aws/aws-sdk-go-v2/service/route53recoveryreadiness v1.37.4/go.mod h1:EM1nWlgua0jy/h17mp03CepPAsnsjDSdUB4Mfu9yZqo=
-github.com/aws/aws-sdk-go-v2/service/route53resolver v1.57.4 h1:OnJk36uvyVVFqIITrcwEHDfQjYEy+qLJUVFp6EQZiWA=
-github.com/aws/aws-sdk-go-v2/service/route53resolver v1.57.4/go.mod h1:OAqviRbAwrI/1FfiUmZJAMj8OlqkBPjX75956VDklK0=
+github.com/aws/aws-sdk-go-v2/service/route53resolver v1.57.5 h1:s3UmcoY/GXIlp6wzlVqk8BvCnO+EL4g/Z0RCtXQ9G4g=
+github.com/aws/aws-sdk-go-v2/service/route53resolver v1.57.5/go.mod h1:x3Jr9yGW33l1bp8X77Nv8hcPTHs/gdtW3ZESNeWqjm8=
 github.com/aws/aws-sdk-go-v2/service/rum v1.42.3 h1:tCzKcdQP2ML0l016fx+BoT3rkVnBOod9Tn04gjgFaQs=
 github.com/aws/aws-sdk-go-v2/service/rum v1.42.3/go.mod h1:+dEESwAvnnUJfHHbzC3ilS4Ux2qv1DpfOWw7V8ViAUQ=
 github.com/aws/aws-sdk-go-v2/service/s3 v1.119.4 h1:Z7GYax8V4YP6gLo0fRPLmULA5B4eHpBjgwHfLB3Wt+k=

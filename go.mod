@@ -241,7 +241,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/route53profiles v1.21.4
 	github.com/aws/aws-sdk-go-v2/service/route53recoverycontrolconfig v1.43.4
 	github.com/aws/aws-sdk-go-v2/service/route53recoveryreadiness v1.37.4
-	github.com/aws/aws-sdk-go-v2/service/route53resolver v1.57.4
+	github.com/aws/aws-sdk-go-v2/service/route53resolver v1.57.5
 	github.com/aws/aws-sdk-go-v2/service/rum v1.42.3
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.4
 	github.com/aws/aws-sdk-go-v2/service/s3control v1.84.3
