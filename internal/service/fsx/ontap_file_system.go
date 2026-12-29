@@ -7,6 +7,7 @@ package fsx
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"strings"
 	"time"
@@ -75,7 +76,6 @@ func resourceONTAPFileSystem() *schema.Resource {
 				"deployment_type": {
 					Type:     schema.TypeString,
 					Required: true,
-					ForceNew: true,
 					// AWS-recommended validation.
 					ValidateDiagFunc: lazyvalidation.StringMatchDiag(
 						`^(SINGLE|MULTI)_AZ(_[A-Z0-9]+)*_[1-9]$`,
@@ -264,10 +264,27 @@ func resourceONTAPFileSystem() *schema.Resource {
 		},
 
 		CustomizeDiff: customdiff.All(
+			resourceONTAPFileSystemDeploymentTypeCustomizeDiff,
 			resourceONTAPFileSystemThroughputCapacityPerHAPairCustomizeDiff,
 			resourceONTAPFileSystemHAPairsCustomizeDiff,
 		),
 	}
+}
+
+// resourceONTAPFileSystemDeploymentTypeCustomizeDiff fails the plan when
+// deployment_type changes on an existing file system. Replacing the file system
+// would also destroy its storage virtual machines and volumes.
+func resourceONTAPFileSystemDeploymentTypeCustomizeDiff(_ context.Context, d *schema.ResourceDiff, meta any) error {
+	if d.Id() == "" || !d.NewValueKnown("deployment_type") || !d.HasChange("deployment_type") {
+		return nil
+	}
+
+	o, n := d.GetChange("deployment_type")
+	return errONTAPFileSystemDeploymentTypeChange(o.(string), n.(string))
+}
+
+func errONTAPFileSystemDeploymentTypeChange(o, n string) error {
+	return fmt.Errorf("deployment_type cannot be changed from %q to %q on an existing file system. If the file system was changed outside of Terraform, set deployment_type to %[1]q. To use a different deployment type, destroy the file system and create a new one", o, n)
 }
 
 func resourceONTAPFileSystemThroughputCapacityPerHAPairCustomizeDiff(_ context.Context, d *schema.ResourceDiff, meta any) error {
@@ -455,6 +472,12 @@ func resourceONTAPFileSystemRead(ctx context.Context, d *schema.ResourceData, me
 func resourceONTAPFileSystemUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).FSxClient(ctx)
+
+	// deployment_type can be unknown during plan, so check again before updating.
+	if d.HasChange("deployment_type") {
+		o, n := d.GetChange("deployment_type")
+		return sdkdiag.AppendFromErr(diags, errONTAPFileSystemDeploymentTypeChange(o.(string), n.(string)))
+	}
 
 	if d.HasChangesExcept(names.AttrTags, names.AttrTagsAll) {
 		input := &fsx.UpdateFileSystemInput{

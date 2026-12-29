@@ -13,6 +13,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/fsx/types"
 	"github.com/hashicorp/go-cty/cty"
+	terraformsdk "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
@@ -94,6 +95,52 @@ func TestONTAPDeploymentTypeGeneration(t *testing.T) {
 
 			if got := tffsx.ONTAPDeploymentTypeGeneration(value); got != want {
 				t.Errorf("ONTAPDeploymentTypeGeneration(%q) = %d, want %d", value, got, want)
+			}
+		})
+	}
+}
+
+func TestONTAPFileSystemDeploymentTypeChange(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]struct {
+		id      string
+		old     string
+		new     string
+		wantErr bool
+	}{
+		"create":            {id: "", old: "", new: "SINGLE_AZ_2"},
+		"unchanged":         {id: "fs-1", old: "SINGLE_AZ_2", new: "SINGLE_AZ_2"},
+		"gen1 to gen2":      {id: "fs-1", old: "SINGLE_AZ_1", new: "SINGLE_AZ_2", wantErr: true},
+		"gen2 to gen3":      {id: "fs-1", old: "SINGLE_AZ_2", new: "SINGLE_AZ_3", wantErr: true},
+		"gen3 to gen2":      {id: "fs-1", old: "SINGLE_AZ_3", new: "SINGLE_AZ_2", wantErr: true},
+		"gen1 to gen3":      {id: "fs-1", old: "MULTI_AZ_1", new: "MULTI_AZ_3", wantErr: true},
+		"single to multi":   {id: "fs-1", old: "SINGLE_AZ_2", new: "MULTI_AZ_2", wantErr: true},
+		"variant unchanged": {id: "fs-1", old: "SINGLE_AZ_AA_3", new: "SINGLE_AZ_AA_3"},
+	}
+
+	for name, tc := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			var state *terraformsdk.InstanceState
+			if tc.id != "" {
+				state = &terraformsdk.InstanceState{
+					ID:         tc.id,
+					Attributes: map[string]string{"deployment_type": tc.old},
+				}
+			}
+			config := terraformsdk.NewResourceConfigRaw(map[string]any{"deployment_type": tc.new})
+
+			_, err := tffsx.ResourceONTAPFileSystem().Diff(t.Context(), state, config, nil)
+			if tc.wantErr {
+				if err == nil || !regexache.MustCompile(`deployment_type cannot be changed`).MatchString(err.Error()) {
+					t.Errorf("error = %v, want deployment_type change error", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Errorf("unexpected error: %v", err)
 			}
 		})
 	}
@@ -276,13 +323,8 @@ func TestAccFSxONTAPFileSystem_haPair(t *testing.T) {
 				ImportStateVerifyIgnore: []string{names.AttrSecurityGroupIDs},
 			},
 			{
-				Config: testAccONTAPFileSystemConfig_oneHaPair(rName, throughput2),
-				Check: resource.ComposeTestCheckFunc(
-					testAccCheckONTAPFileSystemExists(ctx, t, resourceName, &filesystem),
-					resource.TestCheckResourceAttr(resourceName, "ha_pairs", "1"),
-					resource.TestCheckResourceAttr(resourceName, "throughput_capacity", strconv.Itoa(throughput2)),
-					resource.TestCheckResourceAttr(resourceName, "throughput_capacity_per_ha_pair", strconv.Itoa(throughput2)),
-				),
+				Config:      testAccONTAPFileSystemConfig_oneHaPair(rName, throughput2),
+				ExpectError: regexache.MustCompile(`deployment_type cannot be changed from "SINGLE_AZ_2" to "SINGLE_AZ_1"`),
 			},
 		},
 	})
@@ -902,6 +944,7 @@ func TestAccFSxONTAPFileSystem_throughputCapacity_singleAZ1(t *testing.T) {
 				Config: testAccONTAPFileSystemConfig_singleAZ1(rName, throughput1, capacity),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckONTAPFileSystemExists(ctx, t, resourceName, &filesystem1),
+					resource.TestCheckResourceAttr(resourceName, "throughput_capacity", strconv.Itoa(throughput1)),
 					resource.TestCheckResourceAttr(resourceName, "throughput_capacity_per_ha_pair", strconv.Itoa(throughput1)),
 				),
 			},
