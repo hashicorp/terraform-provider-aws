@@ -63,8 +63,8 @@ github.com/aws/aws-sdk-go-v2/service/apigateway v1.55.4 h1:XLtoeYnppgrLrCR1wikau
 github.com/aws/aws-sdk-go-v2/service/apigateway v1.55.4/go.mod h1:jjBgUjtl9yX4kJOK86iAY506p2XICcbENMHeiOIEws0=
 github.com/aws/aws-sdk-go-v2/service/apigatewayv2 v1.48.4 h1:ymiFvW7igF/X2kIfxAKbC4kUWegEYY5X2SZVMDUSHcA=
 github.com/aws/aws-sdk-go-v2/service/apigatewayv2 v1.48.4/go.mod h1:WzynJqGaI2BaKXzAxUdb0Ci6+8lVV3bu1dPrGQ08xlE=
-github.com/aws/aws-sdk-go-v2/service/appconfig v1.56.3 h1:HD8Ds15MkNhhy1prCBCAYjNyO5pSaYy2egg2AEWCh1E=
-github.com/aws/aws-sdk-go-v2/service/appconfig v1.56.3/go.mod h1:nSUJuEl56y2bIldXfevxXRGe0W/Ac/3olG++Tpc9L5g=
+github.com/aws/aws-sdk-go-v2/service/appconfig v1.56.4 h1:mUlvMwwmo/CFz9CFjKdsf95LrXnW/EuQ0aDzSGhXRfI=
+github.com/aws/aws-sdk-go-v2/service/appconfig v1.56.4/go.mod h1:Jdr+TY4lgK37cflfPhcLu0mbvUPLC69WlBgAQQo5wzQ=
 github.com/aws/aws-sdk-go-v2/service/appfabric v1.31.3 h1:GOH95tZHn0bzyie4t4h9Dic5WeJ/qRrY5CaixuzGPjI=
 github.com/aws/aws-sdk-go-v2/service/appfabric v1.31.3/go.mod h1:Qr+0F6X95ukR1jDveFkcBkvv7Xsnk3kHtUzOE+OlWH0=
 github.com/aws/aws-sdk-go-v2/service/appflow v1.63.3 h1:UQ2RilEFwGyYnt5c+5+A6ntQwUSMsSj0ALKHJRAee5s=

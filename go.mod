@@ -26,7 +26,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/amplify v1.51.4
 	github.com/aws/aws-sdk-go-v2/service/apigateway v1.55.4
 	github.com/aws/aws-sdk-go-v2/service/apigatewayv2 v1.48.4
-	github.com/aws/aws-sdk-go-v2/service/appconfig v1.56.3
+	github.com/aws/aws-sdk-go-v2/service/appconfig v1.56.4
 	github.com/aws/aws-sdk-go-v2/service/appfabric v1.31.3
 	github.com/aws/aws-sdk-go-v2/service/appflow v1.63.3
 	github.com/aws/aws-sdk-go-v2/service/appintegrations v1.55.3
