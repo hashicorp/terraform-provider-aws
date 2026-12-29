@@ -158,7 +158,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/ivs v1.65.4
 	github.com/aws/aws-sdk-go-v2/service/ivschat v1.33.4
 	github.com/aws/aws-sdk-go-v2/service/kafka v1.68.4
-	github.com/aws/aws-sdk-go-v2/service/kafkaconnect v1.44.3
+	github.com/aws/aws-sdk-go-v2/service/kafkaconnect v1.44.4
 	github.com/aws/aws-sdk-go-v2/service/kendra v1.71.3
 	github.com/aws/aws-sdk-go-v2/service/keyspaces v1.39.3
 	github.com/aws/aws-sdk-go-v2/service/kinesis v1.60.3
