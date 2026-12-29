@@ -261,6 +261,8 @@ github.com/aws/aws-sdk-go-v2/service/elasticsearchservice v1.55.3 h1:uO7SFscfFCb
 github.com/aws/aws-sdk-go-v2/service/elasticsearchservice v1.55.3/go.mod h1:RANvEl5w65pey8MIih7nyNTqrQJ0AAWVqWiBCpzjBKg=
 github.com/aws/aws-sdk-go-v2/service/elastictranscoder v1.33.0 h1:ZD8Iw3WQlZYoCJtK3VBAUVO0DZFLSfHCKbze1xfYRdc=
 github.com/aws/aws-sdk-go-v2/service/elastictranscoder v1.33.0/go.mod h1:1TkRQZaHJfi2GSj/kQNuxQVUyKLAErm+QXF6Dvz7iOs=
+github.com/aws/aws-sdk-go-v2/service/elbproxy v1.2.2 h1:XWXzgu3Ch4Q960hwJKbRg/zep6rGpVrrWCUjCGMuH4M=
+github.com/aws/aws-sdk-go-v2/service/elbproxy v1.2.2/go.mod h1:boC/Jsekd3x+u026u/YDck9H2DMpRGiPhPI76BBy1/A=
 github.com/aws/aws-sdk-go-v2/service/emr v1.74.3 h1:ltUdFJXUHgghhZiqSsw6VvHvCFXLFQQKQ+C6M4yA5tU=
 github.com/aws/aws-sdk-go-v2/service/emr v1.74.3/go.mod h1:BEghXEo7PoV8UeMeSydRUA25HWFKkGyKrmewS/Wo4uQ=
 github.com/aws/aws-sdk-go-v2/service/emrcontainers v1.56.3 h1:5yOXUJNBOyzXEovnkdxeGes5/TWHbtCOJQMotqnG6qc=
