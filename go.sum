@@ -257,8 +257,8 @@ github.com/aws/aws-sdk-go-v2/service/elasticloadbalancing v1.44.4 h1:nP9txUuhXAg
 github.com/aws/aws-sdk-go-v2/service/elasticloadbalancing v1.44.4/go.mod h1:hc6q57fKBl2c1JgVsOzHCBZ8c1W/FKkaQiVWIP6uGHM=
 github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2 v1.68.4 h1:Tunzwzi3reS/XwGUJruSr6xKqAZT48DYbnDXAeInySg=
 github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2 v1.68.4/go.mod h1:SmpBA2NcQkEDeK125rs/Gc9eGPJhDstehvmMcufXmAA=
-github.com/aws/aws-sdk-go-v2/service/elasticsearchservice v1.55.3 h1:uO7SFscfFCbqFy6nBVEC4tuNe8GGTm9cQWP6QqtXVJE=
-github.com/aws/aws-sdk-go-v2/service/elasticsearchservice v1.55.3/go.mod h1:RANvEl5w65pey8MIih7nyNTqrQJ0AAWVqWiBCpzjBKg=
+github.com/aws/aws-sdk-go-v2/service/elasticsearchservice v1.55.4 h1:J4OYvLnwgu3U6xb6FMC97wHrhB2be+8HhXxu+FBKkeo=
+github.com/aws/aws-sdk-go-v2/service/elasticsearchservice v1.55.4/go.mod h1:PLbZYM1ne7/n7FXxvACF2ugYuh54I8Kr8y6omLEsfK8=
 github.com/aws/aws-sdk-go-v2/service/elastictranscoder v1.33.0 h1:ZD8Iw3WQlZYoCJtK3VBAUVO0DZFLSfHCKbze1xfYRdc=
 github.com/aws/aws-sdk-go-v2/service/elastictranscoder v1.33.0/go.mod h1:1TkRQZaHJfi2GSj/kQNuxQVUyKLAErm+QXF6Dvz7iOs=
 github.com/aws/aws-sdk-go-v2/service/emr v1.74.3 h1:ltUdFJXUHgghhZiqSsw6VvHvCFXLFQQKQ+C6M4yA5tU=
