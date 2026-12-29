@@ -18,7 +18,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/feature/s3/manager v1.23.43
 	github.com/aws/aws-sdk-go-v2/service/accessanalyzer v1.59.4
 	github.com/aws/aws-sdk-go-v2/service/account v1.45.1
-	github.com/aws/aws-sdk-go-v2/service/accountaccess v1.8.3
+	github.com/aws/aws-sdk-go-v2/service/accountaccess v1.8.4
 	github.com/aws/aws-sdk-go-v2/service/acm v1.56.2
 	github.com/aws/aws-sdk-go-v2/service/acmpca v1.60.3
 	github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol v1.14.3
