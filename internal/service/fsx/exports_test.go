@@ -29,4 +29,6 @@ var (
 	FindStorageVirtualMachineByID     = findStorageVirtualMachineByID
 	FindSnapshotByID                  = findSnapshotByID
 	FindWindowsFileSystemByID         = findWindowsFileSystemByID
+
+	ONTAPDeploymentTypeGeneration = ontapDeploymentTypeGeneration
 )
