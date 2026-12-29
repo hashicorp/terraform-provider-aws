@@ -117,8 +117,8 @@ github.com/aws/aws-sdk-go-v2/service/billing v1.27.3 h1:+Jb7oNrfse/GmXLVXe+baN7Y
 github.com/aws/aws-sdk-go-v2/service/billing v1.27.3/go.mod h1:2TopTimq6um7Srjp4IQp5/t+dQaAaE4/nCxBBw2vYUs=
 github.com/aws/aws-sdk-go-v2/service/budgets v1.56.4 h1:XbAlPfKfsUaqwsPbqQtx4lpfZHD3DpOazLFxPFRiLBY=
 github.com/aws/aws-sdk-go-v2/service/budgets v1.56.4/go.mod h1:4Entn9TqsPOMKPR7AFwMaGsQCAO19rXSTDB+z+hIZjM=
-github.com/aws/aws-sdk-go-v2/service/chatbot v1.26.3 h1:qu+f2bTz6IY0O8K9W6056okB0LT4oD/6ts4GJCSFLRQ=
-github.com/aws/aws-sdk-go-v2/service/chatbot v1.26.3/go.mod h1:N6FNrt0Qq9OOWuGCzF5VJOVonKIMZyOfSi1LTnXeBbQ=
+github.com/aws/aws-sdk-go-v2/service/chatbot v1.26.4 h1:U8WzAmDmWwWP0ib1WIdC18lT2UTcX0Pf+yCK29awuE8=
+github.com/aws/aws-sdk-go-v2/service/chatbot v1.26.4/go.mod h1:rQvSo8JXW14WyMSIi1rUmi/13OKD0t6NG6LRXg0w7r0=
 github.com/aws/aws-sdk-go-v2/service/chime v1.52.3 h1:rQ+WeeMswgJF2M4hRZVBr6G/wFICGRCQ2Ex270C3up0=
 github.com/aws/aws-sdk-go-v2/service/chime v1.52.3/go.mod h1:Osl3uRq1SXvuqPD0B7q8mqUiT9rileRpYrGQCN67OgA=
 github.com/aws/aws-sdk-go-v2/service/chimesdkmediapipelines v1.37.3 h1:uMe2YgRUCM3r9oXmTSwB9r5+aC3HDzEmr1lHPlmgCG4=
