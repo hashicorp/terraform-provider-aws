@@ -21,7 +21,6 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
-	tfslices "github.com/hashicorp/terraform-provider-aws/internal/slices"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 )
 
@@ -115,7 +114,7 @@ func resourceCustomKeyStoreCreate(ctx context.Context, d *schema.ResourceData, m
 	conn := meta.(*conns.AWSClient).KMSClient(ctx)
 
 	name := d.Get("custom_key_store_name").(string)
-	input := &kms.CreateCustomKeyStoreInput{
+	input := kms.CreateCustomKeyStoreInput{
 		CustomKeyStoreName: aws.String(name),
 	}
 
@@ -155,7 +154,7 @@ func resourceCustomKeyStoreCreate(ctx context.Context, d *schema.ResourceData, m
 		input.XksProxyVpcEndpointServiceName = aws.String(v.(string))
 	}
 
-	output, err := conn.CreateCustomKeyStore(ctx, input)
+	output, err := conn.CreateCustomKeyStore(ctx, &input)
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "creating KMS Custom Key Store (%s): %s", name, err)
@@ -187,12 +186,11 @@ func resourceCustomKeyStoreRead(ctx context.Context, d *schema.ResourceData, met
 	d.Set("custom_key_store_type", output.CustomKeyStoreType)
 	d.Set("key_store_password", d.Get("key_store_password"))
 	d.Set("trust_anchor_certificate", output.TrustAnchorCertificate)
-
-	if output.XksProxyConfiguration != nil {
-		d.Set("xks_proxy_connectivity", output.XksProxyConfiguration.Connectivity)
-		d.Set("xks_proxy_uri_endpoint", output.XksProxyConfiguration.UriEndpoint)
-		d.Set("xks_proxy_uri_path", output.XksProxyConfiguration.UriPath)
-		d.Set("xks_proxy_vpc_endpoint_service_name", output.XksProxyConfiguration.VpcEndpointServiceName)
+	if v := output.XksProxyConfiguration; v != nil {
+		d.Set("xks_proxy_connectivity", v.Connectivity)
+		d.Set("xks_proxy_uri_endpoint", v.UriEndpoint)
+		d.Set("xks_proxy_uri_path", v.UriPath)
+		d.Set("xks_proxy_vpc_endpoint_service_name", v.VpcEndpointServiceName)
 	}
 
 	return diags
@@ -202,7 +200,7 @@ func resourceCustomKeyStoreUpdate(ctx context.Context, d *schema.ResourceData, m
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).KMSClient(ctx)
 
-	input := &kms.UpdateCustomKeyStoreInput{
+	input := kms.UpdateCustomKeyStoreInput{
 		CustomKeyStoreId: aws.String(d.Id()),
 	}
 
@@ -238,7 +236,7 @@ func resourceCustomKeyStoreUpdate(ctx context.Context, d *schema.ResourceData, m
 		input.XksProxyVpcEndpointServiceName = aws.String(d.Get("xks_proxy_vpc_endpoint_service_name").(string))
 	}
 
-	_, err := conn.UpdateCustomKeyStore(ctx, input)
+	_, err := conn.UpdateCustomKeyStore(ctx, &input)
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "updating KMS Custom Key Store (%s): %s", d.Id(), err)
@@ -252,27 +250,32 @@ func resourceCustomKeyStoreDelete(ctx context.Context, d *schema.ResourceData, m
 	conn := meta.(*conns.AWSClient).KMSClient(ctx)
 
 	log.Printf("[INFO] Deleting KMS Custom Key Store: %s", d.Id())
-	_, err := conn.DeleteCustomKeyStore(ctx, &kms.DeleteCustomKeyStoreInput{
+	input := kms.DeleteCustomKeyStoreInput{
 		CustomKeyStoreId: aws.String(d.Id()),
-	})
+	}
+	_, err := conn.DeleteCustomKeyStore(ctx, &input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return diags
+	}
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "deleting KMS Custom Key Store (%s): %s", d.Id(), err)
 	}
 
 	return diags
 }
 
 func findCustomKeyStoreByID(ctx context.Context, conn *kms.Client, id string) (*awstypes.CustomKeyStoresListEntry, error) {
-	input := &kms.DescribeCustomKeyStoresInput{
+	input := kms.DescribeCustomKeyStoresInput{
 		CustomKeyStoreId: aws.String(id),
 	}
 
-	return findCustomKeyStore(ctx, conn, input, tfslices.PredicateTrue[*awstypes.CustomKeyStoresListEntry]())
+	return findCustomKeyStore(ctx, conn, &input)
 }
 
-func findCustomKeyStore(ctx context.Context, conn *kms.Client, input *kms.DescribeCustomKeyStoresInput, filter tfslices.Predicate[*awstypes.CustomKeyStoresListEntry]) (*awstypes.CustomKeyStoresListEntry, error) {
-	output, err := findCustomKeyStores(ctx, conn, input, filter)
+func findCustomKeyStore(ctx context.Context, conn *kms.Client, input *kms.DescribeCustomKeyStoresInput) (*awstypes.CustomKeyStoresListEntry, error) {
+	output, err := findCustomKeyStores(ctx, conn, input)
 
 	if err != nil {
 		return nil, err
@@ -281,7 +284,7 @@ func findCustomKeyStore(ctx context.Context, conn *kms.Client, input *kms.Descri
 	return tfresource.AssertSingleValueResult(output)
 }
 
-func findCustomKeyStores(ctx context.Context, conn *kms.Client, input *kms.DescribeCustomKeyStoresInput, filter tfslices.Predicate[*awstypes.CustomKeyStoresListEntry]) ([]awstypes.CustomKeyStoresListEntry, error) {
+func findCustomKeyStores(ctx context.Context, conn *kms.Client, input *kms.DescribeCustomKeyStoresInput) ([]awstypes.CustomKeyStoresListEntry, error) {
 	var output []awstypes.CustomKeyStoresListEntry
 
 	pages := kms.NewDescribeCustomKeyStoresPaginator(conn, input)
@@ -298,11 +301,7 @@ func findCustomKeyStores(ctx context.Context, conn *kms.Client, input *kms.Descr
 			return output, err
 		}
 
-		for _, v := range page.CustomKeyStores {
-			if filter(&v) {
-				output = append(output, v)
-			}
-		}
+		output = append(output, page.CustomKeyStores...)
 	}
 
 	return output, nil

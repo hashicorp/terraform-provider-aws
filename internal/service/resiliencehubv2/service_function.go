@@ -252,6 +252,10 @@ func findServiceFunctions(ctx context.Context, conn *resiliencehubv2.Client, inp
 		})
 	}
 
+	if err != nil {
+		return nil, smarterr.NewError(err)
+	}
+
 	return output, nil
 }
 

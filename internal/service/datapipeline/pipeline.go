@@ -7,7 +7,6 @@ package datapipeline
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"time"
 
@@ -20,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/create"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
@@ -34,24 +34,23 @@ func resourcePipeline() *schema.Resource {
 		ReadWithoutTimeout:   resourcePipelineRead,
 		UpdateWithoutTimeout: resourcePipelineUpdate,
 		DeleteWithoutTimeout: resourcePipelineDelete,
+
 		Importer: &schema.ResourceImporter{
 			StateContext: schema.ImportStatePassthroughContext,
 		},
 
 		SchemaFunc: func() map[string]*schema.Schema {
 			return map[string]*schema.Schema{
-				names.AttrName: {
-					Type:     schema.TypeString,
-					Required: true,
-					ForceNew: true,
-				},
-
 				names.AttrDescription: {
 					Type:     schema.TypeString,
 					Optional: true,
 					ForceNew: true,
 				},
-
+				names.AttrName: {
+					Type:     schema.TypeString,
+					Required: true,
+					ForceNew: true,
+				},
 				names.AttrTags:    tftags.TagsSchema(),
 				names.AttrTagsAll: tftags.TagsSchemaOptionalComputedWarnShouldBeComputedOnly(),
 			}
@@ -63,11 +62,11 @@ func resourcePipelineCreate(ctx context.Context, d *schema.ResourceData, meta an
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).DataPipelineClient(ctx)
 
-	uniqueID := create.UniqueId(ctx)
+	name := d.Get(names.AttrName).(string)
 	input := datapipeline.CreatePipelineInput{
-		Name:     aws.String(d.Get(names.AttrName).(string)),
-		UniqueId: aws.String(uniqueID),
+		Name:     aws.String(name),
 		Tags:     getTagsIn(ctx),
+		UniqueId: aws.String(create.UniqueId(ctx)),
 	}
 
 	if v, ok := d.GetOk(names.AttrDescription); ok {
@@ -77,7 +76,7 @@ func resourcePipelineCreate(ctx context.Context, d *schema.ResourceData, meta an
 	resp, err := conn.CreatePipeline(ctx, &input)
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "creating datapipeline: %s", err)
+		return sdkdiag.AppendErrorf(diags, "creating DataPipeline Pipeline (%s): %s", name, err)
 	}
 
 	d.SetId(aws.ToString(resp.PipelineId))
@@ -89,18 +88,18 @@ func resourcePipelineRead(ctx context.Context, d *schema.ResourceData, meta any)
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).DataPipelineClient(ctx)
 
-	v, err := findPipeline(ctx, conn, d.Id())
-	if errs.IsA[*awstypes.PipelineNotFoundException](err) || errs.IsA[*awstypes.PipelineDeletedException](err) || v == nil {
-		log.Printf("[WARN] DataPipeline (%s) not found, removing from state", d.Id())
+	v, err := findPipelineByID(ctx, conn, d.Id())
+	if !d.IsNewResource() && retry.NotFound(err) {
+		log.Printf("[WARN] DataPipeline Pipeline (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "describing DataPipeline (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading DataPipeline Pipeline (%s): %s", d.Id(), err)
 	}
 
-	d.Set(names.AttrName, v.Name)
 	d.Set(names.AttrDescription, v.Description)
+	d.Set(names.AttrName, v.Name)
 
 	setTagsOut(ctx, v.Tags)
 
@@ -119,58 +118,62 @@ func resourcePipelineDelete(ctx context.Context, d *schema.ResourceData, meta an
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).DataPipelineClient(ctx)
 
-	opts := datapipeline.DeletePipelineInput{
+	log.Printf("[DEBUG] Deleting DataPipeline Pipeline: %s", d.Id())
+	input := datapipeline.DeletePipelineInput{
 		PipelineId: aws.String(d.Id()),
 	}
-
-	_, err := conn.DeletePipeline(ctx, &opts)
+	_, err := conn.DeletePipeline(ctx, &input)
 	if errs.IsA[*awstypes.PipelineNotFoundException](err) || errs.IsA[*awstypes.PipelineDeletedException](err) {
 		return diags
 	}
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "deleting Data Pipeline %s: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "deleting DataPipeline Pipeline (%s): %s", d.Id(), err)
 	}
 
-	if err := waitForDeletion(ctx, conn, d.Id()); err != nil {
-		return sdkdiag.AppendErrorf(diags, "deleting Data Pipeline %s: %s", d.Id(), err)
+	_, err = tfresource.RetryUntilNotFound(ctx, 10*time.Minute, func(ctx context.Context) (any, error) {
+		return findPipelineByID(ctx, conn, d.Id())
+	})
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "waiting for DataPipeline Pipeline (%s) delete: %s", d.Id(), err)
 	}
+
 	return diags
 }
 
-func findPipeline(ctx context.Context, conn *datapipeline.Client, id string) (*awstypes.PipelineDescription, error) {
-	opts := datapipeline.DescribePipelinesInput{
+func findPipelineByID(ctx context.Context, conn *datapipeline.Client, id string) (*awstypes.PipelineDescription, error) {
+	input := datapipeline.DescribePipelinesInput{
 		PipelineIds: []string{id},
 	}
 
-	resp, err := conn.DescribePipelines(ctx, &opts)
+	return findPipeline(ctx, conn, &input)
+}
+
+func findPipelines(ctx context.Context, conn *datapipeline.Client, input *datapipeline.DescribePipelinesInput) ([]awstypes.PipelineDescription, error) {
+	output, err := conn.DescribePipelines(ctx, input)
+
+	if errs.IsA[*awstypes.PipelineNotFoundException](err) || errs.IsA[*awstypes.PipelineDeletedException](err) {
+		return nil, &retry.NotFoundError{
+			LastError: err,
+		}
+	}
+
 	if err != nil {
 		return nil, err
 	}
 
-	var pipeline awstypes.PipelineDescription
-
-	for _, p := range resp.PipelineDescriptionList {
-		if aws.ToString(p.PipelineId) == id {
-			pipeline = p
-			break
-		}
+	if output == nil {
+		return nil, tfresource.NewEmptyResultError()
 	}
 
-	return &pipeline, nil
+	return output.PipelineDescriptionList, nil
 }
 
-func waitForDeletion(ctx context.Context, conn *datapipeline.Client, pipelineID string) error {
-	params := &datapipeline.DescribePipelinesInput{
-		PipelineIds: []string{pipelineID},
+func findPipeline(ctx context.Context, conn *datapipeline.Client, input *datapipeline.DescribePipelinesInput) (*awstypes.PipelineDescription, error) {
+	output, err := findPipelines(ctx, conn, input)
+
+	if err != nil {
+		return nil, err
 	}
-	return tfresource.Retry(ctx, 10*time.Minute, func(ctx context.Context) *tfresource.RetryError {
-		_, err := conn.DescribePipelines(ctx, params)
-		if errs.IsA[*awstypes.PipelineNotFoundException](err) || errs.IsA[*awstypes.PipelineDeletedException](err) {
-			return nil
-		}
-		if err != nil {
-			return tfresource.NonRetryableError(err)
-		}
-		return tfresource.RetryableError(fmt.Errorf("DataPipeline (%s) still exists", pipelineID))
-	})
+
+	return tfresource.AssertSingleValueResult(output)
 }

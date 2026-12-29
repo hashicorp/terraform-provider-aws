@@ -379,6 +379,10 @@ func findSelection(ctx context.Context, conn *backup.Client, input *backup.GetBa
 		}
 	}
 
+	if err != nil {
+		return nil, err
+	}
+
 	if output == nil || output.BackupSelection == nil {
 		return nil, tfresource.NewEmptyResultError()
 	}

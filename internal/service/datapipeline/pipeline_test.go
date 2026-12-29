@@ -8,13 +8,16 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/datapipeline"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/datapipeline/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
-	"github.com/hashicorp/terraform-provider-aws/internal/errs"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfdatapipeline "github.com/hashicorp/terraform-provider-aws/internal/service/datapipeline"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -36,16 +39,31 @@ func TestAccDataPipelinePipeline_basic(t *testing.T) {
 				Config: testAccPipelineConfig_basic(rName1),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckPipelineExists(ctx, t, resourceName, &conf1),
-					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName1),
 				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrDescription), knownvalue.StringExact("")),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrName), knownvalue.StringExact(rName1)),
+				},
 			},
 			{
 				Config: testAccPipelineConfig_basic(rName2),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckPipelineExists(ctx, t, resourceName, &conf2),
-					testAccCheckPipelineNotEqual(&conf1, &conf2),
-					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName2),
 				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrDescription), knownvalue.StringExact("")),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrName), knownvalue.StringExact(rName2)),
+				},
 			},
 			{
 				ResourceName:      resourceName,
@@ -72,16 +90,31 @@ func TestAccDataPipelinePipeline_description(t *testing.T) {
 				Config: testAccPipelineConfig_description(rName, "test description"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckPipelineExists(ctx, t, resourceName, &conf1),
-					resource.TestCheckResourceAttr(resourceName, names.AttrDescription, "test description"),
 				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrDescription), knownvalue.StringExact("test description")),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrName), knownvalue.StringExact(rName)),
+				},
 			},
 			{
 				Config: testAccPipelineConfig_description(rName, "update description"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckPipelineExists(ctx, t, resourceName, &conf2),
-					testAccCheckPipelineNotEqual(&conf1, &conf2),
-					resource.TestCheckResourceAttr(resourceName, names.AttrDescription, "update description"),
 				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrDescription), knownvalue.StringExact("update description")),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrName), knownvalue.StringExact(rName)),
+				},
 			},
 			{
 				ResourceName:      resourceName,
@@ -108,27 +141,20 @@ func TestAccDataPipelinePipeline_disappears(t *testing.T) {
 				Config: testAccPipelineConfig_basic(rName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckPipelineExists(ctx, t, resourceName, &conf),
-					testAccCheckPipelineDisappears(ctx, t, &conf),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfdatapipeline.ResourcePipeline(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+				},
 			},
 		},
 	})
-}
-
-func testAccCheckPipelineDisappears(ctx context.Context, t *testing.T, conf *awstypes.PipelineDescription) resource.TestCheckFunc {
-	return func(s *terraform.State) error {
-		conn := acctest.ProviderMeta(ctx, t).DataPipelineClient(ctx)
-		params := &datapipeline.DeletePipelineInput{
-			PipelineId: conf.PipelineId,
-		}
-
-		_, err := conn.DeletePipeline(ctx, params)
-		if err != nil {
-			return err
-		}
-		return tfdatapipeline.WaitForDeletion(ctx, conn, *conf.PipelineId)
-	}
 }
 
 func testAccCheckPipelineDestroy(ctx context.Context, t *testing.T) resource.TestCheckFunc {
@@ -139,20 +165,18 @@ func testAccCheckPipelineDestroy(ctx context.Context, t *testing.T) resource.Tes
 			if rs.Type != "aws_datapipeline_pipeline" {
 				continue
 			}
-			// Try to find the Pipeline
-			pipelineDescription, err := tfdatapipeline.FindPipeline(ctx, conn, rs.Primary.ID)
-			if errs.IsA[*awstypes.PipelineNotFoundException](err) {
-				continue
-			} else if errs.IsA[*awstypes.PipelineDeletedException](err) {
+
+			_, err := tfdatapipeline.FindPipelineByID(ctx, conn, rs.Primary.ID)
+
+			if retry.NotFound(err) {
 				continue
 			}
 
 			if err != nil {
 				return err
 			}
-			if pipelineDescription != nil {
-				return fmt.Errorf("Pipeline still exists")
-			}
+
+			return fmt.Errorf("DataPipeline Pipeline %s still exists", rs.Primary.ID)
 		}
 
 		return nil
@@ -166,22 +190,16 @@ func testAccCheckPipelineExists(ctx context.Context, t *testing.T, n string, v *
 			return fmt.Errorf("Not found: %s", n)
 		}
 
-		if rs.Primary.ID == "" {
-			return fmt.Errorf("No DataPipeline ID is set")
-		}
-
 		conn := acctest.ProviderMeta(ctx, t).DataPipelineClient(ctx)
 
-		pipelineDescription, err := tfdatapipeline.FindPipeline(ctx, conn, rs.Primary.ID)
+		output, err := tfdatapipeline.FindPipelineByID(ctx, conn, rs.Primary.ID)
 
 		if err != nil {
 			return err
 		}
-		if pipelineDescription == nil {
-			return fmt.Errorf("DataPipeline not found")
-		}
 
-		*v = *pipelineDescription
+		*v = *output
+
 		return nil
 	}
 }
@@ -199,16 +217,6 @@ func testAccPreCheck(ctx context.Context, t *testing.T) {
 
 	if err != nil {
 		t.Fatalf("unexpected PreCheck error: %s", err)
-	}
-}
-
-func testAccCheckPipelineNotEqual(pipeline1, pipeline2 *awstypes.PipelineDescription) resource.TestCheckFunc {
-	return func(s *terraform.State) error {
-		if aws.ToString(pipeline1.PipelineId) == aws.ToString(pipeline2.PipelineId) {
-			return fmt.Errorf("Pipeline IDs are equal")
-		}
-
-		return nil
 	}
 }
 

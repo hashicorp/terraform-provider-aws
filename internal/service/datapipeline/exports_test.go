@@ -4,6 +4,9 @@
 package datapipeline
 
 var (
-	FindPipeline    = findPipeline
-	WaitForDeletion = waitForDeletion
+	ResourcePipeline           = resourcePipeline
+	ResourcePipelineDefinition = resourcePipelineDefinition
+
+	FindPipelineByID           = findPipelineByID
+	FindPipelineDefinitionByID = findPipelineDefinitionByID
 )

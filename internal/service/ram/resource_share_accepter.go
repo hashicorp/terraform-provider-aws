@@ -30,10 +30,6 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-const (
-	resourceShareInvitationPropagationTimeout = 2 * time.Minute
-)
-
 // @SDKResource("aws_ram_resource_share_accepter", name="Resource Share Accepter")
 func resourceResourceShareAccepter() *schema.Resource {
 	return &schema.Resource{
@@ -67,10 +63,6 @@ func resourceResourceShareAccepter() *schema.Resource {
 						Type: schema.TypeString,
 					},
 				},
-				"share_name": {
-					Type:     schema.TypeString,
-					Computed: true,
-				},
 				"sender_account_id": {
 					Type:     schema.TypeString,
 					Computed: true,
@@ -82,6 +74,10 @@ func resourceResourceShareAccepter() *schema.Resource {
 					ValidateFunc: verify.ValidARN,
 				},
 				"share_id": {
+					Type:     schema.TypeString,
+					Computed: true,
+				},
+				"share_name": {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
@@ -99,7 +95,7 @@ func resourceResourceShareAccepterCreate(ctx context.Context, d *schema.Resource
 	conn := meta.(*conns.AWSClient).RAMClient(ctx)
 
 	shareARN := d.Get("share_arn").(string)
-	maybeInvitation, err := findMaybeResourceShareInvitationByResourceShareARNAndStatus(ctx, conn, shareARN, string(awstypes.ResourceShareInvitationStatusPending))
+	maybeInvitation, err := findMaybeResourceShareInvitationByResourceShareARNAndStatus(ctx, conn, shareARN, awstypes.ResourceShareInvitationStatusPending)
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "reading pending RAM Resource Share (%s) invitation: %s", shareARN, err)
@@ -152,7 +148,7 @@ func resourceResourceShareAccepterRead(ctx context.Context, d *schema.ResourceDa
 	accountID := meta.(*conns.AWSClient).AccountID(ctx)
 	conn := meta.(*conns.AWSClient).RAMClient(ctx)
 
-	maybeInvitation, err := findMaybeResourceShareInvitationByResourceShareARNAndStatus(ctx, conn, d.Id(), string(awstypes.ResourceShareInvitationStatusAccepted))
+	maybeInvitation, err := findMaybeResourceShareInvitationByResourceShareARNAndStatus(ctx, conn, d.Id(), awstypes.ResourceShareInvitationStatusAccepted)
 
 	if err != nil && !errs.IsA[*awstypes.ResourceShareInvitationArnNotFoundException](err) {
 		return sdkdiag.AppendErrorf(diags, "reading accepted RAM Resource Share (%s) invitation: %s", d.Id(), err)
@@ -276,13 +272,13 @@ func findResources(ctx context.Context, conn *ram.Client, input *ram.ListResourc
 	return output, nil
 }
 
-func findMaybeResourceShareInvitationByResourceShareARNAndStatus(ctx context.Context, conn *ram.Client, resourceShareARN, status string) (option.Option[awstypes.ResourceShareInvitation], error) {
+func findMaybeResourceShareInvitationByResourceShareARNAndStatus(ctx context.Context, conn *ram.Client, resourceShareARN string, status awstypes.ResourceShareInvitationStatus) (option.Option[awstypes.ResourceShareInvitation], error) {
 	input := &ram.GetResourceShareInvitationsInput{
 		ResourceShareArns: []string{resourceShareARN},
 	}
 
 	return findMaybeResourceShareInvitationRetry(ctx, conn, input, func(v *awstypes.ResourceShareInvitation) bool {
-		return string(v.Status) == status
+		return v.Status == status
 	})
 }
 
@@ -298,7 +294,10 @@ func findMaybeResourceShareInvitationRetry(ctx context.Context, conn *ram.Client
 	// Retry for RAM resource share invitation eventual consistency.
 	errNotFound := errors.New("not found")
 	var output option.Option[awstypes.ResourceShareInvitation]
-	err := tfresource.Retry(ctx, resourceShareInvitationPropagationTimeout, func(ctx context.Context) *tfresource.RetryError {
+	const (
+		timeout = 2 * time.Minute
+	)
+	err := tfresource.Retry(ctx, timeout, func(ctx context.Context) *tfresource.RetryError {
 		var err error
 		output, err = findMaybeResourceShareInvitation(ctx, conn, input, filter)
 
@@ -361,7 +360,7 @@ func statusResourceShareInvitation(conn *ram.Client, arn string) retry.StateRefr
 	return func(ctx context.Context) (any, string, error) {
 		maybeInvitation, err := findMaybeResourceShareInvitationByARN(ctx, conn, arn)
 
-		if retry.NotFound(err) || maybeInvitation.IsNone() {
+		if retry.NotFound(err) || (err == nil && maybeInvitation.IsNone()) {
 			return nil, "", nil
 		}
 

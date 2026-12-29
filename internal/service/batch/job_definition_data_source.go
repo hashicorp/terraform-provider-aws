@@ -157,7 +157,7 @@ func (d *jobDefinitionDataSource) Read(ctx context.Context, request datasource.R
 
 		output, err := findJobDefinitions(ctx, conn, input)
 
-		if len(output) == 0 {
+		if err == nil && len(output) == 0 {
 			err = tfresource.NewEmptyResultError()
 		}
 

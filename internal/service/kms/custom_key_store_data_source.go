@@ -11,12 +11,10 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/kms"
-	awstypes "github.com/aws/aws-sdk-go-v2/service/kms/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
-	tfslices "github.com/hashicorp/terraform-provider-aws/internal/slices"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -64,18 +62,17 @@ func dataSourceCustomKeyStoreRead(ctx context.Context, d *schema.ResourceData, m
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).KMSClient(ctx)
 
-	input := &kms.DescribeCustomKeyStoresInput{}
-
+	var input kms.DescribeCustomKeyStoresInput
 	var ksID string
 	if v, ok := d.GetOk("custom_key_store_id"); ok {
-		input.CustomKeyStoreId = aws.String(v.(string))
 		ksID = v.(string)
+		input.CustomKeyStoreId = aws.String(ksID)
 	} else if v, ok := d.GetOk("custom_key_store_name"); ok {
-		input.CustomKeyStoreName = aws.String(v.(string))
 		ksID = v.(string)
+		input.CustomKeyStoreName = aws.String(ksID)
 	}
 
-	keyStore, err := findCustomKeyStore(ctx, conn, input, tfslices.PredicateTrue[*awstypes.CustomKeyStoresListEntry]())
+	keyStore, err := findCustomKeyStore(ctx, conn, &input)
 
 	if err != nil {
 		return sdkdiag.AppendErrorf(diags, "reading KMS Custom Key Store (%s): %s", ksID, err)

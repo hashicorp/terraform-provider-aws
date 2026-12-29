@@ -1,0 +1,11 @@
+kind: bug
+time: 2026-12-16T16:14:47.922266-05:00
+custom:
+    Body: Don't map HTTP 403 errors from `HeadBucket` to `NotFound`. This prevents buckets incorrectly being removed from state
+    Impact: |-
+        resource/aws_s3_bucket
+        data-source/aws_s3_bucket
+        resource/aws_s3_directory_bucket
+        list-resource/aws_s3_bucket
+        list-resource/aws_s3_directory_bucket
+    PullRequest: "50562"

@@ -8,14 +8,12 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/datapipeline"
-	awstypes "github.com/aws/aws-sdk-go-v2/service/datapipeline/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
-	"github.com/hashicorp/terraform-provider-aws/internal/errs"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfdatapipeline "github.com/hashicorp/terraform-provider-aws/internal/service/datapipeline"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -51,7 +49,7 @@ func TestAccDataPipelinePipelineDefinition_basic(t *testing.T) {
 	})
 }
 
-func TestAccDataPipelinePipelineDefinition_disappears(t *testing.T) {
+func TestAccDataPipelinePipelineDefinition_Disappears_pipeline(t *testing.T) {
 	ctx := acctest.Context(t)
 	var pipelineOutput datapipeline.GetPipelineDefinitionOutput
 	resourceName := "aws_datapipeline_pipeline_definition.test"
@@ -67,7 +65,7 @@ func TestAccDataPipelinePipelineDefinition_disappears(t *testing.T) {
 				Config: testAccPipelineDefinitionConfig_basic(rName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckPipelineDefinitionExists(ctx, t, resourceName, &pipelineOutput),
-					acctest.CheckSDKResourceDisappears(ctx, t, tfdatapipeline.ResourcePipelineDefinition(), resourceName),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfdatapipeline.ResourcePipeline(), "aws_datapipeline_pipeline.default"),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -118,26 +116,22 @@ func TestAccDataPipelinePipelineDefinition_complete(t *testing.T) {
 	})
 }
 
-func testAccCheckPipelineDefinitionExists(ctx context.Context, t *testing.T, resourceName string, datapipelineOutput *datapipeline.GetPipelineDefinitionOutput) resource.TestCheckFunc {
+func testAccCheckPipelineDefinitionExists(ctx context.Context, t *testing.T, n string, v *datapipeline.GetPipelineDefinitionOutput) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		rs, ok := s.RootModule().Resources[resourceName]
+		rs, ok := s.RootModule().Resources[n]
 		if !ok {
-			return fmt.Errorf("not found: %s", resourceName)
+			return fmt.Errorf("Not found: %s", n)
 		}
 
 		conn := acctest.ProviderMeta(ctx, t).DataPipelineClient(ctx)
 
-		input := datapipeline.GetPipelineDefinitionInput{PipelineId: aws.String(rs.Primary.ID)}
-		resp, err := conn.GetPipelineDefinition(ctx, &input)
+		output, err := tfdatapipeline.FindPipelineDefinitionByID(ctx, conn, rs.Primary.ID)
+
 		if err != nil {
-			return fmt.Errorf("problem checking for DataPipeline Pipeline Definition existence: %w", err)
+			return err
 		}
 
-		if resp == nil {
-			return fmt.Errorf("DataPipeline Pipeline Definition %q does not exist", rs.Primary.ID)
-		}
-
-		*datapipelineOutput = *resp
+		*v = *output
 
 		return nil
 	}
@@ -152,21 +146,17 @@ func testAccCheckPipelineDefinitionDestroy(ctx context.Context, t *testing.T) re
 				continue
 			}
 
-			input := datapipeline.GetPipelineDefinitionInput{PipelineId: aws.String(rs.Primary.ID)}
-			resp, err := conn.GetPipelineDefinition(ctx, &input)
+			_, err := tfdatapipeline.FindPipelineDefinitionByID(ctx, conn, rs.Primary.ID)
 
-			if errs.IsA[*awstypes.PipelineNotFoundException](err) ||
-				errs.IsA[*awstypes.PipelineDeletedException](err) {
+			if retry.NotFound(err) {
 				continue
 			}
 
 			if err != nil {
-				return fmt.Errorf("problem while checking if DataPipeline Pipeline Definition was destroyed: %w", err)
+				return err
 			}
 
-			if resp != nil {
-				return fmt.Errorf("DataPipeline Pipeline Definition %q still exists", rs.Primary.ID)
-			}
+			return fmt.Errorf("DataPipeline Pipeline Definition %s still exists", rs.Primary.ID)
 		}
 
 		return nil

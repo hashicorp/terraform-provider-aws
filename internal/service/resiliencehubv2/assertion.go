@@ -238,6 +238,10 @@ func findAssertions(ctx context.Context, conn *resiliencehubv2.Client, input *re
 		})
 	}
 
+	if err != nil {
+		return nil, smarterr.NewError(err)
+	}
+
 	return output, nil
 }
 

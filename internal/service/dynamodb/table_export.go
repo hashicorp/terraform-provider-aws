@@ -318,16 +318,24 @@ func flattenIncrementalExportSpecification(apiObject *awstypes.IncrementalExport
 }
 
 func findTableExportByARN(ctx context.Context, conn *dynamodb.Client, arn string) (*awstypes.ExportDescription, error) {
-	input := &dynamodb.DescribeExportInput{
+	input := dynamodb.DescribeExportInput{
 		ExportArn: aws.String(arn),
 	}
 
+	return findTableExport(ctx, conn, &input)
+}
+
+func findTableExport(ctx context.Context, conn *dynamodb.Client, input *dynamodb.DescribeExportInput) (*awstypes.ExportDescription, error) {
 	output, err := conn.DescribeExport(ctx, input)
 
 	if errs.IsA[*awstypes.ResourceNotFoundException](err) {
 		return nil, &retry.NotFoundError{
 			LastError: err,
 		}
+	}
+
+	if err != nil {
+		return nil, err
 	}
 
 	if output == nil || output.ExportDescription == nil {

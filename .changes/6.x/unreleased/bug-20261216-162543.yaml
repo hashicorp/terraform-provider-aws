@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-16T16:25:43.54688-05:00
+custom:
+    Body: Report insufficient IAM permissions when reading resource
+    Impact: resource/aws_backup_selection
+    PullRequest: ""

@@ -439,6 +439,10 @@ func findInputSources(ctx context.Context, conn *resiliencehubv2.Client, input *
 		})
 	}
 
+	if err != nil {
+		return nil, smarterr.NewError(err)
+	}
+
 	return output, nil
 }
 

@@ -316,18 +316,18 @@ func (data *cidrLocationResourceModel) setID() (string, error) {
 }
 
 func findCIDRLocationByTwoPartKey(ctx context.Context, conn *route53.Client, collectionID, locationName string) ([]string, error) {
-	input := &route53.ListCidrBlocksInput{
+	input := route53.ListCidrBlocksInput{
 		CollectionId: aws.String(collectionID),
 		LocationName: aws.String(locationName),
 	}
-	output, err := findCIDRBlocks(ctx, conn, input)
-
-	if len(output) == 0 {
-		return nil, tfresource.NewEmptyResultError()
-	}
+	output, err := findCIDRBlocks(ctx, conn, &input)
 
 	if err != nil {
 		return nil, err
+	}
+
+	if len(output) == 0 {
+		return nil, tfresource.NewEmptyResultError()
 	}
 
 	return tfslices.ApplyToAll(output, func(v awstypes.CidrBlockSummary) string {

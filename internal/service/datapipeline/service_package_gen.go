@@ -37,7 +37,7 @@ func (p *servicePackage) SDKDataSources(ctx context.Context) []*inttypes.Service
 			Region:   inttypes.ResourceRegionDefault(),
 		},
 		{
-			Factory:  DataSourcePipelineDefinition,
+			Factory:  dataSourcePipelineDefinition,
 			TypeName: "aws_datapipeline_pipeline_definition",
 			Name:     "Pipeline Definition",
 			Region:   inttypes.ResourceRegionDefault(),
@@ -55,7 +55,7 @@ func (p *servicePackage) SDKResources(ctx context.Context) []*inttypes.ServicePa
 			Region:   inttypes.ResourceRegionDefault(),
 		},
 		{
-			Factory:  ResourcePipelineDefinition,
+			Factory:  resourcePipelineDefinition,
 			TypeName: "aws_datapipeline_pipeline_definition",
 			Name:     "Pipeline Definition",
 			Region:   inttypes.ResourceRegionDefault(),
