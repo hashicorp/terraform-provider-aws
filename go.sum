@@ -95,8 +95,8 @@ github.com/aws/aws-sdk-go-v2/service/auditmanager v1.57.4 h1:SUTEQ4xhIx4eulbfpTb
 github.com/aws/aws-sdk-go-v2/service/auditmanager v1.57.4/go.mod h1:hevyxZ02hgxP+Lrii/ZHGPBhmDryqmO229u3v5X+6ME=
 github.com/aws/aws-sdk-go-v2/service/autoscaling v1.84.4 h1:0N2nSYTAOihhohxuhwhcQrnIhXCCnXJ/+OneLzLxvN4=
 github.com/aws/aws-sdk-go-v2/service/autoscaling v1.84.4/go.mod h1:5sKBwfk8pELjNGRXTQ911VOAT0Tvyvh6PdsoSP8uoA4=
-github.com/aws/aws-sdk-go-v2/service/autoscalingplans v1.41.3 h1:HUEttUjUjluNdlOprW4ToywkA9Z/8YWdjEIqb6jICK8=
-github.com/aws/aws-sdk-go-v2/service/autoscalingplans v1.41.3/go.mod h1:FIkAU86IxveW4BmnYZBjfcmXpT2tr9/mLUJt0vBo8Lw=
+github.com/aws/aws-sdk-go-v2/service/autoscalingplans v1.41.4 h1:MIhGv05tE7VRaRNByWocxNCJFyUHYU444X8nWMx1jUY=
+github.com/aws/aws-sdk-go-v2/service/autoscalingplans v1.41.4/go.mod h1:K47nONH9S+jopqP2N8DdIv7zxULu5jJAyMJvfZFiyeI=
 github.com/aws/aws-sdk-go-v2/service/backup v1.74.3 h1:XRPbRmX0yr1ooXblv/PS4QLnc+Hdm3DIAjTFth6iUDg=
 github.com/aws/aws-sdk-go-v2/service/backup v1.74.3/go.mod h1:nQKiyCgLnE81f87hI2/8787eNYp0/fniIhuQ9MBs/J0=
 github.com/aws/aws-sdk-go-v2/service/batch v1.81.3 h1:S4MX6vj2AfALme/+7zIQgLbw3CqOQ9teuF5+82gxREg=
