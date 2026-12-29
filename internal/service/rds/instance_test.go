@@ -4734,6 +4734,24 @@ func TestAccRDSInstance_monitoringInterval(t *testing.T) {
 	})
 }
 
+func TestAccRDSInstance_MonitoringRoleARN_missing(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.RDSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckDBInstanceDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccInstanceConfig_monitoringRoleARNMissing(rName),
+				ExpectError: regexache.MustCompile(`"monitoring_role_arn" is required when "monitoring_interval" is not 0`),
+			},
+		},
+	})
+}
+
 func TestAccRDSInstance_MonitoringRoleARN_enabledToDisabled(t *testing.T) {
 	ctx := acctest.Context(t)
 
@@ -9605,6 +9623,21 @@ resource "aws_db_instance" "test" {
   username            = "foo"
 }
 `, rName, tfrds.InstanceEngineMySQL, mainInstanceClasses, monitoringInterval))
+}
+
+func testAccInstanceConfig_monitoringRoleARNMissing(rName string) string {
+	return fmt.Sprintf(`
+resource "aws_db_instance" "test" {
+  allocated_storage   = 20
+  engine              = %[2]q
+  identifier          = %[1]q
+  instance_class      = "db.t3.micro"
+  monitoring_interval = 60
+  password            = "avoid-plaintext-passwords"
+  skip_final_snapshot = true
+  username            = "tfacctest"
+}
+`, rName, tfrds.InstanceEngineMySQL)
 }
 
 func testAccInstanceConfig_monitoringRoleARNRemoved(rName string) string {

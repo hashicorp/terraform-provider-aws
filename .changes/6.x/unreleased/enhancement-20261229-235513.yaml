@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-29T23:55:13.664659743Z
+custom:
+    Body: Validate at plan time that `monitoring_role_arn` is set when `monitoring_interval` is not `0`
+    Impact: resource/aws_db_instance
