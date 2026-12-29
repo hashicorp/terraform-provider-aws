@@ -21,20 +21,23 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
 // @SDKResource("aws_datapipeline_pipeline_definition", name="Pipeline Definition")
-func ResourcePipelineDefinition() *schema.Resource {
+func resourcePipelineDefinition() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourcePipelineDefinitionPut,
 		ReadWithoutTimeout:   resourcePipelineDefinitionRead,
 		UpdateWithoutTimeout: resourcePipelineDefinitionPut,
 		DeleteWithoutTimeout: schema.NoopContext,
+
 		Importer: &schema.ResourceImporter{
 			StateContext: schema.ImportStatePassthroughContext,
 		},
+
 		SchemaFunc: func() map[string]*schema.Schema {
 			return map[string]*schema.Schema{
 				"parameter_object": {
@@ -211,8 +214,7 @@ func resourcePipelineDefinitionRead(ctx context.Context, d *schema.ResourceData,
 
 	resp, err := conn.GetPipelineDefinition(ctx, input)
 
-	if !d.IsNewResource() && errs.IsA[*awstypes.PipelineNotFoundException](err) ||
-		errs.IsA[*awstypes.PipelineDeletedException](err) {
+	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] DataPipeline Pipeline Definition (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
@@ -223,17 +225,45 @@ func resourcePipelineDefinitionRead(ctx context.Context, d *schema.ResourceData,
 	}
 
 	if err = d.Set("parameter_object", flattenPipelineDefinitionParameterObjects(resp.ParameterObjects)); err != nil {
-		return sdkdiag.AppendErrorf(diags, "setting `%s` for DataPipeline Pipeline Definition (%s): %s", "parameter_object", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "setting parameter_object: %s", err)
 	}
 	if err = d.Set("parameter_value", flattenPipelineDefinitionParameterValues(resp.ParameterValues)); err != nil {
-		return sdkdiag.AppendErrorf(diags, "setting `%s` for DataPipeline Pipeline Definition (%s): %s", "parameter_value", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "setting parameter_value: %s", err)
 	}
 	if err = d.Set("pipeline_object", flattenPipelineDefinitionObjects(resp.PipelineObjects)); err != nil {
-		return sdkdiag.AppendErrorf(diags, "setting `%s` for DataPipeline Pipeline Definition (%s): %s", "pipeline_object", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "setting pipeline_object: %s", err)
 	}
 	d.Set("pipeline_id", d.Id())
 
 	return diags
+}
+
+func findPipelineDefinitionByID(ctx context.Context, conn *datapipeline.Client, id string) (*datapipeline.GetPipelineDefinitionOutput, error) {
+	input := datapipeline.GetPipelineDefinitionInput{
+		PipelineId: aws.String(id),
+	}
+
+	return findPipelineDefinition(ctx, conn, &input)
+}
+
+func findPipelineDefinition(ctx context.Context, conn *datapipeline.Client, input *datapipeline.GetPipelineDefinitionInput) (*datapipeline.GetPipelineDefinitionOutput, error) {
+	output, err := conn.GetPipelineDefinition(ctx, input)
+
+	if errs.IsA[*awstypes.PipelineNotFoundException](err) || errs.IsA[*awstypes.PipelineDeletedException](err) {
+		return nil, &retry.NotFoundError{
+			LastError: err,
+		}
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	if output == nil {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	return output, nil
 }
 
 func expandPipelineDefinitionParameterObject(tfMap map[string]any) awstypes.ParameterObject {

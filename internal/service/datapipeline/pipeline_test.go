@@ -176,7 +176,7 @@ func testAccCheckPipelineDestroy(ctx context.Context, t *testing.T) resource.Tes
 				return err
 			}
 
-			return fmt.Errorf("Data Pipeline Pipeline %s still exists", rs.Primary.ID)
+			return fmt.Errorf("DataPipeline Pipeline %s still exists", rs.Primary.ID)
 		}
 
 		return nil

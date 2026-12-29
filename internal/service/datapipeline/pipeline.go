@@ -76,7 +76,7 @@ func resourcePipelineCreate(ctx context.Context, d *schema.ResourceData, meta an
 	resp, err := conn.CreatePipeline(ctx, &input)
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "creating Data Pipeline Pipeline (%s): %s", name, err)
+		return sdkdiag.AppendErrorf(diags, "creating DataPipeline Pipeline (%s): %s", name, err)
 	}
 
 	d.SetId(aws.ToString(resp.PipelineId))
@@ -89,13 +89,13 @@ func resourcePipelineRead(ctx context.Context, d *schema.ResourceData, meta any)
 	conn := meta.(*conns.AWSClient).DataPipelineClient(ctx)
 
 	v, err := findPipelineByID(ctx, conn, d.Id())
-	if retry.NotFound(err) {
-		log.Printf("[WARN] Data Pipeline Pipeline (%s) not found, removing from state", d.Id())
+	if !d.IsNewResource() && retry.NotFound(err) {
+		log.Printf("[WARN] DataPipeline Pipeline (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "reading Data Pipeline Pipeline (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading DataPipeline Pipeline (%s): %s", d.Id(), err)
 	}
 
 	d.Set(names.AttrDescription, v.Description)
@@ -126,14 +126,14 @@ func resourcePipelineDelete(ctx context.Context, d *schema.ResourceData, meta an
 		return diags
 	}
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "deleting Data Pipeline %s: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "deleting DataPipeline Pipeline (%s): %s", d.Id(), err)
 	}
 
 	_, err = tfresource.RetryUntilNotFound(ctx, 10*time.Minute, func(ctx context.Context) (any, error) {
 		return findPipelineByID(ctx, conn, d.Id())
 	})
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "waiting for Data Pipeline Pipeline (%s) delete: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "waiting for DataPipeline Pipeline (%s) delete: %s", d.Id(), err)
 	}
 
 	return diags

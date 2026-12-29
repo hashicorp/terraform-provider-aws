@@ -8,8 +8,6 @@ package datapipeline
 import (
 	"context"
 
-	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/service/datapipeline"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -19,7 +17,7 @@ import (
 )
 
 // @SDKDataSource("aws_datapipeline_pipeline_definition", name="Pipeline Definition")
-func DataSourcePipelineDefinition() *schema.Resource {
+func dataSourcePipelineDefinition() *schema.Resource {
 	return &schema.Resource{
 		ReadWithoutTimeout: dataSourcePipelineDefinitionRead,
 
@@ -123,24 +121,20 @@ func dataSourcePipelineDefinitionRead(ctx context.Context, d *schema.ResourceDat
 	conn := meta.(*conns.AWSClient).DataPipelineClient(ctx)
 
 	pipelineID := d.Get("pipeline_id").(string)
-	input := &datapipeline.GetPipelineDefinitionInput{
-		PipelineId: aws.String(pipelineID),
-	}
-
-	resp, err := conn.GetPipelineDefinition(ctx, input)
+	resp, err := findPipelineDefinitionByID(ctx, conn, pipelineID)
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "getting DataPipeline Definition (%s): %s", pipelineID, err)
+		return sdkdiag.AppendErrorf(diags, "reading DataPipeline Pipeline Definition (%s): %s", pipelineID, err)
 	}
 
 	if err = d.Set("parameter_object", flattenPipelineDefinitionParameterObjects(resp.ParameterObjects)); err != nil {
-		return sdkdiag.AppendErrorf(diags, "setting `%s` for DataPipeline Pipeline Definition (%s): %s", "parameter_object", pipelineID, err)
+		return sdkdiag.AppendErrorf(diags, "setting parameter_object: %s", err)
 	}
 	if err = d.Set("parameter_value", flattenPipelineDefinitionParameterValues(resp.ParameterValues)); err != nil {
-		return sdkdiag.AppendErrorf(diags, "setting `%s` for DataPipeline Pipeline Definition (%s): %s", "parameter_object", pipelineID, err)
+		return sdkdiag.AppendErrorf(diags, "setting parameter_value: %s", err)
 	}
 	if err = d.Set("pipeline_object", flattenPipelineDefinitionObjects(resp.PipelineObjects)); err != nil {
-		return sdkdiag.AppendErrorf(diags, "setting `%s` for DataPipeline Pipeline Definition (%s): %s", "parameter_object", pipelineID, err)
+		return sdkdiag.AppendErrorf(diags, "setting pipeline_object: %s", err)
 	}
 	d.SetId(pipelineID)
 

@@ -4,7 +4,9 @@
 package datapipeline
 
 var (
-	ResourcePipeline = resourcePipeline
+	ResourcePipeline           = resourcePipeline
+	ResourcePipelineDefinition = resourcePipelineDefinition
 
-	FindPipelineByID = findPipelineByID
+	FindPipelineByID           = findPipelineByID
+	FindPipelineDefinitionByID = findPipelineDefinitionByID
 )
