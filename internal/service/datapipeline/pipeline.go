@@ -118,6 +118,7 @@ func resourcePipelineDelete(ctx context.Context, d *schema.ResourceData, meta an
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).DataPipelineClient(ctx)
 
+	log.Printf("[DEBUG] Deleting DataPipeline Pipeline: %s", d.Id())
 	input := datapipeline.DeletePipelineInput{
 		PipelineId: aws.String(d.Id()),
 	}
