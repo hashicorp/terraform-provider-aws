@@ -73,8 +73,8 @@ github.com/aws/aws-sdk-go-v2/service/appintegrations v1.55.4 h1:uNPmhIC9iRje43Ma
 github.com/aws/aws-sdk-go-v2/service/appintegrations v1.55.4/go.mod h1:hOLes78OsYt+s8ZyMuWuY66M8fTQYiKnkeFlmvJ9FwQ=
 github.com/aws/aws-sdk-go-v2/service/applicationautoscaling v1.53.4 h1:waxsn66mTPxZrwfRrUYhFyXeFJWzIKL48NmshwB23MU=
 github.com/aws/aws-sdk-go-v2/service/applicationautoscaling v1.53.4/go.mod h1:VfCmjguoIgU2+W/ohcRfFYy9CYcutg/TvXe+/EHQg60=
-github.com/aws/aws-sdk-go-v2/service/applicationinsights v1.46.3 h1:LEvuBdx+Ty8Cp2DnsOvza4kPT7d2Erz+r0eybBsHMDw=
-github.com/aws/aws-sdk-go-v2/service/applicationinsights v1.46.3/go.mod h1:gpRNay0OjAfNlMtj0mew/i3SCh1OGFmD2V6AAW229IE=
+github.com/aws/aws-sdk-go-v2/service/applicationinsights v1.46.4 h1:diOv4D6J1QJEsvBQFWRj6onqTo4h6qjcQ6bgDLWT9m4=
+github.com/aws/aws-sdk-go-v2/service/applicationinsights v1.46.4/go.mod h1:jAHCzdTGA+nsopHZxGBKr+84pHFEQaeVywATs30nWaM=
 github.com/aws/aws-sdk-go-v2/service/applicationsignals v1.36.3 h1:PzKyyCW4PDa3N2Fh53Ge9R9p2lkb74RUSwYIMnSAxh0=
 github.com/aws/aws-sdk-go-v2/service/applicationsignals v1.36.3/go.mod h1://uamGdYq4TxAid14h4xazdlUJaqRdEb5cGlovkQQSY=
 github.com/aws/aws-sdk-go-v2/service/appmesh v1.46.3 h1:J4rVb2nkfzvELYcZ291j6NNGuX+CdBztpi1j569hDmM=
