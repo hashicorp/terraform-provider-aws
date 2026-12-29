@@ -8,7 +8,6 @@ package fsx
 import (
 	"context"
 	"log"
-	"strconv"
 	"strings"
 	"time"
 
@@ -79,8 +78,8 @@ func resourceONTAPFileSystem() *schema.Resource {
 					ForceNew: true,
 					// AWS-recommended validation.
 					ValidateDiagFunc: lazyvalidation.StringMatchDiag(
-						`^(SINGLE|MULTI)_AZ(_[A-Z0-9]+)*_[1-9][0-9]*(_[A-Z0-9]+)*$`,
-						"must be a SINGLE_AZ_ or MULTI_AZ_ deployment type with a generation number, such as SINGLE_AZ_3",
+						`^(SINGLE|MULTI)_AZ(_[A-Z0-9]+)*_[1-9]$`,
+						"must be a SINGLE_AZ_ or MULTI_AZ_ deployment type ending in a generation number, such as SINGLE_AZ_3",
 					),
 				},
 				"disk_iops_configuration": {
@@ -300,16 +299,13 @@ func resourceONTAPFileSystemHAPairsCustomizeDiff(_ context.Context, d *schema.Re
 	return nil
 }
 
-// ontapDeploymentTypeGeneration returns the file system generation in an ONTAP
-// deployment type, such as 3 for SINGLE_AZ_3, or 0 if there is none.
+// ontapDeploymentTypeGeneration returns the file system generation that ends an
+// ONTAP deployment type, such as 3 for SINGLE_AZ_3, or 0 if there is none.
+// It matches the generation suffix that deployment_type validation requires.
 func ontapDeploymentTypeGeneration(v awstypes.OntapDeploymentType) int {
-	for part := range strings.SplitSeq(string(v), "_") {
-		if part == "" || part[0] == '0' || strings.Trim(part, "0123456789") != "" {
-			continue
-		}
-		if n, err := strconv.Atoi(part); err == nil {
-			return n
-		}
+	s := string(v)
+	if n := len(s); n >= 2 && s[n-2] == '_' && s[n-1] >= '1' && s[n-1] <= '9' {
+		return int(s[n-1] - '0')
 	}
 
 	return 0
