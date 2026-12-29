@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-07T16:19:09.410555+01:00
+custom:
+    Name: aws_elbproxy_proxy_versions
+    NewType: New Data Source
+    PullRequest: ""
