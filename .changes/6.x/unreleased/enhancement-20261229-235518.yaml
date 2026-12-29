@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-29T23:55:18.649200622Z
+custom:
+    Body: Validate at plan time that `scaling_config.desired_size` is between `scaling_config.min_size` and `scaling_config.max_size`
+    Impact: resource/aws_eks_node_group

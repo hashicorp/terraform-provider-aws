@@ -191,7 +191,7 @@ The following arguments are optional:
 
 ### scaling_config Configuration Block
 
-* `desired_size` - (Required) Desired number of worker nodes.
+* `desired_size` - (Required) Desired number of worker nodes. Must be between `min_size` and `max_size`.
 * `max_size` - (Required) Maximum number of worker nodes.
 * `min_size` - (Required) Minimum number of worker nodes.
 
