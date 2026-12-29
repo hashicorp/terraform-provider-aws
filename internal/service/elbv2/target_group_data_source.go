@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
+	"github.com/hashicorp/terraform-provider-aws/internal/sdkv2"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -110,9 +111,10 @@ func dataSourceTargetGroup() *schema.Resource {
 					Computed: true,
 				},
 				"load_balancing_anomaly_mitigation": {
-					Type:     schema.TypeString,
-					Optional: true,
-					Computed: true,
+					Type:             schema.TypeString,
+					Optional:         true,
+					Computed:         true,
+					ValidateDiagFunc: sdkv2.WarnShouldBeComputedOnly,
 				},
 				"load_balancing_cross_zone_enabled": {
 					Type:     schema.TypeString,
@@ -171,7 +173,7 @@ func dataSourceTargetGroup() *schema.Resource {
 						},
 					},
 				},
-				names.AttrTags: tftags.TagsSchemaComputed(),
+				names.AttrTags: tftags.TagsSchemaOptionalComputed(),
 				"target_type": {
 					Type:     schema.TypeString,
 					Computed: true,

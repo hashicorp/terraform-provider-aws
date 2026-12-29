@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/comprehend"
 	"github.com/aws/aws-sdk-go-v2/service/comprehend/types"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	ec2types "github.com/aws/aws-sdk-go-v2/service/ec2/types"
@@ -18,7 +19,9 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/internal/flex"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfec2 "github.com/hashicorp/terraform-provider-aws/internal/service/ec2"
+	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	"github.com/hashicorp/terraform-provider-aws/names"
+	"golang.org/x/time/rate"
 )
 
 type safeMutex struct {
@@ -39,6 +42,35 @@ func (m *safeMutex) Unlock() {
 }
 
 var modelVPCENILock safeMutex
+
+func retryRateLimitedOperation(ctx context.Context, conn *comprehend.Client, timeout time.Duration, limiter *rate.Limiter, f func(context.Context, func(*comprehend.Options)) error) error {
+	options := conn.Options()
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	optFn := func(o *comprehend.Options) {
+		o.Retryer = aws.NopRetryer{}
+		o.RetryMaxAttempts = 1
+	}
+
+	err := tfresource.Retry(ctx, timeout, func(ctx context.Context) *tfresource.RetryError {
+		if err := limiter.Wait(ctx); err != nil {
+			return tfresource.NonRetryableError(err)
+		}
+
+		err := f(ctx, optFn)
+		if err != nil {
+			if options.Retryer.IsErrorRetryable(err) {
+				return tfresource.RetryableError(err)
+			}
+			return tfresource.NonRetryableError(err)
+		}
+		return nil
+	})
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	return err
+}
 
 func findNetworkInterfaces(ctx context.Context, conn *ec2.Client, securityGroups []string, subnets []string) ([]ec2types.NetworkInterface, error) {
 	networkInterfaces, err := tfec2.FindNetworkInterfaces(ctx, conn, &ec2.DescribeNetworkInterfacesInput{

@@ -38,6 +38,7 @@ type "resource" {
   section "attributes" { required = true }
   section "timeouts" {}
   section "import" {}
+  section "iam_permissions" { heading_text = "IAM Permissions" }
   section "signature" { forbidden = true }
 
   frontmatter_require = ["description", "page_title"]
@@ -68,6 +69,7 @@ type "data_source" {
   section "attributes" { required = true }
   section "timeouts" {}
   section "import" { forbidden = true }
+  section "iam_permissions" { heading_text = "IAM Permissions" }
   section "signature" { forbidden = true }
 
   frontmatter_require = ["description", "page_title"]
@@ -272,6 +274,12 @@ check "schema_docs" {
 
   nested_object_attributes = true
   allow_inline_read_only   = true
+
+  # Data source `tags` is Optional+Computed in the schema whether the data
+  # source filters on it or only returns it. Document a filter under Argument
+  # Reference and an output under Attribute Reference. Remove once output-only
+  # `tags` is Computed-only in the schema (#50581).
+  allow_either_section = ["data_source/tags"]
 
   block_heading_styles = [
     "`{Parent}` `{Block}` Block",

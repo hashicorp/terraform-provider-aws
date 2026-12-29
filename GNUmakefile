@@ -6,6 +6,7 @@ BASE_REF                     ?= main
 GOFMT                        ?= $(shell $(GO_VER) env GOROOT 2>/dev/null)/bin/gofmt
 GO_VER                       ?= $(shell echo go`cat .go-version | xargs`)
 GOVULNCHECK_ARGS             ?=
+INJECTR_ARGS                 ?=
 P                            ?= 20
 PKG_NAME                     ?= internal
 SEMGREP_ARGS                 ?= --error
@@ -60,7 +61,7 @@ export GOTOOLCHAIN
 # work too.
 AUTODETECT_PKG := $(and $(filter undefined,$(origin PKG)),$(filter undefined,$(origin K)),$(filter-out undefined,$(origin T)))
 ifneq ($(AUTODETECT_PKG),)
-  AUTO_DIRS := $(shell seg=$$(printf '%s' '$(T)' | cut -d/ -f1); grep -rHE '^func Test' --include='*_test.go' internal 2>/dev/null | awk -F: -v re="$$seg" '{ fn=$$2; sub("^func ","",fn); sub("[^A-Za-z0-9_].*","",fn); if (fn ~ re) { d=$$1; sub("/[^/]*$$","",d); print d } }' | sort -u)
+  AUTO_DIRS := $(shell seg=$$(printf '%s' '$(T)' | cut -d/ -f1); grep -rHE '^func Test' --include='*_test.go' --exclude-dir=testdata internal 2>/dev/null | awk -F: -v re="$$seg" '{ fn=$$2; sub("^func ","",fn); sub("[^A-Za-z0-9_].*","",fn); if (fn ~ re) { d=$$1; sub("/[^/]*$$","",d); print d } }' | sort -u)
   ifeq ($(words $(AUTO_DIRS)),0)
     $(error make: no test matching T='$(T)' found under internal/ (check the test name/regex). Scope it yourself with PKG=<service> or K=<service>, or use TESTS instead of T to skip autodetection)
   else
@@ -177,11 +178,11 @@ build: prereq-go fmt-check ## Build provider
 
 changelog-misspell: ## [CI] CHANGELOG Misspell / misspell
 	@echo "make: CHANGELOG Misspell / misspell..."
-	@misspell -error -source text CHANGELOG.md .changelog
+	@misspell -error -source text CHANGELOG.md .changelog .changes
 
-ci: tools go-build gen-check acctest-lint copyright deps-check docs examples-tflint gh-workflow-lint golangci-lint govulncheck import-lint makefile-lint provider-lint provider-markdown-lint semgrep shellcheck skaff-check-compile sweeper-check swissshepherd test website yamllint ## [CI] Run all CI checks (requires docker)
+ci: tools go-build gen-check acctest-lint copyright deps-check docs gh-workflow-lint golangci-lint govulncheck import-lint makefile-lint provider-lint provider-markdown-lint semgrep shellcheck skaff-check-compile sweeper-check swissshepherd test website yamllint ## [CI] Run all CI checks (requires docker)
 
-ci-quick: tools go-build testacc-lint copyright deps-check docs-misspell examples-tflint gh-workflow-lint golangci-lint1 govulncheck import-lint makefile-lint provider-lint semgrep-code-quality semgrep-constants semgrep-naming semgrep-naming-cae shellcheck website-misspell website-terrafmt yamllint ## [CI] Run quicker CI checks (no docker)
+ci-quick: tools go-build testacc-lint copyright deps-check docs-misspell gh-workflow-lint golangci-lint1 govulncheck import-lint makefile-lint provider-lint semgrep-code-quality semgrep-constants semgrep-naming semgrep-naming-cae shellcheck website-misspell website-terrafmt yamllint ## [CI] Run quicker CI checks (no docker)
 
 clean: clean-make-tests clean-go clean-tidy build tools ## Clean up Go cache, tidy and re-install tools
 	@echo "make: Clean complete"
@@ -292,6 +293,9 @@ clean-tidy: prereq-go ## Clean up tidy
 	$$gover mod tidy
 	@echo "make: Go mods tidied"
 
+convert-changelog: ## Convert go-changelog fragment to Changie format
+	@.ci/scripts/convert-changelog.sh $(FILE)
+
 copyright: ## [CI] Copyright Checks / headers check
 	@echo "make: Copyright Checks / headers check..."
 	@which copyplop > /dev/null || go install github.com/YakDriver/copyplop
@@ -351,13 +355,6 @@ docs-markdown-lint: ## [CI] Documentation Checks / markdown-lint
 docs-misspell: ## [CI] Documentation Checks / misspell
 	@echo "make: Documentation Checks / misspell..."
 	@misspell -error -source text docs/*.md docs/*/*.md
-
-examples-tflint: tflint-init tflint-opa-tests ## [CI] Examples Checks / tflint
-	@echo "make: Examples Checks / tflint..."
-	TFLINT_OPA_POLICY_DIR="$(PWD)/.ci/opa-policies" \
-	TFLINT_CONFIG="$(PWD)/.ci/.tflint.hcl" ; \
-	tflint --config="$$TFLINT_CONFIG" --chdir=./examples --recursive \
-		--disable-rule=terraform_typed_variables
 
 fix: prereq-go ## Apply go fix (all packages, or scoped to a service with PKG/K)
 	@echo "make: Applying go fix..."
@@ -436,13 +433,16 @@ gen-check: gen ## [CI] Provider Checks / go_generate
 	@git diff origin/$(BASE_REF) --compact-summary --exit-code || \
 		(echo; echo "Unexpected difference in directories after code generation. Run 'make gen' command and commit."; exit 1)
 
-generate-changelog: ## Generate changelog
-	@echo "make: Generating changelog..."
-	@sh -c "'$(CURDIR)/.ci/scripts/generate-changelog.sh'"
+generate-changelog: ## Legacy target. CHANGELOG generation is now handled by GitHub Actions workflows; see docs/changelog-process.md
+	@echo "make: generate-changelog is deprecated"
+	@echo "make: CHANGELOG generation is now handled by GitHub Actions workflows"
+	@echo "make: See docs/changelog-process.md for current process"
+	@exit 1
 
 gh-workflow-lint: ## [CI] Workflow Linting / actionlint
 	@echo "make: Workflow Linting / actionlint..."
-	@actionlint -shellcheck=
+	@command -v shellcheck >/dev/null || { echo "make: gh-workflow-lint requires ShellCheck on PATH" >&2; exit 1; }
+	@SHELLCHECK_OPTS=--severity=style actionlint
 
 go-build: ## [CI] Provider Checks / go-build
 	@os_arch=`go env GOOS`_`go env GOARCH` ; \
@@ -516,6 +516,9 @@ import-lint: ## [CI] Provider Checks / import-lint
 	@echo "make: Provider Checks / import-lint..."
 	@impi --local . --scheme stdThirdPartyLocal $(TEST)
 
+injectr: ## Generate IAM permissions and optionally inject them into registry documentation
+	@injectr $(INJECTR_ARGS)
+
 install: build ## build
 
 lint: golangci-lint provider-lint import-lint ## Legacy target, use caution
@@ -536,7 +539,7 @@ modern-fix-core: fix-core ## Legacy alias to fix-core
 
 pr-target-check: ## [CI] Check for pull request target
 	@echo "make: Checking for pull request target..."
-	@disallowed_files=$$(grep -rl 'pull_request_target' ./.github/workflows/*.yml | grep -vE './.github/workflows/(maintainer_helpers|triage|closed_items|community_note|readiness_comment).yml' || true); \
+	@disallowed_files=$$(grep -rl 'pull_request_target' ./.github/workflows/*.yml | grep -vE './.github/workflows/(maintainer_helpers|triage|closed_items|community_note|readiness_comment|update-changelog).yml' || true); \
 	if [ -n "$$disallowed_files" ]; then \
 		echo "Error: 'pull_request_target' found in disallowed files:"; \
 		echo "$$disallowed_files"; \
@@ -1172,6 +1175,7 @@ tflint-init: ## Initialize tflint
 tools: prereq-go ## Install tools
 	@echo "make: Installing tools..."
 	cd .ci/providerlint && $(GO_VER) install .
+	cd tools/injectr && $(GO_VER) install .
 	cd .ci/tools && $(GO_VER) install github.com/YakDriver/copyplop
 	cd .ci/tools && $(GO_VER) install github.com/YakDriver/swissshepherd
 	cd .ci/tools && $(GO_VER) install github.com/golangci/misspell/cmd/misspell
@@ -1184,6 +1188,7 @@ tools: prereq-go ## Install tools
 	cd .ci/tools && $(GO_VER) install golang.org/x/tools/cmd/stringer
 	cd .ci/tools && $(GO_VER) install golang.org/x/vuln/cmd/govulncheck
 	cd .ci/tools && $(GO_VER) install mvdan.cc/gofumpt
+	cd .ci/tools && $(GO_VER) install github.com/miniscruff/changie
 
 ts: testacc-short ## Alias to testacc-short
 
@@ -1352,6 +1357,7 @@ yamllint: ## [CI] YAML Linting / yamllint
 	clean-go-cache-trim \
 	clean-make-tests \
 	clean-tidy \
+	convert-changelog \
 	copyright \
 	copyright-fix \
 	default \
@@ -1363,7 +1369,6 @@ yamllint: ## [CI] YAML Linting / yamllint
 	docs-lint-fix \
 	docs-markdown-lint \
 	docs-misspell \
-	examples-tflint \
 	fix \
 	fix-check \
 	fix-constants \
@@ -1390,6 +1395,7 @@ yamllint: ## [CI] YAML Linting / yamllint
 	govulncheck \
 	help \
 	import-lint \
+	injectr \
 	install \
 	lint \
 	lint-fix \
