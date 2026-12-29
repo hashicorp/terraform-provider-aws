@@ -10,17 +10,20 @@ import (
 	"fmt"
 
 	"github.com/aws/aws-sdk-go-v2/service/bedrock"
+	awstypes "github.com/aws/aws-sdk-go-v2/service/bedrock/types"
 	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs/fwdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework"
 	"github.com/hashicorp/terraform-provider-aws/internal/framework/flex"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/smerr"
+	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
 	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 )
 
@@ -72,8 +75,7 @@ func (r *useCaseForModelAccessResource) Create(ctx context.Context, req resource
 
 	// Validate if exist, as the resource cannot be updated or deleted.
 	// If exists, import if the form data is the same, otherwise return an error as the form data cannot be updated.
-	in := bedrock.GetUseCaseForModelAccessInput{}
-	out, err := conn.GetUseCaseForModelAccess(ctx, &in)
+	out, err := findUseCaseForModelAccess(ctx, conn)
 	if err == nil {
 		v, diags := flattenFormData(ctx, out.FormData)
 		smerr.AddEnrich(ctx, &resp.Diagnostics, diags)
@@ -124,9 +126,8 @@ func (r *useCaseForModelAccessResource) Read(ctx context.Context, req resource.R
 		return
 	}
 
-	input := bedrock.GetUseCaseForModelAccessInput{}
-	out, err := conn.GetUseCaseForModelAccess(ctx, &input)
-	if retry.NotFound(err) || out == nil {
+	out, err := findUseCaseForModelAccess(ctx, conn)
+	if retry.NotFound(err) {
 		smerr.AddOne(ctx, &resp.Diagnostics, fwdiag.NewResourceNotFoundWarningDiagnostic(err))
 		resp.State.RemoveResource(ctx)
 		return
@@ -165,6 +166,27 @@ func (r *useCaseForModelAccessResource) ImportState(ctx context.Context, req res
 
 	// Touch a value to bypass a Framework check
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("form_data"), types.StringUnknown())...)
+}
+
+func findUseCaseForModelAccess(ctx context.Context, conn *bedrock.Client) (*bedrock.GetUseCaseForModelAccessOutput, error) {
+	var input bedrock.GetUseCaseForModelAccessInput
+	output, err := conn.GetUseCaseForModelAccess(ctx, &input)
+
+	if errs.IsA[*awstypes.ResourceNotFoundException](err) {
+		return nil, &retry.NotFoundError{
+			LastError: err,
+		}
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	if output == nil {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	return output, nil
 }
 
 type useCaseForModelAccessResourceModel struct {
