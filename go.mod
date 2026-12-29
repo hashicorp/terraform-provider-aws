@@ -125,7 +125,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2 v1.68.4
 	github.com/aws/aws-sdk-go-v2/service/elasticsearchservice v1.55.4
 	github.com/aws/aws-sdk-go-v2/service/elastictranscoder v1.33.0
-	github.com/aws/aws-sdk-go-v2/service/emr v1.74.3
+	github.com/aws/aws-sdk-go-v2/service/emr v1.74.4
 	github.com/aws/aws-sdk-go-v2/service/emrcontainers v1.56.3
 	github.com/aws/aws-sdk-go-v2/service/emrserverless v1.55.3
 	github.com/aws/aws-sdk-go-v2/service/eventbridge v1.57.3
