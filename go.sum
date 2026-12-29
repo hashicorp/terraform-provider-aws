@@ -377,8 +377,8 @@ github.com/aws/aws-sdk-go-v2/service/location v1.62.4 h1:SzMUupciG9L9Tsj1GIBQSC5
 github.com/aws/aws-sdk-go-v2/service/location v1.62.4/go.mod h1:+FJhWY6nqWiPLiAj1+77/RUjPTsiJDMTKV76rH+jWgE=
 github.com/aws/aws-sdk-go-v2/service/m2 v1.37.4 h1:CSjaWKcD01iW/KcjG8F3inamb+Hjqxfvc6Mwv91YgmQ=
 github.com/aws/aws-sdk-go-v2/service/m2 v1.37.4/go.mod h1:CE4IAUEOsTHWVbhSDAhFi3cS54KHYXHGNY2dwf9oMGY=
-github.com/aws/aws-sdk-go-v2/service/macie2 v1.62.3 h1:qa+uI8kKT+PQ/NtD1p5qd5CjSzhfUK5wWrxYKABsGqk=
-github.com/aws/aws-sdk-go-v2/service/macie2 v1.62.3/go.mod h1:xEUWccctWON5iTeJ6VQzZLWbs2ytomamgQ3REG5ikCE=
+github.com/aws/aws-sdk-go-v2/service/macie2 v1.62.4 h1:7QpOHrkhOT6yt6zhOb0aTM9B2oOuxdvpHacIul2vMio=
+github.com/aws/aws-sdk-go-v2/service/macie2 v1.62.4/go.mod h1:jls00I89jmudeMLvZu0cahIUvzVUaAGT5lrVBPO1Kxo=
 github.com/aws/aws-sdk-go-v2/service/mailmanager v1.29.3 h1:cWY1tO41zuhxqJxxShxKDkvrQJbEbYJYxlthhBUIbZg=
 github.com/aws/aws-sdk-go-v2/service/mailmanager v1.29.3/go.mod h1:DMScM66aBtsk8hg5zQrqXS3KQWrydocPpuInPC6jjUA=
 github.com/aws/aws-sdk-go-v2/service/mediaconnect v1.66.3 h1:AVbDs6B2SadrtUicvqDrKY4OD6C8ZcnstDmr3bmC4/A=
