@@ -605,8 +605,8 @@ github.com/aws/aws-sdk-go-v2/service/vpclattice v1.36.4 h1:zONDBOKo3K0vpIYl4Ur1x
 github.com/aws/aws-sdk-go-v2/service/vpclattice v1.36.4/go.mod h1:4uY552m29davnzs4c02kw/OAJh5qrYAM+0khcJwnIYQ=
 github.com/aws/aws-sdk-go-v2/service/waf v1.42.4 h1:Z4cZ7QSUYENi7YHSfzo9fVhh0q42BxB/Zf3LHSYFJcE=
 github.com/aws/aws-sdk-go-v2/service/waf v1.42.4/go.mod h1:vAV9B0TCLMfTqWB0DhZ4XhE40faprQaWeGpyHgvjaEQ=
-github.com/aws/aws-sdk-go-v2/service/wafregional v1.42.3 h1:kjoAsF7iTIPMoWQ9YA4NOxkrFUu186/cKmOruQKPjNY=
-github.com/aws/aws-sdk-go-v2/service/wafregional v1.42.3/go.mod h1:uGrvxpTp1nc8N9vSwRMEw4aLSmXDB9pcEfkd1Voz7aY=
+github.com/aws/aws-sdk-go-v2/service/wafregional v1.42.4 h1:z69YZ7EvgOAI92pTKhhzJSm+5LYjYV/gi+ue+crowGk=
+github.com/aws/aws-sdk-go-v2/service/wafregional v1.42.4/go.mod h1:fkLjYeKOrJN6gfmWLopUQh2Q63VMztnqpQQ3t3gC17w=
 github.com/aws/aws-sdk-go-v2/service/wafv2 v1.91.3 h1:wd2KXItxoZ6GOblBP2kY+zYg+zDYSsnRe+bcUmmx5bg=
 github.com/aws/aws-sdk-go-v2/service/wafv2 v1.91.3/go.mod h1:EzLCVsjd6M3Q+FtjU0knXXqRfB9BIoDWX8zE5AtD5xg=
 github.com/aws/aws-sdk-go-v2/service/wellarchitected v1.53.3 h1:9RUBaFDu5vufDS3HVVUI658mkxgw/KJ5OxawzmwDJuU=
