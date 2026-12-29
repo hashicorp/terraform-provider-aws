@@ -857,6 +857,13 @@ func endpointsBlock() schema.SetNestedBlock {
 					Description: "Use this to override the default service endpoint URL",
 				},
 
+				// elbproxy
+
+				"elbproxy": schema.StringAttribute{
+					Optional:    true,
+					Description: "Use this to override the default service endpoint URL",
+				},
+
 				// elbv2
 
 				"elbv2": schema.StringAttribute{
