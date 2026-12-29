@@ -194,7 +194,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/mwaa v1.52.4
 	github.com/aws/aws-sdk-go-v2/service/mwaaserverless v1.18.4
 	github.com/aws/aws-sdk-go-v2/service/neptune v1.57.4
-	github.com/aws/aws-sdk-go-v2/service/neptunegraph v1.34.3
+	github.com/aws/aws-sdk-go-v2/service/neptunegraph v1.34.4
 	github.com/aws/aws-sdk-go-v2/service/networkfirewall v1.84.3
 	github.com/aws/aws-sdk-go-v2/service/networkflowmonitor v1.23.3
 	github.com/aws/aws-sdk-go-v2/service/networkmanager v1.57.3
