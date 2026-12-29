@@ -1422,7 +1422,6 @@ func resourceDomain() *schema.Resource {
 				"retention_policy": {
 					Type:     schema.TypeList,
 					Optional: true,
-					ForceNew: true,
 					MaxItems: 1,
 					Elem: &schema.Resource{
 						Schema: map[string]*schema.Schema{
@@ -1611,7 +1610,7 @@ func resourceDomainUpdate(ctx context.Context, d *schema.ResourceData, meta any)
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).SageMakerClient(ctx)
 
-	if d.HasChangesExcept(names.AttrTags, names.AttrTagsAll) {
+	if d.HasChangesExcept("retention_policy", names.AttrTags, names.AttrTagsAll) {
 		input := &sagemaker.UpdateDomainInput{
 			DomainId: aws.String(d.Id()),
 		}
