@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-29T23:55:16.745353369Z
+custom:
+    Body: Add plan-time validation of `monitoring_interval` and `monitoring_role_arn`
+    Impact: resource/aws_rds_cluster_instance

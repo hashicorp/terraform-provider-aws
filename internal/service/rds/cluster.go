@@ -405,9 +405,10 @@ func resourceCluster() *schema.Resource {
 					ForceNew: true,
 				},
 				"monitoring_interval": {
-					Type:     schema.TypeInt,
-					Optional: true,
-					Computed: true,
+					Type:         schema.TypeInt,
+					Optional:     true,
+					Computed:     true,
+					ValidateFunc: validation.IntInSlice([]int{0, 1, 5, 10, 15, 30, 60}),
 				},
 				"monitoring_role_arn": {
 					Type:         schema.TypeString,
@@ -435,6 +436,10 @@ func resourceCluster() *schema.Resource {
 					Type:     schema.TypeInt,
 					Optional: true,
 					Computed: true,
+					ValidateFunc: validation.Any(
+						validation.IntInSlice([]int{7, 731}),
+						validation.IntDivisibleBy(31),
+					),
 				},
 				names.AttrPort: {
 					Type:     schema.TypeInt,
