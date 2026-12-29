@@ -235,10 +235,8 @@ func (m *imageVersionLoggingModel) Flatten(ctx context.Context, v any) diag.Diag
 			return diags
 		}
 		m.CloudWatch = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &model)
-		m.Disabled = fwtypes.NewListNestedObjectValueOfNull[loggingDisabledModel](ctx)
 
 	case awstypes.LoggingMemberDisabled:
-		m.CloudWatch = fwtypes.NewListNestedObjectValueOfNull[cloudWatchLoggingModel](ctx)
 		m.Disabled = fwtypes.NewListNestedObjectValueOfPtrMust(ctx, &loggingDisabledModel{})
 
 	default:

@@ -7,15 +7,6 @@
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.mammalModel"
   },
   {
-    "@level": "trace",
-    "@message": "Source is not XML wrapper struct",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Mammals",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.mammalModel"
-  },
-  {
     "@level": "info",
     "@message": "Converting",
     "@module": "provider.autoflex",
@@ -37,80 +28,30 @@
   },
   {
     "@level": "trace",
-    "@message": "Converting pointer to XML wrapper struct to collection via wrapper tag",
+    "@message": "Flattening XML wrapper items",
     "@module": "provider.autoflex",
-    "autoflex.source.fieldname": "Whales",
     "autoflex.source.path": "",
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Mammals",
-    "autoflex.target.fieldname": "Whales",
     "autoflex.target.path": "",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.mammalModel",
     "wrapper_field": "Items"
   },
   {
-    "@level": "trace",
-    "@message": "Starting XML wrapper flatten",
+    "@level": "info",
+    "@message": "Converting",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Mammals",
+    "autoflex.source.path": "Items",
+    "autoflex.source.type": "[]string",
     "autoflex.target.path": "",
     "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]"
   },
   {
     "@level": "trace",
-    "@message": "Using target element type",
+    "@message": "Flattening with ListValue",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Mammals",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]",
-    "element_type": "basetypes.StringType"
-  },
-  {
-    "@level": "trace",
-    "@message": "Converting items to list elements",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Mammals",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]",
-    "items_count": 2,
-    "valid_count": 2
-  },
-  {
-    "@level": "trace",
-    "@message": "Processing item",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "[0]",
-    "autoflex.source.type": "string",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]"
-  },
-  {
-    "@level": "trace",
-    "@message": "Processing item",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "[1]",
-    "autoflex.source.type": "string",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]"
-  },
-  {
-    "@level": "trace",
-    "@message": "Creating list value",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Mammals",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]",
-    "element_count": 2
-  },
-  {
-    "@level": "trace",
-    "@message": "Setting target list value",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Mammals",
+    "autoflex.source.path": "Items",
+    "autoflex.source.size": 2,
+    "autoflex.source.type": "[]string",
     "autoflex.target.path": "",
     "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]"
   }

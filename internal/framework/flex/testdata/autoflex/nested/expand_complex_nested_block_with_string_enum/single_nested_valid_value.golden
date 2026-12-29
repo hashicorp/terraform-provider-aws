@@ -57,17 +57,6 @@
   },
   {
     "@level": "trace",
-    "@message": "TRACE: nestedObjectCollection entry",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "Field2",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.tf01·29]",
-    "autoflex.target.path": "Field2",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.aws02",
-    "xmlWrapper": false,
-    "xmlWrapperField": ""
-  },
-  {
-    "@level": "trace",
     "@message": "Matched fields",
     "@module": "provider.autoflex",
     "autoflex.source.fieldname": "Field2",

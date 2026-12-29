@@ -724,12 +724,6 @@ var (
 
 func (m *actionModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
 	var diags diag.Diagnostics
-	// Every unset sibling variant must be explicitly nulled — a zero-value
-	// ListNestedObjectValueOf serializes with a nil element type and panics
-	// downstream. Do it once here and overwrite the active variant below.
-	m.ConfigurationBundle = fwtypes.NewListNestedObjectValueOfNull[configurationBundleActionModel](ctx)
-	m.RouteToTarget = fwtypes.NewListNestedObjectValueOfNull[routeToTargetActionModel](ctx)
-
 	// AutoFlex dispatches either the pointer form (when iterating a slice of
 	// interfaces like []Action) or the value form (when a caller passes the
 	// wrapped .Value of another union member) — accept both by unwrapping.
@@ -985,8 +979,6 @@ var (
 
 func (m *conditionModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
 	var diags diag.Diagnostics
-	m.MatchPaths = fwtypes.NewListNestedObjectValueOfNull[matchPathsModel](ctx)
-	m.MatchPrincipals = fwtypes.NewListNestedObjectValueOfNull[matchPrincipalsModel](ctx)
 	switch t := v.(type) {
 	case *awstypes.ConditionMemberMatchPaths:
 		return m.Flatten(ctx, *t)

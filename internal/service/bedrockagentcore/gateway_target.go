@@ -2714,8 +2714,6 @@ var (
 
 func (m *schemaDefinitionModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
 	var diags diag.Diagnostics
-	// Ensure Properties is a typed Null when absent to avoid zero-value Set panics during state encoding
-	m.Properties = fwtypes.NewSetNestedObjectValueOfNull[schemaPropertyModel](ctx)
 	switch t := v.(type) {
 	case awstypes.SchemaDefinition:
 		smerr.AddEnrich(ctx, &diags, fwflex.Flatten(ctx, v, &m.schemaDefinitionCoreModel))
@@ -2786,8 +2784,6 @@ var (
 
 func (m *schemaItemsModel) Flatten(ctx context.Context, v any) diag.Diagnostics {
 	var diags diag.Diagnostics
-	// Ensure Properties is a typed Null when absent to avoid zero-value Set panics during state encoding
-	m.Properties = fwtypes.NewSetNestedObjectValueOfNull[schemaPropertyLeafModel](ctx)
 	switch t := v.(type) {
 	case awstypes.SchemaDefinition:
 		smerr.AddEnrich(ctx, &diags, fwflex.Flatten(ctx, v, &m.schemaItemsCoreModel))

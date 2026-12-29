@@ -7,15 +7,6 @@
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.mammalModel"
   },
   {
-    "@level": "trace",
-    "@message": "Source is not XML wrapper struct",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Mammals",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.mammalModel"
-  },
-  {
     "@level": "info",
     "@message": "Converting",
     "@module": "provider.autoflex",
@@ -37,14 +28,30 @@
   },
   {
     "@level": "trace",
-    "@message": "Converting nil pointer to XML wrapper struct to null collection",
+    "@message": "Flattening XML wrapper items",
     "@module": "provider.autoflex",
-    "autoflex.source.fieldname": "Whales",
     "autoflex.source.path": "",
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Mammals",
-    "autoflex.target.fieldname": "Whales",
     "autoflex.target.path": "",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.mammalModel",
     "wrapper_field": "Items"
+  },
+  {
+    "@level": "info",
+    "@message": "Converting",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Items",
+    "autoflex.source.type": "[]string",
+    "autoflex.target.path": "",
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]"
+  },
+  {
+    "@level": "trace",
+    "@message": "Flattening with ListNull",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Items",
+    "autoflex.source.type": "[]string",
+    "autoflex.target.path": "",
+    "autoflex.target.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue]"
   }
 ]

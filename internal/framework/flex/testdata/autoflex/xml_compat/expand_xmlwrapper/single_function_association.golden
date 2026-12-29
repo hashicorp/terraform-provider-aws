@@ -17,17 +17,6 @@
   },
   {
     "@level": "trace",
-    "@message": "TRACE: Found xmlwrapper tag",
-    "@module": "provider.autoflex",
-    "autoflex.source.fieldname": "FunctionAssociations",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.DistributionConfigTF",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.DistributionConfigAWS",
-    "xmlWrapperField": "Items"
-  },
-  {
-    "@level": "trace",
     "@message": "Matched fields",
     "@module": "provider.autoflex",
     "autoflex.source.fieldname": "FunctionAssociations",
@@ -48,91 +37,51 @@
   },
   {
     "@level": "trace",
-    "@message": "TRACE: nestedObjectCollection entry",
+    "@message": "Expanding XML wrapper items",
     "@module": "provider.autoflex",
     "autoflex.source.path": "FunctionAssociations",
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociationTF]",
     "autoflex.target.path": "FunctionAssociations",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociations",
-    "xmlWrapper": true,
-    "xmlWrapperField": "Items"
-  },
-  {
-    "@level": "trace",
-    "@message": "Expanding NestedObjectCollection to XML wrapper",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "FunctionAssociations",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociationTF]",
-    "autoflex.target.path": "FunctionAssociations",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociations"
-  },
-  {
-    "@level": "trace",
-    "@message": "TRACE: Checking for Rule 2 pattern",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "FunctionAssociations",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociationTF]",
-    "autoflex.target.path": "FunctionAssociations",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociations",
-    "fromSlice_len": 1,
-    "nested_kind": "ptr"
-  },
-  {
-    "@level": "trace",
-    "@message": "TRACE: Using Rule 1 - direct collection to XML wrapper",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "FunctionAssociations",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociationTF]",
-    "autoflex.target.path": "FunctionAssociations",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociations"
-  },
-  {
-    "@level": "trace",
-    "@message": "Expanding Rule 1 XML wrapper (direct collection)",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "FunctionAssociations",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociationTF]",
-    "autoflex.target.path": "FunctionAssociations",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociations"
-  },
-  {
-    "@level": "trace",
-    "@message": "Converting nested objects to items",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "FunctionAssociations",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociationTF]",
-    "autoflex.target.path": "FunctionAssociations",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociations",
-    "items_count": 1,
-    "items_type": "[]flex.FunctionAssociation"
+    "wrapper_field": "Items"
   },
   {
     "@level": "info",
     "@message": "Converting",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociationTF",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociation"
+    "autoflex.source.path": "FunctionAssociations",
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociationTF]",
+    "autoflex.target.path": "FunctionAssociations.Items",
+    "autoflex.target.type": "[]github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociation"
+  },
+  {
+    "@level": "trace",
+    "@message": "Expanding nested object collection",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "FunctionAssociations",
+    "autoflex.source.size": 1,
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociationTF]",
+    "autoflex.target.path": "FunctionAssociations.Items",
+    "autoflex.target.type": "[]github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociation"
   },
   {
     "@level": "trace",
     "@message": "Matched fields",
     "@module": "provider.autoflex",
     "autoflex.source.fieldname": "EventType",
-    "autoflex.source.path": "",
+    "autoflex.source.path": "FunctionAssociations[0]",
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociationTF",
     "autoflex.target.fieldname": "EventType",
-    "autoflex.target.path": "",
+    "autoflex.target.path": "FunctionAssociations.Items[0]",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociation"
   },
   {
     "@level": "info",
     "@message": "Converting",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "EventType",
+    "autoflex.source.path": "FunctionAssociations[0].EventType",
     "autoflex.source.type": "github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue",
-    "autoflex.target.path": "EventType",
+    "autoflex.target.path": "FunctionAssociations.Items[0].EventType",
     "autoflex.target.type": "string"
   },
   {
@@ -140,19 +89,19 @@
     "@message": "Matched fields",
     "@module": "provider.autoflex",
     "autoflex.source.fieldname": "FunctionARN",
-    "autoflex.source.path": "",
+    "autoflex.source.path": "FunctionAssociations[0]",
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociationTF",
     "autoflex.target.fieldname": "FunctionARN",
-    "autoflex.target.path": "",
+    "autoflex.target.path": "FunctionAssociations.Items[0]",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.FunctionAssociation"
   },
   {
     "@level": "info",
     "@message": "Converting",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "FunctionARN",
+    "autoflex.source.path": "FunctionAssociations[0].FunctionARN",
     "autoflex.source.type": "github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue",
-    "autoflex.target.path": "FunctionARN",
+    "autoflex.target.path": "FunctionAssociations.Items[0].FunctionARN",
     "autoflex.target.type": "*string"
   }
 ]

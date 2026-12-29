@@ -17,17 +17,6 @@
   },
   {
     "@level": "trace",
-    "@message": "TRACE: Found xmlwrapper tag",
-    "@module": "provider.autoflex",
-    "autoflex.source.fieldname": "Apple",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.fruitModel",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Fruits",
-    "xmlWrapperField": "Items"
-  },
-  {
-    "@level": "trace",
     "@message": "Matched fields",
     "@module": "provider.autoflex",
     "autoflex.source.fieldname": "Apple",
@@ -42,7 +31,7 @@
     "@message": "Converting",
     "@module": "provider.autoflex",
     "autoflex.source.path": "Apple",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·74]",
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·72]",
     "autoflex.target.path": "Apples",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apples"
   },
@@ -51,7 +40,7 @@
     "@message": "Expanding null value",
     "@module": "provider.autoflex",
     "autoflex.source.path": "Apple",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·74]",
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·72]",
     "autoflex.target.path": "Apples",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apples"
   }

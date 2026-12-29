@@ -17,17 +17,6 @@
   },
   {
     "@level": "trace",
-    "@message": "TRACE: Found xmlwrapper tag",
-    "@module": "provider.autoflex",
-    "autoflex.source.fieldname": "Apple",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.fruitModel",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Fruits",
-    "xmlWrapperField": "Items"
-  },
-  {
-    "@level": "trace",
     "@message": "Matched fields",
     "@module": "provider.autoflex",
     "autoflex.source.fieldname": "Apple",
@@ -42,97 +31,57 @@
     "@message": "Converting",
     "@module": "provider.autoflex",
     "autoflex.source.path": "Apple",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·74]",
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·72]",
     "autoflex.target.path": "Apples",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apples"
   },
   {
     "@level": "trace",
-    "@message": "TRACE: nestedObjectCollection entry",
+    "@message": "Expanding XML wrapper items",
     "@module": "provider.autoflex",
     "autoflex.source.path": "Apple",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·74]",
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·72]",
     "autoflex.target.path": "Apples",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apples",
-    "xmlWrapper": true,
-    "xmlWrapperField": "Items"
-  },
-  {
-    "@level": "trace",
-    "@message": "Expanding NestedObjectCollection to XML wrapper",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "Apple",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·74]",
-    "autoflex.target.path": "Apples",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apples"
-  },
-  {
-    "@level": "trace",
-    "@message": "TRACE: Checking for Rule 2 pattern",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "Apple",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·74]",
-    "autoflex.target.path": "Apples",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apples",
-    "fromSlice_len": 1,
-    "nested_kind": "ptr"
-  },
-  {
-    "@level": "trace",
-    "@message": "TRACE: Using Rule 1 - direct collection to XML wrapper",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "Apple",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·74]",
-    "autoflex.target.path": "Apples",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apples"
-  },
-  {
-    "@level": "trace",
-    "@message": "Expanding Rule 1 XML wrapper (direct collection)",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "Apple",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·74]",
-    "autoflex.target.path": "Apples",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apples"
-  },
-  {
-    "@level": "trace",
-    "@message": "Converting nested objects to items",
-    "@module": "provider.autoflex",
-    "autoflex.source.path": "Apple",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·74]",
-    "autoflex.target.path": "Apples",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apples",
-    "items_count": 1,
-    "items_type": "[]flex.Apple"
+    "wrapper_field": "Items"
   },
   {
     "@level": "info",
     "@message": "Converting",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apple"
+    "autoflex.source.path": "Apple",
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·72]",
+    "autoflex.target.path": "Apples.Items",
+    "autoflex.target.type": "[]github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apple"
+  },
+  {
+    "@level": "trace",
+    "@message": "Expanding nested object collection",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Apple",
+    "autoflex.source.size": 1,
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.ListNestedObjectValueOf[github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel·72]",
+    "autoflex.target.path": "Apples.Items",
+    "autoflex.target.type": "[]github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apple"
   },
   {
     "@level": "trace",
     "@message": "Matched fields",
     "@module": "provider.autoflex",
     "autoflex.source.fieldname": "Name",
-    "autoflex.source.path": "",
+    "autoflex.source.path": "Apple[0]",
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel",
     "autoflex.target.fieldname": "Name",
-    "autoflex.target.path": "",
+    "autoflex.target.path": "Apples.Items[0]",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apple"
   },
   {
     "@level": "info",
     "@message": "Converting",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "Name",
+    "autoflex.source.path": "Apple[0].Name",
     "autoflex.source.type": "github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue",
-    "autoflex.target.path": "Name",
+    "autoflex.target.path": "Apples.Items[0].Name",
     "autoflex.target.type": "*string"
   },
   {
@@ -140,19 +89,19 @@
     "@message": "Matched fields",
     "@module": "provider.autoflex",
     "autoflex.source.fieldname": "Color",
-    "autoflex.source.path": "",
+    "autoflex.source.path": "Apple[0]",
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.appleModel",
     "autoflex.target.fieldname": "Color",
-    "autoflex.target.path": "",
+    "autoflex.target.path": "Apples.Items[0]",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.Apple"
   },
   {
     "@level": "info",
     "@message": "Converting",
     "@module": "provider.autoflex",
-    "autoflex.source.path": "Color",
+    "autoflex.source.path": "Apple[0].Color",
     "autoflex.source.type": "github.com/hashicorp/terraform-plugin-framework/types/basetypes.StringValue",
-    "autoflex.target.path": "Color",
+    "autoflex.target.path": "Apples.Items[0].Color",
     "autoflex.target.type": "*string"
   }
 ]

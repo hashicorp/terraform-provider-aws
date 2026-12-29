@@ -921,9 +921,7 @@ func (m *lifecycleRuleModel) Flatten(ctx context.Context, v any) (diags diag.Dia
 	}
 
 	// If Filter has no values set, the value in the configuration was null
-	if isLifecycleRuleFilterZero(rule.Filter) {
-		m.Filter = fwtypes.NewListNestedObjectValueOfNull[lifecycleRuleFilterModel](ctx)
-	} else {
+	if !isLifecycleRuleFilterZero(rule.Filter) {
 		d = fwflex.Flatten(ctx, rule.Filter, &m.Filter)
 		diags.Append(d...)
 		if d.HasError() {

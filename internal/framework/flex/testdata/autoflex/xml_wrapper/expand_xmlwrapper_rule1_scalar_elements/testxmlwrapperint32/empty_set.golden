@@ -17,17 +17,6 @@
   },
   {
     "@level": "trace",
-    "@message": "TRACE: Found xmlwrapper tag",
-    "@module": "provider.autoflex",
-    "autoflex.source.fieldname": "Field",
-    "autoflex.source.path": "",
-    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/flex.tfModel",
-    "autoflex.target.path": "",
-    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.awsModel",
-    "xmlWrapperField": "Items"
-  },
-  {
-    "@level": "trace",
     "@message": "Matched fields",
     "@module": "provider.autoflex",
     "autoflex.source.fieldname": "Field",
@@ -45,5 +34,34 @@
     "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.Int32Value]",
     "autoflex.target.path": "Field",
     "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testXMLWrapperInt32"
+  },
+  {
+    "@level": "trace",
+    "@message": "Expanding XML wrapper items",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Field",
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.Int32Value]",
+    "autoflex.target.path": "Field",
+    "autoflex.target.type": "*github.com/hashicorp/terraform-provider-aws/internal/framework/flex.testXMLWrapperInt32",
+    "wrapper_field": "Items"
+  },
+  {
+    "@level": "info",
+    "@message": "Converting",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Field",
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.Int32Value]",
+    "autoflex.target.path": "Field.Items",
+    "autoflex.target.type": "[]int32"
+  },
+  {
+    "@level": "trace",
+    "@message": "Expanding with ElementsAs",
+    "@module": "provider.autoflex",
+    "autoflex.source.path": "Field",
+    "autoflex.source.size": 0,
+    "autoflex.source.type": "github.com/hashicorp/terraform-provider-aws/internal/framework/types.SetValueOf[github.com/hashicorp/terraform-plugin-framework/types/basetypes.Int32Value]",
+    "autoflex.target.path": "Field.Items",
+    "autoflex.target.type": "[]int32"
   }
 ]
