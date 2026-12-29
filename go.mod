@@ -30,7 +30,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/appfabric v1.31.4
 	github.com/aws/aws-sdk-go-v2/service/appflow v1.63.4
 	github.com/aws/aws-sdk-go-v2/service/appintegrations v1.55.4
-	github.com/aws/aws-sdk-go-v2/service/applicationautoscaling v1.53.3
+	github.com/aws/aws-sdk-go-v2/service/applicationautoscaling v1.53.4
 	github.com/aws/aws-sdk-go-v2/service/applicationinsights v1.46.3
 	github.com/aws/aws-sdk-go-v2/service/applicationsignals v1.36.3
 	github.com/aws/aws-sdk-go-v2/service/appmesh v1.46.3
