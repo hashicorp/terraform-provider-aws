@@ -253,8 +253,8 @@ github.com/aws/aws-sdk-go-v2/service/elasticache v1.68.4 h1:Z+qD/OxzHbiRuDX8OvBA
 github.com/aws/aws-sdk-go-v2/service/elasticache v1.68.4/go.mod h1:UFHR+8mP6qDFVwBhSWCRfm2nh5u7MeqL3aIQ8+LKGmA=
 github.com/aws/aws-sdk-go-v2/service/elasticbeanstalk v1.47.4 h1:EKQKODQ8U0DnOjrz+/laZdM5IwC7ixfHZFjSOFGLp24=
 github.com/aws/aws-sdk-go-v2/service/elasticbeanstalk v1.47.4/go.mod h1:K5vimBBsNSm9fSOUP/5vUC3PEEToGm9dx2LtEjAfD/w=
-github.com/aws/aws-sdk-go-v2/service/elasticloadbalancing v1.44.3 h1:d3iApCO/m7gKuVLRXsasdhLbqRLWaUzgV0VQSPHKxzU=
-github.com/aws/aws-sdk-go-v2/service/elasticloadbalancing v1.44.3/go.mod h1:s94KKj4o+79WjRNRAL1VDiHN+nIHGEoxA5krmVupUmE=
+github.com/aws/aws-sdk-go-v2/service/elasticloadbalancing v1.44.4 h1:nP9txUuhXAgvgTKYxWIwaG2zA61aYSQZF+7jTIGAZGA=
+github.com/aws/aws-sdk-go-v2/service/elasticloadbalancing v1.44.4/go.mod h1:hc6q57fKBl2c1JgVsOzHCBZ8c1W/FKkaQiVWIP6uGHM=
 github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2 v1.68.3 h1:GZ3E2gD5HW6FpJzRdvcapoBRrLV0jcQmUZ64v0I460A=
 github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2 v1.68.3/go.mod h1:bLtQCvB5AIJ5TQNbQc9vfDFVKccL5ABKNBlE4XrAtZc=
 github.com/aws/aws-sdk-go-v2/service/elasticsearchservice v1.55.3 h1:uO7SFscfFCbqFy6nBVEC4tuNe8GGTm9cQWP6QqtXVJE=
