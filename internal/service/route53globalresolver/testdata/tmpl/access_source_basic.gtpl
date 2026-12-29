@@ -1,0 +1,18 @@
+resource "aws_route53globalresolver_access_source" "test" {
+  dns_view_id = aws_route53globalresolver_dns_view.test.id
+  cidr        = "198.51.100.0/24"
+  protocol    = "DO53"
+{{- template "tags" . }}
+}
+
+resource "aws_route53globalresolver_dns_view" "test" {
+  global_resolver_id = aws_route53globalresolver_global_resolver.test.id
+  name               = var.rName
+}
+
+resource "aws_route53globalresolver_global_resolver" "test" {
+  name    = var.rName
+  regions = [data.aws_region.current.region, var.secondary_region]
+}
+
+data "aws_region" "current" {}
