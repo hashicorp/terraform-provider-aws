@@ -7,7 +7,6 @@ package chimesdkvoice
 
 import (
 	"context"
-	"errors"
 	"log"
 	"time"
 
@@ -18,8 +17,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
-	"github.com/hashicorp/terraform-provider-aws/internal/create"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	lazyvalidation "github.com/hashicorp/terraform-provider-aws/internal/sdkv2/validation/lazy"
 	tftags "github.com/hashicorp/terraform-provider-aws/internal/tags"
@@ -28,13 +27,9 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
-const (
-	ResNameVoiceProfileDomain = "Voice Profile Domain"
-)
-
 // @SDKResource("aws_chimesdkvoice_voice_profile_domain", name="Voice Profile Domain")
 // @Tags(identifierAttribute="arn")
-func ResourceVoiceProfileDomain() *schema.Resource {
+func resourceVoiceProfileDomain() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceVoiceProfileDomainCreate,
 		ReadWithoutTimeout:   resourceVoiceProfileDomainRead,
@@ -98,57 +93,51 @@ func ResourceVoiceProfileDomain() *schema.Resource {
 
 func resourceVoiceProfileDomainCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	in := &chimesdkvoice.CreateVoiceProfileDomainInput{
-		Name:                              aws.String(d.Get(names.AttrName).(string)),
+	name := d.Get(names.AttrName).(string)
+	input := chimesdkvoice.CreateVoiceProfileDomainInput{
+		Name:                              aws.String(name),
 		ServerSideEncryptionConfiguration: expandServerSideEncryptionConfiguration(d.Get("server_side_encryption_configuration").([]any)),
 		Tags:                              getTagsIn(ctx),
 	}
 
 	if v, ok := d.GetOk(names.AttrDescription); ok {
-		in.Description = aws.String(v.(string))
+		input.Description = aws.String(v.(string))
 	}
 
-	out, err := conn.CreateVoiceProfileDomain(ctx, in)
+	output, err := conn.CreateVoiceProfileDomain(ctx, &input)
+
 	if err != nil {
-		return create.AppendDiagError(diags, names.ChimeSDKVoice, create.ErrActionCreating, ResNameVoiceProfileDomain, d.Get(names.AttrName).(string), err)
+		return sdkdiag.AppendErrorf(diags, "creating ChimeSDKVoice Voice Profile Domain (%s): %s", name, err)
 	}
 
-	if out == nil || out.VoiceProfileDomain == nil {
-		return create.AppendDiagError(diags, names.ChimeSDKVoice, create.ErrActionCreating, ResNameVoiceProfileDomain, d.Get(names.AttrName).(string), errors.New("empty output"))
-	}
-
-	d.SetId(aws.ToString(out.VoiceProfileDomain.VoiceProfileDomainId))
+	d.SetId(aws.ToString(output.VoiceProfileDomain.VoiceProfileDomainId))
 
 	return append(diags, resourceVoiceProfileDomainRead(ctx, d, meta)...)
 }
 
 func resourceVoiceProfileDomainRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	out, err := FindVoiceProfileDomainByID(ctx, conn, d.Id())
+	domain, err := findVoiceProfileDomainByID(ctx, conn, d.Id())
 
 	if !d.IsNewResource() && retry.NotFound(err) {
-		log.Printf("[WARN] ChimeSDKVoice VoiceProfileDomain (%s) not found, removing from state", d.Id())
+		log.Printf("[WARN] ChimeSDKVoice Voice Profile Domain (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 
 	if err != nil {
-		return create.AppendDiagError(diags, names.ChimeSDKVoice, create.ErrActionReading, ResNameVoiceProfileDomain, d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading ChimeSDKVoice Voice Profile Domain (%s): %s", d.Id(), err)
 	}
 
-	d.SetId(aws.ToString(out.VoiceProfileDomainId))
-	d.Set(names.AttrARN, out.VoiceProfileDomainArn)
-	d.Set(names.AttrName, out.Name)
-	d.Set(names.AttrDescription, out.Description)
-
-	if err := d.Set("server_side_encryption_configuration", flattenServerSideEncryptionConfiguration(out.ServerSideEncryptionConfiguration)); err != nil {
-		return create.AppendDiagError(diags, names.ChimeSDKVoice, create.ErrActionSetting, ResNameVoiceProfileDomain, d.Id(), err)
+	d.Set(names.AttrARN, domain.VoiceProfileDomainArn)
+	d.Set(names.AttrDescription, domain.Description)
+	d.Set(names.AttrName, domain.Name)
+	if err := d.Set("server_side_encryption_configuration", flattenServerSideEncryptionConfiguration(domain.ServerSideEncryptionConfiguration)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting server_side_encryption_configuration: %s", err)
 	}
 
 	return diags
@@ -156,37 +145,33 @@ func resourceVoiceProfileDomainRead(ctx context.Context, d *schema.ResourceData,
 
 func resourceVoiceProfileDomainUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
 	if d.HasChanges(names.AttrName, names.AttrDescription) {
-		in := &chimesdkvoice.UpdateVoiceProfileDomainInput{
-			VoiceProfileDomainId: aws.String(d.Id()),
+		input := chimesdkvoice.UpdateVoiceProfileDomainInput{
 			Name:                 aws.String(d.Get(names.AttrName).(string)),
+			VoiceProfileDomainId: aws.String(d.Id()),
 		}
 
 		if v, ok := d.GetOk(names.AttrDescription); ok {
-			in.Description = aws.String(v.(string))
+			input.Description = aws.String(v.(string))
 		}
 
-		_, err := conn.UpdateVoiceProfileDomain(ctx, in)
+		_, err := conn.UpdateVoiceProfileDomain(ctx, &input)
+
 		if err != nil {
-			return create.AppendDiagError(diags, names.ChimeSDKMediaPipelines, create.ErrActionUpdating, ResNameVoiceProfileDomain, d.Id(), err)
+			return sdkdiag.AppendErrorf(diags, "updating ChimeSDKVoice Voice Profile Domain (%s): %s", d.Id(), err)
 		}
-
-		return append(diags, resourceVoiceProfileDomainRead(ctx, d, meta)...)
 	}
 
-	return diags
+	return append(diags, resourceVoiceProfileDomainRead(ctx, d, meta)...)
 }
 
 func resourceVoiceProfileDomainDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	log.Printf("[INFO] Deleting ChimeSDKVoice VoiceProfileDomain %s", d.Id())
-
+	log.Printf("[INFO] Deleting ChimeSDKVoice Voice Profile Domain: %s", d.Id())
 	input := chimesdkvoice.DeleteVoiceProfileDomainInput{
 		VoiceProfileDomainId: aws.String(d.Id()),
 	}
@@ -197,17 +182,23 @@ func resourceVoiceProfileDomainDelete(ctx context.Context, d *schema.ResourceDat
 	}
 
 	if err != nil {
-		return create.AppendDiagError(diags, names.ChimeSDKVoice, create.ErrActionDeleting, ResNameVoiceProfileDomain, d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "updating ChimeSDKVoice Voice Profile Domain (%s): %s", d.Id(), err)
 	}
 
 	return diags
 }
 
-func FindVoiceProfileDomainByID(ctx context.Context, conn *chimesdkvoice.Client, id string) (*awstypes.VoiceProfileDomain, error) {
-	in := &chimesdkvoice.GetVoiceProfileDomainInput{
+func findVoiceProfileDomainByID(ctx context.Context, conn *chimesdkvoice.Client, id string) (*awstypes.VoiceProfileDomain, error) {
+	input := chimesdkvoice.GetVoiceProfileDomainInput{
 		VoiceProfileDomainId: aws.String(id),
 	}
-	out, err := conn.GetVoiceProfileDomain(ctx, in)
+
+	return findVoiceProfileDomain(ctx, conn, &input)
+}
+
+func findVoiceProfileDomain(ctx context.Context, conn *chimesdkvoice.Client, input *chimesdkvoice.GetVoiceProfileDomainInput) (*awstypes.VoiceProfileDomain, error) {
+	output, err := conn.GetVoiceProfileDomain(ctx, input)
+
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
 			LastError: err,
@@ -218,11 +209,11 @@ func FindVoiceProfileDomainByID(ctx context.Context, conn *chimesdkvoice.Client,
 		return nil, err
 	}
 
-	if out == nil || out.VoiceProfileDomain == nil {
+	if output == nil || output.VoiceProfileDomain == nil {
 		return nil, tfresource.NewEmptyResultError()
 	}
 
-	return out.VoiceProfileDomain, nil
+	return output.VoiceProfileDomain, nil
 }
 
 func flattenServerSideEncryptionConfiguration(apiObject *awstypes.ServerSideEncryptionConfiguration) []any {

@@ -20,8 +20,7 @@ import (
 
 func TestAccChimeSDKVoiceSipRule_basic(t *testing.T) {
 	ctx := acctest.Context(t)
-	var chimeSipRule *awstypes.SipRule
-
+	var chimeSipRule awstypes.SipRule
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chimesdkvoice_sip_rule.test"
 
@@ -36,7 +35,7 @@ func TestAccChimeSDKVoiceSipRule_basic(t *testing.T) {
 			{
 				Config: testAccSipRuleConfig_basic(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSipRuleExists(ctx, t, resourceName, chimeSipRule),
+					testAccCheckSipRuleExists(ctx, t, resourceName, &chimeSipRule),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName),
 					resource.TestCheckResourceAttr(resourceName, "trigger_type", "RequestUriHostname"),
 					resource.TestCheckResourceAttrSet(resourceName, "trigger_value"),
@@ -57,8 +56,7 @@ func TestAccChimeSDKVoiceSipRule_basic(t *testing.T) {
 
 func TestAccChimeSDKVoiceSipRule_disappears(t *testing.T) {
 	ctx := acctest.Context(t)
-	var chimeSipRule *awstypes.SipRule
-
+	var chimeSipRule awstypes.SipRule
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chimesdkvoice_sip_rule.test"
 
@@ -73,8 +71,8 @@ func TestAccChimeSDKVoiceSipRule_disappears(t *testing.T) {
 			{
 				Config: testAccSipRuleConfig_basic(rName),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckSipRuleExists(ctx, t, resourceName, chimeSipRule),
-					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceSipRule(), resourceName),
+					testAccCheckSipRuleExists(ctx, t, resourceName, &chimeSipRule),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceSIPRule(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -92,8 +90,7 @@ func TestAccChimeSDKVoiceSipRule_disappears(t *testing.T) {
 
 func TestAccChimeSDKVoiceSipRule_update(t *testing.T) {
 	ctx := acctest.Context(t)
-	var chimeSipRule *awstypes.SipRule
-
+	var chimeSipRule awstypes.SipRule
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	rNameUpdated := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_chimesdkvoice_sip_rule.test"
@@ -109,7 +106,7 @@ func TestAccChimeSDKVoiceSipRule_update(t *testing.T) {
 			{
 				Config: testAccSipRuleConfig_update(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSipRuleExists(ctx, t, resourceName, chimeSipRule),
+					testAccCheckSipRuleExists(ctx, t, resourceName, &chimeSipRule),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName),
 					resource.TestCheckResourceAttr(resourceName, "trigger_type", "RequestUriHostname"),
 					resource.TestCheckResourceAttrSet(resourceName, "trigger_value"),
@@ -122,7 +119,7 @@ func TestAccChimeSDKVoiceSipRule_update(t *testing.T) {
 			{
 				Config: testAccSipRuleConfig_update(rNameUpdated),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					testAccCheckSipRuleExists(ctx, t, resourceName, chimeSipRule),
+					testAccCheckSipRuleExists(ctx, t, resourceName, &chimeSipRule),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, rNameUpdated),
 					resource.TestCheckResourceAttr(resourceName, "disabled", acctest.CtTrue),
 				),
@@ -136,28 +133,22 @@ func TestAccChimeSDKVoiceSipRule_update(t *testing.T) {
 	})
 }
 
-func testAccCheckSipRuleExists(ctx context.Context, t *testing.T, name string, sr *awstypes.SipRule) resource.TestCheckFunc {
+func testAccCheckSipRuleExists(ctx context.Context, t *testing.T, n string, v *awstypes.SipRule) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		rs, ok := s.RootModule().Resources[name]
+		rs, ok := s.RootModule().Resources[n]
 		if !ok {
-			return fmt.Errorf("not found: %s", name)
-		}
-
-		if rs.Primary.ID == "" {
-			return fmt.Errorf("no ChimeSdkVoice Sip Rule ID is set")
+			return fmt.Errorf("Not found: %s", n)
 		}
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		resp, err := tfchimesdkvoice.FindSIPResourceWithRetry(ctx, false, func() (*awstypes.SipRule, error) {
-			return tfchimesdkvoice.FindSIPRuleByID(ctx, conn, rs.Primary.ID)
-		})
+		resp, err := tfchimesdkvoice.FindSIPRuleByID(ctx, conn, rs.Primary.ID)
 
 		if err != nil {
 			return err
 		}
 
-		sr = resp
+		*v = *resp
 
 		return nil
 	}
@@ -169,11 +160,10 @@ func testAccCheckSipRuleDestroy(ctx context.Context, t *testing.T) resource.Test
 			if rs.Type != "aws_chimesdkvoice_sip_rule" {
 				continue
 			}
+
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-			_, err := tfchimesdkvoice.FindSIPResourceWithRetry(ctx, false, func() (*awstypes.SipRule, error) {
-				return tfchimesdkvoice.FindSIPRuleByID(ctx, conn, rs.Primary.ID)
-			})
+			_, err := tfchimesdkvoice.FindSIPRuleByID(ctx, conn, rs.Primary.ID)
 
 			if retry.NotFound(err) {
 				continue
@@ -183,13 +173,14 @@ func testAccCheckSipRuleDestroy(ctx context.Context, t *testing.T) resource.Test
 				return err
 			}
 
-			return fmt.Errorf("sip rule still exists: (%s)", rs.Primary.ID)
+			return fmt.Errorf("ChimeSDKVoice SIP Rule still exists: %s", rs.Primary.ID)
 		}
+
 		return nil
 	}
 }
 
-func testAccSipRuleConfigBase(rName string) string {
+func testAccSipRuleConfig_base(rName string) string {
 	return fmt.Sprintf(`
 data "aws_region" "current" {}
 
@@ -240,7 +231,7 @@ resource "aws_chimesdkvoice_sip_media_application" "test" {
 
 func testAccSipRuleConfig_basic(rName string) string {
 	return acctest.ConfigCompose(
-		testAccSipRuleConfigBase(rName),
+		testAccSipRuleConfig_base(rName),
 		fmt.Sprintf(`
 resource "aws_chimesdkvoice_sip_rule" "test" {
   name          = %[1]q
@@ -258,7 +249,7 @@ resource "aws_chimesdkvoice_sip_rule" "test" {
 
 func testAccSipRuleConfig_update(rName string) string {
 	return acctest.ConfigCompose(
-		testAccSipRuleConfigBase(rName),
+		testAccSipRuleConfig_base(rName),
 		fmt.Sprintf(`
 resource "aws_chimesdkvoice_sip_rule" "test" {
   name          = %[1]q

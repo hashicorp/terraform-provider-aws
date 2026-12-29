@@ -7,7 +7,6 @@ package chimesdkvoice
 
 import (
 	"context"
-	"errors"
 	"log"
 	"time"
 
@@ -16,20 +15,16 @@ import (
 	awstypes "github.com/aws/aws-sdk-go-v2/service/chimesdkvoice/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
-	"github.com/hashicorp/terraform-provider-aws/internal/create"
+	"github.com/hashicorp/terraform-provider-aws/internal/errs/sdkdiag"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
-	"github.com/hashicorp/terraform-provider-aws/names"
-)
-
-const (
-	ResNameGlobalSettings            = "Global Settings"
-	globalSettingsPropagationTimeout = 20 * time.Second
 )
 
 // @SDKResource("aws_chimesdkvoice_global_settings", name="Global Settings")
 // @Region(global=true)
-func ResourceGlobalSettings() *schema.Resource {
+func resourceGlobalSettings() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceGlobalSettingsUpdate,
 		ReadWithoutTimeout:   resourceGlobalSettingsRead,
@@ -49,8 +44,9 @@ func ResourceGlobalSettings() *schema.Resource {
 					Elem: &schema.Resource{
 						Schema: map[string]*schema.Schema{
 							"cdr_bucket": {
-								Type:     schema.TypeString,
-								Optional: true,
+								Type:         schema.TypeString,
+								Required:     true,
+								ValidateFunc: validation.StringIsNotEmpty,
 							},
 						},
 					},
@@ -64,37 +60,26 @@ func resourceGlobalSettingsRead(ctx context.Context, d *schema.ResourceData, met
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	// Include retry handling to allow for propagation of the Global Settings
-	// logging bucket configuration
-	var out *chimesdkvoice.GetGlobalSettingsOutput
-	err := tfresource.Retry(ctx, globalSettingsPropagationTimeout, func(ctx context.Context) *tfresource.RetryError {
-		var getErr error
-		input := chimesdkvoice.GetGlobalSettingsInput{}
-		out, getErr = conn.GetGlobalSettings(ctx, &input)
+	const (
+		timeout = 20 * time.Second
+	)
+	out, err := tfresource.RetryWhenNewResourceNotFound(ctx, timeout, func(ctx context.Context) (*chimesdkvoice.GetGlobalSettingsOutput, error) {
+		return findGlobalSettings(ctx, conn)
+	}, d.IsNewResource())
 
-		if getErr != nil {
-			return tfresource.NonRetryableError(getErr)
-		}
-
-		if out.VoiceConnector == nil || out.VoiceConnector.CdrBucket == nil {
-			return tfresource.RetryableError(tfresource.NewEmptyResultError())
-		}
-
-		return nil
-	})
-
-	if !d.IsNewResource() && errors.Is(err, tfresource.ErrEmptyResult) {
-		log.Printf("[WARN] ChimeSDKVoice GlobalSettings (%s) not found, removing from state", d.Id())
+	if !d.IsNewResource() && retry.NotFound(err) {
+		log.Printf("[WARN] ChimeSDKVoice Global Settings (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 
 	if err != nil {
-		return create.AppendDiagError(diags, names.ChimeSDKVoice, create.ErrActionReading, ResNameGlobalSettings, d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading ChimeSDKVoice Global Settings: %s", err)
 	}
 
-	d.SetId(meta.(*conns.AWSClient).AccountID(ctx))
-	d.Set("voice_connector", flattenVoiceConnectorSettings(out.VoiceConnector))
+	if err := d.Set("voice_connector", flattenVoiceConnectorSettings(out.VoiceConnector)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting voice_connector: %s", err)
+	}
 
 	return diags
 }
@@ -103,17 +88,17 @@ func resourceGlobalSettingsUpdate(ctx context.Context, d *schema.ResourceData, m
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	if d.HasChange("voice_connector") {
-		input := &chimesdkvoice.UpdateGlobalSettingsInput{
-			VoiceConnector: expandVoiceConnectorSettings(d.Get("voice_connector").([]any)),
-		}
-
-		_, err := conn.UpdateGlobalSettings(ctx, input)
-		if err != nil {
-			return create.AppendDiagError(diags, names.ChimeSDKVoice, create.ErrActionUpdating, ResNameGlobalSettings, d.Id(), err)
-		}
+	input := chimesdkvoice.UpdateGlobalSettingsInput{
+		VoiceConnector: expandVoiceConnectorSettings(d.Get("voice_connector").([]any)),
 	}
-	d.SetId(meta.(*conns.AWSClient).AccountID(ctx))
+	_, err := conn.UpdateGlobalSettings(ctx, &input)
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "updating ChimeSDKVoice Global Settings: %s", err)
+	}
+
+	if d.IsNewResource() {
+		d.SetId(meta.(*conns.AWSClient).AccountID(ctx))
+	}
 
 	return append(diags, resourceGlobalSettingsRead(ctx, d, meta)...)
 }
@@ -126,8 +111,20 @@ func resourceGlobalSettingsDelete(ctx context.Context, d *schema.ResourceData, m
 		VoiceConnector: &awstypes.VoiceConnectorSettings{},
 	}
 	_, err := conn.UpdateGlobalSettings(ctx, &input)
+
 	if err != nil {
-		return create.AppendDiagError(diags, names.ChimeSDKVoice, create.ErrActionDeleting, ResNameGlobalSettings, d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "deleting ChimeSDKVoice Global Settings: %s", err)
+	}
+
+	const (
+		timeout = 10 * time.Second
+	)
+	_, err = tfresource.RetryUntilNotFound(ctx, timeout, func(ctx context.Context) (any, error) {
+		return findGlobalSettings(ctx, conn)
+	})
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "waiting for ChimeSDKVoice Global Settings delete: %s", err)
 	}
 
 	return diags
@@ -153,4 +150,19 @@ func flattenVoiceConnectorSettings(apiObject *awstypes.VoiceConnectorSettings) [
 		"cdr_bucket": aws.ToString(apiObject.CdrBucket),
 	}
 	return []any{m}
+}
+
+func findGlobalSettings(ctx context.Context, conn *chimesdkvoice.Client) (*chimesdkvoice.GetGlobalSettingsOutput, error) {
+	var input chimesdkvoice.GetGlobalSettingsInput
+	output, err := conn.GetGlobalSettings(ctx, &input)
+
+	if err != nil {
+		return nil, err
+	}
+
+	if output == nil || output.VoiceConnector == nil || aws.ToString(output.VoiceConnector.CdrBucket) == "" {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	return output, nil
 }

@@ -5,20 +5,17 @@ package chimesdkmediapipelines_test
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"testing"
 
 	"github.com/YakDriver/regexache"
-	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/chimesdkmediapipelines"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/chimesdkmediapipelines/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
-	"github.com/hashicorp/terraform-provider-aws/internal/create"
-	"github.com/hashicorp/terraform-provider-aws/internal/errs"
+	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfchimesdkmediapipelines "github.com/hashicorp/terraform-provider-aws/internal/service/chimesdkmediapipelines"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
@@ -103,7 +100,7 @@ func TestAccChimeSDKMediaPipelinesMediaInsightsPipelineConfiguration_disappears(
 
 func TestAccChimeSDKMediaPipelinesMediaInsightsPipelineConfiguration_updateAllProcessorTypes(t *testing.T) {
 	ctx := acctest.Context(t)
-	var v1, v2, v3, v4 awstypes.MediaInsightsPipelineConfiguration
+	var v awstypes.MediaInsightsPipelineConfiguration
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	roleName1 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	roleName2 := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -124,7 +121,7 @@ func TestAccChimeSDKMediaPipelinesMediaInsightsPipelineConfiguration_updateAllPr
 			{
 				Config: testAccMediaInsightsPipelineConfigurationConfig_transcribeCallAnalyticsProcessor(rName, roleName1, streamName1),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMediaInsightsPipelineConfigurationExists(ctx, t, resourceName, &v1),
+					testAccCheckMediaInsightsPipelineConfigurationExists(ctx, t, resourceName, &v),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName),
 					resource.TestCheckResourceAttrSet(resourceName, names.AttrID),
 					acctest.CheckResourceAttrGlobalARN(ctx, resourceName, "resource_access_role_arn", "iam", fmt.Sprintf(`role/%s`, roleName1)),
@@ -143,12 +140,16 @@ func TestAccChimeSDKMediaPipelinesMediaInsightsPipelineConfiguration_updateAllPr
 					resource.TestCheckResourceAttrSet(resourceName, "real_time_alert_configuration.0.rules.2.sentiment_configuration.0.%"),
 					acctest.CheckResourceAttrRegionalARN(ctx, resourceName, names.AttrARN, "chime", fmt.Sprintf(`media-insights-pipeline-configuration/%s`, rName)),
 				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
+					},
+				},
 			},
 			{
 				Config: testAccMediaInsightsPipelineConfigurationConfig_transcribeProcessor(rName, roleName1, streamName2),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMediaInsightsPipelineConfigurationExists(ctx, t, resourceName, &v2),
-					testAccCheckMediaInsightsPipelineConfigurationNotRecreated(&v1, &v2),
+					testAccCheckMediaInsightsPipelineConfigurationExists(ctx, t, resourceName, &v),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName),
 					resource.TestCheckResourceAttrSet(resourceName, names.AttrID),
 					acctest.CheckResourceAttrGlobalARN(ctx, resourceName, "resource_access_role_arn", "iam", fmt.Sprintf(`role/%s`, roleName1)),
@@ -159,12 +160,16 @@ func TestAccChimeSDKMediaPipelinesMediaInsightsPipelineConfiguration_updateAllPr
 					acctest.MatchResourceAttrRegionalARN(ctx, resourceName, "elements.1.kinesis_data_stream_sink_configuration.0.insights_target", "kinesis", regexache.MustCompile(fmt.Sprintf(`stream/%s`, streamName2))),
 					resource.TestCheckNoResourceAttr(resourceName, "real_time_alert_configuration.0.%"),
 				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
 			},
 			{
 				Config: testAccMediaInsightsPipelineConfigurationConfig_s3RecordingSink(rName, roleName2, streamName2),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMediaInsightsPipelineConfigurationExists(ctx, t, resourceName, &v3),
-					testAccCheckMediaInsightsPipelineConfigurationNotRecreated(&v2, &v3),
+					testAccCheckMediaInsightsPipelineConfigurationExists(ctx, t, resourceName, &v),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName),
 					resource.TestCheckResourceAttrSet(resourceName, names.AttrID),
 					acctest.CheckResourceAttrGlobalARN(ctx, resourceName, "resource_access_role_arn", "iam", fmt.Sprintf(`role/%s`, roleName2)),
@@ -172,12 +177,16 @@ func TestAccChimeSDKMediaPipelinesMediaInsightsPipelineConfiguration_updateAllPr
 					resource.TestCheckResourceAttr(resourceName, "elements.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "elements.0.type", "S3RecordingSink"),
 				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
 			},
 			{
 				Config: testAccMediaInsightsPipelineConfigurationConfig_voiceAnalytics(rName, roleName2, streamName2),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckMediaInsightsPipelineConfigurationExists(ctx, t, resourceName, &v4),
-					testAccCheckMediaInsightsPipelineConfigurationNotRecreated(&v3, &v4),
+					testAccCheckMediaInsightsPipelineConfigurationExists(ctx, t, resourceName, &v),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName),
 					resource.TestCheckResourceAttrSet(resourceName, names.AttrID),
 					acctest.CheckResourceAttrGlobalARN(ctx, resourceName, "resource_access_role_arn", "iam", fmt.Sprintf(`role/%s`, roleName2)),
@@ -190,6 +199,11 @@ func TestAccChimeSDKMediaPipelinesMediaInsightsPipelineConfiguration_updateAllPr
 					resource.TestCheckResourceAttr(resourceName, "elements.4.type", "KinesisDataStreamSink"),
 					acctest.MatchResourceAttrRegionalARN(ctx, resourceName, "elements.4.kinesis_data_stream_sink_configuration.0.insights_target", "kinesis", regexache.MustCompile(fmt.Sprintf(`stream/%s`, streamName2))),
 				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
 			},
 			{
 				ResourceName:      resourceName,
@@ -265,42 +279,38 @@ func testAccCheckMediaInsightsPipelineConfigurationDestroy(ctx context.Context, 
 			}
 
 			_, err := tfchimesdkmediapipelines.FindMediaInsightsPipelineConfigurationByID(ctx, conn, rs.Primary.ID)
+
+			if retry.NotFound(err) {
+				continue
+			}
+
 			if err != nil {
-				if errs.IsA[*awstypes.NotFoundException](err) {
-					return nil
-				}
 				return err
 			}
 
-			return create.Error(names.ChimeSDKMediaPipelines, create.ErrActionCheckingDestroyed,
-				tfchimesdkmediapipelines.ResNameMediaInsightsPipelineConfiguration, rs.Primary.ID, errors.New("not destroyed"))
+			return fmt.Errorf("ChimeSDKMediaPipelines Media Insights Pipeline Configuration still exists: %s", rs.Primary.ID)
 		}
 
 		return nil
 	}
 }
 
-func testAccCheckMediaInsightsPipelineConfigurationExists(ctx context.Context, t *testing.T, name string, mipc *awstypes.MediaInsightsPipelineConfiguration) resource.TestCheckFunc {
+func testAccCheckMediaInsightsPipelineConfigurationExists(ctx context.Context, t *testing.T, n string, v *awstypes.MediaInsightsPipelineConfiguration) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		rs, ok := s.RootModule().Resources[name]
+		rs, ok := s.RootModule().Resources[n]
 		if !ok {
-			return create.Error(names.ChimeSDKMediaPipelines, create.ErrActionCheckingExistence,
-				tfchimesdkmediapipelines.ResNameMediaInsightsPipelineConfiguration, name, errors.New("not found"))
-		}
-
-		if rs.Primary.ID == "" {
-			return create.Error(names.ChimeSDKMediaPipelines, create.ErrActionCheckingExistence,
-				tfchimesdkmediapipelines.ResNameMediaInsightsPipelineConfiguration, name, errors.New("not set"))
+			return fmt.Errorf("Not found: %s", n)
 		}
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKMediaPipelinesClient(ctx)
+
 		resp, err := tfchimesdkmediapipelines.FindMediaInsightsPipelineConfigurationByID(ctx, conn, rs.Primary.ID)
+
 		if err != nil {
-			return create.Error(names.ChimeSDKMediaPipelines, create.ErrActionCheckingExistence,
-				tfchimesdkmediapipelines.ResNameMediaInsightsPipelineConfiguration, rs.Primary.ID, err)
+			return err
 		}
 
-		*mipc = *resp
+		*v = *resp
 
 		return nil
 	}
@@ -321,18 +331,7 @@ func testAccPreCheck(ctx context.Context, t *testing.T) {
 	}
 }
 
-func testAccCheckMediaInsightsPipelineConfigurationNotRecreated(before, after *awstypes.MediaInsightsPipelineConfiguration) resource.TestCheckFunc {
-	return func(s *terraform.State) error {
-		if beforeID, afterID := aws.ToString(before.MediaInsightsPipelineConfigurationId), aws.ToString(after.MediaInsightsPipelineConfigurationId); beforeID != afterID {
-			return create.Error(names.ChimeSDKMediaPipelines, create.ErrActionCheckingNotRecreated,
-				tfchimesdkmediapipelines.ResNameMediaInsightsPipelineConfiguration, beforeID, errors.New("recreated"))
-		}
-
-		return nil
-	}
-}
-
-func testAccMediaInsightsPipelineConfigurationConfigBase(roleName, streamName string) string {
+func testAccMediaInsightsPipelineConfigurationConfig_base(roleName, streamName string) string {
 	return fmt.Sprintf(`
 data "aws_iam_policy_document" "assume_role" {
   statement {
@@ -361,7 +360,7 @@ resource "aws_kinesis_stream" "test" {
 
 func testAccMediaInsightsPipelineConfigurationConfig_basic(rName, roleName, streamName string) string {
 	return acctest.ConfigCompose(
-		testAccMediaInsightsPipelineConfigurationConfigBase(roleName, streamName),
+		testAccMediaInsightsPipelineConfigurationConfig_base(roleName, streamName),
 		fmt.Sprintf(`
 resource "aws_chimesdkmediapipelines_media_insights_pipeline_configuration" "test" {
   name                     = %[1]q
@@ -385,7 +384,7 @@ resource "aws_chimesdkmediapipelines_media_insights_pipeline_configuration" "tes
 
 func testAccMediaInsightsPipelineConfigurationConfig_transcribeCallAnalyticsProcessor(rName, roleName, streamName string) string {
 	return acctest.ConfigCompose(
-		testAccMediaInsightsPipelineConfigurationConfigBase(roleName, streamName),
+		testAccMediaInsightsPipelineConfigurationConfig_base(roleName, streamName),
 		fmt.Sprintf(`
 resource "aws_chimesdkmediapipelines_media_insights_pipeline_configuration" "test" {
   name                     = %[1]q
@@ -457,7 +456,7 @@ resource "aws_chimesdkmediapipelines_media_insights_pipeline_configuration" "tes
 
 func testAccMediaInsightsPipelineConfigurationConfig_transcribeProcessor(rName, roleName, streamName string) string {
 	return acctest.ConfigCompose(
-		testAccMediaInsightsPipelineConfigurationConfigBase(roleName, streamName),
+		testAccMediaInsightsPipelineConfigurationConfig_base(roleName, streamName),
 		fmt.Sprintf(`
 resource "aws_chimesdkmediapipelines_media_insights_pipeline_configuration" "test" {
   name                     = %[1]q
@@ -491,7 +490,7 @@ resource "aws_chimesdkmediapipelines_media_insights_pipeline_configuration" "tes
 
 func testAccMediaInsightsPipelineConfigurationConfig_s3RecordingSink(rName, roleName, streamName string) string {
 	return acctest.ConfigCompose(
-		testAccMediaInsightsPipelineConfigurationConfigBase(roleName, streamName),
+		testAccMediaInsightsPipelineConfigurationConfig_base(roleName, streamName),
 		fmt.Sprintf(`
 data "aws_partition" "current" {}
 
@@ -510,7 +509,7 @@ resource "aws_chimesdkmediapipelines_media_insights_pipeline_configuration" "tes
 
 func testAccMediaInsightsPipelineConfigurationConfig_voiceAnalytics(rName, roleName, streamName string) string {
 	return acctest.ConfigCompose(
-		testAccMediaInsightsPipelineConfigurationConfigBase(roleName, streamName),
+		testAccMediaInsightsPipelineConfigurationConfig_base(roleName, streamName),
 		fmt.Sprintf(`
 data "aws_region" "current" {}
 
@@ -562,7 +561,7 @@ resource "aws_chimesdkmediapipelines_media_insights_pipeline_configuration" "tes
 
 func testAccMediaInsightsPipelineConfigurationConfig_tags1(rName, roleName, streamName, tagKey1, tagValue1 string) string {
 	return acctest.ConfigCompose(
-		testAccMediaInsightsPipelineConfigurationConfigBase(roleName, streamName),
+		testAccMediaInsightsPipelineConfigurationConfig_base(roleName, streamName),
 		fmt.Sprintf(`
 resource "aws_chimesdkmediapipelines_media_insights_pipeline_configuration" "test" {
   name                     = %[1]q
@@ -590,7 +589,7 @@ resource "aws_chimesdkmediapipelines_media_insights_pipeline_configuration" "tes
 
 func testAccMediaInsightsPipelineConfigurationConfig_tags2(rName, roleName, streamName, tagKey1, tagValue1, tagKey2, tagValue2 string) string {
 	return acctest.ConfigCompose(
-		testAccMediaInsightsPipelineConfigurationConfigBase(roleName, streamName),
+		testAccMediaInsightsPipelineConfigurationConfig_base(roleName, streamName),
 		fmt.Sprintf(`
 resource "aws_chimesdkmediapipelines_media_insights_pipeline_configuration" "test" {
   name                     = %[1]q

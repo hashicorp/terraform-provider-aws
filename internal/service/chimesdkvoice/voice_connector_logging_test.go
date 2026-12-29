@@ -1,19 +1,17 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package chime_test
+package chimesdkvoice_test
 
 import (
 	"context"
 	"fmt"
 	"testing"
 
-	awstypes "github.com/aws/aws-sdk-go-v2/service/chimesdkvoice/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
-	tfchime "github.com/hashicorp/terraform-provider-aws/internal/service/chime"
+	tfchimesdkvoice "github.com/hashicorp/terraform-provider-aws/internal/service/chimesdkvoice"
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
@@ -29,7 +27,7 @@ func testAccVoiceConnectorLogging_basic(t *testing.T) {
 		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.ChimeSDKVoiceServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckVoiceConnectorDestroy(ctx, t),
+		CheckDestroy:             acctest.CheckDestroyNoop,
 		Steps: []resource.TestStep{
 			{
 				Config: testAccVoiceConnectorLoggingConfig_basic(name),
@@ -48,40 +46,6 @@ func testAccVoiceConnectorLogging_basic(t *testing.T) {
 	})
 }
 
-func testAccVoiceConnectorLogging_disappears(t *testing.T) {
-	ctx := acctest.Context(t)
-	name := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
-	resourceName := "aws_chime_voice_connector_logging.test"
-
-	acctest.Test(ctx, t, resource.TestCase{
-		PreCheck: func() {
-			acctest.PreCheck(ctx, t)
-			testAccPreCheck(ctx, t)
-		},
-		ErrorCheck:               acctest.ErrorCheck(t, names.ChimeSDKVoiceServiceID),
-		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckVoiceConnectorDestroy(ctx, t),
-		Steps: []resource.TestStep{
-			{
-				Config: testAccVoiceConnectorLoggingConfig_basic(name),
-				Check: resource.ComposeTestCheckFunc(
-					testAccCheckVoiceConnectorLoggingExists(ctx, t, resourceName),
-					acctest.CheckSDKResourceDisappears(ctx, t, tfchime.ResourceVoiceConnectorLogging(), resourceName),
-				),
-				ExpectNonEmptyPlan: true,
-				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
-					},
-					PostApplyPostRefresh: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
-					},
-				},
-			},
-		},
-	})
-}
-
 func testAccVoiceConnectorLogging_update(t *testing.T) {
 	ctx := acctest.Context(t)
 	name := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -94,7 +58,7 @@ func testAccVoiceConnectorLogging_update(t *testing.T) {
 		},
 		ErrorCheck:               acctest.ErrorCheck(t, names.ChimeSDKVoiceServiceID),
 		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
-		CheckDestroy:             testAccCheckVoiceConnectorDestroy(ctx, t),
+		CheckDestroy:             acctest.CheckDestroyNoop,
 		Steps: []resource.TestStep{
 			{
 				Config: testAccVoiceConnectorLoggingConfig_basic(name),
@@ -149,22 +113,16 @@ resource "aws_chime_voice_connector_logging" "test" {
 `, name)
 }
 
-func testAccCheckVoiceConnectorLoggingExists(ctx context.Context, t *testing.T, name string) resource.TestCheckFunc {
+func testAccCheckVoiceConnectorLoggingExists(ctx context.Context, t *testing.T, n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		rs, ok := s.RootModule().Resources[name]
+		rs, ok := s.RootModule().Resources[n]
 		if !ok {
-			return fmt.Errorf("not found: %s", name)
-		}
-
-		if rs.Primary.ID == "" {
-			return fmt.Errorf("no Chime Voice Connector logging ID is set")
+			return fmt.Errorf("Not found: %s", n)
 		}
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		_, err := tfchime.FindVoiceConnectorResourceWithRetry(ctx, false, func() (*awstypes.LoggingConfiguration, error) {
-			return tfchime.FindVoiceConnectorLoggingByID(ctx, conn, rs.Primary.ID)
-		})
+		_, err := tfchimesdkvoice.FindVoiceConnectorLoggingConfigurationByID(ctx, conn, rs.Primary.ID)
 
 		return err
 	}

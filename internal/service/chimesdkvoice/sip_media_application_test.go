@@ -19,6 +19,16 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
+func init() {
+	acctest.RegisterServiceErrorCheckFunc(names.ChimeSDKVoiceServiceID, testAccErrorCheckSkip)
+}
+
+func testAccErrorCheckSkip(t *testing.T) resource.ErrorCheckFunc {
+	return acctest.ErrorCheckSkipMessagesContaining(t,
+		"The Amazon Chime SDK PSTN Audio service is not available for new customers",
+	)
+}
+
 func TestAccChimeSDKVoiceSipMediaApplication_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var chimeSipMediaApplication awstypes.SipMediaApplication
@@ -76,7 +86,7 @@ func TestAccChimeSDKVoiceSipMediaApplication_disappears(t *testing.T) {
 				Config: testAccSipMediaApplicationConfig_basic(rName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckSipMediaApplicationExists(ctx, t, resourceName, &chimeSipMediaApplication),
-					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceSipMediaApplication(), resourceName),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfchimesdkvoice.ResourceSIPMediaApplication(), resourceName),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -188,28 +198,22 @@ func TestAccChimeSDKVoiceSipMediaApplication_tags(t *testing.T) {
 	})
 }
 
-func testAccCheckSipMediaApplicationExists(ctx context.Context, t *testing.T, name string, vc *awstypes.SipMediaApplication) resource.TestCheckFunc {
+func testAccCheckSipMediaApplicationExists(ctx context.Context, t *testing.T, n string, v *awstypes.SipMediaApplication) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
-		rs, ok := s.RootModule().Resources[name]
+		rs, ok := s.RootModule().Resources[n]
 		if !ok {
-			return fmt.Errorf("not found: %s", name)
-		}
-
-		if rs.Primary.ID == "" {
-			return fmt.Errorf("no ChimeSdkVoice Sip Media Application ID is set")
+			return fmt.Errorf("Not found: %s", n)
 		}
 
 		conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-		resp, err := tfchimesdkvoice.FindSIPResourceWithRetry(ctx, false, func() (*awstypes.SipMediaApplication, error) {
-			return tfchimesdkvoice.FindSIPMediaApplicationByID(ctx, conn, rs.Primary.ID)
-		})
+		resp, err := tfchimesdkvoice.FindSIPMediaApplicationByID(ctx, conn, rs.Primary.ID)
 
 		if err != nil {
 			return err
 		}
 
-		*vc = *resp
+		*v = *resp
 
 		return nil
 	}
@@ -221,11 +225,10 @@ func testAccCheckSipMediaApplicationDestroy(ctx context.Context, t *testing.T) r
 			if rs.Type != "aws_chimesdkvoice_sip_media_application" {
 				continue
 			}
+
 			conn := acctest.ProviderMeta(ctx, t).ChimeSDKVoiceClient(ctx)
 
-			_, err := tfchimesdkvoice.FindSIPResourceWithRetry(ctx, false, func() (*awstypes.SipMediaApplication, error) {
-				return tfchimesdkvoice.FindSIPMediaApplicationByID(ctx, conn, rs.Primary.ID)
-			})
+			_, err := tfchimesdkvoice.FindSIPMediaApplicationByID(ctx, conn, rs.Primary.ID)
 
 			if retry.NotFound(err) {
 				continue
@@ -235,14 +238,14 @@ func testAccCheckSipMediaApplicationDestroy(ctx context.Context, t *testing.T) r
 				return err
 			}
 
-			return fmt.Errorf("sip media application still exists: (%s)", rs.Primary.ID)
+			return fmt.Errorf("ChimeSDKVoice SIP Media Application still exists: %s", rs.Primary.ID)
 		}
 
 		return nil
 	}
 }
 
-func testAccSipMediaApplicationConfigBase(rName string) string {
+func testAccSipMediaApplicationConfig_base(rName string) string {
 	return fmt.Sprintf(`
 data "aws_region" "current" {}
 
@@ -279,7 +282,7 @@ resource "aws_lambda_function" "test" {
 
 func testAccSipMediaApplicationConfig_basic(rName string) string {
 	return acctest.ConfigCompose(
-		testAccSipMediaApplicationConfigBase(rName),
+		testAccSipMediaApplicationConfig_base(rName),
 		fmt.Sprintf(`
 resource "aws_chimesdkvoice_sip_media_application" "test" {
   name       = %[1]q
@@ -293,7 +296,7 @@ resource "aws_chimesdkvoice_sip_media_application" "test" {
 
 func testAccSipMediaApplicationConfig_tags1(rName, tagKey1, tagValue1 string) string {
 	return acctest.ConfigCompose(
-		testAccSipMediaApplicationConfigBase(rName),
+		testAccSipMediaApplicationConfig_base(rName),
 		fmt.Sprintf(`
 resource "aws_chimesdkvoice_sip_media_application" "test" {
   name       = %[1]q
@@ -311,7 +314,7 @@ resource "aws_chimesdkvoice_sip_media_application" "test" {
 
 func testAccSipMediaApplicationConfig_tags2(rName, tagKey1, tagValue1, tagKey2, tagValue2 string) string {
 	return acctest.ConfigCompose(
-		testAccSipMediaApplicationConfigBase(rName),
+		testAccSipMediaApplicationConfig_base(rName),
 		fmt.Sprintf(`
 resource "aws_chimesdkvoice_sip_media_application" "test" {
   name       = %[1]q

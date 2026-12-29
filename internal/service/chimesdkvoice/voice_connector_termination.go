@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package chime
+package chimesdkvoice
 
 import (
 	"context"
@@ -25,7 +25,7 @@ import (
 )
 
 // @SDKResource("aws_chime_voice_connector_termination", name="Voice Connector Termination")
-func ResourceVoiceConnectorTermination() *schema.Resource {
+func resourceVoiceConnectorTermination() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceVoiceConnectorTerminationCreate,
 		ReadWithoutTimeout:   resourceVoiceConnectorTerminationRead,
@@ -83,16 +83,9 @@ func ResourceVoiceConnectorTermination() *schema.Resource {
 
 func resourceVoiceConnectorTerminationCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	vcId := d.Get("voice_connector_id").(string)
-
-	input := &chimesdkvoice.PutVoiceConnectorTerminationInput{
-		VoiceConnectorId: aws.String(vcId),
-	}
-
-	termination := &awstypes.Termination{
+	termination := awstypes.Termination{
 		CidrAllowedList: flex.ExpandStringValueSet(d.Get("cidr_allow_list").(*schema.Set)),
 		CallingRegions:  flex.ExpandStringValueSet(d.Get("calling_regions").(*schema.Set)),
 	}
@@ -109,10 +102,16 @@ func resourceVoiceConnectorTerminationCreate(ctx context.Context, d *schema.Reso
 		termination.DefaultPhoneNumber = aws.String(v.(string))
 	}
 
-	input.Termination = termination
+	vcId := d.Get("voice_connector_id").(string)
+	input := chimesdkvoice.PutVoiceConnectorTerminationInput{
+		Termination:      &termination,
+		VoiceConnectorId: aws.String(vcId),
+	}
 
-	if _, err := conn.PutVoiceConnectorTermination(ctx, input); err != nil {
-		return sdkdiag.AppendErrorf(diags, "creating Chime Voice Connector (%s) termination: %s", vcId, err)
+	_, err := conn.PutVoiceConnectorTermination(ctx, &input)
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "creating ChimeSDKVoice Voice Connector Termination (%s): %s", vcId, err)
 	}
 
 	d.SetId(vcId)
@@ -122,34 +121,25 @@ func resourceVoiceConnectorTerminationCreate(ctx context.Context, d *schema.Reso
 
 func resourceVoiceConnectorTerminationRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	resp, err := FindVoiceConnectorResourceWithRetry(ctx, d.IsNewResource(), func() (*awstypes.Termination, error) {
-		return findVoiceConnectorTerminationByID(ctx, conn, d.Id())
-	})
+	resp, err := findVoiceConnectorResourceWithRetry(ctx, d, conn, findVoiceConnectorTerminationByID)
 
 	if !d.IsNewResource() && retry.NotFound(err) {
-		log.Printf("[WARN] Chime Voice Connector (%s) termination not found, removing from state", d.Id())
+		log.Printf("[WARN] ChimeSDKVoice Voice Connector Termination (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "getting Chime Voice Connector (%s) termination: %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading ChimeSDKVoice Voice Connector Termination (%s): %s", d.Id(), err)
 	}
 
+	d.Set("calling_regions", resp.CallingRegions)
+	d.Set("cidr_allow_list", resp.CidrAllowedList)
 	d.Set("cps_limit", resp.CpsLimit)
-	d.Set("disabled", resp.Disabled)
 	d.Set("default_phone_number", resp.DefaultPhoneNumber)
-
-	if err := d.Set("calling_regions", flex.FlattenStringValueList(resp.CallingRegions)); err != nil {
-		return sdkdiag.AppendErrorf(diags, "setting termination calling regions (%s): %s", d.Id(), err)
-	}
-	if err := d.Set("cidr_allow_list", flex.FlattenStringValueList(resp.CidrAllowedList)); err != nil {
-		return sdkdiag.AppendErrorf(diags, "setting termination cidr allow list (%s): %s", d.Id(), err)
-	}
-
+	d.Set("disabled", resp.Disabled)
 	d.Set("voice_connector_id", d.Id())
 
 	return diags
@@ -157,11 +147,10 @@ func resourceVoiceConnectorTerminationRead(ctx context.Context, d *schema.Resour
 
 func resourceVoiceConnectorTerminationUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
 	if d.HasChanges("calling_regions", "cidr_allow_list", "disabled", "cps_limit", "default_phone_number") {
-		termination := &awstypes.Termination{
+		termination := awstypes.Termination{
 			CallingRegions:  flex.ExpandStringValueSet(d.Get("calling_regions").(*schema.Set)),
 			CidrAllowedList: flex.ExpandStringValueSet(d.Get("cidr_allow_list").(*schema.Set)),
 			CpsLimit:        aws.Int32(int32(d.Get("cps_limit").(int))),
@@ -175,15 +164,15 @@ func resourceVoiceConnectorTerminationUpdate(ctx context.Context, d *schema.Reso
 			termination.Disabled = aws.Bool(v.(bool))
 		}
 
-		input := &chimesdkvoice.PutVoiceConnectorTerminationInput{
+		input := chimesdkvoice.PutVoiceConnectorTerminationInput{
+			Termination:      &termination,
 			VoiceConnectorId: aws.String(d.Id()),
-			Termination:      termination,
 		}
 
-		_, err := conn.PutVoiceConnectorTermination(ctx, input)
+		_, err := conn.PutVoiceConnectorTermination(ctx, &input)
 
 		if err != nil {
-			return sdkdiag.AppendErrorf(diags, "updating Chime Voice Connector (%s) termination: %s", d.Id(), err)
+			return sdkdiag.AppendErrorf(diags, "updating ChimeSDKVoice Voice Connector Termination (%s): %s", d.Id(), err)
 		}
 	}
 
@@ -192,45 +181,57 @@ func resourceVoiceConnectorTerminationUpdate(ctx context.Context, d *schema.Reso
 
 func resourceVoiceConnectorTerminationDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	input := &chimesdkvoice.DeleteVoiceConnectorTerminationInput{
+	log.Printf("[INFO] Deleting ChimeSDKVoice Voice Connector Termination: %s", d.Id())
+	input := chimesdkvoice.DeleteVoiceConnectorTerminationInput{
 		VoiceConnectorId: aws.String(d.Id()),
 	}
-
-	_, err := conn.DeleteVoiceConnectorTermination(ctx, input)
+	_, err := conn.DeleteVoiceConnectorTermination(ctx, &input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector termination (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "deleting ChimeSDKVoice Voice Connector Termination (%s): %s", d.Id(), err)
+	}
+
+	_, err = tfresource.RetryUntilNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (any, error) {
+		return findVoiceConnectorTerminationByID(ctx, conn, d.Id())
+	})
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "waiting for ChimeSDKVoice Voice Connector Termination (%s) delete: %s", d.Id(), err)
 	}
 
 	return diags
 }
 
 func findVoiceConnectorTerminationByID(ctx context.Context, conn *chimesdkvoice.Client, id string) (*awstypes.Termination, error) {
-	input := &chimesdkvoice.GetVoiceConnectorTerminationInput{
+	input := chimesdkvoice.GetVoiceConnectorTerminationInput{
 		VoiceConnectorId: aws.String(id),
 	}
 
-	resp, err := conn.GetVoiceConnectorTermination(ctx, input)
+	return findVoiceConnectorTermination(ctx, conn, &input)
+}
+
+func findVoiceConnectorTermination(ctx context.Context, conn *chimesdkvoice.Client, input *chimesdkvoice.GetVoiceConnectorTerminationInput) (*awstypes.Termination, error) {
+	output, err := conn.GetVoiceConnectorTermination(ctx, input)
+
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
 			LastError: err,
 		}
 	}
 
-	if resp == nil || resp.Termination == nil {
-		return nil, tfresource.NewEmptyResultError()
-	}
-
 	if err != nil {
 		return nil, err
 	}
 
-	return resp.Termination, nil
+	if output == nil || output.Termination == nil {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	return output.Termination, nil
 }

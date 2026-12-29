@@ -3,7 +3,7 @@
 
 // DONOTCOPY: Copying old resources spreads bad habits. Use skaff instead.
 
-package chime
+package chimesdkvoice
 
 import (
 	"context"
@@ -24,7 +24,7 @@ import (
 )
 
 // @SDKResource("aws_chime_voice_connector_group", name="Voice Connector Group")
-func ResourceVoiceConnectorGroup() *schema.Resource {
+func resourceVoiceConnectorGroup() *schema.Resource {
 	return &schema.Resource{
 		CreateWithoutTimeout: resourceVoiceConnectorGroupCreate,
 		ReadWithoutTimeout:   resourceVoiceConnectorGroupRead,
@@ -68,20 +68,21 @@ func ResourceVoiceConnectorGroup() *schema.Resource {
 
 func resourceVoiceConnectorGroupCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	input := &chimesdkvoice.CreateVoiceConnectorGroupInput{
-		Name: aws.String(d.Get(names.AttrName).(string)),
+	name := d.Get(names.AttrName).(string)
+	input := chimesdkvoice.CreateVoiceConnectorGroupInput{
+		Name: aws.String(name),
 	}
 
 	if v, ok := d.GetOk("connector"); ok && v.(*schema.Set).Len() > 0 {
 		input.VoiceConnectorItems = expandVoiceConnectorItems(v.(*schema.Set).List())
 	}
 
-	resp, err := conn.CreateVoiceConnectorGroup(ctx, input)
-	if err != nil || resp.VoiceConnectorGroup == nil {
-		return sdkdiag.AppendErrorf(diags, "creating Chime Voice Connector group: %s", err)
+	resp, err := conn.CreateVoiceConnectorGroup(ctx, &input)
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "creating ChimeSDKVoice Voice Connector Group (%s): %s", name, err)
 	}
 
 	d.SetId(aws.ToString(resp.VoiceConnectorGroup.VoiceConnectorGroupId))
@@ -93,35 +94,31 @@ func resourceVoiceConnectorGroupRead(ctx context.Context, d *schema.ResourceData
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	resp, err := FindVoiceConnectorResourceWithRetry(ctx, d.IsNewResource(), func() (*awstypes.VoiceConnectorGroup, error) {
-		return findVoiceConnectorGroupByID(ctx, conn, d.Id())
-	})
+	resp, err := findVoiceConnectorResourceWithRetry(ctx, d, conn, findVoiceConnectorGroupByID)
 
-	if !d.IsNewResource() && errs.IsA[*awstypes.NotFoundException](err) {
-		log.Printf("[WARN] Chime Voice conector group %s not found", d.Id())
+	if !d.IsNewResource() && retry.NotFound(err) {
+		log.Printf("[WARN] ChimeSDKVoice Voice Connector Group (%s) not found, removing from state", d.Id())
 		d.SetId("")
 		return diags
 	}
 
 	if err != nil {
-		return sdkdiag.AppendErrorf(diags, "reading Voice Connector Group (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "reading ChimeSDKVoice Voice Connector Group (%s): %s", d.Id(), err)
 	}
-
-	d.Set(names.AttrName, resp.Name)
 
 	if err := d.Set("connector", flattenVoiceConnectorItems(resp.VoiceConnectorItems)); err != nil {
-		return sdkdiag.AppendErrorf(diags, "setting Chime Voice Connector group items (%s): %s", d.Id(), err)
+		return sdkdiag.AppendErrorf(diags, "setting connector: %s", err)
 	}
+	d.Set(names.AttrName, resp.Name)
 
 	return diags
 }
 
 func resourceVoiceConnectorGroupUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
-	input := &chimesdkvoice.UpdateVoiceConnectorGroupInput{
+	input := chimesdkvoice.UpdateVoiceConnectorGroupInput{
 		Name:                  aws.String(d.Get(names.AttrName).(string)),
 		VoiceConnectorGroupId: aws.String(d.Id()),
 	}
@@ -134,8 +131,10 @@ func resourceVoiceConnectorGroupUpdate(ctx context.Context, d *schema.ResourceDa
 		input.VoiceConnectorItems = make([]awstypes.VoiceConnectorItem, 0)
 	}
 
-	if _, err := conn.UpdateVoiceConnectorGroup(ctx, input); err != nil {
-		return sdkdiag.AppendErrorf(diags, "updating Chime Voice Connector group (%s): %s", d.Id(), err)
+	_, err := conn.UpdateVoiceConnectorGroup(ctx, &input)
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "updating ChimeSDKVoice Voice Connector Group (%s): %s", d.Id(), err)
 	}
 
 	return append(diags, resourceVoiceConnectorGroupRead(ctx, d, meta)...)
@@ -143,31 +142,47 @@ func resourceVoiceConnectorGroupUpdate(ctx context.Context, d *schema.ResourceDa
 
 func resourceVoiceConnectorGroupDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).ChimeSDKVoiceClient(ctx)
 
 	if v, ok := d.GetOk("connector"); ok && v.(*schema.Set).Len() > 0 {
 		// Exit before attempting connector updates if the group does not exist
 		_, err := findVoiceConnectorGroupByID(ctx, conn, d.Id())
-		if errs.IsA[*awstypes.NotFoundException](err) {
+
+		if retry.NotFound(err) {
 			return diags
 		}
 
-		if err := resourceVoiceConnectorGroupUpdate(ctx, d, meta); err != nil {
-			return err
+		if err != nil {
+			return sdkdiag.AppendFromErr(diags, err)
+		}
+
+		diags = append(diags, resourceVoiceConnectorGroupUpdate(ctx, d, meta)...)
+
+		if diags.HasError() {
+			return diags
 		}
 	}
 
-	input := &chimesdkvoice.DeleteVoiceConnectorGroupInput{
+	log.Printf("[INFO] Deleting ChimeSDKVoice Voice Connector Group: %s", d.Id())
+	input := chimesdkvoice.DeleteVoiceConnectorGroupInput{
 		VoiceConnectorGroupId: aws.String(d.Id()),
 	}
+	_, err := conn.DeleteVoiceConnectorGroup(ctx, &input)
 
-	if _, err := conn.DeleteVoiceConnectorGroup(ctx, input); err != nil {
-		if errs.IsA[*awstypes.NotFoundException](err) {
-			log.Printf("[WARN] Chime Voice conector group %s not found", d.Id())
-			return diags
-		}
-		return sdkdiag.AppendErrorf(diags, "deleting Chime Voice Connector group (%s): %s", d.Id(), err)
+	if errs.IsA[*awstypes.NotFoundException](err) {
+		return diags
+	}
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "deleting ChimeSDKVoice Voice Connector Group (%s): %s", d.Id(), err)
+	}
+
+	_, err = tfresource.RetryUntilNotFound(ctx, voiceConnectorResourcePropagationTimeout, func(ctx context.Context) (any, error) {
+		return findVoiceConnectorGroupByID(ctx, conn, d.Id())
+	})
+
+	if err != nil {
+		return sdkdiag.AppendErrorf(diags, "waiting for ChimeSDKVoice Voice Connector Group (%s) delete: %s", d.Id(), err)
 	}
 
 	return diags
@@ -201,11 +216,15 @@ func flattenVoiceConnectorItems(connectors []awstypes.VoiceConnectorItem) []any 
 }
 
 func findVoiceConnectorGroupByID(ctx context.Context, conn *chimesdkvoice.Client, id string) (*awstypes.VoiceConnectorGroup, error) {
-	in := &chimesdkvoice.GetVoiceConnectorGroupInput{
+	input := chimesdkvoice.GetVoiceConnectorGroupInput{
 		VoiceConnectorGroupId: aws.String(id),
 	}
 
-	resp, err := conn.GetVoiceConnectorGroup(ctx, in)
+	return findVoiceConnectorGroup(ctx, conn, &input)
+}
+
+func findVoiceConnectorGroup(ctx context.Context, conn *chimesdkvoice.Client, input *chimesdkvoice.GetVoiceConnectorGroupInput) (*awstypes.VoiceConnectorGroup, error) {
+	output, err := conn.GetVoiceConnectorGroup(ctx, input)
 
 	if errs.IsA[*awstypes.NotFoundException](err) {
 		return nil, &retry.NotFoundError{
@@ -213,13 +232,13 @@ func findVoiceConnectorGroupByID(ctx context.Context, conn *chimesdkvoice.Client
 		}
 	}
 
-	if resp == nil || resp.VoiceConnectorGroup == nil {
-		return nil, tfresource.NewEmptyResultError()
-	}
-
 	if err != nil {
 		return nil, err
 	}
 
-	return resp.VoiceConnectorGroup, nil
+	if output == nil || output.VoiceConnectorGroup == nil {
+		return nil, tfresource.NewEmptyResultError()
+	}
+
+	return output.VoiceConnectorGroup, nil
 }
