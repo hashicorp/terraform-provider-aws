@@ -309,8 +309,8 @@ github.com/aws/aws-sdk-go-v2/service/identitystore v1.52.4 h1:TVNDC+Y7SQ7QksGk9f
 github.com/aws/aws-sdk-go-v2/service/identitystore v1.52.4/go.mod h1:3ZVlQXifp165/t1DF6DT/DOOM+nZ+Zl6OR6XSYNCZDo=
 github.com/aws/aws-sdk-go-v2/service/imagebuilder v1.72.4 h1:TFfKgO/ExEhWYPxEWqDcVga6gtPqTn4cjdYzN/Ho4RM=
 github.com/aws/aws-sdk-go-v2/service/imagebuilder v1.72.4/go.mod h1:aaenU6yHxupZM9lxgVM+0aH5RUyI3E+1qCQ4SgX1Syw=
-github.com/aws/aws-sdk-go-v2/service/inspector v1.41.3 h1:kslxRd6BlmVTBE6PeCHpm+EA+Eklgk0laqeN1ibgYiA=
-github.com/aws/aws-sdk-go-v2/service/inspector v1.41.3/go.mod h1:0ZTMU8eki9f7JjiYydSH/r+AyC5llCjifLKbJG4MiRg=
+github.com/aws/aws-sdk-go-v2/service/inspector v1.41.4 h1:iU+Hj8XtJgAaipqtE30DiSZ2fXFK9ax58RT6qvPW9UQ=
+github.com/aws/aws-sdk-go-v2/service/inspector v1.41.4/go.mod h1:r6j6RAUeq/MT5PgSJmw0SIejxrSHHiatqRV8EatYv4I=
 github.com/aws/aws-sdk-go-v2/service/inspector2 v1.68.3 h1:yUCHDwnNA3yb5d9DODFE808GQf9bLTrWrfe8YedmaS4=
 github.com/aws/aws-sdk-go-v2/service/inspector2 v1.68.3/go.mod h1:IcEFY1u6R/hnxnuUXabn+tme09EhqSbR51b2gaUo++Q=
 github.com/aws/aws-sdk-go-v2/service/interconnect v1.12.3 h1:8SkVV4N6ayI/YJCeDJc5lVlQHZZ/tZhbFtyR3UdwUfM=
