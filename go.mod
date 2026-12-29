@@ -279,7 +279,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/storagegateway v1.55.4
 	github.com/aws/aws-sdk-go-v2/service/sts v1.57.4
 	github.com/aws/aws-sdk-go-v2/service/swf v1.46.4
-	github.com/aws/aws-sdk-go-v2/service/synthetics v1.55.3
+	github.com/aws/aws-sdk-go-v2/service/synthetics v1.55.4
 	github.com/aws/aws-sdk-go-v2/service/taxsettings v1.32.3
 	github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb v1.35.3
 	github.com/aws/aws-sdk-go-v2/service/timestreamquery v1.48.3
