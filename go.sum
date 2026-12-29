@@ -427,8 +427,8 @@ github.com/aws/aws-sdk-go-v2/service/notificationscontacts v1.16.4 h1:V2EJv0bYbv
 github.com/aws/aws-sdk-go-v2/service/notificationscontacts v1.16.4/go.mod h1:lD5OlOlYn9r4BqHYowE6B67Zy+jf+gLedzx0lc8DBc4=
 github.com/aws/aws-sdk-go-v2/service/oam v1.34.4 h1:/LqUmfLBiplEfLL3/lhtUFev42CSJrfRULFw8OE+tKw=
 github.com/aws/aws-sdk-go-v2/service/oam v1.34.4/go.mod h1:xR3SMrSUantBJReBw3kCtB2faKtSdkxYy1aT8hlyiV8=
-github.com/aws/aws-sdk-go-v2/service/observabilityadmin v1.38.2 h1:wBodg1ardOvGslXKwo+fSHeY0Ujdn46ky9ejbaIDPvQ=
-github.com/aws/aws-sdk-go-v2/service/observabilityadmin v1.38.2/go.mod h1:pYUOBAyJPnxWlqHx2oihv0gsr5pvXLCg1gZaTFgl1+o=
+github.com/aws/aws-sdk-go-v2/service/observabilityadmin v1.38.3 h1:g8W+am3SheaXqyWQVLA4j65mlEKMnjoLFipX3KQwNMw=
+github.com/aws/aws-sdk-go-v2/service/observabilityadmin v1.38.3/go.mod h1:98IdmfofV+3hd189+NWzbomrslrbjsc+oztZ9p8FeGU=
 github.com/aws/aws-sdk-go-v2/service/odb v1.31.3 h1:Kg3KbtYQ9PefRsSjfTTLfpjLvo+KiKBxA2lUMVgXaKA=
 github.com/aws/aws-sdk-go-v2/service/odb v1.31.3/go.mod h1:X4wrH/e6Lo8c/w2G4jInbkU1mGshaA1c8QN+PlkP94M=
 github.com/aws/aws-sdk-go-v2/service/opensearch v1.92.3 h1:/xuqwuL1PmCCZf+k+l6oMoKTVW8KMH0ZjUu4H0J2+k8=
