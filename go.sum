@@ -469,8 +469,8 @@ github.com/aws/aws-sdk-go-v2/service/ram v1.48.4 h1:OjFX5ddO+ANeFzTQAU/lFJ7jxCoC
 github.com/aws/aws-sdk-go-v2/service/ram v1.48.4/go.mod h1:fsc5HhyHt1AVvBuNjJP55Lmw8xd65Sf/OOIpfQt9uRM=
 github.com/aws/aws-sdk-go-v2/service/rbin v1.38.4 h1:J9nbx4xHY2tv18qgh+6LG09gv2bWCr2QBfYeIJDsA8E=
 github.com/aws/aws-sdk-go-v2/service/rbin v1.38.4/go.mod h1:1hJ914Rbvk6cEaPdKBcB/defYOGpVsPWHkmY/5lTJvQ=
-github.com/aws/aws-sdk-go-v2/service/rds v1.139.2 h1:/5RraYKOYVaabgAJFdy0jAEYM9lEO3ORT7i9z1nV2co=
-github.com/aws/aws-sdk-go-v2/service/rds v1.139.2/go.mod h1:0AFSQH0XjfAI8fLQrDf9SRz6LN+JfseihHJWM8kE5PY=
+github.com/aws/aws-sdk-go-v2/service/rds v1.139.3 h1:Izg/UkoHEBs/80VoyWhNvtNFjMA/unPNpfPwraQtCKQ=
+github.com/aws/aws-sdk-go-v2/service/rds v1.139.3/go.mod h1:MAPZBoU6Rt8Y+Nc5t70VnrnhkJyqmh0eBvfamZBve5Y=
 github.com/aws/aws-sdk-go-v2/service/rdsdata v1.43.3 h1:UwOH0c8Kz/DFkXMPxhKGHvzGwVtzBnpGckItvyKClw4=
 github.com/aws/aws-sdk-go-v2/service/rdsdata v1.43.3/go.mod h1:s0qbvyGW1MxcMw+8dJbAYoopVvcMKTvKp/VSZ49ZtIo=
 github.com/aws/aws-sdk-go-v2/service/redshift v1.75.3 h1:BrrdlfyAeM72rzE8E5SBCiFrlc2FB8o9A98TsjOILC8=
