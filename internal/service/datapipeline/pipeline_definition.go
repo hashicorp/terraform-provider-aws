@@ -206,13 +206,9 @@ func resourcePipelineDefinitionPut(ctx context.Context, d *schema.ResourceData, 
 
 func resourcePipelineDefinitionRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-
 	conn := meta.(*conns.AWSClient).DataPipelineClient(ctx)
-	input := &datapipeline.GetPipelineDefinitionInput{
-		PipelineId: aws.String(d.Id()),
-	}
 
-	resp, err := conn.GetPipelineDefinition(ctx, input)
+	resp, err := findPipelineDefinitionByID(ctx, conn, d.Id())
 
 	if !d.IsNewResource() && retry.NotFound(err) {
 		log.Printf("[WARN] DataPipeline Pipeline Definition (%s) not found, removing from state", d.Id())

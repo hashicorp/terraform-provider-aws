@@ -49,7 +49,7 @@ func TestAccDataPipelinePipelineDefinition_basic(t *testing.T) {
 	})
 }
 
-func TestAccDataPipelinePipelineDefinition_disappears(t *testing.T) {
+func TestAccDataPipelinePipelineDefinition_Disappears_pipeline(t *testing.T) {
 	ctx := acctest.Context(t)
 	var pipelineOutput datapipeline.GetPipelineDefinitionOutput
 	resourceName := "aws_datapipeline_pipeline_definition.test"
@@ -65,7 +65,7 @@ func TestAccDataPipelinePipelineDefinition_disappears(t *testing.T) {
 				Config: testAccPipelineDefinitionConfig_basic(rName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckPipelineDefinitionExists(ctx, t, resourceName, &pipelineOutput),
-					acctest.CheckSDKResourceDisappears(ctx, t, tfdatapipeline.ResourcePipelineDefinition(), resourceName),
+					acctest.CheckSDKResourceDisappears(ctx, t, tfdatapipeline.ResourcePipeline(), "aws_datapipeline_pipeline.default"),
 				),
 				ExpectNonEmptyPlan: true,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -146,7 +146,7 @@ func testAccCheckPipelineDefinitionDestroy(ctx context.Context, t *testing.T) re
 				continue
 			}
 
-			_, err := tfdatapipeline.FindPipelineByID(ctx, conn, rs.Primary.ID)
+			_, err := tfdatapipeline.FindPipelineDefinitionByID(ctx, conn, rs.Primary.ID)
 
 			if retry.NotFound(err) {
 				continue
