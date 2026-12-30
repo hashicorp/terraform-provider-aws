@@ -235,7 +235,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.35.5
 	github.com/aws/aws-sdk-go-v2/service/resourcegroups v1.44.5
 	github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.44.5
-	github.com/aws/aws-sdk-go-v2/service/rolesanywhere v1.37.4
+	github.com/aws/aws-sdk-go-v2/service/rolesanywhere v1.37.5
 	github.com/aws/aws-sdk-go-v2/service/route53 v1.76.3
 	github.com/aws/aws-sdk-go-v2/service/route53domains v1.49.4
 	github.com/aws/aws-sdk-go-v2/service/route53profiles v1.21.4
