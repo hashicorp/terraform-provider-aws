@@ -509,8 +509,8 @@ github.com/aws/aws-sdk-go-v2/service/rum v1.42.5 h1:SFyE09DJplbybgKGoZ1uB3c8MAB0
 github.com/aws/aws-sdk-go-v2/service/rum v1.42.5/go.mod h1:qa1217E/R/i72VeHq0Riz/UvLWsl1bLlt1IlElqnIIg=
 github.com/aws/aws-sdk-go-v2/service/s3 v1.119.5 h1:e12A05Wu9AVQyW5yaovx6LVHX2SzyG7rgsHzzQuEXYQ=
 github.com/aws/aws-sdk-go-v2/service/s3 v1.119.5/go.mod h1:3iCgp6GQoMdSpDqdbBKrgFL5Qpat1/BwFVpjYjqWz1s=
-github.com/aws/aws-sdk-go-v2/service/s3control v1.84.4 h1:Wz5l9yziVk/Zos0BmB1JYzxjvDY2OZjtgiQ+Xx039KQ=
-github.com/aws/aws-sdk-go-v2/service/s3control v1.84.4/go.mod h1:By3RWRYwo17dy67vDYcEHMo/0vKtEuSN3u3MJ/3atrg=
+github.com/aws/aws-sdk-go-v2/service/s3control v1.84.5 h1:kzpgO3Jyz7QbnZnnf81XsKuvvi22DusVIeKnLjCa+ho=
+github.com/aws/aws-sdk-go-v2/service/s3control v1.84.5/go.mod h1:DZLH9ZW4Eu9KybByrEHi7xOIUtzqB05FLeHEQFDbskM=
 github.com/aws/aws-sdk-go-v2/service/s3files v1.13.4 h1:RUZXIjWipdRNmHTqnuGV6Sj+vp8qdYUDCa/yLQ2HHK4=
 github.com/aws/aws-sdk-go-v2/service/s3files v1.13.4/go.mod h1:O2E7OHFIYdEPRwUPG5/kx7hYa1OnFk+v9VJ+q/gokQw=
 github.com/aws/aws-sdk-go-v2/service/s3outposts v1.45.4 h1:BBAhnRy6YZncL9e9gUsIVmjCfk+02LRhKxPvsisKVEo=
