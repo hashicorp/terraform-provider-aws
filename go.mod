@@ -245,7 +245,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/rum v1.42.5
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.5
 	github.com/aws/aws-sdk-go-v2/service/s3control v1.84.5
-	github.com/aws/aws-sdk-go-v2/service/s3files v1.13.4
+	github.com/aws/aws-sdk-go-v2/service/s3files v1.13.5
 	github.com/aws/aws-sdk-go-v2/service/s3outposts v1.45.4
 	github.com/aws/aws-sdk-go-v2/service/s3tables v1.31.4
 	github.com/aws/aws-sdk-go-v2/service/s3vectors v1.21.4
