@@ -282,7 +282,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/synthetics v1.55.5
 	github.com/aws/aws-sdk-go-v2/service/taxsettings v1.32.5
 	github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb v1.35.5
-	github.com/aws/aws-sdk-go-v2/service/timestreamquery v1.48.4
+	github.com/aws/aws-sdk-go-v2/service/timestreamquery v1.48.5
 	github.com/aws/aws-sdk-go-v2/service/timestreamwrite v1.47.4
 	github.com/aws/aws-sdk-go-v2/service/transcribe v1.70.4
 	github.com/aws/aws-sdk-go-v2/service/transfer v1.88.4
