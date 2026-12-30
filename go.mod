@@ -135,7 +135,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/finspace v1.42.0
 	github.com/aws/aws-sdk-go-v2/service/firehose v1.54.5
 	github.com/aws/aws-sdk-go-v2/service/fis v1.48.5
-	github.com/aws/aws-sdk-go-v2/service/fms v1.56.4
+	github.com/aws/aws-sdk-go-v2/service/fms v1.56.5
 	github.com/aws/aws-sdk-go-v2/service/fsx v1.78.4
 	github.com/aws/aws-sdk-go-v2/service/gamelift v1.71.4
 	github.com/aws/aws-sdk-go-v2/service/glacier v1.43.4
