@@ -276,7 +276,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/ssmsap v1.38.4
 	github.com/aws/aws-sdk-go-v2/service/sso v1.41.5
 	github.com/aws/aws-sdk-go-v2/service/ssoadmin v1.56.3
-	github.com/aws/aws-sdk-go-v2/service/storagegateway v1.55.4
+	github.com/aws/aws-sdk-go-v2/service/storagegateway v1.55.5
 	github.com/aws/aws-sdk-go-v2/service/sts v1.57.5
 	github.com/aws/aws-sdk-go-v2/service/swf v1.46.4
 	github.com/aws/aws-sdk-go-v2/service/synthetics v1.55.4
