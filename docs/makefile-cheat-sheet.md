@@ -58,7 +58,6 @@ Variables are often defined before the `make` call on the same line, such as `MY
 
 * `ACCTEST_PARALLELISM` - (Default: `20`) Number of concurrent acceptance tests to run. Overridden if `P` is set.
 * `ACCTEST_TIMEOUT` - (Default: `360m`) Timeout before acceptance tests panic.
-* `BASE_REF` - (Default: `main`) Origin reference to use for Git `diff` comparison, as in `origin/BASE_REF`.
 * `CURDIR` - (Default: Value of `$PWD`) Root path to use for `/.ci/scripts/`.
 * `GO_VER` - (Default: Value in `.go-version` file) Version of Go to use. To use the default version on your system, use `GO_VER=go`.
 * `GOVULNCHECK_ARGS` - (Default: ``) govulncheck arguments.
@@ -101,8 +100,8 @@ Variables are often defined before the `make` call on the same line, such as `MY
 | `build`<sup>D</sup> | Build the provider |  |  | `GO_VER` |
 | `cache-info` | Display Go cache and GitHub Actions cache information |  |  |  |
 | `changelog-misspell` | CHANGELOG Misspell / misspell | ✔️ |  |  |
-| `ci`<sup>M</sup> | Run all CI checks (requires docker) | ✔️ |  | `BASE_REF`, `GO_VER`, `K`, `PKG`, `SEMGREP_ARGS`, `SVC_DIR`, `TEST`, `TESTARGS` |
-| `ci-quick`<sup>M</sup> | Run quicker CI checks (no docker) | ✔️ |  | `BASE_REF`, `GO_VER`, `K`, `PKG`, `SEMGREP_ARGS`, `SVC_DIR`, `TEST`, `TESTARGS` |
+| `ci`<sup>M</sup> | Run all CI checks (requires docker) | ✔️ |  | `GO_VER`, `K`, `PKG`, `SEMGREP_ARGS`, `SVC_DIR`, `TEST`, `TESTARGS` |
+| `ci-quick`<sup>M</sup> | Run quicker CI checks (no docker) | ✔️ |  | `GO_VER`, `K`, `PKG`, `SEMGREP_ARGS`, `SVC_DIR`, `TEST`, `TESTARGS` |
 | `clean`<sup>M</sup> | Clean up Go cache, tidy and re-install tools |  |  | `GO_VER` |
 | `clean-go`<sup>D</sup> | Clean up Go cache |  |  | `GO_VER` |
 | `clean-go-cache-trim` | Trim Go build cache to manageable size |  |  |  |

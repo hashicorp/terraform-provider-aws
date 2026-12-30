@@ -2,7 +2,6 @@ SHELL := /bin/bash
 
 ACCTEST_PARALLELISM          ?= 20
 ACCTEST_TIMEOUT              ?= 360m
-BASE_REF                     ?= main
 GOFMT                        ?= $(shell $(GO_VER) env GOROOT 2>/dev/null)/bin/gofmt
 GO_VER                       ?= $(shell echo go`cat .go-version | xargs`)
 GOVULNCHECK_ARGS             ?=
@@ -430,7 +429,7 @@ gen-raw: ## Run all Go generators
 gen-check: gen ## [CI] Provider Checks / go_generate
 	@echo "make: Provider Checks / go_generate..."
 	@echo "make: NOTE: commit any changes before running this check"
-	@git diff origin/$(BASE_REF) --compact-summary --exit-code || \
+	@git diff --compact-summary --exit-code || \
 		(echo; echo "Unexpected difference in directories after code generation. Run 'make gen' command and commit."; exit 1)
 
 generate-changelog: ## Legacy target. CHANGELOG generation is now handled by GitHub Actions workflows; see docs/changelog-process.md
