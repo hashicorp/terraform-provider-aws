@@ -105,8 +105,8 @@ github.com/aws/aws-sdk-go-v2/service/bcmdataexports v1.27.5 h1:CR0ewaPM7ZX6vW69B
 github.com/aws/aws-sdk-go-v2/service/bcmdataexports v1.27.5/go.mod h1:O2wFCQzIbHOz3YqsGB71/BZvD1Hd2zdCOW+zY/axFaw=
 github.com/aws/aws-sdk-go-v2/service/bedrock v1.77.5 h1:MmA+vMaK1kdtqMFQIBKnzAgXIfgoQe4aQc7vNIcuRSY=
 github.com/aws/aws-sdk-go-v2/service/bedrock v1.77.5/go.mod h1:0Zrmyj4akgeWZ1PGP5mGJMtmnY1w8dZQg2QBp/2BYd4=
-github.com/aws/aws-sdk-go-v2/service/bedrockagent v1.73.4 h1:dnN/Fm53woBQdfiG99VoWY9qQNzKZc+dhgXbScq3rmM=
-github.com/aws/aws-sdk-go-v2/service/bedrockagent v1.73.4/go.mod h1:Yp5CDnbnbgQmRx9OSJVkjs+HnxkQY9l6DIghl+7ybL4=
+github.com/aws/aws-sdk-go-v2/service/bedrockagent v1.73.5 h1:ZQfQYOuLVTRJVc5vOUa8vx3a8MC1UL/1HAgGTwhueM8=
+github.com/aws/aws-sdk-go-v2/service/bedrockagent v1.73.5/go.mod h1:e28lzTDD1SdjIge1UeeTMR67g4dZdik4gwMJ+8jZUDA=
 github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol v1.91.1 h1:0rZPsQoRAvlDR0JyzcHsiVNTUikDXTbC21cRuxP55i0=
 github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol v1.91.1/go.mod h1:T2MU3SvVnrNeB2i2ntPl118dbjhn5IX+uzndorlGoIs=
 github.com/aws/aws-sdk-go-v2/service/bedrockdataautomation v1.27.4 h1:xFk3hysuscPGL73LzMDofSXr54YZWksApWyOfOIXvfw=
