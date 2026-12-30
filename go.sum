@@ -481,8 +481,8 @@ github.com/aws/aws-sdk-go-v2/service/redshiftserverless v1.50.5 h1:GLZZDAxiqLzhh
 github.com/aws/aws-sdk-go-v2/service/redshiftserverless v1.50.5/go.mod h1:xOGPHOfUJWUXw9BVkT4sRHY9qY15S5bQ4ZsJGU+gEYo=
 github.com/aws/aws-sdk-go-v2/service/rekognition v1.64.5 h1:Fg+wdGA6FUKcg9UKfOu4gdFqpicWRXlaSL69D2Fnf+I=
 github.com/aws/aws-sdk-go-v2/service/rekognition v1.64.5/go.mod h1:vEN5oZ1r9IK3OV1TPGLVgL7PHfrkWYzLq13nO28SGSg=
-github.com/aws/aws-sdk-go-v2/service/resiliencehub v1.46.4 h1:YVqkKcAf3AowPdhljeJPj07+2ZRG4A8136u4jCC61bQ=
-github.com/aws/aws-sdk-go-v2/service/resiliencehub v1.46.4/go.mod h1:bB4S2FFCfbCYVvC3cY+izbRlTI1nvLaYUNr+vyKZR/8=
+github.com/aws/aws-sdk-go-v2/service/resiliencehub v1.46.5 h1:yhbj/S2E7TyHlwu3yWtXGqZRswTDgcChUoI9SFsuv+c=
+github.com/aws/aws-sdk-go-v2/service/resiliencehub v1.46.5/go.mod h1:NvXqAsgF+CnGm3jxoHGmmq3HeZyo8ubCl0MSLJc3jic=
 github.com/aws/aws-sdk-go-v2/service/resiliencehubv2 v1.18.1 h1:hhgfU9TlXoI2h5NkfH8KFWtsze3D7sfo92On+svGvLQ=
 github.com/aws/aws-sdk-go-v2/service/resiliencehubv2 v1.18.1/go.mod h1:/4kr4FqeqtZn6wwmzzaMaFz1XPJ1etUToYhmm8005FI=
 github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.35.4 h1:BwCK0ORaL4viyZlFDhVQRpkJ1sxop5zVY6lvQo6a0dk=
