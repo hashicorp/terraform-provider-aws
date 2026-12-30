@@ -175,7 +175,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/lexmodelbuildingservice v1.46.5
 	github.com/aws/aws-sdk-go-v2/service/lexmodelsv2 v1.74.5
 	github.com/aws/aws-sdk-go-v2/service/licensemanager v1.50.5
-	github.com/aws/aws-sdk-go-v2/service/lightsail v1.75.1
+	github.com/aws/aws-sdk-go-v2/service/lightsail v1.75.2
 	github.com/aws/aws-sdk-go-v2/service/location v1.62.4
 	github.com/aws/aws-sdk-go-v2/service/m2 v1.37.4
 	github.com/aws/aws-sdk-go-v2/service/macie2 v1.62.4
