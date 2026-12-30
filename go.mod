@@ -179,7 +179,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/location v1.62.5
 	github.com/aws/aws-sdk-go-v2/service/m2 v1.37.5
 	github.com/aws/aws-sdk-go-v2/service/macie2 v1.62.5
-	github.com/aws/aws-sdk-go-v2/service/mailmanager v1.29.4
+	github.com/aws/aws-sdk-go-v2/service/mailmanager v1.29.5
 	github.com/aws/aws-sdk-go-v2/service/mediaconnect v1.66.4
 	github.com/aws/aws-sdk-go-v2/service/mediaconvert v1.112.0
 	github.com/aws/aws-sdk-go-v2/service/medialive v1.123.0
