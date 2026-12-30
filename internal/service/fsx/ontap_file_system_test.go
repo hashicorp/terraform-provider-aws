@@ -103,6 +103,9 @@ func TestONTAPDeploymentTypeGeneration(t *testing.T) {
 func TestONTAPFileSystemDeploymentTypeChange(t *testing.T) {
 	t.Parallel()
 
+	// Legacy SDK representation of an unknown value (hcl2shim.UnknownVariableValue).
+	const unknown = "74D93920-ED26-11E3-AC10-0800200C9A66"
+
 	testCases := map[string]struct {
 		id      string
 		old     string
@@ -117,6 +120,7 @@ func TestONTAPFileSystemDeploymentTypeChange(t *testing.T) {
 		"gen1 to gen3":      {id: "fs-1", old: "MULTI_AZ_1", new: "MULTI_AZ_3", wantErr: true},
 		"single to multi":   {id: "fs-1", old: "SINGLE_AZ_2", new: "MULTI_AZ_2", wantErr: true},
 		"variant unchanged": {id: "fs-1", old: "SINGLE_AZ_AA_3", new: "SINGLE_AZ_AA_3"},
+		"unknown":           {id: "fs-1", old: "SINGLE_AZ_2", new: unknown},
 	}
 
 	for name, tc := range testCases {
