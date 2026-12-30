@@ -103,7 +103,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/detective v1.49.5
 	github.com/aws/aws-sdk-go-v2/service/devicefarm v1.56.5
 	github.com/aws/aws-sdk-go-v2/service/devopsagent v1.30.3
-	github.com/aws/aws-sdk-go-v2/service/devopsguru v1.52.4
+	github.com/aws/aws-sdk-go-v2/service/devopsguru v1.52.5
 	github.com/aws/aws-sdk-go-v2/service/directconnect v1.58.4
 	github.com/aws/aws-sdk-go-v2/service/directoryservice v1.50.4
 	github.com/aws/aws-sdk-go-v2/service/directoryservicedata v1.19.4
