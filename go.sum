@@ -53,8 +53,8 @@ github.com/aws/aws-sdk-go-v2/service/acm v1.56.4 h1:STOsgacXLzUDlEsmYxhsBmbshtL/
 github.com/aws/aws-sdk-go-v2/service/acm v1.56.4/go.mod h1:/ezIGd2xoN1RpdFctLVv+yuAbPclnpTXV4zIXmpm91s=
 github.com/aws/aws-sdk-go-v2/service/acmpca v1.60.5 h1:C+owS3gGQVYMqFlZZaJTINX+VKJ9i9j3eNjegaR6HYk=
 github.com/aws/aws-sdk-go-v2/service/acmpca v1.60.5/go.mod h1:xkicL+I31+zzRF605e9tG+XGPhJGR42hWEZ4BmmXYsk=
-github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol v1.15.0 h1:3jCZRjSw8kuQkdvIuteSUB87ldljm+RM8fWxqKFyC98=
-github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol v1.15.0/go.mod h1:Ss1fgmfyxVAhzbe1Zfj6lJehfjw0A8zhMKjlt8kh2d0=
+github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol v1.15.1 h1:glyKwGBSyynhEeKOpgJbQ0MLIWApKYotrCwmiTl8K2U=
+github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol v1.15.1/go.mod h1:4HbGpWSiZKGcyPzXs8NHKXEe8WKVhXwbtyPwCvcsTuI=
 github.com/aws/aws-sdk-go-v2/service/amp v1.57.4 h1:xMNWkttYcfUn1k18N7+o52MOoObJKsyHS1Vue2+XG7U=
 github.com/aws/aws-sdk-go-v2/service/amp v1.57.4/go.mod h1:MiP1MuHglDnKMH6nTmM8nrbpo057YbOFw1mjKipzenE=
 github.com/aws/aws-sdk-go-v2/service/amplify v1.51.4 h1:hTU7mw+4YB5jQw4IeO5W6CCpJTknU5nmKzD6/wqquWc=
