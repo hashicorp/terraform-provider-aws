@@ -459,8 +459,8 @@ github.com/aws/aws-sdk-go-v2/service/pricing v1.53.5 h1:wY0GX0kLV/UAX1IEoZzRmGNo
 github.com/aws/aws-sdk-go-v2/service/pricing v1.53.5/go.mod h1:d5TUxhtrVV2FZ+lkO8z/jrb7GcrEuFUXWdljt8c4gV4=
 github.com/aws/aws-sdk-go-v2/service/pricingplanmanager v1.7.5 h1:qL4Jg4PZVgoauT9Xqbh0CHajfIqDRTc0zApCvdt2boQ=
 github.com/aws/aws-sdk-go-v2/service/pricingplanmanager v1.7.5/go.mod h1:YMsdccUuQPdKTls0ptxEHgyDMC8lpqFqSSFAwNraAcA=
-github.com/aws/aws-sdk-go-v2/service/qbusiness v1.45.4 h1:vuZOQE8XjpT6ObUEapYVJPbsCOmdPXJ/VLy9UKiH7OE=
-github.com/aws/aws-sdk-go-v2/service/qbusiness v1.45.4/go.mod h1:RB0aOZpjnSoEgB9BXLat32lX3V+VvSy1AZDDtQv0yrY=
+github.com/aws/aws-sdk-go-v2/service/qbusiness v1.45.5 h1:k2SvpyKSGBHDQYuzI9wJu8bMA2fdAxmc7AKG0jvYcnQ=
+github.com/aws/aws-sdk-go-v2/service/qbusiness v1.45.5/go.mod h1:Yc41c1xBn5aKalO+d5+GQRKI1iJuPaOFJ+/c1d+IUrg=
 github.com/aws/aws-sdk-go-v2/service/qldb v1.32.2 h1:tSctQisNHgXnDmyoOdLXkSQmHYo5yPQuvYK+4c4QiNI=
 github.com/aws/aws-sdk-go-v2/service/qldb v1.32.2/go.mod h1:m6bmXbLs5XiGnTLcgKn9eNk5+GCO5e/wHQsIuN7d1Tw=
 github.com/aws/aws-sdk-go-v2/service/quicksight v1.144.4 h1:uKpoQt+0LMbvs3CFgdnQ7trQxN7CI2R5e3woYTaS45o=
