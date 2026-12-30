@@ -1,0 +1,6 @@
+kind: feature
+time: 2026-12-30T12:00:00.000000+13:00
+custom:
+    Name: aws_backup_tiering_configuration
+    NewType: New Resource
+    PullRequest: "49872"
