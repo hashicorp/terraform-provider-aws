@@ -6,13 +6,14 @@
 # Based on: https://github.com/gaurav-nelson/github-action-markdown-link-check/blob/master/entrypoint.sh
 
 link_check_container="ghcr.io/tcort/markdown-link-check"
+container_engine="${CONTAINER_ENGINE:-$(command -v docker >/dev/null 2>&1 && echo docker || echo podman)}"
 
 if [ "${LINK_CHECK_CONTAINER}" != "" ]; then
   link_check_container="${LINK_CHECK_CONTAINER}"
 fi
 
-if [ -z "$(docker image list -q ${link_check_container})" ]; then
-  echo "This script requires the markdown-link-check Docker image."
+if [ -z "$("${container_engine}" image list -q "${link_check_container}")" ]; then
+  echo "This script requires the markdown-link-check container image."
   echo ""
   echo "More information: https://github.com/tcort/markdown-link-check"
   exit 1
@@ -25,7 +26,7 @@ output_file="markdown-link-check-output.txt"
 
 rm -f "$error_file" "$output_file"
 
-docker run --rm -i -t \
+"${container_engine}" run --rm -i -t \
   -v "$(pwd):/github/workspace:ro" \
   -w /github/workspace \
   --entrypoint /usr/bin/find \
@@ -33,7 +34,7 @@ docker run --rm -i -t \
   docs -type f -name "*.md" -exec /src/markdown-link-check --config .ci/.markdownlinkcheck.json --quiet --verbose {} \; \
   | tee -a "${output_file}"
 
-docker run --rm -i -t \
+"${container_engine}" run --rm -i -t \
   -v "$(pwd):/github/workspace:ro" \
   -w /github/workspace \
   --entrypoint /usr/bin/find \

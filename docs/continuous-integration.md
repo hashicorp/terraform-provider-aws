@@ -112,6 +112,11 @@ Use the `tools` target to install a variety of tools used by different CI tests:
 make tools
 ```
 
+Some checks run in containers. They use Docker if it's installed and Podman otherwise. To choose one, set `CONTAINER_ENGINE`, for example `CONTAINER_ENGINE=podman make ci`.
+
+!!! note
+    On macOS, Podman runs containers in a virtual machine that can only see the host folders it shares. By default, it shares `/Users`, `/private`, and `/var/folders`. If your clone is somewhere else, such as under `/Volumes`, share that folder too, for example `podman machine set --volume /Users:/Users --volume /private:/private --volume /var/folders:/var/folders --volume /Volumes:/Volumes`. Stop the machine before you change its settings.
+
 ### Running All Available CI Tests
 
 Use the `ci` target to run all the tests listed below:
@@ -268,7 +273,7 @@ make docs-link-check
 ```
 
 !!! note
-    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) to run this check.
+    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) or [Podman](https://podman.io/docs/installation) to run this check.
 
 #### markdown-lint
 
@@ -279,7 +284,7 @@ make docs-markdown-lint
 ```
 
 !!! note
-    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) to run this check.
+    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) or [Podman](https://podman.io/docs/installation) to run this check.
 
 #### misspell
 
@@ -514,7 +519,7 @@ make provider-markdown-lint
 ```
 
 !!! note
-    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) to run this check.
+    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) or [Podman](https://podman.io/docs/installation) to run this check.
 
 #### Swiss Shepherd
 
@@ -732,7 +737,7 @@ make website-link-check-markdown
 ```
 
 !!! note
-    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) to run this check.
+    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) or [Podman](https://podman.io/docs/installation) to run this check.
 
 #### markdown-link-check-i-z-markdown
 
@@ -747,7 +752,7 @@ make website-link-check-md
 ```
 
 !!! note
-    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) to run this check.
+    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) or [Podman](https://podman.io/docs/installation) to run this check.
 
 #### markdown-lint
 
@@ -758,7 +763,7 @@ make website-markdown-lint
 ```
 
 !!! note
-    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) to run this check.
+    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) or [Podman](https://podman.io/docs/installation) to run this check.
 
 #### misspell
 

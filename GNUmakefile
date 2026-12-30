@@ -2,6 +2,7 @@ SHELL := /bin/bash
 
 ACCTEST_PARALLELISM          ?= 20
 ACCTEST_TIMEOUT              ?= 360m
+CONTAINER_ENGINE             ?= $(shell command -v docker >/dev/null 2>&1 && echo docker || echo podman)
 GOFMT                        ?= $(shell $(GO_VER) env GOROOT 2>/dev/null)/bin/gofmt
 GO_VER                       ?= $(shell echo go`cat .go-version | xargs`)
 GOVULNCHECK_ARGS             ?=
@@ -179,9 +180,9 @@ changelog-misspell: ## [CI] CHANGELOG Misspell / misspell
 	@echo "make: CHANGELOG Misspell / misspell..."
 	@misspell -error -source text CHANGELOG.md .changelog .changes
 
-ci: tools go-build gen-check acctest-lint copyright deps-check docs gh-workflow-lint golangci-lint govulncheck import-lint makefile-lint provider-lint provider-markdown-lint semgrep shellcheck skaff-check-compile sweeper-check swissshepherd test website yamllint ## [CI] Run all CI checks (requires docker)
+ci: tools go-build gen-check acctest-lint copyright deps-check docs gh-workflow-lint golangci-lint govulncheck import-lint makefile-lint provider-lint provider-markdown-lint semgrep shellcheck skaff-check-compile sweeper-check swissshepherd test website yamllint ## [CI] Run all CI checks (requires Docker or Podman)
 
-ci-quick: tools go-build testacc-lint copyright deps-check docs-misspell gh-workflow-lint golangci-lint1 govulncheck import-lint makefile-lint provider-lint semgrep-code-quality semgrep-constants semgrep-naming semgrep-naming-cae shellcheck website-misspell website-terrafmt yamllint ## [CI] Run quicker CI checks (no docker)
+ci-quick: tools go-build testacc-lint copyright deps-check docs-misspell gh-workflow-lint golangci-lint1 govulncheck import-lint makefile-lint provider-lint semgrep-code-quality semgrep-constants semgrep-naming semgrep-naming-cae shellcheck website-misspell website-terrafmt yamllint ## [CI] Run quicker CI checks (no Docker or Podman)
 
 clean: clean-make-tests clean-go clean-tidy build tools ## Clean up Go cache, tidy and re-install tools
 	@echo "make: Clean complete"
@@ -316,7 +317,7 @@ docs-check: swissshepherd ## Legacy alias to swissshepherd
 
 docs-link-check: ## [CI] Documentation Checks / markdown-link-check
 	@echo "make: Documentation Checks / markdown-link-check..."
-	@docker run --rm \
+	@$(CONTAINER_ENGINE) run --rm \
 		-v "$(PWD):/markdown" \
 		ghcr.io/yakdriver/md-check-links:2.2.0 \
 		--config /markdown/.ci/.markdownlinkcheck.json \
@@ -333,7 +334,7 @@ docs-lint: ## Lint documentation (Legacy, use caution)
 		echo "Unexpected misspelling found in docs files."; \
 		echo "To automatically fix the misspelling, run 'make docs-lint-fix' and commit the changes."; \
 		exit 1)
-	@docker run --rm -v $(PWD):/markdown 06kellyjac/markdownlint-cli docs/ || (echo; \
+	@$(CONTAINER_ENGINE) run --rm -v $(PWD):/markdown docker.io/06kellyjac/markdownlint-cli docs/ || (echo; \
 		echo "Unexpected issues found in docs Markdown files."; \
 		echo "To apply any automatic fixes, run 'make docs-lint-fix' and commit the changes."; \
 		exit 1)
@@ -341,13 +342,13 @@ docs-lint: ## Lint documentation (Legacy, use caution)
 docs-lint-fix: ## Fix documentation linter findings (Legacy, use caution)
 	@echo "make: Legacy target, use caution..."
 	@misspell -w -source=text docs/
-	@docker run --rm -v $(PWD):/markdown 06kellyjac/markdownlint-cli --fix docs/
+	@$(CONTAINER_ENGINE) run --rm -v $(PWD):/markdown docker.io/06kellyjac/markdownlint-cli --fix docs/
 
 docs-markdown-lint: ## [CI] Documentation Checks / markdown-lint
 	@echo "make: Documentation Checks / markdown-lint..."
-	@docker run --rm \
+	@$(CONTAINER_ENGINE) run --rm \
 		-v "$(PWD):/markdown" \
-		avtodev/markdown-lint:v1.5.0 \
+		docker.io/avtodev/markdown-lint:v1.5.0 \
 		--config markdown/.markdownlint.yml \
 		/markdown/docs/**/*.md
 
@@ -601,9 +602,9 @@ quick-fix: quick-fix-heading copyright-fix fmt testacc-lint-fix fix-imports fix 
 
 provider-markdown-lint: ## [CI] Provider Check / markdown-lint
 	@echo "make: Provider Check / markdown-lint..."
-	@docker run --rm \
+	@$(CONTAINER_ENGINE) run --rm \
 		-v "$(PWD):/markdown" \
-		avtodev/markdown-lint:v1.5.0 \
+		docker.io/avtodev/markdown-lint:v1.5.0 \
 		--config markdown/.markdownlint.yml \
 		--ignore markdown/.agents \
 		--ignore markdown/docs \
@@ -836,7 +837,7 @@ semgrep-fix-constants: semgrep-validate ## Fix constants with Semgrep --autofix
 
 semgrep-docker: semgrep-validate ## Run Semgrep (Legacy, use caution)
 	@echo "make: Legacy target, use caution..."
-	@docker run --rm --volume "${PWD}:/src" returntocorp/semgrep semgrep --config .ci/.semgrep.yml --config .ci/.semgrep-constants.yml --config .ci/.semgrep-test-constants.yml
+	@$(CONTAINER_ENGINE) run --rm --volume "${PWD}:/src" docker.io/returntocorp/semgrep semgrep --config .ci/.semgrep.yml --config .ci/.semgrep-constants.yml --config .ci/.semgrep-test-constants.yml
 
 semgrep-fix: semgrep-validate ## Fix Semgrep issues that have fixes
 	@echo "make: Running Semgrep checks locally (must have semgrep installed)..."
@@ -1220,15 +1221,15 @@ website: website-link-check-markdown website-link-check-md website-markdown-lint
 
 website-link-check: ## Check website links (Legacy, use caution)
 	@echo "make: Legacy target, use caution..."
-	@.ci/scripts/markdown-link-check.sh
+	@CONTAINER_ENGINE=$(CONTAINER_ENGINE) .ci/scripts/markdown-link-check.sh
 
 website-link-check-ghrc: ## Check website links with ghrc (Legacy, use caution)
 	@echo "make: Legacy target, use caution..."
-	@LINK_CHECK_CONTAINER="ghcr.io/tcort/markdown-link-check:stable" .ci/scripts/markdown-link-check.sh
+	@CONTAINER_ENGINE=$(CONTAINER_ENGINE) LINK_CHECK_CONTAINER="ghcr.io/tcort/markdown-link-check:stable" .ci/scripts/markdown-link-check.sh
 
 website-link-check-markdown: ## [CI] Website Checks / markdown-link-check-a-z-markdown
 	@echo "make: Website Checks / markdown-link-check-a-z-markdown..."
-	@docker run --rm \
+	@$(CONTAINER_ENGINE) run --rm \
 		-v "$(PWD):/markdown" \
 		ghcr.io/yakdriver/md-check-links:2.2.0 \
 		--config /markdown/.ci/.markdownlinkcheck.json \
@@ -1240,7 +1241,7 @@ website-link-check-markdown: ## [CI] Website Checks / markdown-link-check-a-z-ma
 
 website-link-check-md: ## [CI] Website Checks / markdown-link-check-md
 	@echo "make: Website Checks / markdown-link-check-md..."
-	@docker run --rm \
+	@$(CONTAINER_ENGINE) run --rm \
 		-v "$(PWD):/markdown" \
 		ghcr.io/yakdriver/md-check-links:2.2.0 \
 		--config /markdown/.ci/.markdownlinkcheck.json \
@@ -1256,7 +1257,7 @@ website-lint: ## Lint website files (Legacy, use caution)
 		echo "Unexpected mispelling found in website files."; \
 		echo "To automatically fix the misspelling, run 'make website-lint-fix' and commit the changes."; \
 		exit 1)
-	@docker run --rm -v $(PWD):/markdown 06kellyjac/markdownlint-cli website/docs/ || (echo; \
+	@$(CONTAINER_ENGINE) run --rm -v $(PWD):/markdown docker.io/06kellyjac/markdownlint-cli website/docs/ || (echo; \
 		echo "Unexpected issues found in website Markdown files."; \
 		echo "To apply any automatic fixes, run 'make website-lint-fix' and commit the changes."; \
 		exit 1)
@@ -1269,14 +1270,14 @@ website-lint: ## Lint website files (Legacy, use caution)
 website-lint-fix: ## Fix website linter findings (Legacy, use caution)
 	@echo "make: Legacy target, use caution..."
 	@misspell -w -source=text website/
-	@docker run --rm -v $(PWD):/markdown 06kellyjac/markdownlint-cli --fix website/docs/
+	@$(CONTAINER_ENGINE) run --rm -v $(PWD):/markdown docker.io/06kellyjac/markdownlint-cli --fix website/docs/
 	@terrafmt fmt ./website --pattern '*.markdown'
 
 website-markdown-lint: ## [CI] Website Checks / markdown-lint
 	@echo "make: Website Checks / markdown-lint..."
-	@docker run --rm \
+	@$(CONTAINER_ENGINE) run --rm \
 		-v "$(PWD):/markdown" \
-		avtodev/markdown-lint:v1.5.0 \
+		docker.io/avtodev/markdown-lint:v1.5.0 \
 		--config /markdown/.markdownlint.yml \
 		/markdown/website/docs
 
