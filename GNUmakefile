@@ -60,13 +60,13 @@ export GOTOOLCHAIN
 # work too.
 AUTODETECT_PKG := $(and $(filter undefined,$(origin PKG)),$(filter undefined,$(origin K)),$(filter-out undefined,$(origin T)))
 ifneq ($(AUTODETECT_PKG),)
-  AUTO_DIRS := $(shell seg=$$(printf '%s' '$(T)' | cut -d/ -f1); grep -rHE '^func Test' --include='*_test.go' --exclude-dir=testdata internal 2>/dev/null | awk -F: -v re="$$seg" '{ fn=$$2; sub("^func ","",fn); sub("[^A-Za-z0-9_].*","",fn); if (fn ~ re) { d=$$1; sub("/[^/]*$$","",d); print d } }' | sort -u)
+  AUTO_DIRS := $(shell seg=$$(printf '%s' '$(value T)' | cut -d/ -f1); grep -rHE '^func Test' --include='*_test.go' --exclude-dir=testdata internal 2>/dev/null | awk -F: -v re="$$seg" '{ fn=$$2; sub("^func ","",fn); sub("[^A-Za-z0-9_].*","",fn); if (fn ~ re) { d=$$1; sub("/[^/]*$$","",d); print d } }' | sort -u)
   ifeq ($(words $(AUTO_DIRS)),0)
-    $(error make: no test matching T='$(T)' found under internal/ (check the test name/regex). Scope it yourself with PKG=<service> or K=<service>, or use TESTS instead of T to skip autodetection)
+    $(error make: no test matching T='$(value T)' found under internal/ (check the test name/regex). Scope it yourself with PKG=<service> or K=<service>, or use TESTS instead of T to skip autodetection)
   else
     AUTO_DIR := $(firstword $(AUTO_DIRS))
     ifneq ($(words $(AUTO_DIRS)),1)
-      $(warning make: T='$(T)' matches tests in multiple packages ($(AUTO_DIRS)); using $(AUTO_DIR). Set PKG=<service> to choose another, or use TESTS to skip autodetection)
+      $(warning make: T='$(value T)' matches tests in multiple packages ($(AUTO_DIRS)); using $(AUTO_DIR). Set PKG=<service> to choose another, or use TESTS to skip autodetection)
     endif
     AUTO_SVC := $(patsubst internal/service/%,%,$(AUTO_DIR))
     ifeq ($(AUTO_SVC),$(AUTO_DIR))
@@ -74,11 +74,11 @@ ifneq ($(AUTODETECT_PKG),)
       PKG_NAME := $(AUTO_DIR)
       SVC_DIR := ./$(AUTO_DIR)
       TEST := ./$(AUTO_DIR)/...
-      $(info make: auto-detected package $(AUTO_DIR) from T=$(T))
+      $(info make: auto-detected package $(AUTO_DIR) from T=$(value T))
     else
       # Service package: set PKG and let the consolidation below derive the rest.
       PKG := $(AUTO_SVC)
-      $(info make: auto-detected PKG=$(AUTO_SVC) from T=$(T))
+      $(info make: auto-detected PKG=$(AUTO_SVC) from T=$(value T))
     endif
   endif
 endif
@@ -106,11 +106,11 @@ ifneq ($(origin K), undefined)
 endif
 
 ifneq ($(origin TESTS), undefined)
-	RUNARGS = -run='$(TESTS)'
+	RUNARGS = -run='$(value TESTS)'
 endif
 
 ifneq ($(origin T), undefined)
-	RUNARGS = -run='$(T)'
+	RUNARGS = -run='$(value T)'
 endif
 
 ifneq ($(origin SWEEPERS), undefined)
