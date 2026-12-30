@@ -205,8 +205,8 @@ github.com/aws/aws-sdk-go-v2/service/dataexchange v1.52.5 h1:/LKGTHeTDE412h1L2Z1
 github.com/aws/aws-sdk-go-v2/service/dataexchange v1.52.5/go.mod h1:lMWhklG4rkZ9Uz6lw7ZvbL82ya+leELwRLFn5tLhHk4=
 github.com/aws/aws-sdk-go-v2/service/datapipeline v1.44.5 h1:cuAjqc2NWq9035GgeVzkiUyAT9DwJzlLHOGSwzdeHfU=
 github.com/aws/aws-sdk-go-v2/service/datapipeline v1.44.5/go.mod h1:ihdu8V+5GgXBl1TSJOcGqlEdqV29wfqXW7W85VskyrY=
-github.com/aws/aws-sdk-go-v2/service/datasync v1.72.4 h1:ihw8i29Nl/V+J8e7vGF7gPeZ1v7mguzTzll02HZTq8E=
-github.com/aws/aws-sdk-go-v2/service/datasync v1.72.4/go.mod h1:CgfjI8FBAxyO16g+aTV8D6Xrig6+xHthmr+51V1pQlM=
+github.com/aws/aws-sdk-go-v2/service/datasync v1.72.5 h1:RDNHVJKSAlhHfxBuQ8hayCb5DXyOon7hdmXieMyjKGY=
+github.com/aws/aws-sdk-go-v2/service/datasync v1.72.5/go.mod h1:CrRKz6eNpynSqCbrHUkj4y/o6wJ/2znG7wesmiXChkE=
 github.com/aws/aws-sdk-go-v2/service/datazone v1.87.4 h1:6N7t4kJgbllA2D1CTZYvjuL2sHj6sQBnWHXbRdHzb+k=
 github.com/aws/aws-sdk-go-v2/service/datazone v1.87.4/go.mod h1:0snsrbPxNHvYS+lLW0g8oGuji+TLHI7Mm0lgPa79YoQ=
 github.com/aws/aws-sdk-go-v2/service/dax v1.40.4 h1:3OcEm2QjEVqj4zNnzsNF4Pi1yUm215pkk0DARrBOztE=
