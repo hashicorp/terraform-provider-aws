@@ -7,7 +7,9 @@ package fsx
 
 import (
 	"context"
+	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -72,10 +74,13 @@ func resourceONTAPFileSystem() *schema.Resource {
 					),
 				},
 				"deployment_type": {
-					Type:             schema.TypeString,
-					Required:         true,
-					ForceNew:         true,
-					ValidateDiagFunc: enum.Validate[awstypes.OntapDeploymentType](),
+					Type:     schema.TypeString,
+					Required: true,
+					// AWS-recommended validation.
+					ValidateDiagFunc: lazyvalidation.StringMatchDiag(
+						`^(SINGLE|MULTI)_AZ(_[A-Z0-9]+)*_[1-9]$`,
+						"must be a SINGLE_AZ_ or MULTI_AZ_ deployment type ending in a generation number, such as SINGLE_AZ_3",
+					),
 				},
 				"disk_iops_configuration": {
 					Type:     schema.TypeList,
@@ -259,17 +264,34 @@ func resourceONTAPFileSystem() *schema.Resource {
 		},
 
 		CustomizeDiff: customdiff.All(
+			resourceONTAPFileSystemDeploymentTypeCustomizeDiff,
 			resourceONTAPFileSystemThroughputCapacityPerHAPairCustomizeDiff,
 			resourceONTAPFileSystemHAPairsCustomizeDiff,
 		),
 	}
 }
 
+// resourceONTAPFileSystemDeploymentTypeCustomizeDiff fails the plan when
+// deployment_type changes on an existing file system. Replacing the file system
+// would also destroy its storage virtual machines and volumes.
+func resourceONTAPFileSystemDeploymentTypeCustomizeDiff(_ context.Context, d *schema.ResourceDiff, meta any) error {
+	if d.Id() == "" || !d.NewValueKnown("deployment_type") || !d.HasChange("deployment_type") {
+		return nil
+	}
+
+	o, n := d.GetChange("deployment_type")
+	return errONTAPFileSystemDeploymentTypeChange(o.(string), n.(string))
+}
+
+func errONTAPFileSystemDeploymentTypeChange(o, n string) error {
+	return fmt.Errorf("deployment_type cannot be changed from %q to %q on an existing file system. If the file system was changed outside of Terraform, set deployment_type to %[1]q. To use a different deployment type, destroy the file system and create a new one", o, n)
+}
+
 func resourceONTAPFileSystemThroughputCapacityPerHAPairCustomizeDiff(_ context.Context, d *schema.ResourceDiff, meta any) error {
 	// we want to force a new resource if the throughput_capacity_per_ha_pair is increased for Gen1 file systems
 	if d.HasChange("throughput_capacity_per_ha_pair") {
 		o, n := d.GetChange("throughput_capacity_per_ha_pair")
-		if n != nil && n.(int) != 0 && n.(int) > o.(int) && (d.Get("deployment_type").(string) == string(awstypes.OntapDeploymentTypeSingleAz1) || d.Get("deployment_type").(string) == string(awstypes.OntapDeploymentTypeMultiAz1)) {
+		if n != nil && n.(int) != 0 && n.(int) > o.(int) && ontapDeploymentTypeGeneration(awstypes.OntapDeploymentType(d.Get("deployment_type").(string))) == 1 {
 			if err := d.ForceNew("throughput_capacity_per_ha_pair"); err != nil {
 				return err
 			}
@@ -283,7 +305,8 @@ func resourceONTAPFileSystemHAPairsCustomizeDiff(_ context.Context, d *schema.Re
 	// we want to force a new resource if the ha_pairs is increased for Gen1 single AZ file systems. multiple ha_pairs is not supported on Multi AZ.
 	if d.HasChange("ha_pairs") {
 		o, n := d.GetChange("ha_pairs")
-		if n != nil && n.(int) != 0 && n.(int) > o.(int) && (d.Get("deployment_type").(string) == string(awstypes.OntapDeploymentTypeSingleAz1)) {
+		deploymentType := awstypes.OntapDeploymentType(d.Get("deployment_type").(string))
+		if n != nil && n.(int) != 0 && n.(int) > o.(int) && strings.HasPrefix(string(deploymentType), "SINGLE_AZ_") && ontapDeploymentTypeGeneration(deploymentType) == 1 {
 			if err := d.ForceNew("ha_pairs"); err != nil {
 				return err
 			}
@@ -291,6 +314,18 @@ func resourceONTAPFileSystemHAPairsCustomizeDiff(_ context.Context, d *schema.Re
 	}
 
 	return nil
+}
+
+// ontapDeploymentTypeGeneration returns the file system generation that ends an
+// ONTAP deployment type, such as 3 for SINGLE_AZ_3, or 0 if there is none.
+// It matches the generation suffix that deployment_type validation requires.
+func ontapDeploymentTypeGeneration(v awstypes.OntapDeploymentType) int {
+	s := string(v)
+	if n := len(s); n >= 2 && s[n-2] == '_' && s[n-1] >= '1' && s[n-1] <= '9' {
+		return int(s[n-1] - '0')
+	}
+
+	return 0
 }
 
 func resourceONTAPFileSystemCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
@@ -419,11 +454,10 @@ func resourceONTAPFileSystemRead(ctx context.Context, d *schema.ResourceData, me
 	d.Set("storage_capacity", filesystem.StorageCapacity)
 	d.Set(names.AttrStorageType, filesystem.StorageType)
 	d.Set(names.AttrSubnetIDs, filesystem.SubnetIds)
-	switch ontapConfig.DeploymentType {
-	case awstypes.OntapDeploymentTypeSingleAz2, awstypes.OntapDeploymentTypeSingleAz3:
+	if deploymentType := ontapConfig.DeploymentType; strings.HasPrefix(string(deploymentType), "SINGLE_AZ_") && ontapDeploymentTypeGeneration(deploymentType) != 1 {
 		d.Set("throughput_capacity", nil)
 		d.Set("throughput_capacity_per_ha_pair", ontapConfig.ThroughputCapacityPerHAPair)
-	default:
+	} else {
 		d.Set("throughput_capacity", ontapConfig.ThroughputCapacity)
 		d.Set("throughput_capacity_per_ha_pair", ontapConfig.ThroughputCapacityPerHAPair)
 	}
@@ -438,6 +472,12 @@ func resourceONTAPFileSystemRead(ctx context.Context, d *schema.ResourceData, me
 func resourceONTAPFileSystemUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).FSxClient(ctx)
+
+	// deployment_type can be unknown during plan, so check again before updating.
+	if d.HasChange("deployment_type") {
+		o, n := d.GetChange("deployment_type")
+		return sdkdiag.AppendFromErr(diags, errONTAPFileSystemDeploymentTypeChange(o.(string), n.(string)))
+	}
 
 	if d.HasChangesExcept(names.AttrTags, names.AttrTagsAll) {
 		input := &fsx.UpdateFileSystemInput{

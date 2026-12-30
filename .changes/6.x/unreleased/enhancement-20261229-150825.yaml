@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-29T15:08:25.000000-05:00
+custom:
+  Body: Return an error instead of planning a replacement when `deployment_type` changes on an existing file system. This prevents accidental deletion of the file system and its storage virtual machines and volumes
+  Impact: |-
+    resource/aws_fsx_ontap_file_system
