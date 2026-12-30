@@ -57,6 +57,8 @@ resource "aws_vpc" "example" {
 
 ## Authentication and Configuration
 
+~> **Note:** Temporary credentials from `aws login` can fail for operations where an AWS service uses AWS KMS on your behalf, such as creating ACM certificates or CloudFront distributions, with errors like `AccessDeniedException` from KMS. Use other credentials, such as an IAM role or long-term credentials, for those operations.
+
 Configuration for the AWS Provider can be derived from several sources,
 which are applied in the following order:
 
