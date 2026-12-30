@@ -185,7 +185,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/medialive v1.123.1
 	github.com/aws/aws-sdk-go-v2/service/mediapackage v1.50.5
 	github.com/aws/aws-sdk-go-v2/service/mediapackagev2 v1.56.0
-	github.com/aws/aws-sdk-go-v2/service/mediapackagevod v1.50.4
+	github.com/aws/aws-sdk-go-v2/service/mediapackagevod v1.50.5
 	github.com/aws/aws-sdk-go-v2/service/mediastore v1.40.4
 	github.com/aws/aws-sdk-go-v2/service/memorydb v1.45.4
 	github.com/aws/aws-sdk-go-v2/service/mgn v1.61.4
