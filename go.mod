@@ -17,7 +17,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.19
 	github.com/aws/aws-sdk-go-v2/feature/s3/manager v1.23.44
 	github.com/aws/aws-sdk-go-v2/service/accessanalyzer v1.59.5
-	github.com/aws/aws-sdk-go-v2/service/account v1.45.1
+	github.com/aws/aws-sdk-go-v2/service/account v1.45.2
 	github.com/aws/aws-sdk-go-v2/service/accountaccess v1.8.4
 	github.com/aws/aws-sdk-go-v2/service/acm v1.56.3
 	github.com/aws/aws-sdk-go-v2/service/acmpca v1.60.4
