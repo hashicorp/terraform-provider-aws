@@ -2,7 +2,7 @@ SHELL := /bin/bash
 
 ACCTEST_PARALLELISM          ?= 20
 ACCTEST_TIMEOUT              ?= 360m
-BASE_REF                     ?= main
+CONTAINER_ENGINE             ?= $(shell command -v docker >/dev/null 2>&1 && echo docker || echo podman)
 GOFMT                        ?= $(shell $(GO_VER) env GOROOT 2>/dev/null)/bin/gofmt
 GO_VER                       ?= $(shell echo go`cat .go-version | xargs`)
 GOVULNCHECK_ARGS             ?=
@@ -61,13 +61,13 @@ export GOTOOLCHAIN
 # work too.
 AUTODETECT_PKG := $(and $(filter undefined,$(origin PKG)),$(filter undefined,$(origin K)),$(filter-out undefined,$(origin T)))
 ifneq ($(AUTODETECT_PKG),)
-  AUTO_DIRS := $(shell seg=$$(printf '%s' '$(T)' | cut -d/ -f1); grep -rHE '^func Test' --include='*_test.go' --exclude-dir=testdata internal 2>/dev/null | awk -F: -v re="$$seg" '{ fn=$$2; sub("^func ","",fn); sub("[^A-Za-z0-9_].*","",fn); if (fn ~ re) { d=$$1; sub("/[^/]*$$","",d); print d } }' | sort -u)
+  AUTO_DIRS := $(shell seg=$$(printf '%s' '$(value T)' | cut -d/ -f1); grep -rHE '^func Test' --include='*_test.go' --exclude-dir=testdata internal 2>/dev/null | awk -F: -v re="$$seg" '{ fn=$$2; sub("^func ","",fn); sub("[^A-Za-z0-9_].*","",fn); if (fn ~ re) { d=$$1; sub("/[^/]*$$","",d); print d } }' | sort -u)
   ifeq ($(words $(AUTO_DIRS)),0)
-    $(error make: no test matching T='$(T)' found under internal/ (check the test name/regex). Scope it yourself with PKG=<service> or K=<service>, or use TESTS instead of T to skip autodetection)
+    $(error make: no test matching T='$(value T)' found under internal/ (check the test name/regex). Scope it yourself with PKG=<service> or K=<service>, or use TESTS instead of T to skip autodetection)
   else
     AUTO_DIR := $(firstword $(AUTO_DIRS))
     ifneq ($(words $(AUTO_DIRS)),1)
-      $(warning make: T='$(T)' matches tests in multiple packages ($(AUTO_DIRS)); using $(AUTO_DIR). Set PKG=<service> to choose another, or use TESTS to skip autodetection)
+      $(warning make: T='$(value T)' matches tests in multiple packages ($(AUTO_DIRS)); using $(AUTO_DIR). Set PKG=<service> to choose another, or use TESTS to skip autodetection)
     endif
     AUTO_SVC := $(patsubst internal/service/%,%,$(AUTO_DIR))
     ifeq ($(AUTO_SVC),$(AUTO_DIR))
@@ -75,11 +75,11 @@ ifneq ($(AUTODETECT_PKG),)
       PKG_NAME := $(AUTO_DIR)
       SVC_DIR := ./$(AUTO_DIR)
       TEST := ./$(AUTO_DIR)/...
-      $(info make: auto-detected package $(AUTO_DIR) from T=$(T))
+      $(info make: auto-detected package $(AUTO_DIR) from T=$(value T))
     else
       # Service package: set PKG and let the consolidation below derive the rest.
       PKG := $(AUTO_SVC)
-      $(info make: auto-detected PKG=$(AUTO_SVC) from T=$(T))
+      $(info make: auto-detected PKG=$(AUTO_SVC) from T=$(value T))
     endif
   endif
 endif
@@ -107,11 +107,11 @@ ifneq ($(origin K), undefined)
 endif
 
 ifneq ($(origin TESTS), undefined)
-	RUNARGS = -run='$(TESTS)'
+	RUNARGS = -run='$(value TESTS)'
 endif
 
 ifneq ($(origin T), undefined)
-	RUNARGS = -run='$(T)'
+	RUNARGS = -run='$(value T)'
 endif
 
 ifneq ($(origin SWEEPERS), undefined)
@@ -180,9 +180,9 @@ changelog-misspell: ## [CI] CHANGELOG Misspell / misspell
 	@echo "make: CHANGELOG Misspell / misspell..."
 	@misspell -error -source text CHANGELOG.md .changelog .changes
 
-ci: tools go-build gen-check acctest-lint copyright deps-check docs gh-workflow-lint golangci-lint govulncheck import-lint makefile-lint provider-lint provider-markdown-lint semgrep shellcheck skaff-check-compile sweeper-check swissshepherd test website yamllint ## [CI] Run all CI checks (requires docker)
+ci: tools go-build gen-check acctest-lint copyright deps-check docs gh-workflow-lint golangci-lint govulncheck import-lint makefile-lint provider-lint provider-markdown-lint semgrep shellcheck skaff-check-compile sweeper-check swissshepherd test website yamllint ## [CI] Run all CI checks (requires Docker or Podman)
 
-ci-quick: tools go-build testacc-lint copyright deps-check docs-misspell gh-workflow-lint golangci-lint1 govulncheck import-lint makefile-lint provider-lint semgrep-code-quality semgrep-constants semgrep-naming semgrep-naming-cae shellcheck website-misspell website-terrafmt yamllint ## [CI] Run quicker CI checks (no docker)
+ci-quick: tools go-build testacc-lint copyright deps-check docs-misspell gh-workflow-lint golangci-lint1 govulncheck import-lint makefile-lint provider-lint semgrep-code-quality semgrep-constants semgrep-naming semgrep-naming-cae shellcheck website-misspell website-terrafmt yamllint ## [CI] Run quicker CI checks (no Docker or Podman)
 
 clean: clean-make-tests clean-go clean-tidy build tools ## Clean up Go cache, tidy and re-install tools
 	@echo "make: Clean complete"
@@ -201,7 +201,6 @@ clean-go: prereq-go ## Clean up Go cache
 	done ; \
 	echo "make: cleaning Go caches..." ; \
 	$(GO_VER) clean -modcache -testcache -cache -i -r
-	go clean -modcache -testcache -cache -i -r
 	@echo "make: Go caches cleaned"
 
 clean-go-cache-trim: prereq-go ## Trim Go build cache to manageable size (keeps recent entries)
@@ -288,8 +287,9 @@ clean-tidy: prereq-go ## Clean up tidy
 	fi ; \
 	cd .ci/providerlint && $$gover mod tidy && cd ../.. ; \
 	cd .ci/tools && $$gover mod tidy && cd ../.. ; \
-	cd .ci/providerlint && $$gover mod tidy && cd ../.. ; \
 	cd skaff && $$gover mod tidy && cd .. ; \
+	cd tools/literally && $$gover mod tidy && cd ../.. ; \
+	cd tools/makelign && $$gover mod tidy && cd ../.. ; \
 	$$gover mod tidy
 	@echo "make: Go mods tidied"
 
@@ -317,7 +317,7 @@ docs-check: swissshepherd ## Legacy alias to swissshepherd
 
 docs-link-check: ## [CI] Documentation Checks / markdown-link-check
 	@echo "make: Documentation Checks / markdown-link-check..."
-	@docker run --rm \
+	@$(CONTAINER_ENGINE) run --rm \
 		-v "$(PWD):/markdown" \
 		ghcr.io/yakdriver/md-check-links:2.2.0 \
 		--config /markdown/.ci/.markdownlinkcheck.json \
@@ -334,7 +334,7 @@ docs-lint: ## Lint documentation (Legacy, use caution)
 		echo "Unexpected misspelling found in docs files."; \
 		echo "To automatically fix the misspelling, run 'make docs-lint-fix' and commit the changes."; \
 		exit 1)
-	@docker run --rm -v $(PWD):/markdown 06kellyjac/markdownlint-cli docs/ || (echo; \
+	@$(CONTAINER_ENGINE) run --rm -v $(PWD):/markdown docker.io/06kellyjac/markdownlint-cli docs/ || (echo; \
 		echo "Unexpected issues found in docs Markdown files."; \
 		echo "To apply any automatic fixes, run 'make docs-lint-fix' and commit the changes."; \
 		exit 1)
@@ -342,13 +342,13 @@ docs-lint: ## Lint documentation (Legacy, use caution)
 docs-lint-fix: ## Fix documentation linter findings (Legacy, use caution)
 	@echo "make: Legacy target, use caution..."
 	@misspell -w -source=text docs/
-	@docker run --rm -v $(PWD):/markdown 06kellyjac/markdownlint-cli --fix docs/
+	@$(CONTAINER_ENGINE) run --rm -v $(PWD):/markdown docker.io/06kellyjac/markdownlint-cli --fix docs/
 
 docs-markdown-lint: ## [CI] Documentation Checks / markdown-lint
 	@echo "make: Documentation Checks / markdown-lint..."
-	@docker run --rm \
+	@$(CONTAINER_ENGINE) run --rm \
 		-v "$(PWD):/markdown" \
-		avtodev/markdown-lint:v1.5.0 \
+		docker.io/avtodev/markdown-lint:v1.5.0 \
 		--config markdown/.markdownlint.yml \
 		/markdown/docs/**/*.md
 
@@ -430,7 +430,7 @@ gen-raw: ## Run all Go generators
 gen-check: gen ## [CI] Provider Checks / go_generate
 	@echo "make: Provider Checks / go_generate..."
 	@echo "make: NOTE: commit any changes before running this check"
-	@git diff origin/$(BASE_REF) --compact-summary --exit-code || \
+	@git diff --compact-summary --exit-code || \
 		(echo; echo "Unexpected difference in directories after code generation. Run 'make gen' command and commit."; exit 1)
 
 generate-changelog: ## Legacy target. CHANGELOG generation is now handled by GitHub Actions workflows; see docs/changelog-process.md
@@ -505,7 +505,7 @@ golangci-lint5: ## [CI] golangci-lint Checks / 5 of 5
 		--config .ci/.golangci5.yml \
 		$(TEST)
 
-govulncheck: ## Run govulncheck
+govulncheck: ## [CI] govulncheck Checks / govulncheck check
 	@echo "make: Running govulncheck..."
 	@govulncheck $(GOVULNCHECK_ARGS) ./...
 
@@ -602,9 +602,9 @@ quick-fix: quick-fix-heading copyright-fix fmt testacc-lint-fix fix-imports fix 
 
 provider-markdown-lint: ## [CI] Provider Check / markdown-lint
 	@echo "make: Provider Check / markdown-lint..."
-	@docker run --rm \
+	@$(CONTAINER_ENGINE) run --rm \
 		-v "$(PWD):/markdown" \
-		avtodev/markdown-lint:v1.5.0 \
+		docker.io/avtodev/markdown-lint:v1.5.0 \
 		--config markdown/.markdownlint.yml \
 		--ignore markdown/.agents \
 		--ignore markdown/docs \
@@ -837,7 +837,7 @@ semgrep-fix-constants: semgrep-validate ## Fix constants with Semgrep --autofix
 
 semgrep-docker: semgrep-validate ## Run Semgrep (Legacy, use caution)
 	@echo "make: Legacy target, use caution..."
-	@docker run --rm --volume "${PWD}:/src" returntocorp/semgrep semgrep --config .ci/.semgrep.yml --config .ci/.semgrep-constants.yml --config .ci/.semgrep-test-constants.yml
+	@$(CONTAINER_ENGINE) run --rm --volume "${PWD}:/src" docker.io/returntocorp/semgrep semgrep --config .ci/.semgrep.yml --config .ci/.semgrep-constants.yml --config .ci/.semgrep-test-constants.yml
 
 semgrep-fix: semgrep-validate ## Fix Semgrep issues that have fixes
 	@echo "make: Running Semgrep checks locally (must have semgrep installed)..."
@@ -927,7 +927,7 @@ semgrep-validate: ## Validate Semgrep configuration files
 		--config .ci/.semgrep-service-name3.yml \
 		--config .ci/semgrep/
 
-shellcheck: ## Lint shell scripts with ShellCheck
+shellcheck: ## [CI] Shell Linting / shellcheck
 	@echo "make: Lint shell scripts with ShellCheck..."
 	@find . -name '*.sh' -not -path './.git/*' -not -path './.teamcity/scripts/performance.sh' -exec shellcheck --severity=warning {} +
 
@@ -992,11 +992,11 @@ swissshepherd: ## [CI] Run Swiss Shepherd checks
 	@echo "make: Running Swiss Shepherd checks (config: .ci/swissshepherd-weak.hcl)..."
 	@swissshepherd --config .ci/swissshepherd-weak.hcl
 
-swissshepherd-count: ## [CI] Run Swiss Shepherd checks
+swissshepherd-count: ## Count all Swiss Shepherd findings
 	@echo "make: Counting all Swiss Shepherd findings (config: .ci/swissshepherd-full.hcl)..."
 	@swissshepherd --config .ci/swissshepherd-full.hcl | grep -E '^(WARN|ERROR)' | wc -l
 
-swissshepherd-refresh: ## [CI] Run Swiss Shepherd checks and refresh schemas
+swissshepherd-refresh: ## Run Swiss Shepherd checks and refresh schemas
 	@echo "make: Refreshing Swiss Shepherd schemas (config: .ci/swissshepherd-weak.hcl)..."
 	@echo "make: This will take a while..."
 	@swissshepherd --config .ci/swissshepherd-weak.hcl --refresh-schema
@@ -1044,7 +1044,9 @@ test-single-service: ## [internal] test single service
 		-vet=off \
 		-buildvcs=false \
 		-count=1; \
-	if [ "$$(uname)" = "Darwin" ] && [ -n "$$build_dir" ]; then rm -rf "$$build_dir"; fi
+	status=$$?; \
+	if [ "$$(uname)" = "Darwin" ] && [ -n "$$build_dir" ]; then rm -rf "$$build_dir"; fi; \
+	exit $$status
 
 test-full: ## [internal] test full codebase
 	@# macOS: use a temporary work directory to avoid CrowdStrike scanning.
@@ -1065,7 +1067,9 @@ test-full: ## [internal] test full codebase
 		-timeout 60m \
 		-vet=off \
 		-buildvcs=false; \
-	if [ "$$(uname)" = "Darwin" ] && [ -n "$$build_dir" ]; then rm -rf "$$build_dir"; fi
+	status=$$?; \
+	if [ "$$(uname)" = "Darwin" ] && [ -n "$$build_dir" ]; then rm -rf "$$build_dir"; fi; \
+	exit $$status
 
 test-shard: prereq-go ## Run unit tests for a specific shard (CI only: SHARD=0 TOTAL_SHARDS=4)
 	@if [ -z "$(SHARD)" ] || [ -z "$(TOTAL_SHARDS)" ]; then \
@@ -1106,7 +1110,7 @@ test-naming: ## [CI] Check test naming conventions
 testacc: prereq-go fmt-check schema-validate ## Run acceptance tests
 	@branch=$$(git rev-parse --abbrev-ref HEAD); \
 	printf "make: Running acceptance tests on branch: \033[1m%s\033[0m...\n" "🌿 $$branch 🌿"
-	@if [ "$(TESTARGS)" = "-run=TestAccXXX" ]; then \
+	@if [ "$(TESTARGS)" = "-run=TestAccXXX" ] || [ '$(value TESTS)' = "TestAccXXX" ] || [ '$(value T)' = "TestAccXXX" ]; then \
 		echo ""; \
 		echo "Error: Skipping example acceptance testing pattern. Update PKG and TESTS for the relevant *_test.go file."; \
 		echo ""; \
@@ -1138,11 +1142,14 @@ testacc-lint-fix-core: ## Fix acceptance test linter findings in core directorie
 
 terraform-fmt: ## [CI] Format all .tf, .tfvars, .tftest.hcl, and .tfquery.hcl files
 	@echo "make: Formatting .tf, .tfvars, .tftest.hcl, and .tfquery.hcl files..."
-	@find . -name "*.tfquery.hcl" -type f -exec sh -c 'mv "$$1" "$${1%.tfquery.hcl}.BEGIANT.tf"' _ {} \;
-	@terraform fmt -recursive .
-	@find . -name "*.BEGIANT.tf" -type f -exec sh -c 'mv "$$1" "$${1%.BEGIANT.tf}.tfquery.hcl"' _ {} \;
+	@# terraform fmt doesn't format .tfquery.hcl files, so rename them for the run and always rename them back.
+	@find . -name "*.tfquery.hcl" -type f -exec sh -c 'mv "$$1" "$${1%.tfquery.hcl}.BEGIANT.tf"' _ {} \; ; \
+	terraform fmt -recursive . ; \
+	status=$$? ; \
+	find . -name "*.BEGIANT.tf" -type f -exec sh -c 'mv "$$1" "$${1%.BEGIANT.tf}.tfquery.hcl"' _ {} \; ; \
+	exit $$status
 
-testacc-short: prereq-go fmt-check ## Run acceptace tests with the -short flag
+testacc-short: prereq-go fmt-check ## Run acceptance tests with the -short flag
 	@echo "Running acceptance tests with -short flag"
 	TF_ACC=1 $(GO_VER) test ./$(PKG_NAME)/... -v -short -count $(TEST_COUNT) -parallel $(ACCTEST_PARALLELISM) $(RUNARGS) $(TESTARGS) -timeout $(ACCTEST_TIMEOUT) -vet=off -buildvcs=false 
 
@@ -1150,13 +1157,13 @@ testacc-tflint: testacc-tflint-dir testacc-tflint-embedded ## [CI] Acceptance Te
 
 testacc-tflint-dir: tflint-init tflint-opa-tests ## Run tflint on Terraform directories
 	@echo "make: Acceptance Test Linting (standalone) / tflint..."
-	@# tflint always resolves config flies relative to the working directory when using --recursive
+	@# tflint always resolves config files relative to the working directory when using --recursive
 	@tflint_config="$(PWD)/.ci/.tflint.hcl" ; \
 	TFLINT_OPA_POLICY_DIR="$(PWD)/.ci/opa-policies" tflint --config  "$$tflint_config" --chdir=./internal/service --recursive
 
 testacc-tflint-dir-fix: tflint-init ## fix Terraform directory linter findings
 	@echo "make: Acceptance Test Linting (standalone) / tflint..."
-	@# tflint always resolves config flies relative to the working directory when using --recursive
+	@# tflint always resolves config files relative to the working directory when using --recursive
 	@tflint_config="$(PWD)/.ci/.tflint.hcl" ; \
 	TFLINT_OPA_POLICY_DIR="$(PWD)/.ci/opa-policies" tflint --config  "$$tflint_config" --chdir=./internal/service --recursive --fix
 
@@ -1214,15 +1221,15 @@ website: website-link-check-markdown website-link-check-md website-markdown-lint
 
 website-link-check: ## Check website links (Legacy, use caution)
 	@echo "make: Legacy target, use caution..."
-	@.ci/scripts/markdown-link-check.sh
+	@CONTAINER_ENGINE=$(CONTAINER_ENGINE) .ci/scripts/markdown-link-check.sh
 
 website-link-check-ghrc: ## Check website links with ghrc (Legacy, use caution)
 	@echo "make: Legacy target, use caution..."
-	@LINK_CHECK_CONTAINER="ghcr.io/tcort/markdown-link-check:stable" .ci/scripts/markdown-link-check.sh
+	@CONTAINER_ENGINE=$(CONTAINER_ENGINE) LINK_CHECK_CONTAINER="ghcr.io/tcort/markdown-link-check:stable" .ci/scripts/markdown-link-check.sh
 
 website-link-check-markdown: ## [CI] Website Checks / markdown-link-check-a-z-markdown
 	@echo "make: Website Checks / markdown-link-check-a-z-markdown..."
-	@docker run --rm \
+	@$(CONTAINER_ENGINE) run --rm \
 		-v "$(PWD):/markdown" \
 		ghcr.io/yakdriver/md-check-links:2.2.0 \
 		--config /markdown/.ci/.markdownlinkcheck.json \
@@ -1234,7 +1241,7 @@ website-link-check-markdown: ## [CI] Website Checks / markdown-link-check-a-z-ma
 
 website-link-check-md: ## [CI] Website Checks / markdown-link-check-md
 	@echo "make: Website Checks / markdown-link-check-md..."
-	@docker run --rm \
+	@$(CONTAINER_ENGINE) run --rm \
 		-v "$(PWD):/markdown" \
 		ghcr.io/yakdriver/md-check-links:2.2.0 \
 		--config /markdown/.ci/.markdownlinkcheck.json \
@@ -1250,7 +1257,7 @@ website-lint: ## Lint website files (Legacy, use caution)
 		echo "Unexpected mispelling found in website files."; \
 		echo "To automatically fix the misspelling, run 'make website-lint-fix' and commit the changes."; \
 		exit 1)
-	@docker run --rm -v $(PWD):/markdown 06kellyjac/markdownlint-cli website/docs/ || (echo; \
+	@$(CONTAINER_ENGINE) run --rm -v $(PWD):/markdown docker.io/06kellyjac/markdownlint-cli website/docs/ || (echo; \
 		echo "Unexpected issues found in website Markdown files."; \
 		echo "To apply any automatic fixes, run 'make website-lint-fix' and commit the changes."; \
 		exit 1)
@@ -1263,14 +1270,14 @@ website-lint: ## Lint website files (Legacy, use caution)
 website-lint-fix: ## Fix website linter findings (Legacy, use caution)
 	@echo "make: Legacy target, use caution..."
 	@misspell -w -source=text website/
-	@docker run --rm -v $(PWD):/markdown 06kellyjac/markdownlint-cli --fix website/docs/
+	@$(CONTAINER_ENGINE) run --rm -v $(PWD):/markdown docker.io/06kellyjac/markdownlint-cli --fix website/docs/
 	@terrafmt fmt ./website --pattern '*.markdown'
 
 website-markdown-lint: ## [CI] Website Checks / markdown-lint
 	@echo "make: Website Checks / markdown-lint..."
-	@docker run --rm \
+	@$(CONTAINER_ENGINE) run --rm \
 		-v "$(PWD):/markdown" \
-		avtodev/markdown-lint:v1.5.0 \
+		docker.io/avtodev/markdown-lint:v1.5.0 \
 		--config /markdown/.markdownlint.yml \
 		/markdown/website/docs
 

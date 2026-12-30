@@ -112,6 +112,68 @@ Use the `tools` target to install a variety of tools used by different CI tests:
 make tools
 ```
 
+### Container Engine: Docker or Podman
+
+Some checks, such as `docs-markdown-lint` and `website-link-check-md`, run in containers. They use Docker if it's installed and Podman otherwise. To choose one, set `CONTAINER_ENGINE`:
+
+```console
+CONTAINER_ENGINE=podman make ci
+```
+
+#### Setting Up Podman on macOS
+
+On macOS, both Docker Desktop and Podman run containers in a Linux virtual machine. A container can only mount a host folder that the virtual machine shares. They share different folders by default:
+
+* [Docker Desktop](https://docs.docker.com/desktop/settings-and-maintenance/settings/#file-sharing): `/Users`, `/Volumes`, `/private`, `/tmp`, and `/var/folders`
+* Podman: `/Users`, `/private`, and `/var/folders`. Podman 6 and later also share `$HOME/.config/containers` as `/etc/containers`.
+
+If your clone is outside those folders, such as on an external or secondary volume under `/Volumes`, the checks work with Docker Desktop but fail with Podman:
+
+```console
+Error: statfs /Volumes/develop/terraform-provider-aws: no such file or directory
+```
+
+To fix this, share the folder that contains your clone. Podman only sets shared folders when it creates a machine, so you need a new one. Using `--volume` replaces the default list, so include the defaults too. The defaults depend on your Podman version; `podman machine init --help` lists them. The examples below use the Podman 6 defaults. For Podman 5, leave out the `/etc/containers` line.
+
+If you don't have a Podman machine yet, [install Podman](https://podman.io/docs/installation), then create and start one:
+
+```console
+podman machine init \
+  --volume /Users:/Users \
+  --volume /private:/private \
+  --volume /var/folders:/var/folders \
+  --volume "$HOME/.config/containers:/etc/containers" \
+  --volume /Volumes:/Volumes
+podman machine start
+```
+
+If you already have a machine, remove it and create a new one.
+
+!!! warning
+    Removing a Podman machine deletes all of its containers, images, and volumes. The checks pull the images they need again on their next run.
+
+To keep the same settings, check them first with `podman machine inspect`. For example, if your machine is rootful, add `--rootful` to `podman machine init`.
+
+```console
+podman machine stop
+podman machine rm
+podman machine init \
+  --volume /Users:/Users \
+  --volume /private:/private \
+  --volume /var/folders:/var/folders \
+  --volume "$HOME/.config/containers:/etc/containers" \
+  --volume /Volumes:/Volumes
+podman machine start
+```
+
+To check the setup, run this from the root of your clone. It should print `GNUmakefile`:
+
+```console
+podman run --rm -v "$PWD:/repo" docker.io/library/alpine:3 ls /repo/GNUmakefile
+```
+
+If every shared folder fails, including those under `/Users`, with an error such as `statfs ...: connection refused`, your Podman installation may be older than the machine image that `podman machine init` downloaded. Update Podman, then create the machine again.
+
 ### Running All Available CI Tests
 
 Use the `ci` target to run all the tests listed below:
@@ -268,7 +330,7 @@ make docs-link-check
 ```
 
 !!! note
-    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) to run this check.
+    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) or [Podman](https://podman.io/docs/installation) to run this check.
 
 #### markdown-lint
 
@@ -279,7 +341,7 @@ make docs-markdown-lint
 ```
 
 !!! note
-    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) to run this check.
+    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) or [Podman](https://podman.io/docs/installation) to run this check.
 
 #### misspell
 
@@ -514,7 +576,7 @@ make provider-markdown-lint
 ```
 
 !!! note
-    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) to run this check.
+    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) or [Podman](https://podman.io/docs/installation) to run this check.
 
 #### Swiss Shepherd
 
@@ -681,6 +743,14 @@ You can limit the scan to a service package by using the `PKG` environment varia
 PKG=rds make semgrep-naming
 ```
 
+### Shell Linting / shellcheck
+
+Use the `shellcheck` target to lint shell scripts with ShellCheck:
+
+```console
+make shellcheck
+```
+
 ### Skaff Checks / Compile skaff
 
 Use the `skaff-check-compile` target to test building Skaff:
@@ -724,7 +794,7 @@ make website-link-check-markdown
 ```
 
 !!! note
-    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) to run this check.
+    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) or [Podman](https://podman.io/docs/installation) to run this check.
 
 #### markdown-link-check-i-z-markdown
 
@@ -739,7 +809,7 @@ make website-link-check-md
 ```
 
 !!! note
-    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) to run this check.
+    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) or [Podman](https://podman.io/docs/installation) to run this check.
 
 #### markdown-lint
 
@@ -750,7 +820,7 @@ make website-markdown-lint
 ```
 
 !!! note
-    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) to run this check.
+    Install [Docker](https://docs.docker.com/desktop/install/mac-install/) or [Podman](https://podman.io/docs/installation) to run this check.
 
 #### misspell
 
