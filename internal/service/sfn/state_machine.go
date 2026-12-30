@@ -35,6 +35,11 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
+const (
+	// Maximum amount of time to wait for IAM changes to propagate.
+	propagationTimeout = 2 * time.Minute
+)
+
 // @SDKResource("aws_sfn_state_machine", name="State Machine")
 // @Tags(identifierAttribute="id")
 // @ArnIdentity
@@ -305,7 +310,10 @@ func resourceStateMachineUpdate(ctx context.Context, d *schema.ResourceData, met
 			input.VersionDescription = aws.String(d.Get("version_description").(string))
 		}
 
-		_, err := conn.UpdateStateMachine(ctx, input)
+		// Permissions granted to the role in the same apply may not have propagated yet.
+		_, err := tfresource.RetryWhenAWSErrCodeEquals(ctx, propagationTimeout, func(ctx context.Context) (any, error) {
+			return conn.UpdateStateMachine(ctx, input)
+		}, "AccessDeniedException")
 
 		if err != nil {
 			return sdkdiag.AppendErrorf(diags, "updating Step Functions State Machine (%s): %s", d.Id(), err)

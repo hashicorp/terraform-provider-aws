@@ -619,6 +619,44 @@ func TestAccSFNStateMachine_definitionValidation(t *testing.T) {
 	})
 }
 
+// The race between IAM propagation and UpdateStateMachine is timing-dependent,
+// so this test can pass even if the update is not retried.
+func TestAccSFNStateMachine_updateWithNewRolePolicy(t *testing.T) {
+	ctx := acctest.Context(t)
+	var sm sfn.DescribeStateMachineOutput
+	resourceName := "aws_sfn_state_machine.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.SFNServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckStateMachineDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccStateMachineConfig_newRolePolicyBefore(rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckStateMachineExists(ctx, t, resourceName, &sm),
+					resource.TestMatchResourceAttr(resourceName, "definition", regexache.MustCompile(`"Type":"Pass"`)),
+				),
+			},
+			{
+				Config: testAccStateMachineConfig_newRolePolicyAfter(rName),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("aws_iam_role_policy.test", plancheck.ResourceActionCreate),
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckStateMachineExists(ctx, t, resourceName, &sm),
+					resource.TestMatchResourceAttr(resourceName, "definition", regexache.MustCompile(`states:startExecution\.sync:2`)),
+				),
+			},
+		},
+	})
+}
+
 func testAccCheckStateMachineExists(ctx context.Context, t *testing.T, n string, v *sfn.DescribeStateMachineOutput) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
@@ -1300,6 +1338,127 @@ resource "aws_sfn_state_machine" "test" {
   }
 }
 EOF
+}
+`, rName))
+}
+
+func testAccStateMachineConfig_newRolePolicyBase(rName string) string {
+	return fmt.Sprintf(`
+data "aws_caller_identity" "current" {}
+
+data "aws_partition" "current" {}
+
+data "aws_region" "current" {}
+
+data "aws_service_principal" "states" {
+  service_name = "states"
+}
+
+resource "aws_iam_role" "test" {
+  name = %[1]q
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = "sts:AssumeRole"
+      Principal = {
+        Service = data.aws_service_principal.states.name
+      }
+    }]
+  })
+}
+
+resource "aws_sfn_state_machine" "child" {
+  name     = "%[1]s-child"
+  role_arn = aws_iam_role.test.arn
+
+  definition = jsonencode({
+    StartAt = "Pass"
+    States = {
+      Pass = {
+        Type = "Pass"
+        End  = true
+      }
+    }
+  })
+}
+`, rName)
+}
+
+func testAccStateMachineConfig_newRolePolicyBefore(rName string) string {
+	return acctest.ConfigCompose(testAccStateMachineConfig_newRolePolicyBase(rName), fmt.Sprintf(`
+resource "aws_sfn_state_machine" "test" {
+  name     = %[1]q
+  role_arn = aws_iam_role.test.arn
+
+  definition = jsonencode({
+    StartAt = "Pass"
+    States = {
+      Pass = {
+        Type = "Pass"
+        End  = true
+      }
+    }
+  })
+}
+`, rName))
+}
+
+func testAccStateMachineConfig_newRolePolicyAfter(rName string) string {
+	return acctest.ConfigCompose(testAccStateMachineConfig_newRolePolicyBase(rName), fmt.Sprintf(`
+resource "aws_iam_role_policy" "test" {
+  name = %[1]q
+  role = aws_iam_role.test.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "states:StartExecution"
+        Resource = aws_sfn_state_machine.child.arn
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "states:DescribeExecution",
+          "states:StopExecution",
+        ]
+        Resource = "arn:${data.aws_partition.current.partition}:states:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:execution:${aws_sfn_state_machine.child.name}:*"
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "events:DescribeRule",
+          "events:PutRule",
+          "events:PutTargets",
+        ]
+        Resource = "arn:${data.aws_partition.current.partition}:events:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:rule/StepFunctionsGetEventsForStepFunctionsExecutionRule"
+      },
+    ]
+  })
+}
+
+resource "aws_sfn_state_machine" "test" {
+  name     = %[1]q
+  role_arn = aws_iam_role.test.arn
+
+  definition = jsonencode({
+    StartAt = "StartChild"
+    States = {
+      StartChild = {
+        Type     = "Task"
+        Resource = "arn:${data.aws_partition.current.partition}:states:::states:startExecution.sync:2"
+        Parameters = {
+          StateMachineArn = aws_sfn_state_machine.child.arn
+        }
+        End = true
+      }
+    }
+  })
+
+  depends_on = [aws_iam_role_policy.test]
 }
 `, rName))
 }

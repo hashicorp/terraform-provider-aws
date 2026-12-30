@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-30T13:59:25.70862838-06:00
+custom:
+    Body: Retry `AccessDeniedException` errors on update to handle IAM eventual consistency
+    Impact: resource/aws_sfn_state_machine
