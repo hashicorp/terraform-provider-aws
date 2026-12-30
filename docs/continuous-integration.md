@@ -112,10 +112,55 @@ Use the `tools` target to install a variety of tools used by different CI tests:
 make tools
 ```
 
-Some checks run in containers. They use Docker if it's installed and Podman otherwise. To choose one, set `CONTAINER_ENGINE`, for example `CONTAINER_ENGINE=podman make ci`.
+### Container Engine: Docker or Podman
 
-!!! note
-    On macOS, Podman runs containers in a virtual machine that can only see the host folders it shares. By default, it shares `/Users`, `/private`, and `/var/folders`. If your clone is somewhere else, such as under `/Volumes`, share that folder too, for example `podman machine set --volume /Users:/Users --volume /private:/private --volume /var/folders:/var/folders --volume /Volumes:/Volumes`. Stop the machine before you change its settings.
+Some checks, such as `docs-markdown-lint` and `website-link-check-md`, run in containers. They use Docker if it's installed and Podman otherwise. To choose one, set `CONTAINER_ENGINE`:
+
+```console
+CONTAINER_ENGINE=podman make ci
+```
+
+#### Setting Up Podman on macOS
+
+On macOS, both Docker Desktop and Podman run containers in a Linux virtual machine. A container can only mount a host folder that the virtual machine shares. They share different folders by default:
+
+* [Docker Desktop](https://docs.docker.com/desktop/settings-and-maintenance/settings/#file-sharing): `/Users`, `/Volumes`, `/private`, `/tmp`, and `/var/folders`
+* Podman: `/Users`, `/private`, and `/var/folders`
+
+If your clone is outside those folders, such as on an external or secondary volume under `/Volumes`, the checks work with Docker Desktop but fail with Podman:
+
+```console
+Error: statfs /Volumes/develop/terraform-provider-aws: no such file or directory
+```
+
+To fix this, share the folder that contains your clone. The `--volume` flags replace the whole list, so include the defaults too. If you don't have a Podman machine yet, [install Podman](https://podman.io/docs/installation), then create and start one:
+
+```console
+podman machine init \
+  --volume /Users:/Users \
+  --volume /private:/private \
+  --volume /var/folders:/var/folders \
+  --volume /Volumes:/Volumes
+podman machine start
+```
+
+To change an existing machine, stop it first. Stopping the machine stops any running containers, but it keeps your images:
+
+```console
+podman machine stop
+podman machine set \
+  --volume /Users:/Users \
+  --volume /private:/private \
+  --volume /var/folders:/var/folders \
+  --volume /Volumes:/Volumes
+podman machine start
+```
+
+To check the setup, run this from the root of your clone. It should print `GNUmakefile`:
+
+```console
+podman run --rm -v "$PWD:/repo" docker.io/library/alpine:3 ls /repo/GNUmakefile
+```
 
 ### Running All Available CI Tests
 
