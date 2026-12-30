@@ -277,8 +277,8 @@ github.com/aws/aws-sdk-go-v2/service/evs v1.28.5 h1:j/CW3rCyUHLR1Gae97NzLoCm4ajh
 github.com/aws/aws-sdk-go-v2/service/evs v1.28.5/go.mod h1:xHDi/N7btEOnk7t83nU85LIjg87De/W4AARYvVmDZjU=
 github.com/aws/aws-sdk-go-v2/service/finspace v1.42.0 h1:uRuXb0kfNwcKaiKXHcR1WAqL2wq5BzZv+vCsjNDJOEw=
 github.com/aws/aws-sdk-go-v2/service/finspace v1.42.0/go.mod h1:aMxSyhsgkr1WuQJGPMlVLknUVyNK5LMnF725MGdQfzM=
-github.com/aws/aws-sdk-go-v2/service/firehose v1.54.4 h1:VGYgfYPhKLaIiGgkLMJnJTWoYZTdPfHmooyj5z82/0U=
-github.com/aws/aws-sdk-go-v2/service/firehose v1.54.4/go.mod h1:VaWzib9gF4Ho49B7ISe7VryuxH9q9W7xV+82iOTbqPs=
+github.com/aws/aws-sdk-go-v2/service/firehose v1.54.5 h1:l4n6/D/LAVwU8t1CQWsq1DxCB/CxC5tcczsRHpMdsr4=
+github.com/aws/aws-sdk-go-v2/service/firehose v1.54.5/go.mod h1:IekSAlARY1X1sjDmx4hxe+fHf4nvywFZ71mNJgeo2mo=
 github.com/aws/aws-sdk-go-v2/service/fis v1.48.4 h1:yivD76uWKYZ+tp7UhIfORbnnKHkygY3HClwj1lhDHpc=
 github.com/aws/aws-sdk-go-v2/service/fis v1.48.4/go.mod h1:b4lGZilAPS6He3hl7mW10mxNmA1rHrFqql2+uqfo5I0=
 github.com/aws/aws-sdk-go-v2/service/fms v1.56.4 h1:oH/iPXR4DhtttQ+jbo6RjZc71BRQfUq2D1GFGVC/roY=
