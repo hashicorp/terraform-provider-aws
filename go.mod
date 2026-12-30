@@ -94,7 +94,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/costoptimizationhub v1.37.5
 	github.com/aws/aws-sdk-go-v2/service/customerprofiles v1.79.5
 	github.com/aws/aws-sdk-go-v2/service/databasemigrationservice v1.77.5
-	github.com/aws/aws-sdk-go-v2/service/databrew v1.52.4
+	github.com/aws/aws-sdk-go-v2/service/databrew v1.52.5
 	github.com/aws/aws-sdk-go-v2/service/dataexchange v1.52.4
 	github.com/aws/aws-sdk-go-v2/service/datapipeline v1.44.4
 	github.com/aws/aws-sdk-go-v2/service/datasync v1.72.4
