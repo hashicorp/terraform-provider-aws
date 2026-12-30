@@ -318,3 +318,43 @@ func TestValidSubnetGroupNamePrefix(t *testing.T) {
 		}
 	}
 }
+
+func TestWindowsOverlap(t *testing.T) {
+	t.Parallel()
+
+	testCases := map[string]struct {
+		daily    string
+		weekly   string
+		expected bool
+	}{
+		"before":                             {"01:00-02:00", "mon:03:00-mon:04:00", false},
+		"after":                              {"05:00-06:00", "mon:03:00-mon:04:00", false},
+		"touching start":                     {"02:00-03:00", "mon:03:00-mon:04:00", false},
+		"touching end":                       {"04:00-05:00", "mon:03:00-mon:04:00", false},
+		"partial":                            {"03:30-04:30", "mon:03:00-mon:04:00", true},
+		"one minute":                         {"02:01-03:01", "mon:03:00-mon:04:00", true},
+		"contained":                          {"03:10-03:40", "mon:03:00-mon:04:00", true},
+		"identical":                          {"03:00-04:00", "sat:03:00-sat:04:00", true},
+		"uppercase day":                      {"03:00-04:00", "Mon:03:00-Mon:04:00", true},
+		"daily past midnight":                {"23:30-00:30", "sun:00:00-sun:01:00", true},
+		"daily past midnight, no overlap":    {"23:30-00:30", "sun:00:30-sun:01:30", false},
+		"weekly past midnight":               {"00:00-00:30", "tue:23:30-wed:00:30", true},
+		"weekly past midnight, no overlap":   {"01:00-01:30", "tue:23:30-wed:00:30", false},
+		"weekly past end of week":            {"00:00-00:30", "sat:23:30-sun:00:30", true},
+		"weekly past end of week, daily too": {"23:45-00:15", "sat:23:00-sun:01:00", true},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := tfrds.WindowsOverlap(testCase.daily, testCase.weekly)
+			if err != nil {
+				t.Fatalf("unexpected error: %s", err)
+			}
+			if got != testCase.expected {
+				t.Errorf("WindowsOverlap(%q, %q) = %t, want %t", testCase.daily, testCase.weekly, got, testCase.expected)
+			}
+		})
+	}
+}

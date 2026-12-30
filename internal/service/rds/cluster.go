@@ -756,6 +756,7 @@ func resourceCluster() *schema.Resource {
 				}
 				return nil
 			},
+			customizeDiffValidateWindows("preferred_backup_window", names.AttrPreferredMaintenanceWindow),
 		),
 	}
 }

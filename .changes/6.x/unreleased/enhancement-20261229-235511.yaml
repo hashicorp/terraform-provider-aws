@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-29T23:55:11.381979844Z
+custom:
+    Body: Validate at plan time that `preferred_backup_window` and `preferred_maintenance_window` do not overlap
+    Impact: resource/aws_rds_cluster

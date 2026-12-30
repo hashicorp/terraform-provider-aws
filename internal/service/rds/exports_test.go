@@ -105,6 +105,7 @@ var (
 	ValidParamGroupNamePrefix        = validParamGroupNamePrefix
 	ValidSubnetGroupName             = validSubnetGroupName
 	ValidSubnetGroupNamePrefix       = validSubnetGroupNamePrefix
+	WindowsOverlap                   = windowsOverlap
 
 	WaitDBClusterUpdated      = waitDBClusterUpdated
 	WaitDBInstanceMultiTenant = waitDBInstanceMultiTenant
