@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-31T01:17:00.372103+05:30
+custom:
+    Body: Add `hooks`, `logging`, and `resources` arguments
+    Impact: resource/aws_lambdamicrovms_image
+    PullRequest: "49822"
