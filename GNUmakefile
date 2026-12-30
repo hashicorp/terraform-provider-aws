@@ -1043,7 +1043,9 @@ test-single-service: ## [internal] test single service
 		-vet=off \
 		-buildvcs=false \
 		-count=1; \
-	if [ "$$(uname)" = "Darwin" ] && [ -n "$$build_dir" ]; then rm -rf "$$build_dir"; fi
+	status=$$?; \
+	if [ "$$(uname)" = "Darwin" ] && [ -n "$$build_dir" ]; then rm -rf "$$build_dir"; fi; \
+	exit $$status
 
 test-full: ## [internal] test full codebase
 	@# macOS: use a temporary work directory to avoid CrowdStrike scanning.
@@ -1064,7 +1066,9 @@ test-full: ## [internal] test full codebase
 		-timeout 60m \
 		-vet=off \
 		-buildvcs=false; \
-	if [ "$$(uname)" = "Darwin" ] && [ -n "$$build_dir" ]; then rm -rf "$$build_dir"; fi
+	status=$$?; \
+	if [ "$$(uname)" = "Darwin" ] && [ -n "$$build_dir" ]; then rm -rf "$$build_dir"; fi; \
+	exit $$status
 
 test-shard: prereq-go ## Run unit tests for a specific shard (CI only: SHARD=0 TOTAL_SHARDS=4)
 	@if [ -z "$(SHARD)" ] || [ -z "$(TOTAL_SHARDS)" ]; then \
