@@ -200,7 +200,6 @@ clean-go: prereq-go ## Clean up Go cache
 	done ; \
 	echo "make: cleaning Go caches..." ; \
 	$(GO_VER) clean -modcache -testcache -cache -i -r
-	go clean -modcache -testcache -cache -i -r
 	@echo "make: Go caches cleaned"
 
 clean-go-cache-trim: prereq-go ## Trim Go build cache to manageable size (keeps recent entries)
@@ -287,8 +286,9 @@ clean-tidy: prereq-go ## Clean up tidy
 	fi ; \
 	cd .ci/providerlint && $$gover mod tidy && cd ../.. ; \
 	cd .ci/tools && $$gover mod tidy && cd ../.. ; \
-	cd .ci/providerlint && $$gover mod tidy && cd ../.. ; \
 	cd skaff && $$gover mod tidy && cd .. ; \
+	cd tools/literally && $$gover mod tidy && cd ../.. ; \
+	cd tools/makelign && $$gover mod tidy && cd ../.. ; \
 	$$gover mod tidy
 	@echo "make: Go mods tidied"
 
