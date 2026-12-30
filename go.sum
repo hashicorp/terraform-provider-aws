@@ -617,8 +617,8 @@ github.com/aws/aws-sdk-go-v2/service/workspaces v1.92.1 h1:hWA+sW0k7IcGciQxn63x6
 github.com/aws/aws-sdk-go-v2/service/workspaces v1.92.1/go.mod h1:aWOAv/GLHNC8Vij1jeshICy9CCg+/mMUaX23ltHJeyk=
 github.com/aws/aws-sdk-go-v2/service/workspacesweb v1.50.5 h1:lTJXku95k+ohUV7GcgdsXDWzCO/1dCQVGJSJTiltfJI=
 github.com/aws/aws-sdk-go-v2/service/workspacesweb v1.50.5/go.mod h1:5yeHgTQoHKASdkCkxf4L1yRsTT1b9HX/u2Ye7HRUJ64=
-github.com/aws/aws-sdk-go-v2/service/xray v1.48.4 h1:Rj8x3e0SwSmpK/duibqoXKD6zrEIggQ7Fwrc/V1VV2I=
-github.com/aws/aws-sdk-go-v2/service/xray v1.48.4/go.mod h1:1Du9iyGxXDqU153u4l7aE65pfrgAo5FigpceWIBCndc=
+github.com/aws/aws-sdk-go-v2/service/xray v1.48.5 h1:JFvlpg3d879mXR7cgy8wSaJIndoenx+EiFnR4pTyYVM=
+github.com/aws/aws-sdk-go-v2/service/xray v1.48.5/go.mod h1:52e90HnSwZ8ZhjP4CT6aIYyMtfCCWhBZYvryZJ6HuD8=
 github.com/aws/smithy-go v1.33.1 h1:7t53nRpRjJkUFvniULucl3/lo8y4YzUtge8NNShFFy0=
 github.com/aws/smithy-go v1.33.1/go.mod h1:ETKfyR6YQKD5kMM7NCLBFaL1TuQ+X9hLTHdy8IM7JTg=
 github.com/beevik/etree v1.8.1 h1:MchsAnqPGCGsfQezhwcouHPlAHlcAOqWpyCVZoyWfjU=
