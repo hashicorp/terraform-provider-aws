@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-30T15:57:07.041124182Z
+custom:
+    Body: Allow switching from `value` to `value_wo` without writing a new version when the value is unchanged
+    Impact: resource/aws_ssm_parameter
