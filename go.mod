@@ -11,7 +11,7 @@ require (
 	github.com/YakDriver/go-version v0.2.0
 	github.com/YakDriver/regexache v0.26.0
 	github.com/YakDriver/smarterr v0.10.0
-	github.com/aws/aws-sdk-go-v2 v1.51.3
+	github.com/aws/aws-sdk-go-v2 v1.51.4
 	github.com/aws/aws-sdk-go-v2/config v1.34.4
 	github.com/aws/aws-sdk-go-v2/credentials v1.22.4
 	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.18
@@ -297,7 +297,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/workspaces v1.92.0
 	github.com/aws/aws-sdk-go-v2/service/workspacesweb v1.50.4
 	github.com/aws/aws-sdk-go-v2/service/xray v1.48.4
-	github.com/aws/smithy-go v1.33.0
+	github.com/aws/smithy-go v1.33.1
 	github.com/beevik/etree v1.8.1
 	github.com/cedar-policy/cedar-go v1.9.4
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc
