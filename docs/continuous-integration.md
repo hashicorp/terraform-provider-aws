@@ -125,7 +125,7 @@ CONTAINER_ENGINE=podman make ci
 On macOS, both Docker Desktop and Podman run containers in a Linux virtual machine. A container can only mount a host folder that the virtual machine shares. They share different folders by default:
 
 * [Docker Desktop](https://docs.docker.com/desktop/settings-and-maintenance/settings/#file-sharing): `/Users`, `/Volumes`, `/private`, `/tmp`, and `/var/folders`
-* Podman: `/Users`, `/private`, and `/var/folders`
+* Podman: `/Users`, `/private`, and `/var/folders`. Podman 6 and later also share `$HOME/.config/containers` as `/etc/containers`.
 
 If your clone is outside those folders, such as on an external or secondary volume under `/Volumes`, the checks work with Docker Desktop but fail with Podman:
 
@@ -133,25 +133,35 @@ If your clone is outside those folders, such as on an external or secondary volu
 Error: statfs /Volumes/develop/terraform-provider-aws: no such file or directory
 ```
 
-To fix this, share the folder that contains your clone. The `--volume` flags replace the whole list, so include the defaults too. If you don't have a Podman machine yet, [install Podman](https://podman.io/docs/installation), then create and start one:
+To fix this, share the folder that contains your clone. Podman only sets shared folders when it creates a machine, so you need a new one. Using `--volume` replaces the default list, so include the defaults too. The defaults depend on your Podman version; `podman machine init --help` lists them. The examples below use the Podman 6 defaults. For Podman 5, leave out the `/etc/containers` line.
+
+If you don't have a Podman machine yet, [install Podman](https://podman.io/docs/installation), then create and start one:
 
 ```console
 podman machine init \
   --volume /Users:/Users \
   --volume /private:/private \
   --volume /var/folders:/var/folders \
+  --volume "$HOME/.config/containers:/etc/containers" \
   --volume /Volumes:/Volumes
 podman machine start
 ```
 
-To change an existing machine, stop it first. Stopping the machine stops any running containers, but it keeps your images:
+If you already have a machine, remove it and create a new one.
+
+!!! warning
+    Removing a Podman machine deletes all of its containers, images, and volumes. The checks pull the images they need again on their next run.
+
+To keep the same settings, check them first with `podman machine inspect`. For example, if your machine is rootful, add `--rootful` to `podman machine init`.
 
 ```console
 podman machine stop
-podman machine set \
+podman machine rm
+podman machine init \
   --volume /Users:/Users \
   --volume /private:/private \
   --volume /var/folders:/var/folders \
+  --volume "$HOME/.config/containers:/etc/containers" \
   --volume /Volumes:/Volumes
 podman machine start
 ```
@@ -161,6 +171,8 @@ To check the setup, run this from the root of your clone. It should print `GNUma
 ```console
 podman run --rm -v "$PWD:/repo" docker.io/library/alpine:3 ls /repo/GNUmakefile
 ```
+
+If every shared folder fails, including those under `/Users`, with an error such as `statfs ...: connection refused`, your Podman installation may be older than the machine image that `podman machine init` downloaded. Update Podman, then create the machine again.
 
 ### Running All Available CI Tests
 
