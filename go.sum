@@ -335,8 +335,8 @@ github.com/aws/aws-sdk-go-v2/service/ivs v1.65.5 h1:VrmG5jruVVGLOeAvKKwggtnphW9s
 github.com/aws/aws-sdk-go-v2/service/ivs v1.65.5/go.mod h1:iY5pSRutyxa3UkruBpmjlLbKVjfhtcMZpRjRoj+dw9Y=
 github.com/aws/aws-sdk-go-v2/service/ivschat v1.33.5 h1:cb86+BzvdU3jqSZ4IIsSiDWIOyofxIzYamFVoRVWUxA=
 github.com/aws/aws-sdk-go-v2/service/ivschat v1.33.5/go.mod h1:jsSTOcxeSenkLLabDXMfG6lMSYOPP8iSMC57wdOxocQ=
-github.com/aws/aws-sdk-go-v2/service/kafka v1.68.4 h1:B0j/xLkj3+Z38//MkRptvlKZlKlBzcCgBsOuq79rTCU=
-github.com/aws/aws-sdk-go-v2/service/kafka v1.68.4/go.mod h1:LLFKrZJeFIa3hveQ3oa9Be1rK1fZARUMMFh/Ohe8dUc=
+github.com/aws/aws-sdk-go-v2/service/kafka v1.68.5 h1:mEA4tlm7NoUsEzGQPoRYRlD4uxdX7ELzTunmoxYJvSk=
+github.com/aws/aws-sdk-go-v2/service/kafka v1.68.5/go.mod h1:f5DOLMs2MhBx9cWp+q6lsDkgrh2DZQf7gpzD017GAYk=
 github.com/aws/aws-sdk-go-v2/service/kafkaconnect v1.44.4 h1:N7hrxsAfddhs6811doD4Sca91HMOrJnVajIU0owXgBI=
 github.com/aws/aws-sdk-go-v2/service/kafkaconnect v1.44.4/go.mod h1:RT3CQz6QKconkKM1BDR//vS8oIFSCSWvmvhgzpRKy10=
 github.com/aws/aws-sdk-go-v2/service/kendra v1.71.4 h1:gsC4xOSdN6US5PEM2UE6lqnzQEw/x8BASFewiP/rt9E=
