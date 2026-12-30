@@ -142,7 +142,7 @@ Variables are often defined before the `make` call on the same line, such as `MY
 | `golangci-lint3` | golangci-lint Checks / 3 of 5 | ✔️ |  | `K`, `PKG`, `TEST` |
 | `golangci-lint4` | golangci-lint Checks / 4 of 5 | ✔️ |  | `K`, `PKG`, `TEST` |
 | `golangci-lint5` | golangci-lint Checks / 5 of 5 | ✔️ |  | `K`, `PKG`, `TEST` |
-| `govulncheck` | Run govulncheck |  |  |  |
+| `govulncheck` | govulncheck Checks / govulncheck check | ✔️ |  | `GOVULNCHECK_ARGS` |
 | `help` | Display help |  |  |  |
 | `import-lint` | Provider Checks / import-lint | ✔️ |  | `K`, `PKG`, `TEST` |
 | `injectr` | Generate IAM permissions and optionally inject them into registry documentation |  |  | `INJECTR_ARGS` |
@@ -176,7 +176,7 @@ Variables are often defined before the `make` call on the same line, such as `MY
 | `semgrep-service-naming`<sup>D</sup> | Semgrep Checks / Service Name Scan A-Z | ✔️ |  | `K`, `PKG`, `PKG_NAME`, `SEMGREP_ARGS` |
 | `semgrep-test` | Test Semgrep configuration files |  |  |  |
 | `semgrep-validate` | Validate Semgrep configuration files |  |  |  |
-| `shellcheck` | Lint shell scripts with ShellCheck |  |  |  |
+| `shellcheck` | Shell Linting / shellcheck | ✔️ |  |  |
 | `skaff`<sup>D</sup> | Install skaff |  |  | `GO_VER` |
 | `skaff-check-compile` | Skaff Checks / Compile skaff | ✔️ |  |  |
 | `smoke`<sup>D</sup> | Run smoke tests |  |  | `GO_VER` |
@@ -190,8 +190,8 @@ Variables are often defined before the `make` call on the same line, such as `MY
 | `sweeper-linked` | Provider Checks / Sweeper Functions Linked | ✔️ |  |  |
 | `sweeper-unlinked`<sup>D</sup> | Provider Checks / Sweeper Functions Not Linked | ✔️ |  |  |
 | `swissshepherd` | Swiss Shepherd Checks | ✔️ |  |  |
-| `swissshepherd-count` | Count all Swiss Shepherd findings | ✔️ |  |  |
-| `swissshepherd-refresh` | Run Swiss Shepherd checks and refresh schemas | ✔️ |  |  |
+| `swissshepherd-count` | Count all Swiss Shepherd findings |  |  |  |
+| `swissshepherd-refresh` | Run Swiss Shepherd checks and refresh schemas |  |  |  |
 | `t`<sup>D</sup> | Run acceptance tests  (similar to `testacc`) |  |  | `ACCTEST_PARALLELISM`, `ACCTEST_TIMEOUT`, `GO_VER`, `K`, `PKG`, `PKG_NAME`, `RUNARGS`, `TEST_COUNT`, `TESTARGS` |
 | `terraform-fmt` | Format all .tf, .tfvars, .tftest.hcl, and .tfquery.hcl files | ✔️ |  |  |
 | `test`<sup>D</sup> | Run unit tests (auto-detects single service or full codebase, optimizes for macOS/CrowdStrike) |  |  | `GO_VER`, `K`, `PKG`, `TEST`, `TESTARGS`, `TEST_P`, `TEST_PARALLEL` |
@@ -202,7 +202,7 @@ Variables are often defined before the `make` call on the same line, such as `MY
 | `testacc-lint` | Acceptance Test Linting / terrafmt | ✔️ |  | `K`, `PKG`, `SVC_DIR` |
 | `testacc-lint-fix` | Fix acceptance test linter findings |  |  | `K`, `PKG`, `SVC_DIR` |
 | `testacc-lint-fix-core` | Fix acceptance test linter findings in core directories |  |  |  |
-| `testacc-short`<sup>D</sup> | Run acceptace tests with the -short flag |  |  | `ACCTEST_PARALLELISM`, `ACCTEST_TIMEOUT`, `GO_VER`, `K`, `PKG`, `PKG_NAME`, `RUNARGS`, `TEST_COUNT`, `TESTARGS` |
+| `testacc-short`<sup>D</sup> | Run acceptance tests with the -short flag |  |  | `ACCTEST_PARALLELISM`, `ACCTEST_TIMEOUT`, `GO_VER`, `K`, `PKG`, `PKG_NAME`, `RUNARGS`, `TEST_COUNT`, `TESTARGS` |
 | `testacc-tflint` | Acceptance Test Linting / tflint | ✔️ |  | `K`, `PKG`, `SVC_DIR` |
 | `testacc-tflint-dir` | Run `tflint` on Terraform acceptance test directories |  |  | `K`, `PKG`, `SVC_DIR` |
 | `testacc-tflint-dir-fix` | Fix `tflint` issues in Terraform acceptance test directories |  |  | `K`, `PKG`, `SVC_DIR` |

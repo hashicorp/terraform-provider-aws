@@ -681,6 +681,14 @@ You can limit the scan to a service package by using the `PKG` environment varia
 PKG=rds make semgrep-naming
 ```
 
+### Shell Linting / shellcheck
+
+Use the `shellcheck` target to lint shell scripts with ShellCheck:
+
+```console
+make shellcheck
+```
+
 ### Skaff Checks / Compile skaff
 
 Use the `skaff-check-compile` target to test building Skaff:

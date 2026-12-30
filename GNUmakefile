@@ -504,7 +504,7 @@ golangci-lint5: ## [CI] golangci-lint Checks / 5 of 5
 		--config .ci/.golangci5.yml \
 		$(TEST)
 
-govulncheck: ## Run govulncheck
+govulncheck: ## [CI] govulncheck Checks / govulncheck check
 	@echo "make: Running govulncheck..."
 	@govulncheck $(GOVULNCHECK_ARGS) ./...
 
@@ -926,7 +926,7 @@ semgrep-validate: ## Validate Semgrep configuration files
 		--config .ci/.semgrep-service-name3.yml \
 		--config .ci/semgrep/
 
-shellcheck: ## Lint shell scripts with ShellCheck
+shellcheck: ## [CI] Shell Linting / shellcheck
 	@echo "make: Lint shell scripts with ShellCheck..."
 	@find . -name '*.sh' -not -path './.git/*' -not -path './.teamcity/scripts/performance.sh' -exec shellcheck --severity=warning {} +
 
@@ -991,11 +991,11 @@ swissshepherd: ## [CI] Run Swiss Shepherd checks
 	@echo "make: Running Swiss Shepherd checks (config: .ci/swissshepherd-weak.hcl)..."
 	@swissshepherd --config .ci/swissshepherd-weak.hcl
 
-swissshepherd-count: ## [CI] Run Swiss Shepherd checks
+swissshepherd-count: ## Count all Swiss Shepherd findings
 	@echo "make: Counting all Swiss Shepherd findings (config: .ci/swissshepherd-full.hcl)..."
 	@swissshepherd --config .ci/swissshepherd-full.hcl | grep -E '^(WARN|ERROR)' | wc -l
 
-swissshepherd-refresh: ## [CI] Run Swiss Shepherd checks and refresh schemas
+swissshepherd-refresh: ## Run Swiss Shepherd checks and refresh schemas
 	@echo "make: Refreshing Swiss Shepherd schemas (config: .ci/swissshepherd-weak.hcl)..."
 	@echo "make: This will take a while..."
 	@swissshepherd --config .ci/swissshepherd-weak.hcl --refresh-schema
@@ -1148,7 +1148,7 @@ terraform-fmt: ## [CI] Format all .tf, .tfvars, .tftest.hcl, and .tfquery.hcl fi
 	find . -name "*.BEGIANT.tf" -type f -exec sh -c 'mv "$$1" "$${1%.BEGIANT.tf}.tfquery.hcl"' _ {} \; ; \
 	exit $$status
 
-testacc-short: prereq-go fmt-check ## Run acceptace tests with the -short flag
+testacc-short: prereq-go fmt-check ## Run acceptance tests with the -short flag
 	@echo "Running acceptance tests with -short flag"
 	TF_ACC=1 $(GO_VER) test ./$(PKG_NAME)/... -v -short -count $(TEST_COUNT) -parallel $(ACCTEST_PARALLELISM) $(RUNARGS) $(TESTARGS) -timeout $(ACCTEST_TIMEOUT) -vet=off -buildvcs=false 
 
@@ -1156,13 +1156,13 @@ testacc-tflint: testacc-tflint-dir testacc-tflint-embedded ## [CI] Acceptance Te
 
 testacc-tflint-dir: tflint-init tflint-opa-tests ## Run tflint on Terraform directories
 	@echo "make: Acceptance Test Linting (standalone) / tflint..."
-	@# tflint always resolves config flies relative to the working directory when using --recursive
+	@# tflint always resolves config files relative to the working directory when using --recursive
 	@tflint_config="$(PWD)/.ci/.tflint.hcl" ; \
 	TFLINT_OPA_POLICY_DIR="$(PWD)/.ci/opa-policies" tflint --config  "$$tflint_config" --chdir=./internal/service --recursive
 
 testacc-tflint-dir-fix: tflint-init ## fix Terraform directory linter findings
 	@echo "make: Acceptance Test Linting (standalone) / tflint..."
-	@# tflint always resolves config flies relative to the working directory when using --recursive
+	@# tflint always resolves config files relative to the working directory when using --recursive
 	@tflint_config="$(PWD)/.ci/.tflint.hcl" ; \
 	TFLINT_OPA_POLICY_DIR="$(PWD)/.ci/opa-policies" tflint --config  "$$tflint_config" --chdir=./internal/service --recursive --fix
 
