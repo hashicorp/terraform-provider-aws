@@ -164,7 +164,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/kinesis v1.60.5
 	github.com/aws/aws-sdk-go-v2/service/kinesisanalytics v1.41.5
 	github.com/aws/aws-sdk-go-v2/service/kinesisanalyticsv2 v1.50.5
-	github.com/aws/aws-sdk-go-v2/service/kinesisvideo v1.45.4
+	github.com/aws/aws-sdk-go-v2/service/kinesisvideo v1.45.5
 	github.com/aws/aws-sdk-go-v2/service/kms v1.66.1
 	github.com/aws/aws-sdk-go-v2/service/lakeformation v1.62.4
 	github.com/aws/aws-sdk-go-v2/service/lambda v1.122.3
