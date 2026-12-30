@@ -773,6 +773,22 @@ func resourceInstance() *schema.Resource {
 				}
 				return nil
 			},
+			func(_ context.Context, d *schema.ResourceDiff, meta any) error {
+				// Unknown values are read as 0.
+				if d.Get("monitoring_interval").(int) == 0 {
+					return nil
+				}
+
+				// A role that isn't configured is unknown at creation and keeps its current value afterwards.
+				if v := d.GetRawConfig().GetAttr("monitoring_role_arn"); !v.IsKnown() || (!v.IsNull() && v.AsString() != "") {
+					return nil
+				}
+				if d.Get("monitoring_role_arn").(string) != "" {
+					return nil
+				}
+
+				return errors.New(`"monitoring_role_arn" is required when "monitoring_interval" is not 0.`)
+			},
 			// Conversion to the multi-tenant configuration is irreversible.
 			// Skip unknown values, which ResourceDiff reports as false.
 			customdiff.ForceNewIf("multi_tenant", func(_ context.Context, d *schema.ResourceDiff, meta any) bool {
