@@ -395,6 +395,12 @@ func resourceParameterUpdate(ctx context.Context, d *schema.ResourceData, meta a
 			}
 
 			if valueWO != "" {
+				// PutParameter always creates a new parameter version. Don't call it when only switching from value to an equal value_wo.
+				if valueWO == d.Get(names.AttrValue).(string) &&
+					!d.HasChangesExcept("overwrite", names.AttrTags, names.AttrTagsAll, "value_wo_version") {
+					return append(diags, resourceParameterRead(ctx, d, meta)...)
+				}
+
 				value = valueWO
 			}
 		}

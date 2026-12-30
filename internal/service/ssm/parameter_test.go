@@ -221,7 +221,7 @@ func TestAccSSMParameter_writeOnly(t *testing.T) {
 		CheckDestroy:             testAccCheckParameterDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccParameterConfig_writeOnly(rName, "test", 1),
+				Config: testAccParameterConfig_writeOnly(rName, "String", "test", 1),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckParameterExists(ctx, t, resourceName, &param),
 					testAccCheckParameterWriteOnlyValueEqual(t, &param, "test"),
@@ -232,7 +232,7 @@ func TestAccSSMParameter_writeOnly(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccParameterConfig_writeOnly(rName, "testUpdated", 2),
+				Config: testAccParameterConfig_writeOnly(rName, "String", "testUpdated", 2),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckParameterExists(ctx, t, resourceName, &param),
 					testAccCheckParameterWriteOnlyValueEqual(t, &param, "testUpdated"),
@@ -348,6 +348,107 @@ func TestAccSSMParameter_changeValueToWriteOnly(t *testing.T) {
 					PostApplyPostRefresh: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
 					},
+				},
+			},
+		},
+	})
+}
+
+func TestAccSSMParameter_changeValueToWriteOnly_sameValue(t *testing.T) {
+	ctx := acctest.Context(t)
+	var param awstypes.Parameter
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_ssm_parameter.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:   func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck: acctest.ErrorCheck(t, names.SSMServiceID),
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(tfversion.Version1_11_0),
+		},
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckParameterDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccParameterConfig_basic(rName, "SecureString", "test"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckParameterExists(ctx, t, resourceName, &param),
+				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("has_value_wo"), knownvalue.Bool(false)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrVersion), knownvalue.Int64Exact(1)),
+				},
+			},
+			{
+				Config: testAccParameterConfig_writeOnly(rName, "SecureString", "test", 1),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckParameterExists(ctx, t, resourceName, &param),
+					testAccCheckParameterWriteOnlyValueEqual(t, &param, "test"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("has_value_wo"), knownvalue.Bool(true)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrValue), knownvalue.StringExact("")),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("value_wo_version"), knownvalue.Int64Exact(1)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrVersion), knownvalue.Int64Exact(1)),
+				},
+			},
+		},
+	})
+}
+
+func TestAccSSMParameter_changeValueToWriteOnly_sameValueUpdateDescription(t *testing.T) {
+	ctx := acctest.Context(t)
+	var param awstypes.Parameter
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_ssm_parameter.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:   func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck: acctest.ErrorCheck(t, names.SSMServiceID),
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(tfversion.Version1_11_0),
+		},
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckParameterDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccParameterConfig_basic(rName, "SecureString", "test"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckParameterExists(ctx, t, resourceName, &param),
+				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("has_value_wo"), knownvalue.Bool(false)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrVersion), knownvalue.Int64Exact(1)),
+				},
+			},
+			{
+				Config: testAccParameterConfig_writeOnlyDescription(rName, "updated", "SecureString", "test", 1),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckParameterExists(ctx, t, resourceName, &param),
+					testAccCheckParameterWriteOnlyValueEqual(t, &param, "test"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrDescription), knownvalue.StringExact("updated")),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("has_value_wo"), knownvalue.Bool(true)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrValue), knownvalue.StringExact("")),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("value_wo_version"), knownvalue.Int64Exact(1)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrVersion), knownvalue.Int64Exact(2)),
 				},
 			},
 		},
@@ -1823,15 +1924,27 @@ resource "aws_kms_alias" "test_alias" {
 `, rName, value, keyAlias)
 }
 
-func testAccParameterConfig_writeOnly(rName string, value string, valueVersion int) string {
+func testAccParameterConfig_writeOnly(rName, pType, value string, valueVersion int) string {
 	return fmt.Sprintf(`
 resource "aws_ssm_parameter" "test" {
   name             = %[1]q
-  type             = "String"
-  value_wo         = %[2]q
-  value_wo_version = %[3]d
+  type             = %[2]q
+  value_wo         = %[3]q
+  value_wo_version = %[4]d
 }
-`, rName, value, valueVersion)
+`, rName, pType, value, valueVersion)
+}
+
+func testAccParameterConfig_writeOnlyDescription(rName, description, pType, value string, valueVersion int) string {
+	return fmt.Sprintf(`
+resource "aws_ssm_parameter" "test" {
+  name             = %[1]q
+  description      = %[2]q
+  type             = %[3]q
+  value_wo         = %[4]q
+  value_wo_version = %[5]d
+}
+`, rName, description, pType, value, valueVersion)
 }
 
 func testAccParameterConfig_changeValueToWriteOnly1(rName, typ, value string) string {
