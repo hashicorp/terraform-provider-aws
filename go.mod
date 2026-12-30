@@ -205,7 +205,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/oam v1.34.5
 	github.com/aws/aws-sdk-go-v2/service/observabilityadmin v1.38.4
 	github.com/aws/aws-sdk-go-v2/service/odb v1.31.5
-	github.com/aws/aws-sdk-go-v2/service/opensearch v1.92.4
+	github.com/aws/aws-sdk-go-v2/service/opensearch v1.92.5
 	github.com/aws/aws-sdk-go-v2/service/opensearchserverless v1.43.4
 	github.com/aws/aws-sdk-go-v2/service/organizations v1.66.4
 	github.com/aws/aws-sdk-go-v2/service/osis v1.32.4
