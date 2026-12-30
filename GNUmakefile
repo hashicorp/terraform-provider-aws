@@ -1109,7 +1109,7 @@ test-naming: ## [CI] Check test naming conventions
 testacc: prereq-go fmt-check schema-validate ## Run acceptance tests
 	@branch=$$(git rev-parse --abbrev-ref HEAD); \
 	printf "make: Running acceptance tests on branch: \033[1m%s\033[0m...\n" "🌿 $$branch 🌿"
-	@if [ "$(TESTARGS)" = "-run=TestAccXXX" ]; then \
+	@if [ "$(TESTARGS)" = "-run=TestAccXXX" ] || [ '$(value TESTS)' = "TestAccXXX" ] || [ '$(value T)' = "TestAccXXX" ]; then \
 		echo ""; \
 		echo "Error: Skipping example acceptance testing pattern. Update PKG and TESTS for the relevant *_test.go file."; \
 		echo ""; \
