@@ -19,7 +19,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/accessanalyzer v1.59.5
 	github.com/aws/aws-sdk-go-v2/service/account v1.45.2
 	github.com/aws/aws-sdk-go-v2/service/accountaccess v1.8.5
-	github.com/aws/aws-sdk-go-v2/service/acm v1.56.3
+	github.com/aws/aws-sdk-go-v2/service/acm v1.56.4
 	github.com/aws/aws-sdk-go-v2/service/acmpca v1.60.4
 	github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol v1.15.0
 	github.com/aws/aws-sdk-go-v2/service/amp v1.57.4
