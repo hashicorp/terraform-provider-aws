@@ -273,8 +273,8 @@ github.com/aws/aws-sdk-go-v2/service/eventbridgev2 v1.3.6 h1:8HEomMAPNUTpsbvoBLx
 github.com/aws/aws-sdk-go-v2/service/eventbridgev2 v1.3.6/go.mod h1:vHfRxywBkuMGBvDZaEpFlvwjFBnPhc0xMICzXfC5Nrc=
 github.com/aws/aws-sdk-go-v2/service/evidently v1.30.0 h1:XzLucuWDJKFGR2+krY+ZOfs5fjC9BpeDaHYEf+VIBiA=
 github.com/aws/aws-sdk-go-v2/service/evidently v1.30.0/go.mod h1:C2rE4PiwysyiqCWqQbc0kmO1Jnr4UlpXWEZG18yruSA=
-github.com/aws/aws-sdk-go-v2/service/evs v1.28.4 h1:RIOnaqLzl+BRg4F2+ARem86UnfuHy1U+3O2RErC3QCw=
-github.com/aws/aws-sdk-go-v2/service/evs v1.28.4/go.mod h1:lJpafPxftYZ5hgQJFeBJn9/iUsnYY4y0HMyN+jI62Vw=
+github.com/aws/aws-sdk-go-v2/service/evs v1.28.5 h1:j/CW3rCyUHLR1Gae97NzLoCm4ajhXVYYrTrjWyb/wZw=
+github.com/aws/aws-sdk-go-v2/service/evs v1.28.5/go.mod h1:xHDi/N7btEOnk7t83nU85LIjg87De/W4AARYvVmDZjU=
 github.com/aws/aws-sdk-go-v2/service/finspace v1.42.0 h1:uRuXb0kfNwcKaiKXHcR1WAqL2wq5BzZv+vCsjNDJOEw=
 github.com/aws/aws-sdk-go-v2/service/finspace v1.42.0/go.mod h1:aMxSyhsgkr1WuQJGPMlVLknUVyNK5LMnF725MGdQfzM=
 github.com/aws/aws-sdk-go-v2/service/firehose v1.54.4 h1:VGYgfYPhKLaIiGgkLMJnJTWoYZTdPfHmooyj5z82/0U=
