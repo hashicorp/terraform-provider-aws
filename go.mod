@@ -141,7 +141,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/glacier v1.43.5
 	github.com/aws/aws-sdk-go-v2/service/globalaccelerator v1.47.5
 	github.com/aws/aws-sdk-go-v2/service/glue v1.181.4
-	github.com/aws/aws-sdk-go-v2/service/grafana v1.47.4
+	github.com/aws/aws-sdk-go-v2/service/grafana v1.47.5
 	github.com/aws/aws-sdk-go-v2/service/greengrass v1.43.4
 	github.com/aws/aws-sdk-go-v2/service/groundstation v1.54.4
 	github.com/aws/aws-sdk-go-v2/service/guardduty v1.104.5
