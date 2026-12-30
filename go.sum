@@ -441,8 +441,8 @@ github.com/aws/aws-sdk-go-v2/service/osis v1.32.5 h1:K0rpjWUM4HysIhtAnBeJ2DY5/9B
 github.com/aws/aws-sdk-go-v2/service/osis v1.32.5/go.mod h1:KkXCu8CriEeYQ3zOK0YN2uts8wU3yXO248P1TbFsEb4=
 github.com/aws/aws-sdk-go-v2/service/outposts v1.76.5 h1:Van9JC0cB1mnDTAF3mf8MYaf0Hjh53OsPu93dn/mpkA=
 github.com/aws/aws-sdk-go-v2/service/outposts v1.76.5/go.mod h1:4IATPbK4s8nNyR2lr9wYEbLAAQ1y7JZY/WLDxwL9RaI=
-github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.41.4 h1:+Gw0eGfna0T4RcvMfhsWw3BVBfGzIff/0H0UFQjycv4=
-github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.41.4/go.mod h1:sxR767Ff/Y2ryxdig5C9FUgwldHFprJGoGgPpM1lkzw=
+github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.41.5 h1:L1PswjLfPK2mbe40VdFUgZzH5y+Ae9rTzw/a6oggE3E=
+github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.41.5/go.mod h1:72JBS/uQHTgz24OG0VG+pOh7ZjCcquE1QCRTGqM7kRY=
 github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.27.4 h1:ZEvwTQz+bTPXl9udGI5bihEcMTGvmqWay7MLT6nLEUI=
 github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.27.4/go.mod h1:jTS0sXI5Gf7IOuzvA0Cdrx3eCU5G4DagtgYzVrDxPNE=
 github.com/aws/aws-sdk-go-v2/service/pcs v1.38.4 h1:VrqV/tMf10/AzrMuvcoXgVy/sfFWRSsk4u1aMzyyNps=
