@@ -209,8 +209,8 @@ github.com/aws/aws-sdk-go-v2/service/datasync v1.72.5 h1:RDNHVJKSAlhHfxBuQ8hayCb
 github.com/aws/aws-sdk-go-v2/service/datasync v1.72.5/go.mod h1:CrRKz6eNpynSqCbrHUkj4y/o6wJ/2znG7wesmiXChkE=
 github.com/aws/aws-sdk-go-v2/service/datazone v1.87.5 h1:FW+ej1tdQxacF8MJJugr3d1hbV43DJW7EiLnGp+9s6Q=
 github.com/aws/aws-sdk-go-v2/service/datazone v1.87.5/go.mod h1:0qiyIKgPVd5JJLW2peySihmdDRsVGv4MMR91y3dsFhk=
-github.com/aws/aws-sdk-go-v2/service/dax v1.40.4 h1:3OcEm2QjEVqj4zNnzsNF4Pi1yUm215pkk0DARrBOztE=
-github.com/aws/aws-sdk-go-v2/service/dax v1.40.4/go.mod h1:HnAbv5WMhIpzQ0q0wOnLP0EQ97gXAYEMPMZBGT2qvyE=
+github.com/aws/aws-sdk-go-v2/service/dax v1.40.5 h1:3PGg5tnkHa/KRF0kFBMtpNoFrwFafBAct32qZoARe6M=
+github.com/aws/aws-sdk-go-v2/service/dax v1.40.5/go.mod h1:xAqAk6v2lf0VOgUy6LsAL7FjDYsVE2EJQOUWAlCcOGM=
 github.com/aws/aws-sdk-go-v2/service/detective v1.49.4 h1:1cVW0XiCzC4JuDCwmx2UciakpZ4pQXAmqRWi3F2O0V8=
 github.com/aws/aws-sdk-go-v2/service/detective v1.49.4/go.mod h1:i872sIM9NvzSWIw4X4toNlHU+CBBuBY/7MKTQ3qbH94=
 github.com/aws/aws-sdk-go-v2/service/devicefarm v1.56.4 h1:g3Q/Glea41I4/FDBtGqu5ziH070s9R6V6nR9Bhvw+/s=
