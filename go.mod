@@ -51,7 +51,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol v1.92.0
 	github.com/aws/aws-sdk-go-v2/service/bedrockdataautomation v1.27.5
 	github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.66.5
-	github.com/aws/aws-sdk-go-v2/service/billing v1.27.3
+	github.com/aws/aws-sdk-go-v2/service/billing v1.27.4
 	github.com/aws/aws-sdk-go-v2/service/budgets v1.56.4
 	github.com/aws/aws-sdk-go-v2/service/chatbot v1.26.4
 	github.com/aws/aws-sdk-go-v2/service/chime v1.52.4
