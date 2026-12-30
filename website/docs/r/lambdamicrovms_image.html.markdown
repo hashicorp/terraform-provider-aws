@@ -208,8 +208,6 @@ This resource exports the following attributes in addition to the arguments abov
 
 ## Import
 
-~> **Note:** The Lambda MicroVMs image API returns only a subset of the image configuration. Arguments such as `hooks`, `logging`, `resources`, `description`, and `code_artifact` cannot be recovered by import and are not checked for drift on subsequent plans.
-
 In Terraform v1.12.0 and later, the [`import` block](https://developer.hashicorp.com/terraform/language/import) can be used with the `identity` attribute. For example:
 
 ```terraform

@@ -331,14 +331,6 @@ func (r *imageResource) Create(ctx context.Context, req resource.CreateRequest, 
 	}
 
 	name := fwflex.StringValueFromFramework(ctx, plan.Name)
-
-	// `hooks`, `logging` and `resources` are configuration-only: the service
-	// resolves defaults for them and returns the resolved values from Create,
-	// but GetMicrovmImage does not return them. Nested blocks cannot be Computed
-	// under protocol v5, so the configured values must be preserved in state or
-	// every plan would attempt to remove the service default.
-	hooks, logging, resources := plan.Hooks, plan.Logging, plan.Resources
-
 	var input lambdamicrovms.CreateMicrovmImageInput
 	smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Expand(ctx, plan, &input, fwflex.WithFieldNamePrefix("Image")))
 	if resp.Diagnostics.HasError() {
@@ -357,7 +349,7 @@ func (r *imageResource) Create(ctx context.Context, req resource.CreateRequest, 
 
 	arn := aws.ToString(out.ImageArn)
 
-	smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Flatten(ctx, out, &plan, fwflex.WithFieldNamePrefix("Image")))
+	smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Flatten(ctx, out, &plan, imageFlattenOptions...))
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -374,8 +366,6 @@ func (r *imageResource) Create(ctx context.Context, req resource.CreateRequest, 
 	if resp.Diagnostics.HasError() {
 		return
 	}
-
-	plan.Hooks, plan.Logging, plan.Resources = hooks, logging, resources
 
 	smerr.AddEnrich(ctx, &resp.Diagnostics, resp.State.Set(ctx, plan))
 }
@@ -426,10 +416,6 @@ func (r *imageResource) Update(ctx context.Context, req resource.UpdateRequest, 
 	}
 
 	if diff.HasChanges() {
-		// See Create: `hooks`, `logging` and `resources` are configuration-only
-		// and must not be overwritten by the service-resolved values.
-		hooks, logging, resources := plan.Hooks, plan.Logging, plan.Resources
-
 		var input lambdamicrovms.UpdateMicrovmImageInput
 		smerr.AddEnrich(ctx, &resp.Diagnostics, fwflex.Expand(ctx, plan, &input, fwflex.WithFieldNamePrefix("Image")))
 		input.ImageIdentifier = plan.ARN.ValueStringPointer()
@@ -471,8 +457,6 @@ func (r *imageResource) Update(ctx context.Context, req resource.UpdateRequest, 
 		if resp.Diagnostics.HasError() {
 			return
 		}
-
-		plan.Hooks, plan.Logging, plan.Resources = hooks, logging, resources
 	} else {
 		// Tag-only update: no API call was made, so carry forward the computed
 		// fields from prior state to avoid "unknown value after apply" errors.
@@ -514,9 +498,19 @@ func (r *imageResource) Delete(ctx context.Context, req resource.DeleteRequest, 
 	}
 }
 
+// The service returns resolved defaults for Hooks, Logging, and Resources from
+// Create/UpdateMicrovmImage, but GetMicrovmImage does not return them. Keep the
+// configured values in state to avoid a perpetual diff.
+var imageFlattenOptions = []fwflex.AutoFlexOptionsFunc{
+	fwflex.WithFieldNamePrefix("Image"),
+	fwflex.WithIgnoredFieldNamesAppend("Hooks"),
+	fwflex.WithIgnoredFieldNamesAppend("Logging"),
+	fwflex.WithIgnoredFieldNamesAppend("Resources"),
+}
+
 func (r *imageResource) flatten(ctx context.Context, image any, data *imageResourceModel) diag.Diagnostics {
 	var diags diag.Diagnostics
-	diags.Append(fwflex.Flatten(ctx, image, data, fwflex.WithFieldNamePrefix("Image"))...)
+	diags.Append(fwflex.Flatten(ctx, image, data, imageFlattenOptions...)...)
 
 	if v, ok := image.(*lambdamicrovms.GetMicrovmImageOutput); ok {
 		setTagsOut(ctx, v.Tags)
