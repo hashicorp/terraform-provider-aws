@@ -357,8 +357,8 @@ github.com/aws/aws-sdk-go-v2/service/lakeformation v1.62.5 h1:QHI9K2QSg0dWvHUNu6
 github.com/aws/aws-sdk-go-v2/service/lakeformation v1.62.5/go.mod h1:lt9kelW/SqXU8k7ZEnz+wnNj6Y7WupZVYb8EbqmCTP8=
 github.com/aws/aws-sdk-go-v2/service/lambda v1.122.4 h1:slZAzEr22Ob8DXvegnmaB4mgWpFwFlURR4eUTHu/nx4=
 github.com/aws/aws-sdk-go-v2/service/lambda v1.122.4/go.mod h1:ExuRgI4gu6JQFVouga5QrARkm4Uvc/EDj4w/xEJIBlg=
-github.com/aws/aws-sdk-go-v2/service/lambdacore v1.16.4 h1:CzCDoSvjUl6nZl8x2Tjxeg/flLslbuUf3P2uq/lzDL4=
-github.com/aws/aws-sdk-go-v2/service/lambdacore v1.16.4/go.mod h1:PgzWIjMvrSC6D5wkVee22N70+Fq9Uux8IDOiRGJ2QSE=
+github.com/aws/aws-sdk-go-v2/service/lambdacore v1.16.5 h1:RflcYMlZvWVCDKmidPmZfrLz0wope5sU98Z8aCmloWU=
+github.com/aws/aws-sdk-go-v2/service/lambdacore v1.16.5/go.mod h1:svQiJJ7jEge9ETD/KqW/LvdEUkIQ6PzozSHtw3zRymQ=
 github.com/aws/aws-sdk-go-v2/service/lambdamicrovms v1.15.4 h1:NIkTQ7wcY93YtbNPeD2/m6/VM2QbT6vYFp8DxExpOz8=
 github.com/aws/aws-sdk-go-v2/service/lambdamicrovms v1.15.4/go.mod h1:t6cl8wTEkIhaAWWgcd1ak16Ek6jXXid3yCppWI609a8=
 github.com/aws/aws-sdk-go-v2/service/lambdaweb v1.4.4 h1:E5JWl5W2tj8c9+CHhPtEZUvjq7n7zdAZgqKItQ5DuXs=
