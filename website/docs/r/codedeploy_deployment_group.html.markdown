@@ -197,6 +197,7 @@ This resource supports the following arguments:
 * `autoscaling_groups` - (Optional) Auto Scaling groups associated with the deployment group.
 * `blue_green_deployment_config` - (Optional) Configuration block of the blue/green deployment options for a deployment group (documented below).
 * `deployment_config_name` - (Optional) The name of the group's deployment config. The default is "CodeDeployDefault.OneAtATime".
+* `deployment_queue` - (Optional) Controls whether a deployment can wait for an in-progress deployment. See [deployment_queue](#deployment_queue-argument-reference) below.
 * `deployment_style` - (Optional) Configuration block of the type of deployment, either in-place or blue/green, you want to run and whether to route deployment traffic behind a load balancer (documented below).
 * `ec2_tag_filter` - (Optional) Tag filters associated with the deployment group. See the AWS docs for details.
 * `ec2_tag_set` - (Optional) Configuration block(s) of Tag filters associated with the deployment group, which are also referred to as tag groups (documented below). See the AWS docs for details.
@@ -258,6 +259,10 @@ You can configure how instances in the original environment are terminated when 
     * `TERMINATE`: Instances are terminated after a specified wait time.
     * `KEEP_ALIVE`: Instances are left running after they are deregistered from the load balancer and removed from the deployment group.
 * `termination_wait_time_in_minutes` - (Optional) The number of minutes to wait after a successful blue/green deployment before terminating instances from the original environment.
+
+### deployment_queue Argument Reference
+
+* `status` - (Required) Set to `ENABLED` to let one deployment wait until the deployment group is free. With `DISABLED` or no block, a deployment started while another is in progress fails.
 
 ### deployment_style Argument Reference
 

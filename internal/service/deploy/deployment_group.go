@@ -205,6 +205,20 @@ func resourceDeploymentGroup() *schema.Resource {
 					Required:     true,
 					ValidateFunc: validation.StringLenBetween(0, 100),
 				},
+				"deployment_queue": {
+					Type:     schema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							names.AttrStatus: {
+								Type:             schema.TypeString,
+								Required:         true,
+								ValidateDiagFunc: enum.Validate[types.DeploymentQueueStatus](),
+							},
+						},
+					},
+				},
 				"deployment_style": {
 					Type:             schema.TypeList,
 					Optional:         true,
@@ -487,6 +501,10 @@ func resourceDeploymentGroupCreate(ctx context.Context, d *schema.ResourceData, 
 		input.BlueGreenDeploymentConfiguration = expandBlueGreenDeploymentConfiguration(v.([]any))
 	}
 
+	if v, ok := d.GetOk("deployment_queue"); ok {
+		input.DeploymentQueue = expandDeploymentQueue(v.([]any))
+	}
+
 	if v, ok := d.GetOk("deployment_style"); ok {
 		input.DeploymentStyle = expandDeploymentStyle(v.([]any))
 	}
@@ -596,6 +614,10 @@ func resourceDeploymentGroupRead(ctx context.Context, d *schema.ResourceData, me
 	d.Set("deployment_config_name", group.DeploymentConfigName)
 	d.Set("deployment_group_id", group.DeploymentGroupId)
 	d.Set("deployment_group_name", group.DeploymentGroupName)
+	_, configured := d.GetOk("deployment_queue")
+	if err := d.Set("deployment_queue", flattenDeploymentQueue(group.DeploymentQueue, configured)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting deployment_queue: %s", err)
+	}
 	if err := d.Set("deployment_style", flattenDeploymentStyle(group.DeploymentStyle)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting deployment_style: %s", err)
 	}
@@ -640,6 +662,14 @@ func resourceDeploymentGroupUpdate(ctx context.Context, d *schema.ResourceData, 
 			input.NewDeploymentGroupName = aws.String(n.(string))
 		} else {
 			input.CurrentDeploymentGroupName = aws.String(d.Get("deployment_group_name").(string))
+		}
+
+		if d.HasChange("deployment_queue") {
+			if v, ok := d.GetOk("deployment_queue"); ok {
+				input.DeploymentQueue = expandDeploymentQueue(v.([]any))
+			} else {
+				input.DeploymentQueue = &types.DeploymentQueue{Status: types.DeploymentQueueStatusDisabled}
+			}
 		}
 
 		if d.HasChange("deployment_style") {
@@ -994,6 +1024,23 @@ func expandTrafficRoute(l []any) *types.TrafficRoute {
 	}
 
 	return trafficRoute
+}
+
+func expandDeploymentQueue(tfList []any) *types.DeploymentQueue {
+	if len(tfList) == 0 || tfList[0] == nil {
+		return nil
+	}
+
+	tfMap := tfList[0].(map[string]any)
+	return &types.DeploymentQueue{Status: types.DeploymentQueueStatus(tfMap[names.AttrStatus].(string))}
+}
+
+func flattenDeploymentQueue(apiObject *types.DeploymentQueue, configured bool) []any {
+	if apiObject == nil || apiObject.Status == "" || (!configured && apiObject.Status == types.DeploymentQueueStatusDisabled) {
+		return nil
+	}
+
+	return []any{map[string]any{names.AttrStatus: string(apiObject.Status)}}
 }
 
 func expandDeploymentStyle(list []any) *types.DeploymentStyle {

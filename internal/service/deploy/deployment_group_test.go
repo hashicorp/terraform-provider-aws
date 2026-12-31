@@ -22,6 +22,62 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
+func TestAccDeployDeploymentGroup_deploymentQueue(t *testing.T) {
+	ctx := acctest.Context(t)
+	var group types.DeploymentGroupInfo
+	resourceName := "aws_codedeploy_deployment_group.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.DeployServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckDeploymentGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccDeploymentGroupConfig_deploymentQueue(rName, "ENABLED"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckDeploymentGroupExists(ctx, t, resourceName, &group),
+					resource.TestCheckResourceAttr(resourceName, "deployment_queue.0.status", "ENABLED"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateIdFunc: testAccDeploymentGroupImportStateIdFunc(resourceName),
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccDeploymentGroupConfig_deploymentQueue(rName, "DISABLED"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckDeploymentGroupExists(ctx, t, resourceName, &group),
+					resource.TestCheckResourceAttr(resourceName, "deployment_queue.0.status", "DISABLED"),
+				),
+			},
+			{
+				Config: testAccDeploymentGroupConfig_deploymentQueue(rName, "ENABLED"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckDeploymentGroupExists(ctx, t, resourceName, &group),
+					resource.TestCheckResourceAttr(resourceName, "deployment_queue.0.status", "ENABLED"),
+				),
+			},
+			{
+				Config: testAccDeploymentGroupConfig_basic(rName, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckDeploymentGroupExists(ctx, t, resourceName, &group),
+					resource.TestCheckResourceAttr(resourceName, "deployment_queue.#", "0"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateIdFunc: testAccDeploymentGroupImportStateIdFunc(resourceName),
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
 func TestAccDeployDeploymentGroup_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var group types.DeploymentGroupInfo
@@ -39,6 +95,7 @@ func TestAccDeployDeploymentGroup_basic(t *testing.T) {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckDeploymentGroupExists(ctx, t, resourceName, &group),
 					acctest.CheckResourceAttrRegionalARN(ctx, resourceName, names.AttrARN, "codedeploy", fmt.Sprintf(`deploymentgroup:%s/%s`, rName, rName)),
+					resource.TestCheckResourceAttr(resourceName, "deployment_queue.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, "app_name", rName),
 					resource.TestCheckResourceAttr(resourceName, "deployment_group_name", rName),
 					resource.TestCheckResourceAttr(resourceName, "deployment_config_name", "CodeDeployDefault.OneAtATime"),
@@ -1821,6 +1878,26 @@ resource "aws_sns_topic" "test" {
   name = %[1]q
 }
 `, rName)
+}
+
+func testAccDeploymentGroupConfig_deploymentQueue(rName, status string) string {
+	return acctest.ConfigCompose(testAccDeploymentGroupConfig_base(rName), fmt.Sprintf(`
+resource "aws_codedeploy_deployment_group" "test" {
+  app_name              = aws_codedeploy_app.test.name
+  deployment_group_name = %[1]q
+  service_role_arn      = aws_iam_role.test.arn
+
+  ec2_tag_filter {
+    key   = "filterkey"
+    type  = "KEY_AND_VALUE"
+    value = "filtervalue"
+  }
+
+  deployment_queue {
+    status = %[2]q
+  }
+}
+`, rName, status))
 }
 
 func testAccDeploymentGroupConfig_basic(rName string, tagGroup bool) string {
