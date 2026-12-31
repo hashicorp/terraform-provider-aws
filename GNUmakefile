@@ -318,12 +318,13 @@ docs-check: swissshepherd ## Legacy alias to swissshepherd
 docs-link-check: ## [CI] Documentation Checks / markdown-link-check
 	@echo "make: Documentation Checks / markdown-link-check..."
 	@docker run --rm \
-		-v "$(PWD):/markdown" \
+		-v "$(PWD):/github/workspace" \
+		-w /github/workspace \
 		ghcr.io/yakdriver/md-check-links:2.3.0 \
-		--config /markdown/.ci/.markdownlinkcheck.json \
+		--config .ci/.markdownlinkcheck.json \
 		--verbose yes \
 		--quiet yes \
-		--directory /markdown/docs \
+		--directory docs \
 		--extension '.md' \
 		--branch main \
 		--modified no
@@ -1223,24 +1224,26 @@ website-link-check-ghrc: ## Check website links with ghrc (Legacy, use caution)
 website-link-check-markdown: ## [CI] Website Checks / markdown-link-check-a-z-markdown
 	@echo "make: Website Checks / markdown-link-check-a-z-markdown..."
 	@docker run --rm \
-		-v "$(PWD):/markdown" \
+		-v "$(PWD):/github/workspace" \
+		-w /github/workspace \
 		ghcr.io/yakdriver/md-check-links:2.3.0 \
-		--config /markdown/.ci/.markdownlinkcheck.json \
+		--config .ci/.markdownlinkcheck.json \
 		--verbose yes \
 		--quiet yes \
-		--directory "/markdown/website/docs/r, /markdown/website/docs/d" \
+		--directory "website/docs/r, website/docs/d" \
 		--extension ".markdown" \
 		--modified no
 
 website-link-check-md: ## [CI] Website Checks / markdown-link-check-md
 	@echo "make: Website Checks / markdown-link-check-md..."
 	@docker run --rm \
-		-v "$(PWD):/markdown" \
+		-v "$(PWD):/github/workspace" \
+		-w /github/workspace \
 		ghcr.io/yakdriver/md-check-links:2.3.0 \
-		--config /markdown/.ci/.markdownlinkcheck.json \
+		--config .ci/.markdownlinkcheck.json \
 		--verbose yes \
 		--quiet yes \
-		--directory /markdown/website/docs \
+		--directory website/docs \
 		--extension '.md' \
 		--depth 2
 
