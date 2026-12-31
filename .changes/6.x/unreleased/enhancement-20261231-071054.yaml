@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-31T07:10:54.691801541Z
+custom:
+    Body: Add `deployment_queue` configuration block
+    Impact: resource/aws_codedeploy_deployment_group
