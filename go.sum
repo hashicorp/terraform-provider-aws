@@ -233,8 +233,8 @@ github.com/aws/aws-sdk-go-v2/service/docdbelastic v1.32.6 h1:oat+/erOK4ua9fQFJJZ
 github.com/aws/aws-sdk-go-v2/service/docdbelastic v1.32.6/go.mod h1:A4E4ATzpUu90ekvvQ3kqdABNaOIgTdUvvTIQo2OBx6w=
 github.com/aws/aws-sdk-go-v2/service/drs v1.54.6 h1:mWxms2kMjzzIm4AJxnTMXJ26PYfZv1OD9a9oDVcBWlo=
 github.com/aws/aws-sdk-go-v2/service/drs v1.54.6/go.mod h1:1NzYFC3fCLtJJPwnm+TvSgzk0AHXQSTiCi8pLt7s4vk=
-github.com/aws/aws-sdk-go-v2/service/dsql v1.29.0 h1:+345ZvUUnuDw7LnozTyb+leWeFS2LXS75WAsUCdi/mo=
-github.com/aws/aws-sdk-go-v2/service/dsql v1.29.0/go.mod h1:3GL3YR7Mir93R84h9pQTT2c+aIQLt4A9lyM850IiDuI=
+github.com/aws/aws-sdk-go-v2/service/dsql v1.29.1 h1:Z/xferWiIcGVHPXTWrA0E3MDNaD/TT7nBJT6x4NOJOs=
+github.com/aws/aws-sdk-go-v2/service/dsql v1.29.1/go.mod h1:3rx0uwFSaN6A4kVDrIq9duZcxz38VJX7rfoAmCNajp8=
 github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.5 h1:Rt5jo+cX/DdPY88xJfC1sOpN8IWKgmiz/SJmv7MLP/E=
 github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.5/go.mod h1:3wUuLWuh3ihG2PLlhyPZFOGVg9opUy6uvqPV4jM4uFw=
 github.com/aws/aws-sdk-go-v2/service/ec2 v1.358.2 h1:dEYkCDienXa7CXEsb1Sjqvk9Ay1+SrZPai2OVSMbqPw=
