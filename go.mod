@@ -173,7 +173,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/lambdaweb v1.4.6
 	github.com/aws/aws-sdk-go-v2/service/launchwizard v1.26.6
 	github.com/aws/aws-sdk-go-v2/service/lexmodelbuildingservice v1.46.6
-	github.com/aws/aws-sdk-go-v2/service/lexmodelsv2 v1.74.5
+	github.com/aws/aws-sdk-go-v2/service/lexmodelsv2 v1.74.6
 	github.com/aws/aws-sdk-go-v2/service/licensemanager v1.50.5
 	github.com/aws/aws-sdk-go-v2/service/lightsail v1.75.2
 	github.com/aws/aws-sdk-go-v2/service/location v1.62.5
