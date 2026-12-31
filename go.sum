@@ -49,8 +49,8 @@ github.com/aws/aws-sdk-go-v2/service/account v1.45.3 h1:fM4B440RMiO8yBUipWMq6W2P
 github.com/aws/aws-sdk-go-v2/service/account v1.45.3/go.mod h1:Lm3L8BUpmGvF3ydBk4cyLdyLKavFSs0aOAus79LBA3U=
 github.com/aws/aws-sdk-go-v2/service/accountaccess v1.8.6 h1:bHI2K1cUDiSBpIKl9fRO+hKKfmTL5XVXBRgAzC2iR+c=
 github.com/aws/aws-sdk-go-v2/service/accountaccess v1.8.6/go.mod h1:ksxiNjw+hJOmv3Isiy03sEht18zxMtoJkMwOsgtbtMk=
-github.com/aws/aws-sdk-go-v2/service/acm v1.56.4 h1:STOsgacXLzUDlEsmYxhsBmbshtL/RucTW3EeTe12Wbo=
-github.com/aws/aws-sdk-go-v2/service/acm v1.56.4/go.mod h1:/ezIGd2xoN1RpdFctLVv+yuAbPclnpTXV4zIXmpm91s=
+github.com/aws/aws-sdk-go-v2/service/acm v1.56.5 h1:ef9IT8F0h1MWt3R5VhICKiiXajj7ndmUd348u9ue/iU=
+github.com/aws/aws-sdk-go-v2/service/acm v1.56.5/go.mod h1:vs/ga/87/56rpuF4WlyZpyuY4FUOdf4g2WD/iDeH3N4=
 github.com/aws/aws-sdk-go-v2/service/acmpca v1.60.5 h1:C+owS3gGQVYMqFlZZaJTINX+VKJ9i9j3eNjegaR6HYk=
 github.com/aws/aws-sdk-go-v2/service/acmpca v1.60.5/go.mod h1:xkicL+I31+zzRF605e9tG+XGPhJGR42hWEZ4BmmXYsk=
 github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol v1.15.1 h1:glyKwGBSyynhEeKOpgJbQ0MLIWApKYotrCwmiTl8K2U=
