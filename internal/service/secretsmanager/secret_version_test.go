@@ -1775,6 +1775,7 @@ func testAccSecretVersionConfig_stringWriteOnlyLimitedPermissions(rName, secret 
     {
       "Effect": "Allow",
       "Action": [
+        "secretsmanager:CreateSecret",
         "secretsmanager:DeleteSecret",
         "secretsmanager:DescribeSecret",
         "secretsmanager:GetResourcePolicy",
