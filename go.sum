@@ -521,8 +521,8 @@ github.com/aws/aws-sdk-go-v2/service/s3vectors v1.21.6 h1:MPlU5o7J/BgjYSL4g9R6lP
 github.com/aws/aws-sdk-go-v2/service/s3vectors v1.21.6/go.mod h1:9Ou33ps7sEWwh5dkFIeb65RV2Y8UDnsTiVRKy33Qvpg=
 github.com/aws/aws-sdk-go-v2/service/sagemaker v1.304.0 h1:c4uSXI5yGUXU8C2eRUmJ4q/JzkHqBvGuWKnaVvCPCvU=
 github.com/aws/aws-sdk-go-v2/service/sagemaker v1.304.0/go.mod h1:keEj56S3qGZ5B1wHCrHUMOm/qFmKmEJUL9gtOu9bH4U=
-github.com/aws/aws-sdk-go-v2/service/savingsplans v1.43.5 h1:g2E7TLE8COqY5sc4uxogysCEpGnUixk6oUTKOnPBm0M=
-github.com/aws/aws-sdk-go-v2/service/savingsplans v1.43.5/go.mod h1:fkJpllHSun28/OMykXJmqgip19IxFJ1yNVW7Kb4rdP8=
+github.com/aws/aws-sdk-go-v2/service/savingsplans v1.43.6 h1:MtgxI+ObNh4FtWFMKD+iiRAxJmNiUphRhFpf3t+HIaw=
+github.com/aws/aws-sdk-go-v2/service/savingsplans v1.43.6/go.mod h1:Q4QFqr/Z/noGd2H2mWFQgvorWPQBgkJQsC8NgnJY5sU=
 github.com/aws/aws-sdk-go-v2/service/scheduler v1.29.5 h1:6GRpJ60JCgOiP651wC7MUrsFqH7SBvfXBksJm4DrzPQ=
 github.com/aws/aws-sdk-go-v2/service/scheduler v1.29.5/go.mod h1:sWT02/v2fpk0kcKc1HiJ6Zjg1dYJk+bYyE3faB9fBb8=
 github.com/aws/aws-sdk-go-v2/service/schemas v1.45.5 h1:OvI/HrXvvkSekNXNNZPxoUv5IOa3QlSNuMBVsnNPxVQ=
