@@ -42,11 +42,27 @@ resource "aws_sesv2_configuration_set" "example" {
 }
 ```
 
+### Apply a Contact List and Topic
+
+```terraform
+resource "aws_sesv2_configuration_set" "example" {
+  configuration_set_name = "newsletter"
+
+  contact_list_options {
+    list_management_options {
+      contact_list_name = "customers"
+      topic_name        = "news"
+    }
+  }
+}
+```
+
 ## Argument Reference
 
 This resource supports the following arguments:
 
 * `configuration_set_name` - (Required) Name of the configuration set.
+* `contact_list_options` - (Optional) Contact list settings for emails sent using this configuration set. See [`contact_list_options` Block](#contact_list_options-block) for details.
 * `delivery_options` - (Optional) Object that defines the dedicated IP pool that is used to send emails that you send using the configuration set. See [`delivery_options` Block](#delivery_options-block) for details.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `reputation_options` - (Optional) Object that defines whether or not Amazon SES collects reputation metrics for the emails that you send that use the configuration set. See [`reputation_options` Block](#reputation_options-block) for details.
@@ -55,6 +71,22 @@ This resource supports the following arguments:
 * `tags` - (Optional) Map of tags to assign to the service. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
 * `tracking_options` - (Optional) Object that defines the open and click tracking options for emails that you send using the configuration set. See [`tracking_options` Block](#tracking_options-block) for details.
 * `vdm_options` - (Optional) Object that defines the VDM settings that apply to emails that you send using the configuration set. See [`vdm_options` Block](#vdm_options-block) for details.
+
+### `contact_list_options` Block
+
+Specify exactly one of the following blocks:
+
+* `list_management_options` - Applies an existing contact list and optionally a topic to every email sent using this configuration set. See [`list_management_options` Block](#list_management_options-block) for details.
+* `no_contact_list_options` - Empty block that explicitly disables the contact list. Specify it as `no_contact_list_options {}`.
+
+Omitting `contact_list_options` on creation leaves the setting unspecified. Removing a previously configured block stops SES from applying the contact list.
+
+When you specify a contact list, your IAM policy must allow `ses:CreateConfigurationSet` for creation and `ses:UpdateConfigurationSet` for updates on both the configuration set ARN and the contact list ARN.
+
+### `list_management_options` Block
+
+* `contact_list_name` - (Required) Name of an existing SES contact list.
+* `topic_name` - (Optional) Name of an existing topic in the contact list.
 
 ### `delivery_options` Block
 

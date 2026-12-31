@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-31T11:49:06.016612753Z
+custom:
+    Body: Add `contact_list_options` configuration block
+    Impact: resource/aws_sesv2_configuration_set

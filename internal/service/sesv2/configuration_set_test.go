@@ -78,6 +78,77 @@ func TestAccSESV2ConfigurationSet_disappears(t *testing.T) {
 	})
 }
 
+func TestAccSESV2ConfigurationSet_contactListOptions(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_sesv2_configuration_set.test"
+	const managed = "contact_list_options.0.list_management_options.0."
+
+	importStep := resource.TestStep{
+		ResourceName:      resourceName,
+		ImportState:       true,
+		ImportStateVerify: true,
+	}
+	update := resource.ConfigPlanChecks{
+		PreApply: []plancheck.PlanCheck{
+			plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+		},
+	}
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.SESV2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckConfigurationSetDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccConfigurationSetConfig_contactListOptions(rName, `
+  contact_list_options {
+    list_management_options {
+      contact_list_name = aws_sesv2_contact_list.test.contact_list_name
+      topic_name        = "topic1"
+    }
+  }`),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckConfigurationSetExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, managed+"contact_list_name", rName),
+					resource.TestCheckResourceAttr(resourceName, managed+"topic_name", "topic1"),
+				),
+			},
+			importStep,
+			{
+				Config: testAccConfigurationSetConfig_contactListOptions(rName, `
+  contact_list_options {
+    no_contact_list_options {}
+  }`),
+				ConfigPlanChecks: update,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "contact_list_options.0.no_contact_list_options.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "contact_list_options.0.list_management_options.#", "0"),
+				),
+			},
+			importStep,
+			{
+				Config: testAccConfigurationSetConfig_contactListOptions(rName, `
+  contact_list_options {
+    list_management_options {
+      contact_list_name = aws_sesv2_contact_list.test.contact_list_name
+    }
+  }`),
+				ConfigPlanChecks: update,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, managed+"contact_list_name", rName),
+					resource.TestCheckNoResourceAttr(resourceName, managed+"topic_name"),
+				),
+			},
+			{
+				Config:           testAccConfigurationSetConfig_contactListOptions(rName, ""),
+				ConfigPlanChecks: update,
+				Check:            resource.TestCheckResourceAttr(resourceName, "contact_list_options.#", "0"),
+			},
+		},
+	})
+}
+
 func TestAccSESV2ConfigurationSet_deliveryOptions(t *testing.T) {
 	ctx := acctest.Context(t)
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
@@ -396,6 +467,15 @@ resource "aws_sesv2_configuration_set" "test" {
   configuration_set_name = %[1]q
 }
 `, rName)
+}
+
+func testAccConfigurationSetConfig_contactListOptions(rName, options string) string {
+	return testAccContactListConfig_topic1(rName) + fmt.Sprintf(`
+resource "aws_sesv2_configuration_set" "test" {
+  configuration_set_name = %[1]q
+  %[2]s
+}
+`, rName, options)
 }
 
 func testAccConfigurationSetConfig_deliveryOptions(rName string, tlsPolicy string) string {

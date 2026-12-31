@@ -39,6 +39,25 @@ func resourceConfigurationSet() *schema.Resource {
 		UpdateWithoutTimeout: resourceConfigurationSetUpdate,
 		DeleteWithoutTimeout: resourceConfigurationSetDelete,
 
+		CustomizeDiff: func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+			if _, ok := d.GetOk("contact_list_options"); !ok {
+				return nil
+			}
+
+			const managedKey = "contact_list_options.0.list_management_options"
+			const noneKey = "contact_list_options.0.no_contact_list_options"
+			if !d.NewValueKnown(managedKey) || !d.NewValueKnown(noneKey) {
+				return nil
+			}
+
+			_, managed := d.GetOk(managedKey)
+			_, none := d.GetOk(noneKey)
+			if managed == none {
+				return fmt.Errorf("contact_list_options requires exactly one of list_management_options or no_contact_list_options")
+			}
+			return nil
+		},
+
 		Importer: &schema.ResourceImporter{
 			StateContext: schema.ImportStatePassthroughContext,
 		},
@@ -54,6 +73,40 @@ func resourceConfigurationSet() *schema.Resource {
 					Required:     true,
 					ForceNew:     true,
 					ValidateFunc: validation.StringLenBetween(1, 64),
+				},
+				"contact_list_options": {
+					Type:     schema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"list_management_options": {
+								Type:     schema.TypeList,
+								Optional: true,
+								MaxItems: 1,
+								Elem: &schema.Resource{
+									Schema: map[string]*schema.Schema{
+										"contact_list_name": {
+											Type:         schema.TypeString,
+											Required:     true,
+											ValidateFunc: validation.StringIsNotWhiteSpace,
+										},
+										"topic_name": {
+											Type:         schema.TypeString,
+											Optional:     true,
+											ValidateFunc: validation.StringIsNotWhiteSpace,
+										},
+									},
+								},
+							},
+							"no_contact_list_options": {
+								Type:     schema.TypeList,
+								Optional: true,
+								MaxItems: 1,
+								Elem:     &schema.Resource{Schema: map[string]*schema.Schema{}},
+							},
+						},
+					},
 				},
 				"delivery_options": {
 					Type:     schema.TypeList,
@@ -202,6 +255,7 @@ func resourceConfigurationSetCreate(ctx context.Context, d *schema.ResourceData,
 	name := d.Get("configuration_set_name").(string)
 	input := &sesv2.CreateConfigurationSetInput{
 		ConfigurationSetName: aws.String(name),
+		ContactListOptions:   expandContactListOptions(d.Get("contact_list_options").([]any)),
 		Tags:                 getTagsIn(ctx),
 	}
 
@@ -267,6 +321,13 @@ func resourceConfigurationSetRead(ctx context.Context, d *schema.ResourceData, m
 	}
 
 	d.Set(names.AttrARN, configurationSetARN(ctx, meta.(*conns.AWSClient), aws.ToString(output.ConfigurationSetName)))
+	// An ID-only import has no prior configuration. On refresh, keep a removed block absent
+	// even when SES returns the explicit no-list member used to clear the association.
+	_, hasName := d.GetOk("configuration_set_name")
+	_, hasOptions := d.GetOk("contact_list_options")
+	if err := d.Set("contact_list_options", flattenContactListOptions(output.ContactListOptions, !hasName || hasOptions)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting contact_list_options: %s", err)
+	}
 	d.Set("configuration_set_name", output.ConfigurationSetName)
 	if output.DeliveryOptions != nil {
 		if err := d.Set("delivery_options", []any{flattenDeliveryOptions(output.DeliveryOptions)}); err != nil {
@@ -317,6 +378,20 @@ func resourceConfigurationSetRead(ctx context.Context, d *schema.ResourceData, m
 func resourceConfigurationSetUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
 	conn := meta.(*conns.AWSClient).SESV2Client(ctx)
+
+	if d.HasChange("contact_list_options") {
+		options := expandContactListOptions(d.Get("contact_list_options").([]any))
+		if options == nil {
+			options = &types.ContactListOptionsMemberNoContactListOptions{}
+		}
+		_, err := conn.UpdateConfigurationSet(ctx, &sesv2.UpdateConfigurationSetInput{
+			ConfigurationSetName: aws.String(d.Id()),
+			ContactListOptions:   options,
+		})
+		if err != nil {
+			return create.AppendDiagError(diags, names.SESV2, create.ErrActionUpdating, resNameConfigurationSet, d.Id(), err)
+		}
+	}
 
 	if d.HasChanges("delivery_options") {
 		input := &sesv2.PutConfigurationSetDeliveryOptionsInput{
@@ -495,6 +570,43 @@ func findConfigurationSet(ctx context.Context, conn *sesv2.Client, input *sesv2.
 	}
 
 	return output, nil
+}
+
+func flattenContactListOptions(options types.ContactListOptions, includeNoList bool) []any {
+	switch v := options.(type) {
+	case *types.ContactListOptionsMemberListManagementOptions:
+		m := map[string]any{"contact_list_name": aws.ToString(v.Value.ContactListName)}
+		if v.Value.TopicName != nil {
+			m["topic_name"] = aws.ToString(v.Value.TopicName)
+		}
+		return []any{map[string]any{"list_management_options": []any{m}}}
+	case *types.ContactListOptionsMemberNoContactListOptions:
+		if includeNoList {
+			return []any{map[string]any{"no_contact_list_options": []any{map[string]any{}}}}
+		}
+	}
+	return nil
+}
+
+func expandContactListOptions(options []any) types.ContactListOptions {
+	if len(options) == 0 || options[0] == nil {
+		return nil
+	}
+	m := options[0].(map[string]any)
+	if v, ok := m["no_contact_list_options"].([]any); ok && len(v) > 0 {
+		return &types.ContactListOptionsMemberNoContactListOptions{}
+	}
+	if v, ok := m["list_management_options"].([]any); ok && len(v) > 0 && v[0] != nil {
+		list := v[0].(map[string]any)
+		value := types.ConfigurationSetListManagementOptions{
+			ContactListName: aws.String(list["contact_list_name"].(string)),
+		}
+		if topic, ok := list["topic_name"].(string); ok && topic != "" {
+			value.TopicName = aws.String(topic)
+		}
+		return &types.ContactListOptionsMemberListManagementOptions{Value: value}
+	}
+	return nil
 }
 
 func flattenDeliveryOptions(apiObject *types.DeliveryOptions) map[string]any {
