@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-31T12:33:43.089225714Z
+custom:
+    Body: Update `replica_count` in place
+    Impact: resource/aws_neptunegraph_graph
