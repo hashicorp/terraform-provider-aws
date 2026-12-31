@@ -231,7 +231,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/redshiftserverless v1.50.6
 	github.com/aws/aws-sdk-go-v2/service/rekognition v1.64.6
 	github.com/aws/aws-sdk-go-v2/service/resiliencehub v1.46.6
-	github.com/aws/aws-sdk-go-v2/service/resiliencehubv2 v1.18.2
+	github.com/aws/aws-sdk-go-v2/service/resiliencehubv2 v1.18.3
 	github.com/aws/aws-sdk-go-v2/service/resourceexplorer2 v1.35.5
 	github.com/aws/aws-sdk-go-v2/service/resourcegroups v1.44.5
 	github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.44.5
