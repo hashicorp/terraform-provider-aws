@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-31T08:56:22.812913221Z
+custom:
+    Body: Add `logging_config` configuration block
+    Impact: resource/aws_lambda_event_source_mapping

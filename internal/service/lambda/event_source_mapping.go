@@ -251,6 +251,21 @@ func resourceEventSourceMapping() *schema.Resource {
 					Type:     schema.TypeString,
 					Computed: true,
 				},
+				"logging_config": {
+					Type:     schema.TypeList,
+					Optional: true,
+					Computed: true,
+					MaxItems: 1,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							"system_log_level": {
+								Type:             schema.TypeString,
+								Required:         true,
+								ValidateDiagFunc: enum.Validate[awstypes.EventSourceMappingSystemLogLevel](),
+							},
+						},
+					},
+				},
 				"maximum_batching_window_in_seconds": {
 					Type:     schema.TypeInt,
 					Optional: true,
@@ -578,6 +593,12 @@ func resourceEventSourceMappingCreate(ctx context.Context, d *schema.ResourceDat
 		input.KMSKeyArn = aws.String(v.(string))
 	}
 
+	loggingConfig, err := expandEventSourceMappingLoggingConfig(d)
+	if err != nil {
+		return sdkdiag.AppendFromErr(diags, err)
+	}
+	input.LoggingConfig = loggingConfig
+
 	if v, ok := d.GetOk("maximum_batching_window_in_seconds"); ok {
 		input.MaximumBatchingWindowInSeconds = aws.Int32(int32(v.(int)))
 	}
@@ -744,6 +765,9 @@ func resourceEventSourceMappingFlatten(d *schema.ResourceData, output *lambda.Ge
 		d.Set("last_modified", nil)
 	}
 	d.Set("last_processing_result", output.LastProcessingResult)
+	if err := d.Set("logging_config", flattenEventSourceMappingLoggingConfig(output.LoggingConfig)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting logging_config: %s", err)
+	}
 	d.Set("maximum_batching_window_in_seconds", output.MaximumBatchingWindowInSeconds)
 	d.Set("maximum_record_age_in_seconds", output.MaximumRecordAgeInSeconds)
 	d.Set("maximum_retry_attempts", output.MaximumRetryAttempts)
@@ -864,6 +888,14 @@ func resourceEventSourceMappingUpdate(ctx context.Context, d *schema.ResourceDat
 
 		if d.HasChange(names.AttrKMSKeyARN) {
 			input.KMSKeyArn = aws.String(d.Get(names.AttrKMSKeyARN).(string))
+		}
+
+		if d.HasChange("logging_config") {
+			loggingConfig, err := expandEventSourceMappingLoggingConfig(d)
+			if err != nil {
+				return sdkdiag.AppendFromErr(diags, err)
+			}
+			input.LoggingConfig = loggingConfig
 		}
 
 		if d.HasChange("maximum_batching_window_in_seconds") {
@@ -1557,6 +1589,37 @@ func flattenScalingConfig(apiObject *awstypes.ScalingConfig) map[string]any {
 	}
 
 	return tfMap
+}
+
+func expandEventSourceMappingLoggingConfig(d *schema.ResourceData) (*awstypes.EventSourceMappingLoggingConfig, error) {
+	v, ok := d.GetOk("logging_config")
+	if !ok || len(v.([]any)) == 0 || v.([]any)[0] == nil {
+		return nil, nil
+	}
+	tfMap := v.([]any)[0].(map[string]any)
+	level, ok := tfMap["system_log_level"].(string)
+	if !ok || level == "" {
+		return nil, nil
+	}
+
+	if _, ok := d.GetOk("self_managed_event_source"); !ok {
+		source, err := arn.Parse(d.Get("event_source_arn").(string))
+		if err != nil || source.Service != "kafka" {
+			return nil, errors.New("logging_config requires an Amazon MSK or self-managed Apache Kafka event source")
+		}
+	}
+
+	return &awstypes.EventSourceMappingLoggingConfig{
+		SystemLogLevel: awstypes.EventSourceMappingSystemLogLevel(level),
+	}, nil
+}
+
+func flattenEventSourceMappingLoggingConfig(config *awstypes.EventSourceMappingLoggingConfig) []any {
+	if config == nil || config.SystemLogLevel == "" {
+		return nil
+	}
+
+	return []any{map[string]any{"system_log_level": string(config.SystemLogLevel)}}
 }
 
 func expandEventSourceMappingMetricsConfig(tfMap map[string]any) *awstypes.EventSourceMappingMetricsConfig {

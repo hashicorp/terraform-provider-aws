@@ -970,11 +970,12 @@ func TestAccLambdaEventSourceMapping_msk(t *testing.T) {
 		CheckDestroy:             testAccCheckEventSourceMappingDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccEventSourceMappingConfig_msk(rName, "100"),
+				Config: testAccEventSourceMappingConfig_msk(rName, "100", "INFO"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckEventSourceMappingExists(ctx, t, resourceName, &v),
 					resource.TestCheckResourceAttr(resourceName, "amazon_managed_kafka_event_source_config.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "batch_size", "100"),
+					resource.TestCheckResourceAttr(resourceName, "logging_config.0.system_log_level", "INFO"),
 					resource.TestCheckResourceAttrPair(resourceName, "event_source_arn", eventSourceResourceName, names.AttrARN),
 					acctest.CheckResourceAttrRFC3339(resourceName, "last_modified"),
 					resource.TestCheckResourceAttr(resourceName, "provisioned_poller_config.#", "0"),
@@ -991,12 +992,30 @@ func TestAccLambdaEventSourceMapping_msk(t *testing.T) {
 			// value, but then moves to not providing the value, that we don't consider this
 			// a diff.
 			{
-				Config: testAccEventSourceMappingConfig_msk(rName, "null"),
+				Config: testAccEventSourceMappingConfig_msk(rName, "null", "INFO"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
 					},
 					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+			},
+			{
+				Config: testAccEventSourceMappingConfig_msk(rName, "null", "WARN"),
+				Check:  resource.TestCheckResourceAttr(resourceName, "logging_config.0.system_log_level", "WARN"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				Config: testAccEventSourceMappingConfig_msk(rName, "null", ""),
+				Check:  resource.TestCheckResourceAttr(resourceName, "logging_config.0.system_log_level", "WARN"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
 					},
 				},
@@ -1008,7 +1027,7 @@ func TestAccLambdaEventSourceMapping_msk(t *testing.T) {
 				ImportStateVerifyIgnore: []string{"last_modified"},
 			},
 			{
-				Config: testAccEventSourceMappingConfig_msk(rName, "9999"),
+				Config: testAccEventSourceMappingConfig_msk(rName, "9999", ""),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckEventSourceMappingExists(ctx, t, resourceName, &v),
 					resource.TestCheckResourceAttr(resourceName, "amazon_managed_kafka_event_source_config.#", "1"),
@@ -1198,10 +1217,11 @@ func TestAccLambdaEventSourceMapping_selfManagedKafka(t *testing.T) {
 		CheckDestroy:             testAccCheckEventSourceMappingDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccEventSourceMappingConfig_selfManagedKafka(rName, "100", "test1:9092,test2:9092"),
+				Config: testAccEventSourceMappingConfig_selfManagedKafka(rName, "100", "test1:9092,test2:9092", "INFO"),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckEventSourceMappingExists(ctx, t, resourceName, &v),
 					resource.TestCheckResourceAttr(resourceName, "batch_size", "100"),
+					resource.TestCheckResourceAttr(resourceName, "logging_config.0.system_log_level", "INFO"),
 					resource.TestCheckResourceAttr(resourceName, names.AttrEnabled, acctest.CtFalse),
 					acctest.CheckResourceAttrRFC3339(resourceName, "last_modified"),
 					resource.TestCheckResourceAttr(resourceName, "provisioned_poller_config.#", "0"),
@@ -1223,12 +1243,30 @@ func TestAccLambdaEventSourceMapping_selfManagedKafka(t *testing.T) {
 			// a diff.
 			// Verify also that bootstrap broker order does not matter.
 			{
-				Config: testAccEventSourceMappingConfig_selfManagedKafka(rName, "null", "test2:9092,test1:9092"),
+				Config: testAccEventSourceMappingConfig_selfManagedKafka(rName, "null", "test2:9092,test1:9092", "INFO"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
 					},
 					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+			},
+			{
+				Config: testAccEventSourceMappingConfig_selfManagedKafka(rName, "null", "test2:9092,test1:9092", "WARN"),
+				Check:  resource.TestCheckResourceAttr(resourceName, "logging_config.0.system_log_level", "WARN"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+			},
+			{
+				Config: testAccEventSourceMappingConfig_selfManagedKafka(rName, "null", "test2:9092,test1:9092", ""),
+				Check:  resource.TestCheckResourceAttr(resourceName, "logging_config.0.system_log_level", "WARN"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
 					},
 				},
@@ -1391,7 +1429,7 @@ func TestAccLambdaEventSourceMapping_selfManagedKafkaWithProvisionedPollerConfig
 				),
 			},
 			{
-				Config: testAccEventSourceMappingConfig_selfManagedKafka(rName, "100", "test1:9092,test2:9092"),
+				Config: testAccEventSourceMappingConfig_selfManagedKafka(rName, "100", "test1:9092,test2:9092", ""),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckEventSourceMappingExists(ctx, t, resourceName, &v),
 					resource.TestCheckResourceAttr(resourceName, "provisioned_poller_config.#", "0"),
@@ -2852,7 +2890,7 @@ resource "aws_lambda_event_source_mapping" "test" {
 `, batchWindow))
 }
 
-func testAccEventSourceMappingConfig_msk(rName, batchSize string) string {
+func testAccEventSourceMappingConfig_msk(rName, batchSize, logLevel string) string {
 	if batchSize == "" {
 		batchSize = "null"
 	}
@@ -2884,9 +2922,16 @@ resource "aws_lambda_event_source_mapping" "test" {
   topics            = ["test"]
   starting_position = "TRIM_HORIZON"
 
+  dynamic "logging_config" {
+    for_each = %[3]q == "" ? [] : [%[3]q]
+    content {
+      system_log_level = logging_config.value
+    }
+  }
+
   depends_on = [aws_iam_policy_attachment.test]
 }
-`, rName, batchSize))
+`, rName, batchSize, logLevel))
 }
 
 func testAccEventSourceMappingConfig_mskWithEventSourceConfig(rName, batchSize string) string {
@@ -3094,7 +3139,7 @@ resource "aws_lambda_event_source_mapping" "test" {
 `, rName, batchSize))
 }
 
-func testAccEventSourceMappingConfig_selfManagedKafka(rName, batchSize, kafkaBootstrapServers string) string {
+func testAccEventSourceMappingConfig_selfManagedKafka(rName, batchSize, kafkaBootstrapServers, logLevel string) string {
 	if batchSize == "" {
 		batchSize = "null"
 	}
@@ -3106,6 +3151,13 @@ resource "aws_lambda_event_source_mapping" "test" {
   function_name     = aws_lambda_function.test.arn
   topics            = ["test"]
   starting_position = "TRIM_HORIZON"
+
+  dynamic "logging_config" {
+    for_each = %[4]q == "" ? [] : [%[4]q]
+    content {
+      system_log_level = logging_config.value
+    }
+  }
 
   self_managed_event_source {
     endpoints = {
@@ -3126,7 +3178,7 @@ resource "aws_lambda_event_source_mapping" "test" {
     uri  = aws_security_group.test.id
   }
 }
-`, rName, batchSize, kafkaBootstrapServers))
+`, rName, batchSize, kafkaBootstrapServers, logLevel))
 }
 
 func testAccEventSourceMappingConfig_selfManagedKafkaWithEventSourceConfig(rName, batchSize, kafkaBootstrapServers string) string {

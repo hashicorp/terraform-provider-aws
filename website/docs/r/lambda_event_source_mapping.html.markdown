@@ -214,6 +214,7 @@ The following arguments are optional:
 * `filter_criteria` - (Optional) Criteria to use for [event filtering](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html) Kinesis stream, DynamoDB stream, SQS queue event sources. [See below](#filter_criteria-block).
 * `function_response_types` - (Optional) List of current response type enums applied to the event source mapping for [AWS Lambda checkpointing](https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html#services-ddb-batchfailurereporting). Only available for SQS and stream sources (DynamoDB and Kinesis). Valid values: `ReportBatchItemFailures`.
 * `kms_key_arn` - (Optional) ARN of the KMS customer managed key that Lambda uses to encrypt your function's filter criteria.
+* `logging_config` - (Optional) System logging configuration for Amazon MSK and self-managed Apache Kafka event sources. [See below](#logging_config-block).
 * `maximum_batching_window_in_seconds` - (Optional) Maximum amount of time to gather records before invoking the function, in seconds (between 0 and 300). Records will continue to buffer until either `maximum_batching_window_in_seconds` expires or `batch_size` has been met. For streaming event sources, defaults to as soon as records are available in the stream. Only available for stream sources (DynamoDB and Kinesis) and SQS standard queues.
 * `maximum_record_age_in_seconds` - (Optional) Maximum age of a record that Lambda sends to a function for processing. Only available for stream sources (DynamoDB and Kinesis). Must be either -1 (forever, and the default value) or between 60 and 604800 (inclusive).
 * `maximum_retry_attempts` - (Optional) Maximum number of times to retry when the function returns an error. Only available for stream sources (DynamoDB and Kinesis). Minimum and default of -1 (forever), maximum of 10000.
@@ -259,6 +260,12 @@ The following arguments are optional:
 ### `filter_criteria.filter` Block
 
 * `pattern` - (Optional) Filter pattern up to 4096 characters. See [Filter Rule Syntax](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html#filtering-syntax).
+
+### `logging_config` Block
+
+If you omit this block when creating a mapping, Lambda chooses the default log level. Removing the block stops Terraform from managing the level and leaves the current setting unchanged.
+
+* `system_log_level` - (Required) Minimum severity of system logs the Lambda event poller sends to CloudWatch Logs. Valid values are `DEBUG`, `INFO`, and `WARN`.
 
 ### `metrics_config` Block
 
