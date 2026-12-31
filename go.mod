@@ -142,7 +142,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/globalaccelerator v1.47.6
 	github.com/aws/aws-sdk-go-v2/service/glue v1.181.5
 	github.com/aws/aws-sdk-go-v2/service/grafana v1.47.6
-	github.com/aws/aws-sdk-go-v2/service/greengrass v1.43.5
+	github.com/aws/aws-sdk-go-v2/service/greengrass v1.43.6
 	github.com/aws/aws-sdk-go-v2/service/groundstation v1.54.5
 	github.com/aws/aws-sdk-go-v2/service/guardduty v1.104.6
 	github.com/aws/aws-sdk-go-v2/service/healthlake v1.56.5
