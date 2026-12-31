@@ -44,6 +44,7 @@ The following arguments are required:
 
 The following arguments are optional:
 
+* `attributes_schema` - (Optional) Map of up to 20 contact attribute names to types. Valid types are `STRING`, `NUMBER`, `BOOLEAN`, and `DATE`. Changes replace the entire schema. Removing this argument or setting it to `{}` clears the schema.
 * `description` - (Optional) Description of what the contact list is about.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `tags` - (Optional) Key-value map of resource tags for the contact list. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.

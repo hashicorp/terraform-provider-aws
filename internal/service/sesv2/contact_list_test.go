@@ -25,10 +25,62 @@ func TestAccSESV2ContactList_serial(t *testing.T) {
 		acctest.CtDisappears: testAccContactList_disappears,
 		"tags":               testAccSESV2ContactList_tagsSerial,
 		"description":        testAccContactList_description,
+		"attributesSchema":   testAccContactList_attributesSchema,
 		"topic":              testAccContactList_topic,
 	}
 
 	acctest.RunSerialTests1Level(t, testCases, 0)
+}
+
+func testAccContactList_attributesSchema(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_sesv2_contact_list.test"
+
+	acctest.Test(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.SESV2ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckContactListDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccContactListConfig_attributesSchema(rName, `city = "STRING", joined = "DATE"`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckContactListExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "attributes_schema.city", "STRING"),
+					resource.TestCheckResourceAttr(resourceName, "attributes_schema.joined", "DATE"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccContactListConfig_attributesSchema(rName, `visits = "NUMBER", subscribed = "BOOLEAN"`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckContactListExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "attributes_schema.%", "2"),
+					resource.TestCheckResourceAttr(resourceName, "attributes_schema.visits", "NUMBER"),
+					resource.TestCheckResourceAttr(resourceName, "attributes_schema.subscribed", "BOOLEAN"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrDescription, "Contacts"),
+				),
+			},
+			{
+				Config: testAccContactListConfig_description(rName, "Contacts"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckContactListExists(ctx, t, resourceName),
+					resource.TestCheckResourceAttr(resourceName, "attributes_schema.%", "0"),
+					resource.TestCheckResourceAttr(resourceName, names.AttrDescription, "Contacts"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
 }
 
 func testAccContactList_basic(t *testing.T) {
@@ -208,6 +260,16 @@ func testAccCheckContactListExists(ctx context.Context, t *testing.T, n string) 
 
 		return err
 	}
+}
+
+func testAccContactListConfig_attributesSchema(rName, attributes string) string {
+	return fmt.Sprintf(`
+resource "aws_sesv2_contact_list" "test" {
+  contact_list_name = %[1]q
+  description       = "Contacts"
+  attributes_schema = { %[2]s }
+}
+`, rName, attributes)
 }
 
 func testAccContactListConfig_basic(rName string) string {
