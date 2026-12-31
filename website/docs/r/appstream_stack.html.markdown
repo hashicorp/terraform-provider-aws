@@ -82,6 +82,7 @@ The following arguments are optional:
 * `display_name` - (Optional) Stack name to display.
 * `embed_host_domains` - (Optional) Domains where AppStream 2.0 streaming sessions can be embedded in an iframe. You must approve the domains that you want to host embedded AppStream 2.0 streaming sessions.
 * `feedback_url` - (Optional) URL that users are redirected to after they click the Send Feedback link. If no URL is specified, no Send Feedback link is displayed. .
+* `network_optimizer_configuration` - (Optional) Configures the network optimizer. Removing this block restores the AWS default. See [`network_optimizer_configuration` Block](#network_optimizer_configuration-block) below.
 * `redirect_url` - (Optional) URL that users are redirected to after their streaming session ends.
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `storage_connectors` - (Optional) Configuration block for the storage connectors to enable. See [`storage_connectors`](#storage_connectors-block) below.
@@ -99,6 +100,10 @@ The following arguments are optional:
 
 * `enabled` - (Required) Whether application settings should be persisted.
 * `settings_group` - (Optional) Name of the settings group. Required when `enabled` is `true`. Can be up to 100 characters.
+
+### `network_optimizer_configuration` Block
+
+* `status` - (Required) Network optimizer setting. Valid values are `ENABLED` (always on) and `DISABLED` (always off).
 
 ### `storage_connectors` Block
 
