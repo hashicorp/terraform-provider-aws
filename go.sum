@@ -305,8 +305,8 @@ github.com/aws/aws-sdk-go-v2/service/healthlake v1.56.6 h1:isC+pKspDHUdBKXESzl4o
 github.com/aws/aws-sdk-go-v2/service/healthlake v1.56.6/go.mod h1:/3KMa/gUsyKLJseqPQ0LPWt1oqyqgCCH8+xUZtc4XJo=
 github.com/aws/aws-sdk-go-v2/service/iam v1.72.6 h1:3PA+FlbGkNSTTfqtpnHu+HFpf0jauQ43xGqyIc7A15o=
 github.com/aws/aws-sdk-go-v2/service/iam v1.72.6/go.mod h1:PalR8x5fhIuOk5tRYM6MQ+u16/M8N9sgyVGCBIIfe4U=
-github.com/aws/aws-sdk-go-v2/service/identitystore v1.52.5 h1:mT9lhV42YmMUHLN5u/znAp33c5uducFHOJgDYbhbeME=
-github.com/aws/aws-sdk-go-v2/service/identitystore v1.52.5/go.mod h1:hchKQcJaszFo5EU1x6eisiAmevAoIBEARW9jS1LxB/U=
+github.com/aws/aws-sdk-go-v2/service/identitystore v1.52.6 h1:ryg6G0BECDQvvbaR5RxUYnWDu9jgNnEt98NQNY9tLkM=
+github.com/aws/aws-sdk-go-v2/service/identitystore v1.52.6/go.mod h1:KwlbmJp6QBXG/EZixskTFTFVEQx/BNNbv8WhqZczKTQ=
 github.com/aws/aws-sdk-go-v2/service/imagebuilder v1.72.5 h1:+/uMnwbauoi/AvRGm2v2hLBjuKl64qqbUyiXgg3BY8E=
 github.com/aws/aws-sdk-go-v2/service/imagebuilder v1.72.5/go.mod h1:C0YsoKJy8RK0UGEaFCierusP2AKD1GktSbgXS5k1bOY=
 github.com/aws/aws-sdk-go-v2/service/inspector v1.41.5 h1:S0wXUqshB5ZPMGsj3rv1Br3WWWSuBlnnUwhNiFhzqMk=
