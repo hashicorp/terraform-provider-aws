@@ -12,9 +12,9 @@ require (
 	github.com/YakDriver/regexache v0.26.0
 	github.com/YakDriver/smarterr v0.10.0
 	github.com/aws/aws-sdk-go-v2 v1.51.5
-	github.com/aws/aws-sdk-go-v2/config v1.34.5
-	github.com/aws/aws-sdk-go-v2/credentials v1.22.5
-	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.19
+	github.com/aws/aws-sdk-go-v2/config v1.34.6
+	github.com/aws/aws-sdk-go-v2/credentials v1.22.6
+	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.20
 	github.com/aws/aws-sdk-go-v2/feature/s3/manager v1.23.44
 	github.com/aws/aws-sdk-go-v2/service/accessanalyzer v1.59.5
 	github.com/aws/aws-sdk-go-v2/service/account v1.45.2
@@ -274,10 +274,10 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/ssmincidents v1.50.5
 	github.com/aws/aws-sdk-go-v2/service/ssmquicksetup v1.19.6
 	github.com/aws/aws-sdk-go-v2/service/ssmsap v1.38.4
-	github.com/aws/aws-sdk-go-v2/service/sso v1.41.5
+	github.com/aws/aws-sdk-go-v2/service/sso v1.41.6
 	github.com/aws/aws-sdk-go-v2/service/ssoadmin v1.56.3
 	github.com/aws/aws-sdk-go-v2/service/storagegateway v1.55.5
-	github.com/aws/aws-sdk-go-v2/service/sts v1.57.5
+	github.com/aws/aws-sdk-go-v2/service/sts v1.57.6
 	github.com/aws/aws-sdk-go-v2/service/swf v1.46.5
 	github.com/aws/aws-sdk-go-v2/service/synthetics v1.55.5
 	github.com/aws/aws-sdk-go-v2/service/taxsettings v1.32.5
@@ -357,16 +357,16 @@ require (
 	github.com/apparentlymart/go-textseg/v17 v17.0.1 // indirect
 	github.com/armon/go-radix v1.0.0 // indirect
 	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.8.4 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.22 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.22 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.22 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.23 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.23 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.23 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.34 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.23 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery v1.13.22 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.22 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.23 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.21.4 // indirect
-	github.com/aws/aws-sdk-go-v2/service/signin v1.16.5 // indirect
-	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.46.5 // indirect
+	github.com/aws/aws-sdk-go-v2/service/signin v1.16.6 // indirect
+	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.46.6 // indirect
 	github.com/bgentry/speakeasy v0.2.0 // indirect
 	github.com/boombuler/barcode v1.0.1-0.20190219062509-6c824513bacc // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
