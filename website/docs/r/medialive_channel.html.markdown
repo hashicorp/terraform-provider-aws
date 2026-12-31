@@ -333,6 +333,7 @@ The following arguments are optional:
 
 ### `audio_descriptions` Block
 
+* `arib_dynamic_audio_track` - (Optional) Dynamic audio mode. Set to `0` to disable (the MediaLive default), `1` for track 1, `2` for track 2, or `3` to force stereo. For nonzero values, MediaLive dynamically adjusts input audio channel selection and AAC settings based on the audio mode signaled in ARIB STD-B39 VANC.
 * `audio_normalization_settings` - (Optional) Advanced audio normalization settings. See [`audio_normalization_settings` Block](#audio_normalization_settings-block) for details.
 * `audio_selector_name` - (Required) Name of the audio selector used as the source for this audio description.
 * `audio_type` - (Optional) Applies only if `audio_type_control` is `useConfigured`. Values for `audio_type` are defined in ISO-IEC 13818-1.

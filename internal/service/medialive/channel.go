@@ -759,7 +759,7 @@ func resourceChannelCreate(ctx context.Context, d *schema.ResourceData, meta any
 		in.Destinations = expandChannelDestinations(v.(*schema.Set).List())
 	}
 	if v, ok := d.GetOk("encoder_settings"); ok && len(v.([]any)) > 0 {
-		in.EncoderSettings = expandChannelEncoderSettings(v.([]any))
+		in.EncoderSettings = expandChannelEncoderSettings(v.([]any), d.GetRawConfig())
 	}
 	if v, ok := d.GetOk("input_attachments"); ok && v.(*schema.Set).Len() > 0 {
 		in.InputAttachments = expandChannelInputAttachments(v.(*schema.Set).List())
@@ -873,7 +873,7 @@ func resourceChannelUpdate(ctx context.Context, d *schema.ResourceData, meta any
 		}
 
 		if d.HasChange("encoder_settings") {
-			in.EncoderSettings = expandChannelEncoderSettings(d.Get("encoder_settings").([]any))
+			in.EncoderSettings = expandChannelEncoderSettings(d.Get("encoder_settings").([]any), d.GetRawConfig())
 		}
 
 		if d.HasChange("input_attachments") {
