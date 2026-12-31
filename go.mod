@@ -112,7 +112,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/docdbelastic v1.32.6
 	github.com/aws/aws-sdk-go-v2/service/drs v1.54.6
 	github.com/aws/aws-sdk-go-v2/service/dsql v1.29.1
-	github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.5
+	github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.6
 	github.com/aws/aws-sdk-go-v2/service/ec2 v1.358.2
 	github.com/aws/aws-sdk-go-v2/service/ecr v1.72.5
 	github.com/aws/aws-sdk-go-v2/service/ecrpublic v1.50.5
@@ -362,7 +362,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.23 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.34 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.24 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery v1.13.22 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery v1.13.23 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.23 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.21.5 // indirect
 	github.com/aws/aws-sdk-go-v2/service/signin v1.16.6 // indirect

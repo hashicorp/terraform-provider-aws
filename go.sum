@@ -235,8 +235,8 @@ github.com/aws/aws-sdk-go-v2/service/drs v1.54.6 h1:mWxms2kMjzzIm4AJxnTMXJ26PYfZ
 github.com/aws/aws-sdk-go-v2/service/drs v1.54.6/go.mod h1:1NzYFC3fCLtJJPwnm+TvSgzk0AHXQSTiCi8pLt7s4vk=
 github.com/aws/aws-sdk-go-v2/service/dsql v1.29.1 h1:Z/xferWiIcGVHPXTWrA0E3MDNaD/TT7nBJT6x4NOJOs=
 github.com/aws/aws-sdk-go-v2/service/dsql v1.29.1/go.mod h1:3rx0uwFSaN6A4kVDrIq9duZcxz38VJX7rfoAmCNajp8=
-github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.5 h1:Rt5jo+cX/DdPY88xJfC1sOpN8IWKgmiz/SJmv7MLP/E=
-github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.5/go.mod h1:3wUuLWuh3ihG2PLlhyPZFOGVg9opUy6uvqPV4jM4uFw=
+github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.6 h1:Wrc/GhMkIDkGPwhtEuKtalDlNxKEIv2KQk6pfTYzJjU=
+github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.6/go.mod h1:r8078mjYQE9A5tIh5y2npgmRoT6jfqykWv/0hcLG2dU=
 github.com/aws/aws-sdk-go-v2/service/ec2 v1.358.2 h1:dEYkCDienXa7CXEsb1Sjqvk9Ay1+SrZPai2OVSMbqPw=
 github.com/aws/aws-sdk-go-v2/service/ec2 v1.358.2/go.mod h1:FYeFZtG3/NttOjKVDquGvaKfoyGxCcUp6y0/DenNamI=
 github.com/aws/aws-sdk-go-v2/service/ecr v1.72.5 h1:F3bhPrCdfJxVHg0vJa5bE4nSUynbb90Gt7ETAGHmkVE=
@@ -319,8 +319,8 @@ github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.34 h1:1q/NSh
 github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.34/go.mod h1:KWYy6LIvkVp+AOnQX2Eq963oMwgbDIKXMtdyXrTz5xA=
 github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.24 h1:DCrwmcU4pZ6uItLTv3nDYTNBYvcHNiem2bpO1kd03Ww=
 github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.24/go.mod h1:uz8N81sXzWuUGn/C9tEA1R7TnFBiE6xHr32NHMQ+tEQ=
-github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery v1.13.22 h1:iIZGxmiHobEiPgmUVXjPycr0p+9EouqmfGgw+sqEAac=
-github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery v1.13.22/go.mod h1:bErccPqKK2t17Xsp68wqnSVukRBqUMIxn9iF0bp5BvA=
+github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery v1.13.23 h1:5nHK2I8TN+8qhofEWb+jSnIRDGFDFv5fzj++fxRc4B8=
+github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery v1.13.23/go.mod h1:ICfTaVeIA2yH1TFuESaJXBJ4yY1QI8ebWzJ5A1a9+Jo=
 github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.23 h1:1R0crMP+V6ZLz/lCkbvJiZrI8UUqF0Cm13WdODQ2toI=
 github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.23/go.mod h1:mnK5yH88Q6IxHQ+Wi0yBFsJZen1wa27/bdYmbUh3d7w=
 github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.21.5 h1:Hxrrph6xDokSOE3WI9N+A7D5ByXIHuLrcFvMge7DAS4=
