@@ -435,8 +435,8 @@ github.com/aws/aws-sdk-go-v2/service/opensearch v1.92.6 h1:j0YD7cbTFo6Bg8AJDCWh1
 github.com/aws/aws-sdk-go-v2/service/opensearch v1.92.6/go.mod h1:gkv6UU3ONyuHEbbSqypsPbcw6/u2+tQ4euoGjmPtWSY=
 github.com/aws/aws-sdk-go-v2/service/opensearchserverless v1.43.6 h1:7UrDakTi4v6fZ/2Ts07b18DO0fpgEYOG2ora0CNioKI=
 github.com/aws/aws-sdk-go-v2/service/opensearchserverless v1.43.6/go.mod h1:RjMN/37Ydkk31mt8FnHAVlOkx9g+AJkg6iTBsgKVAC4=
-github.com/aws/aws-sdk-go-v2/service/organizations v1.66.5 h1:epmkO20OWRYOruAlpnvYu8GzXZysS0Vh1H0AghjHYS0=
-github.com/aws/aws-sdk-go-v2/service/organizations v1.66.5/go.mod h1:t6nBCiutBMTVcfIBySAbvsLJctpQhyuMoUOjxL7TmLE=
+github.com/aws/aws-sdk-go-v2/service/organizations v1.66.6 h1:KXq/sQV2OjTO4DeH/Z6ZNpvI9WU/9DFxBsWVxpFtI70=
+github.com/aws/aws-sdk-go-v2/service/organizations v1.66.6/go.mod h1:GjVXwkyWbq+Lg/WJbX+EgBjPhbO+fhW1rTov1RNGqyA=
 github.com/aws/aws-sdk-go-v2/service/osis v1.32.5 h1:K0rpjWUM4HysIhtAnBeJ2DY5/9B+rHrIR0WYkVdtr/M=
 github.com/aws/aws-sdk-go-v2/service/osis v1.32.5/go.mod h1:KkXCu8CriEeYQ3zOK0YN2uts8wU3yXO248P1TbFsEb4=
 github.com/aws/aws-sdk-go-v2/service/outposts v1.76.5 h1:Van9JC0cB1mnDTAF3mf8MYaf0Hjh53OsPu93dn/mpkA=
