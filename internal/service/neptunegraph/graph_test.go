@@ -10,9 +10,12 @@ import (
 
 	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/service/neptunegraph"
+	"github.com/hashicorp/terraform-plugin-testing/compare"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfneptunegraph "github.com/hashicorp/terraform-provider-aws/internal/service/neptunegraph"
@@ -54,6 +57,70 @@ func TestAccNeptuneGraphGraph_basic(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateVerifyIgnore: []string{"graph_name_prefix"},
+			},
+		},
+	})
+}
+
+func TestAccNeptuneGraphGraph_replicaCount(t *testing.T) {
+	ctx := acctest.Context(t)
+	if testing.Short() {
+		t.Skip("skipping long-running test in short mode")
+	}
+
+	var graph neptunegraph.GetGraphOutput
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_neptunegraph_graph.test"
+	sameID := statecheck.CompareValue(compare.ValuesSame())
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(ctx, t)
+			testAccPreCheck(ctx, t)
+		},
+		ErrorCheck:               acctest.ErrorCheck(t, names.NeptuneGraphServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckGraphDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccGraphConfig_replicaCount(rName, 0),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckGraphExists(ctx, t, resourceName, &graph),
+					resource.TestCheckResourceAttr(resourceName, "replica_count", "0"),
+				),
+				ConfigStateChecks: []statecheck.StateCheck{
+					sameID.AddStateValue(resourceName, tfjsonpath.New(names.AttrID)),
+				},
+			},
+			{
+				Config: testAccGraphConfig_replicaCount(rName, 1),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckGraphExists(ctx, t, resourceName, &graph),
+					resource.TestCheckResourceAttr(resourceName, "replica_count", "1"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					sameID.AddStateValue(resourceName, tfjsonpath.New(names.AttrID)),
+				},
+			},
+			{
+				Config: testAccGraphConfig_replicaCount(rName, 0),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckGraphExists(ctx, t, resourceName, &graph),
+					resource.TestCheckResourceAttr(resourceName, "replica_count", "0"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					sameID.AddStateValue(resourceName, tfjsonpath.New(names.AttrID)),
+				},
 			},
 		},
 	})
@@ -387,15 +454,19 @@ func testAccPreCheck(ctx context.Context, t *testing.T) {
 }
 
 func testAccGraphConfig_basic(rName string) string {
+	return testAccGraphConfig_replicaCount(rName, 0)
+}
+
+func testAccGraphConfig_replicaCount(rName string, count int) string {
 	return fmt.Sprintf(`
 resource "aws_neptunegraph_graph" "test" {
   graph_name          = %[1]q
   provisioned_memory  = 16
   public_connectivity = false
-  replica_count       = 0
+  replica_count       = %[2]d
   deletion_protection = false
 }
-`, rName)
+`, rName, count)
 }
 
 func testAccGraphConfig_vectorSearch(rName string, dimensions int) string {

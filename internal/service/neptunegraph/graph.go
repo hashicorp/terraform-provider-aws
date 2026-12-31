@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/int32validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -138,7 +139,6 @@ func (r *graphResource) Schema(ctx context.Context, request resource.SchemaReque
 				Computed:    true,
 				PlanModifiers: []planmodifier.Int32{
 					int32planmodifier.UseStateForUnknown(),
-					int32planmodifier.RequiresReplaceIfConfigured(),
 				},
 				Validators: []validator.Int32{
 					int32validator.Between(0, 2),
@@ -285,16 +285,13 @@ func (r *graphResource) Update(ctx context.Context, request resource.UpdateReque
 		!new.ProvisionedMemory.Equal(old.ProvisionedMemory) ||
 		!new.PublicConnectivity.Equal(old.PublicConnectivity) ||
 		!new.ReplicaCount.Equal(old.ReplicaCount) {
-		input := neptunegraph.UpdateGraphInput{
-			GraphIdentifier: new.ID.ValueStringPointer(),
-		}
-
-		response.Diagnostics.Append(fwflex.Expand(ctx, new, &input)...)
+		input, diags := expandUpdateGraphInput(ctx, old, new)
+		response.Diagnostics.Append(diags...)
 		if response.Diagnostics.HasError() {
 			return
 		}
 
-		_, err := conn.UpdateGraph(ctx, &input)
+		_, err := conn.UpdateGraph(ctx, input)
 
 		if err != nil {
 			response.Diagnostics.AddError(fmt.Sprintf("updating Neptune Graph Graph (%s)", new.ID.ValueString()), err.Error())
@@ -310,6 +307,17 @@ func (r *graphResource) Update(ctx context.Context, request resource.UpdateReque
 	}
 
 	response.Diagnostics.Append(response.State.Set(ctx, &new)...)
+}
+
+func expandUpdateGraphInput(ctx context.Context, prior, plan graphResourceModel) (*neptunegraph.UpdateGraphInput, diag.Diagnostics) {
+	input := &neptunegraph.UpdateGraphInput{
+		GraphIdentifier: plan.ID.ValueStringPointer(),
+	}
+	diags := fwflex.Expand(ctx, plan, input)
+	if plan.ReplicaCount.Equal(prior.ReplicaCount) {
+		input.ReplicaCount = nil
+	}
+	return input, diags
 }
 
 func (r *graphResource) Delete(ctx context.Context, request resource.DeleteRequest, response *resource.DeleteResponse) {
