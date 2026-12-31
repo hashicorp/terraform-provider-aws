@@ -1,0 +1,7 @@
+kind: enhancement
+time: 2026-12-31T14:19:26.313340678Z
+custom:
+    Body: Add `status_reason` and `status_reason_code` attributes for distribution tenant domains
+    Impact: |-
+        resource/aws_cloudfront_distribution_tenant
+        data-source/aws_cloudfront_distribution_tenant

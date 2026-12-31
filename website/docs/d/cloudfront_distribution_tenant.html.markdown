@@ -39,3 +39,12 @@ This data source exports the following attributes in addition to the arguments a
     `E2QWRUHAPOMQZL`.
 * `enabled` - Whether the distribution tenant is enabled.
 * `connection_group_id` - The CloudFront connection group the tenant is associated with.
+
+### domains
+
+Each element of `domains` contains the following attributes:
+
+* `domain` - Domain name.
+* `status` - Whether the domain is active or inactive.
+* `status_reason` - CloudFront's explanation of the domain status, when available.
+* `status_reason_code` - Code indicating why the domain is inactive or which certificate, if any, CloudFront uses for HTTPS. For example, `https-tenant-certificate` indicates that CloudFront uses the tenant certificate. A value of `not-evaluated` means CloudFront has not evaluated the reason.

@@ -125,6 +125,14 @@ This resource exports the following attributes in addition to the arguments abov
 * `etag` - Current version of the distribution tenant.
 * `tags_all` - Map of tags assigned to the resource, including those inherited from the provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block).
 
+### domain
+
+Each `domain` block exports the following attributes in addition to the domain name:
+
+* `status` - Whether the domain is active or inactive.
+* `status_reason` - CloudFront's explanation of the domain status, when available.
+* `status_reason_code` - Code indicating why the domain is inactive or which certificate, if any, CloudFront uses for HTTPS. For example, `https-tenant-certificate` indicates that CloudFront uses the tenant certificate. A value of `not-evaluated` means CloudFront has not evaluated the reason.
+
 ## Timeouts
 
 ~> **NOTE:** In versions prior to `v6.51.0`, resource timeouts were accepted but not enforced. Timeouts are now fully enforced. If you have previously configured custom timeouts, they will now take effect.
