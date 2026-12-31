@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: YakDriver/md-check-links@0a295ce2e08c544aae01cccc9b4c6801a8398942 # v2.2.0
+      - uses: YakDriver/md-check-links@9e279472b0e521a6c96fb3402dae251fec677775 # v2.3.0
         name: markdown-link-check website/docs/**/[a-h].markdown
         with:
           quiet: "yes"
@@ -53,7 +53,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: YakDriver/md-check-links@0a295ce2e08c544aae01cccc9b4c6801a8398942 # v2.2.0
+      - uses: YakDriver/md-check-links@9e279472b0e521a6c96fb3402dae251fec677775 # v2.3.0
         name: markdown-link-check website/docs/**/[i-z].markdown
         with:
           quiet: "yes"
@@ -69,7 +69,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: YakDriver/md-check-links@0a295ce2e08c544aae01cccc9b4c6801a8398942 # v2.2.0
+      - uses: YakDriver/md-check-links@9e279472b0e521a6c96fb3402dae251fec677775 # v2.3.0
         name: markdown-link-check website/docs/**/*.md
         with:
           quiet: "yes"
