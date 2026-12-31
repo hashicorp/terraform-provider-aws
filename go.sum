@@ -45,8 +45,8 @@ github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.23 h1:9CWVzJLG+mCRyZhhhTKADgzrwxg
 github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.23/go.mod h1:oTS7IINpll1haqx/bmcEpuU3zXkYoeXsHcWqbDtvxu8=
 github.com/aws/aws-sdk-go-v2/service/accessanalyzer v1.59.6 h1:rZAbYMdeiWOw7rHwsxI6m0HaRu1UzkZzgDiwGb5ByKQ=
 github.com/aws/aws-sdk-go-v2/service/accessanalyzer v1.59.6/go.mod h1:wCJAg6ijOh4SVBXhnNJ48fEBx/4A/SrPBMSVN8pbB/0=
-github.com/aws/aws-sdk-go-v2/service/account v1.45.2 h1:MjSHnP98TSi+uFspdsQE3t8fgCdRuhmKBUZCQ5WIQqw=
-github.com/aws/aws-sdk-go-v2/service/account v1.45.2/go.mod h1:UEz6luZleAWdFHa4B0977mcNcpiNRUVwSnTgdvXnoTI=
+github.com/aws/aws-sdk-go-v2/service/account v1.45.3 h1:fM4B440RMiO8yBUipWMq6W2PJJfBz11egqY9VvkMHXo=
+github.com/aws/aws-sdk-go-v2/service/account v1.45.3/go.mod h1:Lm3L8BUpmGvF3ydBk4cyLdyLKavFSs0aOAus79LBA3U=
 github.com/aws/aws-sdk-go-v2/service/accountaccess v1.8.5 h1:OB+ESJ6uelL1zDsmaGAlFi/6S/evIjBW/d1ps60TLLs=
 github.com/aws/aws-sdk-go-v2/service/accountaccess v1.8.5/go.mod h1:a5JrBV1kzGyYhr3WntN3qGrGP26ijVS0E2o1FaapF3g=
 github.com/aws/aws-sdk-go-v2/service/acm v1.56.4 h1:STOsgacXLzUDlEsmYxhsBmbshtL/RucTW3EeTe12Wbo=
