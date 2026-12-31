@@ -146,7 +146,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/groundstation v1.54.6
 	github.com/aws/aws-sdk-go-v2/service/guardduty v1.104.7
 	github.com/aws/aws-sdk-go-v2/service/healthlake v1.56.6
-	github.com/aws/aws-sdk-go-v2/service/iam v1.72.5
+	github.com/aws/aws-sdk-go-v2/service/iam v1.72.6
 	github.com/aws/aws-sdk-go-v2/service/identitystore v1.52.5
 	github.com/aws/aws-sdk-go-v2/service/imagebuilder v1.72.5
 	github.com/aws/aws-sdk-go-v2/service/inspector v1.41.5
