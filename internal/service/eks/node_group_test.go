@@ -889,6 +889,28 @@ func TestAccEKSNodeGroup_RemoteAccess_sourceSecurityGroupIDs(t *testing.T) {
 	})
 }
 
+func TestAccEKSNodeGroup_Scaling_invalid(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t); testAccPreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.EKSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckNodeGroupDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccNodeGroupConfig_scalingSizesInvalid(rName, 3, 2, 1),
+				ExpectError: regexache.MustCompile(`"scaling_config.0.desired_size" \(3\) must be less than or equal to "scaling_config.0.max_size" \(2\)`),
+			},
+			{
+				Config:      testAccNodeGroupConfig_scalingSizesInvalid(rName, 1, 3, 2),
+				ExpectError: regexache.MustCompile(`"scaling_config.0.min_size" \(2\) must be less than or equal to "scaling_config.0.desired_size" \(1\)`),
+			},
+		},
+	})
+}
+
 func TestAccEKSNodeGroup_Scaling_desiredSize(t *testing.T) {
 	ctx := acctest.Context(t)
 	var nodeGroup types.Nodegroup
@@ -2406,6 +2428,27 @@ resource "aws_eks_node_group" "test" {
   ]
 }
 `, rName, publicKey))
+}
+
+func testAccNodeGroupConfig_scalingSizesInvalid(rName string, desiredSize, maxSize, minSize int) string {
+	return fmt.Sprintf(`
+data "aws_caller_identity" "current" {}
+
+data "aws_partition" "current" {}
+
+resource "aws_eks_node_group" "test" {
+  cluster_name    = %[1]q
+  node_group_name = %[1]q
+  node_role_arn   = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:role/%[1]s"
+  subnet_ids      = ["subnet-12345678"]
+
+  scaling_config {
+    desired_size = %[2]d
+    max_size     = %[3]d
+    min_size     = %[4]d
+  }
+}
+`, rName, desiredSize, maxSize, minSize)
 }
 
 func testAccNodeGroupConfig_scalingSizes(rName string, desiredSize, maxSize, minSize int) string {

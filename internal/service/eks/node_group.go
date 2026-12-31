@@ -56,6 +56,8 @@ func resourceNodeGroup() *schema.Resource {
 			Delete: schema.DefaultTimeout(60 * time.Minute),
 		},
 
+		CustomizeDiff: customizeDiffValidateNodeGroupScalingConfig,
+
 		SchemaFunc: func() map[string]*schema.Schema {
 			return map[string]*schema.Schema{
 				"ami_type": {
@@ -1437,4 +1439,30 @@ func (nodeGroupImportID) Parse(id string) (string, map[string]any, error) {
 
 func (nodeGroupImportID) Create(d *schema.ResourceData) string {
 	return nodeGroupCreateResourceID(d.Get(names.AttrClusterName).(string), d.Get("node_group_name").(string))
+}
+
+// customizeDiffValidateNodeGroupScalingConfig returns an error unless min_size <= desired_size <= max_size.
+// Sizes that are not yet known are not compared.
+func customizeDiffValidateNodeGroupScalingConfig(_ context.Context, d *schema.ResourceDiff, _ any) error {
+	const (
+		desiredSize = "scaling_config.0.desired_size"
+		maxSize     = "scaling_config.0.max_size"
+		minSize     = "scaling_config.0.min_size"
+	)
+
+	for _, v := range []struct{ lower, upper string }{
+		{minSize, desiredSize},
+		{desiredSize, maxSize},
+		{minSize, maxSize},
+	} {
+		if !d.NewValueKnown(v.lower) || !d.NewValueKnown(v.upper) {
+			continue
+		}
+
+		if lower, upper := d.Get(v.lower).(int), d.Get(v.upper).(int); lower > upper {
+			return fmt.Errorf("%q (%d) must be less than or equal to %q (%d)", v.lower, lower, v.upper, upper)
+		}
+	}
+
+	return nil
 }
