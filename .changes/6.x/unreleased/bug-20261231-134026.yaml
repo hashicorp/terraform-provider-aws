@@ -1,0 +1,6 @@
+kind: bug
+time: 2026-12-31T13:40:26.841513+01:00
+custom:
+    Body: Prevent `secret_string_wo` from being stored in state after a partially failed create
+    Impact: resource/aws_secretsmanager_secret_version
+    PullRequest: "52117"
