@@ -297,7 +297,7 @@ This resource supports the following arguments:
 
 `resource_parameters` supports the following:
 
-* `resource_configuration_arn` - (Required) ARN of the Amazon VPC Lattice [resource configuration](vpclattice_resource_configuration) for the resource endpoint.
+* `resource_configuration_arn` - (Required) ARN of the Amazon VPC Lattice [resource configuration](vpclattice_resource_configuration.html) for the resource endpoint.
 
 ## Attribute Reference
 

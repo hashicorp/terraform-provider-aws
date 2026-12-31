@@ -8,8 +8,7 @@ description: |-
 
 # Resource: aws_lex_slot_type
 
-Provides an Amazon Lex Slot Type resource. For more information see
-[Amazon Lex: How It Works](https://docs.aws.amazon.com/lex/latest/dg/how-it-works.html)
+Provides an Amazon Lex Slot Type resource.
 
 ## Example Usage
 

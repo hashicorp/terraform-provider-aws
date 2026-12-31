@@ -10,7 +10,7 @@ description: |-
 
 Information about an existing EC2 Capacity Block reservation.
 
-This data source returns only Capacity Reservations whose `reservation_type` is `capacity-block`. Use the [`aws_ec2_capacity_reservation`](./ec2_capacity_reservation.html.markdown) data source to look up On-Demand Capacity Reservations (ODCR).
+This data source returns only Capacity Reservations whose `reservation_type` is `capacity-block`. Use the [`aws_ec2_capacity_reservation`](/docs/providers/aws/r/ec2_capacity_reservation.html) resource to manage On-Demand Capacity Reservations (ODCR).
 
 At least one of `id` or `filter` must be specified. Filter combinations that match multiple Capacity Block reservations will return an error.
 
