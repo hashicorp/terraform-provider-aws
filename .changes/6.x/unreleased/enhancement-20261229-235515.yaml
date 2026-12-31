@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-29T23:55:15.635443878Z
+custom:
+    Body: Add plan-time validation of `monitoring_interval` and `performance_insights_retention_period`
+    Impact: resource/aws_rds_cluster

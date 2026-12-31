@@ -164,14 +164,16 @@ func resourceClusterInstance() *schema.Resource {
 					Computed: true,
 				},
 				"monitoring_interval": {
-					Type:     schema.TypeInt,
-					Optional: true,
-					Default:  0,
+					Type:         schema.TypeInt,
+					Optional:     true,
+					Default:      0,
+					ValidateFunc: validation.IntInSlice([]int{0, 1, 5, 10, 15, 30, 60}),
 				},
 				"monitoring_role_arn": {
-					Type:     schema.TypeString,
-					Optional: true,
-					Computed: true,
+					Type:         schema.TypeString,
+					Optional:     true,
+					Computed:     true,
+					ValidateFunc: verify.ValidARN,
 				},
 				"network_type": {
 					Type:     schema.TypeString,

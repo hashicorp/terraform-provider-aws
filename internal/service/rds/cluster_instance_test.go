@@ -538,6 +538,28 @@ func TestAccRDSClusterInstance_caCertificateIdentifier(t *testing.T) {
 	})
 }
 
+func TestAccRDSClusterInstance_monitoringInvalid(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.RDSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckClusterInstanceDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccClusterInstanceConfig_monitoringInvalid(rName, 20, ""),
+				ExpectError: regexache.MustCompile(`expected monitoring_interval to be one of`),
+			},
+			{
+				Config:      testAccClusterInstanceConfig_monitoringInvalid(rName, 30, "test"),
+				ExpectError: regexache.MustCompile(`"monitoring_role_arn" \(test\) is an invalid ARN`),
+			},
+		},
+	})
+}
+
 func TestAccRDSClusterInstance_monitoringInterval(t *testing.T) {
 	ctx := acctest.Context(t)
 	if testing.Short() {
@@ -1590,6 +1612,19 @@ resource "aws_rds_cluster_instance" "test" {
   ca_cert_identifier = data.aws_rds_certificate.latest.id
 }
 `, rName))
+}
+
+func testAccClusterInstanceConfig_monitoringInvalid(rName string, monitoringInterval int, monitoringRoleARN string) string {
+	return fmt.Sprintf(`
+resource "aws_rds_cluster_instance" "test" {
+  cluster_identifier  = %[1]q
+  engine              = %[2]q
+  identifier          = %[1]q
+  instance_class      = "db.r6g.large"
+  monitoring_interval = %[3]d
+  monitoring_role_arn = %[4]q
+}
+`, rName, tfrds.ClusterEngineAuroraMySQL, monitoringInterval, monitoringRoleARN)
 }
 
 func testAccClusterInstanceConfig_monitoringInterval(rName string, monitoringInterval int) string {

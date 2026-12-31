@@ -3947,6 +3947,28 @@ func TestAccRDSCluster_databaseInsightsMode_customKMSKey_Enable_OnUpdate_FromPer
 	})
 }
 
+func TestAccRDSCluster_monitoringInvalid(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.RDSServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckClusterDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:      testAccClusterConfig_monitoringInvalid(rName, "monitoring_interval", 20),
+				ExpectError: regexache.MustCompile(`expected monitoring_interval to be one of`),
+			},
+			{
+				Config:      testAccClusterConfig_monitoringInvalid(rName, "performance_insights_retention_period", 30),
+				ExpectError: regexache.MustCompile(`expected performance_insights_retention_period to be`),
+			},
+		},
+	})
+}
+
 func TestAccRDSCluster_enhancedMonitoring_enabledToUpdatedMonitoringInterval(t *testing.T) {
 	ctx := acctest.Context(t)
 	if testing.Short() {
@@ -7479,6 +7501,20 @@ resource "aws_rds_cluster" "test" {
   performance_insights_enabled = %[2]t
 }
 `, rName, performanceInsightsEnabled)
+}
+
+func testAccClusterConfig_monitoringInvalid(rName, attr string, value int) string {
+	return fmt.Sprintf(`
+resource "aws_rds_cluster" "test" {
+  cluster_identifier  = %[1]q
+  engine              = %[2]q
+  master_password     = "avoid-plaintext-passwords"
+  master_username     = "tfacctest"
+  skip_final_snapshot = true
+
+  %[3]s = %[4]d
+}
+`, rName, tfrds.ClusterEngineAuroraMySQL, attr, value)
 }
 
 func testAccClusterConfig_enhancedMonitoring(rName string, monitoringInterval int) string {
