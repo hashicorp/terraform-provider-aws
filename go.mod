@@ -286,7 +286,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/timestreamwrite v1.47.6
 	github.com/aws/aws-sdk-go-v2/service/transcribe v1.70.6
 	github.com/aws/aws-sdk-go-v2/service/transfer v1.88.6
-	github.com/aws/aws-sdk-go-v2/service/uxc v1.11.5
+	github.com/aws/aws-sdk-go-v2/service/uxc v1.11.6
 	github.com/aws/aws-sdk-go-v2/service/verifiedpermissions v1.46.5
 	github.com/aws/aws-sdk-go-v2/service/vpclattice v1.36.5
 	github.com/aws/aws-sdk-go-v2/service/waf v1.42.5
