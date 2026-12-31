@@ -130,6 +130,20 @@ func resourceStack() *schema.Resource {
 					Required: true,
 					ForceNew: true,
 				},
+				"network_optimizer_configuration": {
+					Type:     schema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &schema.Resource{
+						Schema: map[string]*schema.Schema{
+							names.AttrStatus: {
+								Type:             schema.TypeString,
+								Required:         true,
+								ValidateDiagFunc: enum.Validate[awstypes.NetworkOptimizerStatus](),
+							},
+						},
+					},
+				},
 				"redirect_url": {
 					Type:         schema.TypeString,
 					Optional:     true,
@@ -289,6 +303,10 @@ func resourceStackCreate(ctx context.Context, d *schema.ResourceData, meta any) 
 		input.FeedbackURL = aws.String(v.(string))
 	}
 
+	if v, ok := d.GetOk("network_optimizer_configuration"); ok {
+		input.NetworkOptimizerConfiguration = expandNetworkOptimizerConfiguration(v.([]any))
+	}
+
 	if v, ok := d.GetOk("redirect_url"); ok {
 		input.RedirectURL = aws.String(v.(string))
 	}
@@ -347,6 +365,9 @@ func resourceStackRead(ctx context.Context, d *schema.ResourceData, meta any) di
 	d.Set("embed_host_domains", stack.EmbedHostDomains)
 	d.Set("feedback_url", stack.FeedbackURL)
 	d.Set(names.AttrName, stack.Name)
+	if err := d.Set("network_optimizer_configuration", flattenNetworkOptimizerConfiguration(stack.NetworkOptimizerConfiguration)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting network_optimizer_configuration: %s", err)
+	}
 	d.Set("redirect_url", stack.RedirectURL)
 	if err = d.Set("storage_connectors", flattenStorageConnectors(stack.StorageConnectors)); err != nil {
 		return sdkdiag.AppendErrorf(diags, "setting storage_connectors: %s", err)
@@ -392,6 +413,14 @@ func resourceStackUpdate(ctx context.Context, d *schema.ResourceData, meta any) 
 
 		if d.HasChange("feedback_url") {
 			input.FeedbackURL = aws.String(d.Get("feedback_url").(string))
+		}
+
+		if d.HasChange("network_optimizer_configuration") {
+			if v, ok := d.GetOk("network_optimizer_configuration"); ok {
+				input.NetworkOptimizerConfiguration = expandNetworkOptimizerConfiguration(v.([]any))
+			} else {
+				input.AttributesToDelete = append(input.AttributesToDelete, awstypes.StackAttributeNetworkOptimizerConfiguration)
+			}
 		}
 
 		if d.HasChange("redirect_url") {
@@ -588,6 +617,23 @@ func flattenApplicationSettings(apiObject *awstypes.ApplicationSettingsResponse)
 	tfList = append(tfList, flattenApplicationSetting(apiObject))
 
 	return tfList
+}
+
+func expandNetworkOptimizerConfiguration(tfList []any) *awstypes.NetworkOptimizerConfiguration {
+	if len(tfList) == 0 || tfList[0] == nil {
+		return nil
+	}
+
+	tfMap := tfList[0].(map[string]any)
+	return &awstypes.NetworkOptimizerConfiguration{Status: awstypes.NetworkOptimizerStatus(tfMap[names.AttrStatus].(string))}
+}
+
+func flattenNetworkOptimizerConfiguration(apiObject *awstypes.NetworkOptimizerConfiguration) []any {
+	if apiObject == nil || apiObject.Status == "" {
+		return nil
+	}
+
+	return []any{map[string]any{names.AttrStatus: string(apiObject.Status)}}
 }
 
 func expandStreamingExperienceSettings(tfList []any) *awstypes.StreamingExperienceSettings {

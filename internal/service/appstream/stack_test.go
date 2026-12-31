@@ -18,6 +18,53 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
+func TestAccAppStreamStack_networkOptimizerConfiguration(t *testing.T) {
+	ctx := acctest.Context(t)
+	var stackOutput awstypes.Stack
+	resourceName := "aws_appstream_stack.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckStackDestroy(ctx, t),
+		ErrorCheck:               acctest.ErrorCheck(t, names.AppStreamServiceID),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccStackConfig_networkOptimizerConfiguration(rName, "DISABLED"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckStackExists(ctx, t, resourceName, &stackOutput),
+					resource.TestCheckResourceAttr(resourceName, "network_optimizer_configuration.0.status", "DISABLED"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccStackConfig_networkOptimizerConfiguration(rName, "ENABLED"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckStackExists(ctx, t, resourceName, &stackOutput),
+					resource.TestCheckResourceAttr(resourceName, "network_optimizer_configuration.0.status", "ENABLED"),
+				),
+			},
+			{
+				Config: testAccStackConfig_basic(rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckStackExists(ctx, t, resourceName, &stackOutput),
+					resource.TestCheckResourceAttr(resourceName, "network_optimizer_configuration.#", "0"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
 func TestAccAppStreamStack_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var stackOutput awstypes.Stack
@@ -34,6 +81,7 @@ func TestAccAppStreamStack_basic(t *testing.T) {
 				Config: testAccStackConfig_basic(rName),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckStackExists(ctx, t, resourceName, &stackOutput),
+					resource.TestCheckResourceAttr(resourceName, "network_optimizer_configuration.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, names.AttrName, rName),
 					acctest.CheckResourceAttrRFC3339(resourceName, names.AttrCreatedTime),
 					resource.TestCheckResourceAttr(resourceName, "access_endpoints.#", "0"),
@@ -466,6 +514,18 @@ func testAccCheckStackExists(ctx context.Context, t *testing.T, n string, v *aws
 
 		return nil
 	}
+}
+
+func testAccStackConfig_networkOptimizerConfiguration(rName, status string) string {
+	return fmt.Sprintf(`
+resource "aws_appstream_stack" "test" {
+  name = %[1]q
+
+  network_optimizer_configuration {
+    status = %[2]q
+  }
+}
+`, rName, status)
 }
 
 func testAccStackConfig_basic(name string) string {

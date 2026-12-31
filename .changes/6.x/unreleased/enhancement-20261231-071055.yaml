@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-31T07:10:55.716470167Z
+custom:
+    Body: Add `network_optimizer_configuration` configuration block
+    Impact: resource/aws_appstream_stack
