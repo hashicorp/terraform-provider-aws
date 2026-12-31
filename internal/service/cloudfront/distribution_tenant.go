@@ -166,6 +166,13 @@ func (r *distributionTenantResource) Schema(ctx context.Context, req resource.Sc
 						names.AttrStatus: schema.StringAttribute{
 							Computed: true,
 						},
+						"status_reason": schema.StringAttribute{
+							Computed: true,
+						},
+						"status_reason_code": schema.StringAttribute{
+							CustomType: fwtypes.StringEnumType[awstypes.StatusReasonCode](),
+							Computed:   true,
+						},
 					},
 				},
 			},
@@ -240,8 +247,10 @@ type customizationsModel struct {
 // Remove manual flattener interfaces - let AutoFlex handle everything
 
 type domainResultModel struct {
-	Domain types.String `tfsdk:"domain"`
-	Status types.String `tfsdk:"status"`
+	Domain           types.String                                  `tfsdk:"domain"`
+	Status           types.String                                  `tfsdk:"status"`
+	StatusReason     types.String                                  `tfsdk:"status_reason"`
+	StatusReasonCode fwtypes.StringEnum[awstypes.StatusReasonCode] `tfsdk:"status_reason_code"`
 }
 
 type geoRestrictionCustomizationModel struct {

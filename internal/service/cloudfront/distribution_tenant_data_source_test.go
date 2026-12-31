@@ -50,6 +50,11 @@ func TestAccCloudFrontDistributionTenantDataSource_basic(t *testing.T) {
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(dataSourceName, tfjsonpath.New(names.AttrDomain), knownvalue.Null()),
 					statecheck.CompareValuePairs(
+						dataSourceName, tfjsonpath.New("domains"),
+						resourceName, tfjsonpath.New(names.AttrDomain),
+						compare.ValuesSame(),
+					),
+					statecheck.CompareValuePairs(
 						dataSourceName, tfjsonpath.New(names.AttrID),
 						resourceName, tfjsonpath.New(names.AttrID),
 						compare.ValuesSame(),
