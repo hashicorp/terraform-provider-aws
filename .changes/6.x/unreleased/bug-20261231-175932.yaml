@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-31T17:59:32.588392163+01:00
+custom:
+    Body: Fix perpetual `metadata` drift (`null` to `{}`) on refresh for objects without user metadata
+    Impact: resource/aws_s3_object
