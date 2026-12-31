@@ -181,8 +181,8 @@ github.com/aws/aws-sdk-go-v2/service/computeoptimizer v1.65.6 h1:lb0bakt/EZ4/lNI
 github.com/aws/aws-sdk-go-v2/service/computeoptimizer v1.65.6/go.mod h1:+PQY5bNN+bteqFRNngoWc/gLpC3VsjWFLwK+ITe8pvQ=
 github.com/aws/aws-sdk-go-v2/service/configservice v1.78.6 h1:BciaMlloRSfyhi665JdKM5usEmgkKnNErUbJ+z1cHuc=
 github.com/aws/aws-sdk-go-v2/service/configservice v1.78.6/go.mod h1:e6dyJnNnkZOhdfx2nPDEVqN0SwamSzCc92U2r0OtPM4=
-github.com/aws/aws-sdk-go-v2/service/connect v1.227.0 h1:dxtZtIT4+EWVGEVSZMeEAsespDhq/xnKP4uNwNSQ6CE=
-github.com/aws/aws-sdk-go-v2/service/connect v1.227.0/go.mod h1:ddV4qDMOn99NPHTY3FPRzrB18K27Z5E4vL09jYUdK9k=
+github.com/aws/aws-sdk-go-v2/service/connect v1.228.0 h1:ZZ9mF7S2NNORYgV8fS6fu9bRp0q8xngm8qxSiCdXipw=
+github.com/aws/aws-sdk-go-v2/service/connect v1.228.0/go.mod h1:n6vTMzfYjq0PjyhYVEx77mf6F8JDChrJUn6KqEJYNCc=
 github.com/aws/aws-sdk-go-v2/service/connectcases v1.57.3 h1:SsTnXYWYHsIVuD28Ads0jqO+yRbvYcBwMvcu2cQ+sFk=
 github.com/aws/aws-sdk-go-v2/service/connectcases v1.57.3/go.mod h1:C9vvirJsvk/w6kNmPCV2xMuAQAQj+TEKrUHUoQtXl/A=
 github.com/aws/aws-sdk-go-v2/service/continuum v1.5.3 h1:dkorWvnHR3I2z4mpdNInkST0R51BmkEnIlhXreBUoO8=

@@ -85,7 +85,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/comprehend v1.52.6
 	github.com/aws/aws-sdk-go-v2/service/computeoptimizer v1.65.6
 	github.com/aws/aws-sdk-go-v2/service/configservice v1.78.6
-	github.com/aws/aws-sdk-go-v2/service/connect v1.227.0
+	github.com/aws/aws-sdk-go-v2/service/connect v1.228.0
 	github.com/aws/aws-sdk-go-v2/service/connectcases v1.57.3
 	github.com/aws/aws-sdk-go-v2/service/continuum v1.5.3
 	github.com/aws/aws-sdk-go-v2/service/controltower v1.41.5
