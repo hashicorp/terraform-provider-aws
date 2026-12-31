@@ -92,7 +92,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/costandusagereportservice v1.45.6
 	github.com/aws/aws-sdk-go-v2/service/costexplorer v1.78.6
 	github.com/aws/aws-sdk-go-v2/service/costoptimizationhub v1.37.6
-	github.com/aws/aws-sdk-go-v2/service/customerprofiles v1.79.5
+	github.com/aws/aws-sdk-go-v2/service/customerprofiles v1.79.6
 	github.com/aws/aws-sdk-go-v2/service/databasemigrationservice v1.77.5
 	github.com/aws/aws-sdk-go-v2/service/databrew v1.52.5
 	github.com/aws/aws-sdk-go-v2/service/dataexchange v1.52.5
