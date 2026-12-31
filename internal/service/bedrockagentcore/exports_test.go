@@ -50,6 +50,7 @@ var (
 )
 
 type (
+	AgentRuntimeResourceModel              = agentRuntimeResourceModel
 	CustomConfigurationModel               = customConfigurationModel
 	CustomJWTAuthorizerConfigurationModel  = customJWTAuthorizerConfigurationModel
 	EpisodicReflectionConfigurationModel   = episodicReflectionConfigurationModel

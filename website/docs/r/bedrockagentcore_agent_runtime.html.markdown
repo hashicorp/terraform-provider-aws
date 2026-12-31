@@ -157,6 +157,32 @@ resource "aws_bedrockagentcore_agent_runtime" "example" {
 }
 ```
 
+### x86_64 Container Image
+
+By default, agent runtimes run on ARM64. To run a container image built for `linux/amd64`, set the CPU architecture to `X86_64`, which requires platform version `V2`.
+
+```terraform
+resource "aws_bedrockagentcore_agent_runtime" "example" {
+  agent_runtime_name = "example_agent_runtime"
+  role_arn           = aws_iam_role.example.arn
+  platform_version   = "V2"
+
+  cpu_configuration = [{
+    architecture = "X86_64"
+  }]
+
+  agent_runtime_artifact {
+    container_configuration {
+      container_uri = "${aws_ecr_repository.example.repository_url}:latest"
+    }
+  }
+
+  network_configuration {
+    network_mode = "PUBLIC"
+  }
+}
+```
+
 ## Argument Reference
 
 The following arguments are required:
@@ -169,6 +195,7 @@ The following arguments are required:
 The following arguments are optional:
 
 * `authorizer_configuration` - (Optional) Authorization configuration for authenticating incoming requests. See [`authorizer_configuration`](#authorizer_configuration-block) below.
+* `cpu_configuration` - (Optional, Forces new resource) CPU configuration for the agent runtime. Supported only when `platform_version` is `V2`. AWS uses `ARM64` when omitted. See [`cpu_configuration`](#cpu_configuration-block) below.
 * `description` - (Optional) Description of the agent runtime.
 * `environment_variables` - (Optional) Map of environment variables to pass to the container.
 * `filesystem_configuration` - (Optional) List of filesystems to mount into the agent runtime. Up to 5 entries are supported. Each entry is one of session storage, Amazon S3 Files access point, or Amazon EFS access point. See [`filesystem_configuration`](#filesystem_configuration-block) below.
@@ -288,6 +315,12 @@ The `claim_match_value` block supports the following:
 
 * `match_value_string` - (Optional) String value to match for. Must be specified when `claim_match_operator` is `EQUALS` or `CONTAINS`. Exactly one of `match_value_string` or `match_value_string_list` must be specified.
 * `match_value_string_list` - (Optional) List of strings to check for a match. Must be specified when `claim_match_operator` is `CONTAINS_ANY`. Exactly one of `match_value_string` or `match_value_string_list` must be specified.
+
+### `cpu_configuration` Block
+
+The `cpu_configuration` block supports the following:
+
+* `architecture` - (Required) CPU architecture. Valid values: `ARM64`, `X86_64`. The container image or code package must be built for this architecture. `X86_64` is available in a subset of Regions. See [CPU architecture](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-how-it-works.html#runtime-cpu-architecture) for details.
 
 ### `filesystem_configuration` Block
 

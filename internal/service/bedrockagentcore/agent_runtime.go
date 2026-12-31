@@ -88,6 +88,7 @@ func (r *agentRuntimeResource) Schema(ctx context.Context, request resource.Sche
 			"agent_runtime_version": schema.StringAttribute{
 				Computed: true,
 			},
+			"cpu_configuration": framework.ResourceOptionalComputedForceNewSingleNestedObjectAttribute[cpuConfigurationModel](ctx),
 			names.AttrDescription: schema.StringAttribute{
 				Optional: true,
 				Validators: []validator.String{
@@ -795,6 +796,12 @@ func (r *agentRuntimeResource) Update(ctx context.Context, request resource.Upda
 			input.NetworkConfiguration.NetworkModeConfig.RequireServiceS3Endpoint = nil
 		}
 
+		// CPU configurations are only supported on platform version V2. Don't carry the
+		// ARM64 default read back from a V2 runtime into a move to V1.
+		if aws.ToString(input.PlatformVersion) == "V1" && len(input.CpuConfigurations) == 1 && input.CpuConfigurations[0].Architecture == awstypes.AgentRuntimeArchitectureArm64 {
+			input.CpuConfigurations = nil
+		}
+
 		// Additional fields.
 		input.ClientToken = aws.String(create.UniqueId(ctx))
 
@@ -979,6 +986,7 @@ type agentRuntimeResourceModel struct {
 	AgentRuntimeName           types.String                                                     `tfsdk:"agent_runtime_name"`
 	AgentRuntimeVersion        types.String                                                     `tfsdk:"agent_runtime_version"`
 	AuthorizerConfiguration    fwtypes.ListNestedObjectValueOf[authorizerConfigurationModel]    `tfsdk:"authorizer_configuration"`
+	CPUConfigurations          fwtypes.ListNestedObjectValueOf[cpuConfigurationModel]           `tfsdk:"cpu_configuration"`
 	Description                types.String                                                     `tfsdk:"description"`
 	EnvironmentVariables       fwtypes.MapOfString                                              `tfsdk:"environment_variables"`
 	FilesystemConfigurations   fwtypes.ListNestedObjectValueOf[filesystemConfigurationModel]    `tfsdk:"filesystem_configuration"`
@@ -1421,6 +1429,10 @@ func (m customJWTAuthorizerClaimMatchValueModel) Expand(ctx context.Context) (an
 		return &r, diags
 	}
 	return nil, diags
+}
+
+type cpuConfigurationModel struct {
+	Architecture fwtypes.StringEnum[awstypes.AgentRuntimeArchitecture] `tfsdk:"architecture"`
 }
 
 type lifecycleConfigurationModel struct {
