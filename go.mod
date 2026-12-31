@@ -15,7 +15,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/config v1.34.6
 	github.com/aws/aws-sdk-go-v2/credentials v1.22.6
 	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.20
-	github.com/aws/aws-sdk-go-v2/feature/s3/manager v1.23.44
+	github.com/aws/aws-sdk-go-v2/feature/s3/manager v1.23.45
 	github.com/aws/aws-sdk-go-v2/service/accessanalyzer v1.59.5
 	github.com/aws/aws-sdk-go-v2/service/account v1.45.2
 	github.com/aws/aws-sdk-go-v2/service/accountaccess v1.8.5
@@ -243,7 +243,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/route53recoveryreadiness v1.37.5
 	github.com/aws/aws-sdk-go-v2/service/route53resolver v1.57.6
 	github.com/aws/aws-sdk-go-v2/service/rum v1.42.5
-	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.5
+	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.6
 	github.com/aws/aws-sdk-go-v2/service/s3control v1.84.5
 	github.com/aws/aws-sdk-go-v2/service/s3files v1.13.5
 	github.com/aws/aws-sdk-go-v2/service/s3outposts v1.45.5
@@ -361,10 +361,10 @@ require (
 	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.23 // indirect
 	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.23 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.34 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.23 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.24 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery v1.13.22 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.23 // indirect
-	github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.21.4 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.21.5 // indirect
 	github.com/aws/aws-sdk-go-v2/service/signin v1.16.6 // indirect
 	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.46.6 // indirect
 	github.com/bgentry/speakeasy v0.2.0 // indirect
