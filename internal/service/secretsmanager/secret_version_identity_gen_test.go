@@ -72,7 +72,7 @@ func TestAccSecretsManagerSecretVersion_Identity_basic(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 				ImportStateVerifyIgnore: []string{
-					"has_secret_string_wo",
+					"has_secret_binary_wo", "has_secret_string_wo",
 				},
 			},
 
@@ -164,7 +164,7 @@ func TestAccSecretsManagerSecretVersion_Identity_regionOverride(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 				ImportStateVerifyIgnore: []string{
-					"has_secret_string_wo",
+					"has_secret_binary_wo", "has_secret_string_wo",
 				},
 			},
 

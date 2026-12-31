@@ -17,6 +17,7 @@ var (
 	FindSecretVersionEntryByTwoPartKey = findSecretVersionEntryByTwoPartKey
 	FindSecretTag                      = findSecretTag
 
+	ValidSecretBinaryWO   = validSecretBinaryWO
 	ValidSecretName       = validSecretName
 	ValidSecretNamePrefix = validSecretNamePrefix
 

@@ -12,7 +12,7 @@ Provides a resource to manage AWS Secrets Manager secret version including its s
 
 ~> **NOTE:** If the `AWSCURRENT` staging label is present on this version during resource deletion, that label cannot be removed and will be skipped to prevent errors when fully deleting the secret. That label will leave this secret version active even after the resource is deleted from Terraform unless the secret itself is deleted. Move the `AWSCURRENT` staging label before or after deleting this resource from Terraform to fully trigger version deprecation if necessary.
 
--> **Note:** Write-Only argument `secret_string_wo` is available to use in place of `secret_string`. Write-Only argumentss are supported in HashiCorp Terraform 1.11.0 and later. [Learn more](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments).
+-> **Note:** Write-Only arguments `secret_binary_wo` and `secret_string_wo` are available to use in place of `secret_binary` and `secret_string`. Write-Only arguments are supported in HashiCorp Terraform 1.11.0 and later. [Learn more](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments).
 
 ~> **NOTE:** This resource manages one specific version of a secret. If something else creates newer versions, such as rotation, another Terraform configuration, or the console, this resource keeps tracking its own version even after that version is no longer `AWSCURRENT`. To read the current value of a secret, use the [`aws_secretsmanager_secret_version` data source](/docs/providers/aws/d/secretsmanager_secret_version.html).
 
@@ -61,15 +61,29 @@ output "example" {
 }
 ```
 
+### Write-Only Binary Value
+
+Increment `secret_binary_wo_version` to store a new value. Switching between `secret_binary` and `secret_binary_wo` creates a new secret version, even if the value is the same.
+
+```terraform
+resource "aws_secretsmanager_secret_version" "example" {
+  secret_id                = aws_secretsmanager_secret.example.id
+  secret_binary_wo         = filebase64("${path.module}/example.bin")
+  secret_binary_wo_version = 1
+}
+```
+
 ## Argument Reference
 
 This resource supports the following arguments:
 
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
-* `secret_binary` - (Optional) Binary data that you want to encrypt and store in this version of the secret. This is required if `secret_string` or `secret_string_wo` is not set. Needs to be encoded to base64.
+* `secret_binary` - (Optional) Binary data that you want to encrypt and store in this version of the secret. This is required if `secret_binary_wo`, `secret_string` or `secret_string_wo` is not set. Needs to be encoded to base64.
+* `secret_binary_wo` - (Optional, Write-Only) Binary data that you want to encrypt and store in this version of the secret. This is required if `secret_binary`, `secret_string` or `secret_string_wo` is not set. Needs to be encoded to base64. If set, requires `secret_binary_wo_version` to be set.
+* `secret_binary_wo_version` - (Optional, Forces new resource) Required when `secret_binary_wo` is set. Must be at least `1`. Changing this value creates a new secret version from `secret_binary_wo`.
 * `secret_id` - (Required) Secret to which you want to add a new version. You can specify either the ARN or the friendly name of the secret. The secret must already exist.
-* `secret_string` - (Optional) Text data that you want to encrypt and store in this version of the secret. This is required if `secret_binary` or `secret_string_wo` is not set.
-* `secret_string_wo` - (Optional, Write-Only) Text data that you want to encrypt and store in this version of the secret. This is required if `secret_binary` or `secret_string` is not set. If set, requires `secret_string_wo_version` to be set.
+* `secret_string` - (Optional) Text data that you want to encrypt and store in this version of the secret. This is required if `secret_binary`, `secret_binary_wo` or `secret_string_wo` is not set.
+* `secret_string_wo` - (Optional, Write-Only) Text data that you want to encrypt and store in this version of the secret. This is required if `secret_binary`, `secret_binary_wo` or `secret_string` is not set. If set, requires `secret_string_wo_version` to be set.
 * `secret_string_wo_version` - (Optional) Required when `secret_string_wo` is set. Changing this value triggers an update to `secret_string_wo`.
 * `version_stages` - (Optional) List of staging labels that are attached to this version of the secret. A staging label must be unique to a single version of the secret. If you specify a staging label that's already associated with a different version of the same secret then that staging label is automatically removed from the other version and attached to this version. If you do not specify a value, then AWS Secrets Manager automatically moves the staging label `AWSCURRENT` to this new version on creation.
 
@@ -80,11 +94,14 @@ This resource supports the following arguments:
 This resource exports the following attributes in addition to the arguments above:
 
 * `arn` - (**Deprecated**) ARN of the secret. Use `secret_arn` instead.
+* `has_secret_binary_wo` - Whether a write-only secret binary value is set.
 * `has_secret_string_wo` - Whether a write-only secret string value is set.
 * `secret_arn` - ARN of the secret.
 * `version_id` - Unique identifier of the version of the secret.
 
 ## Import
+
+~> **NOTE:** Import cannot detect that a secret value was set with a write-only argument, and stores the value in state. Applying a configuration that uses `secret_binary_wo` after import creates a new secret version.
 
 In Terraform v1.12.0 and later, the [`import` block](https://developer.hashicorp.com/terraform/language/import) can be used with the `identity` attribute. For example:
 

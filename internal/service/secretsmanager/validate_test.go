@@ -4,6 +4,7 @@
 package secretsmanager_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
@@ -63,5 +64,28 @@ func TestValidSecretNamePrefix(t *testing.T) {
 		if len(errors) != tc.ErrCount {
 			t.Fatalf("Expected the AWS Secretsmanager Secret Name to not trigger a validation error for %q", tc.Value)
 		}
+	}
+}
+
+func TestValidSecretBinaryWO(t *testing.T) {
+	t.Parallel()
+
+	if _, errs := tfsecretsmanager.ValidSecretBinaryWO("dGVzdA==", "secret_binary_wo"); len(errs) != 0 {
+		t.Errorf("unexpected errors: %v", errs)
+	}
+
+	for _, empty := range []string{"", "\n"} {
+		if _, errs := tfsecretsmanager.ValidSecretBinaryWO(empty, "secret_binary_wo"); len(errs) != 1 {
+			t.Errorf("%q: got %d errors, want 1", empty, len(errs))
+		}
+	}
+
+	const invalid = "not-base64!"
+	_, errs := tfsecretsmanager.ValidSecretBinaryWO(invalid, "secret_binary_wo")
+	if len(errs) != 1 {
+		t.Fatalf("got %d errors, want 1", len(errs))
+	}
+	if strings.Contains(errs[0].Error(), invalid) {
+		t.Error("error discloses the secret value")
 	}
 }
