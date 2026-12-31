@@ -16,6 +16,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/sesv2"
 	"github.com/aws/aws-sdk-go-v2/service/sesv2/types"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
@@ -47,6 +48,12 @@ func resourceContactList() *schema.Resource {
 				names.AttrARN: {
 					Type:     schema.TypeString,
 					Computed: true,
+				},
+				"attributes_schema": {
+					Type:             schema.TypeMap,
+					Optional:         true,
+					Elem:             &schema.Schema{Type: schema.TypeString},
+					ValidateDiagFunc: validateContactAttributesSchema,
 				},
 				"contact_list_name": {
 					Type:     schema.TypeString,
@@ -110,6 +117,10 @@ func resourceContactListCreate(ctx context.Context, d *schema.ResourceData, meta
 		Tags:            getTagsIn(ctx),
 	}
 
+	if v, ok := d.GetOk("attributes_schema"); ok {
+		in.AttributesSchema = expandContactAttributesSchema(v.(map[string]any))
+	}
+
 	if v, ok := d.GetOk(names.AttrDescription); ok {
 		in.Description = aws.String(v.(string))
 	}
@@ -157,6 +168,9 @@ func resourceContactListRead(ctx context.Context, d *schema.ResourceData, meta a
 	}.String()
 
 	d.Set(names.AttrARN, arn)
+	if err := d.Set("attributes_schema", flattenContactAttributesSchema(out.AttributesSchemaDetails)); err != nil {
+		return create.AppendDiagError(diags, names.SESV2, create.ErrActionSetting, resNameContactList, d.Id(), err)
+	}
 	d.Set("contact_list_name", out.ContactListName)
 	d.Set("created_timestamp", aws.ToTime(out.CreatedTimestamp).Format(time.RFC3339))
 	d.Set(names.AttrDescription, out.Description)
@@ -177,12 +191,19 @@ func resourceContactListUpdate(ctx context.Context, d *schema.ResourceData, meta
 		ContactListName: aws.String(d.Id()),
 	}
 
-	if d.HasChanges(names.AttrDescription, "topic") {
+	if d.HasChanges("attributes_schema", names.AttrDescription, "topic") {
+		if d.HasChange("attributes_schema") {
+			in.AttributesSchema = expandContactAttributesSchema(d.Get("attributes_schema").(map[string]any))
+		}
+
 		in.Description = aws.String(d.Get(names.AttrDescription).(string))
 		in.Topics = expandTopics(d.Get("topic").(*schema.Set).List())
 
 		log.Printf("[DEBUG] Updating SESV2 ContactList (%s): %#v", d.Id(), in)
-		if _, err := conn.UpdateContactList(ctx, in); err != nil {
+		_, err := tfresource.RetryWhenIsA[*sesv2.UpdateContactListOutput, *types.ConcurrentModificationException](ctx, 2*time.Minute, func(ctx context.Context) (*sesv2.UpdateContactListOutput, error) {
+			return conn.UpdateContactList(ctx, in)
+		})
+		if err != nil {
 			return create.AppendDiagError(diags, names.SESV2, create.ErrActionUpdating, resNameContactList, d.Id(), err)
 		}
 	}
@@ -237,6 +258,31 @@ func findContactList(ctx context.Context, conn *sesv2.Client, input *sesv2.GetCo
 	}
 
 	return output, nil
+}
+
+func validateContactAttributesSchema(v any, path cty.Path) diag.Diagnostics {
+	var diags diag.Diagnostics
+	validate := enum.Validate[types.ContactAttributeType]()
+	for name, value := range v.(map[string]any) {
+		diags = append(diags, validate(value, path.IndexString(name))...)
+	}
+	return diags
+}
+
+func expandContactAttributesSchema(tfMap map[string]any) map[string]types.ContactAttributeType {
+	apiObject := make(map[string]types.ContactAttributeType, len(tfMap))
+	for name, value := range tfMap {
+		apiObject[name] = types.ContactAttributeType(value.(string))
+	}
+	return apiObject
+}
+
+func flattenContactAttributesSchema(apiObject map[string]types.ContactAttributesSchemaDetail) map[string]string {
+	tfMap := make(map[string]string, len(apiObject))
+	for name, detail := range apiObject {
+		tfMap[name] = string(detail.Type)
+	}
+	return tfMap
 }
 
 func expandTopics(tfList []any) []types.Topic {

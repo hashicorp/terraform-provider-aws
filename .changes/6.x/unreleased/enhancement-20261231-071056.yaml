@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-31T07:10:56.735123084Z
+custom:
+    Body: Add `attributes_schema` argument
+    Impact: resource/aws_sesv2_contact_list
