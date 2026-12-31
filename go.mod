@@ -223,7 +223,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/qldb v1.32.2
 	github.com/aws/aws-sdk-go-v2/service/quicksight v1.144.6
 	github.com/aws/aws-sdk-go-v2/service/ram v1.48.6
-	github.com/aws/aws-sdk-go-v2/service/rbin v1.38.5
+	github.com/aws/aws-sdk-go-v2/service/rbin v1.38.6
 	github.com/aws/aws-sdk-go-v2/service/rds v1.139.4
 	github.com/aws/aws-sdk-go-v2/service/rdsdata v1.43.5
 	github.com/aws/aws-sdk-go-v2/service/redshift v1.75.5
