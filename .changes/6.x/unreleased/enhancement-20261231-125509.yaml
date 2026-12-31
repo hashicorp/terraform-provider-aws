@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-31T12:55:09.005335296Z
+custom:
+    Body: Add `encoder_settings.audio_descriptions.arib_dynamic_audio_track` argument
+    Impact: resource/aws_medialive_channel

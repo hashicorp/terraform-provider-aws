@@ -402,7 +402,7 @@ func TestAccMediaLiveChannel_AudioDescriptions_codecSettings(t *testing.T) {
 		CheckDestroy:             testAccCheckChannelDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccChannelConfig_audioDescriptionCodecSettings(rName),
+				Config: testAccChannelConfig_audioDescriptionCodecSettings(rName, 1),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckChannelExists(ctx, t, resourceName, &channel),
 					resource.TestCheckResourceAttrSet(resourceName, "channel_id"),
@@ -420,8 +420,9 @@ func TestAccMediaLiveChannel_AudioDescriptions_codecSettings(t *testing.T) {
 					}),
 					resource.TestCheckResourceAttr(resourceName, "encoder_settings.0.timecode_config.0.source", "EMBEDDED"),
 					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "encoder_settings.0.audio_descriptions.*", map[string]string{
-						"audio_selector_name": "audio_1",
-						names.AttrName:        "audio_1",
+						"arib_dynamic_audio_track": "1",
+						"audio_selector_name":      "audio_1",
+						names.AttrName:             "audio_1",
 						"codec_settings.0.aac_settings.0.rate_control_mode": string(types.AacRateControlModeCbr),
 						"codec_settings.0.aac_settings.0.bitrate":           "192000",
 						"codec_settings.0.aac_settings.0.sample_rate":       "48000",
@@ -433,6 +434,16 @@ func TestAccMediaLiveChannel_AudioDescriptions_codecSettings(t *testing.T) {
 					}),
 					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "encoder_settings.0.video_descriptions.*", map[string]string{
 						names.AttrName: "test-video-name",
+					}),
+				),
+			},
+			{
+				Config: testAccChannelConfig_audioDescriptionCodecSettings(rName, 0),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckChannelExists(ctx, t, resourceName, &channel),
+					resource.TestCheckTypeSetElemNestedAttrs(resourceName, "encoder_settings.0.audio_descriptions.*", map[string]string{
+						names.AttrName:             "audio_1",
+						"arib_dynamic_audio_track": "0",
 					}),
 				),
 			},
@@ -1501,7 +1512,7 @@ resource "aws_medialive_channel" "test" {
 `, rName))
 }
 
-func testAccChannelConfig_audioDescriptionCodecSettings(rName string) string {
+func testAccChannelConfig_audioDescriptionCodecSettings(rName string, track int) string {
 	return acctest.ConfigCompose(
 		testAccChannelConfig_base(rName),
 		testAccChannelConfig_baseS3(rName),
@@ -1541,8 +1552,10 @@ resource "aws_medialive_channel" "test" {
     }
 
     audio_descriptions {
-      audio_selector_name = "audio_1"
-      name                = "audio_1"
+      arib_dynamic_audio_track = %[2]d
+      audio_selector_name      = "audio_1"
+      name                     = "audio_1"
+
       codec_settings {
         aac_settings {
           rate_control_mode = "CBR"
@@ -1597,7 +1610,7 @@ resource "aws_medialive_channel" "test" {
     }
   }
 }
-`, rName))
+`, rName, track))
 }
 
 func testAccChannelConfig_videoDescriptionCodecSettingsH264Settings(rName string) string {

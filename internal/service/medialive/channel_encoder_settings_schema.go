@@ -6,6 +6,7 @@ package medialive
 import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/medialive/types"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/enum"
@@ -25,6 +26,12 @@ func channelEncoderSettingsSchema() *schema.Schema {
 					Optional: true,
 					Elem: &schema.Resource{
 						Schema: map[string]*schema.Schema{
+							"arib_dynamic_audio_track": {
+								Type:             schema.TypeInt,
+								Optional:         true,
+								Computed:         true,
+								ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(0, 3)),
+							},
 							"audio_selector_name": {
 								Type:     schema.TypeString,
 								Required: true,
@@ -3109,7 +3116,7 @@ func m2tsSettingsSchema() *schema.Schema {
 	}
 }
 
-func expandChannelEncoderSettings(tfList []any) *types.EncoderSettings {
+func expandChannelEncoderSettings(tfList []any, config cty.Value) *types.EncoderSettings {
 	if tfList == nil {
 		return nil
 	}
@@ -3118,6 +3125,7 @@ func expandChannelEncoderSettings(tfList []any) *types.EncoderSettings {
 	var settings types.EncoderSettings
 	if v, ok := m["audio_descriptions"].(*schema.Set); ok {
 		settings.AudioDescriptions = expandChannelEncoderSettingsAudioDescriptions(v.List())
+		omitUnconfiguredAudioTracks(settings.AudioDescriptions, config)
 	}
 	if v, ok := m["output_groups"].([]any); ok && len(v) > 0 {
 		settings.OutputGroups = expandChannelEncoderSettingsOutputGroups(v)
@@ -3159,6 +3167,35 @@ func expandChannelEncoderSettings(tfList []any) *types.EncoderSettings {
 	return &settings
 }
 
+func omitUnconfiguredAudioTracks(descriptions []types.AudioDescription, config cty.Value) {
+	if len(descriptions) == 0 || config.IsNull() || !config.IsKnown() {
+		return
+	}
+
+	path := cty.GetAttrPath("encoder_settings").Index(cty.NumberIntVal(0)).GetAttr("audio_descriptions")
+	audio, err := path.Apply(config)
+	if err != nil || audio.IsNull() || !audio.IsKnown() {
+		return
+	}
+
+	for it := audio.ElementIterator(); it.Next(); {
+		_, item := it.Element()
+		if item.IsNull() || !item.IsKnown() || !item.GetAttr("arib_dynamic_audio_track").IsNull() {
+			continue
+		}
+		name := item.GetAttr(names.AttrName)
+		if name.IsNull() || !name.IsKnown() {
+			continue
+		}
+		for i, description := range descriptions {
+			if aws.ToString(description.Name) == name.AsString() {
+				descriptions[i].AribDynamicAudioTrack = nil
+				break
+			}
+		}
+	}
+}
+
 func expandChannelEncoderSettingsAudioDescriptions(tfList []any) []types.AudioDescription {
 	if tfList == nil {
 		return nil
@@ -3172,6 +3209,9 @@ func expandChannelEncoderSettingsAudioDescriptions(tfList []any) []types.AudioDe
 		}
 
 		var a types.AudioDescription
+		if v, ok := m["arib_dynamic_audio_track"].(int); ok {
+			a.AribDynamicAudioTrack = aws.Int32(int32(v))
+		}
 		if v, ok := m["audio_selector_name"].(string); ok && v != "" {
 			a.AudioSelectorName = aws.String(v)
 		}
@@ -5927,6 +5967,10 @@ func flattenAudioDescriptions(od []types.AudioDescription) []any {
 			"language_code_control":        string(v.LanguageCodeControl),
 			"remix_settings":               flattenAudioDescriptionsRemixSettings(v.RemixSettings),
 			"stream_name":                  aws.ToString(v.StreamName),
+		}
+
+		if v.AribDynamicAudioTrack != nil {
+			m["arib_dynamic_audio_track"] = int(*v.AribDynamicAudioTrack)
 		}
 
 		ml = append(ml, m)
