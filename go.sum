@@ -87,8 +87,8 @@ github.com/aws/aws-sdk-go-v2/service/appsync v1.64.6 h1:jf5ZURuPvvQoNLVoce/kmXnr
 github.com/aws/aws-sdk-go-v2/service/appsync v1.64.6/go.mod h1:yeR3QNnme3wtUDx+mY+vH/7B4RfAJuljv6ml8XW8cMI=
 github.com/aws/aws-sdk-go-v2/service/arcregionswitch v1.25.6 h1:PbLoVMk5lQiu5YlKdnzlvNz1yoMZyZ1eB3TaRO8dDmE=
 github.com/aws/aws-sdk-go-v2/service/arcregionswitch v1.25.6/go.mod h1:1vK3yIwCPeW+AuP0oglliFE73wMBxFOk7aQNsRXZEzE=
-github.com/aws/aws-sdk-go-v2/service/arczonalshift v1.36.5 h1:k7rUrn1xu56FOc7PulutZjpEkOwEZT4xxZEk8tK0f/U=
-github.com/aws/aws-sdk-go-v2/service/arczonalshift v1.36.5/go.mod h1:UZrX4lx9juN9vh6sVwvcieuTWfVaR1ilkHhyskAsTwA=
+github.com/aws/aws-sdk-go-v2/service/arczonalshift v1.36.6 h1:y9ZhIgBzvWlbkyQxUbNGMJatMoA35cENVhGBOTej5Co=
+github.com/aws/aws-sdk-go-v2/service/arczonalshift v1.36.6/go.mod h1:sshNaiyna0dOEIYNtaTBcfZug6W0g2vDG1+pwH5gSRQ=
 github.com/aws/aws-sdk-go-v2/service/athena v1.72.5 h1:FGU9dj0b14Al+mIFjFDnfjByrvbnW1n+oAdKT3dMzCo=
 github.com/aws/aws-sdk-go-v2/service/athena v1.72.5/go.mod h1:Qoh9AXFocrwDWUFy8UCz0kTM0ERDAHJUszQIc0ApuMM=
 github.com/aws/aws-sdk-go-v2/service/auditmanager v1.57.5 h1:fUDSJoyxnqLzqgDDYNAw5jo7GK1HYplNAjptBxtvK4k=
