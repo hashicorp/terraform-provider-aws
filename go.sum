@@ -293,8 +293,8 @@ github.com/aws/aws-sdk-go-v2/service/globalaccelerator v1.47.6 h1:IVqHdT+fl0Ixhx
 github.com/aws/aws-sdk-go-v2/service/globalaccelerator v1.47.6/go.mod h1:/F+wIc+4YXQgjBfZ/mW1HH0sAABBDJu/gg6g9KH5DXs=
 github.com/aws/aws-sdk-go-v2/service/glue v1.181.5 h1:c0XY7ht1Ua9HWUBG2P1/VQiQjEVojrXcFTKV0GFz1f8=
 github.com/aws/aws-sdk-go-v2/service/glue v1.181.5/go.mod h1:a85gSPcZAzTbsc9b8GEy8B8zLE9pn22YlIkIZdBKdZI=
-github.com/aws/aws-sdk-go-v2/service/grafana v1.47.5 h1:QdlN5vluGTtcQY4IOCM4CtyGHml/heBnnISTSFoWlRA=
-github.com/aws/aws-sdk-go-v2/service/grafana v1.47.5/go.mod h1:DKPu2P3LuwIJ/jyAsMBYAzVQ1afNZ5pCYPT9UJ0l9ZQ=
+github.com/aws/aws-sdk-go-v2/service/grafana v1.47.6 h1:SWh/FolGbqfrmhdiX3zm4i43w78+/NyM5h5pjpEbEWI=
+github.com/aws/aws-sdk-go-v2/service/grafana v1.47.6/go.mod h1:BDtZwGRm8kTpfYOLfJqepa2+oNlRsUuwJO3W7G+zN8c=
 github.com/aws/aws-sdk-go-v2/service/greengrass v1.43.5 h1:Tss1xdd99c1s6GqVPCgeqJ9+BTdLbhoS5LZRFChj50s=
 github.com/aws/aws-sdk-go-v2/service/greengrass v1.43.5/go.mod h1:DH54NSKXvqRpUzSsF/KQV6hkrjVP43u/aUdYeLW70SI=
 github.com/aws/aws-sdk-go-v2/service/groundstation v1.54.5 h1:qQRwa0SD3eKFi5+yNDE/KD++od7X9J64tCZgppk4SUA=
