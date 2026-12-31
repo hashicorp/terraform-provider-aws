@@ -87,7 +87,7 @@ resource "aws_iam_role_policies_exclusive" "example" {
 }
 ```
 
-A working implementation can be found on [this branch](https://github.com/hashicorp/terraform-provider-aws/tree/f-iam_role_policies_lock). The `_exclusive` resource will detect any additional inline policies assigned to the role during `plan` operations and remove them during `apply`. This behavior provides parity with the `inline_policy` argument on the `aws_iam_role` resource, allowing maintainers to formally deprecate this argument and suggest practitioners migrate to the standalone inline policy resource, optionally including an `_exclusive` resource when exclusive management of assignments is desired.
+The working implementation was added in [#39203](https://github.com/hashicorp/terraform-provider-aws/pull/39203). The `_exclusive` resource will detect any additional inline policies assigned to the role during `plan` operations and remove them during `apply`. This behavior provides parity with the `inline_policy` argument on the `aws_iam_role` resource, allowing maintainers to formally deprecate this argument and suggest practitioners migrate to the standalone inline policy resource, optionally including an `_exclusive` resource when exclusive management of assignments is desired.
 
 ### Potential Resources
 

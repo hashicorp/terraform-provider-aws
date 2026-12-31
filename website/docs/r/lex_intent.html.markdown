@@ -8,8 +8,7 @@ description: |-
 
 # Resource: aws_lex_intent
 
-Provides an Amazon Lex Intent resource. For more information see
-[Amazon Lex: How It Works](https://docs.aws.amazon.com/lex/latest/dg/how-it-works.html)
+Provides an Amazon Lex Intent resource.
 
 ## Example Usage
 
@@ -138,7 +137,7 @@ This resource supports the following arguments:
 A statement is a map with a set of message maps and an optional response card string. Messages convey information to the user. At runtime, Amazon Lex selects the message to convey.
 
 * `message` - (Required) Set of messages, each of which provides a message string and its type. You can specify the message string in plain text or in Speech Synthesis Markup Language (SSML). Attributes are documented under [`message`](#message-block). Must contain between 1 and 15 messages.
-* `response_card` - (Optional) Response card. Amazon Lex will substitute session attributes and slot values into the response card. For more information, see [Example: Using a Response Card](https://docs.aws.amazon.com/lex/latest/dg/ex-resp-card.html). Must be less than or equal to 50000 characters in length.
+* `response_card` - (Optional) Response card. Amazon Lex will substitute session attributes and slot values into the response card. Must be less than or equal to 50000 characters in length.
 
 ### `confirmation_prompt`, `prompt`, and `value_elicitation_prompt` Block
 
@@ -146,13 +145,13 @@ Obtains information from the user. To define a prompt, provide one or more messa
 
 * `max_attempts` - (Required) Number of times to prompt the user for information. Must be a number between 1 and 5 (inclusive).
 * `message` - (Required) Set of messages, each of which provides a message string and its type. You can specify the message string in plain text or in Speech Synthesis Markup Language (SSML). Attributes are documented under [`message`](#message-block). Must contain between 1 and 15 messages.
-* `response_card` - (Optional) Response card. Amazon Lex will substitute session attributes and slot values into the response card. For more information, see [Example: Using a Response Card](https://docs.aws.amazon.com/lex/latest/dg/ex-resp-card.html). Must be less than or equal to 50000 characters in length.
+* `response_card` - (Optional) Response card. Amazon Lex will substitute session attributes and slot values into the response card. Must be less than or equal to 50000 characters in length.
 
 ### `code_hook` and `dialog_code_hook` Block
 
 Specifies a Lambda function that verifies requests to a bot or fulfills the user's request to a bot.
 
-* `message_version` - (Required) Version of the request-response that you want Amazon Lex to use to invoke your Lambda function. For more information, see [Using Lambda Functions](https://docs.aws.amazon.com/lex/latest/dg/using-lambda.html). Must be less than or equal to 5 characters in length.
+* `message_version` - (Required) Version of the request-response that you want Amazon Lex to use to invoke your Lambda function. Must be less than or equal to 5 characters in length.
 * `uri` - (Required) ARN of the Lambda function.
 
 ### `follow_up_prompt` Block
@@ -167,7 +166,7 @@ A prompt for additional activity after an intent is fulfilled. For example, afte
 Describes how the intent is fulfilled after the user provides all of the information required for the intent.
 
 * `code_hook` - (Optional) Description of the Lambda function that is run to fulfill the intent. Required if type is CodeHook. Attributes are documented under [`code_hook`, `dialog_code_hook`](#code_hook-and-dialog_code_hook-block).
-* `type` - (Required) How the intent should be fulfilled, either by running a Lambda function or by returning the slot data to the client application. Type can be either `ReturnIntent` or `CodeHook`, as documented [here](https://docs.aws.amazon.com/lex/latest/dg/API_FulfillmentActivity.html).
+* `type` - (Required) How the intent should be fulfilled, either by running a Lambda function or by returning the slot data to the client application. Type can be either `ReturnIntent` or `CodeHook`.
 
 ### `message` Block
 
@@ -184,7 +183,7 @@ Identifies the version of a specific slot.
 * `description` - (Optional) Description of the slot. Must be less than or equal to 200 characters in length.
 * `name` - (Required) Name of the intent slot that you want to create. The name is case sensitive. Must be less than or equal to 100 characters in length.
 * `priority` - (Optional) Directs Lex the order in which to elicit this slot value from the user. For example, if the intent has two slots with priorities 1 and 2, AWS Lex first elicits a value for the slot with priority 1. If multiple slots share the same priority, the order in which Lex elicits values is arbitrary. Must be between 1 and 100.
-* `response_card` - (Optional) Response card. Amazon Lex will substitute session attributes and slot values into the response card. For more information, see [Example: Using a Response Card](https://docs.aws.amazon.com/lex/latest/dg/ex-resp-card.html). Must be less than or equal to 50000 characters in length.
+* `response_card` - (Optional) Response card. Amazon Lex will substitute session attributes and slot values into the response card. Must be less than or equal to 50000 characters in length.
 * `sample_utterances` - (Optional) If you know a specific pattern with which users might respond to an Amazon Lex request for a slot value, you can provide those utterances to improve accuracy. This is optional. In most cases, Amazon Lex is capable of understanding user utterances. Must have between 1 and 10 items in the list, and each item must be less than or equal to 200 characters in length.
 * `slot_constraint` - (Required) Whether the slot is required or optional.
 * `slot_type` - (Required) Type of the slot, either a custom slot type that you defined or one of the built-in slot types. Must be less than or equal to 100 characters in length.
