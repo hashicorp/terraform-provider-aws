@@ -445,8 +445,8 @@ github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.41.6 h1:iq0OI/IL92pN
 github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.41.6/go.mod h1:JCWL2/tyZpmiBF/SXR+drz6KOKNt4Nftq1QQMV31MBU=
 github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.27.6 h1:bbSFWXjAGznMrKd3t/lDxvaOAFb5DGckM9pcnVSzuJs=
 github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.27.6/go.mod h1:hEqES90QLr6QW2KYvugmA64UWHyBi9NpyrbklYLaCVY=
-github.com/aws/aws-sdk-go-v2/service/pcs v1.38.5 h1:W9x1qxbIKPopNY7zNO5jQpkbCX+XWLagp7mnLAAqD4s=
-github.com/aws/aws-sdk-go-v2/service/pcs v1.38.5/go.mod h1:AjksUokJJ9Givms0kwLN1QhOFikL590tr4zMdz2NfdI=
+github.com/aws/aws-sdk-go-v2/service/pcs v1.38.6 h1:bzQiLNLUO+IemlZ8Z6PG+bBC7U3QsEiOpIlogsplbDM=
+github.com/aws/aws-sdk-go-v2/service/pcs v1.38.6/go.mod h1:I7yDS3cQniAwFJbPXJPVDzN00wrgArcLKyVw0i/nADM=
 github.com/aws/aws-sdk-go-v2/service/pinpoint v1.50.5 h1:kWt4rzwfdUJFmpa3EWXHcKzeGXdkS8Khrrb1Ac/Y9qU=
 github.com/aws/aws-sdk-go-v2/service/pinpoint v1.50.5/go.mod h1:kmhHnBdeapMSYqc7yYcHaDSMvTnA75sXHOoBMKfy79c=
 github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 v1.45.4 h1:xuz2oKJsd6F+p+Z7jQIc35j9Vuoi8fkZo5i6puaZoxE=
