@@ -1550,8 +1550,24 @@ func resourceInstanceCreate(ctx context.Context, d *schema.ResourceData, meta an
 			input.AvailabilityZone = aws.String(v.(string))
 		}
 
+		if v, ok := d.GetOkExists("backup_retention_period"); ok {
+			input.BackupRetentionPeriod = aws.Int32(int32(v.(int)))
+		}
+
 		if v, ok := d.GetOk("backup_target"); ok {
 			input.BackupTarget = aws.String(v.(string))
+		}
+
+		// Set the backup and maintenance windows together through ModifyDBInstance:
+		// RestoreDBInstanceToPointInTime does not accept a maintenance window, and a
+		// backup window sent alone could overlap the maintenance window chosen by RDS.
+		if v, ok := d.GetOk("backup_window"); ok {
+			modifyDbInstanceInput.PreferredBackupWindow = aws.String(v.(string))
+			requiresModifyDbInstance = true
+		}
+
+		if v, ok := d.GetOk("ca_cert_identifier"); ok {
+			input.CACertificateIdentifier = aws.String(v.(string))
 		}
 
 		if v, ok := d.GetOk("custom_iam_instance_profile"); ok {
@@ -1560,6 +1576,11 @@ func resourceInstanceCreate(ctx context.Context, d *schema.ResourceData, meta an
 
 		if v, ok := d.GetOk("customer_owned_ip_enabled"); ok {
 			input.EnableCustomerOwnedIp = aws.Bool(v.(bool))
+		}
+
+		if v := d.Get("database_insights_mode"); v.(string) != "" {
+			modifyDbInstanceInput.DatabaseInsightsMode = types.DatabaseInsightsMode(v.(string))
+			requiresModifyDbInstance = true
 		}
 
 		if v, ok := d.GetOk("db_name"); ok {
@@ -1626,6 +1647,11 @@ func resourceInstanceCreate(ctx context.Context, d *schema.ResourceData, meta an
 			input.MaxAllocatedStorage = aws.Int32(int32(v.(int)))
 		}
 
+		if v, ok := d.GetOk("maintenance_window"); ok {
+			modifyDbInstanceInput.PreferredMaintenanceWindow = aws.String(v.(string))
+			requiresModifyDbInstance = true
+		}
+
 		if v, ok := d.GetOk("manage_master_user_password"); ok {
 			modifyDbInstanceInput.ManageMasterUserPassword = aws.Bool(v.(bool))
 			requiresModifyDbInstance = true
@@ -1666,6 +1692,19 @@ func resourceInstanceCreate(ctx context.Context, d *schema.ResourceData, meta an
 		if passwordWO != "" {
 			modifyDbInstanceInput.MasterUserPassword = aws.String(passwordWO)
 			requiresModifyDbInstance = true
+		}
+
+		if v, ok := d.GetOk("performance_insights_enabled"); ok {
+			modifyDbInstanceInput.EnablePerformanceInsights = aws.Bool(v.(bool))
+			requiresModifyDbInstance = true
+
+			if v, ok := d.GetOk("performance_insights_kms_key_id"); ok {
+				modifyDbInstanceInput.PerformanceInsightsKMSKeyId = aws.String(v.(string))
+			}
+
+			if v, ok := d.GetOk("performance_insights_retention_period"); ok {
+				modifyDbInstanceInput.PerformanceInsightsRetentionPeriod = aws.Int32(int32(v.(int)))
+			}
 		}
 
 		if v, ok := d.GetOk(names.AttrPort); ok {
