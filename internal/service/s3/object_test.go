@@ -867,6 +867,34 @@ func TestAccS3Object_metadata(t *testing.T) {
 	})
 }
 
+func TestAccS3Object_metadataUnsetStaysNull(t *testing.T) {
+	ctx := acctest.Context(t)
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_s3_object.object"
+
+	metadataIsNull := []statecheck.StateCheck{
+		statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("metadata"), knownvalue.Null()),
+	}
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ErrorCheck:               acctest.ErrorCheck(t, names.S3ServiceID),
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckObjectDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config:            testAccObjectConfig_basic(rName),
+				ConfigStateChecks: metadataIsNull,
+			},
+			{
+				// Same configuration: the refresh must not turn null into {}.
+				Config:            testAccObjectConfig_basic(rName),
+				ConfigStateChecks: metadataIsNull,
+			},
+		},
+	})
+}
+
 func TestAccS3Object_storageClass(t *testing.T) {
 	ctx := acctest.Context(t)
 	var obj s3.GetObjectOutput

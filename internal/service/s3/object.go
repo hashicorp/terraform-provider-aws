@@ -341,7 +341,10 @@ func resourceObjectFlatten(d *schema.ResourceData, output *s3.HeadObjectOutput) 
 	if output.SSEKMSKeyId != nil { // nosemgrep:ci.helper-schema-ResourceData-Set-extraneous-nil-check
 		d.Set(names.AttrKMSKeyID, output.SSEKMSKeyId)
 	}
-	d.Set("metadata", output.Metadata)
+	// Keep an unset `metadata` null: AWS returns {} for objects without user metadata.
+	if len(output.Metadata) > 0 || len(d.Get("metadata").(map[string]any)) > 0 {
+		d.Set("metadata", output.Metadata)
+	}
 	d.Set("object_lock_event_hold", output.ObjectLockEventHold)
 	d.Set("object_lock_event_hold_duration_days", output.ObjectLockEventHoldDurationDays)
 	d.Set("object_lock_event_hold_duration_years", output.ObjectLockEventHoldDurationYears)
