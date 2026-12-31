@@ -254,7 +254,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/scheduler v1.29.6
 	github.com/aws/aws-sdk-go-v2/service/schemas v1.45.6
 	github.com/aws/aws-sdk-go-v2/service/secretsmanager v1.53.6
-	github.com/aws/aws-sdk-go-v2/service/securityhub v1.92.3
+	github.com/aws/aws-sdk-go-v2/service/securityhub v1.92.4
 	github.com/aws/aws-sdk-go-v2/service/securityir v1.23.3
 	github.com/aws/aws-sdk-go-v2/service/securitylake v1.36.5
 	github.com/aws/aws-sdk-go-v2/service/serverlessapplicationrepository v1.41.5
