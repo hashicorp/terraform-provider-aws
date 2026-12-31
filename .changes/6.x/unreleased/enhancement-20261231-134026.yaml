@@ -1,0 +1,6 @@
+kind: enhancement
+time: 2026-12-31T13:40:26.807519+01:00
+custom:
+    Body: Add `secret_binary_wo` and `secret_binary_wo_version` arguments and `has_secret_binary_wo` attribute
+    Impact: resource/aws_secretsmanager_secret_version
+    PullRequest: "52117"

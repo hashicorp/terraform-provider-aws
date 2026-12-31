@@ -7,7 +7,10 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"net/http"
+	"net/http/httptest"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -17,13 +20,17 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager/types"
 	"github.com/google/go-cmp/cmp"
+	"github.com/hashicorp/aws-sdk-go-base/v2/servicemocks"
 	"github.com/hashicorp/go-cty/cty"
 	tfcversion "github.com/hashicorp/go-version"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	sdkterraform "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-aws/internal/acctest"
+	"github.com/hashicorp/terraform-provider-aws/internal/provider/sdkv2"
 	"github.com/hashicorp/terraform-provider-aws/internal/retry"
 	tfsecretsmanager "github.com/hashicorp/terraform-provider-aws/internal/service/secretsmanager"
 	"github.com/hashicorp/terraform-provider-aws/internal/tfresource"
@@ -342,6 +349,164 @@ func TestSecretVersionForceNewXXX(t *testing.T) {
 	}
 }
 
+func TestSecretVersionBinaryWriteOnlyRequiresReplace(t *testing.T) {
+	t.Parallel()
+
+	binaryWO := func(version int) map[string]any {
+		return map[string]any{"secret_binary_wo": "dGVzdA==", "secret_binary_wo_version": version}
+	}
+	stringWO := func(version int) map[string]any {
+		return map[string]any{"secret_string_wo": "test", "secret_string_wo_version": version}
+	}
+	binary := map[string]any{"secret_binary": "dGVzdA=="}
+	str := map[string]any{"secret_string": "test"}
+
+	testcases := map[string]struct {
+		from, to map[string]any
+		expected bool
+	}{
+		"same version":                     {from: binaryWO(1), to: binaryWO(1), expected: false},
+		"new version":                      {from: binaryWO(1), to: binaryWO(2), expected: true},
+		"secret_binary to binary_wo":       {from: binary, to: binaryWO(1), expected: true},
+		"binary_wo to secret_binary":       {from: binaryWO(1), to: binary, expected: true},
+		"secret_string to binary_wo":       {from: str, to: binaryWO(1), expected: true},
+		"binary_wo to secret_string":       {from: binaryWO(1), to: str, expected: true},
+		"string_wo to binary_wo":           {from: stringWO(1), to: binaryWO(1), expected: true},
+		"string_wo version 0 to binary_wo": {from: stringWO(0), to: binaryWO(1), expected: true},
+		"binary_wo to string_wo":           {from: binaryWO(1), to: stringWO(1), expected: true},
+		"binary_wo to string_wo version 0": {from: binaryWO(1), to: stringWO(0), expected: true},
+	}
+
+	for name, testcase := range testcases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			r := tfsecretsmanager.ResourceSecretVersion()
+			ty := r.CoreConfigSchema().ImpliedType()
+			toValue := func(attrs map[string]any) cty.Value {
+				values := map[string]cty.Value{}
+				for name, attrType := range ty.AttributeTypes() {
+					values[name] = cty.NullVal(attrType)
+				}
+				values["secret_id"] = cty.StringVal("test")
+				for name, v := range attrs {
+					switch v := v.(type) {
+					case int:
+						values[name] = cty.NumberIntVal(int64(v))
+					case string:
+						values[name] = cty.StringVal(v)
+					}
+				}
+				return cty.ObjectVal(values)
+			}
+
+			from := maps.Clone(testcase.from)
+			delete(from, "secret_binary_wo")
+			delete(from, "secret_string_wo")
+			from[names.AttrID] = "test|version-id"
+			rawState, rawConfig := toValue(from), toValue(testcase.to)
+
+			state := sdkterraform.NewInstanceStateShimmedFromValue(rawState, 0)
+			state.RawState = rawState
+			state.RawConfig = rawConfig
+			state.RawPlan = cty.NullVal(ty)
+
+			diff, err := r.SimpleDiff(t.Context(), state, sdkterraform.NewResourceConfigShimmed(rawConfig, schema.InternalMap(r.SchemaMap()).CoreConfigSchema()), nil)
+			if err != nil {
+				t.Fatalf("unexpected error: %s", err)
+			}
+
+			if got := diff.RequiresNew(); got != testcase.expected {
+				t.Errorf("RequiresNew() = %t, want %t", got, testcase.expected)
+			}
+		})
+	}
+}
+
+func TestSecretVersionWriteOnlyPartialCreate(t *testing.T) { //nolint:paralleltest // uses t.Setenv
+	servicemocks.InitSessionTestEnv(t)
+
+	for attr, value := range map[string]string{ //nolint:paralleltest // uses t.Setenv
+		"secret_binary_wo": "dGVzdA==",
+		"secret_string_wo": "test",
+	} {
+		t.Run(attr, func(t *testing.T) {
+			var operations []string
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				operation := strings.TrimPrefix(r.Header.Get("X-Amz-Target"), "secretsmanager.")
+				operations = append(operations, operation)
+				w.Header().Set("Content-Type", "application/x-amz-json-1.1")
+				var body string
+				switch {
+				case operation == "PutSecretValue":
+					body = `{"VersionId":"version-id"}`
+				case operation == "ListSecretVersionIds" && len(operations) > 2:
+					body = `{"Versions":[{"VersionId":"version-id","VersionStages":["AWSCURRENT"]}]}`
+				default:
+					w.WriteHeader(http.StatusBadRequest)
+					body = `{"__type":"AccessDeniedException","message":"denied"}`
+				}
+				if _, err := fmt.Fprint(w, body); err != nil {
+					t.Errorf("writing response: %v", err)
+				}
+			}))
+			t.Cleanup(server.Close)
+
+			ctx := t.Context()
+			p, err := sdkv2.NewProvider(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			diags := p.Configure(ctx, sdkterraform.NewResourceConfigRaw(map[string]any{
+				names.AttrAccessKey:                 servicemocks.MockStaticAccessKey,
+				names.AttrSecretKey:                 servicemocks.MockStaticSecretKey,
+				names.AttrRegion:                    "us-west-2", //lintignore:AWSAT003
+				names.AttrSkipCredentialsValidation: true,
+				names.AttrSkipRequestingAccountID:   true,
+				names.AttrEndpoints:                 []any{map[string]any{"secretsmanager": server.URL}},
+			}))
+			if diags.HasError() {
+				t.Fatalf("configuring provider: %v", diags)
+			}
+
+			r := tfsecretsmanager.ResourceSecretVersion()
+			config := map[string]cty.Value{}
+			for name, attrType := range r.CoreConfigSchema().ImpliedType().AttributeTypes() {
+				config[name] = cty.NullVal(attrType)
+			}
+			config["secret_id"] = cty.StringVal("test")
+			config[attr] = cty.StringVal(value)
+			config[attr+"_version"] = cty.NumberIntVal(1)
+
+			state, diags := r.Apply(ctx, nil, &sdkterraform.InstanceDiff{
+				Attributes: map[string]*sdkterraform.ResourceAttrDiff{
+					"secret_id":       {New: "test"},
+					attr + "_version": {New: "1"},
+				},
+				RawConfig: cty.ObjectVal(config),
+			}, p.Meta())
+			if !diags.HasError() {
+				t.Fatal("expected an error")
+			}
+			if state == nil || state.ID != "test|version-id" {
+				t.Fatalf("unexpected state: %v", state)
+			}
+
+			state, diags = r.RefreshWithoutUpgrade(ctx, state, p.Meta())
+			if diags.HasError() {
+				t.Fatalf("refreshing: %v", diags)
+			}
+			if got := state.Attributes["has_"+attr]; got != acctest.CtTrue {
+				t.Errorf("has_%s = %q, want %q", attr, got, acctest.CtTrue)
+			}
+			want := []string{"PutSecretValue", "ListSecretVersionIds", "ListSecretVersionIds"}
+			if diff := cmp.Diff(want, operations); diff != "" {
+				t.Errorf("unexpected API calls: %s", diff)
+			}
+		})
+	}
+}
+
 func TestIsKMSKeyUnavailable(t *testing.T) {
 	t.Parallel()
 
@@ -446,7 +611,7 @@ func TestAccSecretsManagerSecretVersion_basicString(t *testing.T) {
 				ResourceName:            resourceName,
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"has_secret_string_wo"},
+				ImportStateVerifyIgnore: []string{"has_secret_binary_wo", "has_secret_string_wo"},
 			},
 		},
 	})
@@ -486,7 +651,7 @@ func TestAccSecretsManagerSecretVersion_base64Binary(t *testing.T) {
 				ResourceName:            resourceName,
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"has_secret_string_wo"},
+				ImportStateVerifyIgnore: []string{"has_secret_binary_wo", "has_secret_string_wo"},
 			},
 		},
 	})
@@ -554,7 +719,7 @@ func TestAccSecretsManagerSecretVersion_versionStages(t *testing.T) {
 				ResourceName:            resourceName,
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"has_secret_string_wo"},
+				ImportStateVerifyIgnore: []string{"has_secret_binary_wo", "has_secret_string_wo"},
 			},
 		},
 	})
@@ -1185,6 +1350,123 @@ func TestAccSecretsManagerSecretVersion_stringWriteOnly_stages(t *testing.T) {
 	})
 }
 
+func TestAccSecretsManagerSecretVersion_binaryWriteOnly(t *testing.T) {
+	ctx := acctest.Context(t)
+	var version secretsmanager.GetSecretValueOutput
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_secretsmanager_secret_version.test"
+	secretResourceName := "aws_secretsmanager_secret.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:   func() { acctest.PreCheck(ctx, t); testAccPreCheck(ctx, t) },
+		ErrorCheck: acctest.ErrorCheck(t, names.SecretsManagerServiceID),
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(tfcversion.Must(tfcversion.NewVersion("1.11.0"))),
+		},
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckSecretVersionDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSecretVersionConfig_binaryWriteOnly(rName, "test-binary", 1),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckSecretVersionExists(ctx, t, resourceName, &version),
+					testAccCheckSecretVersionBinaryValueEqual(&version, "test-binary"),
+					resource.TestCheckResourceAttr(resourceName, "has_secret_binary_wo", acctest.CtTrue),
+					resource.TestCheckNoResourceAttr(resourceName, "has_secret_string_wo"),
+					resource.TestCheckResourceAttrPair(resourceName, "secret_arn", secretResourceName, names.AttrARN),
+					resource.TestCheckResourceAttr(resourceName, "secret_binary", ""),
+					resource.TestCheckNoResourceAttr(resourceName, "secret_binary_wo"),
+					resource.TestCheckResourceAttr(resourceName, "secret_binary_wo_version", "1"),
+					resource.TestCheckResourceAttr(resourceName, "secret_string", ""),
+					resource.TestCheckResourceAttrSet(resourceName, "version_id"),
+					resource.TestCheckResourceAttr(resourceName, "version_stages.#", "1"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "version_stages.*", "AWSCURRENT"),
+				),
+			},
+			{
+				Config: testAccSecretVersionConfig_binaryWriteOnly(rName, "test-binary2", 1),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckSecretVersionExists(ctx, t, resourceName, &version),
+					testAccCheckSecretVersionBinaryValueEqual(&version, "test-binary"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
+					},
+				},
+			},
+			{
+				Config: testAccSecretVersionConfig_binaryWriteOnly(rName, "test-binary2", 2),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckSecretVersionExists(ctx, t, resourceName, &version),
+					testAccCheckSecretVersionBinaryValueEqual(&version, "test-binary2"),
+					resource.TestCheckResourceAttr(resourceName, "secret_binary_wo_version", "2"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
+					},
+				},
+			},
+		},
+	})
+}
+
+func TestAccSecretsManagerSecretVersion_binaryWriteOnly_convert(t *testing.T) {
+	ctx := acctest.Context(t)
+	var version secretsmanager.GetSecretValueOutput
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	resourceName := "aws_secretsmanager_secret_version.test"
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:   func() { acctest.PreCheck(ctx, t); testAccPreCheck(ctx, t) },
+		ErrorCheck: acctest.ErrorCheck(t, names.SecretsManagerServiceID),
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(tfcversion.Must(tfcversion.NewVersion("1.11.0"))),
+		},
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckSecretVersionDestroy(ctx, t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSecretVersionConfig_stringWriteOnly(rName, "test-secret", 1),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckSecretVersionExists(ctx, t, resourceName, &version),
+					testAccCheckSecretVersionWriteOnlyValueEqual(t, &version, "test-secret"),
+					resource.TestCheckResourceAttr(resourceName, "has_secret_string_wo", acctest.CtTrue),
+					resource.TestCheckNoResourceAttr(resourceName, "secret_binary_wo_version"),
+				),
+			},
+			{
+				Config: testAccSecretVersionConfig_binaryWriteOnly(rName, "test-binary", 1),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckSecretVersionExists(ctx, t, resourceName, &version),
+					testAccCheckSecretVersionBinaryValueEqual(&version, "test-binary"),
+					resource.TestCheckResourceAttr(resourceName, "has_secret_binary_wo", acctest.CtTrue),
+					resource.TestCheckNoResourceAttr(resourceName, "secret_string_wo_version"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
+					},
+				},
+			},
+			{
+				Config: testAccSecretVersionConfig_string(rName, "test-string"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckSecretVersionExists(ctx, t, resourceName, &version),
+					resource.TestCheckResourceAttr(resourceName, "secret_string", "test-string"),
+					resource.TestCheckNoResourceAttr(resourceName, "secret_binary_wo_version"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
+					},
+				},
+			},
+		},
+	})
+}
+
 func TestAccSecretsManagerSecretVersion_ConvertStringToStringWriteOnly_noChange(t *testing.T) {
 	ctx := acctest.Context(t)
 	var version secretsmanager.GetSecretValueOutput
@@ -1450,6 +1732,15 @@ func testAccCheckSecretVersionWriteOnlyValueEqual(t *testing.T, param *secretsma
 	}
 }
 
+func testAccCheckSecretVersionBinaryValueEqual(v *secretsmanager.GetSecretValueOutput, want string) resource.TestCheckFunc {
+	return func(*terraform.State) error {
+		if got := string(v.SecretBinary); got != want {
+			return fmt.Errorf("SecretBinary = %q, want %q", got, want)
+		}
+		return nil
+	}
+}
+
 func testAccSecretVersionConfig_string(rName, secret string) string {
 	return fmt.Sprintf(`
 resource "aws_secretsmanager_secret" "test" {
@@ -1484,6 +1775,7 @@ func testAccSecretVersionConfig_stringWriteOnlyLimitedPermissions(rName, secret 
     {
       "Effect": "Allow",
       "Action": [
+        "secretsmanager:CreateSecret",
         "secretsmanager:DeleteSecret",
         "secretsmanager:DescribeSecret",
         "secretsmanager:GetResourcePolicy",
@@ -1522,6 +1814,20 @@ resource "aws_secretsmanager_secret_version" "test" {
   secret_binary = base64encode("test-binary")
 }
 `, rName)
+}
+
+func testAccSecretVersionConfig_binaryWriteOnly(rName, secret string, version int) string {
+	return fmt.Sprintf(`
+resource "aws_secretsmanager_secret" "test" {
+  name = %[1]q
+}
+
+resource "aws_secretsmanager_secret_version" "test" {
+  secret_id                = aws_secretsmanager_secret.test.id
+  secret_binary_wo         = base64encode(%[2]q)
+  secret_binary_wo_version = %[3]d
+}
+`, rName, secret, version)
 }
 
 func testAccSecretVersionConfig_kmsKey(rName, secret string, enabled bool) string {

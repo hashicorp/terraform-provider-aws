@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/hashicorp/terraform-provider-aws/internal/conns"
 	"github.com/hashicorp/terraform-provider-aws/internal/create"
 	"github.com/hashicorp/terraform-provider-aws/internal/errs"
@@ -44,7 +45,7 @@ const (
 // @ImportIDHandler("secretVersionImportID")
 // @Testing(existsType="github.com/aws/aws-sdk-go-v2/service/secretsmanager;secretsmanager.GetSecretValueOutput")
 // @Testing(importStateIdFunc="testAccSecretVersionImportStateIdFunc")
-// @Testing(importIgnore="has_secret_string_wo")
+// @Testing(importIgnore="has_secret_binary_wo;has_secret_string_wo")
 // @Testing(plannableImportAction="NoOp")
 func resourceSecretVersion() *schema.Resource {
 	return &schema.Resource{
@@ -59,6 +60,10 @@ func resourceSecretVersion() *schema.Resource {
 					Type:       schema.TypeString,
 					Computed:   true,
 					Deprecated: "arn is deprecated. Use secret_arn instead.",
+				},
+				"has_secret_binary_wo": {
+					Type:     schema.TypeBool,
+					Computed: true,
 				},
 				"has_secret_string_wo": {
 					Type:     schema.TypeBool,
@@ -78,21 +83,39 @@ func resourceSecretVersion() *schema.Resource {
 					Optional:      true,
 					ForceNew:      true,
 					Sensitive:     true,
-					ConflictsWith: []string{"secret_string", "secret_string_wo"},
+					ConflictsWith: []string{"secret_binary_wo", "secret_string", "secret_string_wo"},
 					ValidateFunc:  verify.ValidBase64String,
+				},
+				// Not Sensitive: Terraform never stores or displays a write-only value, and adding a sensitive
+				// attribute makes existing state plan an update when it isn't refreshed first.
+				"secret_binary_wo": {
+					Type:          schema.TypeString,
+					Optional:      true,
+					WriteOnly:     true,
+					ConflictsWith: []string{"secret_binary", "secret_string", "secret_string_wo"},
+					RequiredWith:  []string{"secret_binary_wo_version"},
+					ValidateFunc:  validSecretBinaryWO,
+				},
+				"secret_binary_wo_version": {
+					Type:         schema.TypeInt,
+					Optional:     true,
+					ForceNew:     true,
+					RequiredWith: []string{"secret_binary_wo"},
+					// SDKv2 can't detect removal of a zero value, which would hide a switch to another secret argument.
+					ValidateFunc: validation.IntAtLeast(1),
 				},
 				"secret_string": {
 					Type:          schema.TypeString,
 					Optional:      true,
 					Sensitive:     true,
-					ConflictsWith: []string{"secret_binary", "secret_string_wo"},
+					ConflictsWith: []string{"secret_binary", "secret_binary_wo", "secret_string_wo"},
 				},
 				"secret_string_wo": {
 					Type:          schema.TypeString,
 					Optional:      true,
 					WriteOnly:     true,
 					Sensitive:     true,
-					ConflictsWith: []string{"secret_binary", "secret_string"},
+					ConflictsWith: []string{"secret_binary", "secret_binary_wo", "secret_string"},
 					RequiredWith:  []string{"secret_string_wo_version"},
 				},
 				"secret_string_wo_version": {
@@ -135,6 +158,20 @@ func resourceSecretVersionCreate(ctx context.Context, d *schema.ResourceData, me
 		}
 	}
 
+	secretBinaryWO, di := flex.GetWriteOnlyStringValue(d, cty.GetAttrPath("secret_binary_wo"))
+	diags = append(diags, di...)
+	if diags.HasError() {
+		return diags
+	}
+
+	if secretBinaryWO != "" {
+		var err error
+		input.SecretBinary, err = inttypes.Base64Decode(secretBinaryWO)
+		if err != nil {
+			return sdkdiag.AppendErrorf(diags, "decoding secret_binary_wo: %s", err)
+		}
+	}
+
 	if v, ok := d.GetOk("secret_string"); ok {
 		input.SecretString = aws.String(v.(string))
 	}
@@ -162,8 +199,16 @@ func resourceSecretVersionCreate(ctx context.Context, d *schema.ResourceData, me
 	versionID := aws.ToString(output.VersionId)
 	d.SetId(secretVersionCreateResourceID(secretID, versionID))
 
+	// Record these before any call that can fail. Otherwise the next refresh would read the secret value into state.
+	if secretBinaryWO != "" {
+		d.Set("has_secret_binary_wo", true)
+	}
+	if secretStringWO != "" {
+		d.Set("has_secret_string_wo", true)
+	}
+
 	_, err = tfresource.RetryWhenNotFound(ctx, propagationTimeout, func(ctx context.Context) (any, error) {
-		return findSecretVersionForExistence(ctx, conn, secretID, versionID, secretStringWO != "")
+		return findSecretVersionForExistence(ctx, conn, secretID, versionID, hasWriteOnlySecretValue(d))
 	})
 
 	if err != nil {
@@ -171,6 +216,10 @@ func resourceSecretVersionCreate(ctx context.Context, d *schema.ResourceData, me
 	}
 
 	return append(diags, resourceSecretVersionRead(ctx, d, meta)...)
+}
+
+func hasWriteOnlySecretValue(d *schema.ResourceData) bool {
+	return flex.HasWriteOnlyValue(d, "secret_binary_wo") || flex.HasWriteOnlyValue(d, "secret_string_wo")
 }
 
 type secretVersionExistsOutput struct {
@@ -205,20 +254,20 @@ func resourceSecretVersionRead(ctx context.Context, d *schema.ResourceData, meta
 		return sdkdiag.AppendFromErr(diags, err)
 	}
 
-	hasWriteOnly := flex.HasWriteOnlyValue(d, "secret_string_wo")
 	secretStringWO, di := flex.GetWriteOnlyStringValue(d, cty.GetAttrPath("secret_string_wo"))
 	diags = append(diags, di...)
 	if diags.HasError() {
 		return diags
 	}
 
+	// Changing secret_string to secret_string_wo can update in place, so state alone isn't enough here.
 	if secretStringWO != "" {
-		hasWriteOnly = true
+		d.Set("has_secret_string_wo", true)
 	}
 
 	d.Set("secret_id", secretID)
 
-	if hasWriteOnly {
+	if hasWriteOnlySecretValue(d) {
 		// synthesize a NotFoundError when staging labels have not yet
 		// propagated for a freshly-created version, ensuring state is
 		// populated with a non-empty `version_stages`.
@@ -252,7 +301,6 @@ func resourceSecretVersionRead(ctx context.Context, d *schema.ResourceData, meta
 		d.Set("secret_string", nil)
 		d.Set("version_id", entry.versionEntry.VersionId)
 		d.Set("version_stages", entry.versionEntry.VersionStages)
-		d.Set("has_secret_string_wo", true)
 
 		return diags
 	}
@@ -341,7 +389,7 @@ func resourceSecretVersionUpdate(ctx context.Context, d *schema.ResourceData, me
 
 		// Don't move staging labels, AWSCURRENT in particular, onto a version that can't be decrypted.
 		// Other errors are reported by the Read that follows.
-		if len(add) > 0 && !flex.HasWriteOnlyValue(d, "secret_string_wo") {
+		if len(add) > 0 && !hasWriteOnlySecretValue(d) {
 			if _, err := findSecretVersionByTwoPartKey(ctx, conn, secretID, versionID); isKMSKeyUnavailable(err) {
 				return sdkdiag.AppendErrorf(diags, "adding Secrets Manager Secret Version (%s) stages: version cannot be decrypted because its KMS key is unavailable: %s", d.Id(), err)
 			}
@@ -461,8 +509,7 @@ func resourceSecretVersionDelete(ctx context.Context, d *schema.ResourceData, me
 	}
 
 	_, err = tfresource.RetryUntilNotFound(ctx, propagationTimeout, func(ctx context.Context) (any, error) {
-		hasWriteOnly := flex.HasWriteOnlyValue(d, "secret_string_wo")
-		output, err := findSecretVersionForExistence(ctx, conn, secretID, versionID, hasWriteOnly)
+		output, err := findSecretVersionForExistence(ctx, conn, secretID, versionID, hasWriteOnlySecretValue(d))
 
 		if err != nil {
 			return nil, err
@@ -621,6 +668,7 @@ func secretVersionForceNewCustomDiff(ctx context.Context, rd *schema.ResourceDif
 // secretVersionForceNewCustomDiffInner determines when to force resource
 // replacement vs. allow in-place update based on changes between
 // `secret_string`, `secret_string_wo`, and `secret_string_wo_version`.
+// `secret_binary` and `secret_binary_wo_version` are ForceNew in the schema.
 //
 // CustomizeDiff is invoked twice for a typical update with unknowns: once
 // during plan (with whatever values the config provides, including unknowns)

@@ -8,6 +8,7 @@ import (
 
 	"github.com/YakDriver/regexache"
 	sdkid "github.com/hashicorp/terraform-plugin-sdk/v2/helper/id"
+	inttypes "github.com/hashicorp/terraform-provider-aws/internal/types"
 )
 
 func validSecretName(v any, k string) (ws []string, errors []error) {
@@ -33,6 +34,14 @@ func validSecretNamePrefix(v any, k string) (ws []string, errors []error) {
 	if len(value) > prefixMaxLength {
 		errors = append(errors, fmt.Errorf(
 			"%q cannot be greater than %d characters", k, prefixMaxLength))
+	}
+	return
+}
+
+// validSecretBinaryWO omits the value from its error so that a write-only secret isn't disclosed.
+func validSecretBinaryWO(v any, k string) (ws []string, errors []error) {
+	if b, err := inttypes.Base64Decode(v.(string)); err != nil || len(b) == 0 {
+		errors = append(errors, fmt.Errorf("%q must be non-empty, base64-encoded data", k))
 	}
 	return
 }
