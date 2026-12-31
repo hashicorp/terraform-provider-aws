@@ -22,7 +22,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/acm v1.56.5
 	github.com/aws/aws-sdk-go-v2/service/acmpca v1.60.6
 	github.com/aws/aws-sdk-go-v2/service/agentregistrycontrol v1.15.2
-	github.com/aws/aws-sdk-go-v2/service/amp v1.57.5
+	github.com/aws/aws-sdk-go-v2/service/amp v1.57.6
 	github.com/aws/aws-sdk-go-v2/service/amplify v1.51.5
 	github.com/aws/aws-sdk-go-v2/service/apigateway v1.55.5
 	github.com/aws/aws-sdk-go-v2/service/apigatewayv2 v1.48.5
