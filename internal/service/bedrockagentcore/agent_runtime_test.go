@@ -4,8 +4,12 @@
 package bedrockagentcore_test
 
 import (
+	"archive/zip"
+	"bytes"
 	"context"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -792,6 +796,7 @@ func TestAccBedrockAgentCoreAgentRuntime_cpuConfiguration(t *testing.T) {
 	rName := testAccRandomAgentRuntimeName(t)
 	rBucketName := strings.ReplaceAll(rName, "_", "-")
 	resourceName := "aws_bedrockagentcore_agent_runtime.test"
+	archivePath := testAccAgentRuntimePortableArchive(t)
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck: func() {
@@ -806,7 +811,7 @@ func TestAccBedrockAgentCoreAgentRuntime_cpuConfiguration(t *testing.T) {
 		CheckDestroy:             testAccCheckAgentRuntimeDestroy(ctx, t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccAgentRuntimeConfig_cpuConfiguration(rName, rBucketName, string(awstypes.AgentRuntimeArchitectureX8664)),
+				Config: testAccAgentRuntimeConfig_cpuConfiguration(rName, rBucketName, archivePath, string(awstypes.AgentRuntimeArchitectureX8664)),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckAgentRuntimeExists(ctx, t, resourceName, &agentRuntime),
 				),
@@ -831,7 +836,7 @@ func TestAccBedrockAgentCoreAgentRuntime_cpuConfiguration(t *testing.T) {
 				ImportStateVerifyIdentifierAttribute: "agent_runtime_id",
 			},
 			{
-				Config: testAccAgentRuntimeConfig_platformVersion(rName, rBucketName, "V2"),
+				Config: testAccAgentRuntimeConfig_cpuConfiguration(rName, rBucketName, archivePath, ""),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionNoop),
@@ -839,7 +844,7 @@ func TestAccBedrockAgentCoreAgentRuntime_cpuConfiguration(t *testing.T) {
 				},
 			},
 			{
-				Config: testAccAgentRuntimeConfig_cpuConfiguration(rName, rBucketName, string(awstypes.AgentRuntimeArchitectureArm64)),
+				Config: testAccAgentRuntimeConfig_cpuConfiguration(rName, rBucketName, archivePath, string(awstypes.AgentRuntimeArchitectureArm64)),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					testAccCheckAgentRuntimeExists(ctx, t, resourceName, &agentRuntime),
 				),
@@ -1799,6 +1804,53 @@ func testAccPreCheckAgentRuntimes(ctx context.Context, t *testing.T) {
 	}
 }
 
+// testAccAgentRuntimePortableArchive returns the path of a code package that runs on any CPU architecture.
+// The shared agent-runtime-codezip.zip fixture contains ARM64-only binaries, which AWS rejects on x86_64.
+func testAccAgentRuntimePortableArchive(t *testing.T) string {
+	t.Helper()
+
+	const source = `from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+
+class Handler(BaseHTTPRequestHandler):
+    def respond(self):
+        self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        body = b'{"status": "Healthy"}'
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    do_GET = do_POST = respond
+
+
+ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+`
+
+	var buf bytes.Buffer
+	w := zip.NewWriter(&buf)
+	header := &zip.FileHeader{Name: "main.py", Method: zip.Deflate}
+	header.SetMode(0644)
+	f, err := w.CreateHeader(header)
+	if err != nil {
+		t.Fatalf("creating archive entry: %s", err)
+	}
+	if _, err := f.Write([]byte(source)); err != nil {
+		t.Fatalf("writing archive entry: %s", err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatalf("closing archive: %s", err)
+	}
+
+	path := filepath.Join(t.TempDir(), "portable.zip")
+	if err := os.WriteFile(path, buf.Bytes(), 0600); err != nil {
+		t.Fatalf("writing archive: %s", err)
+	}
+
+	return path
+}
+
 func testAccAgentRuntimeConfig_baseIAMRole(rName string) string {
 	return fmt.Sprintf(`
 data "aws_iam_policy_document" "assume_role" {
@@ -1988,18 +2040,28 @@ resource "aws_bedrockagentcore_agent_runtime" "test" {
 `, rName, platformVersion))
 }
 
-func testAccAgentRuntimeConfig_cpuConfiguration(rName, rBucketName, architecture string) string {
+func testAccAgentRuntimeConfig_cpuConfiguration(rName, rBucketName, archivePath, architecture string) string {
 	return acctest.ConfigCompose(
 		testAccAgentRuntimeConfig_baseIAMRole(rName),
 		testAccAgentRuntimeConfig_baseS3Bucket(rBucketName),
 		fmt.Sprintf(`
+locals {
+  architecture = %[3]q
+}
+
+resource "aws_s3_object" "portable" {
+  bucket = aws_s3_bucket.test.bucket
+  key    = "portable.zip"
+  source = %[2]q
+}
+
 resource "aws_bedrockagentcore_agent_runtime" "test" {
   agent_runtime_name = %[1]q
   role_arn           = aws_iam_role.test.arn
   platform_version   = "V2"
 
-  cpu_configuration = [{
-    architecture = %[2]q
+  cpu_configuration = local.architecture == "" ? null : [{
+    architecture = local.architecture
   }]
 
   agent_runtime_artifact {
@@ -2009,7 +2071,7 @@ resource "aws_bedrockagentcore_agent_runtime" "test" {
       code {
         s3 {
           bucket = aws_s3_bucket.test.bucket
-          prefix = aws_s3_object.test.key
+          prefix = aws_s3_object.portable.key
         }
       }
     }
@@ -2021,7 +2083,7 @@ resource "aws_bedrockagentcore_agent_runtime" "test" {
 
   depends_on = [aws_iam_role_policy.bucket]
 }
-`, rName, architecture))
+`, rName, archivePath, architecture))
 }
 
 func testAccAgentRuntimeConfig_environmentVariables(rName, rBucketName, envKey, envValue string) string {
