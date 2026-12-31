@@ -203,7 +203,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/notifications v1.19.6
 	github.com/aws/aws-sdk-go-v2/service/notificationscontacts v1.16.6
 	github.com/aws/aws-sdk-go-v2/service/oam v1.34.6
-	github.com/aws/aws-sdk-go-v2/service/observabilityadmin v1.38.4
+	github.com/aws/aws-sdk-go-v2/service/observabilityadmin v1.38.5
 	github.com/aws/aws-sdk-go-v2/service/odb v1.31.5
 	github.com/aws/aws-sdk-go-v2/service/opensearch v1.92.5
 	github.com/aws/aws-sdk-go-v2/service/opensearchserverless v1.43.5
