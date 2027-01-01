@@ -252,6 +252,10 @@ func (r *dbInstanceResource) Schema(ctx context.Context, req resource.SchemaRequ
 				},
 				Description: `The identifier of the backup that the DB instance was restored from. Retained after the restore block is removed.`,
 			},
+			"retain_automated_backups": schema.BoolAttribute{
+				Optional:    true,
+				Description: "Whether to retain automated backups when deleting the DB instance.",
+			},
 			names.AttrTags:    tftags.TagsAttribute(),
 			names.AttrTagsAll: tftags.TagsAttributeComputedOnly(),
 			names.AttrUsername: schema.StringAttribute{
@@ -711,7 +715,12 @@ func (r *dbInstanceResource) Update(ctx context.Context, req resource.UpdateRequ
 
 	conn := r.Meta().TimestreamInfluxDBClient(ctx)
 
-	diff, d := fwflex.Diff(ctx, plan, state, fwflex.WithIgnoredField("SecondaryAvailabilityZone"), fwflex.WithIgnoredField("Restore"), fwflex.WithIgnoredField("RestoredFromDBBackupID"))
+	diff, d := fwflex.Diff(ctx, plan, state,
+		fwflex.WithIgnoredField("SecondaryAvailabilityZone"),
+		fwflex.WithIgnoredField("Restore"),
+		fwflex.WithIgnoredField("RestoredFromDBBackupID"),
+		fwflex.WithIgnoredField("RetainAutomatedBackups"),
+	)
 	resp.Diagnostics.Append(d...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -754,6 +763,13 @@ func (r *dbInstanceResource) Update(ctx context.Context, req resource.UpdateRequ
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
+func (m dbInstanceResourceModel) deleteInput(ctx context.Context) *timestreaminfluxdb.DeleteDbInstanceInput {
+	return &timestreaminfluxdb.DeleteDbInstanceInput{
+		Identifier:             aws.String(m.ID.ValueString()),
+		RetainAutomatedBackups: fwflex.BoolFromFramework(ctx, m.RetainAutomatedBackups),
+	}
+}
+
 func (r *dbInstanceResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state dbInstanceResourceModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
@@ -764,15 +780,13 @@ func (r *dbInstanceResource) Delete(ctx context.Context, req resource.DeleteRequ
 	conn := r.Meta().TimestreamInfluxDBClient(ctx)
 
 	instanceID := fwflex.StringValueFromFramework(ctx, state.ID)
-	input := timestreaminfluxdb.DeleteDbInstanceInput{
-		Identifier: aws.String(instanceID),
-	}
+	input := state.deleteInput(ctx)
 
 	// Applying db_backup_configuration starts a background update action that outlives the AVAILABLE
 	// status, and the service rejects deletion with a ValidationException until it finishes.
 	deleteTimeout := r.DeleteTimeout(ctx, state.Timeouts)
 	_, err := tfresource.RetryWhenAWSErrMessageContains(ctx, deleteTimeout, func(ctx context.Context) (*timestreaminfluxdb.DeleteDbInstanceOutput, error) {
-		return conn.DeleteDbInstance(ctx, &input)
+		return conn.DeleteDbInstance(ctx, input)
 	}, "ValidationException", "in progress")
 
 	if errs.IsA[*awstypes.ResourceNotFoundException](err) {
@@ -906,6 +920,7 @@ type dbInstanceResourceModel struct {
 	PubliclyAccessible            types.Bool                                                     `tfsdk:"publicly_accessible"`
 	Restore                       fwtypes.ListNestedObjectValueOf[restoreModel]                  `tfsdk:"restore"`
 	RestoredFromDBBackupID        types.String                                                   `tfsdk:"restored_from_db_backup_id"`
+	RetainAutomatedBackups        types.Bool                                                     `tfsdk:"retain_automated_backups"`
 	SecondaryAvailabilityZone     types.String                                                   `tfsdk:"secondary_availability_zone"`
 	Tags                          tftags.Map                                                     `tfsdk:"tags"`
 	TagsAll                       tftags.Map                                                     `tfsdk:"tags_all"`

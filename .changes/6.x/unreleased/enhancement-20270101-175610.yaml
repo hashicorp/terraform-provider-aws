@@ -1,0 +1,7 @@
+kind: enhancement
+time: 2027-01-01T17:56:10.822911338Z
+custom:
+    Body: Add `retain_automated_backups` argument
+    Impact: |-
+        resource/aws_timestreaminfluxdb_db_cluster
+        resource/aws_timestreaminfluxdb_db_instance

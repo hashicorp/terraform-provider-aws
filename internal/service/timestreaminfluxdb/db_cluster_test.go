@@ -11,6 +11,7 @@ import (
 	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb/types"
+	"github.com/hashicorp/terraform-plugin-testing/compare"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -34,6 +35,8 @@ func TestAccTimestreamInfluxDBDBCluster_basic(t *testing.T) {
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_timestreaminfluxdb_db_cluster.test"
 
+	sameID := statecheck.CompareValue(compare.ValuesSame()).AddStateValue(resourceName, tfjsonpath.New(names.AttrID))
+
 	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck: func() {
 			acctest.PreCheck(ctx, t)
@@ -54,6 +57,7 @@ func TestAccTimestreamInfluxDBDBCluster_basic(t *testing.T) {
 					},
 				},
 				ConfigStateChecks: []statecheck.StateCheck{
+					sameID,
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New(names.AttrARN), tfknownvalue.RegionalARNRegexp("timestream-influxdb", regexache.MustCompile(`db-cluster/.+`))),
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("db_storage_type"), tfknownvalue.StringExact(awstypes.DbStorageTypeInfluxIoIncludedT1)),
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("deployment_type"), tfknownvalue.StringExact(awstypes.ClusterDeploymentTypeMultiNodeReadReplicas)),
@@ -67,10 +71,50 @@ func TestAccTimestreamInfluxDBDBCluster_basic(t *testing.T) {
 				},
 			},
 			{
+				// Keep retention disabled even if a later step fails before cleanup.
+				Config:             testAccDBClusterConfig_retention(rName, "true"),
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: true,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectKnownValue(resourceName, tfjsonpath.New("retain_automated_backups"), knownvalue.Bool(true)),
+					},
+				},
+			},
+			{
+				Config: testAccDBClusterConfig_retention(rName, "false"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					sameID,
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("retain_automated_backups"), knownvalue.Bool(false)),
+				},
+			},
+			{
 				ResourceName:            resourceName,
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{names.AttrBucket, names.AttrUsername, names.AttrPassword, "organization"},
+				ImportStateVerifyIgnore: []string{names.AttrBucket, names.AttrUsername, names.AttrPassword, "organization", "retain_automated_backups"},
+				ImportStateCheck: func(states []*terraform.InstanceState) error {
+					for _, state := range states {
+						if _, ok := state.Attributes["retain_automated_backups"]; ok {
+							return fmt.Errorf("unexpected retain_automated_backups on import")
+						}
+					}
+					return nil
+				},
+			},
+			{
+				Config: testAccDBClusterConfig_basic(rName),
+				ConfigStateChecks: []statecheck.StateCheck{
+					sameID,
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("retain_automated_backups"), knownvalue.Null()),
+				},
+			},
+			{
+				Config: testAccDBClusterConfig_retention(rName, "false"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					sameID,
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("retain_automated_backups"), knownvalue.Bool(false)),
+				},
 			},
 		},
 	})
@@ -830,20 +874,28 @@ resource "aws_security_group_rule" "test" {
 
 // Minimal configuration.
 func testAccDBClusterConfig_basic(rName string) string {
+	return testAccDBClusterConfig_retention(rName, "")
+}
+
+func testAccDBClusterConfig_retention(rName, retain string) string {
+	if retain != "" {
+		retain = "  retain_automated_backups = " + retain
+	}
 	return acctest.ConfigCompose(testAccDBClusterConfig_base(rName, 2), fmt.Sprintf(`
 # InfluxDB V2.
 resource "aws_timestreaminfluxdb_db_cluster" "test" {
-  allocated_storage      = 20
-  bucket                 = "initial"
-  db_instance_type       = "db.influx.medium"
-  name                   = %[1]q
-  organization           = "organization"
-  username               = "admin"
-  password               = "testpassword"
-  vpc_subnet_ids         = aws_subnet.test[*].id
-  vpc_security_group_ids = [aws_security_group.test.id]
+  allocated_storage        = 20
+  bucket                   = "initial"
+  db_instance_type         = "db.influx.medium"
+  name                     = %[1]q
+  organization             = "organization"
+  username                 = "admin"
+  password                 = "testpassword"
+  vpc_subnet_ids           = aws_subnet.test[*].id
+  vpc_security_group_ids   = [aws_security_group.test.id]
+%[2]s
 }
-`, rName))
+`, rName, retain))
 }
 
 func testAccDBClusterConfig_dbInstanceType(rName string, instanceType string) string {
