@@ -78,6 +78,7 @@ The following arguments are optional:
 
 * `access_endpoints` - (Optional) Set of configuration blocks defining the interface VPC endpoints. Users of the stack can connect to AppStream 2.0 only through the specified endpoints. See [`access_endpoints`](#access_endpoints-block) below.
 * `application_settings` - (Optional) Settings for application settings persistence. See [`application_settings`](#application_settings-block) below.
+* `content_redirection` - (Optional) URL redirection settings for the stack. Remove this block to clear URL redirection settings. See [`content_redirection`](#content_redirection-block) below.
 * `description` - (Optional) Description for the AppStream stack.
 * `display_name` - (Optional) Stack name to display.
 * `embed_host_domains` - (Optional) Domains where AppStream 2.0 streaming sessions can be embedded in an iframe. You must approve the domains that you want to host embedded AppStream 2.0 streaming sessions.
@@ -99,6 +100,18 @@ The following arguments are optional:
 
 * `enabled` - (Required) Whether application settings should be persisted.
 * `settings_group` - (Optional) Name of the settings group. Required when `enabled` is `true`. Can be up to 100 characters.
+
+### `content_redirection` Block
+
+* `host_to_client` - (Required) Redirect URLs from the streaming session to the local browser. See [`host_to_client`](#host_to_client-block) below.
+
+### `host_to_client` Block
+
+* `enabled` - (Required) Whether to enable host-to-client URL redirection.
+* `allowed_urls` - (Optional) Set of up to 100 URL patterns to redirect, such as `https://*.example.com/*`.
+* `denied_urls` - (Optional) Set of up to 100 URL patterns to exclude from redirection. Denied patterns take precedence over allowed patterns.
+
+Both sets can be empty. Each pattern must contain 1–2048 characters and match `^((https?|ftp|sftp)://|mailto:)[^\s,;<>]+$`. To clear one set, omit it or set it to `[]` while keeping the other set configured.
 
 ### `storage_connectors` Block
 

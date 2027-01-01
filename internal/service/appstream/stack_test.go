@@ -694,3 +694,101 @@ resource "aws_appstream_stack" "test" {
 }
 `, name, preferredProtocol)
 }
+
+func TestAccAppStreamStack_contentRedirection(t *testing.T) {
+	ctx := acctest.Context(t)
+	var stack awstypes.Stack
+	resourceName := "aws_appstream_stack.test"
+	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
+	const host = "content_redirection.0.host_to_client.0."
+
+	acctest.ParallelTest(ctx, t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(ctx, t) },
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories,
+		CheckDestroy:             testAccCheckStackDestroy(ctx, t),
+		ErrorCheck:               acctest.ErrorCheck(t, names.AppStreamServiceID),
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(`
+resource "aws_appstream_stack" "test" {
+  name = %[1]q
+
+  content_redirection {
+    host_to_client {
+      enabled      = true
+      allowed_urls = ["https://*.example.com/*"]
+      denied_urls  = ["https://private.example.com/*"]
+    }
+  }
+}
+`, rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					testAccCheckStackExists(ctx, t, resourceName, &stack),
+					resource.TestCheckResourceAttr(resourceName, host+"enabled", acctest.CtTrue),
+					resource.TestCheckTypeSetElemAttr(resourceName, host+"allowed_urls.*", "https://*.example.com/*"),
+					resource.TestCheckTypeSetElemAttr(resourceName, host+"denied_urls.*", "https://private.example.com/*"),
+				),
+			},
+			{ResourceName: resourceName, ImportState: true, ImportStateVerify: true},
+			{
+				Config: fmt.Sprintf(`
+resource "aws_appstream_stack" "test" {
+  name = %[1]q
+
+  content_redirection {
+    host_to_client {
+      enabled     = true
+      denied_urls = ["https://private.example.com/*"]
+    }
+  }
+}
+`, rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, host+"enabled", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, host+"allowed_urls.#", "0"),
+					resource.TestCheckTypeSetElemAttr(resourceName, host+"denied_urls.*", "https://private.example.com/*"),
+				),
+			},
+			{
+				Config: fmt.Sprintf(`
+resource "aws_appstream_stack" "test" {
+  name = %[1]q
+
+  content_redirection {
+    host_to_client {
+      enabled = true
+    }
+  }
+}
+`, rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, host+"enabled", acctest.CtTrue),
+					resource.TestCheckResourceAttr(resourceName, host+"allowed_urls.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, host+"denied_urls.#", "0"),
+				),
+			},
+			{
+				Config: fmt.Sprintf(`
+resource "aws_appstream_stack" "test" {
+  name = %[1]q
+
+  content_redirection {
+    host_to_client {
+      enabled = false
+    }
+  }
+}
+`, rName),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, host+"enabled", acctest.CtFalse),
+					resource.TestCheckResourceAttr(resourceName, host+"allowed_urls.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, host+"denied_urls.#", "0"),
+				),
+			},
+			{
+				Config: testAccStackConfig_basic(rName),
+				Check:  resource.TestCheckResourceAttr(resourceName, "content_redirection.#", "0"),
+			},
+		},
+	})
+}
