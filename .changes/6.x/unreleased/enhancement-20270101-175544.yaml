@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2027-01-01T17:55:44.608501964Z
+custom:
+    Body: Add `content_redirection` configuration block
+    Impact: resource/aws_appstream_stack

@@ -8,10 +8,13 @@ package appstream
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"strconv"
 	"time"
+	"unicode/utf8"
 
+	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/appstream"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/appstream/types"
@@ -49,6 +52,19 @@ func resourceStack() *schema.Resource {
 		},
 
 		SchemaFunc: func() map[string]*schema.Schema {
+			urlPattern := &schema.Schema{
+				Type: schema.TypeString,
+				ValidateFunc: validation.All(
+					func(v any, k string) ([]string, []error) {
+						if n := utf8.RuneCountInString(v.(string)); n < 1 || n > 2048 {
+							return nil, []error{fmt.Errorf("expected %s to contain 1 to 2048 characters, got %d", k, n)}
+						}
+						return nil, nil
+					},
+					validation.StringMatch(regexache.MustCompile(`^((https?|ftp|sftp)://|mailto:)[^\s,;<>]+$`), ""),
+				),
+			}
+
 			return map[string]*schema.Schema{
 				"access_endpoints": {
 					Type:     schema.TypeSet,
@@ -93,6 +109,34 @@ func resourceStack() *schema.Resource {
 				names.AttrARN: {
 					Type:     schema.TypeString,
 					Computed: true,
+				},
+				"content_redirection": {
+					Type:     schema.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &schema.Resource{Schema: map[string]*schema.Schema{
+						"host_to_client": {
+							Type:     schema.TypeList,
+							Required: true,
+							MinItems: 1,
+							MaxItems: 1,
+							Elem: &schema.Resource{Schema: map[string]*schema.Schema{
+								names.AttrEnabled: {Type: schema.TypeBool, Required: true},
+								"allowed_urls": {
+									Type:     schema.TypeSet,
+									Optional: true,
+									MaxItems: 100,
+									Elem:     urlPattern,
+								},
+								"denied_urls": {
+									Type:     schema.TypeSet,
+									Optional: true,
+									MaxItems: 100,
+									Elem:     urlPattern,
+								},
+							}},
+						},
+					}},
 				},
 				names.AttrCreatedTime: {
 					Type:     schema.TypeString,
@@ -273,6 +317,10 @@ func resourceStackCreate(ctx context.Context, d *schema.ResourceData, meta any) 
 		input.ApplicationSettings = expandApplicationSettings(v.([]any))
 	}
 
+	if v, ok := d.GetOk("content_redirection"); ok {
+		input.ContentRedirection = expandContentRedirection(v.([]any))
+	}
+
 	if v, ok := d.GetOk(names.AttrDescription); ok {
 		input.Description = aws.String(v.(string))
 	}
@@ -341,6 +389,9 @@ func resourceStackRead(ctx context.Context, d *schema.ResourceData, meta any) di
 		return sdkdiag.AppendErrorf(diags, "setting application_settings: %s", err)
 	}
 	d.Set(names.AttrARN, stack.Arn)
+	if err = d.Set("content_redirection", flattenContentRedirection(stack.ContentRedirection)); err != nil {
+		return sdkdiag.AppendErrorf(diags, "setting content_redirection: %s", err)
+	}
 	d.Set(names.AttrCreatedTime, aws.ToTime(stack.CreatedTime).Format(time.RFC3339))
 	d.Set(names.AttrDescription, stack.Description)
 	d.Set(names.AttrDisplayName, stack.DisplayName)
@@ -376,6 +427,11 @@ func resourceStackUpdate(ctx context.Context, d *schema.ResourceData, meta any) 
 
 		if d.HasChange("application_settings") {
 			input.ApplicationSettings = expandApplicationSettings(d.Get("application_settings").([]any))
+		}
+
+		if d.HasChange("content_redirection") {
+			old, new := d.GetChange("content_redirection")
+			updateContentRedirection(&input, old.([]any), new.([]any))
 		}
 
 		if d.HasChange(names.AttrDescription) {
@@ -588,6 +644,63 @@ func flattenApplicationSettings(apiObject *awstypes.ApplicationSettingsResponse)
 	tfList = append(tfList, flattenApplicationSetting(apiObject))
 
 	return tfList
+}
+
+func expandContentRedirection(tfList []any) *awstypes.ContentRedirection {
+	if len(tfList) == 0 {
+		return nil
+	}
+	if tfList[0] == nil {
+		return nil
+	}
+	hosts, _ := tfList[0].(map[string]any)["host_to_client"].([]any)
+	if len(hosts) == 0 || hosts[0] == nil {
+		return nil
+	}
+	host := hosts[0].(map[string]any)
+	config := &awstypes.UrlRedirectionConfig{Enabled: aws.Bool(host[names.AttrEnabled].(bool))}
+	if v, ok := host["allowed_urls"].(*schema.Set); ok && v.Len() > 0 {
+		config.AllowedUrls = flex.ExpandStringValueSet(v)
+	}
+	if v, ok := host["denied_urls"].(*schema.Set); ok && v.Len() > 0 {
+		config.DeniedUrls = flex.ExpandStringValueSet(v)
+	}
+	return &awstypes.ContentRedirection{HostToClient: config}
+}
+
+func updateContentRedirection(input *appstream.UpdateStackInput, old, current []any) {
+	input.ContentRedirection = expandContentRedirection(current)
+	if input.ContentRedirection == nil {
+		input.AttributesToDelete = append(input.AttributesToDelete, awstypes.StackAttributeContentRedirection)
+		return
+	}
+	host := input.ContentRedirection.HostToClient
+	previous := expandContentRedirection(old)
+	if previous == nil {
+		return
+	}
+
+	// Send an explicit empty list only when clearing previously configured patterns.
+	if host.AllowedUrls == nil && len(previous.HostToClient.AllowedUrls) > 0 {
+		host.AllowedUrls = []string{}
+	}
+	if host.DeniedUrls == nil && len(previous.HostToClient.DeniedUrls) > 0 {
+		host.DeniedUrls = []string{}
+	}
+}
+
+func flattenContentRedirection(apiObject *awstypes.ContentRedirection) []any {
+	if apiObject == nil || apiObject.HostToClient == nil {
+		return nil
+	}
+	host := apiObject.HostToClient
+	return []any{map[string]any{
+		"host_to_client": []any{map[string]any{
+			names.AttrEnabled: aws.ToBool(host.Enabled),
+			"allowed_urls":    host.AllowedUrls,
+			"denied_urls":     host.DeniedUrls,
+		}},
+	}}
 }
 
 func expandStreamingExperienceSettings(tfList []any) *awstypes.StreamingExperienceSettings {
