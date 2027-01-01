@@ -280,6 +280,10 @@ func (r *dbClusterResource) Schema(ctx context.Context, req resource.SchemaReque
 				},
 				Description: `The identifier of the backup that the DB cluster was restored from. Retained after the restore block is removed.`,
 			},
+			"retain_automated_backups": schema.BoolAttribute{
+				Optional:    true,
+				Description: "Whether to retain automated backups when deleting the DB cluster.",
+			},
 			names.AttrTags:    tftags.TagsAttribute(),
 			names.AttrTagsAll: tftags.TagsAttributeComputedOnly(),
 			names.AttrUsername: schema.StringAttribute{
@@ -648,7 +652,11 @@ func (r *dbClusterResource) Update(ctx context.Context, req resource.UpdateReque
 	conn := r.Meta().TimestreamInfluxDBClient(ctx)
 
 	// Removing the restore block after creation is a no-op.
-	diff, d := fwflex.Diff(ctx, plan, state, fwflex.WithIgnoredField("Restore"), fwflex.WithIgnoredField("RestoredFromDBBackupID"))
+	diff, d := fwflex.Diff(ctx, plan, state,
+		fwflex.WithIgnoredField("Restore"),
+		fwflex.WithIgnoredField("RestoredFromDBBackupID"),
+		fwflex.WithIgnoredField("RetainAutomatedBackups"),
+	)
 	resp.Diagnostics.Append(d...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -685,6 +693,13 @@ func (r *dbClusterResource) Update(ctx context.Context, req resource.UpdateReque
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
+func (m dbClusterResourceModel) deleteInput(ctx context.Context) *timestreaminfluxdb.DeleteDbClusterInput {
+	return &timestreaminfluxdb.DeleteDbClusterInput{
+		DbClusterId:            aws.String(m.ID.ValueString()),
+		RetainAutomatedBackups: fwflex.BoolFromFramework(ctx, m.RetainAutomatedBackups),
+	}
+}
+
 func (r *dbClusterResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state dbClusterResourceModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
@@ -695,15 +710,13 @@ func (r *dbClusterResource) Delete(ctx context.Context, req resource.DeleteReque
 	conn := r.Meta().TimestreamInfluxDBClient(ctx)
 
 	clusterID := fwflex.StringValueFromFramework(ctx, state.ID)
-	input := timestreaminfluxdb.DeleteDbClusterInput{
-		DbClusterId: aws.String(clusterID),
-	}
+	input := state.deleteInput(ctx)
 
 	// Applying db_backup_configuration starts a background update action that outlives the AVAILABLE
 	// status, and the service rejects deletion with a ValidationException until it finishes.
 	deleteTimeout := r.DeleteTimeout(ctx, state.Timeouts)
 	_, err := tfresource.RetryWhenAWSErrMessageContains(ctx, deleteTimeout, func(ctx context.Context) (*timestreaminfluxdb.DeleteDbClusterOutput, error) {
-		return conn.DeleteDbCluster(ctx, &input)
+		return conn.DeleteDbCluster(ctx, input)
 	}, "ValidationException", "in progress")
 
 	if errs.IsA[*awstypes.ResourceNotFoundException](err) {
@@ -1036,6 +1049,7 @@ type dbClusterResourceModel struct {
 	ReaderEndpoint                types.String                                                   `tfsdk:"reader_endpoint"`
 	Restore                       fwtypes.ListNestedObjectValueOf[restoreModel]                  `tfsdk:"restore"`
 	RestoredFromDBBackupID        types.String                                                   `tfsdk:"restored_from_db_backup_id"`
+	RetainAutomatedBackups        types.Bool                                                     `tfsdk:"retain_automated_backups"`
 	Tags                          tftags.Map                                                     `tfsdk:"tags"`
 	TagsAll                       tftags.Map                                                     `tfsdk:"tags_all"`
 	Timeouts                      timeouts.Value                                                 `tfsdk:"timeouts"`

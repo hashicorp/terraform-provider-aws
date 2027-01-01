@@ -11,6 +11,7 @@ import (
 	"github.com/YakDriver/regexache"
 	"github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb"
 	awstypes "github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb/types"
+	"github.com/hashicorp/terraform-plugin-testing/compare"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -33,6 +34,8 @@ func TestAccTimestreamInfluxDBDBInstance_basic(t *testing.T) {
 	var dbInstance timestreaminfluxdb.GetDbInstanceOutput
 	rName := acctest.RandomWithPrefix(t, acctest.ResourcePrefix)
 	resourceName := "aws_timestreaminfluxdb_db_instance.test"
+
+	sameID := statecheck.CompareValue(compare.ValuesSame()).AddStateValue(resourceName, tfjsonpath.New(names.AttrID))
 
 	acctest.ParallelTest(ctx, t, resource.TestCase{
 		PreCheck: func() {
@@ -62,12 +65,53 @@ func TestAccTimestreamInfluxDBDBInstance_basic(t *testing.T) {
 						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionCreate),
 					},
 				},
+				ConfigStateChecks: []statecheck.StateCheck{sameID},
+			},
+			{
+				// Keep retention disabled even if a later step fails before cleanup.
+				Config:             testAccDBInstanceConfig_retention(rName, "true"),
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: true,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectKnownValue(resourceName, tfjsonpath.New("retain_automated_backups"), knownvalue.Bool(true)),
+					},
+				},
+			},
+			{
+				Config: testAccDBInstanceConfig_retention(rName, "false"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					sameID,
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("retain_automated_backups"), knownvalue.Bool(false)),
+				},
 			},
 			{
 				ResourceName:            resourceName,
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{names.AttrBucket, names.AttrUsername, names.AttrPassword, "organization"},
+				ImportStateVerifyIgnore: []string{names.AttrBucket, names.AttrUsername, names.AttrPassword, "organization", "retain_automated_backups"},
+				ImportStateCheck: func(states []*terraform.InstanceState) error {
+					for _, state := range states {
+						if _, ok := state.Attributes["retain_automated_backups"]; ok {
+							return fmt.Errorf("unexpected retain_automated_backups on import")
+						}
+					}
+					return nil
+				},
+			},
+			{
+				Config: testAccDBInstanceConfig_basic(rName),
+				ConfigStateChecks: []statecheck.StateCheck{
+					sameID,
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("retain_automated_backups"), knownvalue.Null()),
+				},
+			},
+			{
+				Config: testAccDBInstanceConfig_retention(rName, "false"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					sameID,
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("retain_automated_backups"), knownvalue.Bool(false)),
+				},
 			},
 		},
 	})
@@ -775,20 +819,28 @@ resource "aws_security_group" "test" {
 
 // Minimal configuration.
 func testAccDBInstanceConfig_basic(rName string) string {
+	return testAccDBInstanceConfig_retention(rName, "")
+}
+
+func testAccDBInstanceConfig_retention(rName, retain string) string {
+	if retain != "" {
+		retain = "  retain_automated_backups = " + retain
+	}
 	return acctest.ConfigCompose(testAccDBInstanceConfig_base(rName, 1), fmt.Sprintf(`
 resource "aws_timestreaminfluxdb_db_instance" "test" {
-  name                   = %[1]q
-  allocated_storage      = 20
-  username               = "admin"
-  password               = "testpassword"
-  vpc_subnet_ids         = aws_subnet.test[*].id
-  vpc_security_group_ids = [aws_security_group.test.id]
-  db_instance_type       = "db.influx.medium"
-  port                   = 8086
-  bucket                 = "initial"
-  organization           = "organization"
+  name                     = %[1]q
+  allocated_storage        = 20
+  username                 = "admin"
+  password                 = "testpassword"
+  vpc_subnet_ids           = aws_subnet.test[*].id
+  vpc_security_group_ids   = [aws_security_group.test.id]
+  db_instance_type         = "db.influx.medium"
+  port                     = 8086
+  bucket                   = "initial"
+  organization             = "organization"
+%[2]s
 }
-`, rName))
+`, rName, retain))
 }
 
 func testAccDBInstanceConfig_dbInstanceType(rName string, instanceType string) string {
